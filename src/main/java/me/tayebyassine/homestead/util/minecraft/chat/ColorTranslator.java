@@ -141,6 +141,19 @@ public final class ColorTranslator {
         return out.toString();
     }
 
+    /** Returns the length of the input, ignoring legacy color codes. */
+    public static int lengthWithoutColorCodes(String input) {
+        if (input == null) return 0;
+
+        String stripped = input
+                .replaceAll("[&§]x([&§][0-9A-Fa-f]){6}", "")
+                .replaceAll("[&§]#[0-9A-Fa-f]{6}", "")
+                .replaceAll("[&§]#[0-9A-Fa-f]{3}", "")
+                .replaceAll("[&§][0-9A-Fa-fK-ORk-or]", "");
+
+        return stripped.length();
+    }
+
     public static String preserve(String string) {
         if (string == null) return null;
 
