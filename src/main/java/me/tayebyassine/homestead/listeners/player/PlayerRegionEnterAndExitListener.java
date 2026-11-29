@@ -37,9 +37,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Tracks when players enter and leave claimed regions.
- *
- * <p>On entry/exit it enforces bans, passthrough restrictions and claim-fly deactivation, displays
- * the region info message, and applies per-region weather, time, glowing and elytra settings.</p>
  */
 public final class PlayerRegionEnterAndExitListener implements Listener {
     private static final Map<UUID, Long> REGION_ENTRY_MAP = new ConcurrentHashMap<>();

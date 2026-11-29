@@ -19,16 +19,16 @@ public class PlayerLeftRegionEvent extends me.tayebyassine.homestead.api.events.
         this.player = player;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull Region getRegion() {
         return region;
     }
 
     public @NotNull OfflinePlayer getPlayer() {
         return player;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

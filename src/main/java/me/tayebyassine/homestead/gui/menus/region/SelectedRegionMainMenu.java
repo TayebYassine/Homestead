@@ -33,10 +33,6 @@ import java.util.function.BiConsumer;
 
 /**
  * The main region management hub menu.
- *
- * <p>Displays all region details (owner, bank, chunks, members, upkeep, rent, sub-areas, logs,
- * weather/time) and provides navigation to all region sub-menus. Operators see a "show all"
- * toggle; non-owners see a limited set of buttons.</p>
  */
 public final class SelectedRegionMainMenu {
     private static final String MENU_KEY = "region_menu";

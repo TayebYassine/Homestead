@@ -80,24 +80,18 @@ public final class ChunkUtility {
         return getIdentifierString(chunk1).equals(getIdentifierString(chunk2));
     }
 
-    /**
-     * Returns a safe teleport location inside the given chunk.
-     */
+    /** Returns a safe teleport location inside the given chunk. */
     public static Location getLocation(Player player, RegionChunk chunk) {
         if (chunk == null) return null;
         return getLocation(player, chunk.toBukkit());
     }
 
-    /**
-     * Returns a safe teleport location inside the given chunk without yaw and pitch angles.
-     */
+    /** Returns a safe teleport location inside the given chunk without yaw and pitch angles. */
     public static Location getLocationWithoutYawPitch(RegionChunk chunk) {
         return getLocationWithoutYawPitch(chunk.toBukkit());
     }
 
-    /**
-     * Returns a safe teleport location inside the given chunk without yaw and pitch angles.
-     */
+    /** Returns a safe teleport location inside the given chunk without yaw and pitch angles. */
     public static Location getLocationWithoutYawPitch(Chunk chunk) {
         if (chunk == null) return null;
 
@@ -119,9 +113,7 @@ public final class ChunkUtility {
         return loc;
     }
 
-    /**
-     * Returns a safe teleport location inside the given chunk.
-     */
+    /** Returns a safe teleport location inside the given chunk. */
     public static Location getLocation(Player player, Chunk chunk) {
         if (chunk == null) return null;
 
@@ -147,9 +139,7 @@ public final class ChunkUtility {
         return loc;
     }
 
-    /**
-     * Finds a safe standable location in the Nether near (x, z).
-     */
+    /** Finds a safe standable location in the Nether near (x, z). */
     public static Location findSafeNetherLocation(World world, int x, int z) {
         int minY = 32;
         int maxY = 124;

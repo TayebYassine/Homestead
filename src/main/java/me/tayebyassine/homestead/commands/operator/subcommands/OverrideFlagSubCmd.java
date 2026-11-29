@@ -20,8 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Admin sub-command ({@code /hsadmin overrideflag}) that applies a flag state across
- * every region, ignoring the regular per-region permission checks.
+ * Admin sub-command ({@code /hsadmin overrideflag}) that applies a flag state across every region,
+ * ignoring the regular per-region permission checks.
  */
 public final class OverrideFlagSubCmd extends SubCommandBuilder {
 

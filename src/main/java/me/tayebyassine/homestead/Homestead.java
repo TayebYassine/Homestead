@@ -85,7 +85,7 @@ public class Homestead extends JavaPlugin {
     public static SubAreasCache SUBAREA_CACHE;
     public static LevelsCache LEVEL_CACHE;
 
-    public static Database database;
+    public static Database DATABASE;
     public static Vault VAULT;
     private static Homestead INSTANCE;
     private static DiscordWebhookClient DISCORD_WEBHOOK;
@@ -95,19 +95,14 @@ public class Homestead extends JavaPlugin {
     private static TaskHandle MOVE_CHECK_TASK;
 
     /**
-     * Get the snowflake ID generator used for unique region, chunk, and
-     * sub-area identifiers.
-     *
-     * @return the singleton snowflake generator
+     * Returns the snowflake ID generator used for unique region, chunk, and sub-area identifiers.
      */
     public static SnowflakeGenerator getSnowflake() {
         return SnowflakeHolder.INSTANCE;
     }
 
     /**
-     * Get the current plugin version string.
-     *
-     * @return the version identifier
+     * Returns the current plugin version string.
      */
     public static String getVersion() {
         return VERSION;
@@ -115,27 +110,21 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Whether this build is a snapshot (pre-release) version.
-     *
-     * @return {@code true} if the build is a snapshot
      */
     public static boolean isSnapshot() {
         return SNAPSHOT;
     }
 
     /**
-     * Get the singleton plugin instance.
-     *
-     * @return the active Homestead instance, or {@code null} if not yet loaded
+     * Returns the singleton plugin instance.
      */
     public static Homestead getInstance() {
         return INSTANCE;
     }
 
     /**
-     * Detect whether the server software is Folia by checking for the
-     * {@code RegionizedServer} class at runtime.
-     *
-     * @return {@code true} if Folia classes are present
+     * Detect whether the server software is Folia by checking for the {@code RegionizedServer} class at
+     * runtime.
      */
     public static boolean checkSoftwareIfFolia() {
         try {
@@ -148,18 +137,14 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Whether the server is running on Folia.
-     *
-     * @return {@code true} if Folia was detected during startup
      */
     public static boolean isFolia() {
         return IS_FOLIA;
     }
 
     /**
-     * Detect whether the server software is Paper by checking for the
-     * {@code Configuration} class at runtime.
-     *
-     * @return {@code true} if Paper classes are present
+     * Detect whether the server software is Paper by checking for the {@code Configuration} class at
+     * runtime.
      */
     public static boolean checkSoftwareIfPaper() {
         try {
@@ -172,18 +157,13 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Whether the server is running on Paper.
-     *
-     * @return {@code true} if Paper was detected during startup
      */
     public static boolean isPaper() {
         return IS_PAPER;
     }
 
     /**
-     * Fire an {@link APIEvent} synchronously and forward it to the Discord
-     * webhook if configured.
-     *
-     * @param event the custom event to dispatch
+     * Fire an {@link APIEvent} synchronously and forward it to the Discord webhook if configured.
      */
     public static void callEvent(APIEvent event) {
         Homestead.getInstance().runSyncTask(() -> Bukkit.getPluginManager().callEvent(event));
@@ -195,11 +175,6 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Called when the plugin is enabled by the server.
-     *
-     * <p>Initialises caches, database, Vault hooks, event listeners,
-     * Brigadier commands, metrics, Discord integration, and all recurring
-     * background tasks.
-     * </p>
      */
     public void onEnable() {
         Homestead.INSTANCE = this;
@@ -258,15 +233,15 @@ public class Homestead extends JavaPlugin {
                 throw new IllegalStateException("Database provider not found.");
             }
 
-            Homestead.database = new Database(provider);
-            Homestead.database.importToCache();
+            Homestead.DATABASE = new Database(provider);
+            Homestead.DATABASE.importToCache();
         } catch (Exception e) {
             Logger.error("A critical database error occurred while starting up. The plugin will NOT be disabled.");
             Logger.error("The plugin will enter protection mode to keep all claims safe from griefing and land theft.");
             Logger.error(e);
 
             ProtectionMode.enableAutomatic();
-            Homestead.database = null;
+            Homestead.DATABASE = null;
         }
 
         if (!IntegrationUtility.isEnabled(IntegrationUtility.Integration.VAULT)) {
@@ -406,13 +381,13 @@ public class Homestead extends JavaPlugin {
         int cacheInterval = Resources.<ConfigFile>get(ResourceType.Config).getCacheInterval();
 
         runAsyncTimerTask(() -> {
-            if (Homestead.database == null) {
+            if (Homestead.DATABASE == null) {
                 tryReconnectDatabase();
                 return;
             }
 
             try {
-                Homestead.database.exportFromCache();
+                Homestead.DATABASE.exportFromCache();
                 ProtectionMode.clearManualOverride();
             } catch (Exception e) {
                 Logger.error("A critical database error occurred while exporting data. The plugin will NOT be disabled.");
@@ -496,21 +471,17 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Called when the plugin is disabled by the server.
-     *
-     * <p>Closes the database connection, cancels running tasks, persists
-     * region storage, and clears all in-memory caches.
-     * </p>
      */
     public void onDisable() {
         ChunkGlowSpawner.shutdownAll();
         SelectedAreaGlowSpawner.shutdownAll();
 
-        if (Homestead.database != null) {
+        if (Homestead.DATABASE != null) {
             Logger.info("Closing database connection...");
 
             try {
-                Homestead.database.exportFromCache();
-                Homestead.database.closeConnection();
+                Homestead.DATABASE.exportFromCache();
+                Homestead.DATABASE.closeConnection();
             } catch (Exception e) {
                 Logger.error(e);
             }
@@ -553,14 +524,14 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Register all plugin commands defined in {@code plugin.yml}.
+     * Registers all plugin commands defined in {@code plugin.yml}.
      */
     private void registerCommands() {
         CommandRegistry.registerAll();
     }
 
     /**
-     * Register all Bukkit event listeners.
+     * Registers all Bukkit event listeners.
      */
     private void registerEvents() {
         registerEvent(new PlayerJoinListener());
@@ -586,9 +557,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Register a single Bukkit event listener.
-     *
-     * @param listener the listener to register
+     * Registers a single Bukkit event listener.
      */
     private void registerEvent(Listener listener) {
         try {
@@ -599,8 +568,8 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Register Brigadier command completions and argument types via
-     * Commodore, if the server supports Mojang Brigadier.
+     * Registers Brigadier command completions and argument types via Commodore, if the server supports
+     * Mojang Brigadier.
      */
     private void registerBrigadier() {
         try {
@@ -616,7 +585,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Register external plugin integrations (e.g. PlaceholderAPI).
+     * Registers external plugin integrations (e.g.
      */
     public void registerExternalPlugins() {
         if (IntegrationUtility.isEnabled(IntegrationUtility.Integration.PAPI)) {
@@ -629,16 +598,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a task on the region thread that owns the given player.
-     *
-     * <p>Use this instead of {@link #runSyncTask(Runnable)} whenever the
-     * task involves world/chunk/location access triggered by a player
-     * action (e.g. inventory clicks).
-     * </p>
-     *
-     * @param player   the player whose region thread to run on
-     * @param callable the task to run
-     * @return a handle to the scheduled task
+     * Runs a task on the region thread that owns the given player.
      */
     public TaskHandle runPlayerTask(Player player, Runnable callable) {
         if (isFolia()) {
@@ -649,13 +609,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a task on the region thread that owns the given player after a
-     * delay.
-     *
-     * @param player   the player whose region thread to run on
-     * @param callable the task to run
-     * @param delay    the delay, in seconds
-     * @return a handle to the scheduled task
+     * Runs a task on the region thread that owns the given player after a delay.
      */
     public TaskHandle runPlayerTaskLater(Player player, Runnable callable, int delay) {
         if (isFolia()) {
@@ -668,13 +622,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a repeating task on the region thread that owns the given player.
-     *
-     * @param player   the player whose region thread to run on
-     * @param callable the task to run
-     * @param delay    ticks to wait before first execution
-     * @param period   ticks between executions
-     * @return a handle to the scheduled task
+     * Runs a repeating task on the region thread that owns the given player.
      */
     public TaskHandle runPlayerTaskTimer(Player player, Runnable callable, long delay, long period) {
         if (isFolia()) {
@@ -685,10 +633,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a task synchronously on the main thread.
-     *
-     * @param callable the task to run
-     * @return a handle to the scheduled task
+     * Runs a task synchronously on the main thread.
      */
     public TaskHandle runSyncTask(Runnable callable) {
         if (isFolia()) {
@@ -699,11 +644,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a task synchronously after a delay.
-     *
-     * @param callable the task to run
-     * @param delay    the delay, in seconds
-     * @return a handle to the scheduled task
+     * Runs a task synchronously after a delay.
      */
     public TaskHandle runSyncTaskLater(Runnable callable, int delay) {
         if (isFolia()) {
@@ -717,11 +658,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a repeating task synchronously with interval in ticks.
-     *
-     * @param callable the task to run
-     * @param ticks    the interval, in ticks
-     * @return a handle to the scheduled task
+     * Runs a repeating task synchronously with interval in ticks.
      */
     public TaskHandle runSyncTimerTask(Runnable callable, long ticks) {
         if (isFolia()) {
@@ -733,10 +670,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a task asynchronously.
-     *
-     * @param callable the task to run
-     * @return a handle to the scheduled task
+     * Runs a task asynchronously.
      */
     public TaskHandle runAsyncTask(Runnable callable) {
         if (isFolia()) {
@@ -747,11 +681,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a task asynchronously after a delay.
-     *
-     * @param callable the task to run
-     * @param delay    the delay, in seconds
-     * @return a handle to the scheduled task
+     * Runs a task asynchronously after a delay.
      */
     public TaskHandle runAsyncTaskLater(Runnable callable, int delay) {
         if (isFolia()) {
@@ -764,11 +694,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a repeating task asynchronously with interval in seconds.
-     *
-     * @param callable the task to run
-     * @param interval the interval, in seconds
-     * @return a handle to the scheduled task
+     * Runs a repeating task asynchronously with interval in seconds.
      */
     public TaskHandle runAsyncTimerTask(Runnable callable, int interval) {
         if (isFolia()) {
@@ -781,13 +707,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a repeating task asynchronously with a delay and interval in
-     * seconds.
-     *
-     * @param callable the task to run
-     * @param delay    the delay before first execution, in seconds
-     * @param interval the interval between executions, in seconds
-     * @return a handle to the scheduled task
+     * Runs a repeating task asynchronously with a delay and interval in seconds.
      */
     public TaskHandle runAsyncTimerTask(Runnable callable, int delay, int interval) {
         if (isFolia()) {
@@ -801,15 +721,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a task on the region thread that owns the given location.
-     *
-     * <p>Use this for any event or operation tied to a specific world
-     * location.
-     * </p>
-     *
-     * @param location the location whose owning region thread to run on
-     * @param callable the task to run
-     * @return a handle to the scheduled task
+     * Runs a task on the region thread that owns the given location.
      */
     public TaskHandle runLocationTask(Location location, Runnable callable) {
         if (isFolia()) {
@@ -820,14 +732,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Run a repeating task on the region thread that owns the given
-     * location.
-     *
-     * @param location the location to determine which region thread to use
-     * @param callable the task to run
-     * @param delay    ticks to wait before first execution
-     * @param period   ticks between executions
-     * @return a handle to the scheduled task
+     * Runs a repeating task on the region thread that owns the given location.
      */
     public TaskHandle runLocationTaskTimer(Location location, Runnable callable, long delay, long period) {
         if (isFolia()) {
@@ -838,10 +743,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Get a list of all offline players (including those who have never
-     * logged in).
-     *
-     * @return an unmodifiable view of all known offline players
+     * Returns a list of all offline players (including those who have never logged in).
      */
     public List<OfflinePlayer> getOfflinePlayersSync() {
         OfflinePlayer[] offlinePlayers = Bukkit.getOfflinePlayers();
@@ -850,18 +752,14 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Get a list of all currently online players.
-     *
-     * @return a snapshot list of online players
+     * Returns a list of all currently online players.
      */
     public List<Player> getOnlinePlayersSync() {
         return new ArrayList<>(Bukkit.getOnlinePlayers());
     }
 
     /**
-     * Get the names of all offline players synchronously.
-     *
-     * @return list of player names, may contain {@code null} entries
+     * Returns the names of all offline players synchronously.
      */
     public List<String> getOfflinePlayerNamesSync() {
         return Homestead.getInstance().getOfflinePlayersSync().stream()
@@ -870,9 +768,7 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Get the names of all currently online players synchronously.
-     *
-     * @return list of online player names
+     * Returns the names of all currently online players synchronously.
      */
     public List<String> getOnlinePlayerNamesSync() {
         return Homestead.getInstance().getOnlinePlayersSync().stream()
@@ -881,11 +777,8 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Look up an offline player by UUID, using a safe method that checks
-     * online players first, then the offline cache.
-     *
-     * @param playerId the player UUID
-     * @return the offline player, or {@code null} if not found or never played
+     * Look up an offline player by UUID, using a safe method that checks online players first, then the
+     * offline cache.
      */
     public @Nullable OfflinePlayer getOfflinePlayerSync(UUID playerId) {
         Player onlinePlayer = Bukkit.getPlayer(playerId);
@@ -900,11 +793,8 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
-     * Look up an offline player by name, using a safe method that checks
-     * online players, the cached player list, and a full scan.
-     *
-     * @param playerName the player name
-     * @return the offline player, or {@code null} if not found or never played
+     * Look up an offline player by name, using a safe method that checks online players, the cached player
+     * list, and a full scan.
      */
     public @Nullable OfflinePlayer getOfflinePlayerSync(String playerName) {
         Player onlinePlayer = Bukkit.getPlayer(playerName);
@@ -936,8 +826,6 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Log the given throwable and then disable the plugin instance.
-     *
-     * @param e the error that caused the shutdown
      */
     public void endInstance(Throwable e) {
         Logger.error(e);
@@ -947,14 +835,6 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Attempt to (re)establish the database connection.
-     *
-     * <p>Used while the plugin is in protection mode after a database
-     * failure, so the connection can recover in the background.
-     * </p>
-     *
-     * <p>Reconnecting does NOT automatically disable protection mode; an
-     * operator must turn it off manually.
-     * </p>
      */
     private void tryReconnectDatabase() {
         try {
@@ -965,7 +845,7 @@ public class Homestead extends JavaPlugin {
                 return;
             }
 
-            Homestead.database = new Database(provider);
+            Homestead.DATABASE = new Database(provider);
             Logger.info("Database connection re-established successfully.");
         } catch (Exception e) {
             Logger.error("Unable to re-establish the database connection. The plugin will remain in protection mode and retry on the next cycle.");

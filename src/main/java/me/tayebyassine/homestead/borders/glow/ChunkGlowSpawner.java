@@ -1,7 +1,6 @@
 package me.tayebyassine.homestead.borders.glow;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
@@ -25,22 +24,6 @@ import java.util.concurrent.ConcurrentMap;
 
 /**
  * Spawns glowing border particles around claimed region chunks for a specific player.
- * <p>
- * This class manages the visual representation of region borders using {@link BlockDisplay}
- * entities (iron chains for edges, copper grates for corners). It efficiently computes
- * exterior edges and corners of claimed chunk regions and renders them as glowing blocks.
- * <p>
- * The corner detection algorithm counts connected edges at each chunk boundary intersection.
- * A corner is rendered only if it has 2 or more connected edges, which correctly handles
- * complex region shapes including squares, L-shapes, T-junctions, and other configurations.
- * <p>
- * Each player can have at most one active glowing task. The task auto-cancels
- * after a configurable timeout (default 3 minutes) to prevent resource leaks.
- *
- * @see SelectedAreaGlowSpawner
- * @see ChunkBorder
- * @see RegionManager
- * @see ChunkManager
  */
 public final class ChunkGlowSpawner {
 
@@ -65,9 +48,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Creates a new chunk glow spawner for the given player.
-     *
-     * @param player the player to show borders for; must not be null
-     * @throws IllegalArgumentException if player is null
      */
     public ChunkGlowSpawner(Player player) {
         if (player == null) {
@@ -82,9 +62,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Cancels the glow task and removes all spawned entities for the given player.
-     * Safe to call multiple times; no-op if no task is running.
-     *
-     * @param player the player whose border glow should be cancelled; null-safe
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
@@ -96,9 +73,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Cancels every running glow task and removes all tracked entities synchronously.
-     * <p>
-     * Called while the plugin is being disabled, when no further tasks can be
-     * scheduled, so entities must be removed on the calling thread directly.
      */
     public static void shutdownAll() {
         for (UUID playerId : new ArrayList<>(ACTIVE_TASKS.keySet())) {
@@ -114,9 +88,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Checks if a glow task is currently running for the given player.
-     *
-     * @param player the player to check; null-safe
-     * @return true if a border glow task is active for this player
      */
     public static boolean isTaskRunning(Player player) {
         return player != null && ACTIVE_TASKS.containsKey(player.getUniqueId());
@@ -124,11 +95,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Hides every other player's border markers from the given viewer.
-     * <p>
-     * Marker visibility is only applied when entities spawn, so it must be re-applied
-     * whenever a player joins the server.
-     *
-     * @param viewer the player who must not see other players' borders; null-safe
      */
     public static void hideForeignTo(Player viewer) {
         if (viewer == null || Homestead.getInstance() == null) return;
@@ -148,10 +114,7 @@ public final class ChunkGlowSpawner {
     }
 
     /**
-     * Gets the active task handle for the given player, if any.
-     *
-     * @param player the player to get the task for; null-safe
-     * @return the task handle, or null if no task is running
+     * Returns the active task handle for the given player, if any.
      */
     public static TaskHandle getTask(Player player) {
         return player != null ? ACTIVE_TASKS.get(player.getUniqueId()) : null;
@@ -159,11 +122,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Creates a unique 64-bit key from chunk coordinates.
-     * X in upper 32 bits, Z in lower 32 bits.
-     *
-     * @param x chunk X coordinate
-     * @param z chunk Z coordinate
-     * @return combined chunk key
      */
     private static long chunkKey(int x, int z) {
         return ((long) x << 32) | (z & 0xFFFFFFFFL);
@@ -171,12 +129,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Maps a RGB color to the closest Minecraft ChatColor.
-     * <p>
-     * Uses simple threshold-based matching for primary/secondary colors
-     * and common variants. Defaults to WHITE for unmatched colors.
-     *
-     * @param color the RGB color to map
-     * @return the closest ChatColor
      */
     private static org.bukkit.ChatColor getClosestChatColor(Color color) {
         int r = color.getRed();
@@ -198,11 +150,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Removes all border entities for a player.
-     * <p>
-     * Runs on the main thread (or region scheduler for Folia) to safely
-     * remove entities. Only removes entities that are still valid.
-     *
-     * @param playerId the player UUID whose entities to remove
      */
     private static void removePlayerEntities(UUID playerId) {
         Set<Entity> entities = PLAYER_ENTITIES.remove(playerId);
@@ -240,10 +187,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Spawns or refreshes the glowing border for all regions in the player's world.
-     * <p>
-     * Runs asynchronously. Computes a hash of all regions in the player's world
-     * and only re-spawns entities if the region layout has changed. Otherwise,
-     * just refreshes the glowing effect on existing entities.
      */
     public void spawnGlow() {
         Homestead.getInstance().runAsyncTask(() -> {
@@ -272,11 +215,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Computes a hash of all regions in the player's world for change detection.
-     * <p>
-     * The hash combines region UUIDs and world flags using XOR and prime multipliers.
-     * Used to avoid re-computing and re-spawning borders when nothing has changed.
-     *
-     * @return a hash value representing the current region layout
      */
     private long computeRegionHash() {
         long hash = 0;
@@ -290,11 +228,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Refreshes the glowing effect on all existing border entities for this player.
-     * <p>
-     * Runs on the main thread (or region scheduler for Folia) to safely modify entities.
-     * Only updates entities that are still valid. If any tracked entity has disappeared
-     * (for example because its chunk was unloaded), the region hash is dropped so the
-     * next iteration re-spawns the missing markers instead of silently skipping them.
      */
     private void refreshExistingEntities() {
         Set<Entity> entities = PLAYER_ENTITIES.get(player.getUniqueId());
@@ -325,9 +258,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Checks if a region has any chunks in the player's world.
-     *
-     * @param region the region to check
-     * @return true if the region has chunks in the player's world
      */
     private boolean isRegionInPlayerWorld(Region region) {
         List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(region);
@@ -337,13 +267,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Collects all border markers (edges and corners) for a single region.
-     * <p>
-     * Computes exterior edges by checking each chunk's four neighbors.
-     * For Folia, uses async chunk loading to check neighbor ownership.
-     * Then computes corners based on connected edges (2+ connections = corner).
-     *
-     * @param region  the region to collect markers for
-     * @param markers list to add computed markers to
      */
     private void collectMarkersForRegion(Region region, List<MarkerData> markers) {
         region = RegionManager.findRegion(region.getUniqueId());
@@ -393,15 +316,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Computes corner positions from exterior edges using connection counting.
-     * <p>
-     * Each edge contributes to two corners (its endpoints). A corner is rendered
-     * only if it has 2 or more connected edges. This correctly handles all region
-     * shapes: squares (4 corners, 2 edges each), L-shapes (inner corner has 2),
-     * T-junctions (3 edges), and complex polygons.
-     *
-     * @param regionChunkKeys set of claimed chunk keys (unused, kept for API compatibility)
-     * @param exteriorEdges   set of exterior edges (chains) bounding the region
-     * @return set of corner positions to render
      */
     private Set<Corner> computeCorners(Set<Long> regionChunkKeys, Set<Edge> exteriorEdges) {
         Map<CornerKey, Integer> cornerConnectionCount = new HashMap<>();
@@ -434,21 +348,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Checks a neighboring chunk and collects the edge if it's an exterior boundary.
-     * <p>
-     * If the neighbor chunk is not claimed by this region, the shared edge is
-     * an exterior border. On Folia, uses async chunk loading; otherwise checks
-     * synchronously if the chunk is loaded.
-     *
-     * @param world           the world
-     * @param region          the region being checked
-     * @param neighborChunkX  neighbor chunk X coordinate
-     * @param neighborChunkZ  neighbor chunk Z coordinate
-     * @param minX            world X coordinate of the edge start
-     * @param minZ            world Z coordinate of the edge start
-     * @param direction       direction of the edge (relative to current chunk)
-     * @param regionChunkKeys set of this region's chunk keys
-     * @param exteriorEdges   set to add exterior edges to
-     * @param futures         list of async futures (for Folia)
      */
     private void checkAndCollectEdge(
             World world, Region region,
@@ -490,14 +389,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Adds chain markers along an edge to the marker list.
-     * <p>
-     * Places iron chain block displays at 1-block intervals along the edge,
-     * skipping the corner positions (which are handled separately).
-     *
-     * @param edge    the edge to add chains for
-     * @param yOffset Y coordinate for the chains
-     * @param color   glow color for the region
-     * @param markers list to add chain markers to
      */
     private void addEdgeChains(Edge edge, int yOffset, Color color, List<MarkerData> markers) {
         if (edge.direction == Direction.NORTH || edge.direction == Direction.SOUTH) {
@@ -515,12 +406,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Schedules spawning of all border markers on the main thread.
-     * <p>
-     * First removes any existing entities for this player, then spawns
-     * new BlockDisplay entities for each marker. Runs on main thread
-     * (or region scheduler for Folia) for thread-safe entity creation.
-     *
-     * @param markers list of markers to spawn
      */
     private void scheduleMarkerSpawn(List<MarkerData> markers) {
         World world = player.getWorld();
@@ -542,9 +427,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Resolves the glow color for a region based on the player's relationship.
-     *
-     * @param region the region to get color for
-     * @return owner color if player owns region, member color if member, visitor color otherwise
      */
     private Color resolveGlowColor(Region region) {
         RegionsFile config = Resources.get(ResourceType.Regions);
@@ -561,17 +443,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Spawns a single glowing block display marker at the given position.
-     * <p>
-     * Creates an invisible, invulnerable, non-gravity BlockDisplay with the
-     * specified block data and glowing effect. Tags it for later cleanup and
-     * applies the glow color via scoreboard team.
-     *
-     * @param world     the world to spawn in
-     * @param x         X coordinate
-     * @param y         Y coordinate
-     * @param z         Z coordinate
-     * @param color     glow color
-     * @param blockData block data to display (chain or corner)
      */
     private void spawnMarker(World world, double x, double y, double z, Color color, BlockData blockData) {
         Location loc = new Location(world, x, y, z);
@@ -602,13 +473,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Applies a glow color to an entity using scoreboard teams.
-     * <p>
-     * Creates or reuses a team named by the color's RGB value, sets the
-     * team's chat color to the closest Minecraft chat color, and adds
-     * the entity to the team. This makes the entity glow in that color.
-     *
-     * @param entity the entity to apply glow to
-     * @param color  the color to glow
      */
     private void applyGlowColor(Entity entity, Color color) {
         org.bukkit.scoreboard.Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
@@ -627,11 +491,6 @@ public final class ChunkGlowSpawner {
 
     /**
      * Starts the repeating border glow effect task.
-     * <p>
-     * Schedules {@link #spawnGlow()} to run every 20 ticks (1 second).
-     * On Folia, uses the player's region scheduler; otherwise uses Bukkit scheduler.
-     * Registers the task in {@link #ACTIVE_TASKS} and schedules auto-cancellation
-     * after 3 minutes (180 seconds) of inactivity.
      */
     private void startRepeatingEffect() {
         Homestead instance = Homestead.getInstance();
@@ -680,9 +539,8 @@ public final class ChunkGlowSpawner {
     }
 
     /**
-     * Represents an exterior edge (border chain) of a region.
-     * Edges are defined by their minimum world coordinates and direction.
-     * Used for deduplication via equals/hashCode.
+     * Represents an exterior edge (border chain) of a region. Edges are defined by their minimum world
+     * coordinates and direction.
      */
     private record Edge(int minX, int minZ, Direction direction) {
         @Override
@@ -698,15 +556,14 @@ public final class ChunkGlowSpawner {
     }
 
     /**
-     * Represents a corner position in world coordinates.
-     * Rendered as a copper grate block display.
+     * Represents a corner position in world coordinates. Rendered as a copper grate block display.
      */
     private record Corner(int x, int z) {
     }
 
     /**
-     * Data for a single border marker to spawn.
-     * Contains position, color, and block data (chain or corner).
+     * Data for a single border marker to spawn. Contains position, color, and block data
+     * (chain or corner).
      */
     private record MarkerData(double x, double y, double z, Color color, BlockData blockData) {
     }

@@ -34,9 +34,6 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Handles Homestead's custom signs: {@code [Welcome]}, {@code [Rent]} and {@code [HSell]}.
- *
- * <p>On placement, it validates ownership and formats the sign; on right-click it performs the
- * rent or purchase action, transferring ownership and funds as appropriate.</p>
  */
 public final class CustomSignsListener implements Listener {
 

@@ -7,11 +7,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Tracks pending merge requests between regions.
- *
- * <p>A merge request is created when a region owner initiates a merge with
- * another region. The request expires after 60 seconds if not accepted.
- * </p>
+ * Tracks pending merge requests between regions. A merge request is created when a region owner
+ * initiates a merge with another region.
  */
 public final class MergeRegionRequest {
 
@@ -25,14 +22,7 @@ public final class MergeRegionRequest {
     }
 
     /**
-     * Create a new merge request from one region to another.
-     *
-     * <p>If either region already has a pending request (as source or
-     * target), the new request is silently ignored.
-     * </p>
-     *
-     * @param from the region to merge from (will be deleted on accept)
-     * @param to   the region to merge into
+     * Creates a new merge request from one region to another.
      */
     public static void newMergeRequest(Region from, Region to) {
         long fromId = from.getUniqueId();
@@ -47,33 +37,21 @@ public final class MergeRegionRequest {
     }
 
     /**
-     * Check whether the given region has a pending merge request as the
-     * source.
-     *
-     * @param from the region to check
-     * @return {@code true} if the region has an outgoing merge request
+     * Checks whether the given region has a pending merge request as the source.
      */
     public static boolean isFromHaveRequest(Region from) {
         return REQUESTS.containsKey(from.getUniqueId());
     }
 
     /**
-     * Check whether the given region has a pending merge request as the
-     * target.
-     *
-     * @param to the region to check
-     * @return {@code true} if the region is the target of a merge request
+     * Checks whether the given region has a pending merge request as the target.
      */
     public static boolean isToHaveRequest(Region to) {
         return REQUESTS.containsValue(to.getUniqueId());
     }
 
     /**
-     * Get the source region ID for a merge request targeting the given
-     * region.
-     *
-     * @param to the target region
-     * @return the source region ID, or {@code -1} if no request exists
+     * Returns the source region ID for a merge request targeting the given region.
      */
     public static long getFrom(Region to) {
         for (Map.Entry<Long, Long> e : REQUESTS.entrySet()) {
@@ -85,11 +63,7 @@ public final class MergeRegionRequest {
     }
 
     /**
-     * Get the target region ID for a merge request originating from the
-     * given region.
-     *
-     * @param from the source region
-     * @return the target region ID
+     * Returns the target region ID for a merge request originating from the given region.
      */
     public static long getTo(Region from) {
         return REQUESTS.get(from.getUniqueId());

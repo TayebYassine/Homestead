@@ -25,7 +25,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * A utility class that manages {@link War}.
+ * Manages {@link War}.
  */
 public final class WarManager {
     private WarManager() {
@@ -34,8 +34,6 @@ public final class WarManager {
 
     /**
      * Returns the total number of active wars.
-     *
-     * @return war count
      */
     public static int getWarCount() {
         return getAll().size();
@@ -43,8 +41,6 @@ public final class WarManager {
 
     /**
      * Returns all active wars.
-     *
-     * @return list of wars
      */
     public static List<War> getAll() {
         return Homestead.WAR_CACHE.getAll();
@@ -52,8 +48,6 @@ public final class WarManager {
 
     /**
      * Returns all active wars (alias for semantic clarity).
-     *
-     * @return list of active wars
      */
     public static List<War> getActiveWars() {
         return getAll();
@@ -61,9 +55,6 @@ public final class WarManager {
 
     /**
      * Retrieves the war with the exact ID.
-     *
-     * @param warId the war ID
-     * @return the war, or {@code null}
      */
     public static War findWar(long warId) {
         return Homestead.WAR_CACHE.get(warId);
@@ -71,9 +62,6 @@ public final class WarManager {
 
     /**
      * Retrieves the war with the exact name (case-sensitive).
-     *
-     * @param name the war name
-     * @return the war, or {@code null}
      */
     public static War findWar(String name) {
         return getAll().stream()
@@ -84,9 +72,6 @@ public final class WarManager {
 
     /**
      * Finds a war by name (case-insensitive).
-     *
-     * @param name the war name
-     * @return the war, or {@code null}
      */
     public static War findWarIgnoreCase(String name) {
         return getAll().stream()
@@ -97,8 +82,6 @@ public final class WarManager {
 
     /**
      * Returns all war names for tab-completion.
-     *
-     * @return list of war names
      */
     public static List<String> getWarNames() {
         return getAll().stream()
@@ -108,9 +91,6 @@ public final class WarManager {
 
     /**
      * Returns the war the given region is participating in.
-     *
-     * @param regionId the region ID
-     * @return the war, or {@code null}
      */
     public static War findWarByRegion(long regionId) {
         return getAll().stream()
@@ -121,9 +101,6 @@ public final class WarManager {
 
     /**
      * Returns all wars a region is participating in.
-     *
-     * @param region the region
-     * @return list of wars
      */
     public static List<War> getWarsByRegion(Region region) {
         return getWarsByRegion(region.getUniqueId());
@@ -131,9 +108,6 @@ public final class WarManager {
 
     /**
      * Returns all wars a region is participating in.
-     *
-     * @param regionId the region ID
-     * @return list of wars
      */
     public static List<War> getWarsByRegion(long regionId) {
         return getAll().stream()
@@ -143,14 +117,6 @@ public final class WarManager {
 
     /**
      * Declares a new war between exactly two regions.
-     *
-     * @param name    the war display name
-     * @param prize   the reward given to the winning region; must be &gt; 0
-     * @param regionA the first participating region
-     * @param regionB the second participating region
-     * @return the created war
-     * @throws IllegalArgumentException if regions are identical
-     * @throws IllegalStateException    if either region is already in a war
      */
     public static War declareWar(String name, double prize, Region regionA, Region regionB) {
         if (regionA.getUniqueId() == regionB.getUniqueId()) {
@@ -175,14 +141,6 @@ public final class WarManager {
 
     /**
      * Declares an ownership wager war between two regions.
-     * The loser's region ownership is transferred to a member of the winning region.
-     *
-     * @param name       the war display name
-     * @param regionA    the attacking region
-     * @param regionB    the defending region
-     * @param killsToWin the number of kills needed to win
-     * @param timeout    the timeout in minutes (0 = no timeout)
-     * @return the created war
      */
     public static War declareOwnershipWar(String name, Region regionA, Region regionB, int killsToWin, int timeout) {
         if (regionA.getUniqueId() == regionB.getUniqueId()) {
@@ -216,9 +174,6 @@ public final class WarManager {
 
     /**
      * Checks if a war is an ownership wager war.
-     *
-     * @param war the war
-     * @return {@code true} if ownership wager
      */
     public static boolean isOwnershipWar(War war) {
         return war != null && war.getWagerType() == War.WagerType.OWNERSHIP;
@@ -226,12 +181,6 @@ public final class WarManager {
 
     /**
      * Records a kill for the given region in an ownership war.
-     *
-     * @param war          the war
-     * @param killerRegion the region of the killer
-     * @param victimRegion the region of the victim
-     * @param killer       the killer player
-     * @param victim       the victim player
      */
     public static void recordKill(War war, Region killerRegion, Region victimRegion,
                                   OfflinePlayer killer, OfflinePlayer victim) {
@@ -259,9 +208,6 @@ public final class WarManager {
 
     /**
      * Determines the winner of an ownership war based on kill counts.
-     *
-     * @param war the war
-     * @return the winning region, or {@code null} if no winner yet
      */
     public static @Nullable Region getOwnershipWinner(War war) {
         if (!isOwnershipWar(war)) return null;
@@ -287,9 +233,6 @@ public final class WarManager {
 
     /**
      * Checks if an ownership war has timed out and declares a winner based on kills.
-     *
-     * @param war the war
-     * @return the winning region, or {@code null} if no timeout or no winner
      */
     public static @Nullable Region handleTimeout(War war) {
         if (!isOwnershipWar(war) || !war.hasTimedOut()) return null;
@@ -305,10 +248,6 @@ public final class WarManager {
 
     /**
      * When time runs out, the region with more kills wins.
-     * If tied, the defender (region B) wins.
-     *
-     * @param war the war
-     * @return the winning region, or {@code null} if tied
      */
     private static @Nullable Region getHighestKillsWinner(War war) {
         List<Long> regionIds = war.getRegionIds();
@@ -328,9 +267,6 @@ public final class WarManager {
 
     /**
      * Ends an ownership war and transfers the loser's region ownership.
-     *
-     * @param war    the war
-     * @param winner the winning region
      */
     public static void endOwnershipWar(War war, Region winner) {
         List<Long> regionIds = war.getRegionIds();
@@ -354,10 +290,6 @@ public final class WarManager {
 
     /**
      * Transfers ownership of a region from its current owner to a member of the winning region.
-     *
-     * @param war    the war
-     * @param loser  the losing region
-     * @param winner the winning region
      */
     public static void transferOwnership(War war, Region loser, Region winner) {
         OfflinePlayer oldOwner = loser.getOwner();
@@ -374,10 +306,6 @@ public final class WarManager {
 
     /**
      * Finds a member of the winning region who can receive ownership.
-     * Prefers online members, then falls back to any member.
-     *
-     * @param winner the winning region
-     * @return an eligible player, or {@code null}
      */
     private static @Nullable OfflinePlayer findEligibleRecipient(Region winner) {
         List<RegionMember> members = MemberManager.getMembersOfRegion(winner);
@@ -401,8 +329,6 @@ public final class WarManager {
 
     /**
      * Schedules a timeout task for an ownership war.
-     *
-     * @param war the war
      */
     public static void scheduleTimeout(War war) {
         if (!isOwnershipWar(war) || war.getTimeout() <= 0) return;
@@ -425,10 +351,6 @@ public final class WarManager {
 
     /**
      * Checks if two regions can declare war (pre-flight validation).
-     *
-     * @param regionA the first region
-     * @param regionB the second region
-     * @return {@code true} if war can be declared
      */
     public static boolean canDeclareWar(Region regionA, Region regionB) {
         if (regionA.getUniqueId() == regionB.getUniqueId()) return false;
@@ -437,10 +359,6 @@ public final class WarManager {
 
     /**
      * Adds a region to an existing war.
-     *
-     * @param war    the war
-     * @param region the region to add
-     * @return {@code true} if added successfully
      */
     public static boolean addRegionToWar(War war, Region region) {
         if (war == null || isRegionInWar(region.getUniqueId())) return false;
@@ -450,8 +368,6 @@ public final class WarManager {
 
     /**
      * Ends and removes the war with the given ID.
-     *
-     * @param warId the war ID
      */
     public static void endWar(long warId) {
         Homestead.WAR_CACHE.remove(warId);
@@ -459,9 +375,6 @@ public final class WarManager {
 
     /**
      * Ends a war and declares a specific winner.
-     *
-     * @param war    the war
-     * @param winner the winning region
      */
     public static void forceEndWar(War war, Region winner) {
         if (war == null || !war.getRegionIds().contains(winner.getUniqueId())) return;
@@ -473,8 +386,6 @@ public final class WarManager {
 
     /**
      * Ends all active wars immediately.
-     *
-     * @return the number of wars ended
      */
     public static int endAllWars() {
         List<Long> toEnd = getAll().stream()
@@ -489,9 +400,6 @@ public final class WarManager {
 
     /**
      * Returns how long a war has been running in milliseconds.
-     *
-     * @param war the war
-     * @return duration in milliseconds
      */
     public static long getWarDuration(War war) {
         return System.currentTimeMillis() - war.getStartedAt();
@@ -499,8 +407,6 @@ public final class WarManager {
 
     /**
      * Returns the war with the longest duration.
-     *
-     * @return the longest running war, or {@code null}
      */
     public static War getLongestWar() {
         return getAll().stream()
@@ -510,8 +416,6 @@ public final class WarManager {
 
     /**
      * Returns the war with the highest prize.
-     *
-     * @return the richest war, or {@code null}
      */
     public static War getRichestWar() {
         return getAll().stream()
@@ -521,9 +425,6 @@ public final class WarManager {
 
     /**
      * Returns wars sorted by prize descending.
-     *
-     * @param limit maximum results
-     * @return list of wars
      */
     public static List<War> getWarLeaderboard(int limit) {
         return getAll().stream()
@@ -534,9 +435,6 @@ public final class WarManager {
 
     /**
      * Returns the most recently declared wars.
-     *
-     * @param limit maximum results
-     * @return list of recent wars
      */
     public static List<War> getRecentWars(int limit) {
         return getAll().stream()
@@ -547,9 +445,6 @@ public final class WarManager {
 
     /**
      * Returns all regions participating in a war.
-     *
-     * @param war the war
-     * @return list of regions
      */
     public static List<Region> getWarParticipants(War war) {
         return war != null ? war.getRegions() : Collections.emptyList();
@@ -557,9 +452,6 @@ public final class WarManager {
 
     /**
      * Returns the number of regions in a war.
-     *
-     * @param war the war
-     * @return participant count
      */
     public static int getWarParticipantCount(War war) {
         return war != null ? war.getRegionIds().size() : 0;
@@ -567,9 +459,6 @@ public final class WarManager {
 
     /**
      * Returns the total number of unique players involved in a war.
-     *
-     * @param war the war
-     * @return player count
      */
     public static int getWarMemberCount(War war) {
         return getMembersOfWar(war).size();
@@ -577,9 +466,6 @@ public final class WarManager {
 
     /**
      * Returns only online players participating in a war.
-     *
-     * @param war the war
-     * @return list of online players
      */
     public static List<Player> getOnlineWarMembers(War war) {
         List<Player> online = new ArrayList<>();
@@ -593,9 +479,6 @@ public final class WarManager {
 
     /**
      * Collects all members and owners from every region in the war.
-     *
-     * @param warId the war ID
-     * @return list of unique players
      */
     public static List<OfflinePlayer> getMembersOfWar(long warId) {
         War war = findWar(warId);
@@ -604,9 +487,6 @@ public final class WarManager {
 
     /**
      * Collects all members and owners from every region in the war.
-     *
-     * @param war the war
-     * @return list of unique players
      */
     public static List<OfflinePlayer> getMembersOfWar(War war) {
         if (war == null || war.getRegionIds().size() < 2) {
@@ -628,11 +508,6 @@ public final class WarManager {
 
     /**
      * Returns {@code true} if the given player is a member or owner of any active war.
-     * <p>
-     * Returns {@code false} while the wars feature is disabled.
-     *
-     * @param player the player
-     * @return {@code true} if in any war
      */
     public static boolean isPlayerInWar(OfflinePlayer player) {
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) return false;
@@ -649,12 +524,6 @@ public final class WarManager {
 
     /**
      * Returns {@code true} if the given player is a member or owner of the specified war.
-     * <p>
-     * Returns {@code false} while the wars feature is disabled.
-     *
-     * @param player the player
-     * @param war    the war
-     * @return {@code true} if in the war
      */
     public static boolean isPlayerInWar(OfflinePlayer player, War war) {
         if (war == null || !Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) return false;
@@ -670,9 +539,6 @@ public final class WarManager {
 
     /**
      * Returns {@code true} if the given region is currently participating in any war.
-     *
-     * @param region the region
-     * @return {@code true} if in a war
      */
     public static boolean isRegionInWar(Region region) {
         return isRegionInWar(region.getUniqueId());
@@ -680,9 +546,6 @@ public final class WarManager {
 
     /**
      * Returns {@code true} if the given region is currently participating in any war.
-     *
-     * @param regionId the region ID
-     * @return {@code true} if in a war
      */
     public static boolean isRegionInWar(long regionId) {
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) {
@@ -694,10 +557,6 @@ public final class WarManager {
 
     /**
      * Removes the given region from whichever war it belongs to, without ending the war.
-     * The caller is responsible for checking the war's state afterward and ending it if needed.
-     *
-     * @param regionId the region ID to remove
-     * @return the war the region was removed from, or {@code null}
      */
     public static War removeRegionFromWar(long regionId) {
         for (War war : getAll()) {
@@ -711,9 +570,6 @@ public final class WarManager {
 
     /**
      * Updates the prize for a war.
-     *
-     * @param war      the war
-     * @param newPrize the new prize amount
      */
     public static void updateWarPrize(War war, double newPrize) {
         if (war == null) return;
@@ -722,9 +578,6 @@ public final class WarManager {
 
     /**
      * Sends a message to all online participants of a war.
-     *
-     * @param war     the war
-     * @param message the message to send
      */
     public static void sendWarMessage(War war, String message) {
         for (Player player : getOnlineWarMembers(war)) {
@@ -734,9 +587,6 @@ public final class WarManager {
 
     /**
      * Plays a sound to all online participants of a war.
-     *
-     * @param war   the war
-     * @param sound the sound to play
      */
     public static void playWarSound(War war, Sound sound) {
         for (Player player : getOnlineWarMembers(war)) {
@@ -746,9 +596,6 @@ public final class WarManager {
 
     /**
      * Notifies all war participants that the war has ended.
-     *
-     * @param receivers the players to notify
-     * @param winner    the winning region
      */
     public static void tellPlayersWarEnded(List<OfflinePlayer> receivers, Region winner) {
         for (OfflinePlayer warPlayer : receivers) {
@@ -762,8 +609,6 @@ public final class WarManager {
 
     /**
      * Broadcasts the declaration of war to participants or the entire server.
-     *
-     * @param war the war to broadcast
      */
     public static void broadcastDeclarationOfWar(War war) {
         String type = Resources.<RegionsFile>get(ResourceType.Regions).getWarBroadcastType();
@@ -814,9 +659,6 @@ public final class WarManager {
 
     /**
      * Checks whether any active war already carries the supplied name (case-insensitive).
-     *
-     * @param name the name to check
-     * @return {@code true} if the name is used
      */
     public static boolean isNameUsed(String name) {
         return getAll().stream()
@@ -825,9 +667,6 @@ public final class WarManager {
 
     /**
      * Checks whether any active war already carries the supplied name (case-sensitive).
-     *
-     * @param name the name to check
-     * @return {@code true} if the name is used
      */
     public static boolean isWarNameUsed(String name) {
         return getAll().stream()
@@ -835,11 +674,8 @@ public final class WarManager {
     }
 
     /**
-     * Removes all wars with invalid references:<br>
-     * - Regions that no longer exist<br>
-     * - Wars with fewer than 2 valid regions
-     *
-     * @return number of corrupted wars removed
+     * Removes all wars with invalid references: - Regions that no longer exist - Wars with fewer than 2
+     * valid regions.
      */
     public static int cleanupInvalidWars() {
         List<Long> toRemove = new ArrayList<>();

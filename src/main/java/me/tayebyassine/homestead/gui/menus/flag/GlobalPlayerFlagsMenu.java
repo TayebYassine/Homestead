@@ -23,9 +23,6 @@ import java.util.List;
 
 /**
  * Global player flag configuration menu for a region.
- *
- * <p>Allows toggling player flags that apply globally to all non-member players within the
- * region.</p>
  */
 public final class GlobalPlayerFlagsMenu {
     private static final String MENU_KEY = "region_global_player_flags";

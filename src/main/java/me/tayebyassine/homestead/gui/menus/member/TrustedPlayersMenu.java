@@ -28,9 +28,6 @@ import java.util.List;
 
 /**
  * Paginated list of region members.
- *
- * <p>Left-click opens per-member player flags, right-click opens control flags, shift+right-click
- * opens player info, and shift+left-click untrusts the member.</p>
  */
 public final class TrustedPlayersMenu {
     private static final String MENU_KEY = "region_trusted_players";

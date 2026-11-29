@@ -27,9 +27,6 @@ import java.util.List;
 
 /**
  * Per-member player flag configuration menu.
- *
- * <p>Allows toggling individual player flags for a specific region member. Includes a bulk
- * enable/disable option at index 0 (left-click enable all, right-click disable all).</p>
  */
 public final class MemberPlayerFlagsMenu {
     private static final String MENU_KEY = "region_member_flags";

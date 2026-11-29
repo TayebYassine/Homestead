@@ -14,12 +14,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * A rectangular sub-area within a parent region.
- *
- * <p>Sub-areas allow regions to be partitioned into smaller parcels that
- * can have independent flags and optionally be rented out. Each sub-area
- * is defined by two corner blocks ({@link #point1} and {@link #point2})
- * within a single world.</p>
+ * A rectangular sub-area within a parent region. Sub-areas allow regions to be partitioned into
+ * smaller parcels that can have independent flags and optionally be rented out.
  */
 public final class SubArea {
 
@@ -36,14 +32,7 @@ public final class SubArea {
     private SeRent rent;
 
     /**
-     * Create a new sub-area with a generated snowflake ID.
-     *
-     * @param regionId    the parent region ID
-     * @param name        the sub-area name
-     * @param world       the world
-     * @param point1      the first corner block
-     * @param point2      the second corner block
-     * @param playerFlags the initial player flags
+     * Creates a new sub-area with a generated snowflake ID.
      */
     public SubArea(long regionId, String name, World world, Block point1, Block point2, long playerFlags) {
         this.id = Homestead.getSnowflake().nextId();
@@ -57,34 +46,14 @@ public final class SubArea {
     }
 
     /**
-     * Create a sub-area from Bukkit blocks with deserialised rent data.
-     *
-     * @param id          the snowflake ID
-     * @param regionId    the parent region ID
-     * @param name        the sub-area name
-     * @param worldId     the world UUID
-     * @param point1      the first corner block
-     * @param point2      the second corner block
-     * @param playerFlags the player flags
-     * @param rent        the rent data
-     * @param createdAt   the creation timestamp
+     * Creates a sub-area from Bukkit blocks with deserialised rent data.
      */
     public SubArea(long id, long regionId, String name, UUID worldId, Block point1, Block point2, long playerFlags, SeRent rent, long createdAt) {
         this(id, regionId, name, worldId, new SeBlock(point1), new SeBlock(point2), playerFlags, rent, createdAt);
     }
 
     /**
-     * Create a sub-area from pre-existing data (deserialization).
-     *
-     * @param id          the snowflake ID
-     * @param regionId    the parent region ID
-     * @param name        the sub-area name
-     * @param worldId     the world UUID
-     * @param point1      the first corner
-     * @param point2      the second corner
-     * @param playerFlags the player flags
-     * @param rent        the rent data
-     * @param createdAt   the creation timestamp
+     * Creates a sub-area from pre-existing data (deserialization).
      */
     public SubArea(long id, long regionId, String name, UUID worldId, SeBlock point1, SeBlock point2, long playerFlags, SeRent rent, long createdAt) {
         this.id = id;
@@ -99,36 +68,28 @@ public final class SubArea {
     }
 
     /**
-     * Get the unique snowflake ID.
-     *
-     * @return the sub-area ID
+     * Returns the unique snowflake ID.
      */
     public long getUniqueId() {
         return id;
     }
 
     /**
-     * Get the creation timestamp.
-     *
-     * @return the epoch-millis timestamp
+     * Returns the creation timestamp.
      */
     public long getCreatedAt() {
         return createdAt;
     }
 
     /**
-     * Get the parent region ID.
-     *
-     * @return the region ID
+     * Returns the parent region ID.
      */
     public long getRegionId() {
         return regionId;
     }
 
     /**
-     * Set the parent region ID.
-     *
-     * @param regionId the new region ID
+     * Sets the parent region ID.
      */
     public void setRegionId(long regionId) {
         this.regionId = regionId;
@@ -136,19 +97,14 @@ public final class SubArea {
     }
 
     /**
-     * Get the parent region from the cache.
-     *
-     * @return the region, or {@code null} if not found
+     * Returns the parent region from the cache.
      */
     public @Nullable Region getRegion() {
         return RegionManager.findRegion(regionId);
     }
 
     /**
-     * Get the parent region's name safely. Returns {@code "?"} if not
-     * found.
-     *
-     * @return the region name
+     * Returns the parent region's name safely.
      */
     public @NotNull String getRegionName() {
         Region region = getRegion();
@@ -157,18 +113,14 @@ public final class SubArea {
     }
 
     /**
-     * Get the sub-area name.
-     *
-     * @return the name
+     * Returns the sub-area name.
      */
     public @NotNull String getName() {
         return name;
     }
 
     /**
-     * Set the sub-area name.
-     *
-     * @param name the new name
+     * Sets the sub-area name.
      */
     public void setName(@NotNull String name) {
         this.name = name;
@@ -176,18 +128,14 @@ public final class SubArea {
     }
 
     /**
-     * Get the world UUID.
-     *
-     * @return the world UUID
+     * Returns the world UUID.
      */
     public @NotNull UUID getWorldId() {
         return worldId;
     }
 
     /**
-     * Set the world UUID.
-     *
-     * @param worldId the new world UUID
+     * Sets the world UUID.
      */
     public void setWorldId(@NotNull UUID worldId) {
         this.worldId = worldId;
@@ -195,27 +143,21 @@ public final class SubArea {
     }
 
     /**
-     * Get the Bukkit world.
-     *
-     * @return the world, or {@code null} if not loaded
+     * Returns the Bukkit world.
      */
     public @Nullable World getWorld() {
         return Bukkit.getWorld(worldId);
     }
 
     /**
-     * Get the first corner block.
-     *
-     * @return the first corner
+     * Returns the first corner block.
      */
     public @NotNull SeBlock getPoint1() {
         return point1;
     }
 
     /**
-     * Set the first corner from a serialisable block.
-     *
-     * @param point1 the new corner
+     * Sets the first corner from a serialisable block.
      */
     public void setPoint1(@NotNull SeBlock point1) {
         this.point1 = point1;
@@ -223,9 +165,7 @@ public final class SubArea {
     }
 
     /**
-     * Set the first corner from a Bukkit block.
-     *
-     * @param block the new corner
+     * Sets the first corner from a Bukkit block.
      */
     public void setPoint1(@NotNull Block block) {
         this.point1 = new SeBlock(block);
@@ -233,18 +173,14 @@ public final class SubArea {
     }
 
     /**
-     * Get the second corner block.
-     *
-     * @return the second corner
+     * Returns the second corner block.
      */
     public @NotNull SeBlock getPoint2() {
         return point2;
     }
 
     /**
-     * Set the second corner from a serialisable block.
-     *
-     * @param point2 the new corner
+     * Sets the second corner from a serialisable block.
      */
     public void setPoint2(@NotNull SeBlock point2) {
         this.point2 = point2;
@@ -252,9 +188,7 @@ public final class SubArea {
     }
 
     /**
-     * Set the second corner from a Bukkit block.
-     *
-     * @param block the new corner
+     * Sets the second corner from a Bukkit block.
      */
     public void setPoint2(@NotNull Block block) {
         this.point2 = new SeBlock(block);
@@ -262,63 +196,49 @@ public final class SubArea {
     }
 
     /**
-     * Get the minimum x coordinate.
-     *
-     * @return the minimum x
+     * Returns the minimum x coordinate.
      */
     public int getMinX() {
         return Math.min(point1.getX(), point2.getX());
     }
 
     /**
-     * Get the maximum x coordinate.
-     *
-     * @return the maximum x
+     * Returns the maximum x coordinate.
      */
     public int getMaxX() {
         return Math.max(point1.getX(), point2.getX());
     }
 
     /**
-     * Get the minimum y coordinate.
-     *
-     * @return the minimum y
+     * Returns the minimum y coordinate.
      */
     public int getMinY() {
         return Math.min(point1.getY(), point2.getY());
     }
 
     /**
-     * Get the maximum y coordinate.
-     *
-     * @return the maximum y
+     * Returns the maximum y coordinate.
      */
     public int getMaxY() {
         return Math.max(point1.getY(), point2.getY());
     }
 
     /**
-     * Get the minimum z coordinate.
-     *
-     * @return the minimum z
+     * Returns the minimum z coordinate.
      */
     public int getMinZ() {
         return Math.min(point1.getZ(), point2.getZ());
     }
 
     /**
-     * Get the maximum z coordinate.
-     *
-     * @return the maximum z
+     * Returns the maximum z coordinate.
      */
     public int getMaxZ() {
         return Math.max(point1.getZ(), point2.getZ());
     }
 
     /**
-     * Get the total block volume.
-     *
-     * @return width &times; height &times; depth
+     * Returns the total block volume.
      */
     public int getVolume() {
         int width = getMaxX() - getMinX() + 1;
@@ -328,10 +248,7 @@ public final class SubArea {
     }
 
     /**
-     * Check whether a serialisable block is inside this sub-area.
-     *
-     * @param block the block to test
-     * @return {@code true} if the block is inside
+     * Checks whether a serialisable block is inside this sub-area.
      */
     public boolean isBlockInside(SeBlock block) {
         if (block == null) return false;
@@ -340,10 +257,7 @@ public final class SubArea {
     }
 
     /**
-     * Check whether a Bukkit block is inside this sub-area.
-     *
-     * @param block the block to test
-     * @return {@code true} if the block is inside
+     * Checks whether a Bukkit block is inside this sub-area.
      */
     public boolean isBlockInside(Block block) {
         if (block == null) return false;
@@ -354,10 +268,7 @@ public final class SubArea {
     }
 
     /**
-     * Check whether a serializable location is inside this sub-area.
-     *
-     * @param location the location to test
-     * @return {@code true} if the location is inside
+     * Checks whether a serializable location is inside this sub-area.
      */
     public boolean isLocationInside(SeLocation location) {
         if (location == null || location.getWorld() == null) return false;
@@ -366,10 +277,7 @@ public final class SubArea {
     }
 
     /**
-     * Check whether a Bukkit location is inside this sub-area.
-     *
-     * @param location the location to test
-     * @return {@code true} if the location is inside
+     * Checks whether a Bukkit location is inside this sub-area.
      */
     public boolean isLocationInside(org.bukkit.Location location) {
         if (location == null || location.getWorld() == null) return false;
@@ -386,10 +294,7 @@ public final class SubArea {
     }
 
     /**
-     * Check whether this sub-area intersects another.
-     *
-     * @param other the other sub-area
-     * @return {@code true} if they overlap
+     * Checks whether this sub-area intersects another.
      */
     public boolean isIntersecting(SubArea other) {
         if (other == null) return false;
@@ -401,18 +306,14 @@ public final class SubArea {
     }
 
     /**
-     * Get the player flags bitmask.
-     *
-     * @return the player flags
+     * Returns the player flags bitmask.
      */
     public long getPlayerFlags() {
         return playerFlags;
     }
 
     /**
-     * Set the player flags bitmask.
-     *
-     * @param playerFlags the new flags
+     * Sets the player flags bitmask.
      */
     public void setPlayerFlags(long playerFlags) {
         this.playerFlags = playerFlags;
@@ -420,9 +321,7 @@ public final class SubArea {
     }
 
     /**
-     * Get the rent configuration. Always returns a non-null instance.
-     *
-     * @return the rent
+     * Returns the rent configuration.
      */
     public @NotNull SeRent getRent() {
         if (rent == null) {
@@ -432,15 +331,13 @@ public final class SubArea {
     }
 
     /**
-     * Set the rent configuration.
-     *
-     * @param rent the new rent, or {@code null} to reset to defaults
+     * Sets the rent configuration.
      */
     public void setRent(@Nullable SeRent rent) {
         this.rent = rent != null ? rent : new SeRent();
         update();
     }
-    
+
     private void update() {
         Homestead.SUBAREA_CACHE.putOrUpdate(this);
     }

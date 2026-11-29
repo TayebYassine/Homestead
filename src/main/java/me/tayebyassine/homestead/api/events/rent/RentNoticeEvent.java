@@ -25,6 +25,10 @@ public class RentNoticeEvent extends APIEvent {
         this.retracted = retracted;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull Region getRegion() {
         return region;
     }
@@ -39,10 +43,6 @@ public class RentNoticeEvent extends APIEvent {
 
     public boolean isRetracted() {
         return retracted;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

@@ -28,8 +28,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs war}) that manages wars between regions:
- * declare, surrender, or inspect the current war.
+ * Sub-command ({@code /hs war}) that manages wars between regions: declare, surrender, or inspect the
+ * current war.
  */
 public final class WarSubCmd extends SubCommandBuilder {
 

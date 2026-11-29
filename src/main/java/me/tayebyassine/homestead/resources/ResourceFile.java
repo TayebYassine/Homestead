@@ -101,8 +101,8 @@ public class ResourceFile {
     }
 
     /**
-     * Returns every direct child key of the given configuration section,
-     * or an empty list if the path is not a section.
+     * Returns every direct child key of the given configuration section, or an empty list if the path is
+     * not a section.
      */
     public List<String> getKeysUnderPath(String path) {
         if (!config.isConfigurationSection(path)) return Collections.emptyList();

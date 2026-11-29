@@ -14,12 +14,7 @@ public final class UpdateChecker {
         throw new AssertionError("Uninstantiable class");
     }
 
-    /**
-     * Fetches the latest version available from the GitHub repository.
-     *
-     * @return a {@link FetchedUpdateData} record containing the current running version,
-     * the latest version from the repository, and whether an error occurred
-     */
+    /** Fetches the latest version available from the GitHub repository. */
     public static FetchedUpdateData fetch() {
         try {
             URI uri = URI.create("https://raw.githubusercontent.com/TayebYassine/Homestead/main/version.yml");
@@ -39,13 +34,7 @@ public final class UpdateChecker {
         }
     }
 
-    /**
-     * Holds the result of an update check against the remote repository.
-     *
-     * @param current the version currently running
-     * @param latest  the latest version available from the repository, or {@code null} if the fetch failed
-     * @param errored {@code true} if an {@link IOException} occurred while fetching
-     */
+    /** Holds the result of an update check against the remote repository. */
     public record FetchedUpdateData(String current, String latest, boolean errored) {
     }
 }

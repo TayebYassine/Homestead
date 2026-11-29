@@ -1,7 +1,6 @@
 package me.tayebyassine.homestead.borders.glow;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.models.serialize.SeBlock;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
@@ -23,20 +22,6 @@ import java.util.concurrent.ConcurrentMap;
 
 /**
  * Spawns glowing border particles around a player-selected cuboid area.
- * <p>
- * This class renders a 3D cuboid wireframe using {@link BlockDisplay} entities
- * (iron chains for edges on X, Y, and Z axes, copper grates for all 8 corners).
- * It's used for visual feedback when players are selecting sub-areas or regions.
- * <p>
- * The cuboid is defined by two corner blocks (first and second selection points).
- * The spawner computes all 12 edges and 8 corners of the axis-aligned bounding box
- * between these points and renders them as glowing blocks.
- * <p>
- * Task auto-cancels after 1 minute to prevent resource leaks from abandoned selections.
- *
- * @see ChunkGlowSpawner
- * @see ChunkBorder
- * @see SeBlock
  */
 public final class SelectedAreaGlowSpawner {
 
@@ -66,11 +51,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Creates a new selection area glow spawner using Bukkit blocks.
-     *
-     * @param player      the player to show borders for; must not be null
-     * @param firstBlock  first corner block of the selection
-     * @param secondBlock second corner block of the selection
-     * @throws IllegalArgumentException if player is null
      */
     public SelectedAreaGlowSpawner(Player player, org.bukkit.block.Block firstBlock, org.bukkit.block.Block secondBlock) {
         this(player, new SeBlock(firstBlock), new SeBlock(secondBlock));
@@ -78,11 +58,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Creates a new selection area glow spawner.
-     *
-     * @param player      the player to show borders for; must not be null
-     * @param firstBlock  first corner of the selection cuboid
-     * @param secondBlock second corner of the selection cuboid
-     * @throws IllegalArgumentException if player is null
      */
     public SelectedAreaGlowSpawner(Player player, SeBlock firstBlock, SeBlock secondBlock) {
         if (player == null) {
@@ -107,8 +82,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Cancels the glow task and removes all spawned entities for the given player.
-     *
-     * @param player the player whose border glow should be cancelled; null-safe
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
@@ -122,9 +95,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Cancels every running glow task and removes all tracked entities synchronously.
-     * <p>
-     * Called while the plugin is being disabled, when no further tasks can be
-     * scheduled, so entities must be removed on the calling thread directly.
      */
     public static void shutdownAll() {
         for (SelectedAreaGlowSpawner spawner : new ArrayList<>(ACTIVE_SPAWNERS.values())) {
@@ -142,9 +112,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Checks if a glow task is currently running for the given player.
-     *
-     * @param player the player to check; null-safe
-     * @return true if a border glow task is active for this player
      */
     public static boolean isTaskRunning(Player player) {
         return player != null && ACTIVE_SPAWNERS.containsKey(player.getUniqueId());
@@ -152,11 +119,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Hides every other player's border markers from the given viewer.
-     * <p>
-     * Marker visibility is only applied when entities spawn, so it must be re-applied
-     * whenever a player joins the server.
-     *
-     * @param viewer the player who must not see other players' borders; null-safe
      */
     public static void hideForeignTo(Player viewer) {
         if (viewer == null || Homestead.getInstance() == null) return;
@@ -176,10 +138,7 @@ public final class SelectedAreaGlowSpawner {
     }
 
     /**
-     * Gets the active spawner for the given player, if any.
-     *
-     * @param player the player to get the spawner for; null-safe
-     * @return the spawner instance, or null if no task is running
+     * Returns the active spawner for the given player, if any.
      */
     public static SelectedAreaGlowSpawner getSpawner(Player player) {
         return player != null ? ACTIVE_SPAWNERS.get(player.getUniqueId()) : null;
@@ -187,13 +146,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Updates the selection bounds for an existing spawner.
-     * <p>
-     * If a spawner is running for the player, updates its corner blocks.
-     * The new selection will be rendered on the next task iteration.
-     *
-     * @param player      the player whose selection to update
-     * @param firstBlock  new first corner
-     * @param secondBlock new second corner
      */
     public static void updateSelection(Player player, SeBlock firstBlock, SeBlock secondBlock) {
         SelectedAreaGlowSpawner spawner = getSpawner(player);
@@ -205,12 +157,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Maps a RGB color to the closest Minecraft ChatColor.
-     * <p>
-     * Uses simple threshold-based matching for primary/secondary colors
-     * and common variants. Defaults to WHITE for unmatched colors.
-     *
-     * @param color the RGB color to map
-     * @return the closest ChatColor
      */
     private static org.bukkit.ChatColor getClosestChatColor(Color color) {
         int r = color.getRed();
@@ -232,11 +178,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Removes all border entities for a player.
-     * <p>
-     * Runs on the main thread (or region scheduler for Folia) to safely
-     * remove entities. Only removes entities that are still valid.
-     *
-     * @param playerId the player UUID whose entities to remove
      */
     private static void removePlayerEntities(UUID playerId) {
         Set<Entity> entities = PLAYER_ENTITIES.remove(playerId);
@@ -274,11 +215,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Spawns or refreshes the glowing cuboid border for the current selection.
-     * <p>
-     * Computes a hash of the two corner blocks and only re-spawns entities if
-     * the selection has changed. Otherwise, just refreshes the glowing effect
-     * on existing entities. Runs asynchronously for region/hash computation,
-     * then schedules entity spawning on the main thread.
      */
     public void spawnGlow() {
         SeBlock fb = this.firstBlock;
@@ -320,19 +256,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Adds chain markers for all 12 edges of a cuboid to the marker list.
-     * <p>
-     * Places iron chain block displays at 1-block intervals along each edge,
-     * skipping the corner positions (which are handled separately). Uses
-     * CHAIN_X for X-axis edges, CHAIN_Y for Y-axis edges, CHAIN_Z for Z-axis edges.
-     *
-     * @param minX    minimum X coordinate
-     * @param minY    minimum Y coordinate
-     * @param minZ    minimum Z coordinate
-     * @param maxX    maximum X coordinate
-     * @param maxY    maximum Y coordinate
-     * @param maxZ    maximum Z coordinate
-     * @param color   glow color
-     * @param markers list to add chain markers to
      */
     private void addCuboidEdges(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Color color, List<MarkerData> markers) {
         for (int x = minX + 1; x < maxX; x++) {
@@ -359,17 +282,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Adds corner markers for all 8 corners of a cuboid to the marker list.
-     * <p>
-     * Places copper grate block displays at each of the 8 vertices of the cuboid.
-     *
-     * @param minX    minimum X coordinate
-     * @param minY    minimum Y coordinate
-     * @param minZ    minimum Z coordinate
-     * @param maxX    maximum X coordinate
-     * @param maxY    maximum Y coordinate
-     * @param maxZ    maximum Z coordinate
-     * @param color   glow color
-     * @param markers list to add corner markers to
      */
     private void addCuboidCorners(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Color color, List<MarkerData> markers) {
         markers.add(new MarkerData(minX, minY, minZ, color, CORNER_BLOCK));
@@ -384,11 +296,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Refreshes the glowing effect on all existing border entities for this player.
-     * <p>
-     * Runs on the main thread (or region scheduler for Folia) to safely modify entities.
-     * Only updates entities that are still valid. If any tracked entity has disappeared
-     * (for example because its chunk was unloaded), the selection hash is dropped so the
-     * next iteration re-spawns the missing markers instead of silently skipping them.
      */
     private void refreshExistingEntities() {
         Set<Entity> entities = PLAYER_ENTITIES.get(player.getUniqueId());
@@ -419,12 +326,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Schedules spawning of all border markers on the main thread.
-     * <p>
-     * First removes any existing entities for this player, then spawns
-     * new BlockDisplay entities for each marker. Runs on main thread
-     * (or region scheduler for Folia) for thread-safe entity creation.
-     *
-     * @param markers list of markers to spawn
      */
     private void scheduleMarkerSpawn(List<MarkerData> markers) {
         removePlayerEntities(player.getUniqueId());
@@ -444,17 +345,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Spawns a single glowing block display marker at the given position.
-     * <p>
-     * Creates an invisible, invulnerable, non-gravity BlockDisplay with the
-     * specified block data and glowing effect. Tags it for later cleanup and
-     * applies the glow color via scoreboard team.
-     *
-     * @param world     the world to spawn in
-     * @param x         X coordinate
-     * @param y         Y coordinate
-     * @param z         Z coordinate
-     * @param color     glow color
-     * @param blockData block data to display (chain or corner)
      */
     private void spawnMarker(World world, double x, double y, double z, Color color, BlockData blockData) {
         Location loc = new Location(world, x, y, z);
@@ -485,13 +375,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Applies a glow color to an entity using scoreboard teams.
-     * <p>
-     * Creates or reuses a team named by the color's RGB value, sets the
-     * team's chat color to the closest Minecraft chat color, and adds
-     * the entity to the team. This makes the entity glow in that color.
-     *
-     * @param entity the entity to apply glow to
-     * @param color  the color to glow
      */
     private void applyGlowColor(Entity entity, Color color) {
         org.bukkit.scoreboard.Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
@@ -510,11 +393,6 @@ public final class SelectedAreaGlowSpawner {
 
     /**
      * Starts the repeating border glow effect task.
-     * <p>
-     * Schedules {@link #spawnGlow()} to run every 20 ticks (1 second).
-     * Uses the player's region scheduler (Folia) or Bukkit scheduler.
-     * Registers the task in {@link #ACTIVE_SPAWNERS} and schedules auto-cancellation
-     * after 1 minute (60 seconds) of inactivity.
      */
     private void startRepeatingEffect() {
         Homestead instance = Homestead.getInstance();
@@ -543,8 +421,8 @@ public final class SelectedAreaGlowSpawner {
     }
 
     /**
-     * Data for a single border marker to spawn.
-     * Contains position, color, and block data (chain or corner).
+     * Data for a single border marker to spawn. Contains position, color, and block data
+     * (chain or corner).
      */
     private record MarkerData(double x, double y, double z, Color color, BlockData blockData) {
     }

@@ -27,6 +27,10 @@ public class WarKillEvent extends APIEvent {
         this.victim = victim;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull War getWar() {
         return war;
     }
@@ -45,10 +49,6 @@ public class WarKillEvent extends APIEvent {
 
     public @NotNull OfflinePlayer getVictim() {
         return victim;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

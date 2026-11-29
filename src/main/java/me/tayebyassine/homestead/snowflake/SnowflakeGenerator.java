@@ -33,9 +33,6 @@ public final class SnowflakeGenerator {
 
     /**
      * Creates a generator with a specific worker ID.
-     *
-     * @param workerId unique ID for this machine/worker, ranging from 0 to 1023
-     * @throws IllegalArgumentException if workerId is out of range
      */
     public SnowflakeGenerator(long workerId) {
         if (workerId < 0 || workerId > MAX_WORKER_ID) {
@@ -112,9 +109,6 @@ public final class SnowflakeGenerator {
 
     /**
      * Generates the next unique Snowflake ID.
-     *
-     * @return a unique 64-bit positive long ID
-     * @throws IllegalStateException if the clock moves backwards
      */
     public long nextId() {
         lock.lock();
@@ -151,9 +145,6 @@ public final class SnowflakeGenerator {
 
     /**
      * Generates the next unique Snowflake ID.
-     *
-     * @return A unique and unsigned 64-bit positive long ID as string
-     * @throws IllegalStateException if the clock moves backwards
      */
     public String nextIdString() {
         return Long.toUnsignedString(nextId());

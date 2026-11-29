@@ -27,8 +27,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs trust}) that invites or instantly trusts a player
- * in the current region, depending on the instant-trust system.
+ * Sub-command ({@code /hs trust}) that invites or instantly trusts a player in the current region,
+ * depending on the instant-trust system.
  */
 public final class TrustPlayerSubCmd extends SubCommandBuilder {
 

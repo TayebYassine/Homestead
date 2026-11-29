@@ -7,7 +7,7 @@ public final class TaskHandle {
     private final Object task;
 
     /**
-     * @param task An instance of {@link BukkitTask} or {@link io.papermc.paper.threadedregions.scheduler.ScheduledTask}.
+     * Wraps a {@link BukkitTask} or a Folia {@link io.papermc.paper.threadedregions.scheduler.ScheduledTask}.
      */
     public TaskHandle(Object task) {
         this.task = task;

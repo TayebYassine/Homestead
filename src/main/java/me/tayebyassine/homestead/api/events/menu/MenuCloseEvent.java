@@ -18,9 +18,20 @@ public class MenuCloseEvent extends APIEvent {
         this.menuKey = menuKey;
     }
 
-    public @NotNull Player getPlayer() { return player; }
-    public @NotNull String getMenuKey() { return menuKey; }
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
 
-    @Override public HandlerList getHandlers() { return HANDLERS; }
-    public static HandlerList getHandlerList() { return HANDLERS; }
+    public @NotNull Player getPlayer() {
+        return player;
+    }
+
+    public @NotNull String getMenuKey() {
+        return menuKey;
+    }
+
+    @Override
+    public HandlerList getHandlers() {
+        return HANDLERS;
+    }
 }

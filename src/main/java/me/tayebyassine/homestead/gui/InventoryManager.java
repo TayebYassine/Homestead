@@ -8,10 +8,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Static registry mapping players to their open menus, with anti-autoclicker protection.
- *
- * <p>Tracks open menu instances per player, detects rapid click patterns, and temporarily bans
- * players who exceed the click threshold to prevent menu exploits.</p>
+ * Tracks each player's open menu and bans players whose click rate suggests a menu exploit.
  */
 public final class InventoryManager {
     private static final Map<Player, Object> PLAYER_MENUS = new HashMap<>();
@@ -26,29 +23,21 @@ public final class InventoryManager {
     private static final long BAN_DURATION_MS = 300_000L;
 
     /**
-     * Registers a standard menu as the currently open menu for a player.
-     *
-     * @param player the player whose menu to track
-     * @param menu   the menu instance to register
+     * Registers a menu as the player's currently open menu.
      */
     public static void register(Player player, Menu menu) {
         PLAYER_MENUS.put(player, menu);
     }
 
     /**
-     * Registers a pagination menu as the currently open menu for a player.
-     *
-     * @param player the player whose menu to track
-     * @param menu   the pagination menu instance to register
+     * Registers a pagination menu as the player's currently open menu.
      */
     public static void register(Player player, PaginationMenu menu) {
         PLAYER_MENUS.put(player, menu);
     }
 
     /**
-     * Unregisters a player's open menu and clears their click cooldown.
-     *
-     * @param player the player to unregister
+     * Unregisters the player's open menu and clears their click cooldown.
      */
     public static void unregister(Player player) {
         PLAYER_MENUS.remove(player);
@@ -56,10 +45,7 @@ public final class InventoryManager {
     }
 
     /**
-     * Returns the currently open menu object for a player, or {@code null} if none is registered.
-     *
-     * @param player the player to query
-     * @return the open menu (either {@link Menu} or {@link PaginationMenu}), or {@code null}
+     * Returns the player's open menu, or {@code null} if none is registered.
      */
     public static Object getMenu(Player player) {
         return PLAYER_MENUS.get(player);
@@ -67,19 +53,13 @@ public final class InventoryManager {
 
     /**
      * Checks whether the player has an open menu registered.
-     *
-     * @param player the player to check
-     * @return {@code true} if a menu is currently tracked for this player
      */
     public static boolean hasMenu(Player player) {
         return PLAYER_MENUS.containsKey(player);
     }
 
     /**
-     * Checks whether the player is still within the per-click cooldown period.
-     *
-     * @param player the player to check
-     * @return {@code true} if the player clicked too recently (within {@link #CLICK_COOLDOWN_MS})
+     * Checks whether the player is still within the per-click cooldown.
      */
     public static boolean isOnCooldown(Player player) {
         Long last = CLICK_COOLDOWNS.get(player);
@@ -87,21 +67,14 @@ public final class InventoryManager {
     }
 
     /**
-     * Updates the player's click cooldown timestamp to the current time.
-     *
-     * @param player the player to update
+     * Resets the player's click cooldown to the current time.
      */
     public static void updateCooldown(Player player) {
         CLICK_COOLDOWNS.put(player, System.currentTimeMillis());
     }
 
     /**
-     * Records a click event and checks whether the player has exceeded the click threshold.
-     * If the player exceeds {@link #CLICK_THRESHOLD} clicks within {@link #DETECTION_WINDOW_MS},
-     * they are automatically kicked and temporarily banned.
-     *
-     * @param player the player who clicked
-     * @return {@code true} if the click is allowed, {@code false} if the player was banned
+     * Records a click and kicks and bans the player if they exceed the click threshold.
      */
     public static boolean recordAndCheckClick(Player player) {
         long now = System.currentTimeMillis();
@@ -121,11 +94,7 @@ public final class InventoryManager {
     }
 
     /**
-     * Checks whether the player is currently banned by the anti-autoclicker system.
-     * Automatically clears expired bans.
-     *
-     * @param player the player to check
-     * @return {@code true} if the player is banned and the ban has not yet expired
+     * Checks whether the player is banned by the anti-autoclicker system, clearing expired bans.
      */
     public static boolean isBanned(Player player) {
         Long expiry = BAN_EXPIRY.get(player);
@@ -138,10 +107,7 @@ public final class InventoryManager {
     }
 
     /**
-     * Kicks and temporarily bans a player for suspected autoclicker usage.
-     * The ban lasts {@link #BAN_DURATION_MS} milliseconds and cannot be turned off.
-     *
-     * @param player the player to ban
+     * Kicks and temporarily bans a player for suspected autoclicker usage; this cannot be turned off.
      */
     private static void banPlayer(Player player) {
         long expiry = System.currentTimeMillis() + BAN_DURATION_MS;

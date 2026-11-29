@@ -15,39 +15,18 @@ import org.bukkit.entity.Player;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * A utility class that manages {@link SubArea}.
- */
+/** Manages {@link SubArea}. */
 public final class SubAreaManager {
     private SubAreaManager() {
         throw new AssertionError("Uninstantiable class");
     }
 
-    /**
-     * Create a new sub-area.
-     *
-     * @param region the region
-     * @param name   the sub-area name
-     * @param world  the world
-     * @param point1 the first corner point
-     * @param point2 the second corner point
-     * @return the created sub-area
-     */
+    /** Creates a new sub-area. */
     public static SubArea createSubArea(Region region, String name, World world, Block point1, Block point2) {
         return createSubArea(region.getUniqueId(), name, world, point1, point2, region.getPlayerFlags());
     }
 
-    /**
-     * Create a new sub-area.
-     *
-     * @param regionId the region ID
-     * @param name     the sub-area name
-     * @param world    the world
-     * @param point1   the first corner point
-     * @param point2   the second corner point
-     * @param flags    default global player flags
-     * @return the created sub-area
-     */
+    /** Creates a new sub-area. */
     public static SubArea createSubArea(long regionId, String name, World world, Block point1, Block point2, long flags) {
         SubArea subArea = new SubArea(
                 regionId,
@@ -60,80 +39,42 @@ public final class SubAreaManager {
         return subArea;
     }
 
-    /**
-     * Returns an immutable view of every loaded sub-area.
-     *
-     * @return list of all sub-areas
-     */
+    /** Returns an immutable view of every loaded sub-area. */
     public static List<SubArea> getAll() {
         return Homestead.SUBAREA_CACHE.getAll();
     }
 
-    /**
-     * Returns the number of sub-areas in the server.
-     *
-     * @return sub-area count
-     */
+    /** Returns the number of sub-areas in the server. */
     public static int getSubAreaCount() {
         return getAll().size();
     }
 
-    /**
-     * Returns the number of sub-areas in a region.
-     *
-     * @param region the region
-     * @return sub-area count
-     */
+    /** Returns the number of sub-areas in a region. */
     public static int getSubAreaCount(Region region) {
         return getSubAreaCount(region.getUniqueId());
     }
 
-    /**
-     * Returns the number of sub-areas in a region.
-     *
-     * @param regionId the region ID
-     * @return sub-area count
-     */
+    /** Returns the number of sub-areas in a region. */
     public static int getSubAreaCount(long regionId) {
         return getSubAreasOfRegion(regionId).size();
     }
 
-    /**
-     * Checks if a region has any sub-areas.
-     *
-     * @param region the region
-     * @return {@code true} if sub-areas exist
-     */
+    /** Checks if a region has any sub-areas. */
     public static boolean hasSubAreas(Region region) {
         return hasSubAreas(region.getUniqueId());
     }
 
-    /**
-     * Checks if a region has any sub-areas.
-     *
-     * @param regionId the region ID
-     * @return {@code true} if sub-areas exist
-     */
+    /** Checks if a region has any sub-areas. */
     public static boolean hasSubAreas(long regionId) {
         return !getSubAreasOfRegion(regionId).isEmpty();
     }
 
-    /**
-     * Get sub-areas of a region.
-     *
-     * @param region the region
-     * @return list of sub-areas
-     */
+    /** Returns sub-areas of a region. */
     public static List<SubArea> getSubAreasOfRegion(Region region) {
         return getSubAreasOfRegion(region.getUniqueId());
     }
 
-    /**
-     * Get sub-areas of a region.
-     *
-     * @param regionId the region ID
-     * @return list of sub-areas
-     */
+    /** Returns sub-areas of a region. */
     public static List<SubArea> getSubAreasOfRegion(long regionId) {
         List<SubArea> subAreas = new ArrayList<>();
         for (SubArea area : getAll()) {
@@ -144,22 +85,12 @@ public final class SubAreaManager {
         return subAreas;
     }
 
-    /**
-     * Returns all sub-areas in a specific world.
-     *
-     * @param world the world
-     * @return list of sub-areas
-     */
+    /** Returns all sub-areas in a specific world. */
     public static List<SubArea> getSubAreasInWorld(World world) {
         return getSubAreasInWorld(world.getUID());
     }
 
-    /**
-     * Returns all sub-areas in a specific world.
-     *
-     * @param worldId the world UUID
-     * @return list of sub-areas
-     */
+    /** Returns all sub-areas in a specific world. */
     public static List<SubArea> getSubAreasInWorld(UUID worldId) {
         List<SubArea> result = new ArrayList<>();
         for (SubArea area : getAll()) {
@@ -170,44 +101,26 @@ public final class SubAreaManager {
         return result;
     }
 
-    /**
-     * Returns all sub-area names for a region (useful for GUIs).
-     *
-     * @param region the region
-     * @return list of names
-     */
+    /** Returns all sub-area names for a region (useful for GUIs). */
     public static List<String> getSubAreaNames(Region region) {
         return getSubAreaNames(region.getUniqueId());
     }
 
-    /**
-     * Returns all sub-area names for a region.
-     *
-     * @param regionId the region ID
-     * @return list of names
-     */
+    /** Returns all sub-area names for a region. */
     public static List<String> getSubAreaNames(long regionId) {
         return getSubAreasOfRegion(regionId).stream()
                 .map(SubArea::getName)
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Retrieves the sub-area with the exact ID, or null if none exists.
-     *
-     * @param id the sub-area ID
-     * @return the sub-area, or {@code null}
-     */
+    /** Retrieves the sub-area with the exact ID, or null if none exists. */
     public static SubArea findSubArea(long id) {
         return Homestead.SUBAREA_CACHE.get(id);
     }
 
     /**
-     * Retrieves the sub-area with the exact name (case-insensitive) within a region, or null if none exists.
-     *
-     * @param regionId the region ID
-     * @param name     the sub-area name
-     * @return the sub-area, or {@code null}
+     * Retrieves the sub-area with the exact name (case-insensitive) within a region, or null if none
+     * exists.
      */
     public static SubArea findSubArea(long regionId, String name) {
         for (SubArea area : getAll()) {
@@ -218,22 +131,12 @@ public final class SubAreaManager {
         return null;
     }
 
-    /**
-     * Returns all sub-areas a player is a member of.
-     *
-     * @param player the player
-     * @return list of sub-areas
-     */
+    /** Returns all sub-areas a player is a member of. */
     public static List<SubArea> getPlayerSubAreas(Player player) {
         return getPlayerSubAreas(player.getUniqueId());
     }
 
-    /**
-     * Returns all sub-areas a player is a member of.
-     *
-     * @param playerId the player UUID
-     * @return list of sub-areas
-     */
+    /** Returns all sub-areas a player is a member of. */
     public static List<SubArea> getPlayerSubAreas(UUID playerId) {
         List<Long> subAreaIds = MemberManager.getAllMembersOfPlayer(playerId).stream()
                 .map(RegionMember::getSubAreaId)
@@ -249,22 +152,12 @@ public final class SubAreaManager {
         return result;
     }
 
-    /**
-     * Finds the sub-area containing the given block.
-     *
-     * @param block the block
-     * @return the sub-area, or {@code null}
-     */
+    /** Finds the sub-area containing the given block. */
     public static SubArea findSubAreaHasBlockInside(Block block) {
         return findSubAreaHasLocationInside(block.getLocation());
     }
 
-    /**
-     * Finds the sub-area containing the given location.
-     *
-     * @param location the location
-     * @return the sub-area, or {@code null}
-     */
+    /** Finds the sub-area containing the given location. */
     public static SubArea findSubAreaHasLocationInside(Location location) {
         for (SubArea subArea : getAll()) {
             if (subArea.isLocationInside(location)) {
@@ -274,13 +167,7 @@ public final class SubAreaManager {
         return null;
     }
 
-    /**
-     * Finds the sub-area containing the given location, scoped to a specific region.
-     *
-     * @param location the location
-     * @param regionId the region ID to search within
-     * @return the sub-area, or {@code null}
-     */
+    /** Finds the sub-area containing the given location, scoped to a specific region. */
     public static SubArea findSubAreaByLocationInRegion(Location location, long regionId) {
         for (SubArea subArea : getSubAreasOfRegion(regionId)) {
             if (subArea.isLocationInside(location)) {
@@ -290,43 +177,22 @@ public final class SubAreaManager {
         return null;
     }
 
-    /**
-     * Checks if a location is inside any sub-area on the server.
-     *
-     * @param location the location
-     * @return {@code true} if inside any sub-area
-     */
+    /** Checks if a location is inside any sub-area on the server. */
     public static boolean isLocationInAnySubArea(Location location) {
         return findSubAreaHasLocationInside(location) != null;
     }
 
-    /**
-     * Checks if a block is inside any sub-area on the server.
-     *
-     * @param block the block
-     * @return {@code true} if inside any sub-area
-     */
+    /** Checks if a block is inside any sub-area on the server. */
     public static boolean isBlockInAnySubArea(Block block) {
         return isLocationInAnySubArea(block.getLocation());
     }
 
-    /**
-     * Checks if a player is currently inside a specific sub-area.
-     *
-     * @param player  the player
-     * @param subArea the sub-area
-     * @return {@code true} if the player is inside
-     */
+    /** Checks if a player is currently inside a specific sub-area. */
     public static boolean isPlayerInSubArea(Player player, SubArea subArea) {
         return subArea.isLocationInside(player.getLocation());
     }
 
-    /**
-     * Returns all sub-areas that intersect (overlap) with the given sub-area.
-     *
-     * @param subArea the sub-area to check
-     * @return list of intersecting sub-areas (excluding itself)
-     */
+    /** Returns all sub-areas that intersect (overlap) with the given sub-area. */
     public static List<SubArea> getSubAreasIntersecting(SubArea subArea) {
         List<SubArea> intersecting = new ArrayList<>();
         for (SubArea other : getAll()) {
@@ -338,22 +204,12 @@ public final class SubAreaManager {
         return intersecting;
     }
 
-    /**
-     * Returns all sub-areas in a region that intersect with region chunks.
-     *
-     * @param region the region
-     * @return list of sub-areas that overlap with the region's claimed chunks
-     */
+    /** Returns all sub-areas in a region that intersect with region chunks. */
     public static List<SubArea> getSubAreasIntersectingRegion(Region region) {
         return getSubAreasIntersectingRegion(region.getUniqueId());
     }
 
-    /**
-     * Returns all sub-areas in a region that intersect with region chunks.
-     *
-     * @param regionId the region ID
-     * @return list of sub-areas that overlap with the region's claimed chunks
-     */
+    /** Returns all sub-areas in a region that intersect with region chunks. */
     public static List<SubArea> getSubAreasIntersectingRegion(long regionId) {
         List<SubArea> result = new ArrayList<>();
         List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(regionId);
@@ -379,70 +235,36 @@ public final class SubAreaManager {
         return result;
     }
 
-    /**
-     * Returns the total volume (in blocks) of all sub-areas in a region.
-     *
-     * @param region the region
-     * @return total volume
-     */
+    /** Returns the total volume (in blocks) of all sub-areas in a region. */
     public static int getTotalVolume(Region region) {
         return getTotalVolume(region.getUniqueId());
     }
 
-    /**
-     * Returns the total volume (in blocks) of all sub-areas in a region.
-     *
-     * @param regionId the region ID
-     * @return total volume
-     */
+    /** Returns the total volume (in blocks) of all sub-areas in a region. */
     public static int getTotalVolume(long regionId) {
         return getSubAreasOfRegion(regionId).stream()
                 .mapToInt(SubArea::getVolume)
                 .sum();
     }
 
-    /**
-     * Returns the largest sub-area in a region by volume.
-     *
-     * @param region the region
-     * @return the largest sub-area, or {@code null}
-     */
+    /** Returns the largest sub-area in a region by volume. */
     public static SubArea getLargestSubArea(Region region) {
         return getLargestSubArea(region.getUniqueId());
     }
 
-    /**
-     * Returns the largest sub-area in a region by volume.
-     *
-     * @param regionId the region ID
-     * @return the largest sub-area, or {@code null}
-     */
+    /** Returns the largest sub-area in a region by volume. */
     public static SubArea getLargestSubArea(long regionId) {
         return getSubAreasOfRegion(regionId).stream()
                 .max(Comparator.comparingInt(SubArea::getVolume))
                 .orElse(null);
     }
 
-    /**
-     * Returns sub-areas filtered by volume range.
-     *
-     * @param region    the region
-     * @param minVolume minimum volume (inclusive)
-     * @param maxVolume maximum volume (inclusive)
-     * @return list of matching sub-areas
-     */
+    /** Returns sub-areas filtered by volume range. */
     public static List<SubArea> getSubAreasByVolumeRange(Region region, int minVolume, int maxVolume) {
         return getSubAreasByVolumeRange(region.getUniqueId(), minVolume, maxVolume);
     }
 
-    /**
-     * Returns sub-areas filtered by volume range.
-     *
-     * @param regionId  the region ID
-     * @param minVolume minimum volume (inclusive)
-     * @param maxVolume maximum volume (inclusive)
-     * @return list of matching sub-areas
-     */
+    /** Returns sub-areas filtered by volume range. */
     public static List<SubArea> getSubAreasByVolumeRange(long regionId, int minVolume, int maxVolume) {
         return getSubAreasOfRegion(regionId).stream()
                 .filter(a -> {
@@ -452,12 +274,7 @@ public final class SubAreaManager {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Calculates the center location of a sub-area.
-     *
-     * @param subArea the sub-area
-     * @return the center location, or {@code null} if world is unloaded
-     */
+    /** Calculates the center location of a sub-area. */
     public static Location getSubAreaCenter(SubArea subArea) {
         World world = subArea.getWorld();
         if (world == null) return null;
@@ -468,12 +285,7 @@ public final class SubAreaManager {
         return new Location(world, x, y, z);
     }
 
-    /**
-     * Returns all 8 corner blocks of a sub-area.
-     *
-     * @param subArea the sub-area
-     * @return list of corner locations
-     */
+    /** Returns all 8 corner blocks of a sub-area. */
     public static List<Location> getSubAreaCorners(SubArea subArea) {
         World world = subArea.getWorld();
         if (world == null) return Collections.emptyList();
@@ -493,13 +305,7 @@ public final class SubAreaManager {
         return corners;
     }
 
-    /**
-     * Safely renames a sub-area, ensuring uniqueness within the region.
-     *
-     * @param subArea the sub-area to rename
-     * @param newName the desired name
-     * @return the actual name assigned (may have counter appended)
-     */
+    /** Safely renames a sub-area, ensuring uniqueness within the region. */
     public static String renameSubArea(SubArea subArea, String newName) {
         String actualName = newName;
         int counter = 1;
@@ -513,24 +319,13 @@ public final class SubAreaManager {
         return actualName;
     }
 
-    /**
-     * Resizes a sub-area to new corner points.
-     *
-     * @param subArea the sub-area
-     * @param point1  the new first corner
-     * @param point2  the new second corner
-     */
+    /** Resizes a sub-area to new corner points. */
     public static void resizeSubArea(SubArea subArea, Block point1, Block point2) {
         subArea.setPoint1(point1);
         subArea.setPoint2(point2);
     }
 
-    /**
-     * Expands a sub-area by the given amount in all directions.
-     *
-     * @param subArea the sub-area
-     * @param amount  blocks to expand (must be positive)
-     */
+    /** Expands a sub-area by the given amount in all directions. */
     public static void expandSubArea(SubArea subArea, int amount) {
         if (amount <= 0) return;
 
@@ -544,31 +339,17 @@ public final class SubAreaManager {
         subArea.setPoint2(p2);
     }
 
-    /**
-     * Permanently deletes the specified sub-area and its related members.
-     *
-     * @param id the sub-area ID
-     */
+    /** Permanently deletes the specified sub-area and its related members. */
     public static void deleteSubArea(long id) {
         Homestead.SUBAREA_CACHE.remove(id);
     }
 
-    /**
-     * Deletes all sub-areas belonging to a region.
-     *
-     * @param region the region
-     * @return the number of sub-areas deleted
-     */
+    /** Deletes all sub-areas belonging to a region. */
     public static int deleteSubAreasOfRegion(Region region) {
         return deleteSubAreasOfRegion(region.getUniqueId());
     }
 
-    /**
-     * Deletes all sub-areas belonging to a region.
-     *
-     * @param regionId the region ID
-     * @return the number of sub-areas deleted
-     */
+    /** Deletes all sub-areas belonging to a region. */
     public static int deleteSubAreasOfRegion(long regionId) {
         List<Long> toRemove = getSubAreasOfRegion(regionId).stream()
                 .map(SubArea::getUniqueId)
@@ -585,10 +366,6 @@ public final class SubAreaManager {
 
     /**
      * Checks whether any sub-area in the region already carries the supplied name, ignoring case.
-     *
-     * @param regionId the region ID
-     * @param name     the name to check
-     * @return {@code true} if the name is used
      */
     public static boolean isNameUsed(long regionId, String name) {
         return getAll().stream()
@@ -596,12 +373,8 @@ public final class SubAreaManager {
     }
 
     /**
-     * Removes all sub-areas with invalid references:
-     * - Worlds that no longer exist
-     * - Regions that no longer exist
-     * - Members whose player UUID no longer maps to a known player
-     *
-     * @return number of corrupted sub-areas removed + member fixes
+     * Removes all sub-areas with invalid references: - Worlds that no longer exist - Regions that no
+     * longer exist - Members whose player UUID no longer maps to a known player.
      */
     public static int cleanupInvalidSubAreas() {
         Set<UUID> validWorlds = Bukkit.getWorlds().stream()

@@ -1,6 +1,5 @@
 package me.tayebyassine.homestead.events;
 
-import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
@@ -20,7 +19,7 @@ public final class MemberTaxes {
     }
 
     /**
-     * Trigger event for: Member Taxes
+     * Trigger event for: Member Taxes.
      */
     public static void trigger() {
         for (Region region : RegionManager.getAll()) {

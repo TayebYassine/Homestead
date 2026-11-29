@@ -18,8 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs setmapcolor}) that changes the map color of the current region,
- * or opens the color menu when no color is specified.
+ * Sub-command ({@code /hs setmapcolor}) that changes the map color of the current region, or opens the
+ * color menu when no color is specified.
  */
 public final class SetMapColorSubCmd extends SubCommandBuilder {
 

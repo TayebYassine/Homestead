@@ -20,10 +20,7 @@ import java.util.stream.Collectors;
 
 public final class Formatter {
     /**
-     * Apply placeholders to a string.
-     *
-     * @param string      The string
-     * @param placeholder The placeholders
+     * Applys placeholders to a string.
      */
     public static String applyPlaceholders(String string, Placeholder placeholder) {
         if (placeholder == null) placeholder = new Placeholder();
@@ -46,9 +43,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable {@link Location} string.
-     *
-     * @param location The location
+     * Returns a readable {@link Location} string.
      */
     public static String getLocation(Location location) {
         World world = location.getWorld();
@@ -64,9 +59,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable {@link Chunk} string.
-     *
-     * @param chunk The chunk
+     * Returns a readable {@link Chunk} string.
      */
     public static String getLocationChunk(Chunk chunk) {
         World world = chunk.getWorld();
@@ -81,9 +74,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable balance string.
-     *
-     * @param amount The amount
+     * Returns a readable balance string.
      */
     public static String getBalance(double amount) {
         String balance = NumberUtils.convertToBalance(amount);
@@ -93,9 +84,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable date timestamp string.
-     *
-     * @param date The date timestamp
+     * Returns a readable date/timestamp string.
      */
     public static String getDate(long date) {
         String pattern = Resources.<LanguageFile>get(ResourceType.Language).getFormatterDateFormat();
@@ -112,18 +101,14 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable rate string.
-     *
-     * @param rate The average rating
+     * Returns a readable rate string.
      */
     public static String getRating(double rate) {
         return getRating(Math.round((float) rate));
     }
 
     /**
-     * Get beautiful and readable rate string.
-     *
-     * @param rate The rate, from 1 to 5.
+     * Returns a readable rate string.
      */
     public static String getRating(int rate) {
         if (rate == 0 || rate > 5) {
@@ -140,9 +125,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable remaining time string.
-     *
-     * @param time The remaining time
+     * Returns a readable remaining time string.
      */
     public static String getRemainingTime(long time) {
         long currentTime = System.currentTimeMillis();
@@ -170,9 +153,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable duration string from milliseconds.
-     *
-     * @param millis The duration in milliseconds
+     * Returns a readable duration string from milliseconds.
      */
     public static String getDuration(long millis) {
         if (millis <= 0) {
@@ -201,9 +182,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable {@link OfflinePlayer}'s playtime string.
-     *
-     * @param player The player
+     * Returns a readable {@link OfflinePlayer}'s playtime string.
      */
     public static String getPlayerPlaytime(OfflinePlayer player) {
         long totalMinutes = getPlayerMinutes(player);
@@ -244,14 +223,6 @@ public final class Formatter {
 
     /**
      * Format a private region chat message.
-     * <p>
-     * PlaceholderAPI placeholders in the format are applied for the sender, before
-     * {@code {region}}, {@code {sender}} and {@code {message}} are inserted, so players
-     * can't use placeholders in what they type or in region names.
-     *
-     * @param region  The region the message is sent to
-     * @param sender  The player who sent it
-     * @param message What the player typed
      */
     public static String formatPrivateChat(Region region, Player sender, String message) {
         String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPrivateChat();
@@ -274,9 +245,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable list of regions that a player owns.
-     *
-     * @param player The player
+     * Returns a readable list of regions that a player owns.
      */
     public static String getPlayerOwnedRegions(OfflinePlayer player) {
         List<Region> regions = RegionManager.getRegionsOwnedByPlayer(player);
@@ -293,9 +262,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable list of region that a player is trusted in.
-     *
-     * @param player The player
+     * Returns a readable list of regions trusting a player.
      */
     public static String getPlayerTrustedRegions(OfflinePlayer player) {
         List<Region> regions = RegionManager.getRegionsHasPlayerAsMember(player);
@@ -312,9 +279,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable list of members of a region.
-     *
-     * @param region The region
+     * Returns a readable list of members of a region.
      */
     public static String getMembersOfRegion(Region region) {
         List<RegionMember> members = MemberManager.getMembersOfRegion(region);
@@ -334,9 +299,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable list of regions part of a war.
-     *
-     * @param war The war
+     * Returns a readable list of regions in a war.
      */
     public static String getRegionsOfWar(War war) {
         List<Region> regions = war.getRegions();
@@ -381,7 +344,7 @@ public final class Formatter {
     }
 
     /**
-     * Get the player status; <b>Online</b>, <b>Offline</b>, or server <b>Banned</b>.
+     * Returns the player status; Online , Offline , or server Banned .
      */
     public static String getPlayerStatus(OfflinePlayer player) {
         return Bukkit.getBannedPlayers().contains(player) ? Resources.<LanguageFile>get(ResourceType.Language).getVariableBanned()
@@ -390,9 +353,7 @@ public final class Formatter {
     }
 
     /**
-     * Get beautiful and readable duration "ago" string.
-     *
-     * @param time The date timestamp
+     * Returns a readable duration "ago" string.
      */
     public static String getAgo(long time) {
         long currentTime = System.currentTimeMillis();

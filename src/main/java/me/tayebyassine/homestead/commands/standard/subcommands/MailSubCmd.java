@@ -16,9 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Sub-command ({@code /hs mail}) that sends a mail message to a region.
- */
+/** Sub-command ({@code /hs mail}) that sends a mail message to a region. */
 public final class MailSubCmd extends SubCommandBuilder {
 
     private static final int MAX_MAILS_PER_PLAYER = 10;

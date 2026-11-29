@@ -24,9 +24,6 @@ import java.util.List;
 
 /**
  * Per-member control flag configuration menu.
- *
- * <p>Allows the region owner/operator to toggle control flags (e.g., {@link ControlFlag#MANAGE_SUBAREAS},
- * {@link ControlFlag#UNTRUST_PLAYERS}) for a specific member.</p>
  */
 public final class MemberControlFlagsMenu {
     private static final String MENU_KEY = "region_member_control_flags";

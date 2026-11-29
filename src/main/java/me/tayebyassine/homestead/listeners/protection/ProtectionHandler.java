@@ -2,25 +2,22 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
+import me.tayebyassine.homestead.flags.WorldRules;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.flags.WorldRules;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Tag;
-import org.bukkit.entity.*;
-import org.bukkit.entity.minecart.HopperMinecart;
-import org.bukkit.entity.minecart.StorageMinecart;
-import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.type.Fence;
+import org.bukkit.entity.*;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 /**
- * Base class for region protection handlers providing shared permission
- * checking and material classification helpers.
+ * Base class for region protection handlers providing shared permission checking and material
+ * classification helpers.
  */
 public abstract class ProtectionHandler {
 

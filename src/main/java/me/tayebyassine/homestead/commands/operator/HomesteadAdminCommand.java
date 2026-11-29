@@ -7,8 +7,8 @@ import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 
 /**
- * Admin command ({@code /homesteadadmin}, {@code /hsadmin}) used to manage the plugin
- * and perform administrative operations on regions.
+ * Admin command ({@code /homesteadadmin}, {@code /hsadmin}) used to manage the plugin and perform
+ * administrative operations on regions.
  */
 public final class HomesteadAdminCommand extends CommandBuilder {
 

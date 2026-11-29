@@ -10,11 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Represents a player's membership within a region or sub-area.
- *
- * <p>A member is linked to either a {@link LinkageType#REGION} or a
- * {@link LinkageType#SUBAREA} and carries its own player and control
- * flag bitmasks, join timestamp, and tax tracking timestamp.</p>
+ * A player's membership in a region or sub-area, with its own flags and timestamps.
  */
 public final class RegionMember {
 
@@ -31,22 +27,14 @@ public final class RegionMember {
     private long taxesAt;
 
     /**
-     * Create a member from a Bukkit player.
-     *
-     * @param player    the player
-     * @param type      the linkage type
-     * @param linkageId the region or sub-area ID
+     * Creates a member from a Bukkit player.
      */
     public RegionMember(OfflinePlayer player, LinkageType type, long linkageId) {
         this(player.getUniqueId(), type, linkageId);
     }
 
     /**
-     * Create a member with a generated snowflake ID.
-     *
-     * @param playerId  the player UUID
-     * @param type      the linkage type
-     * @param linkageId the region or sub-area ID
+     * Creates a member with a generated snowflake ID.
      */
     public RegionMember(UUID playerId, LinkageType type, long linkageId) {
         this.id = Homestead.getSnowflake().nextId();
@@ -62,16 +50,7 @@ public final class RegionMember {
     }
 
     /**
-     * Create a member from pre-existing data (deserialization).
-     *
-     * @param id           the snowflake ID
-     * @param playerId     the player UUID
-     * @param type         the linkage type
-     * @param linkageId    the region or sub-area ID
-     * @param playerFlags  the player flags
-     * @param controlFlags the control flags
-     * @param taxesAt      the tax tracking timestamp
-     * @param joinedAt     the join timestamp
+     * Creates a member from stored data, keeping its existing ID and timestamps.
      */
     public RegionMember(long id, UUID playerId, LinkageType type, long linkageId, long playerFlags, long controlFlags, long taxesAt, long joinedAt) {
         this.id = id;
@@ -90,27 +69,21 @@ public final class RegionMember {
     }
 
     /**
-     * Get the unique snowflake ID.
-     *
-     * @return the member ID
+     * Returns the member's snowflake ID.
      */
     public long getUniqueId() {
         return id;
     }
 
     /**
-     * Get the member's UUID.
-     *
-     * @return the player UUID
+     * Returns the member's UUID.
      */
     public @NotNull UUID getPlayerId() {
         return playerId;
     }
 
     /**
-     * Set the member's UUID.
-     *
-     * @param playerId the new player UUID
+     * Sets the member's UUID.
      */
     public void setPlayerId(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -118,9 +91,7 @@ public final class RegionMember {
     }
 
     /**
-     * Get the member as an offline player.
-     *
-     * @return the player, or {@code null} if not found
+     * Returns the member as an offline player, or {@code null} if unavailable.
      */
     public @Nullable OfflinePlayer getPlayer() {
         if (INSTANCE == null) return null;
@@ -129,9 +100,7 @@ public final class RegionMember {
     }
 
     /**
-     * Set the member player.
-     *
-     * @param player the new player
+     * Sets the member from an offline player.
      */
     public void setPlayer(@NotNull OfflinePlayer player) {
         this.playerId = player.getUniqueId();
@@ -139,9 +108,7 @@ public final class RegionMember {
     }
 
     /**
-     * Get the member's name safely. Returns {@code "?"} if not found.
-     *
-     * @return the player's name
+     * Returns the player's name, or {@code "?"} if unknown.
      */
     public @NotNull String getPlayerName() {
         OfflinePlayer player = getPlayer();
@@ -150,27 +117,21 @@ public final class RegionMember {
     }
 
     /**
-     * Get the linkage type (region or sub-area).
-     *
-     * @return the linkage type
+     * Returns whether the member is linked to a region or a sub-area.
      */
     public @NotNull LinkageType getLinkageType() {
         return linkageType;
     }
 
     /**
-     * Get the region ID. Defaults to {@code -1} if linked to a sub-area.
-     *
-     * @return the region ID
+     * Returns the region ID, or {@code -1} when linked to a sub-area.
      */
     public long getRegionId() {
         return regionId;
     }
 
     /**
-     * Set the region ID.
-     *
-     * @param regionId the new region ID
+     * Sets the region ID.
      */
     public void setRegionId(long regionId) {
         this.regionId = regionId;
@@ -178,19 +139,14 @@ public final class RegionMember {
     }
 
     /**
-     * Get the parent region from the cache.
-     *
-     * @return the region, or {@code null} if not found
+     * Returns the parent region, or {@code null} if not found.
      */
     public @Nullable Region getRegion() {
         return RegionManager.findRegion(regionId);
     }
 
     /**
-     * Get the parent region's name safely. Returns {@code "?"} if not
-     * found.
-     *
-     * @return the region name
+     * Returns the parent region's name, or {@code "?"} if not found.
      */
     public @NotNull String getRegionName() {
         Region region = getRegion();
@@ -199,18 +155,14 @@ public final class RegionMember {
     }
 
     /**
-     * Get the sub-area ID. Defaults to {@code -1} if linked to a region.
-     *
-     * @return the sub-area ID
+     * Returns the sub-area ID, or {@code -1} when linked to a region.
      */
     public long getSubAreaId() {
         return subAreaId;
     }
 
     /**
-     * Set the sub-area ID.
-     *
-     * @param subAreaId the new sub-area ID
+     * Sets the sub-area ID.
      */
     public void setSubAreaId(long subAreaId) {
         this.subAreaId = subAreaId;
@@ -218,18 +170,14 @@ public final class RegionMember {
     }
 
     /**
-     * Get the sub-area from the cache.
-     *
-     * @return the sub-area, or {@code null} if not found
+     * Returns the sub-area, or {@code null} if not found.
      */
     public @Nullable SubArea getSubArea() {
         return SubAreaManager.findSubArea(subAreaId);
     }
 
     /**
-     * Get the sub-area's name safely. Returns {@code "?"} if not found.
-     *
-     * @return the sub-area name
+     * Returns the sub-area's name, or {@code "?"} if not found.
      */
     public @NotNull String getSubAreaName() {
         SubArea subArea = getSubArea();
@@ -238,18 +186,14 @@ public final class RegionMember {
     }
 
     /**
-     * Get the player flags bitmask.
-     *
-     * @return the player flags
+     * Returns the player flags bitmask.
      */
     public long getPlayerFlags() {
         return playerFlags;
     }
 
     /**
-     * Set the player flags bitmask.
-     *
-     * @param playerFlags the new flags
+     * Sets the player flags bitmask.
      */
     public void setPlayerFlags(long playerFlags) {
         this.playerFlags = playerFlags;
@@ -257,18 +201,14 @@ public final class RegionMember {
     }
 
     /**
-     * Get the control flags bitmask.
-     *
-     * @return the control flags
+     * Returns the control flags bitmask.
      */
     public long getControlFlags() {
         return controlFlags;
     }
 
     /**
-     * Set the control flags bitmask.
-     *
-     * @param controlFlags the new flags
+     * Sets the control flags bitmask.
      */
     public void setControlFlags(long controlFlags) {
         this.controlFlags = controlFlags;
@@ -276,18 +216,14 @@ public final class RegionMember {
     }
 
     /**
-     * Get the join timestamp.
-     *
-     * @return the epoch-millis timestamp
+     * Returns the join timestamp in epoch millis.
      */
     public long getJoinedAt() {
         return joinedAt;
     }
 
     /**
-     * Set the join timestamp.
-     *
-     * @param joinedAt the new timestamp
+     * Sets the join timestamp.
      */
     public void setJoinedAt(long joinedAt) {
         this.joinedAt = joinedAt;
@@ -295,18 +231,14 @@ public final class RegionMember {
     }
 
     /**
-     * Get the tax tracking timestamp.
-     *
-     * @return the epoch-millis timestamp
+     * Returns the tax tracking timestamp in epoch millis.
      */
     public long getTaxesAt() {
         return taxesAt;
     }
 
     /**
-     * Set the tax tracking timestamp.
-     *
-     * @param taxesAt the new timestamp
+     * Sets the tax tracking timestamp.
      */
     public void setTaxesAt(long taxesAt) {
         this.taxesAt = taxesAt;
@@ -318,17 +250,17 @@ public final class RegionMember {
     }
 
     /**
-     * Identifies whether a member is linked to a region or a sub-area.
+     * Whether a member is linked to a region or a sub-area.
      */
     public enum LinkageType {
 
         /**
-         * Member is linked to a region.
+         * Linked to a region.
          */
         REGION(1),
 
         /**
-         * Member is linked to a sub-area.
+         * Linked to a sub-area.
          */
         SUBAREA(1 << 1);
 
@@ -339,9 +271,7 @@ public final class RegionMember {
         }
 
         /**
-         * Get the numeric value of this linkage type.
-         *
-         * @return the value
+         * Returns the numeric value of this linkage type.
          */
         public int getValue() {
             return value;

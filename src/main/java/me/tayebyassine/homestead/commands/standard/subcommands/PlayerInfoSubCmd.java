@@ -13,8 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs player}) that opens the info menu of a player,
- * or of the sender when no player is specified.
+ * Sub-command ({@code /hs player}) that opens the info menu of a player, or of the sender when no
+ * player is specified.
  */
 public final class PlayerInfoSubCmd extends SubCommandBuilder {
 

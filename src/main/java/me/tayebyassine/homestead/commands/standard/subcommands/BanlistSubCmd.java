@@ -11,8 +11,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs banlist}) that shows the banned players of the current region,
- * optionally as a GUI ({@code /hs banlist gui}).
+ * Sub-command ({@code /hs banlist}) that shows the banned players of the current region, optionally as
+ * a GUI ({@code /hs banlist gui}).
  */
 public final class BanlistSubCmd extends SubCommandBuilder {
 

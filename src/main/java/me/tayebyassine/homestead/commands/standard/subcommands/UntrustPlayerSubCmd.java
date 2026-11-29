@@ -23,8 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs untrust}) that revokes a player's invitation or membership
- * in the current region.
+ * Sub-command ({@code /hs untrust}) that revokes a player's invitation or membership in the current
+ * region.
  */
 public final class UntrustPlayerSubCmd extends SubCommandBuilder {
 

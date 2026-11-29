@@ -27,8 +27,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Handles region protection for block-related world events: placement, destruction,
- * fire, growth, pistons, dispensers, liquids, explosions, and weather.
+ * Handles region protection for block-related world events: placement, destruction, fire, growth,
+ * pistons, dispensers, liquids, explosions, and weather.
  */
 public final class BlockProtectionHandler extends ProtectionHandler implements Listener {
 

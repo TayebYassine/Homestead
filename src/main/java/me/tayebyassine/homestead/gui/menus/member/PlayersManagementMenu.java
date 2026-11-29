@@ -15,11 +15,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.function.BiConsumer;
 
-/**
- * Player management hub for a region.
- *
- * <p>Provides navigation to the members list, banned players list, and invited players list.</p>
- */
+/** Player management hub for a region. */
 public final class PlayersManagementMenu {
     private static final String MENU_KEY = "region_players_management";
 

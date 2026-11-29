@@ -23,6 +23,10 @@ public class RegionLocationUpdateEvent extends APIEvent {
         this.newLocation = newLocation;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull Region getRegion() {
         return region;
     }
@@ -33,10 +37,6 @@ public class RegionLocationUpdateEvent extends APIEvent {
 
     public @Nullable Location getNewLocation() {
         return newLocation;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

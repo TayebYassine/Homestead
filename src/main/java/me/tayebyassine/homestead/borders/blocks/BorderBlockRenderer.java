@@ -18,14 +18,6 @@ import java.util.UUID;
 
 /**
  * Renders region borders using fake block changes sent to individual players.
- * <p>
- * This class creates visual border outlines by sending {@link Player#sendBlockChange(Location, BlockData)}
- * packets to show temporary blocks at chunk boundaries. Each player sees their own independent
- * border visualization, allowing multiple players to view different regions simultaneously.
- * </p>
- *
- * @see FakeBorderRegistry
- * @see ChunkBorder
  */
 public final class BorderBlockRenderer {
 
@@ -35,14 +27,6 @@ public final class BorderBlockRenderer {
 
     /**
      * Shows region borders to a player by sending fake block changes.
-     * <p>
-     * This calculates the outer edges of all chunks in the region and places
-     * border blocks along chunk boundaries that border unclaimed or other regions.
-     * </p>
-     *
-     * @param player the player to show borders to
-     * @param region the region whose borders to display
-     * @throws IllegalArgumentException if player or region is null
      */
     public static void show(Player player, Region region) {
         if (player == null || region == null) {
@@ -80,11 +64,6 @@ public final class BorderBlockRenderer {
 
     /**
      * Removes all fake border blocks shown to a specific player.
-     * <p>
-     * Sends block restoration packets to the player for all borders they currently see.
-     * </p>
-     *
-     * @param player the player whose borders to remove
      */
     public static void removeAll(Player player) {
         if (player == null) return;
@@ -99,11 +78,6 @@ public final class BorderBlockRenderer {
 
     /**
      * Removes all fake border blocks for a specific region.
-     * <p>
-     * Sends block restoration packets to all viewers who had borders for this region.
-     * </p>
-     *
-     * @param region the region to remove borders for
      */
     public static void removeRegion(Region region) {
         removeRegion(region.getUniqueId());
@@ -111,11 +85,6 @@ public final class BorderBlockRenderer {
 
     /**
      * Removes all fake border blocks for a specific region.
-     * <p>
-     * Sends block restoration packets to all viewers who had borders for this region.
-     * </p>
-     *
-     * @param regionId the region ID to remove borders for
      */
     public static void removeRegion(long regionId) {
         Set<FakeBorderRegistry.FakeBorderBlock> blocks = FakeBorderRegistry.removeRegion(regionId);
@@ -129,12 +98,6 @@ public final class BorderBlockRenderer {
 
     /**
      * Checks if a chunk at the given coordinates is NOT claimed by the specified region.
-     *
-     * @param region the region to check against
-     * @param world  the world containing the chunk
-     * @param cx     chunk X coordinate
-     * @param cz     chunk Z coordinate
-     * @return true if the chunk is not claimed by the region
      */
     private static boolean isChunkNotInRegion(Region region, World world, int cx, int cz) {
         return !ChunkManager.isChunkClaimedByRegion(
@@ -145,15 +108,6 @@ public final class BorderBlockRenderer {
 
     /**
      * Adds a vertical column of border blocks along a chunk edge.
-     *
-     * @param batch     the batch to add blocks to
-     * @param player    the viewer
-     * @param region    the region
-     * @param world     the world
-     * @param cx        chunk X coordinate
-     * @param cz        chunk Z coordinate
-     * @param dir       the direction (edge) to render
-     * @param borderMat the border block material
      */
     private static void addBorderColumn(
             Set<FakeBorderRegistry.FakeBorderBlock> batch,

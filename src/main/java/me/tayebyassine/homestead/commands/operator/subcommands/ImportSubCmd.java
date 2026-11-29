@@ -32,8 +32,8 @@ import org.bukkit.command.CommandSender;
 import java.util.*;
 
 /**
- * Admin sub-command ({@code /hsadmin import}) that imports regions and members from
- * another land-claiming plugin.
+ * Admin sub-command ({@code /hsadmin import}) that imports regions and members from another
+ * land-claiming plugin.
  */
 public final class ImportSubCmd extends SubCommandBuilder {
 

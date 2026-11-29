@@ -9,10 +9,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Manages the plugin's persistent log file ({@code logs.txt}).
- *
- * <p>Each entry is prefixed with a timestamp in {@code HH:mm:ss MM/dd/yyyy}
- * format. The file is cleared and re-initialized on every server start.</p>
+ * Manages the plugin's persistent log file ({@code logs.txt}). Each entry is prefixed with a timestamp
+ * in {@code HH:mm:ss MM/dd/yyyy} format.
  */
 public final class LogsFile {
 
@@ -21,8 +19,7 @@ public final class LogsFile {
     private boolean isReady = false;
 
     /**
-     * Create or open the log file, clear its contents, and write the
-     * header banner.
+     * Creates or open the log file, clear its contents, and write the header banner.
      */
     public LogsFile() {
         this.logFile = new File(Homestead.getInstance().getDataFolder(), "logs.txt");
@@ -37,8 +34,7 @@ public final class LogsFile {
     }
 
     /**
-     * Ensure the log file exists on disk. Sets {@link #isReady} to
-     * {@code true} on success.
+     * Ensure the log file exists on disk.
      */
     private void createLogFile() {
         if (!logFile.exists()) {
@@ -54,8 +50,6 @@ public final class LogsFile {
 
     /**
      * Append a timestamped message to the log file.
-     *
-     * @param message the message to write
      */
     public void save(String message) {
         if (!isReady) {
@@ -71,7 +65,7 @@ public final class LogsFile {
     }
 
     /**
-     * Clear all contents of the log file.
+     * Clears all contents of the log file.
      */
     public void clear() {
         if (!isReady) {

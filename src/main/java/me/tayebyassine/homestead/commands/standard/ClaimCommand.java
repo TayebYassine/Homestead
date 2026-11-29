@@ -36,8 +36,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Player command ({@code /claim}) that claims chunks, either from a wand selection
- * or around the player with an optional radius.
+ * Player command ({@code /claim}) that claims chunks, either from a wand selection or around the
+ * player with an optional radius.
  */
 public final class ClaimCommand extends CommandBuilder {
 

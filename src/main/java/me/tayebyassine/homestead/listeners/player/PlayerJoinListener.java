@@ -17,8 +17,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 /**
- * Sends a welcome message to players on join, including the number of unread region logs
- * and pending region invites, when the feature is enabled in the configuration.
+ * Sends a welcome message to players on join, including the number of unread region logs and pending
+ * region invites, when the feature is enabled in the configuration.
  */
 public final class PlayerJoinListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)

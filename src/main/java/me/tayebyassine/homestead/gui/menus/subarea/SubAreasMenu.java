@@ -16,11 +16,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Paginated list of sub-areas within a region.
- *
- * <p>Left-click opens the sub-area management menu for the selected sub-area.</p>
- */
+/** Paginated list of sub-areas within a region. */
 public final class SubAreasMenu {
     private static final String MENU_KEY = "sub_areas";
     private final List<SubArea> subAreas;

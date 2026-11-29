@@ -18,13 +18,8 @@ import java.util.Random;
 import java.util.UUID;
 
 /**
- * Manages the "target region" session for each player.
- *
- * <p>The target region is the region that subsequent actions (claim,
- * unclaim, set spawn, etc.) will operate on. Sessions are stored
- * both in memory and in the player's {@link PersistentDataContainer}
- * so they survive reconnects.
- * </p>
+ * Manages the "target region" session for each player. The target region is the region that subsequent
+ * actions (claim, unclaim, set spawn, etc.) will operate on.
  */
 public final class TargetRegionSession {
 
@@ -38,22 +33,14 @@ public final class TargetRegionSession {
 
 
     /**
-     * Create a new session for the given player targeting a specific
-     * region.
-     *
-     * @param player the player
-     * @param region the region to target
+     * Creates a new session for the given player targeting a specific region.
      */
     public static void newSession(Player player, Region region) {
         putSession(player, region.getUniqueId());
     }
 
     /**
-     * Create a new session for the given player, automatically selecting
-     * the first region they own. If they own no regions, a sentinel value
-     * of {@code -1} is used.
-     *
-     * @param player the player
+     * Creates a new session for the given player, automatically selecting the first region they own.
      */
     public static void newSession(Player player) {
         List<Region> regions = RegionManager.getRegionsOwnedByPlayer(player);
@@ -66,15 +53,7 @@ public final class TargetRegionSession {
     }
 
     /**
-     * Get the target region for the given player.
-     *
-     * <p>If no session exists in memory, the persisted value is loaded. If
-     * auto-set is enabled and the player owns regions, a random one is
-     * selected.
-     * </p>
-     *
-     * @param player the player
-     * @return the target region, or {@code null} if none is set
+     * Returns the target region for the given player.
      */
     public static Region getRegion(OfflinePlayer player) {
         Long session = SESSIONS.get(player.getUniqueId());
@@ -102,31 +81,21 @@ public final class TargetRegionSession {
     }
 
     /**
-     * Check whether the given player has an active target-region session
-     * that resolves to a valid region.
-     *
-     * @param player the player
-     * @return {@code true} if a valid target region is set
+     * Checks whether the given player has an active target-region session that resolves to a valid region.
      */
     public static boolean hasSession(Player player) {
         return SESSIONS.containsKey(player.getUniqueId()) && getRegion(player) != null;
     }
 
     /**
-     * Set the target region for the given player.
-     *
-     * @param player the player
-     * @param region the region to target
+     * Sets the target region for the given player.
      */
     public static void setRegion(OfflinePlayer player, Region region) {
         putSession(player, region.getUniqueId());
     }
 
     /**
-     * Set the target region for the given player by region name.
-     *
-     * @param player     the player
-     * @param regionName the name of the region to target
+     * Sets the target region for the given player by region name.
      */
     public static void setRegion(OfflinePlayer player, String regionName) {
         Region region = RegionManager.findRegion(regionName);
@@ -137,10 +106,7 @@ public final class TargetRegionSession {
     }
 
     /**
-     * Randomly select one of the regions owned by the given player and set
-     * it as the target.
-     *
-     * @param player the player
+     * Randomly select one of the regions owned by the given player and set it as the target.
      */
     public static void randomizeRegion(Player player) {
         List<Region> regions = RegionManager.getRegionsOwnedByPlayer(player);
@@ -155,9 +121,7 @@ public final class TargetRegionSession {
     }
 
     /**
-     * Remove the target-region session for the given player.
-     *
-     * @param player the player
+     * Removes the target-region session for the given player.
      */
     public static void removeSession(Player player) {
         SESSIONS.remove(player.getUniqueId());

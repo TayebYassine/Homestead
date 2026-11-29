@@ -19,16 +19,16 @@ public class PlayerJoinSubAreaEvent extends me.tayebyassine.homestead.api.events
         this.player = player;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull SubArea getSubArea() {
         return subArea;
     }
 
     public @NotNull OfflinePlayer getPlayer() {
         return player;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

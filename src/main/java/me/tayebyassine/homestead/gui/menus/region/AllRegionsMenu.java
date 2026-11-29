@@ -24,10 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Paginated list of all regions visible to the player.
- *
- * <p>Operators can toggle "show all" to see every region; non-operators see only regions they own
- * or are a member of. Left-click opens the region menu, right-click teleports, shift+right-click
- * opens info, and shift+left-click selects the target region.</p>
  */
 public final class AllRegionsMenu {
     private static final String MENU_KEY = "regions";

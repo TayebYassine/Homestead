@@ -12,13 +12,17 @@ import org.jetbrains.annotations.NotNull;
  */
 public class UnbanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
-    private boolean cancelled = false;
     private final Region region;
     private final OfflinePlayer target;
+    private boolean cancelled = false;
 
     public UnbanPlayerEvent(@NotNull Region region, @NotNull OfflinePlayer target) {
         this.region = region;
         this.target = target;
+    }
+
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
     }
 
     public @NotNull Region getRegion() {
@@ -37,10 +41,6 @@ public class UnbanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEv
     @Override
     public void setCancelled(boolean cancel) {
         this.cancelled = cancel;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

@@ -26,9 +26,6 @@ import java.util.Map;
 
 /**
  * Paginated map color picker for regions with dynamic map support.
- *
- * <p>Displays available color options as stained glass panes with hex codes. Selected color
- * is highlighted with an enchant glint.</p>
  */
 public final class MapColorMenu {
     private static final String MENU_KEY = "map_color";

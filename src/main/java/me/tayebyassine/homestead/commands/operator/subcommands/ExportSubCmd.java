@@ -13,8 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Admin sub-command ({@code /hsadmin export}) that exports all plugin data from the active
- * database provider into a target provider, asynchronously.
+ * Admin sub-command ({@code /hsadmin export}) that exports all plugin data from the active database
+ * provider into a target provider, asynchronously.
  */
 public final class ExportSubCmd extends SubCommandBuilder {
 
@@ -39,7 +39,7 @@ public final class ExportSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (Homestead.database.getProvider() == provider) {
+        if (Homestead.DATABASE.getProvider() == provider) {
             Logger.error("Provider already in use.");
             return true;
         }

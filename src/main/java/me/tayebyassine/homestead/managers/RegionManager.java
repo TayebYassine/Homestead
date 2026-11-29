@@ -23,7 +23,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * A utility class that manages {@link Region}.
+ * Manages {@link Region} instances stored in the region cache.
  */
 public final class RegionManager {
     private RegionManager() {
@@ -31,11 +31,7 @@ public final class RegionManager {
     }
 
     /**
-     * Creates a region, optionally ensuring the name is unique by appending a counter.
-     *
-     * @param name   the region name
-     * @param player the owner of the region
-     * @return the created region
+     * Creates a region, appending a counter until the name is unique.
      */
     public static Region createRegion(String name, OfflinePlayer player) {
         String newName = name;
@@ -63,38 +59,28 @@ public final class RegionManager {
     }
 
     /**
-     * Returns the total number of regions in the server.
-     *
-     * @return region count
+     * Returns the total number of regions.
      */
     public static int getRegionCount() {
         return getAll().size();
     }
 
     /**
-     * Returns a list of every loaded region, directly from dynamic cache.
-     *
-     * @return list of all regions
+     * Returns every loaded region directly from the cache.
      */
     public static List<Region> getAll() {
         return Homestead.REGION_CACHE.getAll();
     }
 
     /**
-     * Retrieves the region with the exact ID, or null if none exists.
-     *
-     * @param id the region ID
-     * @return the region, or {@code null}
+     * Returns the region with the given ID, or {@code null} if none exists.
      */
     public static Region findRegion(long id) {
         return Homestead.REGION_CACHE.get(id);
     }
 
     /**
-     * Retrieves the region with the exact name (case-insensitive), or null if none exists.
-     *
-     * @param name the region name
-     * @return the region, or {@code null}
+     * Returns the region with the given name, ignoring case, or {@code null}.
      */
     public static Region findRegion(String name) {
         for (Region region : getAll()) {
@@ -106,9 +92,7 @@ public final class RegionManager {
     }
 
     /**
-     * Returns all region names for tab-completion purposes.
-     *
-     * @return list of region names
+     * Returns all region names for tab completion.
      */
     public static List<String> getRegionNames() {
         return getAll().stream()
@@ -117,9 +101,7 @@ public final class RegionManager {
     }
 
     /**
-     * Returns a random region from the cache.
-     *
-     * @return a random region, or {@code null} if none exist
+     * Returns a random region, or {@code null} if none exist.
      */
     public static Region getRandomRegion() {
         List<Region> all = getAll();
@@ -129,8 +111,6 @@ public final class RegionManager {
 
     /**
      * Returns every unique owner across all regions.
-     *
-     * @return list of owner players
      */
     public static List<OfflinePlayer> getAllOwners() {
         return getAll().stream()
@@ -142,9 +122,6 @@ public final class RegionManager {
 
     /**
      * Searches regions by name containing the given text (case-insensitive).
-     *
-     * @param query the search query
-     * @return list of matching regions
      */
     public static List<Region> searchRegions(String query) {
         String lower = query.toLowerCase();
@@ -155,8 +132,6 @@ public final class RegionManager {
 
     /**
      * Supplies all regions sorted alphabetically by name.
-     *
-     * @return sorted list of regions
      */
     public static List<Region> sortRegionsAlpha() {
         List<Region> regions = getAll();
@@ -166,8 +141,6 @@ public final class RegionManager {
 
     /**
      * Alias for {@link #sortRegionsAlpha()} with a more descriptive name.
-     *
-     * @return regions sorted alphabetically
      */
     public static List<Region> getRegionsSortedByName() {
         return sortRegionsAlpha();
@@ -175,10 +148,6 @@ public final class RegionManager {
 
     /**
      * Produces a list ordered by the requested metric.
-     * Ordering is descending for numeric criteria, ascending for creation date.
-     *
-     * @param type the sorting method
-     * @return sorted list of regions
      */
     public static List<Region> sortRegions(RegionSorting type) {
         return switch (type) {
@@ -204,9 +173,6 @@ public final class RegionManager {
 
     /**
      * Permanently deletes the specified region and all related data.
-     * If configured, all linked chunks are regenerated via FastAsyncWorldEdit.
-     *
-     * @param id     the region ID
      */
     public static void deleteRegion(long id) {
         Region region = findRegion(id);
@@ -271,10 +237,6 @@ public final class RegionManager {
 
     /**
      * Merges all data from one region into another and deletes the source region.
-     * Transfers bank balance, chunks, sub-areas, and members.
-     *
-     * @param from the region to merge from (will be deleted)
-     * @param to   the region to merge into
      */
     public static void mergeRegions(Region from, Region to) {
         if (from.getUniqueId() == to.getUniqueId()) {
@@ -305,10 +267,6 @@ public final class RegionManager {
 
     /**
      * Safely renames a region, ensuring the new name is unique.
-     *
-     * @param region  the region to rename
-     * @param newName the desired new name
-     * @return the actual name assigned (may have counter appended)
      */
     public static String renameRegion(Region region, String newName) {
         String actualName = newName;
@@ -325,11 +283,6 @@ public final class RegionManager {
 
     /**
      * Sends a private chat message to all online members and the owner of a region.
-     * Optionally logs the message if configured.
-     *
-     * @param region  the region to chat in
-     * @param author  the player sending the message
-     * @param message the message content
      */
     public static void sendPrivateChat(Region region, Player author, String message) {
         List<Player> receivers = MemberManager.getOnlineMembers(region);
@@ -351,9 +304,6 @@ public final class RegionManager {
 
     /**
      * Checks if a region has no chunks and no members (essentially empty).
-     *
-     * @param region the region
-     * @return {@code true} if the region is empty
      */
     public static boolean isRegionEmpty(Region region) {
         return ChunkManager.getChunksOfRegion(region.getUniqueId()).isEmpty()
@@ -362,9 +312,6 @@ public final class RegionManager {
 
     /**
      * Returns how many milliseconds ago the region was created.
-     *
-     * @param region the region
-     * @return age in milliseconds
      */
     public static long getRegionAge(Region region) {
         return System.currentTimeMillis() - region.getCreatedAt();
@@ -373,9 +320,6 @@ public final class RegionManager {
 
     /**
      * Supplies every region whose owner matches the given player.
-     *
-     * @param player the player
-     * @return list of owned regions
      */
     public static List<Region> getRegionsOwnedByPlayer(OfflinePlayer player) {
         return getRegionsOwnedByPlayer(player.getUniqueId());
@@ -383,9 +327,6 @@ public final class RegionManager {
 
     /**
      * Supplies every region whose owner matches the given UUID.
-     *
-     * @param ownerId the owner UUID
-     * @return list of owned regions
      */
     public static List<Region> getRegionsOwnedByPlayer(UUID ownerId) {
         return getAll().stream()
@@ -395,9 +336,6 @@ public final class RegionManager {
 
     /**
      * Supplies every region that lists the given player as a member.
-     *
-     * @param player the player
-     * @return list of regions
      */
     public static List<Region> getRegionsHasPlayerAsMember(OfflinePlayer player) {
         return getRegionsHasPlayerAsMember(player.getUniqueId());
@@ -405,9 +343,6 @@ public final class RegionManager {
 
     /**
      * Supplies every region that lists the given player as a member.
-     *
-     * @param playerId the player UUID
-     * @return list of regions
      */
     public static List<Region> getRegionsHasPlayerAsMember(UUID playerId) {
         List<Region> regions = new ArrayList<>();
@@ -421,8 +356,6 @@ public final class RegionManager {
 
     /**
      * Supplies regions flagged as public (passthrough + teleport-spawn).
-     *
-     * @return list of public regions
      */
     public static List<Region> getPublicRegions() {
         List<Region> regions = new ArrayList<>();
@@ -436,10 +369,6 @@ public final class RegionManager {
 
     /**
      * Tests whether the player's current chunk is claimed by the supplied region.
-     *
-     * @param player the player
-     * @param region the region
-     * @return {@code true} if the player is inside the region
      */
     public static boolean isPlayerInsideRegion(Player player, Region region) {
         Chunk location = player.getLocation().getChunk();
@@ -450,9 +379,6 @@ public final class RegionManager {
 
     /**
      * Returns all regions in a specific world.
-     *
-     * @param world the world
-     * @return list of regions with chunks in that world
      */
     public static List<Region> getRegionsInWorld(World world) {
         return getRegionsInWorld(world.getUID());
@@ -460,9 +386,6 @@ public final class RegionManager {
 
     /**
      * Returns all regions in a specific world.
-     *
-     * @param worldId the world UUID
-     * @return list of regions with chunks in that world
      */
     public static List<Region> getRegionsInWorld(UUID worldId) {
         Set<Long> regionIds = ChunkManager.getChunksInWorld(worldId).stream()
@@ -479,10 +402,6 @@ public final class RegionManager {
 
     /**
      * Returns regions within a chunk radius of a location.
-     *
-     * @param location    the center location
-     * @param chunkRadius the radius in chunks
-     * @return list of nearby regions
      */
     public static List<Region> getRegionsNearLocation(Location location, int chunkRadius) {
         World world = location.getWorld();
@@ -511,9 +430,6 @@ public final class RegionManager {
 
     /**
      * Returns the region that owns the chunk at the given location.
-     *
-     * @param location the location
-     * @return the region, or {@code null} if unclaimed
      */
     public static Region getRegionAtLocation(Location location) {
         if (location.getWorld() == null) return null;
@@ -522,9 +438,6 @@ public final class RegionManager {
 
     /**
      * Returns the region that owns the given chunk.
-     *
-     * @param chunk the chunk
-     * @return the region, or {@code null} if unclaimed
      */
     public static Region getRegionAtChunk(Chunk chunk) {
         RegionChunk rc = ChunkManager.findChunk(chunk);
@@ -534,10 +447,6 @@ public final class RegionManager {
 
     /**
      * Returns regions with bank balance within a range.
-     *
-     * @param min minimum bank balance (inclusive)
-     * @param max maximum bank balance (inclusive)
-     * @return list of regions
      */
     public static List<Region> getRegionsByBankRange(double min, double max) {
         return getAll().stream()
@@ -547,8 +456,6 @@ public final class RegionManager {
 
     /**
      * Returns the sum of all region bank balances.
-     *
-     * @return total server wealth in regions
      */
     public static double getTotalServerBank() {
         return getAll().stream()
@@ -558,8 +465,6 @@ public final class RegionManager {
 
     /**
      * Returns the average bank balance across all regions.
-     *
-     * @return average balance, or {@code 0.0} if no regions
      */
     public static double getAverageBank() {
         List<Region> all = getAll();
@@ -569,8 +474,6 @@ public final class RegionManager {
 
     /**
      * Returns the richest region.
-     *
-     * @return the region with the highest bank balance, or {@code null}
      */
     public static Region getRichestRegion() {
         return getAll().stream()
@@ -580,8 +483,6 @@ public final class RegionManager {
 
     /**
      * Returns the poorest region.
-     *
-     * @return the region with the lowest bank balance, or {@code null}
      */
     public static Region getPoorestRegion() {
         return getAll().stream()
@@ -591,8 +492,6 @@ public final class RegionManager {
 
     /**
      * Supplies only regions that have a welcome sign configured.
-     *
-     * @return list of regions with welcome signs
      */
     public static List<Region> getRegionsWithWelcomeSigns() {
         List<Region> filtered = new ArrayList<>();
@@ -606,8 +505,6 @@ public final class RegionManager {
 
     /**
      * Supplies owners of regions that possess a welcome sign.
-     *
-     * @return list of players who own regions with welcome signs
      */
     public static List<OfflinePlayer> getPlayersWithRegionsHasWelcomeSigns() {
         List<OfflinePlayer> filtered = new ArrayList<>();
@@ -621,8 +518,6 @@ public final class RegionManager {
 
     /**
      * Returns regions that have at least one sub-area.
-     *
-     * @return list of regions with sub-areas
      */
     public static List<Region> getRegionsWithSubAreas() {
         Set<Long> regionIds = SubAreaManager.getAll().stream()
@@ -639,8 +534,6 @@ public final class RegionManager {
 
     /**
      * Returns regions that have at least one member.
-     *
-     * @return list of regions with members
      */
     public static List<Region> getRegionsWithMembers() {
         return getAll().stream()
@@ -650,8 +543,6 @@ public final class RegionManager {
 
     /**
      * Returns regions that have at least one ban.
-     *
-     * @return list of regions with bans
      */
     public static List<Region> getRegionsWithBans() {
         return getAll().stream()
@@ -661,8 +552,6 @@ public final class RegionManager {
 
     /**
      * Returns regions that have pending invites.
-     *
-     * @return list of regions with invites
      */
     public static List<Region> getRegionsWithInvites() {
         return getAll().stream()
@@ -672,9 +561,6 @@ public final class RegionManager {
 
     /**
      * Returns regions with no activity (no logs) since a given timestamp.
-     *
-     * @param since the timestamp threshold
-     * @return list of inactive regions
      */
     public static List<Region> getInactiveRegions(long since) {
         return getAll().stream()
@@ -687,9 +573,6 @@ public final class RegionManager {
 
     /**
      * Returns regions whose upkeep is due (upkeepAt &lt;= current time + buffer).
-     *
-     * @param bufferMillis buffer time in milliseconds
-     * @return list of regions needing upkeep
      */
     public static List<Region> getRegionsNeedingUpkeep(long bufferMillis) {
         long threshold = System.currentTimeMillis() + bufferMillis;
@@ -700,10 +583,6 @@ public final class RegionManager {
 
     /**
      * Checks if a region can afford its upkeep based on current bank balance.
-     *
-     * @param region     the region
-     * @param upkeepCost the upkeep cost
-     * @return {@code true} if bank >= upkeep cost
      */
     public static boolean canAffordUpkeep(Region region, double upkeepCost) {
         return region.getBank() >= upkeepCost;
@@ -711,10 +590,6 @@ public final class RegionManager {
 
     /**
      * Computes the 1-based rank of a region within the given sorting; 0 if not found.
-     *
-     * @param type the sorting method
-     * @param id   the region ID
-     * @return 1-based rank, or {@code 0} if not found
      */
     public static int getRank(RegionSorting type, long id) {
         List<Region> regions = sortRegions(type);
@@ -728,10 +603,6 @@ public final class RegionManager {
 
     /**
      * Averages the region's ranks across all metrics to give a global standing.
-     * Missing regions in a category count as last place.
-     *
-     * @param id the region ID
-     * @return average rank across all categories
      */
     public static int getGlobalRank(long id) {
         Region target = findRegion(id);
@@ -756,21 +627,15 @@ public final class RegionManager {
 
     /**
      * Checks whether any region already carries the supplied name, ignoring case.
-     *
-     * @param name the name to check
-     * @return {@code true} if the name is used
      */
     public static boolean isNameUsed(String name) {
         return findRegion(name) != null;
     }
 
     /**
-     * Removes all regions with invalid references:<br>
-     * - Owners whose UUID no longer maps to a known player<br>
-     * - Worlds that no longer exist (for spawn location and welcome sign)<br><br>
-     * Also cleans invalid spawn locations and welcome signs.
-     *
-     * @return number of corrupted regions removed + fixes applied
+     * Removes all regions with invalid references: - Owners whose UUID no longer maps to a known player -
+     * Worlds that no longer exist (for spawn location and welcome sign) Also cleans invalid spawn
+     * locations and welcome signs.
      */
     public static int cleanupInvalidRegions() {
         List<Long> toRemove = new ArrayList<>();

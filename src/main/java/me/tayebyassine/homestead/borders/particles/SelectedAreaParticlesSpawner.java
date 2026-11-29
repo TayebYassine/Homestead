@@ -18,18 +18,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Handles particle spawning around a selected cuboid area for a specific player.
- * <p>
- * Visualizes a selection by spawning dust particles along all
- * twelve edges of the cuboid defined by two corner blocks.
- * </p>
- * <p>
- * Task auto-cancels after 1 minute to prevent resource leaks from abandoned selections.
- * </p>
- *
- * @see ChunkParticlesSpawner
- * @see SeBlock
- * @see TaskHandle
+ * Handles particle spawning around a selected cuboid area for a specific player. Visualizes a
+ * selection by spawning dust particles along all twelve edges of the cuboid defined by two corner
+ * blocks.
  */
 public final class SelectedAreaParticlesSpawner {
 
@@ -41,26 +32,15 @@ public final class SelectedAreaParticlesSpawner {
     private volatile SeBlock secondBlock;
 
     /**
-     * Creates or updates the particle spawner for the given player using raw
-     * {@link Block} corners.
-     *
-     * @param player      the player to show the selection border for
-     * @param firstBlock  one corner of the selected area
-     * @param secondBlock the opposite corner of the selected area
-     * @throws IllegalArgumentException if player is null
+     * Creates or updates the particle spawner for the given player using raw {@link Block} corners.
      */
     public SelectedAreaParticlesSpawner(Player player, Block firstBlock, Block secondBlock) {
         this(player, new SeBlock(firstBlock), new SeBlock(secondBlock));
     }
 
     /**
-     * Creates or updates the particle spawner for the given player using
-     * {@link SeBlock} corners (serializable block positions).
-     *
-     * @param player      the player to show the selection border for
-     * @param firstBlock  one corner of the selected area
-     * @param secondBlock the opposite corner of the selected area
-     * @throws IllegalArgumentException if player is null
+     * Creates or updates the particle spawner for the given player using {@link SeBlock} corners
+     * (serializable block positions).
      */
     public SelectedAreaParticlesSpawner(Player player, SeBlock firstBlock, SeBlock secondBlock) {
         if (player == null) {
@@ -85,8 +65,6 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Cancels the particle task for the given player.
-     *
-     * @param player the player whose task to cancel
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
@@ -98,19 +76,13 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Checks if a particle task is currently running for the given player.
-     *
-     * @param player the player to check
-     * @return true if a task is running
      */
     public static boolean isTaskRunning(Player player) {
         return player != null && ACTIVE_SPAWNERS.containsKey(player.getUniqueId());
     }
 
     /**
-     * Gets the current spawner instance for a player, if any.
-     *
-     * @param player the player
-     * @return the spawner, or null if none
+     * Returns the current spawner instance for a player, if any.
      */
     public static SelectedAreaParticlesSpawner getSpawner(Player player) {
         return player != null ? ACTIVE_SPAWNERS.get(player.getUniqueId()) : null;
@@ -118,13 +90,6 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Updates the selection corners for an existing spawner.
-     * <p>
-     * If no spawner exists for the player, this does nothing.
-     * </p>
-     *
-     * @param player      the player
-     * @param firstBlock  new first corner
-     * @param secondBlock new second corner
      */
     public static void updateSelection(Player player, SeBlock firstBlock, SeBlock secondBlock) {
         SelectedAreaParticlesSpawner spawner = getSpawner(player);
@@ -136,9 +101,6 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Spawns dust particles along all twelve edges of the selected cuboid.
-     * <p>
-     * Particles are spawned at block centers (offset by 0.5) for visual alignment.
-     * </p>
      */
     public void spawnParticles() {
         SeBlock fb = this.firstBlock;
@@ -186,11 +148,6 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Spawns a single dust particle at the given block coordinates.
-     *
-     * @param x           block X
-     * @param y           block Y
-     * @param z           block Z
-     * @param dustOptions particle appearance
      */
     private void spawnDustParticle(int x, int y, int z, DustOptions dustOptions) {
         Location location = new Location(player.getWorld(), x + 0.5, y + 0.5, z + 0.5);
@@ -199,9 +156,6 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Starts the repeating particle task with auto-timeout.
-     * <p>
-     * Task runs every 20 ticks (1 second) and auto-cancels after 1 minute.
-     * </p>
      */
     private void startRepeatingEffect() {
         Homestead instance = Homestead.getInstance();

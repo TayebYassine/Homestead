@@ -18,11 +18,7 @@ public final class DynamicMaps {
     }
 
     /**
-     * Apply or create new instances for each web map renderer plugin.
-     * <p>
-     * Targets: <b>dynmap</b>, <b>Pl3xMap</b>, <b>squaremap</b>, and <b>BlueMap</b>
-     *
-     * @param instance Homestead's instance
+     * Applys or create new instances for each web map renderer plugin.
      */
     public static void trigger(Homestead instance) {
         if (DYNMAP_INSTANCE == null) {

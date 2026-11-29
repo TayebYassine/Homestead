@@ -15,12 +15,12 @@ public class BulkDeleteInvitesEvent extends me.tayebyassine.homestead.api.events
         this.region = region;
     }
 
-    public @NotNull Region getRegion() {
-        return region;
-    }
-
     public static HandlerList getHandlerList() {
         return HANDLERS;
+    }
+
+    public @NotNull Region getRegion() {
+        return region;
     }
 
     @Override

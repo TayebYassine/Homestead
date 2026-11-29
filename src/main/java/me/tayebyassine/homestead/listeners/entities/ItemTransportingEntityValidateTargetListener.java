@@ -21,7 +21,8 @@ import org.bukkit.event.Listener;
 public final class ItemTransportingEntityValidateTargetListener implements Listener {
 
     /**
-     * @return {@code true} if the Paper {@code ItemTransportingEntityValidateTargetEvent} is available on the server.
+     * Returns {@code true} if the Paper {@code ItemTransportingEntityValidateTargetEvent} is available on
+     * the server.
      */
     public static boolean isClassFound() {
         try {

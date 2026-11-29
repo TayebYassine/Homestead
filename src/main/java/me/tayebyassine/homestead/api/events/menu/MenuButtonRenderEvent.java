@@ -6,11 +6,10 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
- * Fired when a button is being rendered in a Homestead menu, before the player sees it.
- * Cancel this event to remove the button from the menu, or modify the ItemStack to change its appearance.
+ * Fired when a button is being rendered in a Homestead menu, before the player sees it. Cancel this
+ * event to remove the button from the menu, or modify the ItemStack to change its appearance.
  */
 public class MenuButtonRenderEvent extends APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
@@ -27,16 +26,42 @@ public class MenuButtonRenderEvent extends APIEvent implements Cancellable {
         this.item = item;
     }
 
-    public @NotNull Player getPlayer() { return player; }
-    public @NotNull String getMenuKey() { return menuKey; }
-    public int getSlot() { return slot; }
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
 
-    public @NotNull ItemStack getItem() { return item; }
-    public void setItem(@NotNull ItemStack item) { this.item = item; }
+    public @NotNull Player getPlayer() {
+        return player;
+    }
 
-    @Override public boolean isCancelled() { return cancelled; }
-    @Override public void setCancelled(boolean cancel) { this.cancelled = cancel; }
+    public @NotNull String getMenuKey() {
+        return menuKey;
+    }
 
-    @Override public HandlerList getHandlers() { return HANDLERS; }
-    public static HandlerList getHandlerList() { return HANDLERS; }
+    public int getSlot() {
+        return slot;
+    }
+
+    public @NotNull ItemStack getItem() {
+        return item;
+    }
+
+    public void setItem(@NotNull ItemStack item) {
+        this.item = item;
+    }
+
+    @Override
+    public boolean isCancelled() {
+        return cancelled;
+    }
+
+    @Override
+    public void setCancelled(boolean cancel) {
+        this.cancelled = cancel;
+    }
+
+    @Override
+    public HandlerList getHandlers() {
+        return HANDLERS;
+    }
 }

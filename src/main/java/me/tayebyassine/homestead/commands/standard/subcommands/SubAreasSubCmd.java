@@ -41,8 +41,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Sub-command ({@code /hs subareas}) that manages the sub-areas of the current region:
- * create, configure, and manage their players and flags.
+ * Sub-command ({@code /hs subareas}) that manages the sub-areas of the current region: create,
+ * configure, and manage their players and flags.
  */
 public final class SubAreasSubCmd extends SubCommandBuilder {
 

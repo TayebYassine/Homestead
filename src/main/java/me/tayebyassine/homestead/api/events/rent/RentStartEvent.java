@@ -11,22 +11,26 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Fired when a rent is started and money is exchanged.
- * Cancel to prevent the rental from being created.
+ * Fired when a rent is started and money is exchanged. Cancel to prevent the rental from being
+ * created.
  */
 public class RentStartEvent extends APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
-    private boolean cancelled = false;
     private final Region region;
     private final SubArea subArea;
     private final OfflinePlayer renter;
     private final SeRent rent;
+    private boolean cancelled = false;
 
     public RentStartEvent(@NotNull Region region, @Nullable SubArea subArea, @NotNull OfflinePlayer renter, @NotNull SeRent rent) {
         this.region = region;
         this.subArea = subArea;
         this.renter = renter;
         this.rent = rent;
+    }
+
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
     }
 
     public @NotNull Region getRegion() {
@@ -43,10 +47,6 @@ public class RentStartEvent extends APIEvent implements Cancellable {
 
     public @NotNull SeRent getRent() {
         return rent;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

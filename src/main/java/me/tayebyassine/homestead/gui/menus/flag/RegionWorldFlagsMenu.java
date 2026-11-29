@@ -26,9 +26,6 @@ import java.util.List;
 
 /**
  * World flag configuration menu for a region.
- *
- * <p>Allows toggling world flags (e.g., explosions, fire spread, mob spawning) that affect the
- * region's world behavior.</p>
  */
 public final class RegionWorldFlagsMenu {
     private static final String MENU_KEY = "region_world_flags";

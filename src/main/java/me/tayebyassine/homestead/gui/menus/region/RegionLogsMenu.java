@@ -23,9 +23,6 @@ import java.util.function.BiConsumer;
 
 /**
  * Paginated region activity log viewer.
- *
- * <p>Displays all log entries with mark-as-read (left-click) and delete (right-click) actions.
- * Includes bulk "mark all read" and "delete all" action buttons.</p>
  */
 public final class RegionLogsMenu {
     private static final String MENU_KEY = "region_logs";

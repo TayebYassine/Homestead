@@ -31,9 +31,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Utility methods for player-related operations: teleportation, operator checks and, most
- * importantly, the resolution of {@link PlayerFlag}/{@link ControlFlag} permissions inside regions
- * and sub-areas.
+ * Utility methods for player-related operations: teleportation, operator checks and, most importantly,
+ * the resolution of {@link PlayerFlag}/{@link ControlFlag} permissions inside regions and sub-areas.
  */
 public final class PlayerUtility {
     public static final Set<PlayerFlag> RENT_FLAGS_SET = Set.of(
@@ -75,9 +74,6 @@ public final class PlayerUtility {
 
     /**
      * Teleports the player to the center of the given chunk.
-     *
-     * @param player the player to teleport
-     * @param chunk  the destination chunk
      */
     public static void teleportPlayerToChunk(Player player, Chunk chunk) {
         Location location = ChunkUtility.getLocation(player, chunk);
@@ -86,11 +82,8 @@ public final class PlayerUtility {
     }
 
     /**
-     * Teleports the player to the given location, using the async API on Folia and the
-     * synchronous API on Spigot/PaperMC.
-     *
-     * @param player   the player to teleport
-     * @param location the destination location (no-op if {@code null})
+     * Teleports the player to the given location, using the async API on Folia and the synchronous API on
+     * Spigot/PaperMC.
      */
     public static void teleportPlayer(Player player, Location location) {
         if (location == null) return;
@@ -103,11 +96,8 @@ public final class PlayerUtility {
     }
 
     /**
-     * Returns whether the player is considered a Homestead operator (OP or holding the
-     * {@code homestead.operator} permission).
-     *
-     * @param player the player to check
-     * @return {@code true} if the player is an operator
+     * Returns whether the player is considered a Homestead operator
+     * (OP or holding the {@code homestead.operator} permission).
      */
     public static boolean isOperator(Player player) {
         if (player.isOp()) return true;
@@ -115,7 +105,7 @@ public final class PlayerUtility {
     }
 
     /**
-     * @return {@code true} if the offline player is an OP.
+     * Returns {@code true} if the offline player is an OP.
      */
     public static boolean isOperator(OfflinePlayer player) {
         return player.isOp();
@@ -131,18 +121,6 @@ public final class PlayerUtility {
 
     /**
      * Checks whether the given player has the specified player flag in the target region.
-     * If the player lacks the permission, a cooldown-gated info message is sent,
-     * except for the {@code TAKE_FALL_DAMAGE} flag where no message is shown.
-     * <p>
-     * Resolution order:<br>
-     * 1. If the player is the active renter of the region, permissions are granted for all flags except {@code PVP}.<br>
-     * 2. Otherwise, if the player is a member, the member flags are used.<br>
-     * 3. Otherwise, the region's global player flags are used.<br>
-     *
-     * @param regionId The region ID
-     * @param player   The player to fetch
-     * @param flag     The PlayerFlag to check
-     * @return {@code true} If the action is allowed; {@code false} otherwise
      */
     public static boolean hasPermissionFlag(long regionId, Player player, PlayerFlag flag, boolean notify) {
         Region region = RegionManager.findRegion(regionId);
@@ -178,8 +156,8 @@ public final class PlayerUtility {
     }
 
     /**
-     * Resolves a player flag inside a sub-area, falling back to the parent region when the
-     * sub-area does not exist. See {@link #hasPermissionFlag(long, long, Player, PlayerFlag, boolean)}.
+     * Resolves a player flag inside a sub-area, falling back to the parent region when the sub-area does
+     * not exist.
      */
     public static boolean hasPermissionFlag(Region region, SubArea subArea,
                                             Player player, PlayerFlag flag, boolean notify) {
@@ -233,15 +211,6 @@ public final class PlayerUtility {
 
     /**
      * Checks whether the player has the given {@link ControlFlag} in the region.
-     *
-     * <p>Operators and the region owner always pass. Members are evaluated against their control-flag
-     * set; non-members are denied. A cooldown-gated denial message is shown when the check fails.</p>
-     *
-     * @param regionId the region ID
-     * @param player   the player to check
-     * @param flag     the control flag required
-     * @param notify   whether to display a denial message to the player
-     * @return {@code true} if the player may perform the controlled action
      */
     public static boolean hasControlPermissionFlag(long regionId, Player player, ControlFlag flag, boolean notify) {
         Region region = RegionManager.findRegion(regionId);
@@ -292,9 +261,6 @@ public final class PlayerUtility {
     /**
      * Returns the player's primary permission group, or {@code null} when the limits method is not
      * {@link LimitMethod#GROUPS} or no permissions provider is available.
-     *
-     * @param player the player to query
-     * @return the primary group name, or {@code null}
      */
     public static String getPlayerGroup(OfflinePlayer player) {
         if (Limits.getLimitsMethod() != LimitMethod.GROUPS) return null;
@@ -315,7 +281,7 @@ public final class PlayerUtility {
     }
 
     /**
-     * @return {@code true} if both players share the same {@link UUID}.
+     * Returns {@code true} if both players share the same {@link UUID}.
      */
     public static boolean equals(OfflinePlayer p1, OfflinePlayer p2) {
         return p1.getUniqueId().equals(p2.getUniqueId());

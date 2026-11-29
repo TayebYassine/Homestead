@@ -9,11 +9,6 @@ import java.util.UUID;
 
 /**
  * Serializable representation of a location with full precision.
- *
- * <p>Stores the world UUID, double-precision coordinates, and yaw/pitch
- * so the location can be persisted as a comma-separated string and later
- * deserialized back into a Bukkit {@link Location}.
- * </p>
  */
 public final class SeLocation {
 
@@ -25,37 +20,21 @@ public final class SeLocation {
     private float pitch;
 
     /**
-     * Create a serializable location from a Bukkit location.
-     *
-     * @param location the location to copy from
+     * Creates a serializable location from a Bukkit location.
      */
     public SeLocation(Location location) {
         this(location.getWorld(), location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
     }
 
     /**
-     * Create a serializable location from a world and coordinates.
-     *
-     * @param world the world
-     * @param x     the x coordinate
-     * @param y     the y coordinate
-     * @param z     the z coordinate
-     * @param yaw   the yaw rotation
-     * @param pitch the pitch rotation
+     * Creates a serializable location from a world and coordinates.
      */
     public SeLocation(World world, double x, double y, double z, float yaw, float pitch) {
         this(world.getUID(), x, y, z, yaw, pitch);
     }
 
     /**
-     * Create a serializable location from a world UUID and coordinates.
-     *
-     * @param worldId the world UUID
-     * @param x       the x coordinate
-     * @param y       the y coordinate
-     * @param z       the z coordinate
-     * @param yaw     the yaw rotation
-     * @param pitch   the pitch rotation
+     * Creates a serializable location from a world UUID and coordinates.
      */
     public SeLocation(UUID worldId, double x, double y, double z, float yaw, float pitch) {
         this.worldId = worldId;
@@ -68,12 +47,6 @@ public final class SeLocation {
 
     /**
      * Deserialize a location from its comma-separated string form.
-     *
-     * @param serialized the string in the format
-     *                   {@code worldId,x,y,z,yaw,pitch}
-     * @return the deserialized location, or {@code null} if the world no
-     * longer exists
-     * @throws IllegalArgumentException if the format is invalid
      */
     public static SeLocation deserialize(@NotNull String serialized) {
         String[] split = serialized.split(",");
@@ -97,126 +70,98 @@ public final class SeLocation {
     }
 
     /**
-     * Get the world UUID.
-     *
-     * @return the world UUID
+     * Returns the world UUID.
      */
     public UUID getWorldId() {
         return worldId;
     }
 
     /**
-     * Set the world UUID.
-     *
-     * @param worldId the new world UUID
+     * Sets the world UUID.
      */
     public void setWorldId(UUID worldId) {
         this.worldId = worldId;
     }
 
     /**
-     * Get the Bukkit world.
-     *
-     * @return the world, or {@code null} if it no longer exists
+     * Returns the Bukkit world.
      */
     public World getWorld() {
         return Bukkit.getWorld(this.worldId);
     }
 
     /**
-     * Set the world from a Bukkit world reference.
-     *
-     * @param world the world
+     * Sets the world from a Bukkit world reference.
      */
     public void setWorld(World world) {
         this.worldId = world.getUID();
     }
 
     /**
-     * Get the x coordinate.
-     *
-     * @return the x coordinate
+     * Returns the x coordinate.
      */
     public double getX() {
         return x;
     }
 
     /**
-     * Set the x coordinate.
-     *
-     * @param x the new x coordinate
+     * Sets the x coordinate.
      */
     public void setX(double x) {
         this.x = x;
     }
 
     /**
-     * Get the y coordinate.
-     *
-     * @return the y coordinate
+     * Returns the y coordinate.
      */
     public double getY() {
         return y;
     }
 
     /**
-     * Set the y coordinate.
-     *
-     * @param y the new y coordinate
+     * Sets the y coordinate.
      */
     public void setY(double y) {
         this.y = y;
     }
 
     /**
-     * Get the z coordinate.
-     *
-     * @return the z coordinate
+     * Returns the z coordinate.
      */
     public double getZ() {
         return z;
     }
 
     /**
-     * Set the z coordinate.
-     *
-     * @param z the new z coordinate
+     * Sets the z coordinate.
      */
     public void setZ(double z) {
         this.z = z;
     }
 
     /**
-     * Get the yaw rotation.
-     *
-     * @return the yaw in degrees
+     * Returns the yaw rotation.
      */
     public float getYaw() {
         return yaw;
     }
 
     /**
-     * Set the yaw rotation.
-     *
-     * @param yaw the new yaw in degrees
+     * Sets the yaw rotation.
      */
     public void setYaw(float yaw) {
         this.yaw = yaw;
     }
 
     /**
-     * Get the pitch rotation.
-     *
-     * @return the pitch in degrees
+     * Returns the pitch rotation.
      */
     public float getPitch() {
         return pitch;
     }
 
     /**
-     * Set the pitch rotation.
-     *
-     * @param pitch the new pitch in degrees
+     * Sets the pitch rotation.
      */
     public void setPitch(float pitch) {
         this.pitch = pitch;
@@ -224,9 +169,6 @@ public final class SeLocation {
 
     /**
      * Serialise the location to a comma-separated string.
-     *
-     * @return the encoded string in the format
-     * {@code worldId,x,y,z,yaw,pitch}
      */
     public String serialize() {
         return String.format("%s,%s,%s,%s,%s,%s",
@@ -241,9 +183,6 @@ public final class SeLocation {
 
     /**
      * Convert this serializable location to a Bukkit location.
-     *
-     * @return the Bukkit location, or {@code null} if the world no
-     * longer exists
      */
     public Location toBukkit() {
         World world = getWorld();

@@ -22,6 +22,10 @@ public class RegionDescriptionUpdateEvent extends APIEvent {
         this.newDescription = newDescription;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull Region getRegion() {
         return region;
     }
@@ -32,10 +36,6 @@ public class RegionDescriptionUpdateEvent extends APIEvent {
 
     public @Nullable String getNewDescription() {
         return newDescription;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

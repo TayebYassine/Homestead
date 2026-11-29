@@ -22,6 +22,10 @@ public class RegionDisplaynameUpdateEvent extends APIEvent {
         this.newDisplayname = newDisplayname;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull Region getRegion() {
         return region;
     }
@@ -32,10 +36,6 @@ public class RegionDisplaynameUpdateEvent extends APIEvent {
 
     public @Nullable String getNewDisplayname() {
         return newDisplayname;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

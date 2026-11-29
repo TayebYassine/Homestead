@@ -14,9 +14,7 @@ import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-/**
- * Sub-command ({@code /hs storage}) that opens the storage of the current region.
- */
+/** Sub-command ({@code /hs storage}) that opens the storage of the current region. */
 public final class StorageSubCmd extends SubCommandBuilder {
 
     public StorageSubCmd() {

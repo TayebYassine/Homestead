@@ -9,12 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Represents a war between multiple regions.
- *
- * <p>A war tracks participating regions by ID, a shared prize pool, and
- * a start timestamp. When only one region remains, {@link #getWinner()}
- * returns it as the victor.
- * </p>
+ * Represents a war between multiple regions. A war tracks participating regions by ID, a shared prize
+ * pool, and a start timestamp.
  */
 public final class War {
 
@@ -32,9 +28,7 @@ public final class War {
     private long timeout;
 
     /**
-     * Create a new war with a generated snowflake ID.
-     *
-     * @param name the war name
+     * Creates a new war with a generated snowflake ID.
      */
     public War(String name) {
         this.id = Homestead.getSnowflake().nextId();
@@ -52,10 +46,7 @@ public final class War {
     }
 
     /**
-     * Create a new war with initial participating regions.
-     *
-     * @param name      the war name
-     * @param regionIds the participating region IDs
+     * Creates a new war with initial participating regions.
      */
     public War(String name, List<Long> regionIds) {
         this(name);
@@ -63,20 +54,7 @@ public final class War {
     }
 
     /**
-     * Create a war from pre-existing data (deserialisation).
-     *
-     * @param id            the snowflake ID
-     * @param name          the war name
-     * @param displayName   the display name
-     * @param description   the description
-     * @param regionIds     the participating region IDs
-     * @param prize         the prize pool
-     * @param startedAt     the start timestamp
-     * @param wagerType     the wager type
-     * @param killsToWin    kills needed to win (ownership wars)
-     * @param attackerKills attacker's current kill count
-     * @param defenderKills defender's current kill count
-     * @param timeout       timeout timestamp (0 = no timeout)
+     * Creates a war from pre-existing data (deserialisation).
      */
     public War(long id, String name, String displayName, String description, List<Long> regionIds,
                double prize, long startedAt, WagerType wagerType, int killsToWin,
@@ -96,27 +74,21 @@ public final class War {
     }
 
     /**
-     * Get the unique snowflake ID.
-     *
-     * @return the war ID
+     * Returns the unique snowflake ID.
      */
     public long getUniqueId() {
         return id;
     }
 
     /**
-     * Get the war name.
-     *
-     * @return the name
+     * Returns the war name.
      */
     public @NotNull String getName() {
         return name;
     }
 
     /**
-     * Set the war name.
-     *
-     * @param name the new name
+     * Sets the war name.
      */
     public void setName(@NotNull String name) {
         this.name = name;
@@ -124,18 +96,14 @@ public final class War {
     }
 
     /**
-     * Get the display name. Falls back to the name if not set.
-     *
-     * @return the display name
+     * Returns the display name.
      */
     public @NotNull String getDisplayName() {
         return displayName == null ? name : displayName;
     }
 
     /**
-     * Set the display name.
-     *
-     * @param displayName the new display name, or {@code null} to clear
+     * Sets the display name.
      */
     public void setDisplayName(@Nullable String displayName) {
         this.displayName = displayName;
@@ -143,18 +111,14 @@ public final class War {
     }
 
     /**
-     * Get the description.
-     *
-     * @return the description, or {@code null} if not set
+     * Returns the description.
      */
     public @Nullable String getDescription() {
         return description;
     }
 
     /**
-     * Set the description.
-     *
-     * @param description the new description, or {@code null} to clear
+     * Sets the description.
      */
     public void setDescription(@Nullable String description) {
         this.description = description;
@@ -162,9 +126,7 @@ public final class War {
     }
 
     /**
-     * Get a copy of the participating region IDs.
-     *
-     * @return a list of region IDs
+     * Returns a copy of the participating region IDs.
      */
     public List<Long> getRegionIds() {
         return new ArrayList<>(regionIds);
@@ -172,8 +134,6 @@ public final class War {
 
     /**
      * Replace all participating region IDs.
-     *
-     * @param regionIds the new list of region IDs
      */
     public void setRegionIds(List<Long> regionIds) {
         this.regionIds.clear();
@@ -182,10 +142,7 @@ public final class War {
     }
 
     /**
-     * Get all participating regions from the cache.
-     *
-     * @return a list of resolved regions (missing IDs are silently
-     * omitted)
+     * Returns all participating regions from the cache.
      */
     public List<Region> getRegions() {
         List<Region> regions = new ArrayList<>();
@@ -200,9 +157,7 @@ public final class War {
     }
 
     /**
-     * Add a region to the war. Ignored if already present.
-     *
-     * @param regionId the region ID to add
+     * Adds a region to the war.
      */
     public void addRegionId(long regionId) {
         if (!this.regionIds.contains(regionId)) {
@@ -212,9 +167,7 @@ public final class War {
     }
 
     /**
-     * Remove a region from the war.
-     *
-     * @param regionId the region ID to remove
+     * Removes a region from the war.
      */
     public void removeRegionId(long regionId) {
         if (this.regionIds.remove(regionId)) {
@@ -223,18 +176,14 @@ public final class War {
     }
 
     /**
-     * Get the prize pool.
-     *
-     * @return the prize amount
+     * Returns the prize pool.
      */
     public double getPrize() {
         return prize;
     }
 
     /**
-     * Set the prize pool.
-     *
-     * @param prize the new prize amount
+     * Sets the prize pool.
      */
     public void setPrize(double prize) {
         this.prize = prize;
@@ -242,18 +191,14 @@ public final class War {
     }
 
     /**
-     * Get the start timestamp.
-     *
-     * @return the epoch-millis timestamp
+     * Returns the start timestamp.
      */
     public long getStartedAt() {
         return startedAt;
     }
 
     /**
-     * Set the start timestamp.
-     *
-     * @param startedAt the new timestamp
+     * Sets the start timestamp.
      */
     public void setStartedAt(long startedAt) {
         this.startedAt = startedAt;
@@ -261,18 +206,14 @@ public final class War {
     }
 
     /**
-     * Get the wager type.
-     *
-     * @return the wager type
+     * Returns the wager type.
      */
     public @NotNull WagerType getWagerType() {
         return wagerType;
     }
 
     /**
-     * Set the wager type.
-     *
-     * @param wagerType the new wager type
+     * Sets the wager type.
      */
     public void setWagerType(@NotNull WagerType wagerType) {
         this.wagerType = wagerType;
@@ -280,18 +221,14 @@ public final class War {
     }
 
     /**
-     * Get the number of kills needed to win an ownership war.
-     *
-     * @return kills to win
+     * Returns the number of kills needed to win an ownership war.
      */
     public int getKillsToWin() {
         return killsToWin;
     }
 
     /**
-     * Set the number of kills needed to win.
-     *
-     * @param killsToWin the kills threshold
+     * Sets the number of kills needed to win.
      */
     public void setKillsToWin(int killsToWin) {
         this.killsToWin = killsToWin;
@@ -299,18 +236,14 @@ public final class War {
     }
 
     /**
-     * Get the attacker's current kill count.
-     *
-     * @return attacker kills
+     * Returns the attacker's current kill count.
      */
     public int getAttackerKills() {
         return attackerKills;
     }
 
     /**
-     * Set the attacker's kill count.
-     *
-     * @param attackerKills the kill count
+     * Sets the attacker's kill count.
      */
     public void setAttackerKills(int attackerKills) {
         this.attackerKills = attackerKills;
@@ -318,18 +251,14 @@ public final class War {
     }
 
     /**
-     * Get the defender's current kill count.
-     *
-     * @return defender kills
+     * Returns the defender's current kill count.
      */
     public int getDefenderKills() {
         return defenderKills;
     }
 
     /**
-     * Set the defender's kill count.
-     *
-     * @param defenderKills the kill count
+     * Sets the defender's kill count.
      */
     public void setDefenderKills(int defenderKills) {
         this.defenderKills = defenderKills;
@@ -337,18 +266,14 @@ public final class War {
     }
 
     /**
-     * Get the timeout timestamp for ownership wars.
-     *
-     * @return timeout epoch-millis, or 0 if no timeout
+     * Returns the timeout timestamp for ownership wars.
      */
     public long getTimeout() {
         return timeout;
     }
 
     /**
-     * Set the timeout timestamp.
-     *
-     * @param timeout the timeout epoch-millis, or 0 to clear
+     * Sets the timeout timestamp.
      */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
@@ -356,20 +281,14 @@ public final class War {
     }
 
     /**
-     * Check if this war has timed out.
-     *
-     * @return {@code true} if timeout is set and has passed
+     * Checks if this war has timed out.
      */
     public boolean hasTimedOut() {
         return timeout > 0 && System.currentTimeMillis() >= timeout;
     }
 
     /**
-     * Get the winning region. A region wins when it is the last one
-     * remaining.
-     *
-     * @return the winning region, or {@code null} if the war is still in
-     * progress
+     * Returns the winning region.
      */
     public @Nullable Region getWinner() {
         if (regionIds.size() == 1) {

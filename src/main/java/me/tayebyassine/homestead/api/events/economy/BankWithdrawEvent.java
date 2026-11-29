@@ -18,16 +18,16 @@ public class BankWithdrawEvent extends me.tayebyassine.homestead.api.events.APIE
         this.amount = amount;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull Region getRegion() {
         return region;
     }
 
     public double getAmount() {
         return amount;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

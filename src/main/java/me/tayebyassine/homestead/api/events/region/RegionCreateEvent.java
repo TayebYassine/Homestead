@@ -13,13 +13,17 @@ import org.jetbrains.annotations.NotNull;
  */
 public class RegionCreateEvent extends APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
-    private boolean cancelled = false;
     private final Region region;
     private final OfflinePlayer player;
+    private boolean cancelled = false;
 
     public RegionCreateEvent(@NotNull Region region, @NotNull OfflinePlayer player) {
         this.region = region;
         this.player = player;
+    }
+
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
     }
 
     public @NotNull Region getRegion() {
@@ -28,10 +32,6 @@ public class RegionCreateEvent extends APIEvent implements Cancellable {
 
     public @NotNull OfflinePlayer getPlayer() {
         return player;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

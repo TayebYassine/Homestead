@@ -18,183 +18,141 @@ public final class RegionsFile extends ResourceFile {
     }
 
     /**
-     * Whether invalid data should be cleaned up on startup.
-     *
-     * @return {@code true} if clean-startup is enabled, defaults to {@code true}
+     * Returns whether invalid data is cleaned up on startup.
      */
     public boolean isCleanStartupEnabled() {
         return getBoolean("clean-startup", true);
     }
 
     /**
-     * Whether the instant trust-acceptance system is enabled.
-     *
-     * @return {@code true} if trust acceptance is skipped, defaults to {@code false}
+     * Returns whether trust acceptance is skipped.
      */
     public boolean isInstantTrustSystemEnabled() {
         return getBoolean("special-feat.ignore-trust-acceptance-system");
     }
 
     /**
-     * Whether players should be teleported back to region spawn when
-     * entering the End exit portal.
-     *
-     * @return {@code true} if teleportation is active, defaults to {@code false}
+     * Returns whether players are teleported back to region spawn when entering the End exit portal.
      */
     public boolean teleportPlayersBackToTegionSpawnWhenEnteringEndExitPortal() {
         return getBoolean("special-feat.teleport-players-back-to-region-spawn-when-entering-end-exit-portal");
     }
 
     /**
-     * Whether region protection should be ignored for actions in disabled worlds.
-     *
-     * @return {@code true} to bypass protection, defaults to {@code false}
+     * Returns whether region protection is ignored for actions in disabled worlds.
      */
     public boolean isRegionProtectionDisabledInDisabledWorlds() {
         return getBoolean("special-feat.ignore-region-protection-if-action-in-disabled-world");
     }
 
     /**
-     * Whether TNT should only explode below sea level inside regions.
-     *
-     * @return {@code true} to restrict TNT, defaults to {@code false}
+     * Returns whether TNT only explodes below sea level inside regions.
      */
     public boolean isTntRestrictedToBelowSeaLevel() {
         return getBoolean("special-feat.tnt-explodes-only-below-sea-level");
     }
 
     /**
-     * The price charged per claimed chunk.
-     *
-     * @return chunk price, defaults to {@code 0.0}
+     * Returns the price charged per claimed chunk.
      */
     public double getChunkPrice() {
         return getDouble("chunk-price");
     }
 
     /**
-     * Whether the join welcome message is enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether the join welcome message is enabled.
      */
     public boolean isWelcomeMessageEnabled() {
         return getBoolean("welcome-message.enabled");
     }
 
     /**
-     * The welcome message sent to players on join.
-     *
-     * @return welcome message text
+     * Returns the welcome message sent to players on join.
      */
     public String getWelcomeMessage() {
         return getString("welcome-message.message");
     }
 
     /**
-     * Whether the welcome-sign feature is enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether the welcome-sign feature is enabled.
      */
     public boolean isWelcomeSignEnabled() {
         return getBoolean("welcome-signs.enabled");
     }
 
     /**
-     * Whether enter/exit region messages are enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether enter/exit region messages are enabled.
      */
     public boolean isEnterExitRegionMessageEnabled() {
         return getBoolean("enter-exit-region-message.enabled");
     }
 
     /**
-     * The message delivery type (e.g. {@code "chat"}, {@code "title"},
-     * {@code "actionbar"}).
-     *
-     * @return the message type string
+     * Returns the message delivery type, such as {@code "chat"} or {@code "title"}.
      */
     public String getEnterExitRegionMessageType() {
         return getString("enter-exit-region-message.type");
     }
 
     /**
-     * The title lines shown when a player enters a region.
-     *
-     * @return title lines, never {@code null}
+     * Returns the title lines shown when a player enters a region.
      */
     public List<String> getRegionEnterTitle() {
         return getStringList("enter-exit-region-message.messages.enter.title");
     }
 
     /**
-     * The action-bar message shown when a player enters a region.
-     *
-     * @return action-bar text
+     * Returns the action-bar message shown when a player enters a region.
      */
     public String getRegionEnterActionbar() {
         return getString("enter-exit-region-message.messages.enter.actionbar");
     }
 
     /**
-     * The chat message shown when a player enters a region.
-     *
-     * @return chat message text
+     * Returns the chat message shown when a player enters a region.
      */
     public String getRegionEnterChat() {
         return getString("enter-exit-region-message.messages.enter.chat");
     }
 
     /**
-     * The title lines shown when a player exits a region.
-     *
-     * @return title lines, never {@code null}
+     * Returns the title lines shown when a player exits a region.
      */
     public List<String> getRegionExitTitle() {
         return getStringList("enter-exit-region-message.messages.exit.title");
     }
 
     /**
-     * The action-bar message shown when a player exits a region.
-     *
-     * @return action-bar text
+     * Returns the action-bar message shown when a player exits a region.
      */
     public String getRegionExitActionbar() {
         return getString("enter-exit-region-message.messages.exit.actionbar");
     }
 
     /**
-     * The chat message shown when a player exits a region.
-     *
-     * @return chat message text
+     * Returns the chat message shown when a player exits a region.
      */
     public String getRegionExitChat() {
         return getString("enter-exit-region-message.messages.exit.chat");
     }
 
     /**
-     * Whether the chunk-border visualisation is enabled.
-     *
-     * @return {@code true} if borders are active, defaults to {@code false}
+     * Returns whether the chunk-border visualisation is enabled.
      */
     public boolean isBordersEnabled() {
         return getBoolean("borders.enabled");
     }
 
     /**
-     * The block type used for chunk borders.
-     *
-     * @return the material name string
+     * Returns the block type used for chunk borders.
      */
     public String getBordersBlockType() {
         return getString("borders.block-type");
     }
 
     /**
-     * The RGB colour list for a specific dust-colour type.
-     *
-     * @param type the dust colour category
-     * @return RGB values as an {@link org.bukkit.Color}
+     * Returns the RGB colour for a dust-colour type, falling back to white when three values are not
+     * configured.
      */
     public Color getDustColor(DustColorType type) {
         List<Integer> rgb = getIntegerList("borders.dust-colors." + type.getName());
@@ -207,63 +165,49 @@ public final class RegionsFile extends ResourceFile {
     }
 
     /**
-     * The particle dust size for border visualisation.
-     *
-     * @return dust size, defaults to {@code 3.0F}
+     * Returns the particle dust size for border visualisation.
      */
     public float getDustSize() {
         return getFloat("borders.dust-size", 3.0F);
     }
 
     /**
-     * Whether the adjacent-chunks rule is enabled (auto-claim neighbours).
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether the adjacent-chunks rule auto-claims neighbouring chunks.
      */
     public boolean isAdjacentChunksRuleEnabled() {
         return getBoolean("adjacent-chunks");
     }
 
     /**
-     * Whether the sub-area system is enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether the sub-area system is enabled.
      */
     public boolean isSubAreasEnabled() {
         return getBoolean("sub-areas.enabled");
     }
 
     /**
-     * Whether the member-reward system is enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether the member-reward system is enabled.
      */
     public boolean isRewardsEnabled() {
         return getBoolean("rewards.enabled");
     }
 
     /**
-     * The chunk bonus awarded per trusted member.
-     *
-     * @return bonus chunks per member, defaults to {@code 0}
+     * Returns the chunk bonus awarded per trusted member.
      */
     public int getRewardChunksPerMember() {
         return getInt("rewards.for-each-member.chunks", 0);
     }
 
     /**
-     * The sub-area bonus awarded per trusted member.
-     *
-     * @return bonus sub-areas per member, defaults to {@code 0}
+     * Returns the sub-area bonus awarded per trusted member.
      */
     public int getRewardSubAreasPerMember() {
         return getInt("rewards.for-each-member.subareas", 0);
     }
 
     /**
-     * The list of play-time reward definitions.
-     *
-     * @return list of reward maps, never {@code null}
+     * Returns the play-time reward definitions.
      */
     @SuppressWarnings("unchecked")
     public List<Map<?, ?>> getRewardsByPlaytime() {
@@ -271,18 +215,14 @@ public final class RegionsFile extends ResourceFile {
     }
 
     /**
-     * Whether the region barrel-storage feature is enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether the region barrel-storage feature is enabled.
      */
     public boolean isRegionStorageEnabled() {
         return getBoolean("storage.enabled");
     }
 
     /**
-     * The storage barrel size (valid Bukkit inventory sizes).
-     *
-     * @return storage size, clamped to a valid Bukkit size, defaults to {@code 27}
+     * Returns the storage barrel size, falling back to {@code 27} when the configured size is invalid.
      */
     public int getRegionStorageSize() {
         int size = getInt("storage.size");
@@ -295,314 +235,245 @@ public final class RegionsFile extends ResourceFile {
     }
 
     /**
-     * Whether the region renting system is enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether the region renting system is enabled.
      */
     public boolean isRentingEnabled() {
         return getBoolean("renting.enabled");
     }
 
     /**
-     * The default rent price per chunk.
-     *
-     * @return default price, defaults to {@code 1500.0}
+     * Returns the default rent price per chunk.
      */
     public double getDefaultRentPrice() {
         return getDouble("renting.price.default", 1500.0);
     }
 
     /**
-     * The minimum allowed rent price per chunk.
-     *
-     * @return minimum price, defaults to {@code 500.0}
+     * Returns the minimum allowed rent price per chunk.
      */
     public double getMinRentPrice() {
         return getDouble("renting.price.min", 500.0);
     }
 
     /**
-     * The maximum allowed rent price per chunk.
-     *
-     * @return maximum price, defaults to {@code 10_000_000.0}
+     * Returns the maximum allowed rent price per chunk.
      */
     public double getMaxRentPrice() {
         return getDouble("renting.price.max", 10_000_000.0);
     }
 
     /**
-     * The default rent duration in days.
-     *
-     * @return default days, defaults to {@code 7}
+     * Returns the default rent duration in days.
      */
     public int getDefaultRentDays() {
         return getInt("renting.duration.default", 7);
     }
 
     /**
-     * The minimum allowed rent duration in days.
-     *
-     * @return minimum days, defaults to {@code 1}
+     * Returns the minimum allowed rent duration in days.
      */
     public int getMinRentDays() {
         return getInt("renting.duration.min", 1);
     }
 
     /**
-     * The maximum allowed rent duration in days.
-     *
-     * @return maximum days, defaults to {@code 84}
+     * Returns the maximum allowed rent duration in days.
      */
     public int getMaxRentDays() {
         return getInt("renting.duration.max", 84);
     }
 
     /**
-     * The default security deposit amount.
-     *
-     * @return default deposit, defaults to {@code 500.0}
+     * Returns the default security deposit amount.
      */
     public double getDefaultSecurityDeposit() {
         return getDouble("renting.security-deposit.default", 500.0);
     }
 
     /**
-     * The minimum allowed security deposit.
-     *
-     * @return minimum deposit, defaults to {@code 0.0}
+     * Returns the minimum allowed security deposit.
      */
     public double getMinSecurityDeposit() {
         return getDouble("renting.security-deposit.min", 0.0);
     }
 
     /**
-     * The maximum allowed security deposit.
-     *
-     * @return maximum deposit, defaults to {@code 100_000.0}
+     * Returns the maximum allowed security deposit.
      */
     public double getMaxSecurityDeposit() {
         return getDouble("renting.security-deposit.max", 100_000.0);
     }
 
     /**
-     * The number of days' notice required before vacating a rented region.
-     *
-     * @return notice days, defaults to {@code 3}
+     * Returns the number of days' notice required before vacating a rented region.
      */
     public int getNoticeToVacateDays() {
         return getInt("renting.notice-to-vacate", 3);
     }
 
     /**
-     * Whether the member-tax system is enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether the member-tax system is enabled.
      */
     public boolean isTaxesEnabled() {
         return getBoolean("taxes.enabled");
     }
 
     /**
-     * The minimum allowed member tax rate.
-     *
-     * @return minimum tax, defaults to {@code 0.0}
+     * Returns the minimum allowed member tax rate.
      */
     public double getMinTax() {
         return getDouble("taxes.min-tax");
     }
 
     /**
-     * The maximum allowed member tax rate.
-     *
-     * @return maximum tax, defaults to {@code 0.0}
+     * Returns the maximum allowed member tax rate.
      */
     public double getMaxTax() {
         return getDouble("taxes.max-tax");
     }
 
     /**
-     * The interval (in minutes) between tax collection ticks.
-     *
-     * @return tax timer in minutes, defaults to {@code 0}
+     * Returns the interval in minutes between tax collection ticks.
      */
     public int getTaxTimer() {
         return getInt("taxes.tax-timer");
     }
 
     /**
-     * Whether the upkeep (region-cost) system is enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether the upkeep (region-cost) system is enabled.
      */
     public boolean isUpkeepEnabled() {
         return getBoolean("upkeep.enabled");
     }
 
     /**
-     * The interval (in minutes) between upkeep ticks.
-     *
-     * @return upkeep timer in minutes, defaults to {@code 0}
+     * Returns the interval in minutes between upkeep ticks.
      */
     public int getUpkeepTimer() {
         return getInt("upkeep.upkeep-timer");
     }
 
     /**
-     * The upkeep cost charged per claimed chunk.
-     *
-     * @return per-chunk cost, defaults to {@code 0.0}
+     * Returns the upkeep cost charged per claimed chunk.
      */
     public double getUpkeepPerChunk() {
         return getDouble("upkeep.per-chunk");
     }
 
     /**
-     * The delay (in minutes) before the first upkeep charge after a region
-     * is created.
-     *
-     * @return start-upkeep delay in minutes, defaults to {@code 0}
+     * Returns the delay in minutes before the first upkeep charge after a region is created.
      */
     public int getStartUpkeep() {
         return getInt("upkeep.start-upkeep");
     }
 
     /**
-     * Whether the war system is enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether the war system is enabled.
      */
     public boolean isWarsEnabled() {
         return getBoolean("wars.enabled");
     }
 
     /**
-     * The minimum war prize amount.
-     *
-     * @return minimum prize, defaults to {@code 0.0}
+     * Returns the minimum war prize amount.
      */
     public double getMinWarPrize() {
         return getDouble("wars.min-prize");
     }
 
     /**
-     * The maximum war prize amount.
-     *
-     * @return maximum prize, defaults to {@code 0.0}
+     * Returns the maximum war prize amount.
      */
     public double getMaxWarPrize() {
         return getDouble("wars.max-prize");
     }
 
     /**
-     * Whether winners keep their inventory on death during a war.
-     *
-     * @return {@code true} to keep inventory, defaults to {@code false}
+     * Returns whether winners keep their inventory on death during a war.
      */
     public boolean isWarKeepInventory() {
         return getBoolean("wars.keep-inventory");
     }
 
     /**
-     * Whether the winning player receives a player head on kill during a war.
-     *
-     * @return {@code true} to give heads, defaults to {@code false}
+     * Returns whether the winning player receives a player head on kill during a war.
      */
     public boolean isWarGiveHead() {
         return getBoolean("wars.give-head");
     }
 
     /**
-     * The broadcast delivery type for war events (e.g. {@code "chat"}).
-     *
-     * @return broadcast type string
+     * Returns the broadcast delivery type for war events, such as {@code "chat"}.
      */
     public String getWarBroadcastType() {
         return getString("wars.broadcast-type");
     }
 
     /**
-     * List of player flags that will be set to Allow during a war.
-     *
-     * @return list of player flags
+     * Returns the player flags set to Allow during a war.
      */
-    public List<String> getOverriddenFlagsDuringWar() { return getStringList("wars.override-flags"); }
+    public List<String> getOverriddenFlagsDuringWar() {
+        return getStringList("wars.override-flags");
+    }
 
     /**
-     * Whether ownership wager wars are enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code true}
+     * Returns whether ownership wager wars are enabled.
      */
     public boolean isOwnershipWarsEnabled() {
         return getBoolean("wars.ownership-wars.enabled", true);
     }
 
     /**
-     * The default number of kills needed to win an ownership war.
-     *
-     * @return default kills to win, defaults to {@code 10}
+     * Returns the default number of kills needed to win an ownership war.
      */
     public int getDefaultOwnershipKillsToWin() {
         return getInt("wars.ownership-wars.default-kills-to-win", 10);
     }
 
     /**
-     * The default timeout in minutes for ownership wars.
-     *
-     * @return default timeout minutes, defaults to {@code 60}
+     * Returns the default timeout in minutes for ownership wars.
      */
     public int getDefaultOwnershipTimeoutMinutes() {
         return getInt("wars.ownership-wars.default-timeout-minutes", 60);
     }
 
     /**
-     * Whether the delayed-teleport system is enabled.
-     *
-     * @return {@code true} if enabled, defaults to {@code false}
+     * Returns whether the delayed-teleport system is enabled.
      */
     public boolean isDelayedTeleportEnabled() {
         return getBoolean("delayed-teleport.enabled");
     }
 
     /**
-     * Whether the teleport countdown should be cancelled when the player moves.
-     *
-     * @return {@code true} to cancel on move, defaults to {@code false}
+     * Returns whether the teleport countdown is cancelled when the player moves.
      */
     public boolean isDelayedTeleportCancelOnMove() {
         return getBoolean("delayed-teleport.cancel-on-move");
     }
 
     /**
-     * Whether operators bypass the delayed-teleport system.
-     *
-     * @return {@code true} to bypass for ops, defaults to {@code false}
+     * Returns whether operators bypass the delayed-teleport system.
      */
     public boolean isDelayedTeleportIgnoreOperators() {
         return getBoolean("delayed-teleport.ignore-operators");
     }
 
     /**
-     * The delay (in seconds) before the teleport completes.
-     *
-     * @return delay in seconds, defaults to {@code 0}
+     * Returns the delay in seconds before the teleport completes.
      */
     public int getDelayedTeleportDelay() {
         return getInt("delayed-teleport.delay");
     }
 
     /**
-     * Whether the boss-bar countdown is shown during delayed teleport.
-     *
-     * @return {@code true} if the boss bar is enabled, defaults to {@code true}
+     * Returns whether the boss-bar countdown is shown during delayed teleport.
      */
     public boolean isDelayedTeleportBossBarEnabled() {
         return getBoolean("delayed-teleport.boss-bar.enabled", true);
     }
 
     /**
-     * The price charged for using a delayed teleport.
-     *
-     * @return teleport price, defaults to {@code 0.0}
+     * Returns the price charged for using a delayed teleport.
      */
     public double getDelayedTeleportPrice() {
         return getDouble("delayed-teleport.price");
@@ -610,36 +481,27 @@ public final class RegionsFile extends ResourceFile {
 
     /**
      * A message template for the selection tool.
-     *
-     * @param path the message sub-path (e.g. {@code "selected-chunk"})
-     * @return the message text
      */
     public String getSelectionToolMessage(String path) {
         return getString("selection-tool.messages." + path);
     }
 
     /**
-     * The display name of the selection tool item.
-     *
-     * @return item name
+     * Returns the display name of the selection tool item.
      */
     public String getSelectionToolItemName() {
         return getString("selection-tool.item.name");
     }
 
     /**
-     * The lore lines of the selection tool item.
-     *
-     * @return lore lines, never {@code null}
+     * Returns the lore lines of the selection tool item.
      */
     public List<String> getSelectionToolItemLore() {
         return getStringList("selection-tool.item.lore");
     }
 
     /**
-     * The material type of the selection tool item.
-     *
-     * @return material name
+     * Returns the material type of the selection tool item.
      */
     public String getSelectionToolItemType() {
         return getString("selection-tool.item.type");
@@ -647,19 +509,13 @@ public final class RegionsFile extends ResourceFile {
 
     /**
      * Whether operators bypass a specific cooldown.
-     *
-     * @param key the cooldown identifier
-     * @return {@code true} to bypass for ops, defaults to {@code true}
      */
     public boolean isCooldownIgnoreOperators(String key) {
         return getBoolean("cooldown." + key + ".ignore-operators", true);
     }
 
     /**
-     * The duration (in seconds) of a specific cooldown.
-     *
-     * @param key the cooldown identifier
-     * @return cooldown seconds, defaults to {@code 0}
+     * Returns the duration (in seconds) of a specific cooldown.
      */
     public int getCooldownValue(String key) {
         return getInt("cooldown." + key + ".value", 0);
@@ -667,36 +523,27 @@ public final class RegionsFile extends ResourceFile {
 
     /**
      * Whether private-chat messages are logged to console.
-     *
-     * @return {@code true} if logging is enabled, defaults to {@code false}
      */
     public boolean isLogPrivateChat() {
         return getBoolean("log-private-chat");
     }
 
     /**
-     * Whether the target-region session should be automatically set when a
-     * player enters a region.
-     *
-     * @return {@code true} if auto-set is enabled, defaults to {@code false}
+     * Whether the target-region session should be automatically set when a player enters a region.
      */
     public boolean isAutoSetTargetRegion() {
         return getBoolean("autoset-target-region");
     }
 
     /**
-     * The list of world names that are completely excluded from region actions.
-     *
-     * @return disabled world names, never {@code null}
+     * Returns the list of world names that are completely excluded from region actions.
      */
     public List<String> getDisabledWorldsExact() {
         return getStringList("disabled-worlds-exact");
     }
 
     /**
-     * The list of regex patterns matching world names excluded from region actions.
-     *
-     * @return disabled world patterns, never {@code null}
+     * Returns the list of regex patterns matching world names excluded from region actions.
      */
     public List<String> getDisabledWorldsPattern() {
         return getStringList("disabled-worlds-pattern");

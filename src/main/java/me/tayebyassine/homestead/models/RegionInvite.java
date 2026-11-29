@@ -9,10 +9,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Represents an invitation to join a region.
- *
- * <p>Invites track the region, the invited player, and the timestamp
- * when the invite was issued.</p>
+ * Represents an invitation to join a region. Invites track the region, the invited player, and the
+ * timestamp when the invite was issued.
  */
 public final class RegionInvite {
 
@@ -24,21 +22,14 @@ public final class RegionInvite {
     private long invitedAt;
 
     /**
-     * Create an invite from a Bukkit player.
-     *
-     * @param regionId the region ID
-     * @param player   the invited player
+     * Creates an invite from a Bukkit player.
      */
     public RegionInvite(long regionId, OfflinePlayer player) {
         this(regionId, player.getUniqueId(), System.currentTimeMillis());
     }
 
     /**
-     * Create an invite with a generated snowflake ID.
-     *
-     * @param regionId  the region ID
-     * @param playerId  the invited player UUID
-     * @param invitedAt the invite timestamp
+     * Creates an invite with a generated snowflake ID.
      */
     public RegionInvite(long regionId, UUID playerId, long invitedAt) {
         this.id = Homestead.getSnowflake().nextId();
@@ -48,12 +39,7 @@ public final class RegionInvite {
     }
 
     /**
-     * Create an invitation from pre-existing data (deserialization).
-     *
-     * @param id        the snowflake ID
-     * @param regionId  the region ID
-     * @param playerId  the invited player UUID
-     * @param invitedAt the invite timestamp
+     * Creates an invitation from pre-existing data (deserialization).
      */
     public RegionInvite(long id, long regionId, UUID playerId, long invitedAt) {
         this.id = id;
@@ -63,27 +49,21 @@ public final class RegionInvite {
     }
 
     /**
-     * Get the unique snowflake ID.
-     *
-     * @return the invite ID
+     * Returns the unique snowflake ID.
      */
     public long getUniqueId() {
         return id;
     }
 
     /**
-     * Get the region ID.
-     *
-     * @return the region ID
+     * Returns the region ID.
      */
     public long getRegionId() {
         return regionId;
     }
 
     /**
-     * Set the region ID.
-     *
-     * @param regionId the new region ID
+     * Sets the region ID.
      */
     public void setRegionId(long regionId) {
         this.regionId = regionId;
@@ -91,19 +71,14 @@ public final class RegionInvite {
     }
 
     /**
-     * Get the parent region from the cache.
-     *
-     * @return the region, or {@code null} if not found
+     * Returns the parent region from the cache.
      */
     public @Nullable Region getRegion() {
         return RegionManager.findRegion(regionId);
     }
 
     /**
-     * Get the parent region's name safely. Returns {@code "?"} if not
-     * found.
-     *
-     * @return the region name
+     * Returns the parent region's name safely.
      */
     public @NotNull String getRegionName() {
         Region region = getRegion();
@@ -112,18 +87,14 @@ public final class RegionInvite {
     }
 
     /**
-     * Get the invited player's UUID.
-     *
-     * @return the player UUID
+     * Returns the invited player's UUID.
      */
     public @NotNull UUID getPlayerId() {
         return playerId;
     }
 
     /**
-     * Set the invited player's UUID.
-     *
-     * @param playerId the new player UUID
+     * Sets the invited player's UUID.
      */
     public void setPlayerId(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -131,9 +102,7 @@ public final class RegionInvite {
     }
 
     /**
-     * Get the invited player as an offline player.
-     *
-     * @return the player, or {@code null} if not found
+     * Returns the invited player as an offline player.
      */
     public @Nullable OfflinePlayer getPlayer() {
         if (INSTANCE == null) return null;
@@ -142,9 +111,7 @@ public final class RegionInvite {
     }
 
     /**
-     * Set the invited player.
-     *
-     * @param player the new player
+     * Sets the invited player.
      */
     public void setPlayer(@NotNull OfflinePlayer player) {
         this.playerId = player.getUniqueId();
@@ -152,10 +119,7 @@ public final class RegionInvite {
     }
 
     /**
-     * Get the invited player's name safely. Returns {@code "?"} if not
-     * found.
-     *
-     * @return the player's name
+     * Returns the invited player's name safely.
      */
     public @NotNull String getPlayerName() {
         OfflinePlayer player = getPlayer();
@@ -164,18 +128,14 @@ public final class RegionInvite {
     }
 
     /**
-     * Get the invite timestamp.
-     *
-     * @return the epoch-millis timestamp
+     * Returns the invite timestamp.
      */
     public long getInvitedAt() {
         return invitedAt;
     }
 
     /**
-     * Set the invite timestamp.
-     *
-     * @param invitedAt the new timestamp
+     * Sets the invite timestamp.
      */
     public void setInvitedAt(long invitedAt) {
         this.invitedAt = invitedAt;

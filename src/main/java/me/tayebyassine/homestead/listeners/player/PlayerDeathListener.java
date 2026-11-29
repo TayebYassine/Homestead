@@ -22,12 +22,6 @@ import java.util.Objects;
 
 /**
  * Resolves active wars when a region owner dies.
- *
- * <p>For money wager wars: If the dead player owned a region that is currently at war, the war ends
- * and the opposing region is declared the winner (receiving the prize and the loser's head, if configured).</p>
- *
- * <p>For ownership wager wars: Player kills are tracked toward the kill goal.
- * The war ends when a team reaches the kill goal or on timeout.</p>
  */
 public final class PlayerDeathListener implements Listener {
     @EventHandler

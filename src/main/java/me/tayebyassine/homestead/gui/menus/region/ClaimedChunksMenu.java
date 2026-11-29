@@ -35,10 +35,6 @@ import java.util.Objects;
 
 /**
  * Paginated claimed chunks manager for a region.
- *
- * <p>Lists all claimed chunks with options to teleport (right-click), toggle force-load
- * (shift+left-click), and unclaim (left-click). Shows world-specific icons and chunk
- * metadata.</p>
  */
 public final class ClaimedChunksMenu {
     private static final String MENU_KEY = "region_claimed_chunks";

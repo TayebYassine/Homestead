@@ -8,76 +8,40 @@ import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-/**
- * High-level, region-aware facade for the storage system.
- */
+/** High-level, region-aware facade for the storage system. */
 public final class RegionStorage {
 
     private RegionStorage() {
         throw new AssertionError("Uninstantiable class");
     }
 
-    /**
-     * Check whether the given region has a storage.
-     *
-     * @param region the region to check
-     * @return {@code true} if a storage exists for the region
-     */
+    /** Checks whether the given region has a storage. */
     public static boolean hasStorage(Region region) {
         return StorageManager.hasStorage(region.getUniqueId());
     }
 
-    /**
-     * Get the storage for the given region, loading it from disk if
-     * necessary.
-     *
-     * @param region the region whose storage to retrieve
-     * @return the shared storage instance
-     */
+    /** Returns the storage for the given region, loading it from disk if necessary. */
     public static SharedStorage getStorage(Region region) {
         return StorageManager.getStorage(region.getUniqueId());
     }
 
-    /**
-     * Get the current storage size (slot count) for the given region.
-     *
-     * @param region the region to query
-     * @return the storage size, or {@code 0} if no storage exists
-     */
+    /** Returns the current storage size (slot count) for the given region. */
     public static int getStorageSize(Region region) {
         SharedStorage storage = StorageManager.getExistingStorage(region.getUniqueId());
         return storage != null ? storage.getSize() : 0;
     }
 
-    /**
-     * Create a new storage for the given region.
-     *
-     * @param region the region to create storage for
-     * @param size   the inventory size (must be a valid Bukkit size)
-     * @return the newly created storage
-     */
+    /** Creates a new storage for the given region. */
     public static SharedStorage createStorage(Region region, int size) {
         return StorageManager.createStorage(region.getUniqueId(), size);
     }
 
-    /**
-     * Delete the storage for the given region.
-     *
-     * @param region the region whose storage to delete
-     */
+    /** Deletes the storage for the given region. */
     public static void deleteStorage(Region region) {
         StorageManager.deleteStorage(region.getUniqueId());
     }
 
-    /**
-     * Upgrade the storage for the given region to a larger size. Existing
-     * items are copied to the new storage.
-     *
-     * @param region  the region whose storage to upgrade
-     * @param newSize the new inventory size
-     * @return {@code true} if the upgrade was performed, {@code false} if
-     * no upgrade was needed or no storage exists
-     */
+    /** Upgrade the storage for the given region to a larger size. */
     public static boolean upgradeStorage(Region region, int newSize) {
         long regionId = region.getUniqueId();
         SharedStorage existing = StorageManager.getExistingStorage(regionId);
@@ -98,14 +62,7 @@ public final class RegionStorage {
         return true;
     }
 
-    /**
-     * Check whether the given player can access the region's storage.
-     *
-     * @param region the region
-     * @param player the player to check
-     * @return {@code true} if the player is the owner, a member, or the
-     * region is public
-     */
+    /** Checks whether the given player can access the region's storage. */
     public static boolean canAccess(Region region, Player player) {
         if (PlayerUtility.isOperator(player)) return true;
 
@@ -114,13 +71,7 @@ public final class RegionStorage {
         return MemberManager.isMemberOfRegion(region, player);
     }
 
-    /**
-     * Open the region's storage for the given player. The player must
-     * have access via {@link #canAccess(Region, Player)}.
-     *
-     * @param region the region whose storage to open
-     * @param player the player to open the storage for
-     */
+    /** Open the region's storage for the given player. */
     public static void openStorage(Region region, Player player) {
         if (!canAccess(region, player)) {
             return;

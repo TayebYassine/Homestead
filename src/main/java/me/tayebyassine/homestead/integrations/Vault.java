@@ -8,11 +8,8 @@ import me.tayebyassine.homestead.integrations.vault.VaultUnlockedProvider;
 import me.tayebyassine.homestead.logs.Logger;
 
 /**
- * The ancient Vault plugin, doesn't support Folia.
- * <p>
- * When VaultUnlocked is installed, each service is looked up on its modern API first.
- * VaultUnlocked also ships the legacy Vault API, and many plugins (EssentialsX, LuckPerms...)
- * still only register there, so if nothing is found on the modern API, the legacy one is used.
+ * The ancient Vault plugin, doesn't support Folia. When VaultUnlocked is installed, each service is
+ * looked up on its modern API first.
  */
 public class Vault {
 
@@ -59,6 +56,10 @@ public class Vault {
             this.economy = legacyVaultProvider;
             this.permissions = legacyVaultProvider;
         }
+    }
+
+    public static boolean isVaultUnlockedDetected() {
+        return IS_VAULTUNLOCKED_DETECTED;
     }
 
     public boolean setupEconomy() {
@@ -113,9 +114,5 @@ public class Vault {
 
     public boolean isPermissionsReady() {
         return getPermissions() != null;
-    }
-
-    public static boolean isVaultUnlockedDetected() {
-        return IS_VAULTUNLOCKED_DETECTED;
     }
 }

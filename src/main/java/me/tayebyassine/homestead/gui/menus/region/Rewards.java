@@ -14,8 +14,6 @@ import java.util.function.BiConsumer;
 
 /**
  * Region rewards/bank information menu.
- *
- * <p>Displays reward calculation details based on members, chunks, and sub-areas.</p>
  */
 public final class Rewards {
     private static final String MENU_KEY = "rewards";

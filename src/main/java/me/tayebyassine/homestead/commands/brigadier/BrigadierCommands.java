@@ -5,9 +5,6 @@ import me.tayebyassine.homestead.commands.brigadier.builder.BrigadierCommandBuil
 
 /**
  * Registers the Brigadier command trees that mirror the plugin's Bukkit commands.
- *
- * <p>Registration is a no-op on server software that does not support Brigadier, since
- * {@link BrigadierCommands} is only instantiated when support is detected.</p>
  */
 public final class BrigadierCommands {
 
@@ -15,8 +12,6 @@ public final class BrigadierCommands {
 
     /**
      * Creates the Brigadier command trees.
-     *
-     * @param commodore the Commodore instance used to register the trees
      */
     public BrigadierCommands(Commodore commodore) {
         this.commodore = commodore;

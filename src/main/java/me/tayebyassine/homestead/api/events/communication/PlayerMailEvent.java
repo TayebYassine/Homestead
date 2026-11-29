@@ -21,6 +21,10 @@ public class PlayerMailEvent extends me.tayebyassine.homestead.api.events.APIEve
         this.message = message;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull Region getRegion() {
         return region;
     }
@@ -31,10 +35,6 @@ public class PlayerMailEvent extends me.tayebyassine.homestead.api.events.APIEve
 
     public @NotNull String getMessage() {
         return message;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

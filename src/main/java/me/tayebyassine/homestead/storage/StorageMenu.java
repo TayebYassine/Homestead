@@ -24,11 +24,6 @@ import java.util.function.BiConsumer;
 
 /**
  * A player-specific inventory menu backed by a {@link SharedStorage}.
- *
- * <p>Handles all click/drag interactions, synchronizes changes back to the
- * storage, and keeps the view updated when other players modify the same
- * storage through {@link StorageManager}.
- * </p>
  */
 public final class StorageMenu implements Listener {
 
@@ -46,12 +41,7 @@ public final class StorageMenu implements Listener {
     private ItemStack cursorItem;
 
     /**
-     * Create and open a new storage menu for the given player.
-     *
-     * @param player   the player viewing the storage
-     * @param regionId the unique region ID
-     * @param title    the inventory title shown to the player
-     * @param size     the inventory size (must be a valid Bukkit size)
+     * Creates and open a new storage menu for the given player.
      */
     public StorageMenu(Player player, long regionId, String title, int size) {
         this.plugin = Homestead.getInstance();
@@ -70,18 +60,14 @@ public final class StorageMenu implements Listener {
     }
 
     /**
-     * Get the player viewing this menu.
-     *
-     * @return the player
+     * Returns the player viewing this menu.
      */
     public Player getPlayer() {
         return player;
     }
 
     /**
-     * Get the unique region ID this menu is associated with.
-     *
-     * @return the region ID
+     * Returns the unique region ID this menu is associated with.
      */
     public long getRegionId() {
         return regionId;
@@ -89,8 +75,6 @@ public final class StorageMenu implements Listener {
 
     /**
      * Whether this menu is still open and valid for interaction.
-     *
-     * @return {@code true} if the menu is open and the player is online
      */
     public boolean isValid() {
         return valid && player.isOnline() && player.getOpenInventory().getTopInventory().equals(inventory);
@@ -108,10 +92,7 @@ public final class StorageMenu implements Listener {
     }
 
     /**
-     * Update a single slot in the display.
-     *
-     * @param slot the slot index
-     * @param item the item to show, or {@code null} to clear
+     * Updates a single slot in the display.
      */
     public void updateSlot(int slot, ItemStack item) {
         if (!valid) return;
@@ -119,8 +100,7 @@ public final class StorageMenu implements Listener {
     }
 
     /**
-     * Open the inventory for the player and register it with the inventory
-     * manager.
+     * Open the inventory for the player and register it with the inventory manager.
      */
     public void open() {
         player.openInventory(inventory);
@@ -129,8 +109,7 @@ public final class StorageMenu implements Listener {
     }
 
     /**
-     * Force-close this menu, unregister all listeners, and close the
-     * inventory if it is still open.
+     * Force-close this menu, unregister all listeners, and close the inventory if it is still open.
      */
     public void forceClose() {
         if (!valid) return;
@@ -145,11 +124,7 @@ public final class StorageMenu implements Listener {
     }
 
     /**
-     * Add a static item with an optional click callback to the inventory.
-     *
-     * @param slot      the slot index
-     * @param itemStack the item to display
-     * @param callback  the click callback, or {@code null} for no action
+     * Adds a static item with an optional click callback to the inventory.
      */
     public void addItem(int slot, ItemStack itemStack, BiConsumer<Player, InventoryClickEvent> callback) {
         if (slot < 0 || slot >= inventory.getSize()) return;
@@ -259,9 +234,6 @@ public final class StorageMenu implements Listener {
 
     /**
      * Process a click inside the storage region of the inventory.
-     *
-     * @param event the original click event
-     * @param slot  the raw slot clicked
      */
     private void handleStorageClick(InventoryClickEvent event, int slot) {
         ClickType clickType = event.getClick();
@@ -415,10 +387,7 @@ public final class StorageMenu implements Listener {
     }
 
     /**
-     * Handle a shift-click from the player's inventory into the storage.
-     * Attempts to merge with existing stacks first, then fills empty slots.
-     *
-     * @param event the original click event
+     * Handles a shift-click from the player's inventory into the storage.
      */
     private void handleShiftClickFromInventory(InventoryClickEvent event) {
         ItemStack item = event.getCurrentItem();
@@ -456,8 +425,7 @@ public final class StorageMenu implements Listener {
     }
 
     /**
-     * Unregister the passthrough menu from the inventory manager and
-     * destroy it.
+     * Unregisters the passthrough menu from the inventory manager and destroy it.
      */
     private void unregisterPassthrough() {
         InventoryManager.unregister(player);
@@ -468,8 +436,7 @@ public final class StorageMenu implements Listener {
     }
 
     /**
-     * Save storage, unregister from the manager, and unregister all event
-     * listeners. Called on close or disconnect.
+     * Saves storage, unregister from the manager, and unregister all event listeners.
      */
     private void cleanup() {
         if (!valid) return;

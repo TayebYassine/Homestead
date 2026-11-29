@@ -7,12 +7,8 @@ import java.util.HashSet;
 import java.util.UUID;
 
 /**
- * Tracks which players are in claim-fly mode.
- *
- * <p>When a player has an active session, they are allowed to fly within
- * their claimed regions. Flight is revoked when the player leaves a
- * claimed region, toggles the command off, or the plugin disables.
- * </p>
+ * Tracks which players are in claim-fly mode. When a player has an active session, they are allowed to
+ * fly within their claimed regions.
  */
 public final class ClaimFlySession {
 
@@ -24,28 +20,20 @@ public final class ClaimFlySession {
 
     /**
      * Enable claim-fly mode for the given player.
-     *
-     * @param player the player to enable claim-fly for
      */
     public static void newSession(Player player) {
         SESSIONS.add(player.getUniqueId());
     }
 
     /**
-     * Check whether the given player is in claim-fly mode.
-     *
-     * @param player the player to check
-     * @return {@code true} if the player has an active claim-fly session
+     * Checks whether the given player is in claim-fly mode.
      */
     public static boolean hasSession(Player player) {
         return SESSIONS.contains(player.getUniqueId());
     }
 
     /**
-     * Disable claim-fly mode for the given player and revoke their flight
-     * ability.
-     *
-     * @param player the player to disable claim-fly for
+     * Disable claim-fly mode for the given player and revoke their flight ability.
      */
     public static void removeSession(Player player) {
         SESSIONS.remove(player.getUniqueId());
@@ -53,12 +41,7 @@ public final class ClaimFlySession {
     }
 
     /**
-     * Disable claim-fly mode for all online players and revoke their
-     * flight ability.
-     *
-     * <p>Called during plugin shutdown to ensure no player is left flying
-     * after the plugin disables.
-     * </p>
+     * Disable claim-fly mode for all online players and revoke their flight ability.
      */
     public static void cleanupAll() {
         for (UUID uuid : SESSIONS) {

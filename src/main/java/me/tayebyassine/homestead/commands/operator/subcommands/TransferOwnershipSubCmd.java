@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Admin sub-command ({@code /hsadmin transfer}) that transfers the ownership of a region
- * to another player.
+ * Admin sub-command ({@code /hsadmin transfer}) that transfers the ownership of a region to another
+ * player.
  */
 public final class TransferOwnershipSubCmd extends SubCommandBuilder {
 

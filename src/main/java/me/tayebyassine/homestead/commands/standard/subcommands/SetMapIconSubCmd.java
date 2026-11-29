@@ -18,8 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs setmapicon}) that changes the map icon of the current region,
- * or opens the icon menu when no icon is specified.
+ * Sub-command ({@code /hs setmapicon}) that changes the map icon of the current region, or opens the
+ * icon menu when no icon is specified.
  */
 public final class SetMapIconSubCmd extends SubCommandBuilder {
 

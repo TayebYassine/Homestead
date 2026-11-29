@@ -26,8 +26,6 @@ import java.util.List;
 
 /**
  * Sub-area player flag configuration menu.
- *
- * <p>Allows toggling player flags that apply within a specific sub-area.</p>
  */
 public final class SubAreaFlagsMenu {
     private static final String MENU_KEY = "sub_area_flags";

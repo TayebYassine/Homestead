@@ -24,18 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Handles particle spawning around claimed region chunks for a specific player.
- * <p>
- * Creates a visual outline of region borders by spawning dust particles along
- * chunk edges that border unclaimed or other regions. Runs on a repeating task
- * that refreshes particles periodically.
- * </p>
- * <p>
- * Each player can have at most one active particle task. The task auto-cancels
- * after a configurable timeout (default 3 minutes) to prevent resource leaks.
- * </p>
- *
- * @see SelectedAreaParticlesSpawner
- * @see TaskHandle
  */
 public final class ChunkParticlesSpawner {
 
@@ -46,13 +34,6 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Creates a new chunk particles spawner for the given player.
-     * <p>
-     * If a task is already running for this player, the existing task continues.
-     * The task will automatically stop after the configured timeout.
-     * </p>
-     *
-     * @param player the player to show region borders for
-     * @throws IllegalArgumentException if player is null
      */
     public ChunkParticlesSpawner(Player player) {
         if (player == null) {
@@ -67,8 +48,6 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Cancels the active particle task for the given player.
-     *
-     * @param player the player whose task to cancel
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
@@ -78,19 +57,13 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Checks if a particle task is currently running for the given player.
-     *
-     * @param player the player to check
-     * @return true if a task is running
      */
     public static boolean isTaskRunning(Player player) {
         return player != null && ACTIVE_TASKS.containsKey(player.getUniqueId());
     }
 
     /**
-     * Gets the current task handle for a player, if any.
-     *
-     * @param player the player
-     * @return the task handle, or null if none
+     * Returns the current task handle for a player, if any.
      */
     public static TaskHandle getTask(Player player) {
         return player != null ? ACTIVE_TASKS.get(player.getUniqueId()) : null;
@@ -98,9 +71,6 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Spawns border particles for all regions in the player's world.
-     * <p>
-     * Runs asynchronously to avoid blocking the main thread during region iteration.
-     * </p>
      */
     public void spawnParticles() {
         Homestead.getInstance().runAsyncTask(() -> {
@@ -116,9 +86,6 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Checks if a region has chunks in the player's current world.
-     *
-     * @param region the region to check
-     * @return true if the region exists in the player's world
      */
     private boolean isRegionInPlayerWorld(Region region) {
         List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(region);
@@ -128,8 +95,6 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Spawns particles for a specific region asynchronously.
-     *
-     * @param region the region to spawn particles for
      */
     private void spawnParticlesForRegionAsync(Region region) {
         region = RegionManager.findRegion(region.getUniqueId());
@@ -166,9 +131,6 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Determines the dust color based on player's relationship to the region.
-     *
-     * @param region the region
-     * @return dust options with appropriate color
      */
     private DustOptions resolveDustOptions(Region region) {
         RegionsFile config = Resources.get(ResourceType.Regions);
@@ -185,13 +147,6 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Spawns particles for all four edges of a chunk.
-     *
-     * @param world       the world
-     * @param region      the region
-     * @param chunkX      chunk X coordinate
-     * @param chunkZ      chunk Z coordinate
-     * @param yOffset     Y level for particles
-     * @param dustOptions particle appearance
      */
     private void spawnParticlesForChunk(
             World world, Region region,
@@ -209,16 +164,6 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Checks if a neighboring chunk border should have particles and spawns them.
-     *
-     * @param world          the world
-     * @param region         the region owning the current chunk
-     * @param neighborChunkX neighbor chunk X
-     * @param neighborChunkZ neighbor chunk Z
-     * @param minX           minimum world X of the border edge
-     * @param minZ           minimum world Z of the border edge
-     * @param yOffset        Y level for particles
-     * @param dustOptions    particle appearance
-     * @param direction      which edge to spawn
      */
     private void checkAndSpawn(
             World world, Region region,
@@ -250,12 +195,6 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Spawns dust particles along a chunk edge.
-     *
-     * @param minX        minimum X of the edge
-     * @param minZ        minimum Z of the edge
-     * @param yOffset     Y level
-     * @param dustOptions particle appearance
-     * @param direction   edge direction
      */
     private void spawnEdgeParticles(int minX, int minZ, double yOffset, DustOptions dustOptions, Direction direction) {
         if (direction == Direction.NORTH || direction == Direction.SOUTH) {
@@ -271,9 +210,6 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Starts the repeating particle task with auto-timeout.
-     * <p>
-     * Task runs every 20 ticks (1 second) and auto-cancels after 3 minutes.
-     * </p>
      */
     private void startRepeatingEffect() {
         Homestead instance = Homestead.getInstance();

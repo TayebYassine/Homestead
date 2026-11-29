@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * A utility class that manages {@link Level}.
+ * Manages {@link Level}.
  */
 public final class LevelManager {
     private static final Random random = new Random();
@@ -17,10 +17,7 @@ public final class LevelManager {
     }
 
     /**
-     * Create a new level entry for a region.
-     *
-     * @param regionId the region ID
-     * @return the created level, or {@code null} if one already exists
+     * Creates a new level entry for a region.
      */
     public static Level createLevel(long regionId) {
         if (getLevelByRegion(regionId) != null) {
@@ -34,8 +31,6 @@ public final class LevelManager {
 
     /**
      * Returns an immutable view of every loaded level.
-     *
-     * @return list of all levels
      */
     public static List<Level> getAll() {
         return Homestead.LEVEL_CACHE.getAll();
@@ -43,8 +38,6 @@ public final class LevelManager {
 
     /**
      * Returns all region IDs that have a level entry.
-     *
-     * @return list of region IDs
      */
     public static List<Long> getAllRegions() {
         return getAll().stream()
@@ -54,10 +47,7 @@ public final class LevelManager {
     }
 
     /**
-     * Get level by region ID.
-     *
-     * @param regionId the region ID
-     * @return the level, or {@code null} if not found
+     * Returns level by region ID.
      */
     public static Level getLevelByRegion(long regionId) {
         for (Level level : getAll()) {
@@ -70,19 +60,13 @@ public final class LevelManager {
 
     /**
      * Retrieves the level with the exact ID, or null if none exists.
-     *
-     * @param id the level ID
-     * @return the level, or {@code null}
      */
     public static Level findLevel(long id) {
         return Homestead.LEVEL_CACHE.get(id);
     }
 
     /**
-     * Get or create level for a region.
-     *
-     * @param regionId the region ID
-     * @return the existing or newly created level
+     * Returns or create level for a region.
      */
     public static Level getOrCreateLevel(long regionId) {
         Level level = getLevelByRegion(regionId);
@@ -94,8 +78,6 @@ public final class LevelManager {
 
     /**
      * Returns the number of levels in the server.
-     *
-     * @return the level count
      */
     public static int getLevelCount() {
         return Homestead.LEVEL_CACHE.getAll().size();
@@ -103,17 +85,13 @@ public final class LevelManager {
 
     /**
      * Permanently deletes the specified level.
-     *
-     * @param id the level ID
      */
     public static void deleteLevel(long id) {
         Homestead.LEVEL_CACHE.remove(id);
     }
 
     /**
-     * Delete level by region ID.
-     *
-     * @param regionId the region ID
+     * Deletes level by region ID.
      */
     public static void deleteLevelByRegion(long regionId) {
         Level level = getLevelByRegion(regionId);
@@ -123,10 +101,7 @@ public final class LevelManager {
     }
 
     /**
-     * Add fixed XP to a region.
-     *
-     * @param regionId the region ID
-     * @param amount   amount of XP to add
+     * Adds fixed XP to a region.
      */
     public static void addXp(long regionId, long amount) {
         Level level = getOrCreateLevel(regionId);
@@ -135,10 +110,7 @@ public final class LevelManager {
     }
 
     /**
-     * Add XP as a percentage of the XP required for the next level.
-     *
-     * @param regionId   the region ID
-     * @param percentage percentage of next level XP (0.0–100.0)
+     * Adds XP as a percentage of the XP required for the next level.
      */
     public static void addXpPercentage(long regionId, double percentage) {
         Level level = getOrCreateLevel(regionId);
@@ -152,9 +124,6 @@ public final class LevelManager {
 
     /**
      * Multiplies the current XP progress by a factor (useful for boosters).
-     *
-     * @param regionId the region ID
-     * @param factor   the multiplier (e.g., 2.0 for double)
      */
     public static void multiplyXp(long regionId, double factor) {
         Level level = getLevelByRegion(regionId);
@@ -166,12 +135,7 @@ public final class LevelManager {
     }
 
     /**
-     * Add random XP between min and max (inclusive).
-     *
-     * @param regionId the region ID
-     * @param min      minimum XP (can be double, will be floored)
-     * @param max      maximum XP (can be double, will be floored)
-     * @return the actual amount of XP added
+     * Adds random XP between min and max (inclusive).
      */
     public static long addRandomXp(long regionId, double min, double max) {
         long minLong = (long) Math.floor(min);
@@ -191,22 +155,14 @@ public final class LevelManager {
     }
 
     /**
-     * Add random XP with integer bounds.
-     *
-     * @param regionId the region ID
-     * @param min      minimum XP
-     * @param max      maximum XP
-     * @return the actual amount of XP added
+     * Adds random XP with integer bounds.
      */
     public static long addRandomXp(long regionId, long min, long max) {
         return addRandomXp(regionId, (double) min, (double) max);
     }
 
     /**
-     * Remove XP from a region (won't decrease level, only progress).
-     *
-     * @param regionId the region ID
-     * @param amount   amount of XP to remove
+     * Removes XP from a region (won't decrease level, only progress).
      */
     public static void removeXp(long regionId, long amount) {
         Level level = getLevelByRegion(regionId);
@@ -217,10 +173,7 @@ public final class LevelManager {
     }
 
     /**
-     * Set exact XP amount (triggers level re-calculation).
-     *
-     * @param regionId   the region ID
-     * @param experience XP amount
+     * Sets exact XP amount (triggers level re-calculation).
      */
     public static void setXp(long regionId, long experience) {
         Level level = getOrCreateLevel(regionId);
@@ -229,10 +182,7 @@ public final class LevelManager {
     }
 
     /**
-     * Set exact level (resets progress to 0).
-     *
-     * @param regionId the region ID
-     * @param level    level to set
+     * Sets exact level (resets progress to 0).
      */
     public static void setLevel(long regionId, int level) {
         Level lvl = getOrCreateLevel(regionId);
@@ -242,9 +192,6 @@ public final class LevelManager {
 
     /**
      * Grants multiple levels at once.
-     *
-     * @param regionId the region ID
-     * @param levels   number of levels to add
      */
     public static void grantLevels(long regionId, int levels) {
         if (levels <= 0) return;
@@ -255,9 +202,6 @@ public final class LevelManager {
 
     /**
      * Removes levels from a region without going below 0.
-     *
-     * @param regionId the region ID
-     * @param levels   number of levels to remove
      */
     public static void delevel(long regionId, int levels) {
         if (levels <= 0) return;
@@ -269,9 +213,7 @@ public final class LevelManager {
     }
 
     /**
-     * Reset level to 0.
-     *
-     * @param regionId the region ID
+     * Resets level to 0.
      */
     public static void resetLevel(long regionId) {
         Level level = getLevelByRegion(regionId);
@@ -282,9 +224,7 @@ public final class LevelManager {
     }
 
     /**
-     * Resets every level in the cache. Use with caution.
-     *
-     * @return the number of levels reset
+     * Resets every level in the cache.
      */
     public static int resetAllLevels() {
         int count = 0;
@@ -298,9 +238,6 @@ public final class LevelManager {
 
     /**
      * Returns the total accumulated XP (including spent on levels) for a region.
-     *
-     * @param regionId the region ID
-     * @return total XP, or {@code 0} if no level exists
      */
     public static long getTotalXpOfRegion(long regionId) {
         Level level = getLevelByRegion(regionId);
@@ -309,9 +246,6 @@ public final class LevelManager {
 
     /**
      * Returns the current progress percentage toward the next level.
-     *
-     * @param regionId the region ID
-     * @return progress from 0.0 to 100.0, or {@code 0.0} if no level exists
      */
     public static double getLevelProgressPercentage(long regionId) {
         Level level = getLevelByRegion(regionId);
@@ -320,9 +254,6 @@ public final class LevelManager {
 
     /**
      * Returns the remaining XP needed to reach the next level.
-     *
-     * @param regionId the region ID
-     * @return XP remaining, or {@code 0} if no level exists
      */
     public static long getXpUntilNextLevel(long regionId) {
         Level level = getLevelByRegion(regionId);
@@ -331,9 +262,6 @@ public final class LevelManager {
 
     /**
      * Returns the XP required to reach a specific level from level 0.
-     *
-     * @param targetLevel the target level
-     * @return total XP required
      */
     public static long getTotalXpForLevel(int targetLevel) {
         long total = 0;
@@ -345,10 +273,6 @@ public final class LevelManager {
 
     /**
      * Calculates the level difference between two regions.
-     *
-     * @param regionIdA first region ID
-     * @param regionIdB second region ID
-     * @return positive if A &gt; B, negative if A &lt; B, 0 if equal or missing
      */
     public static int getLevelDifference(long regionIdA, long regionIdB) {
         Level a = getLevelByRegion(regionIdA);
@@ -359,8 +283,6 @@ public final class LevelManager {
 
     /**
      * Returns the server-wide average region level.
-     *
-     * @return average level, or {@code 0.0} if no levels exist
      */
     public static double getAverageLevel() {
         List<Level> all = getAll();
@@ -375,9 +297,6 @@ public final class LevelManager {
 
     /**
      * Returns all region IDs at exactly the specified level.
-     *
-     * @param level the level to search for
-     * @return list of region IDs
      */
     public static List<Long> getRegionsAtLevel(int level) {
         return getAll().stream()
@@ -388,9 +307,6 @@ public final class LevelManager {
 
     /**
      * Returns all region IDs above the specified level threshold.
-     *
-     * @param minLevel the minimum level (exclusive)
-     * @return list of region IDs
      */
     public static List<Long> getRegionsAboveLevel(int minLevel) {
         return getAll().stream()
@@ -400,9 +316,7 @@ public final class LevelManager {
     }
 
     /**
-     * Finds the region with the highest level. In case of ties, the one with most XP wins.
-     *
-     * @return the highest level, or {@code null} if no levels exist
+     * Finds the region with the highest level.
      */
     public static Level getHighestLevel() {
         return getAll().stream()
@@ -413,8 +327,6 @@ public final class LevelManager {
 
     /**
      * Finds the region ID with the highest level.
-     *
-     * @return the region ID, or {@code -1} if no levels exist
      */
     public static long getHighestLevelRegion() {
         Level highest = getHighestLevel();
@@ -423,8 +335,6 @@ public final class LevelManager {
 
     /**
      * Returns a histogram of level distribution.
-     *
-     * @return map of level -> count
      */
     public static Map<Integer, Integer> getLevelDistribution() {
         Map<Integer, Integer> distribution = new HashMap<>();
@@ -436,10 +346,6 @@ public final class LevelManager {
 
     /**
      * Checks if a region has reached or exceeded a maximum level cap.
-     *
-     * @param regionId the region ID
-     * @param maxLevel the maximum allowed level
-     * @return {@code true} if at or above cap
      */
     public static boolean isMaxLevel(long regionId, int maxLevel) {
         Level level = getLevelByRegion(regionId);
@@ -448,9 +354,6 @@ public final class LevelManager {
 
     /**
      * Returns how many milliseconds ago the level entry was created.
-     *
-     * @param regionId the region ID
-     * @return age in milliseconds, or {@code -1} if not found
      */
     public static long getLevelAge(long regionId) {
         Level level = getLevelByRegion(regionId);
@@ -460,8 +363,6 @@ public final class LevelManager {
 
     /**
      * Returns all region IDs at exactly the specified level.
-     *
-     * @return list of region IDs
      */
     public static List<Long> getRegionsAtLevel() {
         return getAll().stream()
@@ -471,10 +372,7 @@ public final class LevelManager {
 
 
     /**
-     * Get top levels sorted by level (desc), then by XP (desc).
-     *
-     * @param limit maximum results
-     * @return sorted list of top levels
+     * Returns top levels sorted by level (desc), then by XP (desc).
      */
     public static List<Level> getTopLevels(int limit) {
         List<Level> sorted = new ArrayList<>(getAll());
@@ -488,10 +386,7 @@ public final class LevelManager {
     }
 
     /**
-     * Get region's rank on leaderboard.
-     *
-     * @param regionId the region ID
-     * @return 1-based rank, or {@code -1} if not found
+     * Returns region's rank on leaderboard.
      */
     public static int getRank(long regionId) {
         Level target = getLevelByRegion(regionId);
@@ -513,10 +408,7 @@ public final class LevelManager {
 
 
     /**
-     * Removes all level entries with invalid references:<br>
-     * - Regions that no longer exist
-     *
-     * @return number of corrupted levels removed
+     * Removes all level entries with invalid references: - Regions that no longer exist.
      */
     public static int cleanupInvalidLevels() {
         List<Long> toRemove = new ArrayList<>();
