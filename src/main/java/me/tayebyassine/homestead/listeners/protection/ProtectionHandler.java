@@ -2,7 +2,7 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.flags.WorldRules;
+import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
@@ -23,7 +23,7 @@ public abstract class ProtectionHandler {
 
     protected void checkPlayerFlag(Player player, Chunk chunk, Location location, PlayerFlag flag, Runnable deny) {
         if (!ChunkManager.isChunkClaimed(chunk)
-                && !WorldRules.isPlayerFlagAllowed(chunk.getWorld(), flag)) {
+                && !WildernessFlags.isPlayerFlagAllowed(chunk.getWorld(), flag)) {
             deny.run();
             return;
         }
@@ -39,7 +39,7 @@ public abstract class ProtectionHandler {
                 deny.run();
             }
         } else {
-            if (!WorldRules.isWorldFlagAllowed(chunk.getWorld(), flag)) {
+            if (!WildernessFlags.isWorldFlagAllowed(chunk.getWorld(), flag)) {
                 deny.run();
             }
         }

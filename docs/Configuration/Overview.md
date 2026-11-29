@@ -6,7 +6,7 @@ Homestead stores its configuration across several YAML files in the `plugins/Hom
 
 - **`config.yml`** — Core settings: debug mode, language and menu selection, database provider, plugin integrations (WorldGuard, FAWE, PlaceholderAPI), dynamic maps, and Discord webhooks.
 - **`regions.yml`** — Region behavior: claiming rules, borders, cooldowns, economy features, wars, rewards, and teleport delays.
-- **`flags.yml`** — Flags configuration: default flag values for new regions, disabled flags, and per-world rules for unclaimed chunks.
+- **`flags.yml`** — Flags configuration: default flag values for new regions, disabled flags, and per-world wilderness flags for unclaimed chunks.
 - **`limits.yml`** — Claim limits: how many regions, chunks, members, and sub-areas each player may have, assigned statically, by permission group, or by permission node.
 - **`levels.yml`** — Region leveling: XP per mob kill and the bonuses unlocked at each level.
 - **`menus/*.yml`** — Menu (GUI) configuration, one file per language.

@@ -250,13 +250,13 @@ Full usage guide: [Borders & Maps](../Usage/Borders%20and%20Maps.md).
 
 ---
 
-## World Rules
+## Wilderness Flags
 
 Apply custom flags to wilderness (unclaimed) chunks per world:
 
 ```yaml
 # In flags.yml
-world-rules:
+wilderness-flags:
   enabled: false
   worlds:
     world_the_end:
@@ -271,7 +271,7 @@ Use the [Homestead Flags Calculator](https://tayebyassine.github.io/HomesteadFla
 
 !!! info "Ignored Flags"
 
-    These world rules flags are ignored: `liquid-flow`, `wilderness-dispensers`, `wilderness-pistons`, `wilderness-minecarts`
+    These wilderness flags are ignored: `liquid-flow`, `wilderness-dispensers`, `wilderness-pistons`, `wilderness-minecarts`
 
 ## Allow All Flags for Trusted Players
 

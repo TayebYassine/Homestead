@@ -6,12 +6,12 @@ import me.tayebyassine.homestead.resources.files.FlagsFile;
 import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
 import org.bukkit.World;
 
-public final class WorldRules {
-    private WorldRules() {
+public final class WildernessFlags {
+    private WildernessFlags() {
     }
 
     public static boolean isEnabled() {
-        return Resources.<FlagsFile>get(ResourceType.Flags).isWorldRulesEnabled();
+        return Resources.<FlagsFile>get(ResourceType.Flags).isWildernessFlagsEnabled();
     }
 
     private static long getPlayerFlags(String worldName) {

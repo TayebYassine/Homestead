@@ -2,7 +2,7 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.flags.WorldRules;
+import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
 import org.bukkit.Chunk;
@@ -292,7 +292,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
                 event.setCancelled(true);
             }
         } else {
-            if (!WorldRules.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.EXPLOSION_DAMAGE)) {
+            if (!WildernessFlags.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.EXPLOSION_DAMAGE)) {
                 event.setCancelled(true);
                 return;
             }

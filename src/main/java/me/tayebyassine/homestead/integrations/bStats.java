@@ -70,7 +70,7 @@ public final class bStats {
                 public Map<String, Integer> call() {
                     Map<String, Integer> map = new HashMap<>();
 
-                    Driver provider = Homestead.database.getProvider();
+                    Driver provider = Homestead.DATABASE.getProvider();
 
                     if (provider != null) {
                         map.put(provider.toString(), 1);

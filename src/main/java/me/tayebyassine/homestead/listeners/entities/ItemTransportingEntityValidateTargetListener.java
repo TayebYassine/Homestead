@@ -2,7 +2,7 @@ package me.tayebyassine.homestead.listeners.entities;
 
 import io.papermc.paper.event.entity.ItemTransportingEntityValidateTargetEvent;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.flags.WorldRules;
+import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
@@ -59,7 +59,7 @@ public final class ItemTransportingEntityValidateTargetListener implements Liste
                 event.setAllowed(false);
             }
         } else {
-            if (spawnRegionId == null && !WorldRules.isWorldFlagAllowed(targetChunk.getWorld(), WorldFlag.ENTITY_GRIEFING.getBitmask())) {
+            if (spawnRegionId == null && !WildernessFlags.isWorldFlagAllowed(targetChunk.getWorld(), WorldFlag.ENTITY_GRIEFING.getBitmask())) {
                 entity.remove();
             }
         }

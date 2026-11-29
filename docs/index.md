@@ -82,7 +82,7 @@ Region lookups go through a concurrent caching system, so protection checks stay
 
 ### :material-tune: Fully Customizable
 
-Nearly every aspect of Homestead can be modified: custom language files, configurable flag defaults, adjustable claim limits per rank or group, editable menus, and per-world rules. When a server needs different behavior, there is usually a configuration option for it.
+Nearly every aspect of Homestead can be modified: custom language files, configurable flag defaults, adjustable claim limits per rank or group, editable menus, and per-world wilderness flags. When a server needs different behavior, there is usually a configuration option for it.
 
 ### :material-open-source-initiative: Open Source & Free
 

@@ -108,22 +108,22 @@ public final class FlagsFile extends ResourceFile {
         return flags;
     }
 
-    /** Whether the world-rules override system is enabled. */
-    public boolean isWorldRulesEnabled() {
-        return getBoolean("world-rules.enabled");
+    /** Whether the wilderness-flags override system is enabled. */
+    public boolean isWildernessFlagsEnabled() {
+        return getBoolean("wilderness-flags.enabled");
     }
 
     /**
      * Returns the player-flags bitmask for a specific world, or {@code -1L} if the world has no override.
      */
     public long getWorldPlayerFlags(String worldName) {
-        return getLong("world-rules.worlds." + worldName + ".player_flags", -1L);
+        return getLong("wilderness-flags.worlds." + worldName + ".player_flags", -1L);
     }
 
     /**
      * Returns the world-flags bitmask for a specific world, or {@code -1L} if the world has no override.
      */
     public long getWorldWorldFlags(String worldName) {
-        return getLong("world-rules.worlds." + worldName + ".world_flags", -1L);
+        return getLong("wilderness-flags.worlds." + worldName + ".world_flags", -1L);
     }
 }

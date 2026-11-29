@@ -2,7 +2,7 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.flags.WorldRules;
+import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
 import me.tayebyassine.homestead.listeners.util.Explosives;
 import me.tayebyassine.homestead.managers.ChunkManager;
@@ -86,7 +86,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
                         entity.remove();
                     }
                 } else {
-                    if (spawnRegionId == null && !WorldRules.isWorldFlagAllowed(toChunk.getWorld(), WorldFlag.ENTITY_GRIEFING)) {
+                    if (spawnRegionId == null && !WildernessFlags.isWorldFlagAllowed(toChunk.getWorld(), WorldFlag.ENTITY_GRIEFING)) {
                         entity.remove();
                     }
                 }
@@ -203,7 +203,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
                     Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
                     return region != null && !region.isWorldFlagSet(WorldFlag.WITHER_DAMAGE);
                 } else {
-                    return !WorldRules.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.WITHER_DAMAGE);
+                    return !WildernessFlags.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.WITHER_DAMAGE);
                 }
             });
         } else if (Explosives.isExplosive(entity)) {
@@ -395,7 +395,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
                 event.setCancelled(true);
             }
         } else {
-            if (!WorldRules.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.ENTITY_GRIEFING)) {
+            if (!WildernessFlags.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.ENTITY_GRIEFING)) {
                 event.setCancelled(true);
             }
         }
@@ -438,7 +438,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         };
 
         if (!ChunkManager.isChunkClaimed(chunk)) {
-            if (!WorldRules.isPlayerFlagAllowed(chunk.getWorld(), PlayerFlag.TRIGGER_RAID)) {
+            if (!WildernessFlags.isPlayerFlagAllowed(chunk.getWorld(), PlayerFlag.TRIGGER_RAID)) {
                 cancel.run();
                 return;
             }
