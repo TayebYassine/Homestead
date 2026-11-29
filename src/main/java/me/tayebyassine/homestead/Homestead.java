@@ -68,7 +68,7 @@ import java.util.stream.Collectors;
  */
 public class Homestead extends JavaPlugin {
 
-    private static final String VERSION = "6.0.0.1";
+    private static final String VERSION = "6.1.0.0";
     private static final boolean SNAPSHOT = false;
     private static final List<String> MC_VERSIONS = List.of("26.1", "26.1.1", "26.1.2", "26.2", "26.3");
 
