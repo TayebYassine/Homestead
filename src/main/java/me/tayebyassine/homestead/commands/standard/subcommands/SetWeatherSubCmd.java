@@ -6,7 +6,7 @@ import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.weatherandtime.RegionWeather;
+import me.tayebyassine.homestead.util.minecraft.weather.RegionWeather;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 

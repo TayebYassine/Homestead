@@ -24,8 +24,8 @@ import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.weatherandtime.RegionTime;
-import me.tayebyassine.homestead.weatherandtime.RegionWeather;
+import me.tayebyassine.homestead.util.minecraft.time.RegionTime;
+import me.tayebyassine.homestead.util.minecraft.weather.RegionWeather;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
