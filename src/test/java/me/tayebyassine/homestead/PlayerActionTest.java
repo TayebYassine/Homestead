@@ -27,6 +27,7 @@ import org.mockito.Mockito;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -224,6 +225,41 @@ class PlayerActionTest extends LandFixture {
         messages.verifyNoInteractions();
     }
 
+    private boolean egg(Player player, Action action, Block clicked, BlockFace face, Material hand) {
+        PlayerInteractEvent event = new PlayerInteractEvent(player, action, item(hand), clicked, face, EquipmentSlot.HAND);
+        event.setUseItemInHand(Event.Result.DEFAULT);
+        actions.onPlayerPlaceSpawnEgg(event);
+        return event.useItemInHand() != Event.Result.DENY;
+    }
+
+    @Test
+    void spawnEggsAreJudgedWhereTheMobAppears() {
+        Material hand = Material.COW_SPAWN_EGG;
+        Block outside = edge(SECOND);
+        assertTrue(egg(stranger, Action.RIGHT_CLICK_BLOCK, block(NEIGHBOUR), BlockFace.UP, hand));
+        assertFalse(egg(owner, Action.RIGHT_CLICK_BLOCK, outside, BlockFace.EAST, hand), "the next block is the neighbour's");
+        assertTrue(egg(owner, Action.RIGHT_CLICK_BLOCK, outside, BlockFace.WEST, hand));
+        assertFalse(egg(stranger, Action.RIGHT_CLICK_BLOCK, outside, BlockFace.EAST, hand), "the clicked block is not his");
+        assertTrue(egg(stranger, Action.RIGHT_CLICK_BLOCK, outside, BlockFace.EAST, Material.STICK));
+        // water is clicked as air
+        for (Player player : List.of(owner, stranger)) {
+            Mockito.when(player.getLocation()).thenAnswer(call -> at(FREE));
+            org.bukkit.attribute.AttributeInstance reach = Mockito.mock(org.bukkit.attribute.AttributeInstance.class);
+            Mockito.when(reach.getValue()).thenReturn(7.0);
+            Mockito.when(player.getAttribute(org.bukkit.attribute.Attribute.BLOCK_INTERACTION_RANGE)).thenReturn(null, reach);
+            Mockito.when(player.rayTraceBlocks(5, org.bukkit.FluidCollisionMode.SOURCE_ONLY)).thenReturn(null);
+            assertTrue(egg(player, Action.RIGHT_CLICK_AIR, null, BlockFace.SELF, hand), "stands in unclaimed land");
+            org.bukkit.util.RayTraceResult water = new org.bukkit.util.RayTraceResult(new org.bukkit.util.Vector(), block(OWN), BlockFace.UP);
+            Mockito.when(player.rayTraceBlocks(7, org.bukkit.FluidCollisionMode.SOURCE_ONLY)).thenReturn(water);
+            assertEquals(player == owner, egg(player, Action.RIGHT_CLICK_AIR, null, BlockFace.SELF, hand), "looks at water in the claim");
+            assertTrue(egg(player, Action.RIGHT_CLICK_AIR, null, BlockFace.SELF, Material.STICK));
+            Mockito.when(player.rayTraceBlocks(7, org.bukkit.FluidCollisionMode.SOURCE_ONLY)).thenReturn(null);
+            Mockito.when(player.getLocation()).thenAnswer(call -> at(OWN));
+            assertEquals(player == owner, egg(player, Action.RIGHT_CLICK_AIR, null, BlockFace.SELF, hand), "stands in the claim");
+        }
+        assertTrue(egg(stranger, Action.LEFT_CLICK_BLOCK, block(OWN), BlockFace.UP, hand));
+    }
+
     private boolean place(Player player, int land) {
         Boat boat = entity(Boat.class, land);
         EntityPlaceEvent event = event(EntityPlaceEvent.class);
@@ -315,6 +351,49 @@ class PlayerActionTest extends LandFixture {
         });
     }
 
+    private boolean presses(Entity entity) {
+        Block block = block(OWN);
+        Mockito.when(block.getType()).thenReturn(Material.OAK_PRESSURE_PLATE);
+        EntityInteractEvent event = event(EntityInteractEvent.class);
+        Mockito.when(event.getEntity()).thenReturn(entity);
+        Mockito.when(event.getBlock()).thenReturn(block);
+        actions.onProjectilePressesBlock(event);
+        return !event.isCancelled();
+    }
+
+    @Test
+    void whoeverIsBehindTheEntityPresses() {
+        for (Player player : List.of(owner, friend, op, visitor, stranger)) {
+            boolean may = player == owner || player == friend || player == op;
+            Horse horse = entity(Horse.class, OWN);
+            Mockito.when(horse.getPassengers()).thenReturn(List.of(player));
+            assertEquals(may, presses(horse), "rides it");
+            Camel camel = entity(Camel.class, OWN);
+            Cow first = entity(Cow.class, OWN);
+            Mockito.when(camel.getPassengers()).thenReturn(List.of(first, horse));
+            assertEquals(may, presses(camel), "rides what rides it");
+            Cow cow = entity(Cow.class, OWN);
+            Mockito.when(cow.getLeashHolder()).thenReturn(player);
+            assertTrue(presses(cow), "leads nothing");
+            Mockito.when(cow.isLeashed()).thenReturn(true);
+            assertEquals(may, presses(cow), "leads it");
+            Item item = entity(Item.class, OWN);
+            UUID id = player.getUniqueId();
+            Mockito.when(item.getThrower()).thenReturn(id);
+            assertEquals(may, presses(item), "threw it");
+        }
+        Item item = entity(Item.class, OWN);
+        assertTrue(presses(item), "a dispenser threw it");
+        Mockito.when(item.getThrower()).thenReturn(new UUID(7, 7));
+        assertTrue(presses(item), "its thrower is gone");
+        Cow cow = entity(Cow.class, OWN);
+        assertTrue(presses(cow), "walks by itself");
+        Mockito.when(cow.isLeashed()).thenReturn(true);
+        LeashHitch knot = entity(LeashHitch.class, OWN);
+        Mockito.when(cow.getLeashHolder()).thenReturn(knot);
+        assertTrue(presses(cow), "tied to a fence");
+    }
+
     private boolean teleport(Player player, int from, int to, PlayerTeleportEvent.TeleportCause cause) {
         PlayerTeleportEvent event = new PlayerTeleportEvent(player, at(from), to < 0 ? null : at(to), cause);
         actions.onPlayerTeleportIntoClaim(event);
@@ -331,7 +410,9 @@ class PlayerActionTest extends LandFixture {
             assertTrue(teleport(stranger, FREE, FREE2, cause));
             assertTrue(teleport(stranger, OWN, FREE, cause), "out of a claim");
             assertTrue(teleport(stranger, FREE, NEIGHBOUR, cause), "home");
-            assertTrue(teleport(visitor, OWN, SECOND, cause), "inside the land of one owner");
+            assertFalse(teleport(visitor, OWN, SECOND, cause), "inside the land of one owner");
+            assertFalse(teleport(visitor, OWN, OWN, cause), "into a locked room of the same land");
+            assertTrue(teleport(friend, OWN, OWN, cause));
             assertTrue(teleport(stranger, FREE, -1, cause));
             flags(visitor, PlayerFlag.TELEPORT);
             assertTrue(teleport(visitor, FREE, OWN, cause));

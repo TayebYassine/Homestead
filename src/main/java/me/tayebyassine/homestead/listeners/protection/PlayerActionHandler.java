@@ -4,9 +4,12 @@ import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.util.Explosives;
 import org.bukkit.Chunk;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Tag;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.*;
@@ -43,6 +46,7 @@ import org.bukkit.event.vehicle.VehicleMoveEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.RayTraceResult;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -209,7 +213,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onProjectilePressesBlock(EntityInteractEvent event) {
-        Player player = shooter(event.getEntity());
+        // A mob that walks here by itself still presses what it steps on: the farms of the land need that.
+        Player player = playerBehind(event.getEntity());
         String type = event.getBlock().getType().name();
         PlayerFlag flag = type.endsWith("_BUTTON") ? PlayerFlag.BUTTONS
                 : type.endsWith("_PRESSURE_PLATE") ? PlayerFlag.PRESSURE_PLATES
@@ -305,17 +310,29 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         ItemStack item = event.getItem();
         Block blockClicked = event.getClickedBlock();
 
-        if (item == null || blockClicked == null
-                || (event.getAction() != Action.RIGHT_CLICK_BLOCK && event.getAction() != Action.RIGHT_CLICK_AIR)) {
+        if (item == null || !item.getType().name().endsWith("_SPAWN_EGG")) {
             return;
         }
 
-        if (item.getType().name().endsWith("_SPAWN_EGG")) {
-            Location location = blockClicked.getLocation();
-            Runnable cancel = () -> event.setCancelled(true);
+        Player player = event.getPlayer();
+        Runnable cancel = () -> event.setCancelled(true);
 
-            checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
-                    PlayerFlag.SPAWN_ENTITIES, cancel);
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && blockClicked != null) {
+            // The mob appears in the clicked block or next to it.
+            Location location = blockClicked.getLocation();
+            Location next = blockClicked.getRelative(event.getBlockFace()).getLocation();
+
+            checkPlayerFlag(player, location.getChunk(), location, PlayerFlag.SPAWN_ENTITIES, cancel);
+            checkPlayerFlag(player, next.getChunk(), next, PlayerFlag.SPAWN_ENTITIES, cancel);
+        } else if (event.getAction() == Action.RIGHT_CLICK_AIR) {
+            // A click on water is a click on air.
+            AttributeInstance reach = player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
+            RayTraceResult water = player.rayTraceBlocks(reach == null ? 5 : reach.getValue(),
+                    FluidCollisionMode.SOURCE_ONLY);
+            Location location = water == null || water.getHitBlock() == null
+                    ? player.getLocation() : water.getHitBlock().getLocation();
+
+            checkPlayerFlag(player, location.getChunk(), location, PlayerFlag.SPAWN_ENTITIES, cancel);
         }
     }
 
@@ -367,7 +384,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         boolean thrown = event.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL
                 || event.getCause() == PlayerTeleportEvent.TeleportCause.CONSUMABLE_EFFECT;
 
-        if (thrown && event.getTo() != null && !sameLand(land(event.getFrom()), land(event.getTo()))) {
+        if (thrown && event.getTo() != null) {
             checkClaimedPlayerFlag(event.getPlayer(), event.getTo(), PlayerFlag.TELEPORT,
                     () -> event.setCancelled(true));
         }
@@ -410,6 +427,9 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         Location location = event.getEntered().getLocation();
         Player rider = rider(event.getVehicle());
 
+        // An empty boat can be led there.
+        if (rider == null) rider = leashHolder(event.getVehicle());
+
         if (rider != null) {
             checkClaimedPlayerFlag(rider, location, PlayerFlag.INTERACT_ENTITIES, () -> event.setCancelled(true));
         } else if (land(location) != null && !sameLand(land(event.getVehicle().getLocation()), land(location))) {
@@ -426,14 +446,6 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             checkClaimedPlayerFlag(player, event.getVehicle().getLocation(), PlayerFlag.VEHICLES,
                     () -> event.setCancelled(true));
         }
-    }
-
-    private static Player rider(Entity vehicle) {
-        for (Entity passenger : vehicle.getPassengers()) {
-            if (passenger instanceof Player player) return player;
-        }
-
-        return null;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

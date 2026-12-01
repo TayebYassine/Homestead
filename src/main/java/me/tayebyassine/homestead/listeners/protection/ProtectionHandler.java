@@ -7,10 +7,13 @@ import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.flags.WorldRules;
+import io.papermc.paper.entity.Leashable;
+import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Tag;
+import org.bukkit.World;
 import org.bukkit.entity.*;
 import org.bukkit.entity.minecart.HopperMinecart;
 import org.bukkit.entity.minecart.StorageMinecart;
@@ -65,6 +68,10 @@ public abstract class ProtectionHandler {
     protected static RegionChunk land(Location location) {
         return ChunkManager.findChunk(location.getWorld().getUID(),
                 location.getBlockX() >> 4, location.getBlockZ() >> 4);
+    }
+
+    protected static RegionChunk land(World world, int x, int z) {
+        return ChunkManager.findChunk(world.getUID(), x >> 4, z >> 4);
     }
 
     /**
@@ -148,6 +155,48 @@ public abstract class ProtectionHandler {
     protected static Player shooter(Entity entity) {
         return entity instanceof Projectile projectile && projectile.getShooter() instanceof Player player
                 ? player : null;
+    }
+
+    /**
+     * Returns the player who rides an entity, also on top of another passenger, or {@code null}.
+     */
+    protected static Player rider(Entity vehicle) {
+        for (Entity passenger : vehicle.getPassengers()) {
+            Player player = passenger instanceof Player riding ? riding : rider(passenger);
+
+            if (player != null) return player;
+        }
+
+        return null;
+    }
+
+    /**
+     * Returns the player who holds the lead of an entity, or {@code null}.
+     */
+    protected static Player leashHolder(Entity entity) {
+        Entity holder = null;
+
+        try {
+            if (entity instanceof Leashable animal && animal.isLeashed()) holder = animal.getLeashHolder();
+        } catch (NoClassDefFoundError e) {
+            // Not every server has leads for boats.
+            if (entity instanceof LivingEntity animal && animal.isLeashed()) holder = animal.getLeashHolder();
+        }
+
+        return holder instanceof Player player ? player : null;
+    }
+
+    /**
+     * Returns the player who made an entity be where it is: who shot, rides, leads or threw it, or {@code null}.
+     */
+    protected static Player playerBehind(Entity entity) {
+        Player player = shooter(entity);
+
+        if (player == null) player = rider(entity);
+        if (player == null) player = leashHolder(entity);
+
+        return player == null && entity instanceof Item item && item.getThrower() != null
+                ? Bukkit.getPlayer(item.getThrower()) : player;
     }
 
     protected boolean isShulkerBox(Material type) {

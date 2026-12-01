@@ -147,6 +147,36 @@ class VehicleTest extends LandFixture {
         assertTrue(enter(entity(Cow.class, FREE), OWN, null));
     }
 
+    private boolean led(Player holder, int animal, int boat, boolean leashed) {
+        Boat led = entity(Boat.class, boat);
+        Mockito.when(led.isLeashed()).thenReturn(leashed);
+        Mockito.when(led.getLeashHolder()).thenReturn(holder);
+        VehicleEnterEvent event = event(VehicleEnterEvent.class);
+        Entity cow = entity(Cow.class, animal);
+        Mockito.when(event.getVehicle()).thenReturn(led);
+        Mockito.when(event.getEntered()).thenReturn(cow);
+        actions.onVehicleEnter(event);
+        return !event.isCancelled();
+    }
+
+    @Test
+    void animalsThatGetIntoALedBoat() {
+        for (Player player : List.of(owner, friend, op)) {
+            assertTrue(led(player, OWN, OWN, true));
+            assertTrue(led(player, OWN, FREE, true));
+        }
+        for (Player player : List.of(visitor, stranger)) {
+            assertFalse(led(player, OWN, OWN, true), "his boat in this land");
+            assertFalse(led(player, OWN, NEIGHBOUR, true));
+            assertTrue(led(player, OWN, OWN, false), "let go of it");
+            assertTrue(led(player, FREE, OWN, true));
+            assertFalse(led(player, LOST, LOST, true));
+        }
+        assertFalse(led(stranger, OWN, FREE, false));
+        flags(visitor, PlayerFlag.INTERACT_ENTITIES);
+        assertTrue(led(visitor, OWN, OWN, true));
+    }
+
     @Test
     void playersThatGetIn() {
         for (Player player : List.of(owner, friend, op)) assertTrue(enter(player, OWN, null));

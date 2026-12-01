@@ -51,6 +51,7 @@ public final class TestRegistries implements RegistryAccess {
         if (key == RegistryKey.BLOCK) return (Registry) BLOCKS;
         return (Registry) getRegistry((Class) (key == RegistryKey.SOUND_EVENT ? Sound.class
                 : key == RegistryKey.MOB_EFFECT ? org.bukkit.potion.PotionEffectType.class
+                : key == RegistryKey.ATTRIBUTE ? org.bukkit.attribute.Attribute.class
                 : key == RegistryKey.ITEM ? org.bukkit.inventory.ItemType.class : Keyed.class));
     }
 }
