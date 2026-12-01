@@ -39,7 +39,7 @@ public final class Region {
     private String name;
     private String displayName;
     private String description;
-    private UUID ownerId;
+    private volatile UUID ownerId;
     private SeLocation location;
     private long playerFlags = 0L;
     private long worldFlags = 0L;

@@ -25,7 +25,7 @@ public final class RegionChunk {
     private final UUID worldId;
     private final int x;
     private final int z;
-    private long regionId;
+    private volatile long regionId;
     private long claimedAt;
     private boolean forceLoaded;
 

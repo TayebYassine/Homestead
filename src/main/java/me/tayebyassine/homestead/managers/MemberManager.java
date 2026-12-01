@@ -131,9 +131,7 @@ public final class MemberManager {
      * @return list of members of a region
      */
     public static List<RegionMember> getMembersOfRegion(long regionId) {
-        return Homestead.MEMBER_CACHE.getAll().stream()
-                .filter(m -> m.getRegionId() == regionId)
-                .collect(Collectors.toList());
+        return Homestead.MEMBER_CACHE.getByRegion(regionId);
     }
 
     /**
@@ -509,8 +507,7 @@ public final class MemberManager {
      * @return {@code true} if the player is member, {@code false} otherwise
      */
     public static boolean isMemberOfRegion(long regionId, UUID playerId) {
-        return getMembersOfRegion(regionId).stream()
-                .anyMatch(b -> b.getPlayerId().equals(playerId));
+        return Homestead.MEMBER_CACHE.isMember(regionId, playerId);
     }
 
     /**

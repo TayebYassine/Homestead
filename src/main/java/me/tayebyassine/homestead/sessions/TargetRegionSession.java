@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.sessions;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.resources.ResourceType;
@@ -98,7 +99,8 @@ public final class TargetRegionSession {
             region = null;
         }
 
-        if (region == null && Resources.<RegionsFile>get(ResourceType.Regions).isAutoSetTargetRegion() && player.isOnline() && !RegionManager.getRegionsOwnedByPlayer(player).isEmpty()) {
+        // Never choose another one while the regions are still being loaded.
+        if (region == null && Database.isImported() && Resources.<RegionsFile>get(ResourceType.Regions).isAutoSetTargetRegion() && player.isOnline() && !RegionManager.getRegionsOwnedByPlayer(player).isEmpty()) {
             randomizeRegion((Player) player);
 
             return getRegion(player);

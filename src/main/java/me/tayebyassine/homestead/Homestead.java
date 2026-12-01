@@ -87,6 +87,10 @@ public class Homestead extends JavaPlugin {
 
     public static Database database;
     public static Vault VAULT;
+    /**
+     * Whether the caches hold a complete import of regions, members and chunks. Safe to read on any thread.
+     */
+    public static volatile boolean landReady = false;
     private static Homestead INSTANCE;
     private static DiscordWebhookClient DISCORD_WEBHOOK;
     private static boolean IS_FOLIA = false;
@@ -505,6 +509,8 @@ public class Homestead extends JavaPlugin {
      * </p>
      */
     public void onDisable() {
+        Homestead.landReady = false;
+
         ChunkGlowSpawner.shutdownAll();
         SelectedAreaGlowSpawner.shutdownAll();
 

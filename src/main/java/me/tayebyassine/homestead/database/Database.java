@@ -189,6 +189,7 @@ public final class Database {
      */
     public static void clearCaches() {
         synchronized (LOCK) {
+            Homestead.landReady = false;
             imported = false;
 
             UNRESOLVED_LOCATIONS.clear();
@@ -466,6 +467,12 @@ public final class Database {
                 knownIds.put(levelDao.getTableName(), new HashSet<>(Homestead.LEVEL_CACHE.keySet()));
 
                 imported = true;
+                Homestead.landReady = true;
+
+                // The plugin may have been disabled while the import was running.
+                if (!Homestead.getInstance().isEnabled()) {
+                    Homestead.landReady = false;
+                }
             } catch (Exception | Error e) {
                 clearCaches();
                 throw e;
