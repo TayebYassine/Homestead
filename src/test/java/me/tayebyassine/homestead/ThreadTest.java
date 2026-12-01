@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead;
 
+import me.tayebyassine.homestead.listeners.player.CommandsCooldownListener;
+import me.tayebyassine.homestead.listeners.player.EntityDeathListener;
 import me.tayebyassine.homestead.listeners.player.PlayerAutoClaimListener;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
@@ -7,6 +9,7 @@ import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.models.serialize.SeRent;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
+import me.tayebyassine.homestead.sessions.ClaimFlySession;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
@@ -820,6 +823,9 @@ class ThreadTest {
         for (String name : List.of("lastChunks", "lastClaimAttempt")) all.put(name, field(listener, PlayerAutoClaimListener.class, name));
         for (String name : List.of("DELETE_CONFIRM_REGION", "DELETE_CONFIRM_TIME")) all.put(name, field(null, MiscellaneousSettingsMenu.class, name));
         all.put("icons", field(null, MapIcon.class, "ICONS"));
+        all.put("command cooldown", field(null, CommandsCooldownListener.class, "COOLDOWN"));
+        all.put("kill cooldown", field(null, EntityDeathListener.class, "COOLDOWN"));
+        all.put("claim fly", ClaimFlySession.SESSIONS);
         all.put("war", field(new War("w", List.of()), War.class, "regionIds"));
         all.forEach((name, value) -> assertTrue(value.getClass().getName().startsWith("java.util.concurrent."), name + " " + value.getClass()));
         assertTrue(java.lang.reflect.Modifier.isVolatile(MapIcon.class.getDeclaredField("DEFAULT_ICON").getModifiers()));

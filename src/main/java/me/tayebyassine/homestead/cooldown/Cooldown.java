@@ -35,11 +35,9 @@ public final class Cooldown {
     }
 
     public static boolean hasCooldown(Player player) {
-        UUID id = player.getUniqueId();
+        CooldownData data = COOLDOWNS.get(player.getUniqueId());
 
-        if (COOLDOWNS.containsKey(id)) {
-            CooldownData data = COOLDOWNS.get(id);
-
+        if (data != null) {
             return !(data.type().ignoreOperators() && PlayerUtility.isOperator(player));
         }
 
@@ -47,11 +45,9 @@ public final class Cooldown {
     }
 
     public static boolean hasCooldown(Player player, Type type) {
-        UUID id = player.getUniqueId();
+        CooldownData data = COOLDOWNS.get(player.getUniqueId());
 
-        if (COOLDOWNS.containsKey(id)) {
-            CooldownData data = COOLDOWNS.get(id);
-
+        if (data != null) {
             int cooldown = type.getCooldown();
             if (data.type() == type && cooldown <= 1) return false;
 
