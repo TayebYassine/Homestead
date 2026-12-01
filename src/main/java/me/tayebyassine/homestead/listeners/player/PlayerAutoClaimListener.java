@@ -167,10 +167,11 @@ public final class PlayerAutoClaimListener implements Listener {
 
             ChunkBorder.show(player);
         } else {
-            switch (error) {
-                case REGION_NOT_FOUND -> Messages.send(player, "commands.claim.9");
-                case CHUNK_NOT_ADJACENT_TO_REGION -> Messages.send(player, "commands.claim.10");
+            if (error == ChunkManager.Error.CHUNK_ALREADY_CLAIMED) {
+                lastClaimAttempt.remove(player.getUniqueId());
             }
+
+            Messages.send(player, error.getClaimMessage(false));
         }
     }
 }

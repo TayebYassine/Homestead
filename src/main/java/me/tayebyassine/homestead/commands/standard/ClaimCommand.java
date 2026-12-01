@@ -15,7 +15,6 @@ import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -250,10 +249,12 @@ public final class ClaimCommand extends CommandBuilder {
         if (lastError != null && claimedCount < chunksToClaim.size()) {
             rollbackClaimedChunks(region, chunksToClaim, claimedCount);
 
-            switch (lastError) {
-                case REGION_NOT_FOUND -> Messages.send(player, "commands.claim.9");
-                case CHUNK_NOT_ADJACENT_TO_REGION -> Messages.send(player, "commands.claim.10");
+            // Another player was faster: that must not cost him the cooldown.
+            if (lastError == ChunkManager.Error.CHUNK_ALREADY_CLAIMED) {
+                Cooldown.removePlayerCooldown(player.getUniqueId());
             }
+
+            Messages.send(player, lastError.getClaimMessage(chunksToClaim.size() == 1));
             return false;
         }
 

@@ -123,11 +123,26 @@ public final class ClaimSubCmd extends SubCommandBuilder {
             return true;
         }
 
+        ChunkManager.Error lastError = null;
+        int claimedCount = 0;
+
         for (Chunk chunk : toClaim) {
-            ChunkManager.claimChunk(region, chunk);
+            ChunkManager.Error error = ChunkManager.claimChunk(region, chunk);
+
+            if (error != null) {
+                lastError = error;
+            } else {
+                claimedCount++;
+            }
         }
 
-        Messages.send(player, "commands.op_claim.6");
+        if (lastError != null) {
+            Messages.send(player, lastError.getClaimMessage(toClaim.size() == 1));
+        }
+
+        if (claimedCount > 0) {
+            Messages.send(player, "commands.op_claim.6");
+        }
 
         return true;
     }

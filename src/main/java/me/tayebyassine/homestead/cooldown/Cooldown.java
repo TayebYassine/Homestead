@@ -21,13 +21,14 @@ public final class Cooldown {
         int cooldown = type.getCooldown();
         if (cooldown <= 1) return;
 
-        addCooldown(player.getUniqueId(), type);
-        startCooldownSync(player.getUniqueId(), cooldown);
+        startCooldownSync(player.getUniqueId(), addCooldown(player.getUniqueId(), type), cooldown);
     }
 
-    private static void addCooldown(UUID id, Type type) {
+    private static CooldownData addCooldown(UUID id, Type type) {
         long endTime = System.currentTimeMillis() + (type.getCooldown() * 1000L);
-        COOLDOWNS.put(id, new CooldownData(type, endTime));
+        CooldownData data = new CooldownData(type, endTime);
+        COOLDOWNS.put(id, data);
+        return data;
     }
 
     public static void removePlayerCooldown(UUID id) {
@@ -66,13 +67,14 @@ public final class Cooldown {
         return Math.max(0, data.endTime() - System.currentTimeMillis());
     }
 
-    private static void startCooldownSync(UUID id, int duration) {
+    private static void startCooldownSync(UUID id, CooldownData data, int duration) {
         if (duration <= 0) {
             return;
         }
 
         Homestead.getInstance().runSyncTaskLater(() -> {
-            COOLDOWNS.remove(id);
+            // A later cooldown ends with its own time.
+            COOLDOWNS.remove(id, data);
         }, duration);
     }
 

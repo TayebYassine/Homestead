@@ -1018,6 +1018,20 @@ public final class ChunkManager {
         CHUNK_IN_DISABLED_WORLD,
         CHUNK_NOT_ADJACENT_TO_REGION,
         CHUNK_WOULD_SPLIT_REGION,
-        CHUNK_ALREADY_CLAIMED
+        CHUNK_ALREADY_CLAIMED;
+
+        /**
+         * Returns the sentence of the language file for a claim that ended with this error.
+         *
+         * @param single whether one chunk was to be claimed
+         */
+        public String getClaimMessage(boolean single) {
+            return switch (this) {
+                case CHUNK_IN_DISABLED_WORLD -> single ? "commands.claim.14" : "commands.claim.1";
+                case CHUNK_ALREADY_CLAIMED -> single ? "commands.claim.16" : "commands.claim.3";
+                case CHUNK_NOT_ADJACENT_TO_REGION -> "commands.claim.10";
+                default -> "commands.claim.9";
+            };
+        }
     }
 }
