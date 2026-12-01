@@ -25,10 +25,10 @@ public final class CopperGolemTracker {
             if (region != null) {
                 GOLEM_SPAWN_REGION.put(golem.getUniqueId(), region.getUniqueId());
             } else {
-                GOLEM_SPAWN_REGION.put(golem.getUniqueId(), null);
+                GOLEM_SPAWN_REGION.remove(golem.getUniqueId());
             }
         } else {
-            GOLEM_SPAWN_REGION.put(golem.getUniqueId(), null);
+            GOLEM_SPAWN_REGION.remove(golem.getUniqueId());
         }
     }
 
