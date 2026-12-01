@@ -4,6 +4,7 @@ import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.models.RegionChunk;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -20,8 +21,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.*;
 import org.bukkit.event.world.StructureGrowEvent;
 
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
@@ -160,96 +159,36 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPistonExtend(BlockPistonExtendEvent event) {
-        Block piston = event.getBlock();
-        @SuppressWarnings({"rawtypes", "unchecked"})
-        List<Block> affectedBlocks = new ArrayList(event.getBlocks());
-        BlockFace direction = event.getDirection();
+        Block head = event.getBlock().getRelative(event.getDirection());
 
-        if (!affectedBlocks.isEmpty()) {
-            affectedBlocks.add(piston.getRelative(direction));
-        }
-
-        if (!canPistonMoveBlock(affectedBlocks, direction, piston.getLocation().getChunk(), false)) {
+        if (!mayReach(land(event.getBlock()), land(head), WorldFlag.WILDERNESS_PISTONS)
+                || !canPistonMoveBlocks(event.getBlock(), event.getBlocks(), event.getDirection())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPistonRetract(BlockPistonRetractEvent event) {
-        Block piston = event.getBlock();
-        @SuppressWarnings({"rawtypes", "unchecked"})
-        List<Block> affectedBlocks = new ArrayList(event.getBlocks());
-        BlockFace direction = event.getDirection();
-
-        if (event.isSticky() && !affectedBlocks.isEmpty()) {
-            affectedBlocks.add(piston.getRelative(direction));
-        }
-
-        if (!canPistonMoveBlock(affectedBlocks, direction, piston.getLocation().getChunk(), true)) {
+        // The direction is the one the blocks move in, towards the piston.
+        if (!canPistonMoveBlocks(event.getBlock(), event.getBlocks(), event.getDirection())) {
             event.setCancelled(true);
         }
     }
 
-    private boolean canPistonMoveBlock(List<Block> blocks, BlockFace direction, Chunk pistonChunk,
-                                       boolean retractOrNot) {
-        @SuppressWarnings("rawtypes")
-        Iterator var5;
-        Block block;
-        Chunk chunk;
+    /**
+     * Every block a piston moves or breaks is judged by its place and by its destination.
+     */
+    private boolean canPistonMoveBlocks(Block piston, List<Block> blocks, BlockFace direction) {
+        RegionChunk source = land(piston);
 
-        if (retractOrNot) {
-            var5 = blocks.iterator();
-
-            while (var5.hasNext()) {
-                block = (Block) var5.next();
-                chunk = block.getLocation().getChunk();
-
-                if (!chunk.equals(pistonChunk) && ChunkManager.isChunkClaimed(chunk)) {
-                    Region pistonChunkRegion = ChunkManager.getRegionOwnsTheChunk(pistonChunk);
-                    UUID pistonChunkOwner = pistonChunkRegion == null ? null : pistonChunkRegion.getOwnerId();
-                    Region targetRegion = ChunkManager.getRegionOwnsTheChunk(chunk);
-                    UUID targetChunkOwner = targetRegion == null ? null : targetRegion.getOwnerId();
-
-                    if (pistonChunkRegion != null && pistonChunkOwner != null && pistonChunkOwner.equals(targetChunkOwner)) {
-                        return true;
-                    }
-
-                    Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-
-                    if ((region == null || !region.isWorldFlagSet(WorldFlag.WILDERNESS_PISTONS))) {
-                        return false;
-                    }
-                }
+        for (Block block : blocks) {
+            if (!mayReach(source, land(block), WorldFlag.WILDERNESS_PISTONS)
+                    || !mayReach(source, land(block.getRelative(direction)), WorldFlag.WILDERNESS_PISTONS)) {
+                return false;
             }
-
-            return true;
-        } else {
-            var5 = blocks.iterator();
-
-            while (var5.hasNext()) {
-                block = (Block) var5.next();
-                chunk = block.getRelative(direction).getLocation().getChunk();
-
-                if (!chunk.equals(pistonChunk) && ChunkManager.isChunkClaimed(chunk)) {
-                    Region pistonChunkRegion = ChunkManager.getRegionOwnsTheChunk(pistonChunk);
-                    UUID pistonChunkOwner = pistonChunkRegion == null ? null : pistonChunkRegion.getOwnerId();
-                    Region targetRegion = ChunkManager.getRegionOwnsTheChunk(chunk);
-                    UUID targetChunkOwner = targetRegion == null ? null : targetRegion.getOwnerId();
-
-                    if (pistonChunkRegion != null && pistonChunkOwner != null && pistonChunkOwner.equals(targetChunkOwner)) {
-                        return true;
-                    }
-
-                    Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-
-                    if ((region == null || !region.isWorldFlagSet(WorldFlag.WILDERNESS_PISTONS))) {
-                        return false;
-                    }
-                }
-            }
-
-            return true;
         }
+
+        return true;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

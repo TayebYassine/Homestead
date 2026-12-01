@@ -96,6 +96,7 @@ class WorldFlagTest {
             BlockPistonRetractEvent event = event(BlockPistonRetractEvent.class);
             Mockito.when(event.getBlock()).thenReturn(piston);
             Mockito.when(event.getBlocks()).thenReturn(List.of(moved));
+            Mockito.when(event.getDirection()).thenReturn(BlockFace.WEST);
             blocks.onPistonRetract(event);
             return !event.isCancelled();
         }
