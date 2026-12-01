@@ -40,7 +40,7 @@ abstract class LandFixture {
     Player op;
     private final Map<Integer, Chunk> chunks = new HashMap<>();
     private final Map<List<Integer>, Block> blocks = new HashMap<>();
-    private MockedStatic<Messages> messages;
+    MockedStatic<Messages> messages;
 
     @BeforeEach
     void land() {

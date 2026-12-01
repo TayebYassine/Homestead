@@ -7,12 +7,14 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.type.Fence;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.*;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -23,21 +25,30 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.entity.PlayerLeashEntityEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
 import org.bukkit.event.vehicle.VehicleMoveEvent;
 import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Handles region protection for player-initiated actions: block interactions,
  * item usage, bucket operations, vehicles, elytra, fall damage, potions, and more.
  */
 public final class PlayerActionHandler extends ProtectionHandler implements Listener {
+
+    /** Blocks that react to a click, but hold nothing of the land. */
+    private static final Set<Material> HARMLESS_BLOCKS = EnumSet.of(Material.CRAFTING_TABLE, Material.FLETCHING_TABLE,
+            Material.ENDER_CHEST, Material.ENCHANTING_TABLE, Material.STONECUTTER, Material.GRINDSTONE,
+            Material.LOOM, Material.SMITHING_TABLE, Material.CARTOGRAPHY_TABLE);
 
     /**
      * Handles most player interactions with blocks and placeable items in (claimed) chunks.
@@ -69,8 +80,16 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
             if (placeSpawnItem) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.PLACE_BLOCKS, cancel);
-                return;
+
+                // The click also reaches the block, unless the player sneaks.
+                if (event.useInteractedBlock() == Event.Result.DENY || player.isSneaking()) {
+                    return;
+                }
             }
+        }
+
+        if (event.getAction() == Action.LEFT_CLICK_BLOCK && clicked != null && clicked.getType() == Material.DRAGON_EGG) {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.BREAK_BLOCKS, cancel);
         }
 
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK && clicked != null) {
@@ -106,6 +125,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 checkPlayerFlag(player, chunk, location, PlayerFlag.USE_BELLS, cancel);
             } else if (isRedstoneInteraction(type)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.REDSTONE, cancel);
+            } else if (reactsToClick(clicked, item, player)) {
+                checkOtherBlock(event, clicked);
             }
             return;
         }
@@ -118,6 +139,68 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             } else if (type == Material.TRIPWIRE) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.TRIGGER_TRIPWIRE, cancel);
             }
+        }
+    }
+
+    /**
+     * Returns whether a block without a check of its own reacts to this click. Where it does not, the item in
+     * hand is used on it, and that has its own events.
+     */
+    private boolean reactsToClick(Block block, ItemStack item, Player player) {
+        Material type = block.getType();
+        Material hand = item == null ? Material.AIR : item.getType();
+
+        if (HARMLESS_BLOCKS.contains(type) || isCropBlock(block) || !type.isInteractable()) return false;
+
+        // Sneaking with something in one of the hands never uses the block.
+        if (player.isSneaking() && !(player.getInventory().getItemInMainHand().getType().isAir()
+                && player.getInventory().getItemInOffHand().getType().isAir())) {
+            return false;
+        }
+
+        BlockData data = block.getBlockData();
+
+        if (data instanceof Fence) return false;
+        if (data instanceof Lectern lectern) return lectern.hasBook();
+        if (data instanceof CaveVinesPlant vines) return vines.hasBerries();
+        if (data instanceof Candle) return hand.isAir();
+        if (data instanceof Beehive) return hand == Material.SHEARS || hand == Material.GLASS_BOTTLE;
+
+        return switch (type) {
+            case PUMPKIN -> hand == Material.SHEARS;
+            case TNT -> hand == Material.FLINT_AND_STEEL || hand == Material.FIRE_CHARGE;
+            case REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE -> !hand.isBlock();
+            default -> true;
+        };
+    }
+
+    /**
+     * Checks a click on a block that has no check of its own, in claims only.
+     */
+    private void checkOtherBlock(PlayerInteractEvent event, Block block) {
+        Player player = event.getPlayer();
+        Location location = block.getLocation();
+        Material type = block.getType();
+        Runnable cancel = () -> event.setCancelled(true);
+
+        if (type == Material.TNT) {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.IGNITE, cancel);
+        } else if (type == Material.DRAGON_EGG) {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.BREAK_BLOCKS, cancel);
+        } else if (type == Material.POWDER_SNOW_CAULDRON
+                || type != Material.LECTERN && block.getState() instanceof InventoryHolder) {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.CONTAINERS, cancel);
+        } else {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.GENERAL_INTERACTION,
+                    () -> event.setUseInteractedBlock(Event.Result.DENY));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onEntityPlace(EntityPlaceEvent event) {
+        if (event.getPlayer() != null) {
+            checkClaimedPlayerFlag(event.getPlayer(), event.getEntity().getLocation(),
+                    PlayerFlag.PLACE_BLOCKS, () -> event.setCancelled(true));
         }
     }
 
@@ -190,8 +273,13 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 PlayerFlag.HARVEST_CROPS, cancel);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    // The two checks of an item in hand also run when only the block's part of the click was refused.
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerPlaceSpawnEgg(PlayerInteractEvent event) {
+        if (event.useItemInHand() == Event.Result.DENY) {
+            return;
+        }
+
         ItemStack item = event.getItem();
         Block blockClicked = event.getClickedBlock();
 
@@ -209,9 +297,9 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerInteractThrowThrowable(PlayerInteractEvent event) {
-        if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.useItemInHand() == Event.Result.DENY) {
             return;
         }
 
