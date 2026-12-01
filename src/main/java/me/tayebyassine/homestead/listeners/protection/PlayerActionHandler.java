@@ -123,8 +123,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerBucketEmpty(PlayerBucketEmptyEvent event) {
-        Block relative = event.getBlockClicked().getRelative(event.getBlockFace());
-        Location location = relative.getLocation();
+        // The block that changes: the clicked one when it can hold the liquid itself, else the one next to it.
+        Location location = event.getBlock().getLocation();
         Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
@@ -133,8 +133,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerBucketFill(PlayerBucketFillEvent event) {
-        Block relative = event.getBlockClicked().getRelative(event.getBlockFace());
-        Location location = relative.getLocation();
+        Location location = event.getBlock().getLocation();
         Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
