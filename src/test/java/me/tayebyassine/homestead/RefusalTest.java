@@ -152,8 +152,10 @@ class RefusalTest extends LandFixture {
     @Test
     void aWarWaitsForItsEnd() {
         List<Runnable> tasks = new ArrayList<>();
+        List<Integer> seconds = new ArrayList<>();
         Mockito.doAnswer(call -> {
             tasks.add(call.getArgument(0));
+            seconds.add(call.getArgument(1));
             return null;
         }).when(Homestead.getInstance()).runSyncTaskLater(Mockito.any(), Mockito.anyInt());
         War war = new War(50, "w", "w", "", List.of(10L, 12L), 0, 1, War.WagerType.OWNERSHIP, 5, 1, 0, System.currentTimeMillis() + 60_000);
@@ -175,6 +177,12 @@ class RefusalTest extends LandFixture {
         war.setTimeout(System.currentTimeMillis() + 60_000);
         WarManager.scheduleTimeout(war);
         assertDoesNotThrow(() -> tasks.removeFirst().run());
+        Database.setExportFailing(true);
+        WarManager.scheduleTimeout(war);
+        tasks.removeFirst().run();
+        assertTrue(tasks.isEmpty(), "nobody waits for it");
+        for (int i : new int[]{0, 3, 4}) assertTrue(seconds.get(i) > 50 && seconds.get(i) <= 60, seconds.toString());
+        assertEquals(List.of(10, 10), seconds.subList(1, 3));
     }
 
     @Test

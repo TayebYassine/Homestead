@@ -276,7 +276,9 @@ class MenuAccessTest {
             InventoryManager.unregister(owner);
             PaginationMenu.builder("list", 36).items(List.of())
                     .nextPageItem(Mockito.mock(ItemStack.class)).prevPageItem(Mockito.mock(ItemStack.class)).actionButton(0, Mockito.mock(ItemStack.class), (p, e) -> runs[1]++).build().open(owner);
+            Mockito.clearInvocations(owner);
             for (int slot = 30; slot < 33; slot++) click(owner, slot, ClickType.LEFT);
+            Mockito.verify(owner, failing ? Mockito.atLeastOnce() : Mockito.never()).sendMessage(Database.NOT_STORED_MESSAGE);
             int expected = failing ? 0 : 1;
             assertEquals(expected, runs[0]);
             assertEquals(expected, runs[1]);
@@ -291,8 +293,10 @@ class MenuAccessTest {
             PlayerInputSession session = PlayerInputSession.builder(Homestead.getInstance(), owner)
                     .validator(text -> true).callback((p, text) -> runs[0]++).build();
             Database.setExportFailing(failing);
+            Mockito.clearInvocations(owner);
             session.onChat(new AsyncPlayerChatEvent(false, owner, "text", new HashSet<>()));
             assertEquals(failing ? 0 : 1, runs[0]);
+            Mockito.verify(owner, Mockito.times(failing ? 1 : 0)).sendMessage(Database.NOT_STORED_MESSAGE);
         }
     }
 

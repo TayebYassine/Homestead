@@ -38,6 +38,7 @@ class ClaimTest extends LandFixture {
     private MockedStatic<SelectionToolListener> selections;
     private MockedStatic<Cooldown> cooldowns;
     private MockedStatic<WorldGuardAPI> guard;
+    private MockedStatic<PlayerBank> bank;
     private int limit = 5;
     private int named;
     private final List<String> said = new ArrayList<>();
@@ -51,7 +52,7 @@ class ClaimTest extends LandFixture {
         fake(ChunkBorder.class);
         fake(LogManager.class);
         fake(Formatter.class);
-        fake(PlayerBank.class);
+        bank = fake(PlayerBank.class);
         MockedStatic<Limits> limits = fake(Limits.class);
         limits.when(() -> Limits.getRegionLimit(Mockito.any(), Mockito.any())).thenAnswer(call -> limit);
         Map<List<Integer>, Chunk> handles = new HashMap<>();
@@ -238,5 +239,56 @@ class ClaimTest extends LandFixture {
         assertEquals(10, ChunkManager.findChunk(WORLD, 9, 0).getRegionId());
         assertEquals(1, select(stranger, block(11), block(11)), "into his own region");
         assertEquals(12, ChunkManager.findChunk(WORLD, 11, 0).getRegionId());
+    }
+
+    /** Another player claims a chunk between the check and the claim. */
+    private void claimedMeanwhile(int land) {
+        boolean[] done = {false};
+        RegionsFile config = Resources.get(ResourceType.Regions);
+        Mockito.when(config.isAdjacentChunksRuleEnabled()).thenAnswer(call -> {
+            if (!done[0] && (land == FREE || ChunkManager.findChunk(WORLD, FREE, 0) != null)) {
+                done[0] = true;
+                assertNull(ChunkManager.claimChunk(neighbour, chunk(land)));
+            }
+            return false;
+        });
+    }
+
+    @Test
+    void whoIsTooLateIsToldAndMayClaimAtOnce() {
+        claimedMeanwhile(FREE);
+        assertEquals(1, select(owner, block(FREE), block(FREE)), "the neighbour's");
+        assertEquals(List.of("commands.claim.16"), said);
+        cooldowns.verify(() -> Cooldown.removePlayerCooldown(owner.getUniqueId()));
+        assertEquals(12, ChunkManager.findChunk(WORLD, FREE, 0).getRegionId());
+    }
+
+    @Test
+    void whoIsTooLateForOneChunkGetsNone() {
+        claimedMeanwhile(FREE2);
+        assertEquals(1, select(owner, block(FREE), block(FREE2)), "the neighbour's");
+        assertEquals(List.of("commands.claim.3"), said);
+        cooldowns.verify(() -> Cooldown.removePlayerCooldown(owner.getUniqueId()));
+        assertNull(ChunkManager.findChunk(WORLD, FREE, 0));
+        assertEquals(12, ChunkManager.findChunk(WORLD, FREE2, 0).getRegionId());
+    }
+
+    @Test
+    void whatFailsOtherwiseUsesTheCooldownUp() {
+        Homestead.REGION_INDEXED_CHUNK_CACHE.add(ChunkManager.findChunk(WORLD, OWN, 0));
+        RegionsFile config = Resources.get(ResourceType.Regions);
+        Mockito.when(config.isAdjacentChunksRuleEnabled()).thenReturn(true);
+        assertEquals(0, select(owner, block(FREE2), block(FREE2)));
+        assertEquals(List.of("commands.claim.10"), said);
+        cooldowns.verify(() -> Cooldown.removePlayerCooldown(owner.getUniqueId()), Mockito.never());
+    }
+
+    @Test
+    void theSelectionOfAClaimThatWasNotPaidStays() {
+        Mockito.when(Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice()).thenReturn(5.0);
+        bank.when(() -> PlayerBank.get(Mockito.any())).thenReturn(100.0);
+        assertEquals(0, select(owner, block(FREE), block(FREE2)));
+        assertEquals(List.of("commands.claim.7"), said);
+        selections.verify(() -> SelectionToolListener.cancelPlayerSession(owner), Mockito.never());
     }
 }

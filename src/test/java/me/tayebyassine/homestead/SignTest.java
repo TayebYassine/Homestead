@@ -336,6 +336,9 @@ class SignTest extends LandFixture {
         for (boolean failing : new boolean[]{true, false}) {
             me.tayebyassine.homestead.database.Database.setExportFailing(failing);
             Mockito.clearInvocations(stranger);
+            click(stranger, OWN);
+            assertEquals(List.of("signs.3"), said);
+            Mockito.verify(stranger, Mockito.never()).sendMessage(Mockito.anyString());
             BlockBreakEvent event = event(BlockBreakEvent.class);
             Block block = sign(OWN);
             Mockito.when(event.getBlock()).thenReturn(block);
@@ -351,6 +354,18 @@ class SignTest extends LandFixture {
         Mockito.when(event.getBlock()).thenReturn(block);
         listener.beforeSignBreak(event);
         assertFalse(event.isCancelled(), "a sign without meaning");
+
+        // Only signs in a region are looked at.
+        text = new String[]{"[Welcome]", "", "", ""};
+        Block stone = sign(OWN), lost = sign(LOST);
+        Mockito.when(stone.getType()).thenReturn(org.bukkit.Material.STONE);
+        for (Block each : List.of(stone, lost)) {
+            Mockito.clearInvocations(each);
+            Mockito.when(event.getBlock()).thenReturn(each);
+            listener.beforeSignBreak(event);
+            assertFalse(event.isCancelled());
+            Mockito.verify(each, Mockito.never()).getState();
+        }
         me.tayebyassine.homestead.database.Database.setExportFailing(false);
     }
 }

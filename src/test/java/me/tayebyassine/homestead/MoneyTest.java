@@ -224,6 +224,12 @@ class MoneyTest extends LandFixture {
         new DelayedTeleport(owner, at(SECOND));
         assertTrue(said.contains("common.teleport_success"));
         assertEquals(5, balance(owner));
+        said.clear();
+        DelayedTeleport.tasks.clear();
+        Mockito.when(config.getDelayedTeleportPrice()).thenReturn(0.0);
+        has(owner, -1);
+        new DelayedTeleport(owner, at(SECOND));
+        assertTrue(said.contains("common.teleport_success"), "nothing to pay");
     }
 
     private void claims() {
@@ -591,11 +597,41 @@ class MoneyTest extends LandFixture {
     void aRegionLeavesAWarOnce() {
         War war = Mockito.spy(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
         Homestead.WAR_CACHE.putOrUpdate(war);
+        Homestead.WAR_CACHE = Mockito.spy(Homestead.WAR_CACHE);
         assertSame(war, WarManager.removeRegionFromWar(10));
+        Mockito.verify(Homestead.WAR_CACHE, Mockito.description("stored")).update(war);
         assertEquals(List.of(12L), war.getRegionIds());
         assertFalse(war.removeRegionId(10));
         // Another thread still saw it there.
         Mockito.when(war.getRegionIds()).thenReturn(List.of(10L, 12L));
         assertNull(WarManager.removeRegionFromWar(10));
+    }
+
+    private PlayerDeathEvent die() {
+        Mockito.when(config.isWarsEnabled()).thenReturn(true);
+        PlayerDeathEvent event = Mockito.mock(PlayerDeathEvent.class);
+        Mockito.when(event.getEntity()).thenReturn(owner);
+        new PlayerDeathListener().onPlayerDeath(event);
+        return event;
+    }
+
+    @Test
+    void aWarWithoutAPrizeHasNoneToWin() {
+        Homestead.WAR_CACHE.putOrUpdate(new War(50, "w", "w", "", List.of(10L, 12L), 0, 1, null, 0, 0, 0, 0));
+        die();
+        assertNull(WarManager.findWar(50));
+        assertFalse(said.contains("common.war_player_winner"));
+    }
+
+    @Test
+    void aWarThatAnotherDeathEndedIsNotEndedAgain() {
+        War war = Mockito.spy(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
+        Homestead.WAR_CACHE.putOrUpdate(war);
+        Mockito.doReturn(false).when(war).removeRegionId(10);
+        region.setBank(300);
+        PlayerDeathEvent event = die();
+        Mockito.verify(event, Mockito.never()).setKeepInventory(Mockito.anyBoolean());
+        assertEquals(300, region.getBank());
+        assertFalse(said.contains("common.war_player_death"));
     }
 }
