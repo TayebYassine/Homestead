@@ -18,6 +18,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
@@ -165,6 +166,12 @@ public final class SelectionToolListener implements Listener {
             SESSIONS.putIfAbsent(playerId, new Selection());
             sendActionBarMessage(player, "none");
         }
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        cancelPlayerSession(event.getPlayer());
+        COOLDOWN.remove(event.getPlayer().getUniqueId());
     }
 
     private void sendActionBarMessage(Player player, String path) {

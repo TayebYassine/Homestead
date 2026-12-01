@@ -890,6 +890,31 @@ class ThreadTest {
     }
 
     @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void theSelectionOfAPlayerWhoLeftIsForgotten() throws Exception {
+        var listener = new me.tayebyassine.homestead.listeners.selection.SelectionToolListener();
+        Map sessions = (Map) field(null, listener.getClass(), "SESSIONS");
+        Map tasks = (Map) field(null, listener.getClass(), "TASKS");
+        Set<UUID> cooldown = (Set<UUID>) field(null, listener.getClass(), "COOLDOWN");
+        var selection = Mockito.mock(me.tayebyassine.homestead.listeners.selection.SelectionToolListener.Selection.class);
+        var task = Mockito.mock(me.tayebyassine.homestead.util.minecraft.threads.TaskHandle.class);
+        UUID id = owner.getUniqueId(), other = new UUID(0, 99);
+        for (UUID each : List.of(id, other)) {
+            sessions.put(each, selection);
+            tasks.put(each, task);
+            cooldown.add(each);
+        }
+        listener.onPlayerQuit(new PlayerQuitEvent(owner, ""));
+        Mockito.verify(task).cancel();
+        assertEquals(Set.of(other), sessions.keySet());
+        assertEquals(Set.of(other), tasks.keySet());
+        assertEquals(Set.of(other), cooldown);
+        sessions.clear();
+        tasks.clear();
+        cooldown.clear();
+    }
+
+    @Test
     void theQuitListenerIsRegistered() throws Exception {
         org.bukkit.plugin.PluginManager plugins = Mockito.mock(org.bukkit.plugin.PluginManager.class);
         Mockito.when(org.bukkit.Bukkit.getServer().getPluginManager()).thenReturn(plugins);
