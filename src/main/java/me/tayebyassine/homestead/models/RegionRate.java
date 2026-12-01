@@ -208,6 +208,6 @@ public final class RegionRate {
     }
 
     private void update() {
-        Homestead.RATE_CACHE.putOrUpdate(this);
+        Homestead.RATE_CACHE.update(this);
     }
 }

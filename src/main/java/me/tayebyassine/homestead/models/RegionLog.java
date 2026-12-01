@@ -194,6 +194,6 @@ public final class RegionLog {
     }
 
     private void update() {
-        Homestead.LOG_CACHE.putOrUpdate(this);
+        Homestead.LOG_CACHE.update(this);
     }
 }

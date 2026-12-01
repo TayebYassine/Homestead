@@ -71,6 +71,12 @@ public final class ClaimedChunksMenu {
 
         RegionChunk chunk = chunks.get(context.index());
 
+        if (!isStillClaimed(region, chunk)) {
+            chunks = ChunkManager.getChunksOfRegion(region);
+            context.instance().setItems(getItems(player, region));
+            return;
+        }
+
         if (context.event().isRightClick()) {
             handleTeleport(player, region, chunk);
         } else if (context.event().isShiftClick() && context.event().isLeftClick()) {
@@ -78,6 +84,10 @@ public final class ClaimedChunksMenu {
         } else {
             handleUnclaim(player, region, chunk, context);
         }
+    }
+
+    private static boolean isStillClaimed(Region region, RegionChunk chunk) {
+        return Homestead.CHUNK_CACHE.get(chunk.getUniqueId()) == chunk && chunk.getRegionId() == region.getUniqueId();
     }
 
     private void handleTeleport(Player player, Region region, RegionChunk chunk) {
@@ -121,7 +131,7 @@ public final class ClaimedChunksMenu {
 
         Homestead.getInstance().runLocationTask(chunk.toBukkitDisplayLocation(), () -> {
             Chunk bukkitChunk = chunk.toBukkit();
-            if (bukkitChunk == null) return;
+            if (bukkitChunk == null || !isStillClaimed(region, chunk)) return;
 
             boolean newState = !chunk.isForceLoaded();
             chunk.setForceLoaded(newState);

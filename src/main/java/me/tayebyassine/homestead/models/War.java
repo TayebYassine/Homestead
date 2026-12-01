@@ -379,7 +379,7 @@ public final class War {
     }
 
     private void update() {
-        Homestead.WAR_CACHE.putOrUpdate(this);
+        Homestead.WAR_CACHE.update(this);
     }
 
     /**

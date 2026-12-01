@@ -30,4 +30,13 @@ public abstract class AbstractCache<V> extends ConcurrentHashMap<Long, V> implem
         this.getAll();
         return System.currentTimeMillis() - before;
     }
+
+    /**
+     * Store an item again after it changed. An item that was removed stays removed.
+     *
+     * @param item the changed item
+     */
+    public void update(V item) {
+        this.replace(getId(item), item, item);
+    }
 }

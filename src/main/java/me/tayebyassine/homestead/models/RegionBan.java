@@ -213,6 +213,6 @@ public final class RegionBan {
     }
 
     private void update() {
-        Homestead.BAN_CACHE.putOrUpdate(this);
+        Homestead.BAN_CACHE.update(this);
     }
 }

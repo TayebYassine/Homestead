@@ -280,9 +280,13 @@ public final class RegionChunk {
     }
 
     private void update() {
+        if (Homestead.CHUNK_CACHE.get(id) != this) {
+            return;
+        }
+
         Homestead.REGION_INDEXED_CHUNK_CACHE.add(this);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(this);
 
-        Homestead.CHUNK_CACHE.putOrUpdate(this);
+        Homestead.CHUNK_CACHE.update(this);
     }
 }

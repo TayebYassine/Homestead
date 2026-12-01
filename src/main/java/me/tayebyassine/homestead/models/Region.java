@@ -568,6 +568,6 @@ public final class Region {
     }
 
     private void update() {
-        Homestead.REGION_CACHE.putOrUpdate(this);
+        Homestead.REGION_CACHE.update(this);
     }
 }

@@ -314,7 +314,7 @@ public final class RegionMember {
     }
 
     private void update() {
-        Homestead.MEMBER_CACHE.putOrUpdate(this);
+        Homestead.MEMBER_CACHE.update(this);
     }
 
     /**

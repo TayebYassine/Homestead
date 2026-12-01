@@ -442,6 +442,6 @@ public final class SubArea {
     }
     
     private void update() {
-        Homestead.SUBAREA_CACHE.putOrUpdate(this);
+        Homestead.SUBAREA_CACHE.update(this);
     }
 }
