@@ -286,6 +286,122 @@ class DatabaseImportTest {
         assertEquals("changed", text("SELECT name FROM regions WHERE id = 1000"));
     }
 
+    private void refuseWrites(String... tables) throws Exception {
+        for (String table : tables) {
+            for (String kind : new String[]{"INSERT", "UPDATE", "DELETE"}) {
+                sql("CREATE TRIGGER refuse_" + table + kind + " BEFORE " + kind + " ON " + table + " BEGIN SELECT RAISE(ABORT, 'written'); END");
+            }
+        }
+    }
+
+    private void allowWrites(String... tables) throws Exception {
+        for (String table : tables) {
+            for (String kind : new String[]{"INSERT", "UPDATE", "DELETE"}) {
+                sql("DROP TRIGGER refuse_" + table + kind);
+            }
+        }
+    }
+
+    @Test
+    void rowsThatDidNotChangeAreNotWritten() throws Exception {
+        Database database = Database.open(this::database, null);
+        refuseWrites(TABLES);
+        database.exportFromCache();
+        allowWrites(TABLES);
+
+        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        refuseWrites("region_members", "region_chunks", "region_logs", "wars", "war_regions", "levels");
+        database.exportFromCache();
+        database.exportFromCache();
+        assertEquals("changed", text("SELECT name FROM regions WHERE id = 1000"));
+        assertEquals("region2000", text("SELECT name FROM regions WHERE id = 2000"));
+    }
+
+    @Test
+    void everyKindOfChangeIsWritten() throws Exception {
+        Database database = Database.open(this::database, null);
+        for (int round = 1; round <= 2; round++) {
+            Homestead.REGION_CACHE.get(1000L).setDescription(round == 1 ? "" : null);
+            Homestead.MEMBER_CACHE.get(1001L).setPlayerFlags(round);
+            Homestead.CHUNK_CACHE.get(1002L).setForceLoaded(round == 1);
+            Homestead.LOG_CACHE.get(1003L).setRead(round == 1);
+            Homestead.WAR_CACHE.get(1004L).setPrize(round);
+            Homestead.LEVEL_CACHE.get(1005L).setXp(round);
+            database.exportFromCache();
+            assertEquals(round == 1 ? "" : null, text("SELECT description FROM regions WHERE id = 1000"));
+            assertEquals("" + round, text("SELECT playerFlags FROM region_members WHERE id = 1001"));
+            assertEquals(round == 1 ? "1" : "0", text("SELECT forceLoaded FROM region_chunks WHERE id = 1002"));
+            assertEquals(round == 1 ? "1" : "0", text("SELECT \"read\" FROM region_logs WHERE id = 1003"));
+            assertEquals(round + ".0", text("SELECT prize FROM wars WHERE id = 1004"));
+            assertEquals("" + round, text("SELECT experience FROM levels WHERE id = 1005"));
+        }
+    }
+
+    @Test
+    void newRegionsOfAWarAreWritten() throws Exception {
+        Database database = Database.open(this::database, null);
+        Homestead.WAR_CACHE.get(1004L).addRegionId(5L);
+        database.exportFromCache();
+        assertEquals(5, count("war_regions"));
+    }
+
+    @Test
+    void changesOfAFailedExportAreWrittenLater() throws Exception {
+        Database database = Database.open(this::database, null);
+        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        Homestead.LEVEL_CACHE.get(1005L).setXp(3);
+        refuseWrites("levels");
+        assertThrows(Exception.class, database::exportFromCache);
+        allowWrites("levels");
+        database.exportFromCache();
+        assertEquals("changed", text("SELECT name FROM regions WHERE id = 1000"));
+        assertEquals("3", text("SELECT experience FROM levels WHERE id = 1005"));
+    }
+
+    @Test
+    void afterAFailedExportTheNextOneWritesEverything() throws Exception {
+        Database database = Database.open(this::database, null);
+        Homestead.LEVEL_CACHE.get(1005L).setXp(3);
+        refuseWrites("levels");
+        assertThrows(Exception.class, database::exportFromCache);
+        allowWrites("levels");
+        sql("DELETE FROM regions");
+        database.exportFromCache();
+        assertEquals(2, count("regions"));
+    }
+
+    @Test
+    void aChangedRowThatIsGoneIsCreatedAgain() throws Exception {
+        Database database = Database.open(this::database, null);
+        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        sql("DELETE FROM regions");
+        database.exportFromCache();
+        assertEquals("changed", text("SELECT name FROM regions WHERE id = 1000"));
+    }
+
+    @Test
+    void anotherConnectionWritesEverything() throws Exception {
+        Database first = Database.open(this::database, null);
+        first.exportFromCache();
+        sql("DELETE FROM regions", "DELETE FROM war_regions");
+        Database second = Database.open(this::database, first);
+        second.exportFromCache();
+        assertRows(2);
+    }
+
+    @Test
+    void manyRemovedRowsAreDeleted() throws Exception {
+        for (long id = 10000; id < 11300; id++) {
+            Homestead.LOG_CACHE.putOrUpdate(new RegionLog(id, 1000L, "author", "message", 1, false));
+        }
+        Fixture.imported(true);
+        Database database = database();
+        database.exportFromCache();
+        Homestead.LOG_CACHE.clear();
+        database.exportFromCache();
+        assertEquals(2, count("region_logs"));
+    }
+
     @Test
     void subAreaThatCannotBeLoadedIsKept() throws Exception {
         sql("INSERT INTO subareas (id, regionId, name, worldId, point1, point2, playerFlags, createdAt) VALUES (5, 1000, 'a', '"

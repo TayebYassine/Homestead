@@ -9,6 +9,7 @@ import com.j256.ormlite.jdbc.db.MariaDbDatabaseType;
 import com.j256.ormlite.jdbc.db.MysqlDatabaseType;
 import com.j256.ormlite.jdbc.db.PostgresDatabaseType;
 import com.j256.ormlite.jdbc.db.SqliteDatabaseType;
+import com.j256.ormlite.field.FieldType;
 import com.j256.ormlite.misc.TransactionManager;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.support.DatabaseConnection;
@@ -56,6 +57,13 @@ public final class Database {
      * Per table, the identifiers this instance loaded or stored. Only these may be deleted by an export.
      */
     private final Map<String, Set<Long>> knownIds = new HashMap<>();
+
+    /**
+     * Per table, the fingerprints of the rows that the last committed export or the import left in the
+     * database. Rows that still have the same fingerprint are not written again. Another connection,
+     * also to the same database, starts without any.
+     */
+    private final Map<String, Map<Long, Long>> storedRows = new HashMap<>();
 
     private final Driver provider;
     private final ConnectionSource connectionSource;
@@ -481,6 +489,7 @@ public final class Database {
         synchronized (LOCK) {
             clearCaches();
             knownIds.clear();
+            storedRows.clear();
 
             try {
                 List<Region> regions = importRegions();
@@ -547,12 +556,13 @@ public final class Database {
 
             // All the snapshots are taken before the first row is written, so that no row is
             // changed between two tables while the database is slow.
-            List<War> wars = Homestead.WAR_CACHE.getAll();
+            List<War> warList = Homestead.WAR_CACHE.getAll();
             Map<Long, List<Long>> warRegions = new HashMap<>();
-            for (War war : wars) {
+            for (War war : warList) {
                 warRegions.put(war.getUniqueId(), List.copyOf(new LinkedHashSet<>(war.getRegionIds())));
             }
 
+            Rows<WarEntity> wars = warRows(warList, warRegions);
             List<Rows<?>> tables = List.of(
                     regionRows(Homestead.REGION_CACHE.getAll()),
                     regionMemberRows(Homestead.MEMBER_CACHE.getAll()),
@@ -562,19 +572,26 @@ public final class Database {
                     regionBanRows(Homestead.BAN_CACHE.getAll()),
                     regionRateRows(Homestead.RATE_CACHE.getAll()),
                     subAreaRows(Homestead.SUBAREA_CACHE.getAll()),
-                    warRows(wars),
+                    wars,
                     levelRows(Homestead.LEVEL_CACHE.getAll()));
 
-            TransactionManager.callInTransaction(connectionSource, () -> {
-                exportWarRegions(warRegions);
-                for (Rows<?> rows : tables) {
-                    exportAll(rows);
-                }
-                return null;
-            });
+            try {
+                TransactionManager.callInTransaction(connectionSource, () -> {
+                    exportWarRegions(wars, warRegions);
+                    for (Rows<?> rows : tables) {
+                        exportAll(rows);
+                    }
+                    return null;
+                });
+            } catch (Exception | Error e) {
+                // Nobody knows how far it came, the next export writes everything.
+                storedRows.clear();
+                throw e;
+            }
 
             for (Rows<?> rows : tables) {
                 knownIds.put(rows.dao.getTableName(), new HashSet<>(rows.entities.keySet()));
+                storedRows.put(rows.dao.getTableName(), rows.fingerprints);
             }
 
             Logger.debug("Done exporting data.");
@@ -615,10 +632,60 @@ public final class Database {
     /**
      * The rows of one table, as they were when the export started.
      */
-    private record Rows<T>(Dao<T, Long> dao, Map<Long, T> entities) {
+    private record Rows<T>(Dao<T, Long> dao, Map<Long, T> entities, Map<Long, Long> fingerprints) {
         Rows(Dao<T, Long> dao) {
-            this(dao, new LinkedHashMap<>());
+            this(dao, new LinkedHashMap<>(), new HashMap<>());
         }
+
+        void add(long id, T entity) throws SQLException {
+            add(id, entity, List.of());
+        }
+
+        void add(long id, T entity, List<Long> regionIds) throws SQLException {
+            entities.put(id, entity);
+            fingerprints.put(id, fingerprint(dao, entity, regionIds));
+        }
+    }
+
+    /**
+     * A 64-bit FNV-1a hash of every column of a row.
+     */
+    private static <T> long fingerprint(Dao<T, Long> dao, T entity, List<Long> regionIds) throws SQLException {
+        long hash = 0xcbf29ce484222325L;
+        for (FieldType field : dao.getTableInfo().getFieldTypes()) {
+            Object value = field.extractRawJavaFieldValue(entity);
+            hash = fingerprint(hash, value == null ? null : value.toString());
+        }
+        for (long regionId : new TreeSet<>(regionIds)) {
+            hash = fingerprint(hash, String.valueOf(regionId));
+        }
+        return hash;
+    }
+
+    private static long fingerprint(long hash, String text) {
+        int length = text == null ? -1 : text.length();
+        for (int i = 0; i < length; i++) {
+            hash = (hash ^ text.charAt(i)) * 0x100000001b3L;
+        }
+        return (hash ^ length) * 0x100000001b3L;
+    }
+
+    private <T> List<T> importAll(Dao<T, Long> dao) throws SQLException {
+        List<T> entities = dao.queryForAll();
+        for (T entity : entities) {
+            stored(dao, entity, List.of());
+        }
+        return entities;
+    }
+
+    private <T> void stored(Dao<T, Long> dao, T entity, List<Long> regionIds) throws SQLException {
+        storedRows.computeIfAbsent(dao.getTableName(), key -> new HashMap<>())
+                .put(dao.extractId(entity), fingerprint(dao, entity, regionIds));
+    }
+
+    private boolean isStored(Rows<?> rows, long id) {
+        Long fingerprint = storedRows.getOrDefault(rows.dao.getTableName(), Map.of()).get(id);
+        return fingerprint != null && fingerprint.equals(rows.fingerprints.get(id));
     }
 
     private <T> void exportAll(Rows<T> rows) throws SQLException {
@@ -627,13 +694,23 @@ public final class Database {
         // Known before they are written, so that a failed export can still be cleaned up later.
         knownIds.computeIfAbsent(dao.getTableName(), key -> new HashSet<>()).addAll(rows.entities.keySet());
 
-        for (T entity : rows.entities.values()) {
-            dao.createOrUpdate(entity);
+        Map<Long, Long> before = storedRows.getOrDefault(dao.getTableName(), Map.of());
+
+        for (Map.Entry<Long, T> row : rows.entities.entrySet()) {
+            if (isStored(rows, row.getKey())) {
+                continue;
+            }
+
+            // One query is enough for a row that is already there.
+            if (!before.containsKey(row.getKey()) || dao.update(row.getValue()) == 0) {
+                dao.createOrUpdate(row.getValue());
+            }
         }
 
-        Set<Long> removedIds = removedIds(dao, rows.entities.keySet());
-        if (!removedIds.isEmpty()) {
-            dao.deleteIds(removedIds);
+        // In parts, the databases limit the number of identifiers in one statement.
+        List<Long> removedIds = new ArrayList<>(removedIds(dao, rows.entities.keySet()));
+        for (int i = 0; i < removedIds.size(); i += 500) {
+            dao.deleteIds(removedIds.subList(i, Math.min(i + 500, removedIds.size())));
         }
     }
 
@@ -646,16 +723,16 @@ public final class Database {
     // Regions
     private List<Region> importRegions() throws SQLException {
         List<Region> list = new ArrayList<>();
-        for (RegionEntity entity : regionDao.queryForAll()) {
+        for (RegionEntity entity : importAll(regionDao)) {
             list.add(fromEntity(entity));
         }
         return list;
     }
 
-    private Rows<RegionEntity> regionRows(List<Region> regions) {
+    private Rows<RegionEntity> regionRows(List<Region> regions) throws SQLException {
         Rows<RegionEntity> rows = new Rows<>(regionDao);
         for (Region region : regions) {
-            rows.entities.put(region.getUniqueId(), toEntity(region));
+            rows.add(region.getUniqueId(), toEntity(region));
         }
         return rows;
     }
@@ -705,7 +782,7 @@ public final class Database {
     // Region members
     private List<RegionMember> importRegionMembers() throws SQLException {
         List<RegionMember> list = new ArrayList<>();
-        for (RegionMemberEntity entity : regionMemberDao.queryForAll()) {
+        for (RegionMemberEntity entity : importAll(regionMemberDao)) {
             RegionMember.LinkageType type =
                     entity.linkageType == RegionMember.LinkageType.REGION.getValue()
                             ? RegionMember.LinkageType.REGION
@@ -717,7 +794,7 @@ public final class Database {
         return list;
     }
 
-    private Rows<RegionMemberEntity> regionMemberRows(List<RegionMember> members) {
+    private Rows<RegionMemberEntity> regionMemberRows(List<RegionMember> members) throws SQLException {
         Rows<RegionMemberEntity> rows = new Rows<>(regionMemberDao);
         for (RegionMember member : members) {
             RegionMemberEntity entity = new RegionMemberEntity();
@@ -730,7 +807,7 @@ public final class Database {
             entity.controlFlags = member.getControlFlags();
             entity.joinedAt = member.getJoinedAt();
             entity.taxesAt = member.getTaxesAt();
-            rows.entities.put(member.getUniqueId(), entity);
+            rows.add(member.getUniqueId(), entity);
         }
         return rows;
     }
@@ -738,14 +815,14 @@ public final class Database {
     // Region chunks
     private List<RegionChunk> importRegionChunks() throws SQLException {
         List<RegionChunk> list = new ArrayList<>();
-        for (RegionChunkEntity entity : regionChunkDao.queryForAll()) {
+        for (RegionChunkEntity entity : importAll(regionChunkDao)) {
             list.add(new RegionChunk(entity.id, entity.regionId, UUID.fromString(entity.worldId),
                     entity.x, entity.z, entity.claimedAt, entity.forceLoaded));
         }
         return list;
     }
 
-    private Rows<RegionChunkEntity> regionChunkRows(List<RegionChunk> chunks) {
+    private Rows<RegionChunkEntity> regionChunkRows(List<RegionChunk> chunks) throws SQLException {
         Rows<RegionChunkEntity> rows = new Rows<>(regionChunkDao);
         for (RegionChunk chunk : chunks) {
             RegionChunkEntity entity = new RegionChunkEntity();
@@ -756,7 +833,7 @@ public final class Database {
             entity.z = chunk.getZ();
             entity.claimedAt = chunk.getClaimedAt();
             entity.forceLoaded = chunk.isForceLoaded();
-            rows.entities.put(chunk.getUniqueId(), entity);
+            rows.add(chunk.getUniqueId(), entity);
         }
         return rows;
     }
@@ -764,14 +841,14 @@ public final class Database {
     // Region logs
     private List<RegionLog> importRegionLogs() throws SQLException {
         List<RegionLog> list = new ArrayList<>();
-        for (RegionLogEntity entity : regionLogDao.queryForAll()) {
+        for (RegionLogEntity entity : importAll(regionLogDao)) {
             list.add(new RegionLog(entity.id, entity.regionId, entity.author,
                     entity.message, entity.sentAt, entity.read));
         }
         return list;
     }
 
-    private Rows<RegionLogEntity> regionLogRows(List<RegionLog> logs) {
+    private Rows<RegionLogEntity> regionLogRows(List<RegionLog> logs) throws SQLException {
         Rows<RegionLogEntity> rows = new Rows<>(regionLogDao);
         for (RegionLog log : logs) {
             RegionLogEntity entity = new RegionLogEntity();
@@ -781,7 +858,7 @@ public final class Database {
             entity.message = log.getMessage();
             entity.sentAt = log.getSentAt();
             entity.read = log.isRead();
-            rows.entities.put(log.getUniqueId(), entity);
+            rows.add(log.getUniqueId(), entity);
         }
         return rows;
     }
@@ -789,14 +866,14 @@ public final class Database {
     // Region rates
     private List<RegionRate> importRegionRates() throws SQLException {
         List<RegionRate> list = new ArrayList<>();
-        for (RegionRateEntity entity : regionRateDao.queryForAll()) {
+        for (RegionRateEntity entity : importAll(regionRateDao)) {
             list.add(new RegionRate(entity.id, entity.regionId, UUID.fromString(entity.playerId),
                     entity.rate, entity.ratedAt));
         }
         return list;
     }
 
-    private Rows<RegionRateEntity> regionRateRows(List<RegionRate> rates) {
+    private Rows<RegionRateEntity> regionRateRows(List<RegionRate> rates) throws SQLException {
         Rows<RegionRateEntity> rows = new Rows<>(regionRateDao);
         for (RegionRate rate : rates) {
             RegionRateEntity entity = new RegionRateEntity();
@@ -805,7 +882,7 @@ public final class Database {
             entity.playerId = rate.getPlayerId().toString();
             entity.rate = rate.getRate();
             entity.ratedAt = rate.getRatedAt();
-            rows.entities.put(rate.getUniqueId(), entity);
+            rows.add(rate.getUniqueId(), entity);
         }
         return rows;
     }
@@ -813,14 +890,14 @@ public final class Database {
     // Region invites
     private List<RegionInvite> importRegionInvites() throws SQLException {
         List<RegionInvite> list = new ArrayList<>();
-        for (RegionInviteEntity entity : regionInviteDao.queryForAll()) {
+        for (RegionInviteEntity entity : importAll(regionInviteDao)) {
             list.add(new RegionInvite(entity.id, entity.regionId, UUID.fromString(entity.playerId),
                     entity.invitedAt));
         }
         return list;
     }
 
-    private Rows<RegionInviteEntity> regionInviteRows(List<RegionInvite> invites) {
+    private Rows<RegionInviteEntity> regionInviteRows(List<RegionInvite> invites) throws SQLException {
         Rows<RegionInviteEntity> rows = new Rows<>(regionInviteDao);
         for (RegionInvite invite : invites) {
             RegionInviteEntity entity = new RegionInviteEntity();
@@ -828,7 +905,7 @@ public final class Database {
             entity.regionId = invite.getRegionId();
             entity.playerId = invite.getPlayerId().toString();
             entity.invitedAt = invite.getInvitedAt();
-            rows.entities.put(invite.getUniqueId(), entity);
+            rows.add(invite.getUniqueId(), entity);
         }
         return rows;
     }
@@ -836,14 +913,14 @@ public final class Database {
     // Region banned players
     private List<RegionBan> importRegionBannedPlayers() throws SQLException {
         List<RegionBan> list = new ArrayList<>();
-        for (RegionBanEntity entity : regionBanDao.queryForAll()) {
+        for (RegionBanEntity entity : importAll(regionBanDao)) {
             list.add(new RegionBan(entity.id, entity.regionId, UUID.fromString(entity.playerId),
                     entity.reason, entity.bannedAt));
         }
         return list;
     }
 
-    private Rows<RegionBanEntity> regionBanRows(List<RegionBan> bans) {
+    private Rows<RegionBanEntity> regionBanRows(List<RegionBan> bans) throws SQLException {
         Rows<RegionBanEntity> rows = new Rows<>(regionBanDao);
         for (RegionBan ban : bans) {
             RegionBanEntity entity = new RegionBanEntity();
@@ -852,7 +929,7 @@ public final class Database {
             entity.playerId = ban.getPlayerId().toString();
             entity.reason = ban.getReason();
             entity.bannedAt = ban.getBannedAt();
-            rows.entities.put(ban.getUniqueId(), entity);
+            rows.add(ban.getUniqueId(), entity);
         }
         return rows;
     }
@@ -860,7 +937,7 @@ public final class Database {
     // Sub-areas
     private List<SubArea> importSubAreas() throws SQLException {
         List<SubArea> list = new ArrayList<>();
-        for (SubAreaEntity entity : subAreaDao.queryForAll()) {
+        for (SubAreaEntity entity : importAll(subAreaDao)) {
             SeBlock point1 = SeBlock.deserialize(entity.point1);
             SeBlock point2 = SeBlock.deserialize(entity.point2);
             if (point1 == null || point2 == null) {
@@ -873,7 +950,7 @@ public final class Database {
         return list;
     }
 
-    private Rows<SubAreaEntity> subAreaRows(List<SubArea> subAreas) {
+    private Rows<SubAreaEntity> subAreaRows(List<SubArea> subAreas) throws SQLException {
         Rows<SubAreaEntity> rows = new Rows<>(subAreaDao);
         for (SubArea subArea : subAreas) {
             SubAreaEntity entity = new SubAreaEntity();
@@ -886,7 +963,7 @@ public final class Database {
             entity.playerFlags = subArea.getPlayerFlags();
             entity.rent = subArea.getRent().serialize();
             entity.createdAt = subArea.getCreatedAt();
-            rows.entities.put(subArea.getUniqueId(), entity);
+            rows.add(subArea.getUniqueId(), entity);
         }
         return rows;
     }
@@ -894,14 +971,14 @@ public final class Database {
     // Levels
     private List<Level> importLevels() throws SQLException {
         List<Level> list = new ArrayList<>();
-        for (LevelEntity entity : levelDao.queryForAll()) {
+        for (LevelEntity entity : importAll(levelDao)) {
             list.add(new Level(entity.id, entity.regionId, entity.level,
                     entity.experience, entity.totalExperience, entity.createdAt));
         }
         return list;
     }
 
-    private Rows<LevelEntity> levelRows(List<Level> levels) {
+    private Rows<LevelEntity> levelRows(List<Level> levels) throws SQLException {
         Rows<LevelEntity> rows = new Rows<>(levelDao);
         for (Level level : levels) {
             LevelEntity entity = new LevelEntity();
@@ -911,7 +988,7 @@ public final class Database {
             entity.experience = level.getExperience();
             entity.totalExperience = level.getTotalExperience();
             entity.createdAt = level.getCreatedAt();
-            rows.entities.put(level.getUniqueId(), entity);
+            rows.add(level.getUniqueId(), entity);
         }
         return rows;
     }
@@ -932,6 +1009,7 @@ public final class Database {
 
         List<War> list = new ArrayList<>();
         for (WarEntity entity : warDao.queryForAll()) {
+            stored(warDao, entity, warRegions.getOrDefault(entity.id, List.of()));
             War.WagerType wagerType;
             try {
                 wagerType = War.WagerType.valueOf(entity.wagerType);
@@ -948,7 +1026,7 @@ public final class Database {
         return list;
     }
 
-    private Rows<WarEntity> warRows(List<War> wars) {
+    private Rows<WarEntity> warRows(List<War> wars, Map<Long, List<Long>> warRegions) throws SQLException {
         Rows<WarEntity> rows = new Rows<>(warDao);
         for (War war : wars) {
             WarEntity entity = new WarEntity();
@@ -963,12 +1041,12 @@ public final class Database {
             entity.attackerKills = war.getAttackerKills();
             entity.defenderKills = war.getDefenderKills();
             entity.timeout = war.getTimeout();
-            rows.entities.put(war.getUniqueId(), entity);
+            rows.add(war.getUniqueId(), entity, warRegions.get(war.getUniqueId()));
         }
         return rows;
     }
 
-    private void exportWarRegions(Map<Long, List<Long>> warRegions) throws SQLException {
+    private void exportWarRegions(Rows<WarEntity> wars, Map<Long, List<Long>> warRegions) throws SQLException {
         String warRegionsTable = tablePrefix + "war_regions";
         // The connection of the transaction that is running.
         DatabaseConnection connection = connectionSource.getReadWriteConnection(warRegionsTable);
@@ -979,6 +1057,9 @@ public final class Database {
                      "INSERT INTO " + quote(warRegionsTable) + " (" + quote("warId") + ", " + quote("regionId")
                              + ") VALUES (?,?)")) {
             for (Map.Entry<Long, List<Long>> war : warRegions.entrySet()) {
+                if (isStored(wars, war.getKey())) {
+                    continue;
+                }
                 delete.setLong(1, war.getKey());
                 delete.addBatch();
                 for (long regionId : war.getValue()) {
