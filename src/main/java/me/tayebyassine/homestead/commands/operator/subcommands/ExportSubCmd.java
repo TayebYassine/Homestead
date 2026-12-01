@@ -39,6 +39,11 @@ public final class ExportSubCmd extends SubCommandBuilder {
             return true;
         }
 
+        if (!Database.isImported()) {
+            Logger.error(Database.NOT_IMPORTED_MESSAGE);
+            return true;
+        }
+
         if (Homestead.database.getProvider() == provider) {
             Logger.error("Provider already in use.");
             return true;

@@ -258,8 +258,7 @@ public class Homestead extends JavaPlugin {
                 throw new IllegalStateException("Database provider not found.");
             }
 
-            Homestead.database = new Database(provider);
-            Homestead.database.importToCache();
+            Homestead.database = Database.open(provider, null);
         } catch (Exception e) {
             Logger.error("A critical database error occurred while starting up. The plugin will NOT be disabled.");
             Logger.error("The plugin will enter protection mode to keep all claims safe from griefing and land theft.");
@@ -312,7 +311,7 @@ public class Homestead extends JavaPlugin {
 
         StorageManager.init();
 
-        if (Resources.<RegionsFile>get(ResourceType.Regions).isCleanStartupEnabled()) {
+        if (Homestead.database != null && Resources.<RegionsFile>get(ResourceType.Regions).isCleanStartupEnabled()) {
             Logger.info("Cleaning up corrupted data... This may take a while!");
 
             int regions = RegionManager.cleanupInvalidRegions();
@@ -406,6 +405,10 @@ public class Homestead extends JavaPlugin {
         int cacheInterval = Resources.<ConfigFile>get(ResourceType.Config).getCacheInterval();
 
         runAsyncTimerTask(() -> {
+            if (!isEnabled()) {
+                return;
+            }
+
             if (Homestead.database == null) {
                 tryReconnectDatabase();
                 return;
@@ -509,6 +512,12 @@ public class Homestead extends JavaPlugin {
             Logger.info("Closing database connection...");
 
             try {
+                Homestead.database.exportFromCache();
+            } catch (Exception e) {
+                Logger.error(e);
+            }
+
+            try {
                 Homestead.database.closeConnection();
             } catch (Exception e) {
                 Logger.error(e);
@@ -525,18 +534,9 @@ public class Homestead extends JavaPlugin {
 
         Logger.info("Cleaning cache...");
 
-        Homestead.REGION_CACHE.clear();
-        Homestead.MEMBER_CACHE.clear();
-        Homestead.BAN_CACHE.clear();
-        Homestead.CHUNK_CACHE.clear();
-        Homestead.REGION_INDEXED_CHUNK_CACHE.clear();
-        Homestead.POSITION_INDEXED_CHUNK_CACHE.clear();
-        Homestead.INVITE_CACHE.clear();
-        Homestead.LOG_CACHE.clear();
-        Homestead.RATE_CACHE.clear();
-        Homestead.WAR_CACHE.clear();
-        Homestead.SUBAREA_CACHE.clear();
-        Homestead.LEVEL_CACHE.clear();
+        if (Homestead.LEVEL_CACHE != null) {
+            Database.clearCaches();
+        }
 
         Logger.info("Cleaning sessions...");
         AutoClaimSession.SESSIONS.clear();
@@ -951,8 +951,9 @@ public class Homestead extends JavaPlugin {
      * failure, so the connection can recover in the background.
      * </p>
      *
-     * <p>Reconnecting does NOT automatically disable protection mode; an
-     * operator must turn it off manually.
+     * <p>If the data was never imported, it is imported now and protection
+     * mode ends. Otherwise, the caches are kept, and protection mode stays on
+     * until an operator turns it off manually.
      * </p>
      */
     private void tryReconnectDatabase() {
@@ -964,8 +965,15 @@ public class Homestead extends JavaPlugin {
                 return;
             }
 
-            Homestead.database = new Database(provider);
+            boolean firstImport = !Database.isImported();
+
+            Homestead.database = Database.open(provider, Homestead.database);
             Logger.info("Database connection re-established successfully.");
+
+            if (firstImport) {
+                runSyncTask(ChunkManager::reregisterForceLoadedChunks);
+                ProtectionMode.end();
+            }
         } catch (Exception e) {
             Logger.error("Unable to re-establish the database connection. The plugin will remain in protection mode and retry on the next cycle.");
         }

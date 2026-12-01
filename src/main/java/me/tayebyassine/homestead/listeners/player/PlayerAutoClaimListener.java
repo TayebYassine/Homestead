@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.listeners.player;
 
 import me.tayebyassine.homestead.borders.ChunkBorder;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.integrations.WorldGuardAPI;
 import me.tayebyassine.homestead.managers.ChunkManager;
@@ -76,6 +77,10 @@ public final class PlayerAutoClaimListener implements Listener {
             return;
         }
         lastClaimAttempt.put(player, now);
+
+        if (!Database.isImported()) {
+            return;
+        }
 
         if (ChunkManager.isChunkInDisabledWorld(chunk)) {
             Messages.send(player, "commands.claim.1");

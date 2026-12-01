@@ -2,6 +2,7 @@ package me.tayebyassine.homestead.commands.operator.subcommands;
 
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
 import org.bukkit.command.CommandSender;
@@ -34,6 +35,11 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
 
         if (target == ProtectionMode.isEnabled()) {
             Messages.send(sender, "commands.op_protectionmode.3", target ? "enabled" : "disabled");
+            return true;
+        }
+
+        if (!target && !Database.isImported()) {
+            sender.sendMessage(Database.NOT_IMPORTED_MESSAGE);
             return true;
         }
 

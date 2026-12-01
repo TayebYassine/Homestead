@@ -1,5 +1,6 @@
 package me.tayebyassine.homestead.util.minecraft.chunks;
 
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.logs.Logger;
 import org.bukkit.Bukkit;
 
@@ -53,13 +54,29 @@ public final class ProtectionMode {
     }
 
     public static void disable() {
+        if (!Database.isImported()) {
+            Logger.error("Protection mode stays enabled: the region data has not been loaded yet.");
+            return;
+        }
+
         if (!ENABLED) {
             MANUALLY_DISABLED = true;
             return;
         }
 
-        ENABLED = false;
+        end();
         MANUALLY_DISABLED = true;
+    }
+
+    /**
+     * End protection mode without preventing it from being enabled automatically later.
+     */
+    public static void end() {
+        if (!ENABLED) {
+            return;
+        }
+
+        ENABLED = false;
 
         Logger.info("Protection mode disabled. The plugin has resumed normal operation.");
 

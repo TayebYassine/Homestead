@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.integrations.FastAsyncWorldEditAPI;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.models.*;
@@ -38,6 +39,10 @@ public final class RegionManager {
      * @return the created region
      */
     public static Region createRegion(String name, OfflinePlayer player) {
+        if (!Database.isImported()) {
+            throw new IllegalStateException("The region data has not been loaded yet.");
+        }
+
         String newName = name;
         int counter = 1;
 

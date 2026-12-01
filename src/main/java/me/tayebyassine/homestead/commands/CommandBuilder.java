@@ -1,6 +1,8 @@
 package me.tayebyassine.homestead.commands;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.commands.operator.HomesteadAdminCommand;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.commands.AutoCompleteFilter;
 import org.bukkit.command.Command;
@@ -219,6 +221,12 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
 
         if (!isAllowedCommandSender(sender)) {
             sender.sendMessage("This command can only be used by " + getAllowedCommandSenderDescription() + ".");
+            return true;
+        }
+
+        // Anything changed before the import would be lost. Operators need their commands to fix it.
+        if (!Database.isImported() && !(this instanceof HomesteadAdminCommand)) {
+            sender.sendMessage(Database.NOT_IMPORTED_MESSAGE);
             return true;
         }
 
