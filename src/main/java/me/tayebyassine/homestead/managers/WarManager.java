@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.managers;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.war.WarKillEvent;
 import me.tayebyassine.homestead.api.events.war.WarOwnershipTransferEvent;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionMember;
@@ -415,12 +416,22 @@ public final class WarManager {
 
         long delayTicks = delayMillis / 50;
 
+        handleTimeoutLater(war.getUniqueId(), (int) Math.max(1, delayTicks / 20));
+    }
+
+    private static void handleTimeoutLater(long warId, int seconds) {
         Homestead.getInstance().runSyncTaskLater(() -> {
-            War currentWar = findWar(war.getUniqueId());
-            if (currentWar != null) {
-                handleTimeout(currentWar);
+            War war = findWar(warId);
+
+            if (war == null) return;
+
+            // The war waits until its end can be stored.
+            if (Database.acceptsChanges()) {
+                handleTimeout(war);
+            } else {
+                handleTimeoutLater(warId, 10);
             }
-        }, (int) Math.max(1, delayTicks / 20));
+        }, seconds);
     }
 
     /**

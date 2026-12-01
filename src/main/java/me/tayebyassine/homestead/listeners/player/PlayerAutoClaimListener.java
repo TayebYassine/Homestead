@@ -87,7 +87,7 @@ public final class PlayerAutoClaimListener implements Listener {
         }
         lastClaimAttempt.put(player.getUniqueId(), now);
 
-        if (!Database.acceptsChanges()) {
+        if (Database.refusesChanges(player)) {
             return;
         }
 

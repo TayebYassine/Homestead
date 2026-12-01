@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.listeners.signs;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.region.RegionOwnerUpdateEvent;
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.gui.menus.rent.RentConfirmationMenu;
 import me.tayebyassine.homestead.managers.*;
 import me.tayebyassine.homestead.models.Region;
@@ -179,6 +180,11 @@ public final class CustomSignsListener implements Listener {
         if (type == null) return;
 
         Player player = event.getPlayer();
+        if (Database.refusesChanges(player)) {
+            event.setCancelled(true);
+            return;
+        }
+
         Region region = validateOwnerRegion(player, event.getBlock().getChunk());
         if (region == null) {
             event.getBlock().breakNaturally();
@@ -222,6 +228,8 @@ public final class CustomSignsListener implements Listener {
         event.setCancelled(true);
         Player player = event.getPlayer();
 
+        if (type != SignType.WELCOME && Database.refusesChanges(player)) return;
+
         switch (type) {
             case WELCOME -> {
                 if (isWelcomeSignsEnabled()) Messages.send(player, "signs.3");
@@ -235,21 +243,27 @@ public final class CustomSignsListener implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void beforeSignBreak(BlockBreakEvent event) {
+        if (findRegionOfWelcomeSign(event.getBlock()) != null && Database.refusesChanges(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSignBreak(BlockBreakEvent event) {
-        Block block = event.getBlock();
-        if (!block.getType().name().toLowerCase().contains("sign")) return;
+        Region region = findRegionOfWelcomeSign(event.getBlock());
+        if (region != null) region.setWelcomeSign(null);
+    }
 
-        Chunk chunk = block.getChunk();
-        if (!ChunkManager.isChunkClaimed(chunk)) return;
+    private static Region findRegionOfWelcomeSign(Block block) {
+        if (!block.getType().name().toLowerCase().contains("sign")) return null;
 
-        Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-        if (region == null) return;
+        Region region = ChunkManager.getRegionOwnsTheChunk(block.getChunk());
+        if (region == null) return null;
 
-        if (block.getState() instanceof Sign sign
-                && getSignLine(sign, 0).equalsIgnoreCase("[Welcome]")) {
-            region.setWelcomeSign(null);
-        }
+        return block.getState() instanceof Sign sign
+                && getSignLine(sign, 0).equalsIgnoreCase("[Welcome]") ? region : null;
     }
 
     private void handleRentInteraction(Player player, Sign sign, Block signBlock) {

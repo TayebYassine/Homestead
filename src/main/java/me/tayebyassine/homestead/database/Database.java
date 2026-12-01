@@ -25,6 +25,7 @@ import me.tayebyassine.homestead.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
+import org.bukkit.command.CommandSender;
 import org.sqlite.SQLiteConfig;
 import org.sqlite.SQLiteDataSource;
 
@@ -325,6 +326,21 @@ public final class Database {
      */
     public static boolean acceptsChanges() {
         return imported && !exportFailing;
+    }
+
+    /**
+     * Like {@link #acceptsChanges()}, and tells the sender when they are not accepted.
+     *
+     * @return {@code true} if the change must not be made
+     */
+    public static boolean refusesChanges(CommandSender sender) {
+        if (acceptsChanges()) {
+            return false;
+        }
+
+        sender.sendMessage(getRefusalMessage());
+
+        return true;
     }
 
     /**

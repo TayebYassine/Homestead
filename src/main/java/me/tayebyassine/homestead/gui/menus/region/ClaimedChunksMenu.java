@@ -4,6 +4,7 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.chunk.ChunkUnclaimEvent;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
@@ -144,6 +145,9 @@ public final class ClaimedChunksMenu {
             Chunk bukkitChunk = chunk.toBukkit();
             if (bukkitChunk == null || !isStillClaimed(region, chunk)) return;
 
+            // Changes may have been refused since the click.
+            if (Database.refusesChanges(player)) return;
+
             boolean newState = !chunk.isForceLoaded();
             chunk.setForceLoaded(newState);
 
@@ -181,6 +185,8 @@ public final class ClaimedChunksMenu {
         Homestead.getInstance().runLocationTask(chunk.toBukkitDisplayLocation(), () -> {
             Chunk bukkitChunk = chunk.toBukkit();
             if (bukkitChunk == null) return;
+
+            if (Database.refusesChanges(player)) return;
 
             if (!ChunkManager.isChunkClaimed(bukkitChunk) || !ChunkManager.isChunkClaimedByRegion(region, bukkitChunk)) {
                 return;

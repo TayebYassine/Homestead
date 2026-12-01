@@ -311,9 +311,8 @@ public class PaginationMenu implements Listener {
 
         event.setCancelled(true);
 
-        if (!Database.acceptsChanges()) {
+        if (Database.refusesChanges(player)) {
             player.closeInventory();
-            player.sendMessage(Database.getRefusalMessage());
             return;
         }
 

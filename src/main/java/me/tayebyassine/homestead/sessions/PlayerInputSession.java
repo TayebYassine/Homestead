@@ -161,9 +161,7 @@ public final class PlayerInputSession implements Listener {
 
         if (validator != null && validator.apply(msg)) {
             plugin.runSyncTask(() -> {
-                if (!Database.acceptsChanges()) {
-                    player.sendMessage(Database.getRefusalMessage());
-                } else if (requirement.getAsBoolean()) {
+                if (!Database.refusesChanges(player) && requirement.getAsBoolean()) {
                     callback.accept(player, msg);
                 }
                 internalDestroy();

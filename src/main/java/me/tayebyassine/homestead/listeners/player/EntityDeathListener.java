@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.listeners.player;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LevelManager;
 import me.tayebyassine.homestead.models.Region;
@@ -80,6 +81,10 @@ public final class EntityDeathListener implements Listener {
         }
 
         if (!(entity instanceof EnderDragon) && !ChunkManager.isChunkClaimedByRegion(region, chunk)) {
+            return;
+        }
+
+        if (Database.refusesChanges(killer)) {
             return;
         }
 

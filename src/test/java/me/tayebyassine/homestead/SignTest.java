@@ -275,4 +275,81 @@ class SignTest extends LandFixture {
         listener.onSignBreak(event);
         assertNull(region.getWelcomeSign());
     }
+
+    @Test
+    void whatCannotBeStoredIsRefused() throws Exception {
+        String refusal;
+        me.tayebyassine.homestead.database.Database.setExportFailing(true);
+        try {
+            refusal = me.tayebyassine.homestead.database.Database.getRefusalMessage();
+            for (String type : List.of("[Welcome]", "[Rent]", "[HSell]")) {
+                Mockito.clearInvocations(owner);
+                SignChangeEvent event = event(SignChangeEvent.class);
+                Block block = sign(OWN);
+                Mockito.when(event.getPlayer()).thenReturn(owner);
+                Mockito.when(event.getBlock()).thenReturn(block);
+                Mockito.when(event.getSide()).thenReturn(Side.FRONT);
+                Mockito.when(event.getLine(Mockito.anyInt())).thenAnswer(call -> call.getArgument(0, Integer.class) == 0 ? type
+                        : call.getArgument(0, Integer.class) == 2 && type.equals("[HSell]") ? "5" : "");
+                listener.onSignChange(event);
+                assertTrue(event.isCancelled(), type);
+                assertNull(data, type);
+                assertNull(region.getWelcomeSign(), type);
+                Mockito.verify(owner).sendMessage(refusal);
+            }
+        } finally {
+            me.tayebyassine.homestead.database.Database.setExportFailing(false);
+        }
+
+        // Other signs are nobody's business.
+        SignChangeEvent other = event(SignChangeEvent.class);
+        Mockito.when(other.getLine(Mockito.anyInt())).thenReturn("text");
+        me.tayebyassine.homestead.database.Database.setExportFailing(true);
+        listener.onSignChange(other);
+        assertFalse(other.isCancelled());
+        me.tayebyassine.homestead.database.Database.setExportFailing(false);
+
+        assertTrue(write(owner, OWN, Side.FRONT, "[HSell]", "", "5"));
+        me.tayebyassine.homestead.database.Database.setExportFailing(true);
+        assertFalse(buys(stranger, OWN));
+        Mockito.verify(stranger).sendMessage(refusal);
+        me.tayebyassine.homestead.database.Database.setExportFailing(false);
+        assertTrue(buys(stranger, OWN));
+        clean();
+        assertTrue(write(owner, OWN, Side.FRONT, "[Rent]"));
+        me.tayebyassine.homestead.database.Database.setExportFailing(true);
+        assertFalse(rents(friend, NEIGHBOUR));
+        Mockito.clearInvocations(stranger);
+        assertFalse(rents(stranger, OWN));
+        Mockito.verify(stranger).sendMessage(refusal);
+        me.tayebyassine.homestead.database.Database.setExportFailing(false);
+        assertTrue(rents(stranger, OWN));
+
+        // A welcome sign says the same as before, and cannot be broken.
+        clean();
+        assertTrue(write(owner, OWN, Side.FRONT, "[Welcome]"));
+        assertNotNull(region.getWelcomeSign());
+        org.bukkit.event.EventHandler heard = CustomSignsListener.class.getMethod("beforeSignBreak", BlockBreakEvent.class)
+                .getAnnotation(org.bukkit.event.EventHandler.class);
+        assertTrue(heard.ignoreCancelled() && heard.priority().getSlot() < org.bukkit.event.EventPriority.MONITOR.getSlot());
+        for (boolean failing : new boolean[]{true, false}) {
+            me.tayebyassine.homestead.database.Database.setExportFailing(failing);
+            Mockito.clearInvocations(stranger);
+            BlockBreakEvent event = event(BlockBreakEvent.class);
+            Block block = sign(OWN);
+            Mockito.when(event.getBlock()).thenReturn(block);
+            Mockito.when(event.getPlayer()).thenReturn(stranger);
+            listener.beforeSignBreak(event);
+            assertEquals(failing, event.isCancelled());
+            Mockito.verify(stranger, Mockito.times(failing ? 1 : 0)).sendMessage(refusal);
+        }
+        me.tayebyassine.homestead.database.Database.setExportFailing(true);
+        clean();
+        BlockBreakEvent event = event(BlockBreakEvent.class);
+        Block block = sign(OWN);
+        Mockito.when(event.getBlock()).thenReturn(block);
+        listener.beforeSignBreak(event);
+        assertFalse(event.isCancelled(), "a sign without meaning");
+        me.tayebyassine.homestead.database.Database.setExportFailing(false);
+    }
 }

@@ -255,9 +255,8 @@ public class Menu implements Listener {
         BiConsumer<Player, InventoryClickEvent> action = callbacks.get(slot);
         if (action != null) {
             plugin.runPlayerTask(player, () -> {
-                if (!Database.acceptsChanges()) {
+                if (Database.refusesChanges(player)) {
                     player.closeInventory();
-                    player.sendMessage(Database.getRefusalMessage());
                     return;
                 }
 
