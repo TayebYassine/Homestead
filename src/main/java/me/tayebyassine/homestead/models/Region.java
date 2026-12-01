@@ -416,7 +416,7 @@ public final class Region {
      * @return {@code true} if it was deposited
      */
     public synchronized boolean addToBank(double amount, double limit) {
-        if (bankClosed || amount <= 0 || bank + amount >= limit) return false;
+        if (bankClosed || !(amount > 0 && bank + amount < limit)) return false;
 
         setBank(bank + amount);
 
@@ -442,7 +442,7 @@ public final class Region {
      * @return {@code true} if the bank had enough
      */
     public synchronized boolean payFromBank(double amount) {
-        if (amount > bank) return false;
+        if (!(amount <= bank)) return false;
 
         withdrawBank(amount);
 

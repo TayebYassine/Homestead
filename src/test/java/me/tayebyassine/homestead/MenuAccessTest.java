@@ -493,6 +493,23 @@ class MenuAccessTest {
     }
 
     @Test
+    void theBankOfARegionDeletedInItsMenuIsPaid() {
+        region.setBank(40);
+        new MiscellaneousSettingsMenu(owner, region);
+        double[] paid = new double[1];
+        try (MockedStatic<me.tayebyassine.homestead.util.minecraft.players.PlayerBank> bank = Mockito.mockStatic(me.tayebyassine.homestead.util.minecraft.players.PlayerBank.class, call -> {
+            if (call.getMethod().getName().equals("deposit")) paid[0] += call.getArgument(1, Double.class);
+            return Mockito.RETURNS_DEFAULTS.answer(call);
+        })) {
+            click(owner, 16, ClickType.SHIFT_RIGHT);
+            assertNotNull(Homestead.REGION_CACHE.get(10L));
+            click(owner, 16, ClickType.SHIFT_RIGHT);
+        }
+        assertNull(Homestead.REGION_CACHE.get(10L));
+        assertEquals(40, paid[0]);
+    }
+
+    @Test
     void transferIsCheckedAtTheAnswer() {
         Player heir = player(6);
         for (boolean keeps : new boolean[]{false, true}) {

@@ -454,6 +454,29 @@ class DatabaseImportTest {
     }
 
     @Test
+    void afterAnErrorTheNextExportWritesEverything() throws Exception {
+        Database database = Database.open(this::database, null);
+        try (MockedStatic<com.j256.ormlite.misc.TransactionManager> transactions = Mockito.mockStatic(com.j256.ormlite.misc.TransactionManager.class)) {
+            transactions.when(() -> com.j256.ormlite.misc.TransactionManager.callInTransaction(Mockito.any(com.j256.ormlite.support.ConnectionSource.class), Mockito.any()))
+                    .thenThrow(new StackOverflowError());
+            assertThrows(StackOverflowError.class, database::exportFromCache);
+        }
+        sql("DELETE FROM regions");
+        database.exportFromCache();
+        assertEquals(2, count("regions"));
+    }
+
+    @Test
+    void anImportThatEndsWithAnErrorLeavesNothing() throws Exception {
+        Homestead.LEVEL_CACHE = Mockito.spy(Homestead.LEVEL_CACHE);
+        Mockito.doThrow(new NoClassDefFoundError("test")).when(Homestead.LEVEL_CACHE).putAll(Mockito.anyList());
+        assertThrows(NoClassDefFoundError.class, () -> Database.open(this::database, null));
+        assertTrue(Homestead.REGION_CACHE.isEmpty());
+        assertFalse(Database.isImported());
+        assertFalse(Homestead.landReady);
+    }
+
+    @Test
     void afterAFailedExportTheNextOneWritesEverything() throws Exception {
         Database database = Database.open(this::database, null);
         Homestead.LEVEL_CACHE.get(1005L).setXp(3);

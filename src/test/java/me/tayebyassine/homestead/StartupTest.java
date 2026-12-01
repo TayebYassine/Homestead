@@ -429,6 +429,27 @@ class StartupTest {
     }
 
     @Test
+    void errorsDoNotEndAStop() throws Exception {
+        reconnect();
+        Homestead.database = Mockito.spy(Homestead.database);
+        Mockito.doThrow(new NoClassDefFoundError("test")).when(Homestead.database).exportFromCache();
+        Mockito.when(config.getString("database.sqlite")).thenThrow(new NoClassDefFoundError("test"));
+        assertEquals(1, stopWithoutDatabase(400).size());
+
+        Fixture.imported(true);
+        Homestead.REGION_CACHE.putOrUpdate(new Region(1000, "a", new UUID(0, 1), 1));
+        Homestead.database = Mockito.mock(Database.class);
+        Mockito.doThrow(new NoClassDefFoundError("test")).when(Homestead.database).exportFromCache();
+        try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class,
+                (database, context) -> Mockito.doThrow(new NoClassDefFoundError("test")).when(database).exportFromCache())) {
+            Database stopped = Homestead.database;
+            assertDoesNotThrow(() -> stopWithoutDatabase(0));
+            assertEquals(1, made.constructed().size());
+            Mockito.verify(stopped).closeConnection();
+        }
+    }
+
+    @Test
     void theNewFileIsClosed() throws Exception {
         reconnect();
         Homestead.database = Mockito.spy(Homestead.database);

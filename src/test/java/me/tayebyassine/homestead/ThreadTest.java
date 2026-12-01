@@ -146,6 +146,63 @@ class ThreadTest {
         if (error.get() != null) throw new AssertionError("round " + round.get(), error.get());
     }
 
+    /** The task starts while another thread holds the lock: it does nothing that can be seen until the lock is free. */
+    private static void waitsFor(Object lock, Runnable task, Runnable unchanged) throws Exception {
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        synchronized (lock) {
+            thread.start();
+            thread.join(300);
+            assertTrue(thread.isAlive(), "did not wait");
+            unchanged.run();
+        }
+        thread.join(10_000);
+        assertFalse(thread.isAlive());
+    }
+
+    @Test
+    void changesOfChunksWaitForEachOther() throws Exception {
+        assertNull(ChunkManager.claimChunk(10, chunk(1)));
+        region(20);
+        RegionChunk row = ChunkManager.findChunk(chunk(1));
+        waitsFor(Homestead.CHUNK_CACHE, () -> row.setRegionId(20), () -> assertEquals(10, row.getRegionId()));
+        assertOneRow(row);
+        Chunk chunk = chunk(1);
+        waitsFor(Homestead.CHUNK_CACHE, () -> ChunkManager.forceUnclaimChunk(20, chunk), () -> assertOneRow(row));
+        assertTrue(ChunkManager.getAll().isEmpty());
+    }
+
+    @Test
+    void changesOfABankWaitForEachOther() throws Exception {
+        assertTrue(java.lang.reflect.Modifier.isVolatile(Region.class.getDeclaredField("bank").getModifiers()));
+        waitsFor(region, () -> region.setBank(5), () -> assertEquals(0, region.getBank()));
+        assertEquals(5, region.getBank());
+        waitsFor(region, () -> region.payFromBank(6), () -> { });
+        waitsFor(region, region::closeBank, () -> assertDoesNotThrow(() -> assertEquals(false, field(region, Region.class, "bankClosed"))));
+        assertEquals(0, region.getBank());
+    }
+
+    @Test
+    void nothingIsMovedForNothing() {
+        region.setBank(5);
+        for (double none : new double[]{0, -3, Double.NaN, Double.NEGATIVE_INFINITY}) {
+            assertFalse(region.addToBank(none, 100));
+            assertEquals(0, region.takeFromBank(none));
+            if (Double.isNaN(none)) assertFalse(region.payFromBank(none));
+            assertEquals(5, region.getBank());
+        }
+        EconomyProvider economy = economy();
+        Player member = player(2);
+        Mockito.when(Homestead.getInstance().getOfflinePlayerSync(Mockito.any(UUID.class))).thenReturn(member);
+        Homestead.MEMBER_CACHE.putOrUpdate(new RegionMember(11, member.getUniqueId(), RegionMember.LinkageType.REGION, 10, 0, 0, 1, 1));
+        region = Mockito.spy(region);
+        Homestead.REGION_CACHE.putOrUpdate(region);
+        Mockito.when(region.getTaxes()).thenReturn(-5d);
+        MemberTaxes.trigger();
+        Mockito.verify(economy, Mockito.never()).withdraw(Mockito.any(), Mockito.anyDouble());
+        Mockito.verify(economy, Mockito.never()).deposit(Mockito.any(), Mockito.anyDouble());
+    }
+
     private static void assertOneRow(RegionChunk expected) {
         assertEquals(List.of(expected), ChunkManager.getAll());
         assertEquals(1, ChunkManager.getChunksOfRegion(expected.getRegionId()).size());
@@ -515,6 +572,14 @@ class ThreadTest {
             assertEquals(Math.max(0, bank - 100), region.getBank());
             Homestead.WAR_CACHE.clear();
         }
+
+        // The winner is being deleted.
+        region.setBank(300);
+        winner.closeBank();
+        Homestead.WAR_CACHE.putOrUpdate(new War(50, "w", "w", "", List.of(10L, 20L), 100, 1, null, 0, 0, 0, 0));
+        assertEquals("commands.war.16", command(new WarSubCmd(), owner, "surrender").getLast());
+        assertEquals(300, region.getBank());
+        Homestead.WAR_CACHE.clear();
     }
 
     @Test
@@ -533,7 +598,7 @@ class ThreadTest {
     void changesOfALevelDoNotBringItBack() {
         List<java.util.function.Consumer<Long>> changes = List.of(id -> LevelManager.addXp(id, 1), id -> LevelManager.addXpPercentage(id, 100),
                 id -> LevelManager.multiplyXp(id, 2), id -> LevelManager.removeXp(id, 1), id -> LevelManager.setXp(id, 1),
-                id -> LevelManager.setLevel(id, 1), id -> LevelManager.grantLevels(id, 1), id -> LevelManager.resetLevel(id));
+                id -> LevelManager.setLevel(id, 1), id -> LevelManager.grantLevels(id, 1), id -> LevelManager.resetLevel(id), id -> LevelManager.delevel(id, 1), id -> LevelManager.resetAllLevels());
         for (java.util.function.Consumer<Long> change : changes) {
             Homestead.LEVEL_CACHE.clear();
             Level level = Mockito.spy(LevelManager.createLevel(10));
@@ -586,6 +651,9 @@ class ThreadTest {
         assertTrue(ChunkManager.getAll().isEmpty());
         ChunkManager.removeRandomChunk(10);
         ChunkManager.removeRandomChunk(99);
+        row(30, AWAY, 1);
+        Homestead.REGION_CACHE.clear();
+        ChunkManager.removeRandomChunk(10);
     }
 
     @Test
@@ -598,11 +666,22 @@ class ThreadTest {
             Homestead.SUBAREA_CACHE.putOrUpdate(new SubArea(40, 10, "in", WORLD, new SeBlock(WORLD, x * 16 + 15, 0, 3), new SeBlock(WORLD, x * 16, 9, 3), 0, new SeRent(), 1));
             Homestead.SUBAREA_CACHE.putOrUpdate(new SubArea(41, 10, "away", AWAY, new SeBlock(AWAY, 0, 0, 0), new SeBlock(AWAY, 5, 9, 5), 0, new SeRent(), 1));
             Homestead.SUBAREA_CACHE.putOrUpdate(new SubArea(42, 10, "z", WORLD, new SeBlock(WORLD, 0, 0, -1), new SeBlock(WORLD, 5, 9, -5), 0, new SeRent(), 1));
+            Homestead.SUBAREA_CACHE.putOrUpdate(new SubArea(44, 10, "z2", WORLD, new SeBlock(WORLD, 0, 0, 16), new SeBlock(WORLD, 5, 9, 20), 0, new SeRent(), 1));
             Homestead.SUBAREA_CACHE.putOrUpdate(new SubArea(43, 10, "over", WORLD, new SeBlock(WORLD, -40, 0, -40), new SeBlock(WORLD, 40, 9, 40), 0, new SeRent(), 1));
             assertNull(ChunkManager.forceUnclaimChunk(10, chunk(0)));
             assertEquals(x == 0, region.getLocation() == null, "home " + x);
             assertEquals(x != 0, Homestead.SUBAREA_CACHE.containsKey(40L), "area " + x);
-            assertEquals(Set.of(41L, 42L), new HashSet<>(Homestead.SUBAREA_CACHE.keySet()).stream().filter(id -> id != 40).collect(java.util.stream.Collectors.toSet()));
+            assertEquals(Set.of(41L, 42L, 44L), new HashSet<>(Homestead.SUBAREA_CACHE.keySet()).stream().filter(id -> id != 40).collect(java.util.stream.Collectors.toSet()));
+        }
+    }
+
+    @Test
+    void theHomeInAnotherChunkStays() {
+        for (SeLocation home : List.of(new SeLocation(AWAY, 1, 64, 1, 0, 0), new SeLocation(WORLD, 1, 64, 16.5, 0, 0), new SeLocation(WORLD, 1, 64, -0.5, 0, 0))) {
+            row(30, WORLD, 0);
+            region.setLocation(home);
+            assertNull(ChunkManager.forceUnclaimChunk(10, chunk(0)));
+            assertSame(home, region.getLocation());
         }
     }
 
@@ -682,7 +761,10 @@ class ThreadTest {
         Files.createDirectory(folder.resolve("storages.yml.new"));
         Files.createFile(folder.resolve("storages.yml.new").resolve("x"));
         StorageManager.createStorage(2, 9);
-        StorageManager.saveAll();
+        try (MockedStatic<me.tayebyassine.homestead.logs.Logger> log = Mockito.mockStatic(me.tayebyassine.homestead.logs.Logger.class)) {
+            StorageManager.saveAll();
+            log.verify(() -> me.tayebyassine.homestead.logs.Logger.error(Mockito.any(java.io.IOException.class)));
+        }
         assertEquals(Set.of("1"), stored(file));
         Files.delete(folder.resolve("storages.yml.new").resolve("x"));
         Files.delete(folder.resolve("storages.yml.new"));
@@ -700,6 +782,23 @@ class ThreadTest {
             if (thread == 0) StorageManager.saveStorage(5001);
             else StorageManager.deleteStorage(5001);
         }, () -> assertEquals(Set.of("5000"), stored(file)));
+    }
+
+    @Test
+    void storagesWaitForASave() throws Exception {
+        Path file = storages();
+        Object lock = field(null, StorageManager.class, "SAVE_LOCK");
+        StorageManager.createStorage(1, 9);
+        waitsFor(lock, () -> StorageManager.getStorage(2), () -> { });
+        waitsFor(lock, () -> StorageManager.hasStorage(3), () -> { });
+        // The contents are put together under the lock, too.
+        me.tayebyassine.homestead.storage.SharedStorage storage = Mockito.mock(me.tayebyassine.homestead.storage.SharedStorage.class);
+        Mockito.when(storage.serialize()).thenReturn("x");
+        @SuppressWarnings("unchecked") Map<Long, Object> all = (Map<Long, Object>) field(null, StorageManager.class, "STORAGES");
+        all.put(4L, storage);
+        waitsFor(lock, StorageManager::saveAll, () -> Mockito.verify(storage, Mockito.never()).serialize());
+        all.clear();
+        assertTrue(stored(file).contains("4"));
     }
 
     private static Object field(Object of, Class<?> type, String name) throws Exception {
@@ -766,6 +865,9 @@ class ThreadTest {
         Mockito.when(quit.getPlayer()).thenReturn(owner);
         new SessionQuitListener().onPlayerQuit(quit);
         listener.onPlayerQuit(quit);
+        for (Class<?> type : List.of(SessionQuitListener.class, PlayerAutoClaimListener.class)) {
+            assertNotNull(type.getMethod("onPlayerQuit", PlayerQuitEvent.class).getAnnotation(org.bukkit.event.EventHandler.class));
+        }
         for (int i = 0; i < maps.length; i++) {
             assertEquals(1, maps[i].size(), "map " + i);
             assertFalse(maps[i].containsKey(owner) || maps[i].containsKey(owner.getUniqueId()), "map " + i);
