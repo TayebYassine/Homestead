@@ -1,16 +1,22 @@
 package me.tayebyassine.homestead;
 
+import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.protection.*;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.BlockState;
 import org.bukkit.block.data.Directional;
-import org.bukkit.entity.Minecart;
+import org.bukkit.entity.*;
 import org.bukkit.event.block.*;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.vehicle.VehicleMoveEvent;
+import org.bukkit.event.world.StructureGrowEvent;
 import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -181,5 +187,118 @@ class BorderTest extends LandFixture {
         allow(region, WorldFlag.WILDERNESS_MINECARTS);
         assertTrue(ride(FREE, OWN));
         assertTrue(ride(NEIGHBOUR, OWN));
+    }
+
+    private static final int[] LANDS = {OWN, SECOND, NEIGHBOUR, LOST, FREE};
+
+    private List<BlockState> states() {
+        List<BlockState> states = new ArrayList<>();
+        for (int land : LANDS) states.add(block(land).getState());
+        return states;
+    }
+
+    private static List<Integer> chunks(List<BlockState> states) {
+        return states.stream().map(state -> state.getX() >> 4).toList();
+    }
+
+    private List<Integer> tree(int from) {
+        List<BlockState> states = states();
+        StructureGrowEvent event = event(StructureGrowEvent.class);
+        Mockito.when(event.getLocation()).thenReturn(at(from));
+        Mockito.when(event.getBlocks()).thenReturn(states);
+        blocks.onTreeGrow(event);
+        return event.isCancelled() ? null : chunks(states);
+    }
+
+    private List<Integer> fertilize(int from) {
+        List<BlockState> states = states();
+        Block block = block(from);
+        BlockFertilizeEvent event = event(BlockFertilizeEvent.class);
+        Mockito.when(event.getBlock()).thenReturn(block);
+        Mockito.when(event.getBlocks()).thenReturn(states);
+        blocks.onFertilize(event);
+        return chunks(states);
+    }
+
+    private List<Integer> sponge(int from) {
+        List<BlockState> states = states();
+        Block block = block(from);
+        SpongeAbsorbEvent event = event(SpongeAbsorbEvent.class);
+        Mockito.when(event.getBlock()).thenReturn(block);
+        Mockito.when(event.getBlocks()).thenReturn(states);
+        blocks.onSpongeAbsorb(event);
+        return chunks(states);
+    }
+
+    @Test
+    void listsOverTheBorder() {
+        for (int own : new int[]{OWN, SECOND}) {
+            assertEquals(List.of(OWN, SECOND, FREE), fertilize(own));
+            assertEquals(List.of(OWN, SECOND, FREE), sponge(own));
+        }
+        assertEquals(List.of(NEIGHBOUR, FREE), fertilize(NEIGHBOUR));
+        assertEquals(List.of(NEIGHBOUR, FREE), sponge(NEIGHBOUR));
+        for (int other : new int[]{LOST, FREE}) {
+            assertEquals(List.of(FREE), fertilize(other));
+            assertEquals(List.of(FREE), sponge(other));
+        }
+        assertEquals(List.of(FREE), tree(FREE));
+        assertNull(tree(OWN), "the growth flag stays");
+        assertNull(tree(LOST));
+        allow(region, WorldFlag.PLANT_GROWTH);
+        assertEquals(List.of(OWN, SECOND, FREE), tree(OWN));
+    }
+
+    private boolean placeBed(Player player, Block foot, Block head) {
+        BlockMultiPlaceEvent event = event(BlockMultiPlaceEvent.class);
+        BlockState first = foot.getState();
+        BlockState other = head.getState();
+        Mockito.when(event.getPlayer()).thenReturn(player);
+        Mockito.when(event.getBlock()).thenReturn(foot);
+        Mockito.when(event.getReplacedBlockStates()).thenReturn(List.of(first, other));
+        blocks.onBlockPlace(event);
+        return !event.isCancelled();
+    }
+
+    @Test
+    void beds() {
+        for (Player player : List.of(owner, friend, op)) assertTrue(placeBed(player, over(OWN, -1), over(OWN, 0)));
+        assertTrue(placeBed(owner, over(OWN, 0), over(OWN, 1)), "second land");
+        assertFalse(placeBed(visitor, over(OWN, -1), over(OWN, 0)));
+        assertFalse(placeBed(owner, over(SECOND, 0), over(SECOND, 1)), "the head is the neighbour's");
+        assertFalse(placeBed(stranger, over(LOST, 1), over(LOST, 0)), "no region");
+        assertTrue(placeBed(stranger, over(NEIGHBOUR, 0), over(NEIGHBOUR, -1)));
+        assertTrue(placeBed(stranger, over(FREE, 0), over(FREE, 1)));
+        assertFalse(placeBed(friend, over(OWN, 0), over(OWN, 1)), "the friend has no flag in the second land");
+        flags(visitor, PlayerFlag.PLACE_BLOCKS);
+        assertTrue(placeBed(visitor, over(OWN, -1), over(OWN, 0)));
+    }
+
+    private boolean fall(Location start, int to, Class<? extends Entity> type) {
+        Block block = block(to);
+        Entity entity = entity(type, to);
+        Mockito.when(entity.getOrigin()).thenReturn(start);
+        EntityChangeBlockEvent event = event(EntityChangeBlockEvent.class);
+        Mockito.when(event.getEntity()).thenReturn(entity);
+        Mockito.when(event.getBlock()).thenReturn(block);
+        blocks.onFallingBlockLand(event);
+        return !event.isCancelled();
+    }
+
+    @Test
+    void fallingBlocks() {
+        for (int land : LANDS) {
+            assertTrue(fall(at(land), land, FallingBlock.class), "straight down");
+            assertTrue(fall(null, land, FallingBlock.class), "start unknown");
+            assertTrue(fall(new Location(null, 0, 0, 0), land, FallingBlock.class), "world unknown");
+            assertTrue(fall(at(FREE), land, Enderman.class), "other entities are judged elsewhere");
+        }
+        assertTrue(fall(at(OWN), SECOND, FallingBlock.class));
+        assertTrue(fall(at(OWN), FREE, FallingBlock.class));
+        assertTrue(fall(at(FREE2), FREE, FallingBlock.class));
+        assertFalse(fall(at(FREE), OWN, FallingBlock.class));
+        assertFalse(fall(at(NEIGHBOUR), OWN, FallingBlock.class));
+        assertFalse(fall(at(OWN), NEIGHBOUR, FallingBlock.class));
+        assertFalse(fall(at(FREE), LOST, FallingBlock.class));
     }
 }

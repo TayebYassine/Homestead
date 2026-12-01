@@ -11,12 +11,15 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.Directional;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Snowman;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.*;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 
 import java.util.List;
@@ -34,6 +37,14 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
         checkPlayerFlag(event.getPlayer(), block.getChunk(), block.getLocation(),
                 PlayerFlag.PLACE_BLOCKS, cancel);
+
+        if (event instanceof BlockMultiPlaceEvent multiple) {
+            for (BlockState part : multiple.getReplacedBlockStates()) {
+                if (event.isCancelled()) return;
+
+                checkClaimedPlayerFlag(event.getPlayer(), part.getLocation(), PlayerFlag.PLACE_BLOCKS, cancel);
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -122,6 +133,52 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         Runnable cancel = () -> event.setCancelled(true);
 
         checkWorldFlag(chunk, WorldFlag.PLANT_GROWTH, cancel);
+        keepInSameLand(event.getBlocks(), land(event.getLocation()));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onFertilize(BlockFertilizeEvent event) {
+        keepInSameLand(event.getBlocks(), land(event.getBlock()));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onSpongeAbsorb(SpongeAbsorbEvent event) {
+        keepInSameLand(event.getBlocks(), land(event.getBlock()));
+    }
+
+    /**
+     * Takes every block out of a list that stands in a claim of another land than the source.
+     */
+    private static void keepInSameLand(List<BlockState> blocks, RegionChunk source) {
+        blocks.removeIf(state -> {
+            RegionChunk land = land(state.getBlock());
+            return land != null && !sameLand(source, land);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onFallingBlockLand(EntityChangeBlockEvent event) {
+        Location start = event.getEntity() instanceof FallingBlock ? origin(event.getEntity()) : null;
+        RegionChunk land = land(event.getBlock());
+
+        if (start == null || start.getWorld() == null || land == null) {
+            return;
+        }
+
+        if (land(start) != land && !sameLand(land(start), land)) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Where an entity came into the world, or {@code null} before that and on servers that do not remember it.
+     */
+    private static Location origin(Entity entity) {
+        try {
+            return entity.getOrigin();
+        } catch (NoSuchMethodError e) {
+            return null;
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
