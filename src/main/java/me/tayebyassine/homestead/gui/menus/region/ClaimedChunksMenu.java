@@ -5,10 +5,12 @@ import me.tayebyassine.homestead.api.events.chunk.ChunkUnclaimEvent;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.ControlFlag;
+import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.ButtonData;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.ChunkManager;
+import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionChunk;
@@ -99,6 +101,14 @@ public final class ClaimedChunksMenu {
 
         if (!player.hasPermission("homestead.actions.regions.teleport")) {
             Messages.send(player, "common.no_permission");
+            PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+            return;
+        }
+
+        if (!PlayerUtility.isOperator(player)
+                && !region.isOwner(player)
+                && !(MemberManager.isMemberOfRegion(region, player)
+                && PlayerUtility.hasPermissionFlag(region, player, PlayerFlag.TELEPORT_SPAWN, true))) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }

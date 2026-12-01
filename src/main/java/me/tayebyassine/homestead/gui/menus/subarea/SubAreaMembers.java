@@ -147,7 +147,7 @@ public final class SubAreaMembers {
         }
 
         if (!MemberManager.isMemberOfRegion(region.getUniqueId(), member.getPlayerId())
-                || !MemberManager.isMemberOfSubArea(subArea, player)) {
+                || !MemberManager.isMemberOfSubArea(subArea, member)) {
             return;
         }
 
