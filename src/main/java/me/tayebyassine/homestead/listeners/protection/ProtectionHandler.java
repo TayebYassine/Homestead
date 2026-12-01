@@ -19,6 +19,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Fence;
 
+import java.util.List;
+
 /**
  * Base class for region protection handlers providing shared permission
  * checking and material classification helpers.
@@ -92,12 +94,16 @@ public abstract class ProtectionHandler {
     }
 
     /**
-     * Returns whether an explosion in one land may break a claimed block of another.
+     * Takes every claimed block out of an explosion that started in another land, or whose region refuses it.
      */
-    protected static boolean mayExplode(RegionChunk from, RegionChunk to, WorldFlag flag) {
-        Region region = to.getRegion();
+    protected static void keepClaimedBlocks(List<Block> blocks, RegionChunk source, WorldFlag flag) {
+        blocks.removeIf(block -> {
+            RegionChunk land = land(block);
+            if (land == null) return false;
 
-        return region != null && region.isWorldFlagSet(flag) && sameLand(from, to);
+            Region region = land.getRegion();
+            return region == null || !region.isWorldFlagSet(flag) || !sameLand(source, land);
+        });
     }
 
     /**

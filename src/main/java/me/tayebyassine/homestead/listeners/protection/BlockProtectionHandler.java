@@ -2,7 +2,6 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.flags.WorldRules;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
 import org.bukkit.Chunk;
@@ -282,32 +281,9 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
         Block block = event.getBlock();
-        Location location = block.getLocation();
-        Chunk chunk = location.getChunk();
 
-        if (ChunkManager.isChunkClaimed(chunk)) {
-            Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-
-            if ((region == null || !region.isWorldFlagSet(WorldFlag.EXPLOSION_DAMAGE))) {
-                event.setCancelled(true);
-            }
-        } else {
-            if (!WorldRules.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.EXPLOSION_DAMAGE)) {
-                event.setCancelled(true);
-                return;
-            }
-
-            List<Block> allowedBlocks = new ArrayList<>();
-
-            for (Block b : event.blockList()) {
-                if (!ChunkManager.isChunkClaimed(b.getLocation().getChunk())) {
-                    allowedBlocks.add(b);
-                }
-            }
-
-            event.blockList().clear();
-            event.blockList().addAll(allowedBlocks);
-        }
+        checkWorldFlag(block.getLocation().getChunk(), WorldFlag.EXPLOSION_DAMAGE, () -> event.setCancelled(true));
+        keepClaimedBlocks(event.blockList(), land(block), WorldFlag.EXPLOSION_DAMAGE);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

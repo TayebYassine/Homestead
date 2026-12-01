@@ -46,6 +46,8 @@ class WorldFlagTest {
         Location location = Mockito.mock(Location.class);
         Mockito.when(location.getChunk()).thenReturn(chunk);
         Mockito.when(location.getWorld()).thenReturn(world);
+        int x = chunk.getX() * 16;
+        Mockito.when(location.getBlockX()).thenReturn(x);
         return location;
     }
 
@@ -54,6 +56,9 @@ class WorldFlagTest {
         Block block = Mockito.mock(Block.class);
         Mockito.when(block.getChunk()).thenReturn(chunk);
         Mockito.when(block.getLocation()).thenReturn(location);
+        int x = chunk.getX() * 16;
+        Mockito.when(block.getWorld()).thenReturn(world);
+        Mockito.when(block.getX()).thenReturn(x);
         return block;
     }
 

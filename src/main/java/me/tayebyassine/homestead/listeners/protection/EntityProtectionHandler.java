@@ -5,8 +5,10 @@ import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.flags.WorldRules;
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
 import me.tayebyassine.homestead.listeners.util.Explosives;
+import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -29,8 +31,6 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.projectiles.ProjectileSource;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -179,56 +179,31 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     public void onEntityExplode(EntityExplodeEvent event) {
         Entity entity = event.getEntity();
 
-        if (entity instanceof WindCharge) {
-            Chunk chunk = event.getLocation().getChunk();
+        RegionChunk source = land(event.getLocation());
+
+        if (entity instanceof AbstractWindCharge) {
             Runnable deny = () -> {
                 entity.remove();
                 event.setCancelled(true);
             };
 
-            checkWorldFlag(chunk, WorldFlag.WINDCHARGE_BURST, deny);
+            checkWorldFlag(event.getLocation().getChunk(), WorldFlag.WINDCHARGE_BURST, deny);
+            keepClaimedBlocks(event.blockList(), source, WorldFlag.WINDCHARGE_BURST);
         } else if (entity instanceof Wither || entity instanceof WitherSkull) {
-            event.blockList().removeIf((block) -> {
-                Chunk chunk = block.getChunk();
+            keepClaimedBlocks(event.blockList(), source, WorldFlag.WITHER_DAMAGE);
+            event.blockList().removeIf(block -> land(block) == null
+                    && !WorldRules.isWorldFlagAllowed(block.getWorld(), WorldFlag.WITHER_DAMAGE));
+        } else if (entity instanceof Player player) {
+            event.blockList().removeIf(block -> land(block) != null && !RegionProtection.hasPermission(
+                    player, block.getChunk(), block.getLocation(), PlayerFlag.BREAK_BLOCKS));
+        } else {
+            checkClaimedWorldFlag(event.getLocation(), WorldFlag.EXPLOSION_DAMAGE, () -> event.setCancelled(true));
+            keepClaimedBlocks(event.blockList(), source, WorldFlag.EXPLOSION_DAMAGE);
 
-                if (ChunkManager.isChunkClaimed(chunk)) {
-                    Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-                    return (region == null || !region.isWorldFlagSet(WorldFlag.WITHER_DAMAGE));
-                } else {
-                    return !WorldRules.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.WITHER_DAMAGE);
-                }
-            });
-        } else if (Explosives.isExplosive(entity)) {
-            Chunk chunk = event.getLocation().getChunk();
-
-            if (ChunkManager.isChunkClaimed(chunk)) {
-                Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-
-                if ((region == null || !region.isWorldFlagSet(WorldFlag.EXPLOSION_DAMAGE))) {
-                    event.setCancelled(true);
-                }
-            } else {
-                boolean belowSeaOnly = Resources.<RegionsFile>get(ResourceType.Regions)
-                        .isTntRestrictedToBelowSeaLevel();
-
-                List<Block> allowed = new ArrayList<>();
-
-                for (Block block : event.blockList()) {
-                    Chunk blockChunk = block.getChunk();
-
-                    if (!ChunkManager.isChunkClaimed(blockChunk)) {
-                        if (belowSeaOnly && entity instanceof TNTPrimed) {
-                            if (block.getY() <= block.getWorld().getSeaLevel()) {
-                                allowed.add(block);
-                            }
-                        } else {
-                            allowed.add(block);
-                        }
-                    }
-                }
-
-                event.blockList().clear();
-                event.blockList().addAll(allowed);
+            if (entity instanceof TNTPrimed && Resources.<RegionsFile>get(ResourceType.Regions)
+                    .isTntRestrictedToBelowSeaLevel()) {
+                event.blockList().removeIf(block -> block.getY() > block.getWorld().getSeaLevel()
+                        && land(block) == null);
             }
         }
     }

@@ -3,9 +3,13 @@ package me.tayebyassine.homestead;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.protection.ProtectionHandler;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -23,7 +27,9 @@ class RuleTest extends LandFixture {
         }
 
         static boolean explode(LandFixture f, int a, int b) {
-            return mayExplode(land(f.block(a)), land(f.block(b)), WorldFlag.EXPLOSION_DAMAGE);
+            List<Block> blocks = new ArrayList<>(List.of(f.block(b)));
+            keepClaimedBlocks(blocks, land(f.block(a)), WorldFlag.EXPLOSION_DAMAGE);
+            return !blocks.isEmpty();
         }
 
         boolean player(LandFixture f, Player player, int chunk) {
@@ -71,7 +77,7 @@ class RuleTest extends LandFixture {
     }
 
     @Test
-    void mayExplode() {
+    void explosions() {
         assertFalse(Rule.explode(this, OWN, OWN), "flag off");
         allow(region, WorldFlag.EXPLOSION_DAMAGE);
         allow(second, WorldFlag.EXPLOSION_DAMAGE);
@@ -79,6 +85,7 @@ class RuleTest extends LandFixture {
         assertTrue(Rule.explode(this, SECOND, OWN), "same owner");
         for (int from : new int[]{NEIGHBOUR, LOST, FREE}) assertFalse(Rule.explode(this, from, OWN));
         for (int from : new int[]{OWN, LOST, FREE}) assertFalse(Rule.explode(this, from, LOST));
+        for (int from : new int[]{OWN, LOST, FREE}) assertTrue(Rule.explode(this, from, FREE2), "unclaimed");
     }
 
     @Test
