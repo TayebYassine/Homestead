@@ -5,6 +5,7 @@ import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.flags.WorldRules;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -16,7 +17,11 @@ import org.bukkit.entity.minecart.StorageMinecart;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.type.Chest;
 import org.bukkit.block.data.type.Fence;
+
+import java.util.List;
 
 /**
  * Base class for region protection handlers providing shared permission
@@ -46,6 +51,103 @@ public abstract class ProtectionHandler {
                 deny.run();
             }
         }
+    }
+
+    /**
+     * Returns the claim a block stands in, by coordinates, without loading the chunk.
+     *
+     * @return the claim, or {@code null} for unclaimed land
+     */
+    protected static RegionChunk land(Block block) {
+        return ChunkManager.findChunk(block.getWorld().getUID(), block.getX() >> 4, block.getZ() >> 4);
+    }
+
+    protected static RegionChunk land(Location location) {
+        return ChunkManager.findChunk(location.getWorld().getUID(),
+                location.getBlockX() >> 4, location.getBlockZ() >> 4);
+    }
+
+    /**
+     * Two places are the same land when both are unclaimed, or when both belong to the same region
+     * or to regions of the same owner. A claim without a region is nobody's: never the same as anything.
+     */
+    protected static boolean sameLand(RegionChunk a, RegionChunk b) {
+        if (a == null || b == null) return a == b;
+
+        Region regionA = a.getRegion();
+        if (regionA == null) return false;
+        if (a.getRegionId() == b.getRegionId()) return true;
+
+        Region regionB = b.getRegion();
+        return regionB != null && regionA.getOwnerId() != null
+                && regionA.getOwnerId().equals(regionB.getOwnerId());
+    }
+
+    /**
+     * Returns whether something that starts in one land may change a block or an entity of another.
+     */
+    protected static boolean mayReach(RegionChunk from, RegionChunk to, WorldFlag flag) {
+        if (to == null) return true;
+
+        Region region = to.getRegion();
+        if (region == null) return false;
+
+        return sameLand(from, to) || region.isWorldFlagSet(flag);
+    }
+
+    /**
+     * Takes every claimed block out of an explosion that started in another land, or whose region refuses it.
+     */
+    protected static void keepClaimedBlocks(List<Block> blocks, RegionChunk source, WorldFlag flag) {
+        blocks.removeIf(block -> {
+            RegionChunk land = land(block);
+            if (land == null) return false;
+
+            Region region = land.getRegion();
+            return region == null || !region.isWorldFlagSet(flag) || !sameLand(source, land);
+        });
+    }
+
+    /**
+     * Like {@link #checkPlayerFlag}, but leaves unclaimed land alone.
+     */
+    protected void checkClaimedPlayerFlag(Player player, Location location, PlayerFlag flag, Runnable deny) {
+        if (land(location) != null) {
+            checkPlayerFlag(player, location.getChunk(), location, flag, deny);
+        }
+    }
+
+    /**
+     * Like {@link #checkWorldFlag}, but leaves unclaimed land alone.
+     */
+    protected void checkClaimedWorldFlag(Location location, WorldFlag flag, Runnable deny) {
+        RegionChunk land = land(location);
+
+        if (land != null && (land.getRegion() == null || !land.getRegion().isWorldFlagSet(flag))) {
+            deny.run();
+        }
+    }
+
+    /**
+     * Checks a double chest also by its other half, which may stand in another land.
+     */
+    protected void checkOtherHalf(Player player, Block block, Runnable deny) {
+        if (block.getBlockData() instanceof Chest chest && chest.getType() != Chest.Type.SINGLE) {
+            // A left half has the other one clockwise of the side it faces.
+            int turn = chest.getType() == Chest.Type.LEFT ? 1 : -1;
+            BlockFace face = chest.getFacing();
+
+            checkClaimedPlayerFlag(player, block.getLocation().add(-turn * face.getModZ(), 0, turn * face.getModX()),
+                    PlayerFlag.CONTAINERS, deny);
+        }
+    }
+
+    /**
+     * Returns the player who shot a projectile, or {@code null}.
+     */
+    protected static Player shooter(Entity entity) {
+        return entity instanceof Projectile projectile && projectile.getShooter() instanceof Player player
+                ? player : null;
     }
 
     protected boolean isShulkerBox(Material type) {

@@ -5,8 +5,10 @@ import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.flags.WorldRules;
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
 import me.tayebyassine.homestead.listeners.util.Explosives;
+import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -21,6 +23,8 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
+import org.bukkit.event.hanging.HangingBreakEvent;
+import org.bukkit.event.hanging.HangingPlaceEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
@@ -29,8 +33,6 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.projectiles.ProjectileSource;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -123,32 +125,67 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         Chunk chunk = location.getChunk();
         Runnable cancel = () -> event.setCancelled(true);
 
-        Player shooterPlayer = null;
-        if (damager instanceof Projectile projectile) {
-            ProjectileSource source = projectile.getShooter();
-            if (source instanceof Player player) {
-                shooterPlayer = player;
-            }
-        }
-
-        Player effectiveDamager = (damager instanceof Player player) ? player : shooterPlayer;
+        Player effectiveDamager = (damager instanceof Player player) ? player : shooter(damager);
 
         if (effectiveDamager != null) {
             if (entity instanceof ArmorStand || isCushion(entity)) {
                 checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.BREAK_BLOCKS, cancel);
-            } else if (entity instanceof Player victim) {
+            } else if (entity instanceof Player) {
                 checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.PVP, cancel);
             } else if (entity instanceof Monster || entity instanceof IronGolem) {
                 checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.DAMAGE_HOSTILE_ENTITIES, cancel);
             } else if (entity instanceof Mob) {
                 checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.DAMAGE_PASSIVE_ENTITIES, cancel);
+            } else {
+                checkClaimedDamage(effectiveDamager, entity, cancel);
             }
-        } else if (damager instanceof Projectile) {
+            return;
+        }
+
+        if (damager instanceof Projectile) {
             checkWorldFlag(chunk, WorldFlag.PROJECTILES, cancel);
         } else if (Explosives.isExplosive(damager)) {
             checkWorldFlag(chunk, WorldFlag.EXPLOSION_DAMAGE, cancel);
         } else {
             checkWorldFlag(chunk, WorldFlag.ENTITY_DAMAGE, cancel);
+        }
+
+        // TNT, crystals, clouds and lightning name the player who caused them.
+        Entity cause = damager instanceof LightningStrike lightning
+                ? lightning.getCausingPlayer() : event.getDamageSource().getCausingEntity();
+
+        if (cause instanceof Player player && !event.isCancelled()) {
+            checkClaimedDamage(player, entity, cancel);
+        }
+    }
+
+    /**
+     * Checks in claims whether a player may damage an entity of any kind. Hanging entities and vehicles have
+     * their own events; projectiles and interaction entities have nothing to lose.
+     */
+    private void checkClaimedDamage(Player player, Entity entity, Runnable cancel) {
+        PlayerFlag flag = PlayerFlag.BREAK_BLOCKS;
+
+        if (entity instanceof Player) {
+            flag = PlayerFlag.PVP;
+        } else if (entity instanceof Monster || entity instanceof IronGolem) {
+            flag = PlayerFlag.DAMAGE_HOSTILE_ENTITIES;
+        } else if (entity instanceof LivingEntity && !(entity instanceof ArmorStand)) {
+            flag = PlayerFlag.DAMAGE_PASSIVE_ENTITIES;
+        } else if (entity instanceof Hanging || entity instanceof Vehicle
+                || entity instanceof Projectile || entity instanceof Interaction) {
+            return;
+        }
+
+        checkClaimedPlayerFlag(player, entity.getLocation(), flag, cancel);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onExplosionDamageWithoutEntity(EntityDamageEvent event) {
+        if (event.getCause() == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION
+                && !(event instanceof EntityDamageByEntityEvent)) {
+            checkClaimedWorldFlag(event.getEntity().getLocation(), WorldFlag.EXPLOSION_DAMAGE,
+                    () -> event.setCancelled(true));
         }
     }
 
@@ -160,7 +197,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         Chunk chunk = location.getChunk();
 
         if (entity instanceof Sheep || entity instanceof Goat || entity instanceof Cow || entity instanceof Villager
-                || entity instanceof Bee || entity instanceof FallingBlock || block.getType().hasGravity()) {
+                || entity instanceof Bee || entity instanceof FallingBlock) {
             return;
         }
 
@@ -179,56 +216,31 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     public void onEntityExplode(EntityExplodeEvent event) {
         Entity entity = event.getEntity();
 
-        if (entity instanceof WindCharge) {
-            Chunk chunk = event.getLocation().getChunk();
+        RegionChunk source = land(event.getLocation());
+
+        if (entity instanceof AbstractWindCharge) {
             Runnable deny = () -> {
                 entity.remove();
                 event.setCancelled(true);
             };
 
-            checkWorldFlag(chunk, WorldFlag.WINDCHARGE_BURST, deny);
+            checkWorldFlag(event.getLocation().getChunk(), WorldFlag.WINDCHARGE_BURST, deny);
+            keepClaimedBlocks(event.blockList(), source, WorldFlag.WINDCHARGE_BURST);
         } else if (entity instanceof Wither || entity instanceof WitherSkull) {
-            event.blockList().removeIf((block) -> {
-                Chunk chunk = block.getChunk();
+            keepClaimedBlocks(event.blockList(), source, WorldFlag.WITHER_DAMAGE);
+            event.blockList().removeIf(block -> land(block) == null
+                    && !WorldRules.isWorldFlagAllowed(block.getWorld(), WorldFlag.WITHER_DAMAGE));
+        } else if (entity instanceof Player player) {
+            event.blockList().removeIf(block -> land(block) != null && !RegionProtection.hasPermission(
+                    player, block.getChunk(), block.getLocation(), PlayerFlag.BREAK_BLOCKS));
+        } else {
+            checkClaimedWorldFlag(event.getLocation(), WorldFlag.EXPLOSION_DAMAGE, () -> event.setCancelled(true));
+            keepClaimedBlocks(event.blockList(), source, WorldFlag.EXPLOSION_DAMAGE);
 
-                if (ChunkManager.isChunkClaimed(chunk)) {
-                    Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-                    return (region == null || !region.isWorldFlagSet(WorldFlag.WITHER_DAMAGE));
-                } else {
-                    return !WorldRules.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.WITHER_DAMAGE);
-                }
-            });
-        } else if (Explosives.isExplosive(entity)) {
-            Chunk chunk = event.getLocation().getChunk();
-
-            if (ChunkManager.isChunkClaimed(chunk)) {
-                Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-
-                if ((region == null || !region.isWorldFlagSet(WorldFlag.EXPLOSION_DAMAGE))) {
-                    event.setCancelled(true);
-                }
-            } else {
-                boolean belowSeaOnly = Resources.<RegionsFile>get(ResourceType.Regions)
-                        .isTntRestrictedToBelowSeaLevel();
-
-                List<Block> allowed = new ArrayList<>();
-
-                for (Block block : event.blockList()) {
-                    Chunk blockChunk = block.getChunk();
-
-                    if (!ChunkManager.isChunkClaimed(blockChunk)) {
-                        if (belowSeaOnly && entity instanceof TNTPrimed) {
-                            if (block.getY() <= block.getWorld().getSeaLevel()) {
-                                allowed.add(block);
-                            }
-                        } else {
-                            allowed.add(block);
-                        }
-                    }
-                }
-
-                event.blockList().clear();
-                event.blockList().addAll(allowed);
+            if (entity instanceof TNTPrimed && Resources.<RegionsFile>get(ResourceType.Regions)
+                    .isTntRestrictedToBelowSeaLevel()) {
+                event.blockList().removeIf(block -> block.getY() > block.getWorld().getSeaLevel()
+                        && land(block) == null);
             }
         }
     }
@@ -244,12 +256,41 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         if (isHangingDecor(entity)) {
             if (remover instanceof Player player) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.BREAK_BLOCKS, cancel);
+            } else if (shooter(remover) != null) {
+                checkClaimedPlayerFlag(shooter(remover), location, PlayerFlag.BREAK_BLOCKS, cancel);
             } else if (Explosives.isExplosive(remover)) {
                 checkWorldFlag(chunk, WorldFlag.EXPLOSION_DAMAGE, cancel);
+            } else {
+                checkClaimedWorldFlag(location, WorldFlag.ENTITY_GRIEFING, cancel);
             }
+        } else if (remover instanceof Player player && land(location) != null) {
+            checkPlayerFlag(player, chunk, location, PlayerFlag.INTERACT_ENTITIES, cancel);
         } else {
             checkWorldFlag(chunk, WorldFlag.ENTITY_GRIEFING, cancel);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onHangingBreakWithoutEntity(HangingBreakEvent event) {
+        if (event.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION
+                && !(event instanceof HangingBreakByEntityEvent)) {
+            checkClaimedWorldFlag(event.getEntity().getLocation(), WorldFlag.EXPLOSION_DAMAGE,
+                    () -> event.setCancelled(true));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onHangingPlace(HangingPlaceEvent event) {
+        if (event.getPlayer() == null) {
+            return;
+        }
+
+        // Tying a lead to a fence arrives here too, and is an interaction with the animal.
+        PlayerFlag flag = event.getEntity() instanceof LeashHitch
+                ? PlayerFlag.INTERACT_ENTITIES : PlayerFlag.PLACE_BLOCKS;
+        Location location = event.getBlock().getRelative(event.getBlockFace()).getLocation();
+
+        checkClaimedPlayerFlag(event.getPlayer(), location, flag, () -> event.setCancelled(true));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

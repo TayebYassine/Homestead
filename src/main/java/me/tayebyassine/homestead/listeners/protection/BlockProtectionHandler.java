@@ -2,29 +2,28 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.flags.WorldRules;
-import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.models.RegionChunk;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Snowman;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.*;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.world.PortalCreateEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Handles region protection for block-related world events: placement, destruction,
@@ -39,6 +38,17 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
         checkPlayerFlag(event.getPlayer(), block.getChunk(), block.getLocation(),
                 PlayerFlag.PLACE_BLOCKS, cancel);
+
+        if (event instanceof BlockMultiPlaceEvent multiple) {
+            for (BlockState part : multiple.getReplacedBlockStates()) {
+                if (event.isCancelled()) return;
+
+                checkClaimedPlayerFlag(event.getPlayer(), part.getLocation(), PlayerFlag.PLACE_BLOCKS, cancel);
+            }
+        }
+
+        // A chest that joins another one opens both.
+        checkOtherHalf(event.getPlayer(), block, cancel);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -67,21 +77,19 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockSpread(BlockSpreadEvent event) {
-        BlockState newState = event.getNewState();
-        Block block = event.getBlock();
-        Block source = event.getSource();
-        Chunk chunk = block.getLocation().getChunk();
+        Chunk chunk = event.getBlock().getLocation().getChunk();
         Runnable cancel = () -> event.setCancelled(true);
 
-        if (newState.getType() == Material.FIRE) {
-            checkWorldFlag(chunk, WorldFlag.FIRE_SPREAD, cancel);
-        } else if (source.getType() == Material.GRASS_BLOCK || source.getType() == Material.MYCELIUM) {
-            checkWorldFlag(chunk, WorldFlag.GRASS_GROWTH, cancel);
-        } else if (source.getType() == Material.SCULK_CATALYST) {
-            checkWorldFlag(chunk, WorldFlag.SCULK_SPREAD, cancel);
-        } else {
-            checkWorldFlag(chunk, WorldFlag.PLANT_GROWTH, cancel);
-        }
+        // Judged by what appears, never by the source: the source may lie in land that is not loaded,
+        // and asking for its type would make the server wait for the disk.
+        WorldFlag flag = switch (event.getNewState().getType()) {
+            case FIRE -> WorldFlag.FIRE_SPREAD;
+            case GRASS_BLOCK, MYCELIUM -> WorldFlag.GRASS_GROWTH;
+            case SCULK, SCULK_VEIN, SCULK_SENSOR, SCULK_SHRIEKER -> WorldFlag.SCULK_SPREAD;
+            default -> WorldFlag.PLANT_GROWTH;
+        };
+
+        checkWorldFlag(chunk, flag, cancel);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -127,187 +135,148 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         Runnable cancel = () -> event.setCancelled(true);
 
         checkWorldFlag(chunk, WorldFlag.PLANT_GROWTH, cancel);
+        keepInSameLand(event.getBlocks(), land(event.getLocation()));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onFertilize(BlockFertilizeEvent event) {
+        keepInSameLand(event.getBlocks(), land(event.getBlock()));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onSpongeAbsorb(SpongeAbsorbEvent event) {
+        keepInSameLand(event.getBlocks(), land(event.getBlock()));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPortalPair(PortalCreateEvent event) {
+        // The portal on the other side is built by the game, over whatever stands there.
+        if (event.getReason() != PortalCreateEvent.CreateReason.NETHER_PAIR) {
+            return;
+        }
+
+        Runnable cancel = () -> event.setCancelled(true);
+
+        for (BlockState part : event.getBlocks()) {
+            if (event.getEntity() instanceof Player player) {
+                checkClaimedPlayerFlag(player, part.getLocation(), PlayerFlag.PLACE_BLOCKS, cancel);
+            } else {
+                checkClaimedWorldFlag(part.getLocation(), WorldFlag.ENTITY_GRIEFING, cancel);
+            }
+
+            if (event.isCancelled()) return;
+        }
+    }
+
+    /**
+     * Takes every block out of a list that stands in a claim of another land than the source.
+     */
+    private static void keepInSameLand(List<BlockState> blocks, RegionChunk source) {
+        blocks.removeIf(state -> {
+            RegionChunk land = land(state.getBlock());
+            return land != null && !sameLand(source, land);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onFallingBlockLand(EntityChangeBlockEvent event) {
+        Location start = event.getEntity() instanceof FallingBlock ? origin(event.getEntity()) : null;
+        RegionChunk land = land(event.getBlock());
+
+        if (start == null || start.getWorld() == null || land == null) {
+            return;
+        }
+
+        if (land(start) != land && !sameLand(land(start), land)) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Where an entity came into the world, or {@code null} before that and on servers that do not remember it.
+     */
+    private static Location origin(Entity entity) {
+        try {
+            return entity.getOrigin();
+        } catch (NoSuchMethodError e) {
+            return null;
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onLiquidFlow(BlockFromToEvent event) {
-        Chunk fromChunk = event.getBlock().getChunk();
-        Chunk toChunk = event.getToBlock().getChunk();
+        Block from = event.getBlock();
+        Block to = event.getToBlock();
 
-        if (fromChunk.equals(toChunk)) {
+        if (from.getX() >> 4 == to.getX() >> 4 && from.getZ() >> 4 == to.getZ() >> 4) {
             return;
         }
 
-        Region fromRegion = ChunkManager.getRegionOwnsTheChunk(fromChunk);
-        Region toRegion = ChunkManager.getRegionOwnsTheChunk(toChunk);
+        RegionChunk source = land(from);
+        RegionChunk target = land(to);
 
-        if (fromRegion == null && toRegion == null) {
+        if (sameLand(source, target)) {
             return;
         }
 
-        if (fromRegion != null && toRegion != null && fromRegion.getUniqueId() == toRegion.getUniqueId()) {
-            return;
-        }
+        Region region = source == null ? null : source.getRegion();
 
-        if (toRegion != null && !toRegion.isWorldFlagSet(WorldFlag.LIQUID_FLOW)) {
-            event.setCancelled(true);
-            return;
-        }
-
-        if (fromRegion != null && !fromRegion.isWorldFlagSet(WorldFlag.LIQUID_FLOW)) {
+        if (!mayReach(source, target, WorldFlag.LIQUID_FLOW)
+                || region != null && !region.isWorldFlagSet(WorldFlag.LIQUID_FLOW)) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPistonExtend(BlockPistonExtendEvent event) {
-        Block piston = event.getBlock();
-        @SuppressWarnings({"rawtypes", "unchecked"})
-        List<Block> affectedBlocks = new ArrayList(event.getBlocks());
-        BlockFace direction = event.getDirection();
+        Block head = event.getBlock().getRelative(event.getDirection());
 
-        if (!affectedBlocks.isEmpty()) {
-            affectedBlocks.add(piston.getRelative(direction));
-        }
-
-        if (!canPistonMoveBlock(affectedBlocks, direction, piston.getLocation().getChunk(), false)) {
+        if (!mayReach(land(event.getBlock()), land(head), WorldFlag.WILDERNESS_PISTONS)
+                || !canPistonMoveBlocks(event.getBlock(), event.getBlocks(), event.getDirection())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPistonRetract(BlockPistonRetractEvent event) {
-        Block piston = event.getBlock();
-        @SuppressWarnings({"rawtypes", "unchecked"})
-        List<Block> affectedBlocks = new ArrayList(event.getBlocks());
-        BlockFace direction = event.getDirection();
-
-        if (event.isSticky() && !affectedBlocks.isEmpty()) {
-            affectedBlocks.add(piston.getRelative(direction));
-        }
-
-        if (!canPistonMoveBlock(affectedBlocks, direction, piston.getLocation().getChunk(), true)) {
+        // The direction is the one the blocks move in, towards the piston.
+        if (!canPistonMoveBlocks(event.getBlock(), event.getBlocks(), event.getDirection())) {
             event.setCancelled(true);
         }
     }
 
-    private boolean canPistonMoveBlock(List<Block> blocks, BlockFace direction, Chunk pistonChunk,
-                                       boolean retractOrNot) {
-        @SuppressWarnings("rawtypes")
-        Iterator var5;
-        Block block;
-        Chunk chunk;
+    /**
+     * Every block a piston moves or breaks is judged by its place and by its destination.
+     */
+    private boolean canPistonMoveBlocks(Block piston, List<Block> blocks, BlockFace direction) {
+        RegionChunk source = land(piston);
 
-        if (retractOrNot) {
-            var5 = blocks.iterator();
-
-            while (var5.hasNext()) {
-                block = (Block) var5.next();
-                chunk = block.getLocation().getChunk();
-
-                if (!chunk.equals(pistonChunk) && ChunkManager.isChunkClaimed(chunk)) {
-                    Region pistonChunkRegion = ChunkManager.getRegionOwnsTheChunk(pistonChunk);
-                    UUID pistonChunkOwner = pistonChunkRegion == null ? null : pistonChunkRegion.getOwnerId();
-                    Region targetRegion = ChunkManager.getRegionOwnsTheChunk(chunk);
-                    UUID targetChunkOwner = targetRegion == null ? null : targetRegion.getOwnerId();
-
-                    if (pistonChunkRegion != null && pistonChunkOwner != null && pistonChunkOwner.equals(targetChunkOwner)) {
-                        return true;
-                    }
-
-                    Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-
-                    if ((region == null || !region.isWorldFlagSet(WorldFlag.WILDERNESS_PISTONS))) {
-                        return false;
-                    }
-                }
+        for (Block block : blocks) {
+            if (!mayReach(source, land(block), WorldFlag.WILDERNESS_PISTONS)
+                    || !mayReach(source, land(block.getRelative(direction)), WorldFlag.WILDERNESS_PISTONS)) {
+                return false;
             }
-
-            return true;
-        } else {
-            var5 = blocks.iterator();
-
-            while (var5.hasNext()) {
-                block = (Block) var5.next();
-                chunk = block.getRelative(direction).getLocation().getChunk();
-
-                if (!chunk.equals(pistonChunk) && ChunkManager.isChunkClaimed(chunk)) {
-                    Region pistonChunkRegion = ChunkManager.getRegionOwnsTheChunk(pistonChunk);
-                    UUID pistonChunkOwner = pistonChunkRegion == null ? null : pistonChunkRegion.getOwnerId();
-                    Region targetRegion = ChunkManager.getRegionOwnsTheChunk(chunk);
-                    UUID targetChunkOwner = targetRegion == null ? null : targetRegion.getOwnerId();
-
-                    if (pistonChunkRegion != null && pistonChunkOwner != null && pistonChunkOwner.equals(targetChunkOwner)) {
-                        return true;
-                    }
-
-                    Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-
-                    if ((region == null || !region.isWorldFlagSet(WorldFlag.WILDERNESS_PISTONS))) {
-                        return false;
-                    }
-                }
-            }
-
-            return true;
         }
+
+        return true;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDispense(BlockDispenseEvent event) {
         Block block = event.getBlock();
-        BlockData blockdata = event.getBlock().getBlockData();
-        Chunk targetChunk = block.getRelative(((Directional) blockdata).getFacing()).getLocation().getChunk();
 
-        if (!block.getLocation().getChunk().equals(targetChunk)) {
-            if (ChunkManager.isChunkClaimed(targetChunk)) {
-                Region dispenserChunkRegion = ChunkManager.getRegionOwnsTheChunk(block.getLocation().getChunk());
-                UUID dispenserChunkOwner = dispenserChunkRegion == null ? null : dispenserChunkRegion.getOwnerId();
-                Region targetRegion = ChunkManager.getRegionOwnsTheChunk(targetChunk);
-                UUID targetChunkOwner = targetRegion == null ? null : targetRegion.getOwnerId();
-
-                if (dispenserChunkRegion != null && dispenserChunkOwner != null && dispenserChunkOwner.equals(targetChunkOwner)) {
-                    return;
-                }
-
-                Region region = ChunkManager.getRegionOwnsTheChunk(targetChunk);
-
-                if ((region == null || !region.isWorldFlagSet(WorldFlag.WILDERNESS_DISPENSERS))) {
-                    event.setCancelled(true);
-                }
-            }
+        if (block.getBlockData() instanceof Directional data
+                && !mayReach(land(block), land(block.getRelative(data.getFacing())), WorldFlag.WILDERNESS_DISPENSERS)) {
+            event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
         Block block = event.getBlock();
-        Location location = block.getLocation();
-        Chunk chunk = location.getChunk();
 
-        if (ChunkManager.isChunkClaimed(chunk)) {
-            Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-
-            if ((region == null || !region.isWorldFlagSet(WorldFlag.EXPLOSION_DAMAGE))) {
-                event.setCancelled(true);
-            }
-        } else {
-            if (!WorldRules.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.EXPLOSION_DAMAGE)) {
-                event.setCancelled(true);
-                return;
-            }
-
-            List<Block> allowedBlocks = new ArrayList<>();
-
-            for (Block b : event.blockList()) {
-                if (!ChunkManager.isChunkClaimed(b.getLocation().getChunk())) {
-                    allowedBlocks.add(b);
-                }
-            }
-
-            event.blockList().clear();
-            event.blockList().addAll(allowedBlocks);
-        }
+        checkWorldFlag(block.getLocation().getChunk(), WorldFlag.EXPLOSION_DAMAGE, () -> event.setCancelled(true));
+        keepClaimedBlocks(event.blockList(), land(block), WorldFlag.EXPLOSION_DAMAGE);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
