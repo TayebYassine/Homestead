@@ -17,6 +17,7 @@ import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Raid;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -31,8 +32,12 @@ import org.bukkit.event.player.PlayerShearEntityEvent;
 import org.bukkit.event.raid.RaidTriggerEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.potion.PotionEffectTypeCategory;
+import org.bukkit.potion.PotionType;
 import org.bukkit.projectiles.ProjectileSource;
+import org.bukkit.util.BoundingBox;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -128,14 +133,8 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         Player effectiveDamager = (damager instanceof Player player) ? player : shooter(damager);
 
         if (effectiveDamager != null) {
-            if (entity instanceof ArmorStand || isCushion(entity)) {
-                checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.BREAK_BLOCKS, cancel);
-            } else if (entity instanceof Player) {
-                checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.PVP, cancel);
-            } else if (entity instanceof Monster || entity instanceof IronGolem) {
-                checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.DAMAGE_HOSTILE_ENTITIES, cancel);
-            } else if (entity instanceof Mob) {
-                checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.DAMAGE_PASSIVE_ENTITIES, cancel);
+            if (isCommonVictim(entity)) {
+                checkPlayerFlag(effectiveDamager, chunk, location, flagToHurt(entity), cancel);
             } else {
                 checkClaimedDamage(effectiveDamager, entity, cancel);
             }
@@ -164,20 +163,33 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
      * their own events; projectiles and interaction entities have nothing to lose.
      */
     private void checkClaimedDamage(Player player, Entity entity, Runnable cancel) {
-        PlayerFlag flag = PlayerFlag.BREAK_BLOCKS;
+        PlayerFlag flag = flagToHurt(entity);
 
-        if (entity instanceof Player) {
-            flag = PlayerFlag.PVP;
-        } else if (entity instanceof Monster || entity instanceof IronGolem) {
-            flag = PlayerFlag.DAMAGE_HOSTILE_ENTITIES;
-        } else if (entity instanceof LivingEntity && !(entity instanceof ArmorStand)) {
-            flag = PlayerFlag.DAMAGE_PASSIVE_ENTITIES;
-        } else if (entity instanceof Hanging || entity instanceof Vehicle
-                || entity instanceof Projectile || entity instanceof Interaction) {
-            return;
-        }
+        if (flag != null) checkClaimedPlayerFlag(player, entity.getLocation(), flag, cancel);
+    }
 
-        checkClaimedPlayerFlag(player, entity.getLocation(), flag, cancel);
+    /** Entities that are also judged in unclaimed land. */
+    private boolean isCommonVictim(Entity entity) {
+        return entity instanceof Player || entity instanceof Mob || entity instanceof ArmorStand || isCushion(entity);
+    }
+
+    private PlayerFlag flagToHurt(Entity entity) {
+        if (isCushion(entity)) return PlayerFlag.BREAK_BLOCKS;
+        if (entity instanceof Player) return PlayerFlag.PVP;
+        if (entity instanceof Monster || entity instanceof IronGolem) return PlayerFlag.DAMAGE_HOSTILE_ENTITIES;
+        if (entity instanceof LivingEntity && !(entity instanceof ArmorStand)) return PlayerFlag.DAMAGE_PASSIVE_ENTITIES;
+
+        return entity instanceof Hanging || entity instanceof Vehicle
+                || entity instanceof Projectile || entity instanceof Interaction ? null : PlayerFlag.BREAK_BLOCKS;
+    }
+
+    /**
+     * Returns whether a player may hurt an entity where it stands. In claims only.
+     */
+    private boolean mayHurt(Player player, Entity entity) {
+        boolean[] may = {true};
+        checkClaimedDamage(player, entity, () -> may[0] = false);
+        return may[0];
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -205,6 +217,10 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
 
         if (entity instanceof Player player) {
             checkPlayerFlag(player, chunk, location, PlayerFlag.BREAK_BLOCKS, cancel);
+        } else if (shooter(entity) != null && land(block) != null) {
+            PlayerFlag flag = flagToHit(entity, block);
+
+            checkClaimedPlayerFlag(shooter(entity), location, flag == null ? PlayerFlag.BREAK_BLOCKS : flag, cancel);
         } else if (entity instanceof Wither || entity instanceof WitherSkull) {
             checkWorldFlag(chunk, WorldFlag.WITHER_DAMAGE, cancel);
         } else {
@@ -277,6 +293,38 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
             checkClaimedWorldFlag(event.getEntity().getLocation(), WorldFlag.EXPLOSION_DAMAGE,
                     () -> event.setCancelled(true));
         }
+
+        if (event.getCause() == HangingBreakEvent.RemoveCause.PHYSICS
+                || event.getCause() == HangingBreakEvent.RemoveCause.OBSTRUCTION) {
+            if (!holdsInItsLand(event.getEntity(), event.getCause())) event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Returns whether everything a hanging entity of a claim hangs on is the same land, and, when something
+     * took its place, the place as well. Blocks of other land must not decide about it.
+     */
+    private static boolean holdsInItsLand(Hanging hanging, HangingBreakEvent.RemoveCause cause) {
+        RegionChunk land = land(hanging.getLocation());
+        if (land == null) return true;
+
+        BlockFace face = hanging.getAttachedFace();
+        // A little less than the box: it ends exactly where the next block begins.
+        BoundingBox box = hanging.getBoundingBox().expand(-0.01);
+
+        for (int x = (int) Math.floor(box.getMinX()); x <= (int) Math.floor(box.getMaxX()); x++) {
+            for (int z = (int) Math.floor(box.getMinZ()); z <= (int) Math.floor(box.getMaxZ()); z++) {
+                RegionChunk behind = land(hanging.getWorld(), x + face.getModX(), z + face.getModZ());
+                RegionChunk place = cause == HangingBreakEvent.RemoveCause.OBSTRUCTION
+                        ? land(hanging.getWorld(), x, z) : land;
+
+                if (behind != land && !sameLand(behind, land) || place != land && !sameLand(place, land)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -296,13 +344,23 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onProjectileHitBreakableBlock(ProjectileHitEvent event) {
         Block hit = event.getHitBlock();
-        if (hit == null || !canBeBrokenByProjectile(hit)) {
+        if (hit == null) {
             return;
         }
 
         Projectile projectile = event.getEntity();
         ProjectileSource source = projectile.getShooter();
         Location location = hit.getLocation();
+
+        if (!canBeBrokenByProjectile(hit)) {
+            PlayerFlag flag = flagToHit(projectile, hit);
+
+            if (flag != null && source instanceof Player player) {
+                checkClaimedPlayerFlag(player, location, flag, () -> event.setCancelled(true));
+            }
+            return;
+        }
+
         Chunk chunk = location.getChunk();
 
         if (source instanceof Player player) {
@@ -322,6 +380,20 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /**
+     * Returns the flag a player needs to hit a block that needs no tool, or {@code null} when nothing happens to it.
+     */
+    private static PlayerFlag flagToHit(Entity projectile, Block block) {
+        String type = block.getType().name();
+
+        return switch (type) {
+            case "TARGET" -> PlayerFlag.REDSTONE;
+            case "DECORATED_POT", "CHORUS_FLOWER", "POINTED_DRIPSTONE" -> PlayerFlag.BREAK_BLOCKS;
+            default -> projectile.getFireTicks() > 0 && (type.equals("TNT") || type.endsWith("CAMPFIRE")
+                    || type.endsWith("CANDLE") || type.endsWith("CANDLE_CAKE")) ? PlayerFlag.IGNITE : null;
+        };
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onProjectileHitEntity(ProjectileHitEvent event) {
         Entity entityHit = event.getHitEntity();
@@ -334,16 +406,9 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         Runnable cancel = () -> event.setCancelled(true);
 
         if (event.getEntity().getShooter() instanceof Player player) {
-            if (entityHit instanceof Player) {
-                checkPlayerFlag(player, chunk, location, PlayerFlag.PVP, cancel);
-            } else if (entityHit instanceof Monster || entityHit instanceof IronGolem) {
-                checkPlayerFlag(player, chunk, location, PlayerFlag.DAMAGE_HOSTILE_ENTITIES, cancel);
-            } else if (entityHit instanceof Mob) {
-                checkPlayerFlag(player, chunk, location, PlayerFlag.DAMAGE_PASSIVE_ENTITIES, cancel);
-            } else if (entityHit instanceof ArmorStand
-                    || entityHit instanceof ItemFrame
-                    || entityHit instanceof Painting
-                    || isCushion(entityHit)) {
+            if (isCommonVictim(entityHit)) {
+                checkPlayerFlag(player, chunk, location, flagToHurt(entityHit), cancel);
+            } else if (entityHit instanceof ItemFrame || entityHit instanceof Painting) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.BREAK_BLOCKS, cancel);
             }
         } else {
@@ -388,6 +453,38 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPotionSplash(PotionSplashEvent event) {
         applyProjectileWorldOrPlayerFlag(event.getEntity(), PlayerFlag.THROW_POTIONS, () -> event.setCancelled(true));
+
+        ThrownPotion potion = event.getPotion();
+
+        if (isHarmful(potion.getEffects())) {
+            for (LivingEntity victim : event.getAffectedEntities()) {
+                if (!mayAffect(potion.getShooter(), potion.getLocation(), victim)) event.setIntensity(victim, 0);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCloudApply(AreaEffectCloudApplyEvent event) {
+        AreaEffectCloud cloud = event.getEntity();
+        PotionType base = cloud.getBasePotionType();
+
+        if (isHarmful(cloud.getCustomEffects()) || base != null && isHarmful(base.getPotionEffects())) {
+            event.getAffectedEntities().removeIf(victim -> !mayAffect(cloud.getSource(), cloud.getLocation(), victim));
+        }
+    }
+
+    private static boolean isHarmful(Collection<PotionEffect> effects) {
+        return effects.stream().anyMatch(effect -> effect.getType().getCategory() == PotionEffectTypeCategory.HARMFUL);
+    }
+
+    /**
+     * Returns whether a harmful potion may reach an entity: a player's as if he hit it by hand,
+     * any other in its own land, or where the claim allows projectiles.
+     */
+    private boolean mayAffect(ProjectileSource source, Location burst, Entity victim) {
+        return source instanceof Player player
+                ? mayHurt(player, victim)
+                : mayReach(land(burst), land(victim.getLocation()), WorldFlag.PROJECTILES);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

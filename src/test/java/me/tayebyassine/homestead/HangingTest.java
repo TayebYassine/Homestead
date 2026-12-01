@@ -12,6 +12,7 @@ import org.bukkit.entity.*;
 import org.bukkit.event.hanging.*;
 import org.bukkit.event.hanging.HangingBreakEvent.RemoveCause;
 import org.junit.jupiter.api.*;
+import org.bukkit.util.BoundingBox;
 import org.mockito.Mockito;
 
 import java.util.List;
@@ -35,7 +36,14 @@ class HangingTest extends LandFixture {
     }
 
     private boolean remove(RemoveCause cause, int land) {
+        return remove(cause, land, land * 16 + 8, land * 16 + 9, BlockFace.NORTH);
+    }
+
+    /** A painting that fills the blocks from..to-1 of the row and hangs on their side. */
+    private boolean remove(RemoveCause cause, int land, int from, int to, BlockFace face) {
         Hanging hanging = entity(Painting.class, land);
+        Mockito.when(hanging.getAttachedFace()).thenReturn(face);
+        Mockito.when(hanging.getBoundingBox()).thenAnswer(call -> new BoundingBox(from, Y, 8, to, Y + 1, 8.0625));
         HangingBreakEvent event = event(HangingBreakEvent.class);
         Mockito.when(event.getEntity()).thenReturn(hanging);
         Mockito.when(event.getCause()).thenReturn(cause);
@@ -115,6 +123,27 @@ class HangingTest extends LandFixture {
         Mockito.when(event.getCause()).thenReturn(RemoveCause.EXPLOSION);
         entities.onHangingBreakWithoutEntity(event);
         assertFalse(event.isCancelled());
+    }
+
+    @Test
+    void theBlocksOfOthersDoNotDropIt() {
+        int west = SECOND * 16, east = NEIGHBOUR * 16;
+        for (RemoveCause cause : List.of(RemoveCause.PHYSICS, RemoveCause.OBSTRUCTION)) {
+            for (int land : new int[]{OWN, NEIGHBOUR, LOST, FREE}) assertTrue(remove(cause, land), "its own land");
+            assertTrue(remove(cause, OWN, OWN * 16, OWN * 16 + 1, BlockFace.UP));
+            assertTrue(remove(cause, OWN, west - 1, west, BlockFace.EAST), "hangs on the land of the same owner");
+            assertFalse(remove(cause, SECOND, east - 1, east, BlockFace.EAST), "hangs on the neighbour");
+            assertTrue(remove(cause, SECOND, east - 2, east - 1, BlockFace.EAST));
+            assertFalse(remove(cause, LOST, FREE * 16 - 1, FREE * 16, BlockFace.EAST), "hangs outside");
+            assertFalse(remove(cause, NEIGHBOUR, east, east + 1, BlockFace.WEST));
+            assertTrue(remove(cause, SECOND, east - 4, east, BlockFace.SOUTH), "ends at the border");
+            assertFalse(remove(cause, SECOND, east - 2, east + 2, BlockFace.SOUTH), "half of it hangs on the neighbour");
+            assertFalse(remove(cause, SECOND, east - 2, east + 1, BlockFace.NORTH));
+            assertTrue(remove(cause, FREE, FREE * 16 - 1, FREE * 16 + 1, BlockFace.NORTH), "stands in no claim");
+        }
+        // only the place, not the wall, is the neighbour's
+        assertFalse(remove(RemoveCause.OBSTRUCTION, SECOND, east, east + 1, BlockFace.WEST));
+        assertTrue(remove(RemoveCause.PHYSICS, SECOND, east, east + 1, BlockFace.WEST));
     }
 
     @Test
