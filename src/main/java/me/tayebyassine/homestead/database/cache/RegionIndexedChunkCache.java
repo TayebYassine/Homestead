@@ -26,7 +26,7 @@ public final class RegionIndexedChunkCache {
 
     public void remove(RegionChunk chunk) {
         cache.computeIfPresent(chunk.getRegionId(), (id, chunks) -> {
-            chunks.remove(chunk);
+            chunks.removeIf(current -> current == chunk);
 
             return chunks.isEmpty() ? null : chunks;
         });
@@ -34,7 +34,7 @@ public final class RegionIndexedChunkCache {
 
     public void removeFromRegion(RegionChunk chunk, long regionId) {
         cache.computeIfPresent(regionId, (id, chunks) -> {
-            chunks.remove(chunk);
+            chunks.removeIf(current -> current == chunk);
             return chunks.isEmpty() ? null : chunks;
         });
     }

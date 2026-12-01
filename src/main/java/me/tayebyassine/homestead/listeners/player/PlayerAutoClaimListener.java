@@ -118,8 +118,7 @@ public final class PlayerAutoClaimListener implements Listener {
             return;
         }
 
-        Region owner = ChunkManager.getRegionOwnsTheChunk(chunk);
-        if (owner != null) {
+        if (ChunkManager.isChunkClaimed(chunk)) {
             Messages.send(player, "commands.claim.3");
             return;
         }

@@ -272,6 +272,9 @@ public final class RegionManager {
         }
 
         Homestead.REGION_CACHE.remove(id);
+
+        // A chunk that was claimed while the rest was deleted.
+        ChunkManager.deleteChunksOfRegion(id);
     }
 
     /**

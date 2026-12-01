@@ -29,39 +29,37 @@ public final class ChunkManager {
     }
 
     /**
-     * Creates a new chunk entry for a region.<br>
-     * This method applies no verification and may cause two or more regions owning the same chunk, which could create a fatal exploit.
-     *
-     * @param region the region
-     * @param chunk  the chunk
-     * @return the created RegionChunk
-     */
-    private static RegionChunk createChunk(Region region, Chunk chunk) {
-        return createChunk(region.getUniqueId(), chunk);
-    }
-
-    /**
-     * Creates a new chunk entry for a region.<br>
-     * This method applies no verification and may cause two or more regions owning the same chunk, which could create a fatal exploit.
+     * Creates a new chunk entry for a region, unless the chunk is claimed or the region is gone. One position never has
+     * two entries, whichever threads claim it.
      *
      * @param regionId the region ID
      * @param chunk    the chunk
-     * @return the created RegionChunk
+     * @return {@code null} if it was created, the reason otherwise
      */
-    private static RegionChunk createChunk(long regionId, Chunk chunk) {
-        RegionChunk regionChunk = new RegionChunk(
-                Homestead.getSnowflake().nextId(),
-                regionId,
-                chunk.getWorld().getUID(),
-                chunk.getX(),
-                chunk.getZ(),
-                System.currentTimeMillis(),
-                false
-        );
-        Homestead.CHUNK_CACHE.putOrUpdate(regionChunk);
-        Homestead.REGION_INDEXED_CHUNK_CACHE.add(regionChunk);
-        Homestead.POSITION_INDEXED_CHUNK_CACHE.add(regionChunk);
-        return regionChunk;
+    private static Error createChunk(long regionId, Chunk chunk) {
+        synchronized (Homestead.CHUNK_CACHE) {
+            if (RegionManager.findRegion(regionId) == null) {
+                return Error.REGION_NOT_FOUND;
+            }
+
+            if (isChunkClaimed(chunk)) {
+                return Error.CHUNK_ALREADY_CLAIMED;
+            }
+
+            RegionChunk regionChunk = new RegionChunk(
+                    Homestead.getSnowflake().nextId(),
+                    regionId,
+                    chunk.getWorld().getUID(),
+                    chunk.getX(),
+                    chunk.getZ(),
+                    System.currentTimeMillis(),
+                    false
+            );
+            Homestead.CHUNK_CACHE.putOrUpdate(regionChunk);
+            Homestead.REGION_INDEXED_CHUNK_CACHE.add(regionChunk);
+            Homestead.POSITION_INDEXED_CHUNK_CACHE.add(regionChunk);
+            return null;
+        }
     }
 
     /**
@@ -99,9 +97,7 @@ public final class ChunkManager {
             return Error.CHUNK_NOT_ADJACENT_TO_REGION;
         }
 
-        createChunk(regionId, chunk);
-
-        return null;
+        return createChunk(regionId, chunk);
     }
 
     /**
@@ -216,10 +212,12 @@ public final class ChunkManager {
      * @param id the chunk ID
      */
     private static void deleteChunk(long id) {
-        RegionChunk r = Homestead.CHUNK_CACHE.remove(id);
-        if (r != null) {
-            Homestead.REGION_INDEXED_CHUNK_CACHE.remove(r);
-            Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(r);
+        synchronized (Homestead.CHUNK_CACHE) {
+            RegionChunk r = Homestead.CHUNK_CACHE.remove(id);
+            if (r != null) {
+                Homestead.REGION_INDEXED_CHUNK_CACHE.remove(r);
+                Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(r);
+            }
         }
     }
 
@@ -892,6 +890,19 @@ public final class ChunkManager {
     }
 
     /**
+     * Deletes the rows of every chunk of a region.
+     *
+     * @param regionId the region ID
+     */
+    static void deleteChunksOfRegion(long regionId) {
+        synchronized (Homestead.CHUNK_CACHE) {
+            for (RegionChunk chunk : getChunksOfRegion(regionId)) {
+                deleteChunk(chunk);
+            }
+        }
+    }
+
+    /**
      * Removes a random chunk from the region.
      *
      * @param region the region
@@ -968,6 +979,7 @@ public final class ChunkManager {
         CHUNK_NOT_FOUND,
         CHUNK_IN_DISABLED_WORLD,
         CHUNK_NOT_ADJACENT_TO_REGION,
-        CHUNK_WOULD_SPLIT_REGION
+        CHUNK_WOULD_SPLIT_REGION,
+        CHUNK_ALREADY_CLAIMED
     }
 }

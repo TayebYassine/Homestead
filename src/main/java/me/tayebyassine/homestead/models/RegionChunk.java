@@ -117,17 +117,21 @@ public final class RegionChunk {
      * @param regionId the new region ID
      */
     public void setRegionId(long regionId) {
-        long oldRegionId = this.regionId;
+        synchronized (Homestead.CHUNK_CACHE) {
+            long oldRegionId = this.regionId;
 
-        if (oldRegionId == regionId) {
-            return;
+            if (oldRegionId == regionId) {
+                return;
+            }
+
+            this.regionId = regionId;
+
+            // A chunk that was unclaimed in the meantime stays unclaimed.
+            if (Homestead.CHUNK_CACHE.get(id) == this) {
+                Homestead.REGION_INDEXED_CHUNK_CACHE.removeFromRegion(this, oldRegionId);
+                Homestead.REGION_INDEXED_CHUNK_CACHE.add(this);
+            }
         }
-
-        Homestead.REGION_INDEXED_CHUNK_CACHE.removeFromRegion(this, oldRegionId);
-
-        this.regionId = regionId;
-
-        update();
     }
 
     /**
@@ -280,13 +284,6 @@ public final class RegionChunk {
     }
 
     private void update() {
-        if (Homestead.CHUNK_CACHE.get(id) != this) {
-            return;
-        }
-
-        Homestead.REGION_INDEXED_CHUNK_CACHE.add(this);
-        Homestead.POSITION_INDEXED_CHUNK_CACHE.add(this);
-
         Homestead.CHUNK_CACHE.update(this);
     }
 }
