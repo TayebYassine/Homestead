@@ -38,7 +38,7 @@ public abstract class ProtectionHandler {
         if (ChunkManager.isChunkClaimed(chunk)) {
             Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
 
-            if (region != null && !region.isWorldFlagSet(flag)) {
+            if ((region == null || !region.isWorldFlagSet(flag))) {
                 deny.run();
             }
         } else {

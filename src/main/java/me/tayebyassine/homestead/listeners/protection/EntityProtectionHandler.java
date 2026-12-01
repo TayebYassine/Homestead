@@ -193,7 +193,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
 
                 if (ChunkManager.isChunkClaimed(chunk)) {
                     Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-                    return region != null && !region.isWorldFlagSet(WorldFlag.WITHER_DAMAGE);
+                    return (region == null || !region.isWorldFlagSet(WorldFlag.WITHER_DAMAGE));
                 } else {
                     return !WorldRules.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.WITHER_DAMAGE);
                 }
@@ -204,7 +204,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
             if (ChunkManager.isChunkClaimed(chunk)) {
                 Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
 
-                if (region != null && !region.isWorldFlagSet(WorldFlag.EXPLOSION_DAMAGE)) {
+                if ((region == null || !region.isWorldFlagSet(WorldFlag.EXPLOSION_DAMAGE))) {
                     event.setCancelled(true);
                 }
             } else {
@@ -382,8 +382,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         if (ChunkManager.isChunkClaimed(chunk)) {
             Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
 
-            if (!(event.getEntity() instanceof Player) && region != null
-                    && !region.isWorldFlagSet(WorldFlag.ENTITY_GRIEFING)) {
+            if (!(event.getEntity() instanceof Player) && (region == null || !region.isWorldFlagSet(WorldFlag.ENTITY_GRIEFING))) {
                 event.setCancelled(true);
             }
         } else {

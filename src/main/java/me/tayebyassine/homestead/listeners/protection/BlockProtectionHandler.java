@@ -217,7 +217,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
                     Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
 
-                    if (region != null && !region.isWorldFlagSet(WorldFlag.WILDERNESS_PISTONS)) {
+                    if ((region == null || !region.isWorldFlagSet(WorldFlag.WILDERNESS_PISTONS))) {
                         return false;
                     }
                 }
@@ -243,7 +243,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
                     Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
 
-                    if (region != null && !region.isWorldFlagSet(WorldFlag.WILDERNESS_PISTONS)) {
+                    if ((region == null || !region.isWorldFlagSet(WorldFlag.WILDERNESS_PISTONS))) {
                         return false;
                     }
                 }
@@ -272,7 +272,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
                 Region region = ChunkManager.getRegionOwnsTheChunk(targetChunk);
 
-                if (region != null && !region.isWorldFlagSet(WorldFlag.WILDERNESS_DISPENSERS)) {
+                if ((region == null || !region.isWorldFlagSet(WorldFlag.WILDERNESS_DISPENSERS))) {
                     event.setCancelled(true);
                 }
             }
@@ -288,7 +288,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         if (ChunkManager.isChunkClaimed(chunk)) {
             Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
 
-            if (region != null && !region.isWorldFlagSet(WorldFlag.EXPLOSION_DAMAGE)) {
+            if ((region == null || !region.isWorldFlagSet(WorldFlag.EXPLOSION_DAMAGE))) {
                 event.setCancelled(true);
             }
         } else {

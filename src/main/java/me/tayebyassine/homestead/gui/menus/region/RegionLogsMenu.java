@@ -62,6 +62,11 @@ public final class RegionLogsMenu {
                 return;
             }
 
+            if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.MANAGE_LOGS, true)) {
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
             LogManager.markAllAsRead(region);
 
 

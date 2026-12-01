@@ -262,6 +262,11 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
+        if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
+            Messages.send(player, "common.no_permission");
+            return true;
+        }
+
         if (!WarManager.isRegionInWar(region.getUniqueId())) {
             Messages.send(player, "commands.war.15");
             return true;

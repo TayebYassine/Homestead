@@ -146,7 +146,7 @@ public final class PlayerUtility {
      */
     public static boolean hasPermissionFlag(long regionId, Player player, PlayerFlag flag, boolean notify) {
         Region region = RegionManager.findRegion(regionId);
-        if (region == null) return true;
+        if (region == null) return isOperator(player);
 
         boolean response;
 
@@ -189,7 +189,7 @@ public final class PlayerUtility {
     public static boolean hasPermissionFlag(long regionId, long subAreaId,
                                             Player player, PlayerFlag flag, boolean notify) {
         Region region = RegionManager.findRegion(regionId);
-        if (region == null) return true;
+        if (region == null) return isOperator(player);
 
         SubArea subArea = SubAreaManager.findSubArea(subAreaId);
 
@@ -249,7 +249,7 @@ public final class PlayerUtility {
         if (region != null) {
             if (PlayerUtility.isOperator(player) || region.isOwner(player)) return true;
 
-            boolean response = true;
+            boolean response = false;
 
             if (MemberManager.isMemberOfRegion(region, player)) {
                 RegionMember member = MemberManager.getMemberOfRegion(region, player);
@@ -275,7 +275,7 @@ public final class PlayerUtility {
             return response;
         }
 
-        return true;
+        return false;
     }
 
     private static void sendDenialMessage(Player player, Region region, ControlFlag flag) {

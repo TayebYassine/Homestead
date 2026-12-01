@@ -10,6 +10,7 @@ import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -41,6 +42,11 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
 
         if (region == null) {
             Messages.send(player, "commands.setmapcolor.0");
+            return true;
+        }
+
+        if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
+            Messages.send(player, "common.no_permission");
             return true;
         }
 
