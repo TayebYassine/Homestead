@@ -231,8 +231,11 @@ public final class PlayerUtility {
      * @return {@code true} if the region still exists and the player may act in it
      */
     public static boolean belongsToRegion(Region region, OfflinePlayer player) {
+        // An online player can also be an operator by permission.
+        boolean operator = player instanceof Player online ? isOperator(online) : isOperator(player);
+
         return RegionManager.findRegion(region.getUniqueId()) != null
-                && (isOperator(player) || region.isOwner(player) || MemberManager.isMemberOfRegion(region, player));
+                && (operator || region.isOwner(player) || MemberManager.isMemberOfRegion(region, player));
     }
 
     /**
