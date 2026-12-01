@@ -4,7 +4,10 @@ import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.protection.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Directional;
+import org.bukkit.entity.Minecart;
 import org.bukkit.event.block.*;
+import org.bukkit.event.vehicle.VehicleMoveEvent;
 import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 
@@ -94,5 +97,89 @@ class BorderTest extends LandFixture {
         assertFalse(extend(over(LOST, -4), BlockFace.EAST, over(LOST, -3)), "a claim without a region is closed");
         assertTrue(extend(over(LOST, 0), BlockFace.EAST, over(LOST, 1)), "to unclaimed land");
         assertTrue(retract(over(LOST, 1), BlockFace.WEST, over(LOST, 3)));
+    }
+
+    private boolean flow(Block from, Block to) {
+        BlockFromToEvent event = event(BlockFromToEvent.class);
+        Mockito.when(event.getBlock()).thenReturn(from);
+        Mockito.when(event.getToBlock()).thenReturn(to);
+        blocks.onLiquidFlow(event);
+        return !event.isCancelled();
+    }
+
+    @Test
+    void liquids() {
+        assertTrue(flow(block(OWN), block(OWN)));
+        assertTrue(flow(block(OWN), block(SECOND)), "same owner");
+        assertTrue(flow(block(FREE), block(FREE2)));
+        assertFalse(flow(block(FREE), block(OWN)));
+        assertFalse(flow(block(NEIGHBOUR), block(SECOND)));
+        assertFalse(flow(block(OWN), block(FREE)), "out of land that keeps its liquids");
+        for (int from : new int[]{OWN, FREE}) assertFalse(flow(block(from), block(LOST)), "no region");
+        allow(region, WorldFlag.LIQUID_FLOW);
+        assertTrue(flow(block(FREE), block(OWN)));
+        assertTrue(flow(block(OWN), block(FREE)));
+        assertTrue(flow(block(LOST), block(OWN)));
+        assertTrue(flow(block(LOST), block(FREE)));
+        assertFalse(flow(block(FREE), block(LOST)));
+        assertFalse(flow(block(OWN), block(NEIGHBOUR)));
+        assertFalse(flow(block(NEIGHBOUR), block(OWN)), "the neighbour keeps his");
+        for (Block block : List.of(block(OWN), block(SECOND), block(NEIGHBOUR), block(LOST), block(FREE), block(FREE2))) {
+            Mockito.verify(block, Mockito.never()).getChunk();
+        }
+    }
+
+    private boolean dispense(Block dispenser, BlockFace face) {
+        Directional data = Mockito.mock(Directional.class);
+        Mockito.when(data.getFacing()).thenReturn(face);
+        Mockito.when(dispenser.getBlockData()).thenReturn(data);
+        BlockDispenseEvent event = event(BlockDispenseEvent.class);
+        Mockito.when(event.getBlock()).thenReturn(dispenser);
+        blocks.onDispense(event);
+        return !event.isCancelled();
+    }
+
+    @Test
+    void dispensers() {
+        assertTrue(dispense(over(OWN, -3), BlockFace.EAST));
+        assertTrue(dispense(over(OWN, 0), BlockFace.EAST), "same owner");
+        assertTrue(dispense(over(FREE, 0), BlockFace.EAST));
+        assertTrue(dispense(over(LOST, 0), BlockFace.EAST), "to unclaimed land");
+        assertFalse(dispense(over(LOST, 1), BlockFace.WEST), "no region");
+        assertFalse(dispense(over(LOST, -3), BlockFace.EAST), "no region");
+        assertFalse(dispense(over(SECOND, 0), BlockFace.EAST));
+        allow(neighbour, WorldFlag.WILDERNESS_DISPENSERS);
+        assertTrue(dispense(over(SECOND, 0), BlockFace.EAST));
+        BlockDispenseEvent other = event(BlockDispenseEvent.class);
+        Block block = block(OWN);
+        Mockito.when(other.getBlock()).thenReturn(block);
+        blocks.onDispense(other);
+        assertFalse(other.isCancelled(), "a block without a direction");
+    }
+
+    private boolean ride(int from, int to) {
+        Minecart cart = entity(Minecart.class, from);
+        VehicleMoveEvent event = Mockito.mock(VehicleMoveEvent.class);
+        Mockito.when(event.getVehicle()).thenReturn(cart);
+        Mockito.when(event.getFrom()).thenReturn(at(from));
+        Mockito.when(event.getTo()).thenReturn(at(to));
+        new PlayerActionHandler().onVehicleMove(event);
+        return Mockito.mockingDetails(cart).getInvocations().stream()
+                .noneMatch(call -> call.getMethod().getName().equals("remove"));
+    }
+
+    @Test
+    void minecarts() {
+        for (int land : new int[]{OWN, NEIGHBOUR, LOST, FREE}) assertTrue(ride(land, land));
+        assertTrue(ride(OWN, SECOND), "same owner");
+        assertTrue(ride(FREE, FREE2));
+        assertTrue(ride(OWN, FREE));
+        assertTrue(ride(LOST, FREE));
+        assertFalse(ride(FREE, OWN));
+        assertFalse(ride(NEIGHBOUR, SECOND));
+        assertFalse(ride(FREE, LOST), "no region");
+        allow(region, WorldFlag.WILDERNESS_MINECARTS);
+        assertTrue(ride(FREE, OWN));
+        assertTrue(ride(NEIGHBOUR, OWN));
     }
 }

@@ -2,8 +2,6 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.Region;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -306,26 +304,15 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return;
         }
 
-        org.bukkit.Chunk fromChunk = event.getFrom().getChunk();
-        org.bukkit.Chunk toChunk = event.getTo().getChunk();
+        Location from = event.getFrom();
+        Location to = event.getTo();
 
-        if (fromChunk.equals(toChunk)) {
+        if (from.getBlockX() >> 4 == to.getBlockX() >> 4 && from.getBlockZ() >> 4 == to.getBlockZ() >> 4) {
             return;
         }
 
-        if (ChunkManager.isChunkClaimed(toChunk)) {
-            Region fromRegion = ChunkManager.getRegionOwnsTheChunk(fromChunk);
-            Region toRegion = ChunkManager.getRegionOwnsTheChunk(toChunk);
-
-            if (fromRegion == null) {
-                if (toRegion != null && !toRegion.isWorldFlagSet(WorldFlag.WILDERNESS_MINECARTS)) {
-                    event.getVehicle().remove();
-                }
-            } else if (toRegion != null && fromRegion.getUniqueId() != toRegion.getUniqueId()) {
-                if (!toRegion.isWorldFlagSet(WorldFlag.WILDERNESS_MINECARTS)) {
-                    event.getVehicle().remove();
-                }
-            }
+        if (!mayReach(land(from), land(to), WorldFlag.WILDERNESS_MINECARTS)) {
+            event.getVehicle().remove();
         }
     }
 

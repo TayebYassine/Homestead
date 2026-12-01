@@ -2,7 +2,6 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionChunk;
 import org.bukkit.Chunk;
@@ -11,7 +10,6 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Snowman;
@@ -22,7 +20,6 @@ import org.bukkit.event.block.*;
 import org.bukkit.event.world.StructureGrowEvent;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Handles region protection for block-related world events: placement, destruction,
@@ -129,30 +126,24 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onLiquidFlow(BlockFromToEvent event) {
-        Chunk fromChunk = event.getBlock().getChunk();
-        Chunk toChunk = event.getToBlock().getChunk();
+        Block from = event.getBlock();
+        Block to = event.getToBlock();
 
-        if (fromChunk.equals(toChunk)) {
+        if (from.getX() >> 4 == to.getX() >> 4 && from.getZ() >> 4 == to.getZ() >> 4) {
             return;
         }
 
-        Region fromRegion = ChunkManager.getRegionOwnsTheChunk(fromChunk);
-        Region toRegion = ChunkManager.getRegionOwnsTheChunk(toChunk);
+        RegionChunk source = land(from);
+        RegionChunk target = land(to);
 
-        if (fromRegion == null && toRegion == null) {
+        if (sameLand(source, target)) {
             return;
         }
 
-        if (fromRegion != null && toRegion != null && fromRegion.getUniqueId() == toRegion.getUniqueId()) {
-            return;
-        }
+        Region region = source == null ? null : source.getRegion();
 
-        if (toRegion != null && !toRegion.isWorldFlagSet(WorldFlag.LIQUID_FLOW)) {
-            event.setCancelled(true);
-            return;
-        }
-
-        if (fromRegion != null && !fromRegion.isWorldFlagSet(WorldFlag.LIQUID_FLOW)) {
+        if (!mayReach(source, target, WorldFlag.LIQUID_FLOW)
+                || region != null && !region.isWorldFlagSet(WorldFlag.LIQUID_FLOW)) {
             event.setCancelled(true);
         }
     }
@@ -194,26 +185,10 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDispense(BlockDispenseEvent event) {
         Block block = event.getBlock();
-        BlockData blockdata = event.getBlock().getBlockData();
-        Chunk targetChunk = block.getRelative(((Directional) blockdata).getFacing()).getLocation().getChunk();
 
-        if (!block.getLocation().getChunk().equals(targetChunk)) {
-            if (ChunkManager.isChunkClaimed(targetChunk)) {
-                Region dispenserChunkRegion = ChunkManager.getRegionOwnsTheChunk(block.getLocation().getChunk());
-                UUID dispenserChunkOwner = dispenserChunkRegion == null ? null : dispenserChunkRegion.getOwnerId();
-                Region targetRegion = ChunkManager.getRegionOwnsTheChunk(targetChunk);
-                UUID targetChunkOwner = targetRegion == null ? null : targetRegion.getOwnerId();
-
-                if (dispenserChunkRegion != null && dispenserChunkOwner != null && dispenserChunkOwner.equals(targetChunkOwner)) {
-                    return;
-                }
-
-                Region region = ChunkManager.getRegionOwnsTheChunk(targetChunk);
-
-                if ((region == null || !region.isWorldFlagSet(WorldFlag.WILDERNESS_DISPENSERS))) {
-                    event.setCancelled(true);
-                }
-            }
+        if (block.getBlockData() instanceof Directional data
+                && !mayReach(land(block), land(block.getRelative(data.getFacing())), WorldFlag.WILDERNESS_DISPENSERS)) {
+            event.setCancelled(true);
         }
     }
 
