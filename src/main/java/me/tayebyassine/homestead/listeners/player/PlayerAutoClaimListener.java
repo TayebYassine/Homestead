@@ -24,9 +24,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Listener that manages automatic chunk claiming when a player moves between chunks.
@@ -38,8 +40,14 @@ import java.util.WeakHashMap;
 public final class PlayerAutoClaimListener implements Listener {
 
     private static final long CLAIM_COOLDOWN_MS = 500;
-    private final Map<Player, Chunk> lastChunks = new WeakHashMap<>();
-    private final Map<Player, Long> lastClaimAttempt = new WeakHashMap<>();
+    private final Map<UUID, Chunk> lastChunks = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastClaimAttempt = new ConcurrentHashMap<>();
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        lastChunks.remove(event.getPlayer().getUniqueId());
+        lastClaimAttempt.remove(event.getPlayer().getUniqueId());
+    }
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
@@ -51,10 +59,10 @@ public final class PlayerAutoClaimListener implements Listener {
             return;
         }
 
-        Chunk lastChunk = lastChunks.get(player);
+        Chunk lastChunk = lastChunks.get(player.getUniqueId());
         if (!currentChunk.equals(lastChunk)) {
             tryToClaim(player, currentChunk);
-            lastChunks.put(player, currentChunk);
+            lastChunks.put(player.getUniqueId(), currentChunk);
         }
     }
 
@@ -72,11 +80,12 @@ public final class PlayerAutoClaimListener implements Listener {
     private void tryToClaim(Player player, Chunk chunk) {
         long now = System.currentTimeMillis();
 
-        if (lastClaimAttempt.containsKey(player)
-                && (now - lastClaimAttempt.get(player)) < CLAIM_COOLDOWN_MS) {
+        Long last = lastClaimAttempt.get(player.getUniqueId());
+
+        if (last != null && (now - last) < CLAIM_COOLDOWN_MS) {
             return;
         }
-        lastClaimAttempt.put(player, now);
+        lastClaimAttempt.put(player.getUniqueId(), now);
 
         if (!Database.acceptsChanges()) {
             return;

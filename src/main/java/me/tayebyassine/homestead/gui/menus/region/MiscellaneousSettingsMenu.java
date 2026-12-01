@@ -333,6 +333,16 @@ public final class MiscellaneousSettingsMenu {
         };
     }
 
+    /**
+     * Forgets the pending confirmation of a player who left.
+     *
+     * @param player the player
+     */
+    public static void forget(Player player) {
+        DELETE_CONFIRM_REGION.remove(player.getUniqueId());
+        DELETE_CONFIRM_TIME.remove(player.getUniqueId());
+    }
+
     private static BiConsumer<Player, InventoryClickEvent> handleDeleteRegion(Player player, Region region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {

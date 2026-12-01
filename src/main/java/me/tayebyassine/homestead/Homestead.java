@@ -551,6 +551,7 @@ public class Homestead extends JavaPlugin {
         registerEvent(new InventoryProtectionHandler());
         registerEvent(new PlayerRegionEnterAndExitListener());
         registerEvent(new PrivateRegionChatListener());
+        registerEvent(new SessionQuitListener());
 
         if (GlowEntityEntitiesLoadListener.isClassFound()) {
             registerEvent(new GlowEntityEntitiesLoadListener());

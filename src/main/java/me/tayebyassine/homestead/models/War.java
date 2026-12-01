@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Represents a war between multiple regions.
@@ -19,7 +20,7 @@ import java.util.List;
 public final class War {
 
     private final long id;
-    private final List<Long> regionIds;
+    private volatile CopyOnWriteArrayList<Long> regionIds;
     private String name;
     private String displayName;
     private String description;
@@ -41,7 +42,7 @@ public final class War {
         this.name = name;
         this.displayName = name;
         this.description = "";
-        this.regionIds = new ArrayList<>();
+        this.regionIds = new CopyOnWriteArrayList<>();
         this.prize = 0.0;
         this.startedAt = System.currentTimeMillis();
         this.wagerType = WagerType.MONEY;
@@ -85,7 +86,7 @@ public final class War {
         this.name = name;
         this.displayName = displayName;
         this.description = description;
-        this.regionIds = new ArrayList<>(regionIds);
+        this.regionIds = new CopyOnWriteArrayList<>(regionIds);
         this.prize = prize;
         this.startedAt = startedAt;
         this.wagerType = wagerType != null ? wagerType : WagerType.MONEY;
@@ -176,8 +177,7 @@ public final class War {
      * @param regionIds the new list of region IDs
      */
     public void setRegionIds(List<Long> regionIds) {
-        this.regionIds.clear();
-        this.regionIds.addAll(regionIds);
+        this.regionIds = new CopyOnWriteArrayList<>(regionIds);
         update();
     }
 
@@ -205,8 +205,7 @@ public final class War {
      * @param regionId the region ID to add
      */
     public void addRegionId(long regionId) {
-        if (!this.regionIds.contains(regionId)) {
-            this.regionIds.add(regionId);
+        if (this.regionIds.addIfAbsent(regionId)) {
             update();
         }
     }
@@ -372,8 +371,10 @@ public final class War {
      * progress
      */
     public @Nullable Region getWinner() {
-        if (regionIds.size() == 1) {
-            return Homestead.REGION_CACHE.get(regionIds.getFirst());
+        List<Long> ids = getRegionIds();
+
+        if (ids.size() == 1) {
+            return Homestead.REGION_CACHE.get(ids.getFirst());
         }
         return null;
     }

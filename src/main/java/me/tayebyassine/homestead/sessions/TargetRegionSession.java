@@ -14,10 +14,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Manages the "target region" session for each player.
@@ -30,7 +31,7 @@ import java.util.UUID;
  */
 public final class TargetRegionSession {
 
-    public static final HashMap<UUID, Long> SESSIONS = new HashMap<UUID, Long>();
+    public static final Map<UUID, Long> SESSIONS = new ConcurrentHashMap<>();
     private static final Random random = new Random();
     private static final NamespacedKey PDC_KEY = new NamespacedKey(Homestead.getInstance(), "target-region");
 
@@ -173,7 +174,11 @@ public final class TargetRegionSession {
     }
 
     private static void putSession(OfflinePlayer player, Long regionId) {
-        SESSIONS.put(player.getUniqueId(), regionId);
+        if (regionId == null) {
+            SESSIONS.remove(player.getUniqueId());
+        } else {
+            SESSIONS.put(player.getUniqueId(), regionId);
+        }
         saveToPersistentData(player, regionId);
     }
 

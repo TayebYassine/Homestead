@@ -31,6 +31,15 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import me.tayebyassine.homestead.database.Database;
+import me.tayebyassine.homestead.gui.InventoryManager;
+import me.tayebyassine.homestead.gui.menus.region.MiscellaneousSettingsMenu;
+import me.tayebyassine.homestead.resources.files.ConfigFile;
+import me.tayebyassine.homestead.sessions.PrivateChatSession;
+import me.tayebyassine.homestead.sessions.SessionQuitListener;
+import me.tayebyassine.homestead.util.minecraft.plugins.MapIcon;
+import org.bukkit.NamespacedKey;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -691,5 +700,164 @@ class ThreadTest {
             if (thread == 0) StorageManager.saveStorage(5001);
             else StorageManager.deleteStorage(5001);
         }, () -> assertEquals(Set.of("5000"), stored(file)));
+    }
+
+    private static Object field(Object of, Class<?> type, String name) throws Exception {
+        java.lang.reflect.Field field = type.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(of);
+    }
+
+    @Test
+    void whatSeveralThreadsUseIsConcurrent() throws Exception {
+        PlayerAutoClaimListener listener = new PlayerAutoClaimListener();
+        Map<String, Object> all = new LinkedHashMap<>();
+        all.put("auto claim", AutoClaimSession.SESSIONS);
+        all.put("chat", PrivateChatSession.SESSIONS);
+        all.put("target", TargetRegionSession.SESSIONS);
+        for (String name : List.of("PLAYER_MENUS", "CLICK_COOLDOWNS", "CLICK_TIMESTAMPS", "BAN_EXPIRY")) {
+            all.put(name, field(null, InventoryManager.class, name));
+        }
+        for (String name : List.of("lastChunks", "lastClaimAttempt")) all.put(name, field(listener, PlayerAutoClaimListener.class, name));
+        for (String name : List.of("DELETE_CONFIRM_REGION", "DELETE_CONFIRM_TIME")) all.put(name, field(null, MiscellaneousSettingsMenu.class, name));
+        all.put("icons", field(null, MapIcon.class, "ICONS"));
+        all.put("war", field(new War("w", List.of()), War.class, "regionIds"));
+        all.forEach((name, value) -> assertTrue(value.getClass().getName().startsWith("java.util.concurrent."), name + " " + value.getClass()));
+        assertTrue(java.lang.reflect.Modifier.isVolatile(MapIcon.class.getDeclaredField("DEFAULT_ICON").getModifiers()));
+        assertTrue(java.lang.reflect.Modifier.isVolatile(War.class.getDeclaredField("regionIds").getModifiers()));
+    }
+
+    @Test
+    void aPlayerWhoLeftIsForgotten() throws Exception {
+        Player other = player(2);
+        org.bukkit.persistence.PersistentDataContainer data = Mockito.mock(org.bukkit.persistence.PersistentDataContainer.class);
+        Mockito.when(owner.getPersistentDataContainer()).thenReturn(data);
+        PlayerAutoClaimListener listener = new PlayerAutoClaimListener();
+        Location location = Mockito.mock(Location.class);
+        Chunk chunk = chunk(1);
+        Mockito.when(location.getChunk()).thenReturn(chunk);
+        Map<?, ?>[] maps = {(Map<?, ?>) field(listener, PlayerAutoClaimListener.class, "lastChunks"),
+                (Map<?, ?>) field(listener, PlayerAutoClaimListener.class, "lastClaimAttempt"),
+                TargetRegionSession.SESSIONS, (Map<?, ?>) field(null, InventoryManager.class, "PLAYER_MENUS"),
+                (Map<?, ?>) field(null, InventoryManager.class, "CLICK_COOLDOWNS"),
+                (Map<?, ?>) field(null, InventoryManager.class, "CLICK_TIMESTAMPS"),
+                (Map<?, ?>) field(null, MiscellaneousSettingsMenu.class, "DELETE_CONFIRM_REGION"),
+                (Map<?, ?>) field(null, MiscellaneousSettingsMenu.class, "DELETE_CONFIRM_TIME")};
+        for (Map<?, ?> map : maps) map.clear();
+        for (Player player : List.of(owner, other)) {
+            AutoClaimSession.newSession(player);
+            PrivateChatSession.newSession(player);
+            PlayerMoveEvent move = Mockito.mock(PlayerMoveEvent.class);
+            Mockito.when(move.getPlayer()).thenReturn(player);
+            Mockito.when(player.getLocation()).thenReturn(location);
+            Database.setExportFailing(true);
+            listener.onPlayerMove(move);
+            Database.setExportFailing(false);
+            TargetRegionSession.SESSIONS.put(player.getUniqueId(), 10L);
+            InventoryManager.register(player, Mockito.mock(me.tayebyassine.homestead.gui.Menu.class));
+            InventoryManager.updateCooldown(player);
+            InventoryManager.recordAndCheckClick(player);
+            for (Object map : new Object[]{maps[6], maps[7]}) {
+                @SuppressWarnings("unchecked") Map<UUID, Long> longs = (Map<UUID, Long>) map;
+                longs.put(player.getUniqueId(), 1L);
+            }
+        }
+        PlayerQuitEvent quit = Mockito.mock(PlayerQuitEvent.class);
+        Mockito.when(quit.getPlayer()).thenReturn(owner);
+        new SessionQuitListener().onPlayerQuit(quit);
+        listener.onPlayerQuit(quit);
+        for (int i = 0; i < maps.length; i++) {
+            assertEquals(1, maps[i].size(), "map " + i);
+            assertFalse(maps[i].containsKey(owner) || maps[i].containsKey(owner.getUniqueId()), "map " + i);
+        }
+        assertFalse(AutoClaimSession.hasSession(owner));
+        assertFalse(PrivateChatSession.hasSession(owner));
+        assertTrue(AutoClaimSession.hasSession(other));
+        assertTrue(PrivateChatSession.hasSession(other));
+        // The target of the next join.
+        Mockito.verify(data, Mockito.never()).remove(Mockito.any(NamespacedKey.class));
+        for (Map<?, ?> map : maps) map.clear();
+        AutoClaimSession.SESSIONS.clear();
+        PrivateChatSession.SESSIONS.clear();
+    }
+
+    @Test
+    void theQuitListenerIsRegistered() throws Exception {
+        org.bukkit.plugin.PluginManager plugins = Mockito.mock(org.bukkit.plugin.PluginManager.class);
+        Mockito.when(org.bukkit.Bukkit.getServer().getPluginManager()).thenReturn(plugins);
+        org.bukkit.Server server = org.bukkit.Bukkit.getServer();
+        Mockito.when(Homestead.getInstance().getServer()).thenReturn(server);
+        java.lang.reflect.Method register = Homestead.class.getDeclaredMethod("registerEvents");
+        register.setAccessible(true);
+        register.invoke(Homestead.getInstance());
+        Mockito.verify(plugins).registerEvents(Mockito.any(SessionQuitListener.class), Mockito.any());
+        Mockito.verify(plugins).registerEvents(Mockito.any(PlayerAutoClaimListener.class), Mockito.any());
+    }
+
+    @Test
+    void aTargetCanBeTakenAway() {
+        Homestead.REGION_CACHE.clear();
+        TargetRegionSession.SESSIONS.put(owner.getUniqueId(), 10L);
+        TargetRegionSession.randomizeRegion(owner);
+        assertFalse(TargetRegionSession.SESSIONS.containsKey(owner.getUniqueId()));
+        assertNull(TargetRegionSession.getRegion(owner));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void clicksOfSeveralThreadsAreAllCounted() throws Exception {
+        Map<Player, List<Long>> clicks = (Map<Player, List<Long>>) field(null, InventoryManager.class, "CLICK_TIMESTAMPS");
+        clicks.clear();
+        AtomicReference<Player> player = new AtomicReference<>(player(3));
+        java.util.concurrent.atomic.AtomicLong started = new java.util.concurrent.atomic.AtomicLong(System.currentTimeMillis());
+        together(THREADS, ROUNDS, (thread, round) -> {
+            for (int i = 0; i < 4; i++) InventoryManager.recordAndCheckClick(player.get());
+        }, () -> {
+            if (System.currentTimeMillis() - started.get() < 900) assertEquals(4 * THREADS, clicks.get(player.get()).size());
+            clicks.get(player.get()).clear();
+            started.set(System.currentTimeMillis());
+        });
+        clicks.clear();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aBanOfAPlayerWhoLeftEndsWithItsTime() throws Exception {
+        Map<Player, Long> bans = (Map<Player, Long>) field(null, InventoryManager.class, "BAN_EXPIRY");
+        Player past = player(4);
+        bans.put(past, 1L);
+        bans.put(owner, Long.MAX_VALUE);
+        InventoryManager.forget(owner);
+        assertFalse(bans.containsKey(past));
+        assertTrue(InventoryManager.isBanned(owner));
+        bans.clear();
+    }
+
+    @Test
+    void theRegionsOfAWarAreOneList() throws Exception {
+        War war = new War("w", List.of(1L, 2L));
+        together(THREADS, ROUNDS, (thread, round) -> {
+            war.addRegionId(100 + round);
+            if (thread == 0) war.setRegionIds(List.of(1L, 2L));
+            else assertTrue(war.getRegionIds().containsAll(List.of(1L, 2L)));
+        }, () -> {
+            assertEquals(war.getRegionIds().size(), new HashSet<>(war.getRegionIds()).size());
+            war.setRegionIds(List.of(1L, 2L));
+        });
+        together(2, ROUNDS, (thread, round) -> {
+            if (thread == 0) war.removeRegionId(1);
+            else if (thread == 1) war.getWinner();
+        }, () -> war.setRegionIds(List.of(1L)));
+    }
+
+    @Test
+    void anIconThatCannotBeLoadedIsNotStored() throws Exception {
+        ConfigFile config = Resources.get(ResourceType.Config);
+        Mockito.when(config.getDynamicMapsIconKeys()).thenReturn(List.of("home"));
+        // No address at all.
+        Mockito.when(config.getDynamicMapsIconValue("home")).thenReturn("none");
+        MapIcon.downloadAllIcons();
+        assertTrue(((Map<?, ?>) field(null, MapIcon.class, "ICONS")).isEmpty());
+        assertNull(MapIcon.getIconBufferedImage("home"));
     }
 }

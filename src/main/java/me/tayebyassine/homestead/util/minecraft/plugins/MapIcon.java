@@ -10,13 +10,13 @@ import java.awt.image.BufferedImage;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class MapIcon {
-    private static final Map<String, BufferedImage> ICONS = new HashMap<>();
-    private static BufferedImage DEFAULT_ICON;
+    private static final Map<String, BufferedImage> ICONS = new ConcurrentHashMap<>();
+    private static volatile BufferedImage DEFAULT_ICON;
 
     public static List<String> getAllIcons() {
         return Resources.<ConfigFile>get(ResourceType.Config).getDynamicMapsIconKeys();
@@ -53,7 +53,9 @@ public final class MapIcon {
             if (url != null) {
                 BufferedImage bufferedImage = downloadIcon(url);
 
-                ICONS.putIfAbsent(icon, bufferedImage);
+                if (bufferedImage != null) {
+                    ICONS.putIfAbsent(icon, bufferedImage);
+                }
 
                 downloaded++;
                 Logger.info("Downloading icons... " + (int) ((downloaded / (float) totalIcons) * 100) + "% (" + downloaded + " / " + totalIcons + " icons)");

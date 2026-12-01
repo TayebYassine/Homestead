@@ -2,8 +2,9 @@ package me.tayebyassine.homestead.sessions;
 
 import org.bukkit.entity.Player;
 
-import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Tracks which players are in auto-claim mode.
@@ -14,7 +15,7 @@ import java.util.UUID;
  */
 public final class AutoClaimSession {
 
-    public static final HashSet<UUID> SESSIONS = new HashSet<>();
+    public static final Set<UUID> SESSIONS = ConcurrentHashMap.newKeySet();
 
     private AutoClaimSession() {
         throw new AssertionError("Uninstantiable class");
