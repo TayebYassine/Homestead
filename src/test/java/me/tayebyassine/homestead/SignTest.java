@@ -1,0 +1,278 @@
+package me.tayebyassine.homestead;
+
+import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.gui.menus.rent.RentConfirmationMenu;
+import me.tayebyassine.homestead.listeners.signs.CustomSignsListener;
+import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.resources.ResourceType;
+import me.tayebyassine.homestead.resources.Resources;
+import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.util.java.Formatter;
+import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.platform.IPlatformBridge;
+import me.tayebyassine.homestead.util.minecraft.platform.PlatformBridge;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
+import org.bukkit.block.Block;
+import org.bukkit.block.Sign;
+import org.bukkit.block.sign.Side;
+import org.bukkit.entity.Player;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.SignChangeEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.junit.jupiter.api.*;
+import org.mockito.MockedConstruction;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Rent, sell and welcome signs: who writes them, and which of them work. */
+class SignTest extends LandFixture {
+
+    private final CustomSignsListener listener = new CustomSignsListener();
+    private final List<MockedStatic<?>> statics = new ArrayList<>();
+    private final List<String> said = new ArrayList<>();
+    private MockedConstruction<RentConfirmationMenu> rents;
+    private String[] text;
+    private String data;
+    private boolean broken;
+    private RegionsFile config;
+
+    @BeforeEach
+    void start() {
+        config = Resources.get(ResourceType.Regions);
+        Mockito.when(config.isWelcomeSignEnabled()).thenReturn(true);
+        Mockito.when(config.getBoolean("renting.enabled")).thenReturn(true);
+        Mockito.when(config.getBoolean("selling.enabled")).thenReturn(true);
+        Mockito.when(config.getDouble("selling.max-sell")).thenReturn(1000.0);
+        fake(Cooldown.class);
+        MockedStatic<PlayerBank> bank = fake(PlayerBank.class);
+        bank.when(() -> PlayerBank.get(Mockito.any())).thenReturn(1000.0);
+        MockedStatic<Formatter> formatter = fake(Formatter.class);
+        formatter.when(() -> Formatter.getBalance(Mockito.anyDouble())).thenAnswer(call -> "$" + call.getArgument(0, Double.class).intValue());
+        IPlatformBridge bridge = Mockito.mock(IPlatformBridge.class);
+        Mockito.doAnswer(call -> {
+            call.getArgument(0, SignChangeEvent.class).setLine(call.getArgument(1),
+                    call.getArgument(2, String.class).replaceAll("<[^>]*>", "§a"));
+            return null;
+        }).when(bridge).setSignLine(Mockito.any(), Mockito.anyInt(), Mockito.any());
+        MockedStatic<PlatformBridge> platform = fake(PlatformBridge.class);
+        platform.when(PlatformBridge::get).thenReturn(bridge);
+        rents = Mockito.mockConstruction(RentConfirmationMenu.class);
+        messages.when(() -> Messages.send(Mockito.any(Player.class), Mockito.anyString())).thenAnswer(call ->
+                said.add(call.getArgument(1)));
+        for (Player player : List.of(owner, friend, stranger)) {
+            UUID id = player.getUniqueId();
+            Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(player);
+        }
+        for (var land : List.of(region, second, neighbour)) land.setRent(new SeRent());
+        clean();
+    }
+
+    private <T> MockedStatic<T> fake(Class<T> type) {
+        MockedStatic<T> mock = Mockito.mockStatic(type);
+        statics.add(mock);
+        return mock;
+    }
+
+    @AfterEach
+    void stop() {
+        statics.forEach(MockedStatic::close);
+        rents.close();
+    }
+
+    private void clean() {
+        text = new String[]{"", "", "", ""};
+        data = null;
+    }
+
+    /** The sign in a land, with the text and the data that are kept here. */
+    private Block sign(int land) {
+        Block block = block(land);
+        Sign sign = Mockito.mock(Sign.class);
+        PersistentDataContainer container = Mockito.mock(PersistentDataContainer.class);
+        String[] pending = {data};
+        Mockito.when(sign.getBlock()).thenReturn(block);
+        Mockito.when(sign.getLocation()).thenAnswer(call -> at(land));
+        Mockito.when(sign.getLine(Mockito.anyInt())).thenAnswer(call -> text[call.getArgument(0, Integer.class)]);
+        Mockito.when(sign.getPersistentDataContainer()).thenReturn(container);
+        Mockito.when(container.get(Mockito.any(), Mockito.any())).thenAnswer(call -> pending[0]);
+        Mockito.when(container.has(Mockito.any(), Mockito.any())).thenAnswer(call -> pending[0] != null);
+        Mockito.doAnswer(call -> pending[0] = call.getArgument(2)).when(container).set(Mockito.any(), Mockito.any(), Mockito.any());
+        Mockito.doAnswer(call -> pending[0] = null).when(container).remove(Mockito.any());
+        Mockito.when(sign.update()).thenAnswer(call -> {
+            data = pending[0];
+            return true;
+        });
+        Mockito.when(block.getType()).thenReturn(org.bukkit.Material.OAK_SIGN);
+        Mockito.when(block.getState()).thenReturn(sign);
+        Mockito.when(block.breakNaturally()).thenAnswer(call -> broken = true);
+        return block;
+    }
+
+    /** Writes on a sign; false when it breaks. */
+    private boolean write(Player player, int land, Side side, String... lines) {
+        Block block = sign(land);
+        broken = false;
+        String[] now = {"", "", "", ""};
+        System.arraycopy(lines, 0, now, 0, lines.length);
+        SignChangeEvent event = event(SignChangeEvent.class);
+        Mockito.when(event.getPlayer()).thenReturn(player);
+        Mockito.when(event.getBlock()).thenReturn(block);
+        Mockito.when(event.getSide()).thenReturn(side);
+        Mockito.when(event.getLine(Mockito.anyInt())).thenAnswer(call -> now[call.getArgument(0, Integer.class)]);
+        Mockito.doAnswer(call -> now[call.getArgument(0, Integer.class)] = call.getArgument(1))
+                .when(event).setLine(Mockito.anyInt(), Mockito.any());
+        listener.onSignChange(event);
+        listener.onOtherSignChange(event);
+        if (side == Side.FRONT && !broken) text = now;
+        if (broken) clean();
+        return !broken;
+    }
+
+    private void click(Player player, int land) {
+        said.clear();
+        PlayerInteractEvent event = event(PlayerInteractEvent.class);
+        Block block = sign(land);
+        Mockito.when(event.getAction()).thenReturn(Action.RIGHT_CLICK_BLOCK);
+        Mockito.when(event.getPlayer()).thenReturn(player);
+        Mockito.when(event.getClickedBlock()).thenReturn(block);
+        listener.onPlayerRightClickSign(event);
+    }
+
+    private boolean buys(Player player, int land) {
+        click(player, land);
+        boolean bought = region.isOwner(player) || second.isOwner(player);
+        region.setOwner(owner);
+        second.setOwner(owner);
+        return bought;
+    }
+
+    private boolean rents(Player player, int land) {
+        int before = rents.constructed().size();
+        click(player, land);
+        return rents.constructed().size() > before;
+    }
+
+    @Test
+    void theOwnersSignsWork() {
+        assertTrue(write(owner, OWN, Side.FRONT, "[HSell]", "", "50"));
+        assertTrue(buys(stranger, OWN));
+        assertTrue(write(owner, OWN, Side.FRONT, "[Rent]"));
+        assertTrue(rents(stranger, OWN));
+        assertFalse(rents(friend, OWN), "members, as before");
+        assertTrue(write(owner, OWN, Side.FRONT, "[Welcome]"));
+        assertNotNull(region.getWelcomeSign());
+        click(stranger, OWN);
+        assertEquals(List.of("signs.3"), said);
+        assertTrue(write(owner, SECOND, Side.FRONT, "[HSell]", "", "50"));
+        assertTrue(buys(stranger, SECOND));
+    }
+
+    @Test
+    void othersWriteNoSuchSigns() {
+        for (String line : List.of("[HSell]", "&a[HSell]", "§a[HSell]", "&l&a[hsell]", "[Rent]", "&a[Rent]", "&a[Welcome]")) {
+            for (Player player : List.of(friend, visitor, stranger, op)) {
+                assertFalse(write(player, OWN, Side.FRONT, line, "land10", "1"), line);
+            }
+            assertFalse(write(owner, NEIGHBOUR, Side.FRONT, line, "land12", "1"), line);
+            assertFalse(write(owner, LOST, Side.FRONT, line, "land10", "1"), line);
+            assertFalse(write(owner, FREE, Side.FRONT, line, "land10", "1"), line);
+        }
+        assertTrue(write(friend, OWN, Side.FRONT, "hello"), "any other text");
+        assertTrue(write(owner, OWN, Side.FRONT, "&a[HSell]", "", "50"), "the owner");
+        assertTrue(buys(stranger, OWN));
+    }
+
+    private void forged(String type, Player forPlayer) {
+        text = new String[]{type, "land10", "$1", ""};
+        data = forPlayer == null ? null : forPlayer.getUniqueId().toString();
+    }
+
+    @Test
+    void textAloneIsNoSign() {
+        for (Player writer : new Player[]{null, stranger, friend}) {
+            for (int land : new int[]{OWN, SECOND, NEIGHBOUR, LOST, FREE}) {
+                forged("[HSell]", writer);
+                assertFalse(buys(friend, land));
+                assertFalse(buys(stranger, land));
+                assertEquals(List.of("signs.12"), said);
+                forged("[Rent]", writer);
+                assertFalse(rents(stranger, land));
+            }
+        }
+    }
+
+    @Test
+    void signsSpeakForTheLandTheyStandIn() {
+        for (int land : new int[]{SECOND, NEIGHBOUR, LOST, FREE}) {
+            forged("[HSell]", owner);
+            assertFalse(buys(stranger, land), "it names another land");
+            forged("[Rent]", owner);
+            assertFalse(rents(stranger, land), "it names another land");
+        }
+        forged("[HSell]", owner);
+        assertTrue(buys(stranger, OWN));
+    }
+
+    @Test
+    void theNextOwnerSellsWithHisOwnSign() {
+        assertTrue(write(owner, OWN, Side.FRONT, "[HSell]", "", "50"));
+        region.setOwner(stranger);
+        click(friend, OWN);
+        assertTrue(region.isOwner(stranger));
+    }
+
+    @Test
+    void otherTextEndsTheSign() {
+        assertTrue(write(owner, OWN, Side.FRONT, "[HSell]", "", "50"));
+        assertTrue(write(friend, OWN, Side.BACK, "hello"));
+        assertTrue(buys(stranger, OWN), "the back says nothing");
+        assertTrue(write(friend, OWN, Side.FRONT, "hello"));
+        text = new String[]{"[HSell]", "land10", "$1", ""};
+        assertFalse(buys(stranger, OWN), "written by something else afterwards");
+        assertTrue(write(owner, OWN, Side.FRONT, "[HSell]", "", "50"));
+        assertTrue(write(owner, OWN, Side.FRONT, "[Welcome]"));
+        forgedText();
+        assertFalse(buys(stranger, OWN));
+        assertTrue(write(owner, OWN, Side.BACK, "[HSell]", "", "50"));
+        forgedText();
+        assertFalse(buys(stranger, OWN), "the back marks nothing");
+    }
+
+    private void forgedText() {
+        text = new String[]{"[HSell]", "land10", "$1", ""};
+    }
+
+    @Test
+    void whatIsOffDoesNothing() {
+        Mockito.when(config.isWelcomeSignEnabled()).thenReturn(false);
+        Mockito.when(config.getBoolean(Mockito.anyString())).thenReturn(false);
+        forged("[HSell]", owner);
+        assertFalse(buys(stranger, OWN));
+        assertEquals(List.of(), said);
+        forged("[Rent]", owner);
+        assertFalse(rents(stranger, OWN));
+        assertEquals(List.of(), said);
+        forged("[Welcome]", owner);
+        click(stranger, OWN);
+        assertEquals(List.of(), said);
+        assertFalse(write(owner, OWN, Side.FRONT, "[HSell]", "", "50"));
+    }
+
+    @Test
+    void aRefusedBreakKeepsTheWelcomeSign() throws Exception {
+        assertEquals(org.bukkit.event.EventPriority.MONITOR, CustomSignsListener.class
+                .getMethod("onSignBreak", BlockBreakEvent.class).getAnnotation(org.bukkit.event.EventHandler.class).priority());
+        assertTrue(write(owner, OWN, Side.FRONT, "[Welcome]"));
+        BlockBreakEvent event = event(BlockBreakEvent.class);
+        Block block = sign(OWN);
+        Mockito.when(event.getBlock()).thenReturn(block);
+        listener.onSignBreak(event);
+        assertNull(region.getWelcomeSign());
+    }
+}

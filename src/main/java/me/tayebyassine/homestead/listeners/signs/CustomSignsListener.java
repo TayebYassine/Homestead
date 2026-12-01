@@ -18,9 +18,11 @@ import me.tayebyassine.homestead.util.minecraft.platform.PlatformBridge;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import org.bukkit.ChatColor;
 import org.bukkit.Chunk;
+import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
+import org.bukkit.block.sign.Side;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -29,6 +31,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.SignChangeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.concurrent.TimeUnit;
 
@@ -42,6 +45,9 @@ public final class CustomSignsListener implements Listener {
 
     private static final boolean ADVENTURE_SUPPORTED = PlatformBridge.isAdventureClassPresent();
     private static final long MS_PER_WEEK = 7L * 24 * 60 * 60 * 1000;
+
+    /** On a rent or sell sign: the owner this listener wrote it for. */
+    private static final NamespacedKey WRITTEN_FOR = new NamespacedKey("homestead", "sign_written_for");
 
     private final SignFormatter welcomeFormatter = (event, player, region) -> {
         if (!isWelcomeSignsEnabled()) {
@@ -121,6 +127,40 @@ public final class CustomSignsListener implements Listener {
         return ChatColor.stripColor(line != null ? line : "");
     }
 
+    private static String plain(String line) {
+        return ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', line));
+    }
+
+    private static void mark(SignChangeEvent event, Player owner) {
+        if (event.getSide() != Side.FRONT || !(event.getBlock().getState() instanceof Sign sign)) return;
+
+        if (owner != null) {
+            sign.getPersistentDataContainer().set(WRITTEN_FOR, PersistentDataType.STRING, owner.getUniqueId().toString());
+        } else if (sign.getPersistentDataContainer().has(WRITTEN_FOR, PersistentDataType.STRING)) {
+            sign.getPersistentDataContainer().remove(WRITTEN_FOR);
+        } else {
+            return;
+        }
+
+        sign.update();
+    }
+
+    /**
+     * Returns the region a rent or sell sign speaks for: the one it stands in, if the sign names it and
+     * was written for its owner.
+     */
+    private static Region findRegionOfSign(Sign sign) {
+        Region region = ChunkManager.getRegionOwnsTheChunk(sign.getBlock().getChunk());
+        String writtenFor = sign.getPersistentDataContainer().get(WRITTEN_FOR, PersistentDataType.STRING);
+
+        if (region == null || RegionManager.findRegion(getSignLine(sign, 1)) != region
+                || !region.getOwnerId().toString().equals(writtenFor)) {
+            return null;
+        }
+
+        return region;
+    }
+
     private static RegionsFile getRegionsConfig() {
         return Resources.get(ResourceType.Regions);
     }
@@ -135,7 +175,7 @@ public final class CustomSignsListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onSignChange(SignChangeEvent event) {
-        SignType type = SignType.fromString(getEventLine(event, 0));
+        SignType type = SignType.fromString(plain(getEventLine(event, 0)));
         if (type == null) return;
 
         Player player = event.getPlayer();
@@ -154,7 +194,18 @@ public final class CustomSignsListener implements Listener {
         if (shouldBreak) {
             event.getBlock().breakNaturally();
         } else {
+            mark(event, type == SignType.WELCOME ? null : player);
             Messages.send(player, "signs.7");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onOtherSignChange(SignChangeEvent event) {
+        Region region = ChunkManager.getRegionOwnsTheChunk(event.getBlock().getChunk());
+
+        if (SignType.fromString(plain(getEventLine(event, 0))) == null
+                || region == null || !region.isOwner(event.getPlayer())) {
+            mark(event, null);
         }
     }
 
@@ -172,13 +223,19 @@ public final class CustomSignsListener implements Listener {
         Player player = event.getPlayer();
 
         switch (type) {
-            case WELCOME -> Messages.send(player, "signs.3");
-            case RENT -> handleRentInteraction(player, sign, clickedBlock);
-            case SELL -> handleSellInteraction(player, sign, clickedBlock);
+            case WELCOME -> {
+                if (isWelcomeSignsEnabled()) Messages.send(player, "signs.3");
+            }
+            case RENT -> {
+                if (isFeatureEnabled("renting.enabled")) handleRentInteraction(player, sign, clickedBlock);
+            }
+            case SELL -> {
+                if (isFeatureEnabled("selling.enabled")) handleSellInteraction(player, sign, clickedBlock);
+            }
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSignBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
         if (!block.getType().name().toLowerCase().contains("sign")) return;
@@ -197,10 +254,8 @@ public final class CustomSignsListener implements Listener {
 
     private void handleRentInteraction(Player player, Sign sign, Block signBlock) {
         try {
-            String regionName = getSignLine(sign, 1);
-
-            Region region = RegionManager.findRegion(regionName);
-            if (region == null || !canRent(player, region)) return;
+            Region region = findRegionOfSign(sign);
+            if (!canRent(player, region)) return;
 
             SeRent existingRent = region.getRent();
             SubArea subArea = SubAreaManager.findSubAreaHasLocationInside(signBlock.getLocation());
@@ -226,11 +281,10 @@ public final class CustomSignsListener implements Listener {
         }
 
         try {
-            String regionName = getSignLine(sign, 1);
             double price = parseFormattedPrice(getSignLine(sign, 2));
 
-            Region region = RegionManager.findRegion(regionName);
-            if (region == null || !canPurchase(player, region)) return;
+            Region region = findRegionOfSign(sign);
+            if (!canPurchase(player, region)) return;
 
             if (price > PlayerBank.get(player)) {
                 Messages.send(player, "signs.6");
