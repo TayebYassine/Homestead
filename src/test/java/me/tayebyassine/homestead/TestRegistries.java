@@ -4,6 +4,7 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.*;
 import org.bukkit.block.BlockType;
+import org.bukkit.damage.DamageType;
 import org.mockito.Mockito;
 
 import java.lang.reflect.Proxy;
@@ -30,6 +31,12 @@ public final class TestRegistries implements RegistryAccess {
                 });
     });
 
+    private static final Registry<?> DAMAGE_TYPES = Mockito.mock(Registry.class, call ->
+            Keyed.class.isAssignableFrom(call.getMethod().getReturnType())
+                    ? Proxy.newProxyInstance(DamageType.class.getClassLoader(), new Class<?>[]{DamageType.class},
+                            (type, method, arguments) -> null)
+                    : Mockito.RETURNS_DEFAULTS.answer(call));
+
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public <T extends Keyed> Registry<T> getRegistry(Class<T> type) {
@@ -40,6 +47,7 @@ public final class TestRegistries implements RegistryAccess {
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public <T extends Keyed> Registry<T> getRegistry(RegistryKey<T> key) {
+        if (key == RegistryKey.DAMAGE_TYPE) return (Registry) DAMAGE_TYPES;
         if (key == RegistryKey.BLOCK) return (Registry) BLOCKS;
         return (Registry) getRegistry((Class) (key == RegistryKey.SOUND_EVENT ? Sound.class
                 : key == RegistryKey.ITEM ? org.bukkit.inventory.ItemType.class : Keyed.class));

@@ -2,6 +2,7 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
+import me.tayebyassine.homestead.listeners.util.Explosives;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -10,10 +11,13 @@ import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.*;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Vehicle;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -29,7 +33,9 @@ import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.entity.PlayerLeashEntityEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
+import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
+import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
 import org.bukkit.event.vehicle.VehicleMoveEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.InventoryHolder;
@@ -38,6 +44,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * Handles region protection for player-initiated actions: block interactions,
@@ -371,6 +378,68 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
             checkPlayerFlag(player, location.getChunk(), location,
                     PlayerFlag.VEHICLES, cancel);
+            return;
+        }
+
+        Location location = event.getEntered().getLocation();
+        Player rider = rider(event.getVehicle());
+
+        if (rider != null) {
+            checkClaimedPlayerFlag(rider, location, PlayerFlag.INTERACT_ENTITIES, () -> event.setCancelled(true));
+        } else if (land(location) != null && !sameLand(land(event.getVehicle().getLocation()), land(location))) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onVehicleCollision(VehicleEntityCollisionEvent event) {
+        Entity pusher = event.getEntity();
+        Player player = pusher instanceof Player walking ? walking : rider(pusher);
+
+        if (player != null && (event.getVehicle() instanceof Boat || event.getVehicle() instanceof Minecart)) {
+            checkClaimedPlayerFlag(player, event.getVehicle().getLocation(), PlayerFlag.VEHICLES,
+                    () -> event.setCancelled(true));
+        }
+    }
+
+    private static Player rider(Entity vehicle) {
+        for (Entity passenger : vehicle.getPassengers()) {
+            if (passenger instanceof Player player) return player;
+        }
+
+        return null;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onVehicleDestroy(VehicleDestroyEvent event) {
+        checkVehicleDamage(event.getVehicle(), event.getAttacker(), () -> event.getDamageSource(),
+                () -> event.setCancelled(true));
+    }
+
+    /**
+     * Checks in claims who or what may damage a vehicle. Without an attacker only explosions are checked:
+     * cactus and lava are part of the land the vehicle is in.
+     */
+    private void checkVehicleDamage(Vehicle vehicle, Entity attacker, Supplier<DamageSource> source, Runnable cancel) {
+        Location location = vehicle.getLocation();
+        Player player = attacker instanceof Player direct ? direct : shooter(attacker);
+
+        if (player != null) {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.VEHICLES, cancel);
+        } else if (attacker == null ? isExplosion(source) : Explosives.isExplosive(attacker)) {
+            checkClaimedWorldFlag(location, WorldFlag.EXPLOSION_DAMAGE, cancel);
+        } else if (attacker != null) {
+            checkClaimedWorldFlag(location, WorldFlag.ENTITY_DAMAGE, cancel);
+        }
+    }
+
+    private static boolean isExplosion(Supplier<DamageSource> source) {
+        try {
+            String type = source.get().getDamageType().getKey().getKey();
+            return type.contains("explosion") || type.equals("bad_respawn_point");
+        } catch (NoSuchMethodError e) {
+            // Not every server names the source.
+            return true;
         }
     }
 
@@ -382,6 +451,9 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
             checkPlayerFlag(player, location.getChunk(), location,
                     PlayerFlag.VEHICLES, cancel);
+        } else {
+            checkVehicleDamage(event.getVehicle(), event.getAttacker(), () -> event.getDamageSource(),
+                    () -> event.setCancelled(true));
         }
     }
 
