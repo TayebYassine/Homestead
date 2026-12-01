@@ -250,6 +250,43 @@ class DatabaseImportTest {
     }
 
     @Test
+    void failedExportChangesNoWarRegions() throws Exception {
+        Database database = Database.open(this::database, null);
+        Homestead.WAR_CACHE.remove(1004L);
+        Homestead.WAR_CACHE.get(2004L).setRegionIds(List.of(2000L));
+        Homestead.LEVEL_CACHE.putOrUpdate(new Level(7L, 1000L, 0, 0, 0, 1));
+        sql("CREATE TRIGGER fail BEFORE INSERT ON levels BEGIN SELECT RAISE(ABORT, 'full'); END");
+        assertThrows(Exception.class, database::exportFromCache);
+        assertEquals(4, count("war_regions"));
+        sql("DROP TRIGGER fail");
+        database.exportFromCache();
+        assertEquals(1, count("war_regions"));
+    }
+
+    @Test
+    void warWithTheSameRegionTwiceIsStored() throws Exception {
+        Database database = Database.open(this::database, null);
+        Homestead.WAR_CACHE.get(1004L).setRegionIds(List.of(1000L, 1000L));
+        database.exportFromCache();
+        assertEquals(3, count("war_regions"));
+    }
+
+    @Test
+    void everySnapshotIsTakenBeforeTheFirstRowIsWritten() throws Exception {
+        Database database = Database.open(this::database, null);
+        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        Homestead.LEVEL_CACHE = Mockito.spy(Homestead.LEVEL_CACHE);
+        Mockito.doAnswer(call -> {
+            // Refused while the export has written a row.
+            sql("UPDATE levels SET level = 3 WHERE id = 1");
+            return call.callRealMethod();
+        }).when(Homestead.LEVEL_CACHE).getAll();
+        database.exportFromCache();
+        Mockito.verify(Homestead.LEVEL_CACHE).getAll();
+        assertEquals("changed", text("SELECT name FROM regions WHERE id = 1000"));
+    }
+
+    @Test
     void subAreaThatCannotBeLoadedIsKept() throws Exception {
         sql("INSERT INTO subareas (id, regionId, name, worldId, point1, point2, playerFlags, createdAt) VALUES (5, 1000, 'a', '"
                 + WORLD + "', '" + WORLD + ",1,1,1', '" + WORLD + ",2,2,2', 0, 1)");
