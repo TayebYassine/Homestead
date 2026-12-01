@@ -193,6 +193,7 @@ class ClaimTest extends LandFixture {
             assertEquals(0, radius(owner, land, 1));
             assertEquals(List.of("commands.claim.16"), said);
             assertTrue(cooldown(owner), "refused, but it did work");
+            cooldowns.verify(() -> Cooldown.removePlayerCooldown(owner.getUniqueId()), Mockito.never().description("refused before anything is claimed"));
         }
         assertEquals(0, select(owner, block(LOST), block(FREE)));
         assertEquals(0, radius(owner, FREE, 2));
