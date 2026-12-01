@@ -245,7 +245,7 @@ public final class RegionManager {
 
         // Delete related chunks
         for (RegionChunk chunk : chunksToRegen) {
-            ChunkManager.forceUnclaimChunk(id, chunk.toBukkit());
+            ChunkManager.forceUnclaimChunk(region, chunk);
         }
 
         // Delete related members
@@ -283,7 +283,9 @@ public final class RegionManager {
 
         // Clear player sessions
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            if (TargetRegionSession.hasSession(onlinePlayer) && TargetRegionSession.getRegion(onlinePlayer).getUniqueId() == id) {
+            Region target = TargetRegionSession.hasSession(onlinePlayer) ? TargetRegionSession.getRegion(onlinePlayer) : null;
+
+            if (target != null && target.getUniqueId() == id) {
                 TargetRegionSession.randomizeRegion(onlinePlayer);
             }
         }

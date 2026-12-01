@@ -24,6 +24,13 @@ import org.bukkit.OfflinePlayer;
 import org.mockito.invocation.InvocationOnMock;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import me.tayebyassine.homestead.models.serialize.SeBlock;
+import me.tayebyassine.homestead.models.serialize.SeLocation;
+import me.tayebyassine.homestead.storage.StorageManager;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -536,5 +543,153 @@ class ThreadTest {
             change.accept(10L);
             assertEquals(0, LevelManager.getLevelCount());
         }
+    }
+
+    private static final UUID AWAY = new UUID(8, 8);
+
+    private static RegionChunk row(long id, UUID world, int x) {
+        RegionChunk row = new RegionChunk(id, 10, world, x, 0, 1, true);
+        Homestead.CHUNK_CACHE.putOrUpdate(row);
+        Homestead.REGION_INDEXED_CHUNK_CACHE.add(row);
+        Homestead.POSITION_INDEXED_CHUNK_CACHE.add(row);
+        return row;
+    }
+
+    @Test
+    void aDeletedRegionLeavesNoRowInAWorldThatIsNotLoaded() {
+        row(30, AWAY, 1);
+        row(31, WORLD, 2);
+        // An older row at the same place, which no index knows.
+        row(33, AWAY, 1);
+        RegionManager.deleteRegion(10);
+        assertNull(RegionManager.findRegion(10));
+        assertTrue(ChunkManager.getAll().isEmpty());
+        assertNull(ChunkManager.findChunk(AWAY, 1, 0));
+        // No chunk is loaded for it.
+        Mockito.verify(world, Mockito.never()).getChunkAt(Mockito.anyInt(), Mockito.anyInt());
+        Mockito.verify(world).removePluginChunkTicket(2, 0, Homestead.getInstance());
+    }
+
+    @Test
+    void aRandomChunkOfAWorldThatIsNotLoadedIsRemoved() {
+        row(30, AWAY, 1);
+        ChunkManager.removeRandomChunk(10);
+        assertTrue(ChunkManager.getAll().isEmpty());
+        ChunkManager.removeRandomChunk(10);
+        ChunkManager.removeRandomChunk(99);
+    }
+
+    @Test
+    void anUnclaimedChunkTakesItsHomeAndItsSubAreasWithIt() {
+        Mockito.when(world.getChunkAt(Mockito.anyInt(), Mockito.anyInt())).thenAnswer(call -> chunk(call.getArgument(0)));
+        for (int x : new int[]{-1, 0, 1}) {
+            row(30, WORLD, 0);
+            region.setLocation(new SeLocation(WORLD, x * 16 + 15.5, 64, 0.5, 0, 0));
+            Homestead.SUBAREA_CACHE.clear();
+            Homestead.SUBAREA_CACHE.putOrUpdate(new SubArea(40, 10, "in", WORLD, new SeBlock(WORLD, x * 16 + 15, 0, 3), new SeBlock(WORLD, x * 16, 9, 3), 0, new SeRent(), 1));
+            Homestead.SUBAREA_CACHE.putOrUpdate(new SubArea(41, 10, "away", AWAY, new SeBlock(AWAY, 0, 0, 0), new SeBlock(AWAY, 5, 9, 5), 0, new SeRent(), 1));
+            Homestead.SUBAREA_CACHE.putOrUpdate(new SubArea(42, 10, "z", WORLD, new SeBlock(WORLD, 0, 0, -1), new SeBlock(WORLD, 5, 9, -5), 0, new SeRent(), 1));
+            Homestead.SUBAREA_CACHE.putOrUpdate(new SubArea(43, 10, "over", WORLD, new SeBlock(WORLD, -40, 0, -40), new SeBlock(WORLD, 40, 9, 40), 0, new SeRent(), 1));
+            assertNull(ChunkManager.forceUnclaimChunk(10, chunk(0)));
+            assertEquals(x == 0, region.getLocation() == null, "home " + x);
+            assertEquals(x != 0, Homestead.SUBAREA_CACHE.containsKey(40L), "area " + x);
+            assertEquals(Set.of(41L, 42L), new HashSet<>(Homestead.SUBAREA_CACHE.keySet()).stream().filter(id -> id != 40).collect(java.util.stream.Collectors.toSet()));
+        }
+    }
+
+    @Test
+    void aChunkOfAnotherRegionIsNotUnclaimed() {
+        region(20);
+        RegionChunk row = row(30, WORLD, 1);
+        assertNull(ChunkManager.forceUnclaimChunk(20, chunk(1)));
+        assertOneRow(row);
+    }
+
+    @Test
+    void theDeletionEndsWhenATargetIsLostMeanwhile() {
+        Mockito.doReturn(List.of(owner)).when(org.bukkit.Bukkit.getServer()).getOnlinePlayers();
+        try (MockedStatic<TargetRegionSession> target = Mockito.mockStatic(TargetRegionSession.class)) {
+            target.when(() -> TargetRegionSession.hasSession(owner)).thenReturn(true);
+            RegionManager.deleteRegion(10);
+            assertNull(RegionManager.findRegion(10));
+            region(10);
+            target.when(() -> TargetRegionSession.getRegion(owner)).thenReturn(Homestead.REGION_CACHE.get(10L));
+            RegionManager.deleteRegion(10);
+            target.verify(() -> TargetRegionSession.randomizeRegion(owner));
+        }
+    }
+
+    @TempDir(cleanup = org.junit.jupiter.api.io.CleanupMode.NEVER)
+    Path folder;
+
+    private Path storages() throws Exception {
+        Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
+        Mockito.doAnswer(call -> {
+            call.getArgument(0, Runnable.class).run();
+            return null;
+        }).when(Homestead.getInstance()).runAsyncTask(Mockito.any());
+        java.lang.reflect.Field all = StorageManager.class.getDeclaredField("STORAGES");
+        all.setAccessible(true);
+        ((Map<?, ?>) all.get(null)).clear();
+        StorageManager.init();
+        return folder.resolve("storages.yml");
+    }
+
+    @AfterEach
+    void closeStorages() throws Exception {
+        java.lang.reflect.Field config = StorageManager.class.getDeclaredField("storageConfig");
+        config.setAccessible(true);
+        config.set(null, null);
+    }
+
+    private static Set<String> stored(Path file) {
+        org.bukkit.configuration.ConfigurationSection section = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file.toFile()).getConfigurationSection("storages");
+        return section == null ? Set.of() : section.getKeys(false);
+    }
+
+    @Test
+    void storagesAreSavedByOneThreadAtATime() throws Exception {
+        Path file = storages();
+        List<String> errors = Collections.synchronizedList(new ArrayList<>());
+        org.bukkit.Bukkit.getServer();
+        together(THREADS, 40, (thread, round) -> {
+            for (int i = 0; i < 4; i++) StorageManager.createStorage(1000L * round + 10 * thread + i, 9);
+            if (round > 0) for (int i = 0; i < 4; i++) StorageManager.deleteStorage(1000L * (round - 1) + 10 * thread + i);
+            StorageManager.hasStorage(round);
+            StorageManager.getStorage(1000L * round + 10 * thread);
+        }, () -> {
+            if (stored(file).size() != 4 * THREADS) errors.add(stored(file).toString());
+            assertTrue(errors.isEmpty(), errors.toString());
+        });
+        assertFalse(Files.exists(folder.resolve("storages.yml.new")));
+    }
+
+    @Test
+    void aSaveThatFailsLeavesTheOldFile() throws Exception {
+        Path file = storages();
+        StorageManager.createStorage(1, 9);
+        assertEquals(Set.of("1"), stored(file));
+        // Nothing can be written in this place.
+        Files.createDirectory(folder.resolve("storages.yml.new"));
+        Files.createFile(folder.resolve("storages.yml.new").resolve("x"));
+        StorageManager.createStorage(2, 9);
+        StorageManager.saveAll();
+        assertEquals(Set.of("1"), stored(file));
+        Files.delete(folder.resolve("storages.yml.new").resolve("x"));
+        Files.delete(folder.resolve("storages.yml.new"));
+        StorageManager.saveAll();
+        assertEquals(Set.of("1", "2"), stored(file));
+        StorageManager.init();
+        assertTrue(StorageManager.hasStorage(2));
+    }
+
+    @Test
+    void aStorageThatIsDeletedWhileItIsSavedStaysDeleted() throws Exception {
+        Path file = storages();
+        together(2, 60, (thread, round) -> {
+            StorageManager.createStorage(5000 + thread, 9);
+            if (thread == 0) StorageManager.saveStorage(5001);
+            else StorageManager.deleteStorage(5001);
+        }, () -> assertEquals(Set.of("5000"), stored(file)));
     }
 }

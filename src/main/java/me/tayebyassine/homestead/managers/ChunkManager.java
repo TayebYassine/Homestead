@@ -6,11 +6,11 @@ import me.tayebyassine.homestead.integrations.FastAsyncWorldEditAPI;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.models.serialize.SeLocation;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
 import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -156,44 +156,62 @@ public final class ChunkManager {
             return Error.CHUNK_WOULD_SPLIT_REGION;
         }
 
-        PersistentChunkTicket.removePersistent(Homestead.getInstance(), chunk);
+        releaseChunk(region, chunk.getWorld(), chunk.getWorld().getUID(), chunk.getX(), chunk.getZ());
 
-        for (SubArea subArea : SubAreaManager.getSubAreasOfRegion(regionId)) {
-            for (Chunk subAreaChunk : ChunkUtility.getChunksInArea(subArea.getPoint1(), subArea.getPoint2())) {
-                if (ChunkUtility.areEqual(subAreaChunk, chunk)) {
-                    SubAreaManager.deleteSubArea(subArea.getUniqueId());
-                    break;
-                }
-            }
+        RegionChunk row = findChunk(chunk);
+
+        if (row != null && row.getRegionId() == regionId) {
+            deleteChunk(row);
         }
-
-        if (Resources.<ConfigFile>get(ResourceType.Config).regenerateChunksWithFAWE() && !Homestead.isFolia()) {
-            Homestead.getInstance().runAsyncTask(() -> {
-                FastAsyncWorldEditAPI.regenerateChunk(chunk.getWorld(), chunk);
-            });
-        }
-
-        Location location = region.getLocation() != null ? region.getLocation().toBukkit() : null;
-
-        if (location != null && ChunkUtility.areEqual(location.getChunk(), chunk)) {
-            region.resetLocation();
-        }
-
-        deleteChunk(chunk);
 
         return null;
     }
 
     /**
-     * Permanently deletes a chunk.
+     * Unclaims a chunk of a region by its row, also while its world is not loaded.
      *
-     * @param chunk the chunk
+     * @param region the region
+     * @param row    the chunk
      */
-    private static void deleteChunk(Chunk chunk) {
-        RegionChunk chunkData = findChunk(chunk);
+    static void forceUnclaimChunk(Region region, RegionChunk row) {
+        releaseChunk(region, row.getWorld(), row.getWorldId(), row.getX(), row.getZ());
 
-        if (chunkData != null) {
-            deleteChunk(chunkData);
+        deleteChunk(row);
+    }
+
+    /**
+     * Ends what depends on the claim of a chunk. Loads no chunk.
+     *
+     * @param region  the region
+     * @param world   the world, or {@code null} if it is not loaded
+     * @param worldId the world ID
+     * @param x       the X position of the chunk
+     * @param z       the Z position of the chunk
+     */
+    private static void releaseChunk(Region region, World world, UUID worldId, int x, int z) {
+        if (world != null) {
+            PersistentChunkTicket.removePersistent(Homestead.getInstance(), world, x, z);
+        }
+
+        for (SubArea subArea : SubAreaManager.getSubAreasOfRegion(region.getUniqueId())) {
+            if (subArea.getWorldId().equals(worldId)
+                    && subArea.getMinX() >> 4 <= x && x <= subArea.getMaxX() >> 4
+                    && subArea.getMinZ() >> 4 <= z && z <= subArea.getMaxZ() >> 4) {
+                SubAreaManager.deleteSubArea(subArea.getUniqueId());
+            }
+        }
+
+        if (world != null && Resources.<ConfigFile>get(ResourceType.Config).regenerateChunksWithFAWE() && !Homestead.isFolia()) {
+            Homestead.getInstance().runAsyncTask(() -> {
+                FastAsyncWorldEditAPI.regenerateChunk(world, world.getChunkAt(x, z));
+            });
+        }
+
+        SeLocation location = region.getLocation();
+
+        if (location != null && worldId.equals(location.getWorldId())
+                && (int) Math.floor(location.getX()) >> 4 == x && (int) Math.floor(location.getZ()) >> 4 == z) {
+            region.resetLocation();
         }
     }
 
@@ -896,8 +914,10 @@ public final class ChunkManager {
      */
     static void deleteChunksOfRegion(long regionId) {
         synchronized (Homestead.CHUNK_CACHE) {
-            for (RegionChunk chunk : getChunksOfRegion(regionId)) {
-                deleteChunk(chunk);
+            for (RegionChunk chunk : getAll()) {
+                if (chunk.getRegionId() == regionId) {
+                    deleteChunk(chunk);
+                }
             }
         }
     }
@@ -921,7 +941,11 @@ public final class ChunkManager {
         if (chunks.isEmpty()) return;
 
         int index = RANDOM.nextInt(chunks.size());
-        forceUnclaimChunk(regionId, chunks.get(index).toBukkit());
+        Region region = RegionManager.findRegion(regionId);
+
+        if (region != null) {
+            forceUnclaimChunk(region, chunks.get(index));
+        }
     }
 
     /**

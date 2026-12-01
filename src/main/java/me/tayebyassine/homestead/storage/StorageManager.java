@@ -8,7 +8,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -26,6 +31,7 @@ public final class StorageManager {
 
     private static final Map<Long, SharedStorage> STORAGES = new ConcurrentHashMap<>();
     private static final Map<Long, Set<StorageMenu>> ACTIVE_MENUS = new ConcurrentHashMap<>();
+    private static final Object SAVE_LOCK = new Object();
     private static File storageFile;
     private static FileConfiguration storageConfig;
 
@@ -67,7 +73,10 @@ public final class StorageManager {
      */
     public static SharedStorage getStorage(long regionId) {
         return STORAGES.computeIfAbsent(regionId, id -> {
-            String data = storageConfig.getString("storages." + id);
+            String data;
+            synchronized (SAVE_LOCK) {
+                data = storageConfig.getString("storages." + id);
+            }
             if (data != null && !data.isEmpty()) {
                 try {
                     return SharedStorage.deserialize(id, data);
@@ -99,7 +108,9 @@ public final class StorageManager {
      * @return {@code true} if a storage is present
      */
     public static boolean hasStorage(long regionId) {
-        return STORAGES.containsKey(regionId) || (storageConfig != null && storageConfig.contains("storages." + regionId));
+        synchronized (SAVE_LOCK) {
+            return STORAGES.containsKey(regionId) || (storageConfig != null && storageConfig.contains("storages." + regionId));
+        }
     }
 
     /**
@@ -141,8 +152,10 @@ public final class StorageManager {
         }
 
         STORAGES.remove(regionId);
-        storageConfig.set("storages." + regionId, null);
-        saveConfig();
+        synchronized (SAVE_LOCK) {
+            storageConfig.set("storages." + regionId, null);
+            saveConfig();
+        }
         closeAllMenus(regionId);
     }
 
@@ -156,11 +169,14 @@ public final class StorageManager {
             return;
         }
 
-        SharedStorage storage = STORAGES.get(regionId);
-        if (storage != null) {
+        synchronized (SAVE_LOCK) {
+            SharedStorage storage = STORAGES.get(regionId);
+            if (storage == null) {
+                return;
+            }
             storageConfig.set("storages." + regionId, storage.serialize());
-            INSTANCE.runAsyncTask(StorageManager::saveConfig);
         }
+        INSTANCE.runAsyncTask(StorageManager::saveConfig);
     }
 
     /**
@@ -174,25 +190,41 @@ public final class StorageManager {
             return;
         }
 
-        for (Map.Entry<Long, SharedStorage> entry : STORAGES.entrySet()) {
-            storageConfig.set("storages." + entry.getKey().toString(), entry.getValue().serialize());
+        synchronized (SAVE_LOCK) {
+            for (Map.Entry<Long, SharedStorage> entry : STORAGES.entrySet()) {
+                storageConfig.set("storages." + entry.getKey().toString(), entry.getValue().serialize());
+            }
+            saveConfig();
         }
-        saveConfig();
     }
 
     /**
      * Write the in-memory {@link FileConfiguration} to the
-     * {@code storages.yml} file.
+     * {@code storages.yml} file. It is written to a new file first, so
+     * that a write that stops halfway leaves the old one as it was.
      */
     private static void saveConfig() {
         if (storageConfig == null) {
             return;
         }
 
-        try {
-            storageConfig.save(storageFile);
-        } catch (IOException e) {
-            Logger.error(e);
+        synchronized (SAVE_LOCK) {
+            File newFile = new File(storageFile.getPath() + ".new");
+
+            try {
+                try (FileOutputStream output = new FileOutputStream(newFile)) {
+                    output.write(storageConfig.saveToString().getBytes(StandardCharsets.UTF_8));
+                    output.getFD().sync();
+                }
+
+                try {
+                    Files.move(newFile.toPath(), storageFile.toPath(), StandardCopyOption.ATOMIC_MOVE);
+                } catch (AtomicMoveNotSupportedException e) {
+                    Files.move(newFile.toPath(), storageFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                }
+            } catch (IOException e) {
+                Logger.error(e);
+            }
         }
     }
 
