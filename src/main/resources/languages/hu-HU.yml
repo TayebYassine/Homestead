@@ -297,6 +297,7 @@ commands:
     13: '{__prefix__} &cEz a régió/alrégio már ki van bérelve.'
     14: '{__prefix__} &7Bérlet visszavonva.'
     15: '{__prefix__} &cCsak ennek a régiónak a tulajdonosa állíthatja be a bérletet!'
+    16: '{__prefix__} &cEz nem módosítható, amíg valaki bérli.'
   info:
     0: '{__prefix__} &cNem található régió ''&2{0}&c'' néven.'
     1: '{__prefix__} &7Jelenleg a vadonban vagy.'
@@ -491,6 +492,14 @@ commands:
     7: '{__prefix__} &cNincs annyi pénzed a kivételhez.'
     8: '{__prefix__} &7Kivettél &c{0}&7 összeget a &2{1}&7 régióból.'
     9: '{__prefix__} &cA kifizetés elutasítva. A pénz a régió bankjában marad.'
+  op_reload:
+    0: '{__prefix__} &7Erőforrásfájlok újratöltése...'
+    1: '{__prefix__} &aKész! &eNéhány változtatáshoz szükség lehet a szerver újraindítására.'
+    2: '{__prefix__} &cVáratlan hiba történt, további információért nézd meg a konzolt.'
+  op_updates:
+    0: '{__prefix__} &aA legújabb verziót használod!'
+    1: '{__prefix__} &eRégi verziót használsz; Jelenlegi: {0}, Legújabb: {1}'
+    2: '{__prefix__} &cA GitHub tároló nem érhető el.'
   op_claim:
     0: '{__prefix__} &7Nincs elegendő argumentum, használat: &e{0}'
     1: '{__prefix__} &cNem sikerült megtalálni a régiót.'
@@ -509,6 +518,12 @@ commands:
     6: '{__prefix__} &7{0} &7-> {1} &7(&2Világ &7- &2{2}&7)'
   op_hsadmin:
     0: '{__prefix__} &7Al-parancs nem található, talán erre gondoltál... &e{0}&7?'
+  op_protectionmode:
+    0: '{__prefix__} &7Nincs elég argumentum, használat: &e{0}'
+    1: '{__prefix__} &cA védelmi mód BE van kapcsolva. &7Minden régió zárolva van, és a plugin nem működik teljesen.'
+    2: '{__prefix__} &aA védelmi mód KI van kapcsolva. &7A plugin újra rendesen működik.'
+    3: '{__prefix__} &7A védelmi mód már {0}.'
+    4: '{__prefix__} &7A védelmi mód jelenleg &e{0}&7.'
   op_transfer:
     0: '{__prefix__} &7Nincs elegendő argumentum, használat: &e{0}'
     1: '{__prefix__} &cNem sikerült megtalálni a régiót.'

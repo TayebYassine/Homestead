@@ -348,6 +348,16 @@ class MoneyTest extends LandFixture {
         assertTrue(told, "the command says why");
     }
 
+    @Test
+    void whoIsSecondIsToldThatNobodyHasTheChunk() {
+        Mockito.when(owner.getLocation()).thenAnswer(call -> at(OWN));
+        try (MockedStatic<ChunkManager> chunks = Mockito.mockStatic(ChunkManager.class, Mockito.CALLS_REAL_METHODS)) {
+            chunks.when(() -> ChunkManager.forceUnclaimChunk(Mockito.any(Region.class), Mockito.any())).thenReturn(ChunkManager.Error.CHUNK_NOT_FOUND);
+            new me.tayebyassine.homestead.commands.operator.ForceUnclaimCommand().onDefaultExecution(owner, new String[0]);
+            assertEquals(List.of("commands.op_forceunclaim.1"), said);
+        }
+    }
+
     // ---- sale ----
 
     private Block sellSign() {

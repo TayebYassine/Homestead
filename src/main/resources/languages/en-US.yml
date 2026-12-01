@@ -312,6 +312,7 @@ commands:
     13: "{__prefix__} &cThis region/sub-area is already rented."
     14: "{__prefix__} &7Rent cancelled."
     15: "{__prefix__} &cOnly the owner of this region can configure rent!"
+    16: "{__prefix__} &cThis cannot be changed as long as somebody rents it."
   info:
     0: "{__prefix__} &cNo region found with the name '&2{0}&c'."
     1: "{__prefix__} &7You are currently in the wilderness."

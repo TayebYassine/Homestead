@@ -299,6 +299,7 @@ commands:
     13: '{__prefix__} &cEsta región/sub-área ya está rentada.'
     14: '{__prefix__} &7Alquiler cancelado.'
     15: '{__prefix__} &cSolo el dueño de esta región puede configurar el alquiler!'
+    16: '{__prefix__} &cEsto no se puede cambiar mientras alguien lo alquila.'
   info:
     0: '{__prefix__} &cNo se encontró ninguna región con el nombre ''&2{0}&c''.'
     1: '{__prefix__} &7Actualmente estás en el desierto.'
@@ -493,6 +494,14 @@ commands:
     7: '{__prefix__} &cNo tienes tanto dinero para retirar.'
     8: '{__prefix__} &7Has retirado &c{0}&7 de la región &2{1}&7.'
     9: '{__prefix__} &cEl pago fue rechazado. El dinero se queda en el banco de la región.'
+  op_reload:
+    0: '{__prefix__} &7Recargando los archivos de recursos...'
+    1: '{__prefix__} &a¡Listo! &eTen en cuenta que algunos cambios pueden requerir reiniciar el servidor.'
+    2: '{__prefix__} &cHa ocurrido un error inesperado, revisa la consola para más información.'
+  op_updates:
+    0: '{__prefix__} &a¡Estás en la última versión!'
+    1: '{__prefix__} &eEstás en una versión antigua; Actual: {0}, Última: {1}'
+    2: '{__prefix__} &cNo se pudo consultar el repositorio de GitHub.'
   op_claim:
     0: '{__prefix__} &7Argumentos insuficientes, uso: &e{0}'
     1: '{__prefix__} &cNo se puede encontrar la región.'
@@ -511,6 +520,12 @@ commands:
     6: '{__prefix__} &7{0} &7-> {1} &7(&2Mundo &7- &2{2}&7)'
   op_hsadmin:
     0: '{__prefix__} &7Sub-comando no encontrado, probablemente quisiste decir... &e{0}&7?'
+  op_protectionmode:
+    0: '{__prefix__} &7Argumentos insuficientes, uso: &e{0}'
+    1: '{__prefix__} &cEl modo de protección está ACTIVADO. &7Todas las regiones están bloqueadas y el plugin no funciona por completo.'
+    2: '{__prefix__} &aEl modo de protección está DESACTIVADO. &7El plugin vuelve a funcionar con normalidad.'
+    3: '{__prefix__} &7El modo de protección ya está {0}.'
+    4: '{__prefix__} &7El modo de protección está actualmente &e{0}&7.'
   op_transfer:
     0: '{__prefix__} &7Argumentos insuficientes, uso: &e{0}'
     1: '{__prefix__} &cNo se puede encontrar la región.'

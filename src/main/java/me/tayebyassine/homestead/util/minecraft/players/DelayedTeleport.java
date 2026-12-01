@@ -175,7 +175,7 @@ public final class DelayedTeleport {
         removeBossBar(playerId);
 
         if (location == null) {
-            Messages.send(player, "common.teleport_error.null");
+            Messages.send(player, "common.teleport_error_null");
             return;
         }
 

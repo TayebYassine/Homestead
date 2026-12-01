@@ -51,6 +51,7 @@ public final class ForceUnclaimCommand extends CommandBuilder {
             ChunkBorder.show(player);
         } else {
             switch (error) {
+                case CHUNK_NOT_FOUND -> Messages.send(player, "commands.op_forceunclaim.1");
                 case REGION_NOT_FOUND -> Messages.send(player, "commands.op_forceunclaim.3");
                 case CHUNK_WOULD_SPLIT_REGION -> Messages.send(player, "commands.op_forceunclaim.4");
             }
