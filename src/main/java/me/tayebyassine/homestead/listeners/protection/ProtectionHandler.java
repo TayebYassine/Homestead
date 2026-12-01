@@ -199,6 +199,40 @@ public abstract class ProtectionHandler {
                 ? Bukkit.getPlayer(item.getThrower()) : player;
     }
 
+    /**
+     * Checks in claims whether a player may damage an entity of any kind. Hanging entities and vehicles have
+     * their own events; projectiles and interaction entities have nothing to lose.
+     */
+    protected void checkClaimedDamage(Player player, Entity entity, Runnable cancel) {
+        PlayerFlag flag = flagToHurt(entity);
+
+        if (flag != null) checkClaimedPlayerFlag(player, entity.getLocation(), flag, cancel);
+    }
+
+    /** Entities that are also judged in unclaimed land. */
+    protected boolean isCommonVictim(Entity entity) {
+        return entity instanceof Player || entity instanceof Mob || entity instanceof ArmorStand || isCushion(entity);
+    }
+
+    protected PlayerFlag flagToHurt(Entity entity) {
+        if (isCushion(entity)) return PlayerFlag.BREAK_BLOCKS;
+        if (entity instanceof Player) return PlayerFlag.PVP;
+        if (entity instanceof Monster || entity instanceof IronGolem) return PlayerFlag.DAMAGE_HOSTILE_ENTITIES;
+        if (entity instanceof LivingEntity && !(entity instanceof ArmorStand)) return PlayerFlag.DAMAGE_PASSIVE_ENTITIES;
+
+        return entity instanceof Hanging || entity instanceof Vehicle
+                || entity instanceof Projectile || entity instanceof Interaction ? null : PlayerFlag.BREAK_BLOCKS;
+    }
+
+    /**
+     * Returns whether a player may hurt an entity where it stands. In claims only.
+     */
+    protected boolean mayHurt(Player player, Entity entity) {
+        boolean[] may = {true};
+        checkClaimedDamage(player, entity, () -> may[0] = false);
+        return may[0];
+    }
+
     protected boolean isShulkerBox(Material type) {
         if (Tag.SHULKER_BOXES.isTagged(type)) return true;
 
@@ -250,10 +284,8 @@ public abstract class ProtectionHandler {
         return type == Material.SUSPICIOUS_GRAVEL || type == Material.SUSPICIOUS_SAND;
     }
 
-    protected boolean isArchaeologyBlockWithBrush(Material type, Player player) {
-        if (!isArchaeologyBlock(type)) return false;
-
-        return player.getInventory().getItemInMainHand().getType() == Material.BRUSH;
+    protected boolean isArchaeologyBlockWithBrush(Material type, ItemStack used) {
+        return isArchaeologyBlock(type) && used != null && used.getType() == Material.BRUSH;
     }
 
     protected boolean isSmallInteractable(Material type) {
@@ -264,14 +296,15 @@ public abstract class ProtectionHandler {
         return type.name().contains("POTTED");
     }
 
-    protected boolean isLecternOrVaultWithKey(Material type, Player player) {
+    protected boolean isLecternOrVaultWithKey(Material type, ItemStack used) {
+        Material inHand = used == null ? Material.AIR : used.getType();
+
         if (type == Material.LECTERN) {
-            Material inHand = player.getInventory().getItemInMainHand().getType();
             return inHand == Material.WRITTEN_BOOK || inHand == Material.WRITABLE_BOOK;
         }
 
         if (type == Material.VAULT) {
-            return player.getInventory().getItemInMainHand().getType().name().contains("TRIAL_KEY");
+            return inHand.name().contains("TRIAL_KEY");
         }
 
         return false;

@@ -42,5 +42,22 @@ class GolemTest {
         Homestead.REGION_CACHE.putOrUpdate(new Region(10, "a", new UUID(1, 1), 1));
         CopperGolemTracker.recordSpawnRegion(golem);
         assertEquals(10L, CopperGolemTracker.getSpawnRegionId(golem));
+
+        // Loaded after the start: nobody saw it spawn.
+        CopperGolem later = Mockito.mock(CopperGolem.class);
+        Mockito.when(later.getUniqueId()).thenReturn(new UUID(2, 3));
+        Mockito.when(later.getLocation()).thenReturn(location);
+        assertEquals(10L, CopperGolemTracker.getSpawnRegionId(later));
+
+        // One that spawned outside does not move in.
+        CopperGolem wild = Mockito.mock(CopperGolem.class);
+        Mockito.when(wild.getUniqueId()).thenReturn(new UUID(2, 4));
+        Mockito.when(wild.getLocation()).thenReturn(location);
+        Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(claimed);
+        assertNull(CopperGolemTracker.getSpawnRegionId(wild));
+        Homestead.POSITION_INDEXED_CHUNK_CACHE.add(claimed);
+        assertNull(CopperGolemTracker.getSpawnRegionId(wild));
+        CopperGolemTracker.forgetGolem(wild);
+        assertEquals(10L, CopperGolemTracker.getSpawnRegionId(wild));
     }
 }

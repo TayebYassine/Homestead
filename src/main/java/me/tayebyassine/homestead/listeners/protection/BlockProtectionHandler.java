@@ -20,6 +20,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.weather.LightningStrikeEvent;
 import org.bukkit.event.world.PortalCreateEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 
@@ -30,6 +31,8 @@ import java.util.List;
  * fire, growth, pistons, dispensers, liquids, explosions, and weather.
  */
 public final class BlockProtectionHandler extends ProtectionHandler implements Listener {
+
+    private static final int[][] LIGHTNING_REACH = {{0, 0}, {4, 4}, {4, -4}, {-4, 4}, {-4, -4}};
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
@@ -287,6 +290,48 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTntPrime(TNTPrimeEvent event) {
+        Block block = event.getBlock();
+        RegionChunk land = land(block);
+        Block source = event.getPrimingBlock();
+        Entity entity = event.getPrimingEntity();
+
+        switch (event.getCause()) {
+            case REDSTONE -> {
+                if (land != null && source != null && land(source) != land && !sameLand(land(source), land)) {
+                    event.setCancelled(true);
+                }
+            }
+            case PLAYER, PROJECTILE -> {
+                Player player = entity instanceof Player direct ? direct : shooter(entity);
+
+                if (player != null) {
+                    checkClaimedPlayerFlag(player, block.getLocation(), PlayerFlag.IGNITE, () -> event.setCancelled(true));
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTridentLightning(LightningStrikeEvent event) {
+        Player player = event.getLightning().getCausingPlayer();
+
+        if (event.getCause() != LightningStrikeEvent.Cause.TRIDENT || player == null) {
+            return;
+        }
+
+        // It changes what stands around the place: villagers, pigs, creepers.
+        for (int[] offset : LIGHTNING_REACH) {
+            if (event.isCancelled()) return;
+
+            checkClaimedPlayerFlag(player, event.getLightning().getLocation().add(offset[0], 0, offset[1]),
+                    PlayerFlag.DAMAGE_PASSIVE_ENTITIES, () -> event.setCancelled(true));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSnowGolemTrail(EntityBlockFormEvent event) {
         if (!(event.getEntity() instanceof Snowman)) {
             return;
@@ -298,6 +343,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         checkWorldFlag(chunk, WorldFlag.SNOWMAN_TRAILS, cancel);
     }
 
+    // Snow of the weather (BlockFormEvent without an entity) is nature and left alone.
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onWeatherSnowForm(EntityBlockFormEvent event) {
         if (event.getNewState().getType() == Material.SNOW) {

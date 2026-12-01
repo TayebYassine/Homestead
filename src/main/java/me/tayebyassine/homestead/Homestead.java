@@ -22,6 +22,7 @@ import me.tayebyassine.homestead.listeners.entities.ItemTransportingEntityValida
 import me.tayebyassine.homestead.listeners.player.*;
 import me.tayebyassine.homestead.listeners.protection.BlockProtectionHandler;
 import me.tayebyassine.homestead.listeners.protection.EntityProtectionHandler;
+import me.tayebyassine.homestead.listeners.protection.EntityPushListener;
 import me.tayebyassine.homestead.listeners.protection.InventoryProtectionHandler;
 import me.tayebyassine.homestead.listeners.protection.PlayerActionHandler;
 import me.tayebyassine.homestead.listeners.selection.SelectionToolListener;
@@ -552,6 +553,10 @@ public class Homestead extends JavaPlugin {
         registerEvent(new PlayerRegionEnterAndExitListener());
         registerEvent(new PrivateRegionChatListener());
         registerEvent(new SessionQuitListener());
+
+        if (EntityPushListener.isClassFound()) {
+            registerEvent(new EntityPushListener());
+        }
 
         if (GlowEntityEntitiesLoadListener.isClassFound()) {
             registerEvent(new GlowEntityEntitiesLoadListener());

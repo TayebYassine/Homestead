@@ -126,7 +126,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 checkPlayerFlag(player, chunk, location, PlayerFlag.TRAP_DOORS, cancel);
             } else if (Tag.DOORS.isTagged(type) || type.name().contains("DOOR")) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.DOORS, cancel);
-            } else if (isArchaeologyBlockWithBrush(type, player)) {
+            } else if (isArchaeologyBlockWithBrush(type, item)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.BREAK_BLOCKS, cancel);
             } else if (Tag.BUTTONS.isTagged(type)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.BUTTONS, cancel);
@@ -134,7 +134,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 checkPlayerFlag(player, chunk, location, PlayerFlag.FENCE_GATES, cancel);
             } else if (isSmallInteractable(type)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.GENERAL_INTERACTION, cancel);
-            } else if (isLecternOrVaultWithKey(type, player)) {
+            } else if (isLecternOrVaultWithKey(type, item)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.CONTAINERS, cancel);
             } else if (type.name().endsWith("_BED")) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.SLEEP, cancel);

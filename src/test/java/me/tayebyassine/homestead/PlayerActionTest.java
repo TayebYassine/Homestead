@@ -189,6 +189,34 @@ class PlayerActionTest extends LandFixture {
         }
     }
 
+    private Event.Result clickWith(EquipmentSlot slot, Material type, Material main, Material off) {
+        Block block = block(OWN);
+        Mockito.when(block.getType()).thenReturn(type);
+        Mockito.when(block.getBlockData()).thenReturn(Mockito.mock(Lectern.class));
+        ItemStack mainItem = item(main), offItem = item(off);
+        Mockito.when(visitor.getInventory().getItemInMainHand()).thenReturn(mainItem);
+        Mockito.when(visitor.getInventory().getItemInOffHand()).thenReturn(offItem);
+        PlayerInteractEvent event = new PlayerInteractEvent(visitor, Action.RIGHT_CLICK_BLOCK,
+                slot == EquipmentSlot.HAND ? mainItem : offItem, block, BlockFace.UP, slot);
+        actions.onPlayerInteract(event);
+        return event.useInteractedBlock();
+    }
+
+    @Test
+    void theHandThatClicksDecides() {
+        for (Material type : List.of(Material.SUSPICIOUS_SAND, Material.LECTERN, Material.VAULT)) {
+            Material tool = type == Material.LECTERN ? Material.WRITTEN_BOOK
+                    : type == Material.VAULT ? Material.TRIAL_KEY : Material.BRUSH;
+            PlayerFlag flag = type == Material.SUSPICIOUS_SAND ? PlayerFlag.BREAK_BLOCKS : PlayerFlag.CONTAINERS;
+            flags(visitor, PlayerFlag.GENERAL_INTERACTION);
+            assertEquals(Event.Result.DENY, clickWith(EquipmentSlot.OFF_HAND, type, Material.STICK, tool), type + " off hand");
+            assertEquals(Event.Result.DENY, clickWith(EquipmentSlot.HAND, type, tool, Material.STICK), type + " main hand");
+            assertEquals(Event.Result.ALLOW, clickWith(EquipmentSlot.HAND, type, Material.STICK, tool), type + " the other hand");
+            flags(visitor, flag);
+            assertEquals(Event.Result.ALLOW, clickWith(EquipmentSlot.OFF_HAND, type, Material.STICK, tool));
+        }
+    }
+
     @Test
     void dragonEggLeftClick() {
         for (Player player : List.of(owner, friend, op)) {

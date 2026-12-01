@@ -13,6 +13,8 @@ public final class CopperGolemTracker {
 
     private static final Map<UUID, Long> GOLEM_SPAWN_REGION = new ConcurrentHashMap<>();
 
+    private static final Long NO_REGION = -1L;
+
     private CopperGolemTracker() {
         throw new AssertionError("Uninstantiable class");
     }
@@ -25,15 +27,22 @@ public final class CopperGolemTracker {
             if (region != null) {
                 GOLEM_SPAWN_REGION.put(golem.getUniqueId(), region.getUniqueId());
             } else {
-                GOLEM_SPAWN_REGION.remove(golem.getUniqueId());
+                GOLEM_SPAWN_REGION.put(golem.getUniqueId(), NO_REGION);
             }
         } else {
-            GOLEM_SPAWN_REGION.remove(golem.getUniqueId());
+            GOLEM_SPAWN_REGION.put(golem.getUniqueId(), NO_REGION);
         }
     }
 
     public static Long getSpawnRegionId(CopperGolem golem) {
-        return GOLEM_SPAWN_REGION.get(golem.getUniqueId());
+        // It may have been loaded after the start.
+        if (!GOLEM_SPAWN_REGION.containsKey(golem.getUniqueId())) {
+            recordSpawnRegion(golem);
+        }
+
+        Long regionId = GOLEM_SPAWN_REGION.get(golem.getUniqueId());
+
+        return regionId == null || regionId.equals(NO_REGION) ? null : regionId;
     }
 
     public static void forgetGolem(CopperGolem golem) {

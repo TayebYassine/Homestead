@@ -19,6 +19,7 @@ import org.bukkit.Raid;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.*;
+import org.bukkit.entity.minecart.ExplosiveMinecart;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -156,40 +157,6 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         if (cause instanceof Player player && !event.isCancelled()) {
             checkClaimedDamage(player, entity, cancel);
         }
-    }
-
-    /**
-     * Checks in claims whether a player may damage an entity of any kind. Hanging entities and vehicles have
-     * their own events; projectiles and interaction entities have nothing to lose.
-     */
-    private void checkClaimedDamage(Player player, Entity entity, Runnable cancel) {
-        PlayerFlag flag = flagToHurt(entity);
-
-        if (flag != null) checkClaimedPlayerFlag(player, entity.getLocation(), flag, cancel);
-    }
-
-    /** Entities that are also judged in unclaimed land. */
-    private boolean isCommonVictim(Entity entity) {
-        return entity instanceof Player || entity instanceof Mob || entity instanceof ArmorStand || isCushion(entity);
-    }
-
-    private PlayerFlag flagToHurt(Entity entity) {
-        if (isCushion(entity)) return PlayerFlag.BREAK_BLOCKS;
-        if (entity instanceof Player) return PlayerFlag.PVP;
-        if (entity instanceof Monster || entity instanceof IronGolem) return PlayerFlag.DAMAGE_HOSTILE_ENTITIES;
-        if (entity instanceof LivingEntity && !(entity instanceof ArmorStand)) return PlayerFlag.DAMAGE_PASSIVE_ENTITIES;
-
-        return entity instanceof Hanging || entity instanceof Vehicle
-                || entity instanceof Projectile || entity instanceof Interaction ? null : PlayerFlag.BREAK_BLOCKS;
-    }
-
-    /**
-     * Returns whether a player may hurt an entity where it stands. In claims only.
-     */
-    private boolean mayHurt(Player player, Entity entity) {
-        boolean[] may = {true};
-        checkClaimedDamage(player, entity, () -> may[0] = false);
-        return may[0];
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -408,6 +375,9 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         if (event.getEntity().getShooter() instanceof Player player) {
             if (isCommonVictim(entityHit)) {
                 checkPlayerFlag(player, chunk, location, flagToHurt(entityHit), cancel);
+            } else if (entityHit instanceof ExplosiveMinecart && event.getEntity().getFireTicks() > 0) {
+                // It explodes at once, without being damaged.
+                checkClaimedPlayerFlag(player, location, PlayerFlag.VEHICLES, cancel);
             } else if (entityHit instanceof ItemFrame || entityHit instanceof Painting) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.BREAK_BLOCKS, cancel);
             }
