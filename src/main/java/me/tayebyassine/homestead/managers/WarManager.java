@@ -15,6 +15,7 @@ import me.tayebyassine.homestead.resources.files.RegionsFile;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
@@ -712,12 +713,28 @@ public final class WarManager {
      */
     public static War removeRegionFromWar(long regionId) {
         for (War war : getAll()) {
-            if (war.getRegionIds().contains(regionId)) {
-                war.removeRegionId(regionId);
+            if (war.removeRegionId(regionId)) {
                 return war;
             }
         }
         return null;
+    }
+
+    /**
+     * Moves the prize of a war, as far as the loser's bank has it, into the winner's bank.
+     *
+     * @param war    the war
+     * @param loser  the region that pays
+     * @param winner the region that is paid
+     */
+    public static void payPrize(War war, Region loser, Region winner) {
+        double prize = loser.takeFromBank(war.getPrize());
+
+        // The winner is being deleted, perhaps the loser too.
+        if (prize > 0 && !winner.addToBank(prize, Double.POSITIVE_INFINITY)
+                && !loser.addToBank(prize, Double.POSITIVE_INFINITY)) {
+            PlayerBank.deposit(loser.getOwner(), prize);
+        }
     }
 
     /**

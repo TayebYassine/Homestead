@@ -156,15 +156,26 @@ public final class ChunkManager {
             return Error.CHUNK_WOULD_SPLIT_REGION;
         }
 
-        releaseChunk(region, chunk.getWorld(), chunk.getWorld().getUID(), chunk.getX(), chunk.getZ());
-
-        RegionChunk row = findChunk(chunk);
-
-        if (row != null && row.getRegionId() == regionId) {
-            deleteChunk(row);
+        if (!undoClaim(regionId, chunk)) {
+            return Error.CHUNK_NOT_FOUND;
         }
 
+        releaseChunk(region, chunk.getWorld(), chunk.getWorld().getUID(), chunk.getX(), chunk.getZ());
+
         return null;
+    }
+
+    /**
+     * Deletes the claim of a chunk and nothing else: what stands in it stays as it is.
+     *
+     * @param regionId the region ID
+     * @param chunk    the chunk
+     * @return {@code false} if the region has no claim on the chunk, or another thread deleted it
+     */
+    public static boolean undoClaim(long regionId, Chunk chunk) {
+        RegionChunk row = findChunk(chunk);
+
+        return row != null && row.getRegionId() == regionId && deleteChunk(row);
     }
 
     /**
@@ -220,22 +231,25 @@ public final class ChunkManager {
      *
      * @param chunk the region chunk
      */
-    private static void deleteChunk(RegionChunk chunk) {
-        deleteChunk(chunk.getUniqueId());
+    private static boolean deleteChunk(RegionChunk chunk) {
+        return deleteChunk(chunk.getUniqueId());
     }
 
     /**
      * Permanently deletes a chunk.
      *
      * @param id the chunk ID
+     * @return {@code false} if it was gone already
      */
-    private static void deleteChunk(long id) {
+    private static boolean deleteChunk(long id) {
         synchronized (Homestead.CHUNK_CACHE) {
             RegionChunk r = Homestead.CHUNK_CACHE.remove(id);
             if (r != null) {
                 Homestead.REGION_INDEXED_CHUNK_CACHE.remove(r);
                 Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(r);
             }
+
+            return r != null;
         }
     }
 

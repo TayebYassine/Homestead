@@ -282,11 +282,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             Region winner = war.getWinner();
 
             if (winner != null) {
-                double prize = region.takeFromBank(war.getPrize());
-
-                if (prize > 0 && !winner.addToBank(prize, Double.POSITIVE_INFINITY)) {
-                    region.depositBank(prize);
-                }
+                WarManager.payPrize(war, region, winner);
 
                 Player owner = getOnlineOwner(winner);
 

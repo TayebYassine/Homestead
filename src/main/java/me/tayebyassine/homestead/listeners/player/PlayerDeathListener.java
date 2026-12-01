@@ -152,18 +152,11 @@ public final class PlayerDeathListener implements Listener {
     }
 
     private void distributePrize(War war, Region loser, Region winner) {
-        double prize = war.getPrize();
-
-        if (prize <= 0) {
+        if (war.getPrize() <= 0) {
             return;
         }
 
-        double available = Math.min(prize, loser.getBank());
-
-        if (available > 0) {
-            loser.withdrawBank(available);
-            winner.depositBank(available);
-        }
+        WarManager.payPrize(war, loser, winner);
 
         OfflinePlayer offlineOwner = winner.getOwner();
         Player owner = offlineOwner != null && offlineOwner.isOnline() ? (Player) offlineOwner : null;

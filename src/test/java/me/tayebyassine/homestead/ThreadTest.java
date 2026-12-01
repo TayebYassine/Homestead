@@ -689,7 +689,7 @@ class ThreadTest {
     void aChunkOfAnotherRegionIsNotUnclaimed() {
         region(20);
         RegionChunk row = row(30, WORLD, 1);
-        assertNull(ChunkManager.forceUnclaimChunk(20, chunk(1)));
+        assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.forceUnclaimChunk(20, chunk(1)));
         assertOneRow(row);
     }
 

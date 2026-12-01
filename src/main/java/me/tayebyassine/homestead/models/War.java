@@ -214,11 +214,16 @@ public final class War {
      * Remove a region from the war.
      *
      * @param regionId the region ID to remove
+     * @return {@code true} if it was in the war
      */
-    public void removeRegionId(long regionId) {
-        if (this.regionIds.remove(regionId)) {
-            update();
+    public boolean removeRegionId(long regionId) {
+        if (!this.regionIds.remove(regionId)) {
+            return false;
         }
+
+        update();
+
+        return true;
     }
 
     /**

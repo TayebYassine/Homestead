@@ -133,12 +133,18 @@ public final class SeRent {
     /**
      * Clear renter-specific fields while preserving owner configuration
      * (price, duration, deposit). Called when rent expires or is cancelled.
+     *
+     * @return {@code true} if there was a renter, who gets the deposit back now
      */
-    public void clearRenter() {
+    public synchronized boolean clearRenter() {
+        boolean hadRenter = renterId != null;
+
         this.renterId = null;
         this.startedAt = 0L;
         this.untilAt = -1L;
         this.noticeToVacate = null;
+
+        return hadRenter;
     }
 
     /**

@@ -33,7 +33,9 @@ public final class RegionRent {
                 OfflinePlayer renter = rent.getRenter();
                 double deposit = rent.getSecurityDeposit();
 
-                rent.clearRenter();
+                if (!rent.clearRenter()) {
+                    continue;
+                }
 
                 if (renter != null) {
                     if (deposit > 0) {
@@ -68,7 +70,9 @@ public final class RegionRent {
                 OfflinePlayer renter = rent.getRenter();
                 double deposit = rent.getSecurityDeposit();
 
-                rent.clearRenter();
+                if (!rent.clearRenter()) {
+                    continue;
+                }
 
                 if (renter != null) {
                     if (deposit > 0) {

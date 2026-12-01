@@ -305,24 +305,38 @@ public final class CustomSignsListener implements Listener {
                 return;
             }
 
-            executePurchase(player, region, price, signBlock);
+            executePurchase(player, region, price, sign);
 
         } catch (NumberFormatException e) {
             Messages.send(player, "signs.5");
         }
     }
 
-    private void executePurchase(Player player, Region region, double price, Block signBlock) {
+    private void executePurchase(Player player, Region region, double price, Sign sign) {
         Cooldown.startCooldown(player, Cooldown.Type.REGION_TRANSFER_OWNERSHIP);
 
-        PlayerBank.withdraw(player, price);
-        PlayerBank.deposit(region.getOwner(), price);
+        final OfflinePlayer oldOwner;
 
-        final OfflinePlayer oldOwner = region.getOwner();
+        synchronized (region) {
+            // Another player bought the region meanwhile.
+            if (findRegionOfSign(sign) != region) {
+                Messages.send(player, "signs.12");
+                return;
+            }
 
-        region.setOwner(player);
+            if (!PlayerBank.withdraw(player, price)) {
+                Messages.send(player, "signs.6");
+                return;
+            }
 
-        signBlock.breakNaturally();
+            oldOwner = region.getOwner();
+
+            PlayerBank.deposit(oldOwner, price);
+
+            region.setOwner(player);
+        }
+
+        sign.getBlock().breakNaturally();
 
         MemberManager.removeMemberFromRegion(region.getOwner(), region);
         InviteManager.deleteInvitesOfPlayer(region, player);

@@ -52,6 +52,7 @@ class SignTest extends LandFixture {
         fake(Cooldown.class);
         MockedStatic<PlayerBank> bank = fake(PlayerBank.class);
         bank.when(() -> PlayerBank.get(Mockito.any())).thenReturn(1000.0);
+        bank.when(() -> PlayerBank.withdraw(Mockito.any(), Mockito.anyDouble())).thenReturn(true);
         MockedStatic<Formatter> formatter = fake(Formatter.class);
         formatter.when(() -> Formatter.getBalance(Mockito.anyDouble())).thenAnswer(call -> "$" + call.getArgument(0, Double.class).intValue());
         IPlatformBridge bridge = Mockito.mock(IPlatformBridge.class);

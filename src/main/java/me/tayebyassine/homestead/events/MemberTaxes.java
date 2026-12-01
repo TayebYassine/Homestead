@@ -49,9 +49,7 @@ public final class MemberTaxes {
                         continue;
                     }
 
-                    if (PlayerBank.get(targetPlayer) >= amountToPay) {
-                        PlayerBank.withdraw(targetPlayer, amountToPay);
-
+                    if (PlayerBank.get(targetPlayer) >= amountToPay && PlayerBank.withdraw(targetPlayer, amountToPay)) {
                         // The region is being deleted.
                         if (!region.addToBank(amountToPay, Double.POSITIVE_INFINITY)) {
                             PlayerBank.deposit(targetPlayer, amountToPay);

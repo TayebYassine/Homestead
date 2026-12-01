@@ -258,8 +258,10 @@ public final class ClaimCommand extends CommandBuilder {
         }
 
         if (claimedCount > 0) {
-            if (totalPrice > 0) {
-                PlayerBank.withdraw(region.getOwner(), totalPrice);
+            if (totalPrice > 0 && !PlayerBank.withdraw(region.getOwner(), totalPrice)) {
+                rollbackClaimedChunks(region, chunksToClaim, claimedCount);
+                Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
+                return false;
             }
 
             if (claimedCount == 1) {
@@ -283,12 +285,7 @@ public final class ClaimCommand extends CommandBuilder {
 
     private void rollbackClaimedChunks(Region region, List<Chunk> chunksToClaim, int claimedCount) {
         for (int i = 0; i < claimedCount; i++) {
-            Chunk claimed = chunksToClaim.get(i);
-            RegionChunk regionChunk = ChunkManager.findChunk(claimed);
-
-            if (regionChunk != null && regionChunk.getRegionId() == region.getUniqueId()) {
-                ChunkManager.forceUnclaimChunk(region, claimed);
-            }
+            ChunkManager.undoClaim(region.getUniqueId(), chunksToClaim.get(i));
         }
     }
 

@@ -151,8 +151,10 @@ public final class PlayerAutoClaimListener implements Listener {
         int after = ChunkManager.getChunksOfRegion(region).size();
 
         if (error == null) {
-            if (chunkPrice > 0) {
-                PlayerBank.withdraw(region.getOwner(), chunkPrice);
+            if (chunkPrice > 0 && !PlayerBank.withdraw(region.getOwner(), chunkPrice)) {
+                ChunkManager.undoClaim(region.getUniqueId(), chunk);
+                Messages.send(player, "commands.claim.7", Formatter.getBalance(chunkPrice));
+                return;
             }
 
             if (after > before) {

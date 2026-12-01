@@ -1,0 +1,601 @@
+package me.tayebyassine.homestead;
+
+import me.tayebyassine.homestead.borders.ChunkBorder;
+import me.tayebyassine.homestead.commands.standard.ClaimCommand;
+import me.tayebyassine.homestead.commands.standard.UnclaimCommand;
+import me.tayebyassine.homestead.commands.standard.subcommands.DepositBankSubCmd;
+import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.events.MemberTaxes;
+import me.tayebyassine.homestead.events.RegionRent;
+import me.tayebyassine.homestead.gui.PaginationMenu;
+import me.tayebyassine.homestead.gui.menus.region.ClaimedChunksMenu;
+import me.tayebyassine.homestead.gui.menus.rent.RentConfigMenu;
+import me.tayebyassine.homestead.gui.menus.rent.RentConfirmationMenu;
+import me.tayebyassine.homestead.integrations.vault.EconomyProvider;
+import me.tayebyassine.homestead.listeners.player.PlayerAutoClaimListener;
+import me.tayebyassine.homestead.listeners.player.PlayerDeathListener;
+import me.tayebyassine.homestead.listeners.signs.CustomSignsListener;
+import me.tayebyassine.homestead.managers.ChunkManager;
+import me.tayebyassine.homestead.managers.MemberManager;
+import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.WarManager;
+import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.models.RegionMember;
+import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.models.War;
+import me.tayebyassine.homestead.models.serialize.SeBlock;
+import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.resources.ResourceType;
+import me.tayebyassine.homestead.resources.Resources;
+import me.tayebyassine.homestead.resources.files.ConfigFile;
+import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.sessions.AutoClaimSession;
+import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.util.java.Formatter;
+import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
+import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import me.tayebyassine.homestead.util.minecraft.players.DelayedTeleport;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
+import me.tayebyassine.homestead.util.minecraft.threads.TaskHandle;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.block.Block;
+import org.bukkit.block.Sign;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedConstruction;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Money is neither made nor lost, whatever happens between the question and the payment. */
+class MoneyTest extends LandFixture {
+
+    private final List<MockedStatic<?>> statics = new ArrayList<>();
+    private final List<String> said = new ArrayList<>();
+    private final Map<UUID, Double> balances = new HashMap<>();
+    /** Runs once, after the next question for a balance. */
+    private Runnable afterQuestion;
+    /** The region must not change hands or renters during a payment. */
+    private Region held;
+    private RegionsFile config;
+    private EconomyProvider economy;
+
+    @BeforeEach
+    void start() {
+        config = Resources.get(ResourceType.Regions);
+        fake(Cooldown.class);
+        fake(PlayerSound.class);
+        fake(ChunkBorder.class);
+        fake(PersistentChunkTicket.class);
+        fake(me.tayebyassine.homestead.managers.LogManager.class);
+        fake(Formatter.class);
+        MockedStatic<Limits> limits = fake(Limits.class);
+        limits.when(() -> Limits.getRegionLimit(Mockito.any(), Mockito.any())).thenReturn(1000);
+        for (Player player : List.of(owner, friend, stranger, visitor)) {
+            UUID id = player.getUniqueId();
+            Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(player);
+            Mockito.when(player.getKiller()).thenReturn(null);
+            Mockito.when(player.hasPermission(Mockito.anyString())).thenAnswer(call -> !call.getArgument(0).equals("homestead.operator"));
+        }
+        messages.when(() -> Messages.send(Mockito.any(Player.class), Mockito.anyString())).thenAnswer(call -> said.add(call.getArgument(1)));
+        messages.when(() -> Messages.send(Mockito.any(Player.class), Mockito.anyString(), Mockito.any(Object[].class)))
+                .thenAnswer(call -> said.add(call.getArgument(1)));
+        economy = Mockito.mock(EconomyProvider.class);
+        Mockito.when(Homestead.VAULT.getEconomy()).thenReturn(economy);
+        Mockito.when(economy.getBalance(Mockito.any())).thenAnswer(call -> {
+            double seen = balance(call.getArgument(0));
+            Runnable then = afterQuestion;
+            afterQuestion = null;
+            if (then != null) then.run();
+            return seen;
+        });
+        Mockito.when(economy.deposit(Mockito.any(), Mockito.anyDouble())).thenAnswer(call -> pay(call.getArgument(0), call.getArgument(1)));
+        Mockito.when(economy.withdraw(Mockito.any(), Mockito.anyDouble())).thenAnswer(call -> pay(call.getArgument(0), -call.getArgument(1, Double.class)));
+        TargetRegionSession.SESSIONS.clear();
+        TargetRegionSession.newSession(owner, region);
+    }
+
+    @AfterEach
+    void stop() {
+        AutoClaimSession.SESSIONS.clear();
+        TargetRegionSession.SESSIONS.clear();
+        DelayedTeleport.tasks.clear();
+        DelayedTeleport.initialLocations.clear();
+        statics.forEach(MockedStatic::close);
+    }
+
+    private <T> MockedStatic<T> fake(Class<T> type) {
+        MockedStatic<T> mock = Mockito.mockStatic(type);
+        statics.add(mock);
+        return mock;
+    }
+
+    private double balance(OfflinePlayer player) {
+        return balances.getOrDefault(player.getUniqueId(), 0d);
+    }
+
+    private boolean pay(OfflinePlayer player, double amount) {
+        if (held != null) assertTrue(Thread.holdsLock(held), "paid without the region");
+        if (balance(player) + amount < 0) return false;
+        balances.merge(player.getUniqueId(), amount, Double::sum);
+        return true;
+    }
+
+    private void has(Player player, double amount) {
+        balances.put(player.getUniqueId(), amount);
+    }
+
+    /** The player spends everything elsewhere, right after he was asked. */
+    private void spends(Player player) {
+        afterQuestion = () -> balances.remove(player.getUniqueId());
+    }
+
+    private void onEvent(Consumer<Event> listener) {
+        org.bukkit.plugin.PluginManager events = Bukkit.getServer().getPluginManager();
+        Mockito.doAnswer(call -> {
+            listener.accept(call.getArgument(0));
+            return null;
+        }).when(events).callEvent(Mockito.any());
+    }
+
+    @Test
+    void aWithdrawalSaysWhetherItWasPaid() {
+        has(owner, 10);
+        assertTrue(PlayerBank.withdraw(owner, 4));
+        assertFalse(PlayerBank.withdraw(owner, 7));
+        Mockito.clearInvocations(economy);
+        for (double free : new double[]{0, -1, Double.NEGATIVE_INFINITY}) assertTrue(PlayerBank.withdraw(owner, free));
+        for (double bad : new double[]{Double.NaN, Double.POSITIVE_INFINITY}) assertFalse(PlayerBank.withdraw(owner, bad));
+        Mockito.when(Homestead.VAULT.isEconomyReady()).thenReturn(false);
+        assertFalse(PlayerBank.withdraw(owner, 1));
+        assertTrue(PlayerBank.withdraw(owner, 0));
+        Mockito.verifyNoInteractions(economy);
+        assertEquals(6, balance(owner));
+    }
+
+    @Test
+    void aDepositThatWasNotPaidIsNone() {
+        has(owner, 100);
+        spends(owner);
+        new DepositBankSubCmd().onExecution(owner, new String[]{"40"});
+        assertEquals(List.of("commands.deposit.7"), said);
+        assertEquals(0, region.getBank());
+        has(owner, 100);
+        new DepositBankSubCmd().onExecution(owner, new String[]{"40"});
+        assertEquals(40, region.getBank());
+        assertEquals(60, balance(owner));
+    }
+
+    @Test
+    void taxesThatWereNotPaidAreNone() {
+        Homestead.MEMBER_CACHE.remove(10000L + visitor.getUniqueId().getLeastSignificantBits());
+        RegionMember row = MemberManager.getMemberOfRegion(10, friend);
+        row.setTaxesAt(1);
+        region.setTaxes(10);
+        has(friend, 50);
+        MemberTaxes.trigger();
+        assertEquals(10, region.getBank());
+        assertEquals(40, balance(friend));
+        row.setTaxesAt(1);
+        spends(friend);
+        MemberTaxes.trigger();
+        assertEquals(10, region.getBank());
+        assertFalse(MemberManager.isMemberOfRegion(region, friend), "as one who cannot pay");
+    }
+
+    @Test
+    void aTeleportThatWasNotPaidIsNone() {
+        Mockito.when(config.isDelayedTeleportEnabled()).thenReturn(true);
+        Mockito.when(config.getDelayedTeleportPrice()).thenReturn(5.0);
+        TaskHandle task = Mockito.mock(TaskHandle.class);
+        Mockito.doAnswer(call -> {
+            call.getArgument(1, Runnable.class).run();
+            return task;
+        }).when(Homestead.getInstance()).runPlayerTaskLater(Mockito.any(), Mockito.any(), Mockito.anyInt());
+        Mockito.when(owner.getLocation()).thenAnswer(call -> at(OWN));
+        has(owner, 10);
+        spends(owner);
+        new DelayedTeleport(owner, at(SECOND));
+        assertTrue(said.contains("common.teleport_error_cannot_pay"));
+        assertFalse(said.contains("common.teleport_success"));
+        DelayedTeleport.tasks.clear();
+        has(owner, 10);
+        new DelayedTeleport(owner, at(SECOND));
+        assertTrue(said.contains("common.teleport_success"));
+        assertEquals(5, balance(owner));
+    }
+
+    private void claims() {
+        said.clear();
+        Mockito.when(owner.getLocation()).thenAnswer(call -> at(FREE));
+        Mockito.when(world.getChunkAt(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyBoolean())).thenAnswer(call -> chunk(call.getArgument(0)));
+        new ClaimCommand().onDefaultExecution(owner, new String[0]);
+    }
+
+    private void autoClaims() {
+        said.clear();
+        AutoClaimSession.newSession(owner);
+        Mockito.when(owner.getLocation()).thenAnswer(call -> at(FREE));
+        PlayerMoveEvent move = Mockito.mock(PlayerMoveEvent.class);
+        Mockito.when(move.getPlayer()).thenReturn(owner);
+        new PlayerAutoClaimListener().onPlayerMove(move);
+    }
+
+    @Test
+    void aClaimThatWasNotPaidIsNone() {
+        Mockito.when(config.getChunkPrice()).thenReturn(5.0);
+        Mockito.when(Resources.<ConfigFile>get(ResourceType.Config).regenerateChunksWithFAWE()).thenReturn(true);
+        for (Runnable claim : List.<Runnable>of(this::claims, this::autoClaims)) {
+            has(owner, 8);
+            spends(owner);
+            claim.run();
+            assertEquals(List.of("commands.claim.7"), said);
+            assertFalse(ChunkManager.isChunkClaimed(chunk(FREE)));
+            Mockito.verify(Homestead.getInstance(), Mockito.never().description("what stands there stays")).runAsyncTask(Mockito.any());
+            has(owner, 8);
+            claim.run();
+            assertTrue(ChunkManager.isChunkClaimedByRegion(10, chunk(FREE)));
+            assertEquals(3, balance(owner));
+            assertTrue(ChunkManager.undoClaim(10, chunk(FREE)));
+        }
+    }
+
+    @Test
+    void aClaimIsUndoneOnceAndByItsRegion() {
+        Mockito.when(Resources.<ConfigFile>get(ResourceType.Config).regenerateChunksWithFAWE()).thenReturn(true);
+        assertFalse(ChunkManager.undoClaim(12, chunk(OWN)));
+        assertFalse(ChunkManager.undoClaim(10, chunk(FREE)));
+        assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.forceUnclaimChunk(neighbour, chunk(OWN)));
+        Mockito.verify(Homestead.getInstance(), Mockito.never().description("the land of another region")).runAsyncTask(Mockito.any());
+        assertTrue(ChunkManager.isChunkClaimedByRegion(10, chunk(OWN)));
+        assertNull(ChunkManager.forceUnclaimChunk(region, chunk(OWN)));
+        Mockito.verify(Homestead.getInstance()).runAsyncTask(Mockito.any());
+        assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.forceUnclaimChunk(region, chunk(OWN)));
+        assertFalse(ChunkManager.undoClaim(10, chunk(OWN)));
+
+        // Two threads have found the row.
+        assertNull(ChunkManager.claimChunk(region, chunk(FREE)));
+        RegionChunk row = ChunkManager.findChunk(chunk(FREE));
+        assertTrue(ChunkManager.undoClaim(10, chunk(FREE)));
+        Homestead.POSITION_INDEXED_CHUNK_CACHE.add(row);
+        assertFalse(ChunkManager.undoClaim(10, chunk(FREE)));
+        Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(row);
+    }
+
+    private void unclaims() {
+        Mockito.when(owner.getLocation()).thenAnswer(call -> at(OWN));
+        new UnclaimCommand().onDefaultExecution(owner, new String[0]);
+    }
+
+    private void unclaimsInMenu() {
+        Mockito.doReturn(null).when(Homestead.getInstance()).runPlayerTask(Mockito.any(), Mockito.any());
+        Mockito.doAnswer(call -> {
+            call.getArgument(1, Runnable.class).run();
+            return null;
+        }).when(Homestead.getInstance()).runLocationTask(Mockito.any(), Mockito.any());
+        try {
+            Method method = ClaimedChunksMenu.class.getDeclaredMethod("handleUnclaim", Player.class, Region.class, RegionChunk.class, PaginationMenu.ClickContext.class);
+            method.setAccessible(true);
+            method.invoke(Mockito.mock(ClaimedChunksMenu.class, Mockito.CALLS_REAL_METHODS), owner, region,
+                    new RegionChunk(110, 10, WORLD, OWN, 0, 1, false), Mockito.mock(PaginationMenu.ClickContext.class));
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @Test
+    void aChunkIsPaidBackOnce() {
+        Mockito.when(config.getChunkPrice()).thenReturn(5.0);
+        boolean told = false;
+        for (Runnable unclaim : List.<Runnable>of(this::unclaims, this::unclaimsInMenu)) {
+            balances.clear();
+            said.clear();
+            // Another member gives up the same chunk at the same moment, and one more of the region.
+            onEvent(event -> {
+                assertTrue(ChunkManager.undoClaim(10, chunk(OWN)));
+                assertTrue(ChunkManager.undoClaim(10, chunk(FREE2)));
+            });
+            assertNull(ChunkManager.claimChunk(region, chunk(FREE2)));
+            if (!ChunkManager.isChunkClaimed(chunk(OWN))) assertNull(ChunkManager.claimChunk(region, chunk(OWN)));
+            unclaim.run();
+            assertEquals(0, balance(owner));
+            assertFalse(said.contains("commands.unclaim.5"));
+            assertTrue(said.isEmpty() || said.equals(List.of("commands.unclaim.3")), said.toString());
+            told |= !said.isEmpty();
+            onEvent(event -> { });
+            assertNull(ChunkManager.claimChunk(region, chunk(OWN)));
+            unclaim.run();
+            assertEquals(5, balance(owner));
+            assertFalse(ChunkManager.isChunkClaimed(chunk(OWN)));
+        }
+        assertTrue(told, "the command says why");
+    }
+
+    // ---- sale ----
+
+    private Block sellSign() {
+        Mockito.when(config.getBoolean("selling.enabled")).thenReturn(true);
+        Block block = block(OWN);
+        Sign sign = Mockito.mock(Sign.class);
+        PersistentDataContainer container = Mockito.mock(PersistentDataContainer.class);
+        Mockito.when(sign.getBlock()).thenReturn(block);
+        Mockito.when(sign.getLine(Mockito.anyInt())).thenAnswer(call -> List.of("[HSell]", "land10", "$100", "").get(call.getArgument(0)));
+        Mockito.when(sign.getPersistentDataContainer()).thenReturn(container);
+        String id = owner.getUniqueId().toString();
+        Mockito.when(container.get(Mockito.any(), Mockito.any())).thenReturn(id);
+        Mockito.when(block.getType()).thenReturn(Material.OAK_SIGN);
+        Mockito.when(block.getState()).thenReturn(sign);
+        return block;
+    }
+
+    private void buys(Player player, Block block) {
+        PlayerInteractEvent event = event(PlayerInteractEvent.class);
+        Mockito.when(event.getAction()).thenReturn(Action.RIGHT_CLICK_BLOCK);
+        Mockito.when(event.getPlayer()).thenReturn(player);
+        Mockito.when(event.getClickedBlock()).thenReturn(block);
+        new CustomSignsListener().onPlayerRightClickSign(event);
+    }
+
+    @Test
+    void aRegionIsSoldOnce() {
+        Block sign = sellSign();
+        held = region;
+        has(stranger, 150);
+        spends(stranger);
+        buys(stranger, sign);
+        assertEquals(List.of("signs.6"), said);
+        assertTrue(region.isOwner(owner));
+        assertEquals(0, balance(owner));
+        Mockito.verify(sign, Mockito.never()).breakNaturally();
+
+        said.clear();
+        has(stranger, 150);
+        Player second = player("second", 6);
+        UUID id = second.getUniqueId();
+        Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(second);
+        has(second, 170);
+        afterQuestion = () -> buys(second, sign);
+        buys(stranger, sign);
+        assertEquals(List.of("signs.10", "signs.12"), said);
+        assertTrue(region.isOwner(second));
+        assertEquals(70, balance(second));
+        assertEquals(150, balance(stranger));
+        assertEquals(100, balance(owner));
+        Mockito.verify(sign, Mockito.times(1)).breakNaturally();
+    }
+
+    // ---- rent ----
+
+    private SubArea area() {
+        SubArea area = new SubArea(20, 10, "s", WORLD, Mockito.mock(SeBlock.class), Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
+        Homestead.SUBAREA_CACHE.putOrUpdate(area);
+        return area;
+    }
+
+    private static SeRent offer() {
+        return new SeRent((UUID) null, 60_000, 0, -1, 20, 100);
+    }
+
+    private static SeRent rented(Player renter) {
+        return new SeRent(renter.getUniqueId(), 60_000, 1, 2, 20, 100);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void click(Class<?> menu, String handler, Object... arguments) {
+        InventoryClickEvent event = Mockito.mock(InventoryClickEvent.class);
+        Mockito.when(event.isLeftClick()).thenReturn(true);
+        try {
+            for (Method method : menu.getDeclaredMethods()) {
+                if (!method.getName().equals(handler)) continue;
+                method.setAccessible(true);
+                ((BiConsumer<Player, InventoryClickEvent>) method.invoke(null, arguments)).accept((Player) arguments[0], event);
+                return;
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+        fail(handler);
+    }
+
+    private List<String> rents(SubArea area, SeRent offer) {
+        said.clear();
+        click(RentConfirmationMenu.class, "handleAccept", stranger, region, area, offer);
+        return said;
+    }
+
+    @Test
+    void aRentIsPaidByTheOneWhoGetsIt() {
+        SubArea area = area();
+        for (SubArea what : new SubArea[]{area, null}) {
+            balances.clear();
+            region.setRent(offer());
+            area.setRent(offer());
+            held = region;
+
+            has(stranger, 500);
+            spends(stranger);
+            assertEquals(List.of("signs.4"), rents(what, offer()));
+            assertFalse(region.getRent().hasRenter() || area.getRent().hasRenter());
+            assertEquals(0, balance(owner));
+
+            // A refusal costs nothing.
+            has(stranger, 500);
+            onEvent(event -> ((org.bukkit.event.Cancellable) event).setCancelled(true));
+            assertEquals(List.of(), rents(what, offer()));
+            assertEquals(500, balance(stranger));
+            assertEquals(0, balance(owner));
+            assertFalse(region.getRent().hasRenter() || area.getRent().hasRenter());
+            onEvent(event -> { });
+
+            // Another player was faster.
+            afterQuestion = () -> {
+                if (what != null) area.setRent(rented(visitor));
+                else region.setRent(rented(visitor));
+            };
+            assertEquals(List.of("commands.rent.13"), rents(what, offer()));
+            assertEquals(500, balance(stranger));
+            assertEquals(visitor.getUniqueId(), (what != null ? area.getRent() : region.getRent()).getRenterId());
+            region.setRent(offer());
+            area.setRent(offer());
+
+            // The owner changes the offer during the payment: what is paid is what is received.
+            SeRent offer = offer();
+            afterQuestion = () -> {
+                offer.setPrice(900);
+                offer.setSecurityDeposit(700);
+            };
+            rents(what, offer);
+            assertEquals(380, balance(stranger));
+            assertEquals(100, balance(owner));
+            SeRent rent = what != null ? area.getRent() : region.getRent();
+            assertEquals(stranger.getUniqueId(), rent.getRenterId());
+            assertEquals(20, rent.getSecurityDeposit());
+            assertEquals(100, rent.getPrice());
+            region.setRent(offer());
+            area.setRent(offer());
+
+            // It is gone.
+            if (what != null) {
+                afterQuestion = () -> Homestead.SUBAREA_CACHE.remove(20L);
+                assertEquals(List.of("commands.rent.13"), rents(what, offer()));
+                Homestead.SUBAREA_CACHE.putOrUpdate(area);
+            }
+            afterQuestion = () -> Homestead.REGION_CACHE.remove(10L);
+            assertEquals(List.of("commands.rent.13"), rents(what, offer()));
+            assertEquals(380, balance(stranger));
+            Homestead.REGION_CACHE.putOrUpdate(region);
+            held = null;
+        }
+    }
+
+    @Test
+    void aRenterLeavesOnce() throws Exception {
+        SeRent rent = rented(stranger);
+        assertTrue(rent.clearRenter());
+        assertFalse(rent.hasRenter());
+        assertFalse(rent.clearRenter());
+        assertTrue(Modifier.isSynchronized(SeRent.class.getMethod("clearRenter").getModifiers()));
+    }
+
+    /** A rent that another thread ends after the first question. */
+    private SeRent endsMeanwhile() {
+        SeRent rent = Mockito.spy(rented(stranger));
+        Mockito.when(rent.getSecurityDeposit()).thenAnswer(call -> {
+            if (rent.clearRenter()) PlayerBank.deposit(stranger, 20);
+            return 20.0;
+        });
+        return rent;
+    }
+
+    @Test
+    void theDepositComesBackOnce() {
+        SubArea area = area();
+        for (boolean meanwhile : new boolean[]{true, false}) {
+            for (SubArea what : new SubArea[]{area, null}) {
+                for (String how : List.of("time", "handleCancelRent", "handleEndRent")) {
+                    balances.clear();
+                    region.setRent(offer());
+                    area.setRent(offer());
+                    SeRent rent = meanwhile ? endsMeanwhile() : rented(stranger);
+                    if (what != null) what.setRent(rent);
+                    else region.setRent(rent);
+                    try (MockedConstruction<RentConfigMenu> ignored = Mockito.mockConstruction(RentConfigMenu.class)) {
+                        if (how.equals("time")) RegionRent.trigger();
+                        else click(RentConfigMenu.class, how, owner, region, what);
+                    }
+                    assertEquals(20, balance(stranger), how + " " + meanwhile + " " + what);
+                    assertFalse(rent.hasRenter());
+                }
+            }
+        }
+    }
+
+    // ---- wars ----
+
+    @Test
+    void aPrizeIsWhatTheLoserHas() {
+        War war = new War(50, "w", "w", "", List.of(12L), 100, 1, null, 0, 0, 0, 0);
+        for (int bank : new int[]{30, 300}) {
+            region.setBank(bank);
+            neighbour.setBank(1);
+            WarManager.payPrize(war, region, neighbour);
+            assertEquals(1 + Math.min(bank, 100), neighbour.getBank());
+            assertEquals(Math.max(0, bank - 100), region.getBank());
+        }
+        war.setPrize(0);
+        WarManager.payPrize(war, region, neighbour);
+        assertEquals(200, region.getBank());
+
+        // The winner is being deleted.
+        war.setPrize(100);
+        neighbour.closeBank();
+        WarManager.payPrize(war, region, neighbour);
+        assertEquals(200, region.getBank());
+        assertEquals(0, neighbour.getBank());
+        assertEquals(0, balance(owner));
+    }
+
+    @Test
+    void aPrizeOfTwoDeletedRegionsGoesToTheOwner() {
+        War war = new War(50, "w", "w", "", List.of(12L), 100, 1, null, 0, 0, 0, 0);
+        region.setBank(300);
+        neighbour.closeBank();
+        Region loser = Mockito.spy(region);
+        Mockito.doAnswer(call -> {
+            double taken = (double) call.callRealMethod();
+            if (taken == 100) loser.closeBank();
+            return taken;
+        }).when(loser).takeFromBank(Mockito.anyDouble());
+        WarManager.payPrize(war, loser, neighbour);
+        assertEquals(100, balance(owner));
+    }
+
+    @Test
+    void aDeathPaysThePrizeTheSameWay() {
+        Mockito.when(config.isWarsEnabled()).thenReturn(true);
+        region.setBank(300);
+        neighbour.closeBank();
+        Homestead.WAR_CACHE.putOrUpdate(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
+        PlayerDeathEvent event = Mockito.mock(PlayerDeathEvent.class);
+        Mockito.when(event.getEntity()).thenReturn(owner);
+        new PlayerDeathListener().onPlayerDeath(event);
+        assertNull(WarManager.findWar(50));
+        assertTrue(said.contains("common.war_player_winner"));
+        assertEquals(300, region.getBank());
+        assertEquals(0, neighbour.getBank());
+        assertTrue(RegionManager.findRegion(10) == region);
+    }
+
+    @Test
+    void aRegionLeavesAWarOnce() {
+        War war = Mockito.spy(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
+        Homestead.WAR_CACHE.putOrUpdate(war);
+        assertSame(war, WarManager.removeRegionFromWar(10));
+        assertEquals(List.of(12L), war.getRegionIds());
+        assertFalse(war.removeRegionId(10));
+        // Another thread still saw it there.
+        Mockito.when(war.getRegionIds()).thenReturn(List.of(10L, 12L));
+        assertNull(WarManager.removeRegionFromWar(10));
+    }
+}

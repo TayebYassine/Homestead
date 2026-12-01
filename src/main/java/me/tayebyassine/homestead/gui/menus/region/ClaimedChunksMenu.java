@@ -203,10 +203,7 @@ public final class ClaimedChunksMenu {
             Homestead.callEvent(unclaimEvent);
             if (unclaimEvent.isCancelled()) return;
 
-            int before = ChunkManager.getChunksOfRegion(region).size();
-            ChunkManager.unclaimChunk(region.getUniqueId(), bukkitChunk);
-
-            if (ChunkManager.getChunksOfRegion(region).size() < before) {
+            if (ChunkManager.unclaimChunk(region.getUniqueId(), bukkitChunk) == null) {
                 double chunkPrice = Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice();
                 if (chunkPrice > 0) PlayerBank.deposit(region.getOwner(), chunkPrice);
             }

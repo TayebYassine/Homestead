@@ -104,6 +104,7 @@ public final class UnclaimCommand extends CommandBuilder {
         } else {
             switch (error) {
                 case REGION_NOT_FOUND -> Messages.send(player, "commands.unclaim.6");
+                case CHUNK_NOT_FOUND -> Messages.send(player, "commands.unclaim.3");
                 case CHUNK_WOULD_SPLIT_REGION -> Messages.send(player, "commands.unclaim.7");
             }
         }

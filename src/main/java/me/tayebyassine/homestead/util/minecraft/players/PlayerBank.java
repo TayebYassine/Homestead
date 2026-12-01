@@ -27,11 +27,17 @@ public final class PlayerBank {
         Homestead.VAULT.getEconomy().deposit(player, amount);
     }
 
-    public static void withdraw(OfflinePlayer player, double amount) {
-        if (!Homestead.VAULT.isEconomyReady() || amount <= 0) {
-            return;
+    /**
+     * Takes money from a player.
+     *
+     * @return {@code true} if the player paid the amount
+     */
+    public static boolean withdraw(OfflinePlayer player, double amount) {
+        if (amount <= 0) {
+            return true;
         }
 
-        Homestead.VAULT.getEconomy().withdraw(player, amount);
+        return Double.isFinite(amount) && Homestead.VAULT.isEconomyReady()
+                && Homestead.VAULT.getEconomy().withdraw(player, amount);
     }
 }

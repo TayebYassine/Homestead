@@ -98,7 +98,10 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        PlayerBank.withdraw(player, amount);
+        if (!PlayerBank.withdraw(player, amount)) {
+            Messages.send(player, "commands.deposit.7");
+            return true;
+        }
 
         // Another player filled the bank, or the region is being deleted.
         if (!region.addToBank(amount, limit)) {
