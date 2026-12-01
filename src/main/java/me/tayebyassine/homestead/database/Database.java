@@ -154,13 +154,59 @@ public final class Database {
         }, previous);
     }
 
+    /**
+     * Replace the connection of the plugin, and import the data if that was never done.
+     *
+     * @param provider the database provider
+     * @return {@code true} if the data was imported now
+     * @throws Exception if the connection or the import fails; the current connection is kept then
+     */
+    public static boolean reconnect(Driver provider) throws Exception {
+        synchronized (LOCK) {
+            boolean firstImport = !imported;
+
+            Homestead.database = open(provider, Homestead.database);
+
+            return firstImport;
+        }
+    }
+
+    /**
+     * Store the caches a last time and close the connection of the plugin.
+     */
+    public static void shutdown() {
+        // Under the lock, so that a reconnect in progress cannot replace the connection afterwards.
+        synchronized (LOCK) {
+            if (Homestead.database == null) {
+                return;
+            }
+
+            Logger.info("Closing database connection...");
+
+            try {
+                Homestead.database.exportFromCache();
+            } catch (Exception e) {
+                Logger.error(e);
+            }
+
+            try {
+                Homestead.database.closeConnection();
+            } catch (Exception e) {
+                Logger.error(e);
+            }
+        }
+    }
+
     static Database open(Callable<Database> opener, Database previous) throws Exception {
         synchronized (LOCK) {
             Database database = opener.call();
 
-            if (imported && previous != null) {
-                database.knownIds.putAll(previous.knownIds);
-                previous.connectionSource.closeQuietly();
+            if (imported) {
+                if (previous != null) {
+                    database.knownIds.putAll(previous.knownIds);
+                    previous.connectionSource.closeQuietly();
+                }
+
                 return database;
             }
 
@@ -169,6 +215,11 @@ public final class Database {
             } catch (Exception e) {
                 database.connectionSource.closeQuietly();
                 throw e;
+            }
+
+            // A connection whose import failed, or that was cleared afterwards.
+            if (previous != null) {
+                previous.connectionSource.closeQuietly();
             }
 
             return database;

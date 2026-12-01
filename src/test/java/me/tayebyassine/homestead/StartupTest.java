@@ -17,6 +17,7 @@ import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
 import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import com.j256.ormlite.support.ConnectionSource;
 import org.bukkit.*;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -24,6 +25,7 @@ import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.CleanupMode;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
@@ -34,6 +36,8 @@ import java.nio.file.Path;
 import java.sql.*;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -74,6 +78,7 @@ class StartupTest {
     @BeforeEach
     void stored() throws Exception {
         start();
+        Fixture.imported(false);
         Homestead.database = Database.open(Driver.SQLITE, null);
         fill();
         Homestead.database.exportFromCache();
@@ -155,6 +160,115 @@ class StartupTest {
         assertEquals(2, Homestead.REGION_CACHE.size());
         Homestead.database.exportFromCache();
         assertEquals(2, regions("a.db"));
+    }
+
+    private void store() throws Exception {
+        Method method = Homestead.class.getDeclaredMethod("storeData");
+        method.setAccessible(true);
+        method.invoke(Homestead.getInstance());
+    }
+
+    private Thread thread(Executable task) {
+        Thread thread = new Thread(() -> assertDoesNotThrow(task));
+        thread.start();
+        return thread;
+    }
+
+    /** The next connection waits for the second latch, after it has released the first one. */
+    private CountDownLatch[] slowConnection() {
+        CountDownLatch[] latches = {new CountDownLatch(1), new CountDownLatch(1)};
+        String file = folder.resolve("a.db").toString();
+        Mockito.when(config.getString("database.sqlite")).thenAnswer(call -> {
+            latches[0].countDown();
+            assertTrue(latches[1].await(10, TimeUnit.SECONDS));
+            return file;
+        }).thenReturn(file);
+        return latches;
+    }
+
+    private static ConnectionSource spyConnection(Database database) throws Exception {
+        java.lang.reflect.Field field = Database.class.getDeclaredField("connectionSource");
+        field.setAccessible(true);
+        ConnectionSource source = Mockito.spy((ConnectionSource) field.get(database));
+        field.set(database, source);
+        return source;
+    }
+
+    @Test
+    void runsOfTheTimerNeverOverlap() throws Exception {
+        CountDownLatch[] latches = slowConnection();
+        Thread first = thread(this::store);
+        assertTrue(latches[0].await(5, TimeUnit.SECONDS));
+        Thread second = thread(this::store);
+        second.join(2000);
+        assertFalse(second.isAlive());
+        assertTrue(first.isAlive());
+        latches[1].countDown();
+        first.join(5000);
+        Mockito.verify(config, Mockito.times(1)).getDatabaseProvider();
+        assertEquals(1, Homestead.REGION_CACHE.size());
+    }
+
+    @Test
+    void aReconnectThatWaitedKeepsTheImportAndClosesTheConnectionBefore() throws Exception {
+        CountDownLatch inside = new CountDownLatch(1);
+        CountDownLatch go = new CountDownLatch(1);
+        ConnectionSource[] before = new ConnectionSource[1];
+        String file = folder.resolve("a.db").toString();
+        Mockito.when(config.getString("database.sqlite")).thenAnswer(call -> {
+            inside.countDown();
+            assertTrue(go.await(10, TimeUnit.SECONDS));
+            return file;
+        }).thenAnswer(call -> {
+            before[0] = spyConnection(Homestead.database);
+            Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
+            return file;
+        }).thenReturn(file);
+        Thread first = thread(() -> Database.reconnect(Driver.SQLITE));
+        assertTrue(inside.await(5, TimeUnit.SECONDS));
+        Thread second = thread(() -> Database.reconnect(Driver.SQLITE));
+        second.join(500);
+        go.countDown();
+        first.join(5000);
+        second.join(5000);
+        assertEquals(2, Homestead.REGION_CACHE.size());
+        assertNotNull(before[0]);
+        Mockito.verify(before[0]).closeQuietly();
+    }
+
+    @Test
+    void theImportedCachesAreNeverClearedByAConnection() throws Exception {
+        reconnect();
+        Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
+        Database.open(Driver.SQLITE, null).closeConnection();
+        assertEquals(2, Homestead.REGION_CACHE.size());
+    }
+
+    @Test
+    void disableClosesTheConnectionOfAReconnectInProgress() throws Exception {
+        CountDownLatch[] latches = slowConnection();
+        Thread first = thread(this::store);
+        assertTrue(latches[0].await(5, TimeUnit.SECONDS));
+        Thread stop = thread(this::disable);
+        stop.join(500);
+        latches[1].countDown();
+        first.join(5000);
+        stop.join(5000);
+        assertNotNull(Homestead.database);
+        java.lang.reflect.Field closed = Database.class.getDeclaredField("closed");
+        closed.setAccessible(true);
+        assertTrue(closed.getBoolean(Homestead.database));
+        assertEquals(1, regions("a.db"));
+    }
+
+    @Test
+    void aRunThatWaitedForTheStopSaysNothing() throws Exception {
+        reconnect();
+        ProtectionMode.end();
+        Mockito.when(Homestead.getInstance().isEnabled()).thenReturn(true, false);
+        Database.clearCaches();
+        store();
+        assertFalse(ProtectionMode.isEnabled());
     }
 
     @Test

@@ -85,6 +85,7 @@ class DatabaseImportTest {
         Fixture.reset();
         OfflinePlayer unknown = Mockito.mock(OfflinePlayer.class);
         Mockito.when(Bukkit.getServer().getOfflinePlayer(Mockito.any(UUID.class))).thenReturn(unknown);
+        Fixture.imported(false);
         Database database = Database.open(this::database, null);
         fill(1000);
         fill(2000);
