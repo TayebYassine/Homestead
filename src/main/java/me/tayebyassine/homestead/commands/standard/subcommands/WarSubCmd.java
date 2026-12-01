@@ -267,12 +267,12 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!WarManager.isRegionInWar(region.getUniqueId())) {
+        War war = WarManager.findWarByRegion(region.getUniqueId());
+
+        if (war == null) {
             Messages.send(player, "commands.war.15");
             return true;
         }
-
-        War war = WarManager.findWarByRegion(region.getUniqueId());
 
         final List<OfflinePlayer> warMembers = List.copyOf(WarManager.getMembersOfWar(war.getUniqueId()));
 

@@ -388,9 +388,8 @@ public final class BanManager {
     }
 
     /**
-     * Removes all ban entries with invalid references:<br>
-     * - Players whose UUID no longer maps to a known player<br>
-     * - Regions that no longer exist
+     * Removes all ban entries whose region no longer exists. A player whose name is not
+     * known now may be known again later.
      *
      * @return number of corrupted entries removed
      */
@@ -398,12 +397,8 @@ public final class BanManager {
         List<Long> toRemove = new ArrayList<>();
 
         for (RegionBan ban : Homestead.BAN_CACHE.getAll()) {
-            OfflinePlayer player = ban.getPlayer();
-
             boolean invalidRegion = ban.getRegion() == null;
-            boolean invalidPlayer = player == null || player.getName() == null;
-
-            if (invalidRegion || invalidPlayer) {
+            if (invalidRegion) {
                 toRemove.add(ban.getUniqueId());
             }
         }

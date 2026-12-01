@@ -39,11 +39,11 @@ public final class PlayerDeathListener implements Listener {
         List<Region> ownedRegions = RegionManager.getRegionsOwnedByPlayer(victim);
 
         for (Region region : ownedRegions) {
-            if (!WarManager.isRegionInWar(region.getUniqueId())) {
+            War war = WarManager.findWarByRegion(region.getUniqueId());
+
+            if (war == null) {
                 continue;
             }
-
-            War war = WarManager.findWarByRegion(region.getUniqueId());
 
             if (WarManager.isOwnershipWar(war)) {
                 handleOwnershipWarDeath(war, victim, killer, event);

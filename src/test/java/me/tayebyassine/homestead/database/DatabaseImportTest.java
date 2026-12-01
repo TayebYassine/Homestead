@@ -805,6 +805,33 @@ class DatabaseImportTest {
         Homestead.REGION_CACHE.get(1000L).setLocation(new Location(world, 5, 6, 7));
         database.exportFromCache();
         assertTrue(text("SELECT location FROM regions WHERE id = 1000").contains(",5.0,6.0,7.0"));
+
+        // Known as soon as the world is there, and gone when it is taken away.
+        assertEquals(raw, Homestead.REGION_CACHE.get(1000L).getWelcomeSign().serialize());
+        Homestead.REGION_CACHE.get(1000L).setWelcomeSign(null);
+        Homestead.REGION_CACHE.get(1000L).resetLocation();
+        database.exportFromCache();
+        assertNull(text("SELECT location FROM regions WHERE id = 1000"));
+        assertNull(text("SELECT welcomeSign FROM regions WHERE id = 1000"));
+    }
+
+    @Test
+    void aHomeOfAnUnloadedWorldThatIsGivenUpDoesNotComeBack() throws Exception {
+        String raw = WORLD + ",1.0,64.0,1.0,0.0,0.0";
+        sql("UPDATE regions SET location = '" + raw + "', welcomeSign = '" + raw + "' WHERE id = 1000");
+        Database database = Database.open(this::database, null);
+        assertNull(Homestead.REGION_CACHE.get(1000L).getWelcomeSign());
+        Homestead.REGION_CACHE.get(1000L).setWelcomeSign(null);
+        for (RegionChunk chunk : List.copyOf(Homestead.CHUNK_CACHE.getAll())) Homestead.CHUNK_CACHE.remove(chunk.getUniqueId());
+        Homestead.REGION_INDEXED_CHUNK_CACHE.clear();
+        RegionChunk claim = new RegionChunk(9999, 1000, WORLD, 0, 0, 1, false);
+        Homestead.CHUNK_CACHE.putOrUpdate(claim);
+        Homestead.REGION_INDEXED_CHUNK_CACHE.add(claim);
+        Homestead.POSITION_INDEXED_CHUNK_CACHE.add(claim);
+        me.tayebyassine.homestead.managers.ChunkManager.removeRandomChunk(1000);
+        database.exportFromCache();
+        assertNull(text("SELECT location FROM regions WHERE id = 1000"));
+        assertNull(text("SELECT welcomeSign FROM regions WHERE id = 1000"));
     }
 
     @Test

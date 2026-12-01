@@ -820,14 +820,125 @@ class StartupTest {
         }
     }
 
+    private void sqlA(String... lines) throws Exception {
+        try (Connection c = DriverManager.getConnection(url("a.db")); Statement s = c.createStatement()) {
+            for (String line : lines) s.executeUpdate(line);
+        }
+    }
+
+    @Test
+    void whatIsNotKnownNowIsKept() throws Exception {
+        // Neither the name of the owner nor the world is known.
+        String place = WORLD + ",1.0,64.0,1.0,0.0,0.0";
+        sqlA("UPDATE regions SET location = '" + place + "', welcomeSign = '" + place + "', bank = 7",
+                "INSERT INTO region_chunks SELECT 1002, 77, worldId, 5, 5, claimedAt, 0 FROM region_chunks",
+                "INSERT INTO region_chunks SELECT 1003, regionId, worldId, 6, 6, claimedAt, 0 FROM region_chunks WHERE id = 1001");
+        List<String> lines = new java.util.ArrayList<>();
+        try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class, call -> {
+            if (call.getMethod().getName().equals("warning")) lines.add(call.getArguments()[0].toString());
+            return null;
+        })) {
+            enable();
+        }
+        assertTrue(Database.isImported());
+        assertEquals(7, Homestead.REGION_CACHE.get(1000L).getBank());
+        assertEquals(java.util.Set.of(1001L, 1003L), Homestead.CHUNK_CACHE.keySet(), "only the row without a region goes");
+        assertEquals(1, lines.stream().filter(line -> line.startsWith("1 owners or members") && line.contains(" 5 chunks, homes or signs")).count(), lines.toString());
+        Homestead.database.exportFromCache();
+        try (Connection c = DriverManager.getConnection(url("a.db")); Statement s = c.createStatement();
+             ResultSet r = s.executeQuery("SELECT location, welcomeSign FROM regions")) {
+            assertTrue(r.next());
+            assertEquals(place, r.getString(1));
+            assertEquals(place, r.getString(2));
+        }
+    }
+
+    @Test
+    void peopleWhoseNameIsNotKnownAreKept() throws Exception {
+        reconnect();
+        UUID id = new UUID(6, 6);
+        Homestead.MEMBER_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.RegionMember(1, id, me.tayebyassine.homestead.models.RegionMember.LinkageType.REGION, 1000, 0, 0, 1, 1));
+        Homestead.SUBAREA_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.SubArea(40, 1000, "a", new UUID(3, 3),
+                new me.tayebyassine.homestead.models.serialize.SeBlock(WORLD, 0, 0, 0), new me.tayebyassine.homestead.models.serialize.SeBlock(WORLD, 5, 9, 5), 0, null, 1));
+        Homestead.MEMBER_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.RegionMember(2, id, me.tayebyassine.homestead.models.RegionMember.LinkageType.SUBAREA, 40, 0, 0, 1, 1));
+        Homestead.BAN_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.RegionBan(3, 1000, id, "", 1));
+        Homestead.INVITE_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.RegionInvite(4, 1000, id, 1));
+        Homestead.RATE_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.RegionRate(5, 1000, id, 3, 1));
+        List<java.util.function.IntSupplier> passes = List.of(
+                me.tayebyassine.homestead.managers.RegionManager::cleanupInvalidRegions, me.tayebyassine.homestead.managers.SubAreaManager::cleanupInvalidSubAreas,
+                ChunkManager::cleanupInvalidChunks, me.tayebyassine.homestead.managers.MemberManager::cleanupInvalidMembers,
+                me.tayebyassine.homestead.managers.BanManager::cleanupInvalidBans, me.tayebyassine.homestead.managers.InviteManager::cleanupInvalidInvites,
+                me.tayebyassine.homestead.managers.RateManager::cleanupInvalidRatings);
+        for (java.util.function.IntSupplier pass : passes) assertEquals(0, pass.getAsInt());
+        assertEquals(2, Homestead.MEMBER_CACHE.size());
+
+        // Without its region or its owner, it goes.
+        Homestead.REGION_CACHE.putOrUpdate(new Region(1000, "a", null, 1));
+        Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
+        Homestead.REGION_CACHE.remove(1000L);
+        Homestead.REGION_CACHE.putOrUpdate(new Region(3000, "c", null, 1));
+        int[] gone = passes.stream().mapToInt(java.util.function.IntSupplier::getAsInt).toArray();
+        assertArrayEquals(new int[]{1, 1, 1, 2, 1, 1, 1}, gone);
+        assertEquals(java.util.Set.of(2000L), Homestead.REGION_CACHE.keySet());
+        assertTrue(Homestead.MEMBER_CACHE.isEmpty());
+    }
+
+    @Test
+    void aFailedExportIsTriedAgainSoon() throws Exception {
+        reconnect();
+        Homestead plugin = Homestead.getInstance();
+        Homestead.database = Mockito.spy(Homestead.database);
+        Mockito.doThrow(new SQLException("gone")).when(Homestead.database).exportFromCache();
+        Database failing = Homestead.database;
+        ArgumentCaptor<Runnable> again = ArgumentCaptor.forClass(Runnable.class);
+        ArgumentCaptor<Integer> seconds = ArgumentCaptor.forClass(Integer.class);
+        for (int i = 0; i < 3; i++) {
+            Homestead.database = failing;
+            if (i == 0) store();
+            else again.getValue().run();
+            Mockito.verify(plugin, Mockito.times(Math.min(i + 1, 2))).runAsyncTaskLater(again.capture(), seconds.capture());
+            assertFalse(Database.acceptsChanges());
+        }
+        assertEquals(30, seconds.getValue());
+        assertEquals(10, seconds.getAllValues().getFirst());
+
+        // A good one, then the next failure starts over.
+        again.getValue().run();
+        assertTrue(Database.acceptsChanges());
+        Mockito.verify(plugin, Mockito.times(2)).runAsyncTaskLater(Mockito.any(), Mockito.anyInt());
+        Homestead.database = failing;
+        store();
+        Mockito.verify(plugin, Mockito.times(2)).runAsyncTaskLater(Mockito.any(), Mockito.eq(10));
+    }
+
+    @Test
+    void protectionModeSaysWhatIsRefusedAndWhy() throws Exception {
+        reconnect();
+        CommandSender sender = Mockito.mock(CommandSender.class);
+        new ProtectionModeSubCmd().onExecution(sender, new String[0]);
+        Mockito.verify(sender, Mockito.never()).sendMessage(Mockito.anyString());
+        Database.setExportFailing(true);
+        new ProtectionModeSubCmd().onExecution(sender, new String[0]);
+        Mockito.verify(sender).sendMessage(Database.NOT_STORED_MESSAGE);
+        ProtectionMode.enable();
+        new ProtectionModeSubCmd().onExecution(sender, new String[]{"off"});
+        assertFalse(ProtectionMode.isEnabled());
+        Mockito.verify(sender, Mockito.times(2)).sendMessage(Database.NOT_STORED_MESSAGE);
+        Database.setExportFailing(false);
+        for (String message : new String[]{Database.NOT_IMPORTED_MESSAGE, Database.NOT_STORED_MESSAGE, Database.UNSAVED_FILES_MESSAGE}) {
+            assertTrue(message.contains("changed: "), message);
+        }
+    }
+
     @Test
     void theStartLooksForFilesBeforeItCleansUp() throws Exception {
         java.nio.file.Path file = folder.resolve("unsaved-20260101-000000.db");
         java.nio.file.Files.writeString(file, "");
+        sqlA("DELETE FROM regions");
         enable();
         assertTrue(Database.isImported());
         assertFalse(Database.acceptsChanges());
-        // Its world is not there.
+        // Its region is not there.
         assertEquals(1, Homestead.CHUNK_CACHE.size());
 
         ArgumentCaptor<Runnable> tasks = ArgumentCaptor.forClass(Runnable.class);
@@ -991,6 +1102,12 @@ class StartupTest {
         assertFalse(java.nio.file.Files.exists(folder.resolve("b.db")));
         task.run();
         assertEquals(1, regions("b.db"));
+        try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class)) {
+            task.run();
+            org.mockito.InOrder order = Mockito.inOrder(made.constructed().getFirst());
+            order.verify(made.constructed().getFirst()).replaceContents();
+            order.verify(made.constructed().getFirst()).closeConnection();
+        }
     }
 
     @Test

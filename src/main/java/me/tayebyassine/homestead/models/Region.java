@@ -246,9 +246,19 @@ public final class Region {
     /**
      * Get the region's set location (spawn/home point).
      *
-     * @return the location, or {@code null} if not set
+     * @return the location, or {@code null} if not set or its world is not loaded
      */
     public @Nullable SeLocation getLocation() {
+        SeLocation location = this.location;
+        return location == null || location.getWorld() == null ? null : location;
+    }
+
+    /**
+     * Get the region's set location, also in a world that is not loaded.
+     *
+     * @return the location, or {@code null} if not set
+     */
+    public @Nullable SeLocation getStoredLocation() {
         return location;
     }
 
@@ -646,9 +656,19 @@ public final class Region {
     /**
      * Get the welcome sign location.
      *
-     * @return the sign location, or {@code null} if not set
+     * @return the sign location, or {@code null} if not set or its world is not loaded
      */
     public @Nullable SeLocation getWelcomeSign() {
+        SeLocation sign = this.welcomeSign;
+        return sign == null || sign.getWorld() == null ? null : sign;
+    }
+
+    /**
+     * Get the welcome sign location, also in a world that is not loaded.
+     *
+     * @return the sign location, or {@code null} if not set
+     */
+    public @Nullable SeLocation getStoredWelcomeSign() {
         return welcomeSign;
     }
 

@@ -5,7 +5,6 @@ import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.integrations.FastAsyncWorldEditAPI;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.models.*;
-import me.tayebyassine.homestead.models.serialize.SeLocation;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -844,41 +843,48 @@ public final class RegionManager {
     }
 
     /**
-     * Removes all regions with invalid references:<br>
-     * - Owners whose UUID no longer maps to a known player<br>
-     * - Worlds that no longer exist (for spawn location and welcome sign)<br><br>
-     * Also cleans invalid spawn locations and welcome signs.
+     * Removes all regions without an owner. An owner whose name is not known, or
+     * a world that is not loaded now, may be there again later: nothing is
+     * deleted or reset, one warning says how many there are.
      *
-     * @return number of corrupted regions removed + fixes applied
+     * @return number of corrupted regions removed
      */
     public static int cleanupInvalidRegions() {
         List<Long> toRemove = new ArrayList<>();
-        int fixes = 0;
+        int names = 0;
+        int places = 0;
 
         for (Region region : getAll()) {
-            OfflinePlayer owner = region.getOwner();
-            if (owner == null || owner.getName() == null) {
+            if (region.getOwnerId() == null) {
                 toRemove.add(region.getUniqueId());
                 continue;
             }
 
-            SeLocation spawnLoc = region.getLocation();
-            if (spawnLoc != null && spawnLoc.toBukkit() == null) {
-                region.resetLocation();
-                fixes++;
-            }
+            OfflinePlayer owner = region.getOwner();
 
-            SeLocation welcomeSignLoc = region.getWelcomeSign();
-            if (welcomeSignLoc != null && welcomeSignLoc.toBukkit() == null) {
-                region.setWelcomeSign(null);
-                fixes++;
-            }
+            if (owner == null || owner.getName() == null) names++;
+            if (region.getLocation() != region.getStoredLocation()) places++;
+            if (region.getWelcomeSign() != region.getStoredWelcomeSign()) places++;
+        }
+
+        for (RegionMember member : Homestead.MEMBER_CACHE.getAll()) {
+            OfflinePlayer player = member.getPlayer();
+
+            if (player == null || player.getName() == null) names++;
+        }
+
+        for (RegionChunk chunk : ChunkManager.getAll()) {
+            if (chunk.getWorld() == null) places++;
+        }
+
+        if (names + places > 0) {
+            Logger.warning(names + " owners or members whose name is not known and " + places + " chunks, homes or signs of worlds that are not loaded: they are kept.");
         }
 
         for (Long id : toRemove) {
             deleteRegion(id);
         }
-        return toRemove.size() + fixes;
+        return toRemove.size();
     }
 
     public enum RegionSorting {

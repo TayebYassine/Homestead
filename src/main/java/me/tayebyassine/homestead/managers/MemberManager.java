@@ -740,9 +740,9 @@ public final class MemberManager {
 
     /**
      * Removes all member entries with invalid references:<br>
-     * - Players whose UUID no longer maps to a known player<br>
      * - Regions that no longer exist (for REGION linkage)<br>
      * - Sub-areas that no longer exist (for SUBAREA linkage)<br>
+     * A player whose name is not known now may be known again later.
      *
      * @return number of corrupted members removed
      */
@@ -750,10 +750,6 @@ public final class MemberManager {
         List<Long> toRemove = new ArrayList<>();
 
         for (RegionMember member : Homestead.MEMBER_CACHE.getAll()) {
-            OfflinePlayer player = member.getPlayer();
-
-            boolean invalidPlayer = player == null || player.getName() == null;
-
             boolean invalidLinkage = false;
             if (member.getLinkageType() == RegionMember.LinkageType.REGION) {
                 invalidLinkage = member.getRegion() == null;
@@ -761,7 +757,7 @@ public final class MemberManager {
                 invalidLinkage = member.getSubArea() == null;
             }
 
-            if (invalidPlayer || invalidLinkage) {
+            if (invalidLinkage) {
                 toRemove.add(member.getUniqueId());
             }
         }

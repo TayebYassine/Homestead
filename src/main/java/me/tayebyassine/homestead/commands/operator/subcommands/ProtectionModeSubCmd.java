@@ -23,6 +23,8 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
     public boolean onExecution(CommandSender sender, String[] args) {
         if (args.length == 0) {
             Messages.send(sender, "commands.op_protectionmode.4", ProtectionMode.isEnabled() ? "enabled" : "disabled");
+            // Also without protection mode, changes may be refused.
+            Database.refusesChanges(sender);
             return true;
         }
 
@@ -54,6 +56,7 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
             Messages.send(sender, "commands.op_protectionmode.1");
         } else {
             Messages.send(sender, "commands.op_protectionmode.2");
+            Database.refusesChanges(sender);
         }
 
         return true;

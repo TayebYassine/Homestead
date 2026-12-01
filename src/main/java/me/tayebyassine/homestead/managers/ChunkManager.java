@@ -234,7 +234,7 @@ public final class ChunkManager {
             });
         }
 
-        SeLocation location = region.getLocation();
+        SeLocation location = region.getStoredLocation();
 
         if (location != null && worldId.equals(location.getWorldId())
                 && (int) Math.floor(location.getX()) >> 4 == x && (int) Math.floor(location.getZ()) >> 4 == z) {
@@ -1006,25 +1006,16 @@ public final class ChunkManager {
     }
 
     /**
-     * Removes all claimed chunks with invalid references:<br>
-     * - Worlds that no longer exist<br>
-     * - Regions that no longer exist<br><br>
-     * Also cleans orphaned force-loaded chunks.
+     * Removes all claimed chunks whose region no longer exists. A world that is
+     * not loaded now may be loaded later: its chunks stay.
      *
      * @return number of corrupted chunks removed
      */
     public static int cleanupInvalidChunks() {
-        Set<UUID> validWorlds = Bukkit.getWorlds().stream()
-                .map(World::getUID)
-                .collect(Collectors.toSet());
-
         List<Long> toRemove = new ArrayList<>();
 
         for (RegionChunk chunk : getAll()) {
-            boolean invalidWorld = !validWorlds.contains(chunk.getWorldId());
-            boolean invalidRegion = chunk.getRegion() == null;
-
-            if (invalidWorld || invalidRegion) {
+            if (chunk.getRegion() == null) {
                 World world = chunk.getWorld();
                 if (world != null) {
                     PersistentChunkTicket.removePersistent(Homestead.getInstance(), world, chunk.getX(), chunk.getZ());

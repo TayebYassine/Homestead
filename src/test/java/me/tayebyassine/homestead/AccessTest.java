@@ -27,6 +27,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.inventory.Inventory;
 import org.junit.jupiter.api.*;
+import me.tayebyassine.homestead.managers.WarManager;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -271,6 +272,24 @@ class AccessTest {
         }
         run(new WarSubCmd(), "owner", "surrender");
         assertTrue(war.getRegionIds().size() < 2 || Homestead.WAR_CACHE.isEmpty());
+    }
+
+    @Test
+    void aWarMayEndAtTheSameMoment() {
+        RegionsFile config = Resources.get(ResourceType.Regions);
+        Mockito.when(config.isWarsEnabled()).thenReturn(true);
+        try (MockedStatic<WarManager> wars = Mockito.mockStatic(WarManager.class)) {
+            // It was there when somebody asked a moment before.
+            wars.when(() -> WarManager.isRegionInWar(Mockito.anyLong())).thenReturn(true);
+            run(new WarSubCmd(), "owner", "surrender");
+            messages.verify(() -> Messages.send(p("owner"), "commands.war.15"));
+
+            org.bukkit.event.entity.PlayerDeathEvent death = Mockito.mock(org.bukkit.event.entity.PlayerDeathEvent.class);
+            Player dead = p("owner");
+            Mockito.when(death.getEntity()).thenReturn(dead);
+            assertDoesNotThrow(() -> new me.tayebyassine.homestead.listeners.player.PlayerDeathListener().onPlayerDeath(death));
+            wars.verify(() -> WarManager.isOwnershipWar(Mockito.any()), Mockito.never());
+        }
     }
 
     // ---- target ----

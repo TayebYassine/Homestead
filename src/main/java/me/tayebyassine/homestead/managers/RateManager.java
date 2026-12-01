@@ -521,9 +521,8 @@ public final class RateManager {
     }
 
     /**
-     * Removes all ratings with invalid references:<br>
-     * - Players whose UUID no longer maps to a known player<br>
-     * - Regions that no longer exist
+     * Removes all ratings whose region no longer exists. A player whose name is not
+     * known now may be known again later.
      *
      * @return number of corrupted ratings removed
      */
@@ -531,12 +530,8 @@ public final class RateManager {
         List<Long> toRemove = new ArrayList<>();
 
         for (RegionRate rate : Homestead.RATE_CACHE.getAll()) {
-            OfflinePlayer player = rate.getPlayer();
-
             boolean invalidRegion = rate.getRegion() == null;
-            boolean invalidPlayer = player == null || player.getName() == null;
-
-            if (invalidRegion || invalidPlayer) {
+            if (invalidRegion) {
                 toRemove.add(rate.getUniqueId());
             }
         }

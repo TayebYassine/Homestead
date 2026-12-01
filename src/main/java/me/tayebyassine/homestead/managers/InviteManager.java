@@ -386,9 +386,8 @@ public final class InviteManager {
     }
 
     /**
-     * Removes all invites with invalid references:<br>
-     * - Players whose UUID no longer maps to a known player<br>
-     * - Regions that no longer exist
+     * Removes all invites whose region no longer exists. A player whose name is not
+     * known now may be known again later.
      *
      * @return number of corrupted invites removed
      */
@@ -396,12 +395,8 @@ public final class InviteManager {
         List<Long> toRemove = new ArrayList<>();
 
         for (RegionInvite invite : Homestead.INVITE_CACHE.getAll()) {
-            OfflinePlayer player = invite.getPlayer();
-
             boolean invalidRegion = invite.getRegion() == null;
-            boolean invalidPlayer = player == null || player.getName() == null;
-
-            if (invalidRegion || invalidPlayer) {
+            if (invalidRegion) {
                 toRemove.add(invite.getUniqueId());
             }
         }

@@ -103,6 +103,10 @@ public class Homestead extends JavaPlugin {
     private static TaskHandle MOVE_CHECK_TASK;
     private static final ReentrantLock STORING = new ReentrantLock();
 
+    // After how many seconds a failed export is tried again, then at the interval. Guarded by STORING.
+    private static final int[] RETRY_SECONDS = {10, 30};
+    private int failedExports = 0;
+
     /**
      * Get the snowflake ID generator used for unique region, chunk, and
      * sub-area identifiers.
@@ -952,6 +956,7 @@ public class Homestead extends JavaPlugin {
                 ProtectionMode.clearManualOverride();
 
                 Database.setExportFailing(false);
+                failedExports = 0;
                 ProtectionMode.endAutomatic();
             } catch (Exception | Error e) {
                 // The plugin was disabled while this run was waiting.
@@ -966,6 +971,11 @@ public class Homestead extends JavaPlugin {
                 Database.setExportFailing(true);
                 ProtectionMode.enable();
                 tryReconnectDatabase();
+
+                // Players can change nothing now: not only at the next run of the timer.
+                if (failedExports < RETRY_SECONDS.length) {
+                    runAsyncTaskLater(this::storeData, RETRY_SECONDS[failedExports++]);
+                }
             }
         } finally {
             STORING.unlock();

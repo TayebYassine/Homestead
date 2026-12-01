@@ -46,9 +46,9 @@ public final class Database {
             "region_rates", "region_invites", "region_banned_players",
             "subareas", "levels", "wars", "war_regions");
 
-    public static final String NOT_IMPORTED_MESSAGE = "§c[HOMESTEAD] The region data has not been loaded yet. Please try again later.";
+    public static final String NOT_IMPORTED_MESSAGE = "§c[HOMESTEAD] No region can be used or changed: the region data has not been loaded yet. Claims stay locked, loading is tried again by itself.";
     public static final String UNSAVED_FILES_MESSAGE = "§c[HOMESTEAD] Nothing can be changed: the last stop left data that has to be put back first. The console says how.";
-    public static final String NOT_STORED_MESSAGE = "§c[HOMESTEAD] The region data cannot be stored at the moment. Please try again later.";
+    public static final String NOT_STORED_MESSAGE = "§c[HOMESTEAD] Nothing can be claimed, unclaimed or changed: the region data cannot be stored in the database at the moment. Claims stay protected, storing is tried again by itself.";
 
     // Lengths of the columns of the strings that players write. A TEXT column holds 65535 bytes.
     private static final int VARCHAR_LENGTH = 255;
@@ -59,9 +59,7 @@ public final class Database {
      */
     private static final ReentrantLock LOCK = new ReentrantLock();
 
-    // Stored locations whose world was not loaded during the import.
-    private static final Map<Long, String> UNRESOLVED_LOCATIONS = new ConcurrentHashMap<>();
-    private static final Map<Long, String> UNRESOLVED_WELCOME_SIGNS = new ConcurrentHashMap<>();
+    // Stored rents that could not be read (completely) during the import.
     private static final Map<Long, UnresolvedRent> UNRESOLVED_RENTS = new ConcurrentHashMap<>();
     private static final Map<Long, UnresolvedRent> UNRESOLVED_AREA_RENTS = new ConcurrentHashMap<>();
 
@@ -477,8 +475,6 @@ public final class Database {
             imported = false;
             exportFailing = false;
 
-            UNRESOLVED_LOCATIONS.clear();
-            UNRESOLVED_WELCOME_SIGNS.clear();
             UNRESOLVED_RENTS.clear();
             UNRESOLVED_AREA_RENTS.clear();
 
@@ -608,17 +604,11 @@ public final class Database {
     }
 
     private static SeLocation parseSeLocation(String value) {
-        return value == null || value.isBlank() ? null : SeLocation.deserialize(value);
+        return value == null || value.isBlank() ? null : SeLocation.parse(value);
     }
 
-    private static SeLocation parseSeLocation(String value, long regionId, Map<Long, String> unresolved) {
-        SeLocation location = parseSeLocation(value);
-
-        if (location == null && value != null && !value.isBlank()) {
-            unresolved.put(regionId, value);
-        }
-
-        return location;
+    private static String serializeSeLocation(SeLocation location) {
+        return location == null ? null : location.serialize();
     }
 
     private static SeRent parseSeRent(String value, long id, Map<Long, UnresolvedRent> unresolved) {
@@ -1244,7 +1234,7 @@ public final class Database {
         entity.displayName = cut(region.getDisplayName(), VARCHAR_LENGTH);
         entity.description = cut(region.getDescription(), TEXT_LENGTH);
         entity.ownerId = region.getOwnerId().toString();
-        entity.location = region.getLocation() == null ? UNRESOLVED_LOCATIONS.get(entity.id) : region.getLocation().serialize();
+        entity.location = serializeSeLocation(region.getStoredLocation());
         entity.playerFlags = region.getPlayerFlags();
         entity.worldFlags = region.getWorldFlags();
         entity.taxes = region.getTaxes();
@@ -1254,7 +1244,7 @@ public final class Database {
         entity.rent = serializeRent(region.getRent(), entity.id, UNRESOLVED_RENTS);
         entity.weather = region.getWeather();
         entity.time = region.getTime();
-        entity.welcomeSign = region.getWelcomeSign() == null ? UNRESOLVED_WELCOME_SIGNS.get(entity.id) : region.getWelcomeSign().serialize();
+        entity.welcomeSign = serializeSeLocation(region.getStoredWelcomeSign());
         entity.upkeepAt = region.getUpkeepAt();
         entity.createdAt = region.getCreatedAt();
         return entity;
@@ -1264,7 +1254,7 @@ public final class Database {
         Region region = new Region(entity.id, entity.name, UUID.fromString(entity.ownerId), entity.createdAt);
         region.setDisplayName(entity.displayName);
         region.setDescription(entity.description);
-        region.setLocation(parseSeLocation(entity.location, entity.id, UNRESOLVED_LOCATIONS));
+        region.setLocation(parseSeLocation(entity.location));
         region.setPlayerFlags(entity.playerFlags);
         region.setWorldFlags(entity.worldFlags);
         region.setTaxes(entity.taxes);
@@ -1274,7 +1264,7 @@ public final class Database {
         region.setRent(parseSeRent(entity.rent, entity.id, UNRESOLVED_RENTS));
         region.setWeather(entity.weather);
         region.setTime(entity.time);
-        region.setWelcomeSign(parseSeLocation(entity.welcomeSign, entity.id, UNRESOLVED_WELCOME_SIGNS));
+        region.setWelcomeSign(parseSeLocation(entity.welcomeSign));
         region.setUpkeepAt(entity.upkeepAt);
         return region;
     }
