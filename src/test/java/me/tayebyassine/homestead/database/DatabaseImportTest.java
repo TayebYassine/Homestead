@@ -200,6 +200,29 @@ class DatabaseImportTest {
     }
 
     @Test
+    void failureWhileTheCachesAreFilledLeavesNothing() throws Exception {
+        Homestead.LEVEL_CACHE = Mockito.spy(Homestead.LEVEL_CACHE);
+        Mockito.doThrow(new IllegalStateException("test")).when(Homestead.LEVEL_CACHE).putAll(Mockito.anyList());
+        Database database = database();
+        assertThrows(IllegalStateException.class, database::importToCache);
+        assertTrue(Homestead.REGION_CACHE.isEmpty());
+        assertTrue(Homestead.MEMBER_CACHE.isEmpty());
+        assertTrue(Homestead.CHUNK_CACHE.isEmpty());
+        assertRows(2);
+    }
+
+    @Test
+    void reconnectClosesTheOldConnection() throws Exception {
+        Database first = Database.open(this::database, null);
+        java.lang.reflect.Field field = Database.class.getDeclaredField("connectionSource");
+        field.setAccessible(true);
+        com.j256.ormlite.support.ConnectionSource source = Mockito.spy((com.j256.ormlite.support.ConnectionSource) field.get(first));
+        field.set(first, source);
+        Database.open(this::database, first);
+        Mockito.verify(source).closeQuietly();
+    }
+
+    @Test
     void reconnectKeepsChangesAndPendingDeletes() throws Exception {
         Database first = Database.open(this::database, null);
         Homestead.REGION_CACHE.remove(1000L);

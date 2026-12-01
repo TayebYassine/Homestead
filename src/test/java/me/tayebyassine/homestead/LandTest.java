@@ -203,6 +203,26 @@ class LandTest {
     }
 
     @Test
+    void nothingStaysBehindInTheIndex() throws Exception {
+        java.lang.reflect.Field field = Homestead.MEMBER_CACHE.getClass().getDeclaredField("regions");
+        field.setAccessible(true);
+        java.util.Map<?, ?> index = (java.util.Map<?, ?>) field.get(Homestead.MEMBER_CACHE);
+        RegionMember a = member(1, 1, 10);
+        Homestead.MEMBER_CACHE.putOrUpdate(a);
+        a.setRegionId(20);
+        assertEquals(Set.of(20L), index.keySet(), "moved");
+        Homestead.MEMBER_CACHE.putOrUpdate(member(1, 1, 30));
+        assertEquals(Set.of(30L), index.keySet(), "replaced");
+        Homestead.MEMBER_CACHE.putIfAbsent(1L, member(1, 1, 40));
+        assertEquals(Set.of(30L), index.keySet(), "not stored");
+        Homestead.MEMBER_CACHE.remove(1L);
+        assertEquals(Set.of(), index.keySet(), "removed");
+        Homestead.MEMBER_CACHE.putOrUpdate(a);
+        Homestead.MEMBER_CACHE.clear();
+        assertEquals(Set.of(), index.keySet(), "cleared");
+    }
+
+    @Test
     void theListIsACopy() {
         Homestead.MEMBER_CACHE.putOrUpdate(member(1, 1, 10));
         List<RegionMember> list = MemberManager.getMembersOfRegion(10);

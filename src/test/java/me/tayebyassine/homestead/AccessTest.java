@@ -166,6 +166,17 @@ class AccessTest {
     }
 
     @Test
+    void nobodyBelongsToARemovedRegion() {
+        for (String name : List.of("owner", "op", "with")) {
+            assertTrue(PlayerUtility.belongsToRegion(region, p(name)), name);
+        }
+        Homestead.REGION_CACHE.remove(10L);
+        for (String name : List.of("owner", "op", "with")) {
+            assertFalse(PlayerUtility.belongsToRegion(region, p(name)), name);
+        }
+    }
+
+    @Test
     void chunkOfAMissingRegionIsClosed() {
         World world = Fixture.world(WORLD);
         Chunk chunk = Mockito.mock(Chunk.class);
@@ -367,6 +378,10 @@ class AccessTest {
         RegionRate rate = new RegionRate(55, 10, new UUID(1, 5), 1, 1);
         rate.setRate(2);
         assertTrue(Homestead.RATE_CACHE.isEmpty());
+        SubArea area = new SubArea(56, 10, "s", WORLD, Mockito.mock(me.tayebyassine.homestead.models.serialize.SeBlock.class),
+                Mockito.mock(me.tayebyassine.homestead.models.serialize.SeBlock.class), 0, new SeRent(), 1);
+        area.setName("other");
+        assertTrue(Homestead.SUBAREA_CACHE.isEmpty());
     }
 
     @Test

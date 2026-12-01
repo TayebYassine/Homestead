@@ -249,6 +249,18 @@ class MenuAccessTest {
         else ((PaginationMenu) menu).onInventoryClick(event);
     }
 
+    @Test
+    void everyClickInAListIsCheckedAgain() {
+        RegionInvite invite = new RegionInvite(40, 10, new UUID(1, 1), 1);
+        Homestead.INVITE_CACHE.putOrUpdate(invite);
+        new InvitedPlayersMenu(member, region);
+        Homestead.MEMBER_CACHE.remove(11L);
+        Mockito.clearInvocations(member);
+        // An empty slot: without the check nothing at all would happen.
+        click(member, 12, ClickType.LEFT);
+        Mockito.verify(member).closeInventory();
+    }
+
     private RegionChunk chunk(long id, long regionId) {
         World world = Fixture.world(WORLD);
         Mockito.when(world.getChunkAt(Mockito.anyInt(), Mockito.anyInt())).thenReturn(Mockito.mock(Chunk.class));
@@ -280,6 +292,7 @@ class MenuAccessTest {
         unclaimed(chunk);
         RegionChunk now = chunk(31, 20);
         click(owner, 9, ClickType.SHIFT_LEFT);
+        Mockito.verify(Homestead.getInstance(), Mockito.never()).runLocationTask(Mockito.any(), Mockito.any());
         assertFalse(chunk.isForceLoaded());
         assertFalse(now.isForceLoaded());
         assertSame(now, ChunkManager.findChunk(WORLD, 0, 0));
@@ -352,7 +365,9 @@ class MenuAccessTest {
                     Homestead.MEMBER_CACHE.remove(11L);
                     Homestead.MEMBER_CACHE.remove(51L);
                 }
+                Mockito.clearInvocations(member);
                 click(member, 10, type);
+                if (!keeps) Mockito.verify(member, Mockito.atLeastOnce()).closeInventory();
                 if (type == ClickType.LEFT) {
                     assertEquals(keeps, InventoryManager.getMenu(member) instanceof Menu, "menu");
                 } else {
