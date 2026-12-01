@@ -24,7 +24,7 @@ import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.Chunk;
@@ -205,7 +205,7 @@ public final class ClaimedChunksMenu {
 
             if (ChunkManager.unclaimChunk(region.getUniqueId(), bukkitChunk) == null) {
                 double chunkPrice = Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice();
-                if (chunkPrice > 0) PlayerBank.deposit(region.getOwner(), chunkPrice);
+                if (chunkPrice > 0) OwedMoney.pay(region.getOwnerId(), chunkPrice);
             }
 
             Homestead.getInstance().runPlayerTask(player, () -> {

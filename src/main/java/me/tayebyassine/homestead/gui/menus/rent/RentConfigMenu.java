@@ -23,7 +23,6 @@ import me.tayebyassine.homestead.sessions.PlayerInputSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.OfflinePlayer;
@@ -289,19 +288,13 @@ public final class RentConfigMenu {
 
             OfflinePlayer renter = rent.getRenter();
 
-            if (renter == null) return;
-
-            double deposit = rent.getSecurityDeposit();
-
-            RentEndEvent endEvent = new RentEndEvent(region, subArea, renter, rent);
-            Homestead.callEvent(endEvent);
-            if (endEvent.isCancelled()) return;
+            if (renter != null) {
+                RentEndEvent endEvent = new RentEndEvent(region, subArea, renter, rent);
+                Homestead.callEvent(endEvent);
+                if (endEvent.isCancelled()) return;
+            }
 
             if (!(subArea != null ? subArea.endRent() : region.endRent())) return;
-
-            if (deposit > 0) {
-                PlayerBank.deposit(renter, deposit);
-            }
 
             Messages.send(player, "commands.rent.7");
             PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
@@ -328,19 +321,13 @@ public final class RentConfigMenu {
 
             OfflinePlayer renter = rent.getRenter();
 
-            if (renter == null) return;
-
-            double deposit = rent.getSecurityDeposit();
-
-            RentEndEvent endEvent = new RentEndEvent(region, subArea, renter, rent);
-            Homestead.callEvent(endEvent);
-            if (endEvent.isCancelled()) return;
+            if (renter != null) {
+                RentEndEvent endEvent = new RentEndEvent(region, subArea, renter, rent);
+                Homestead.callEvent(endEvent);
+                if (endEvent.isCancelled()) return;
+            }
 
             if (!(subArea != null ? subArea.endRent() : region.endRent())) return;
-
-            if (deposit > 0) {
-                PlayerBank.deposit(renter, deposit);
-            }
 
             Messages.send(player, "commands.rent.7");
             PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);

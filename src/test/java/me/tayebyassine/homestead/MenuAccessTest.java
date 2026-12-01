@@ -502,7 +502,10 @@ class MenuAccessTest {
         new MiscellaneousSettingsMenu(owner, region);
         double[] paid = new double[1];
         try (MockedStatic<me.tayebyassine.homestead.util.minecraft.players.PlayerBank> bank = Mockito.mockStatic(me.tayebyassine.homestead.util.minecraft.players.PlayerBank.class, call -> {
-            if (call.getMethod().getName().equals("deposit")) paid[0] += call.getArgument(1, Double.class);
+            if (call.getMethod().getName().equals("deposit")) {
+                paid[0] += call.getArgument(1, Double.class);
+                return true;
+            }
             return Mockito.RETURNS_DEFAULTS.answer(call);
         })) {
             click(owner, 16, ClickType.SHIFT_RIGHT);

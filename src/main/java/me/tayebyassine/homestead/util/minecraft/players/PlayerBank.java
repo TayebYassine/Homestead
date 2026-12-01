@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.util.minecraft.players;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.logs.Logger;
 import org.bukkit.OfflinePlayer;
 
 public final class PlayerBank {
@@ -19,12 +20,23 @@ public final class PlayerBank {
         return get(player) >= amount;
     }
 
-    public static void deposit(OfflinePlayer player, double amount) {
-        if (!Homestead.VAULT.isEconomyReady()) {
-            return;
+    /**
+     * Gives money to a player.
+     *
+     * @return {@code true} if the player got the amount
+     */
+    public static boolean deposit(OfflinePlayer player, double amount) {
+        if (amount <= 0) {
+            return true;
         }
 
-        Homestead.VAULT.getEconomy().deposit(player, amount);
+        try {
+            return player != null && Double.isFinite(amount) && Homestead.VAULT.isEconomyReady()
+                    && Homestead.VAULT.getEconomy().deposit(player, amount);
+        } catch (RuntimeException e) {
+            Logger.error(e);
+            return false;
+        }
     }
 
     /**
@@ -37,7 +49,12 @@ public final class PlayerBank {
             return true;
         }
 
-        return Double.isFinite(amount) && Homestead.VAULT.isEconomyReady()
-                && Homestead.VAULT.getEconomy().withdraw(player, amount);
+        try {
+            return player != null && Double.isFinite(amount) && Homestead.VAULT.isEconomyReady()
+                    && Homestead.VAULT.getEconomy().withdraw(player, amount);
+        } catch (RuntimeException e) {
+            Logger.error(e);
+            return false;
+        }
     }
 }

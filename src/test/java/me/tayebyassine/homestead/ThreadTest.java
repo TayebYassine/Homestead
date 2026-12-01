@@ -468,7 +468,7 @@ class ThreadTest {
         afterPayment = () -> {
             seen[0] = region.getBank();
             // Two more at the same moment.
-            RegionManager.payBankToOwner(region);
+            RegionManager.payBankToOwner(region, region.getOwnerId());
             region.depositBank(7);
         };
         command(new DeleteRegionSubCmd(), owner, "confirm");

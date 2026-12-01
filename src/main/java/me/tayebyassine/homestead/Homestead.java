@@ -43,6 +43,7 @@ import me.tayebyassine.homestead.util.java.ListUtils;
 import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
 import me.tayebyassine.homestead.util.minecraft.players.DelayedTeleport;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.plugins.IntegrationUtility;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapIcon;
 import me.tayebyassine.homestead.util.minecraft.threads.TaskHandle;
@@ -416,6 +417,7 @@ public class Homestead extends JavaPlugin {
 
         runAsyncTimerTask(this::storeData, 10, cacheInterval);
         runAsyncTimerTask(Database::lookForUnsavedFiles, 60);
+        runAsyncTimerTask(() -> RegionPass.run(OwedMoney::payAll), 60);
 
         if (Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsEnabled() && Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsIconsEnabled()) {
             if (DynamicMaps.isPl3xMapInstalled() || DynamicMaps.isSquaremapInstalled()) {

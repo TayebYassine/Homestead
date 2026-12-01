@@ -16,6 +16,7 @@ import me.tayebyassine.homestead.resources.files.RegionsFile;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.platform.PlatformBridge;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import org.bukkit.ChatColor;
 import org.bukkit.Chunk;
@@ -34,6 +35,7 @@ import org.bukkit.event.block.SignChangeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -316,10 +318,11 @@ public final class CustomSignsListener implements Listener {
         Cooldown.startCooldown(player, Cooldown.Type.REGION_TRANSFER_OWNERSHIP);
 
         final OfflinePlayer oldOwner;
+        final UUID oldOwnerId;
 
         synchronized (region) {
-            // Another player bought the region meanwhile.
-            if (findRegionOfSign(sign) != region) {
+            // Another player bought the region meanwhile, or it is being deleted.
+            if (findRegionOfSign(sign) != region || region.isBankClosed()) {
                 Messages.send(player, "signs.12");
                 return;
             }
@@ -331,10 +334,12 @@ public final class CustomSignsListener implements Listener {
 
             oldOwner = region.getOwner();
 
-            PlayerBank.deposit(oldOwner, price);
+            oldOwnerId = region.getOwnerId();
 
             region.setOwner(player);
         }
+
+        OwedMoney.pay(oldOwnerId, price);
 
         sign.getBlock().breakNaturally();
 

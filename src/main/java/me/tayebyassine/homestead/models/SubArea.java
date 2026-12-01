@@ -6,6 +6,7 @@ import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.serialize.SeBlock;
 import me.tayebyassine.homestead.models.serialize.SeLocation;
 import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -447,14 +448,35 @@ public final class SubArea {
     }
 
     /**
-     * Ends the rent.
+     * Starts a rent, unless there is one.
      *
-     * @return {@code true} if there was a renter, who gets the deposit back now
+     * @return {@code false} if there is a renter already
+     */
+    public synchronized boolean startRent(SeRent rent) {
+        if (getRent().hasRenter()) return false;
+
+        setRent(rent);
+
+        return true;
+    }
+
+    /**
+     * Ends the rent and gives the renter the deposit back. Of several calls only the one that removed the renter does.
+     *
+     * @return {@code true} if there was a renter
      */
     public boolean endRent() {
-        UUID renter = getRent().getRenterId();
+        UUID renter;
+        double deposit;
 
-        if (!rent.clearRenter()) return false;
+        synchronized (this) {
+            renter = getRent().clearRenter();
+            deposit = rent.getSecurityDeposit();
+        }
+
+        if (renter == null) return false;
+
+        OwedMoney.pay(renter, deposit);
 
         update();
         forgetEntry(renter);

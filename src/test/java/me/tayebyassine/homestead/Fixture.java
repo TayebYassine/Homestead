@@ -22,6 +22,8 @@ public final class Fixture {
 
     private static final Server SERVER = Mockito.mock(Server.class, Mockito.RETURNS_DEEP_STUBS);
 
+    private static final java.io.File FOLDER = folder();
+
     private static Homestead plugin;
 
     private Fixture() {
@@ -91,9 +93,35 @@ public final class Fixture {
 
         imported(true);
         unsavedFiles(false);
+        Mockito.when(plugin.getDataFolder()).thenReturn(FOLDER);
+        nothingOwed();
         me.tayebyassine.homestead.database.Database.setExportFailing(false);
 
         return SERVER;
+    }
+
+    private static java.io.File folder() {
+        try {
+            java.io.File folder = java.nio.file.Files.createTempDirectory("homestead").toFile();
+            folder.deleteOnExit();
+            new java.io.File(folder, "owed.yml").deleteOnExit();
+            return folder;
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** Without reading the file of another test. */
+    private static void nothingOwed() {
+        try {
+            Field field = Class.forName("me.tayebyassine.homestead.util.minecraft.players.OwedMoney").getDeclaredField("owed");
+            field.setAccessible(true);
+            field.set(null, new org.bukkit.configuration.file.YamlConfiguration());
+        } catch (ClassNotFoundException e) {
+            // Nothing is kept.
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
     }
 
     public static void unsavedFiles(boolean value) {

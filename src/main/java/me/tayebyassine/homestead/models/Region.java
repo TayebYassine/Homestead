@@ -11,6 +11,7 @@ import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapColor;
 import me.tayebyassine.homestead.weatherandtime.RegionTime;
 import me.tayebyassine.homestead.weatherandtime.RegionWeather;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -481,6 +482,24 @@ public final class Region {
     }
 
     /**
+     * Accept deposits again, because the region is not deleted.
+     *
+     * @param amount what {@link #closeBank()} took
+     */
+    public synchronized void reopenBank(double amount) {
+        bankClosed = false;
+
+        addToBank(amount, Double.POSITIVE_INFINITY);
+    }
+
+    /**
+     * @return {@code true} while the region is being deleted
+     */
+    public synchronized boolean isBankClosed() {
+        return bankClosed;
+    }
+
+    /**
      * Get the map colour index.
      *
      * @return the colour index
@@ -545,14 +564,35 @@ public final class Region {
     }
 
     /**
-     * Ends the rent.
+     * Starts a rent, unless there is one.
      *
-     * @return {@code true} if there was a renter, who gets the deposit back now
+     * @return {@code false} if there is a renter already
+     */
+    public synchronized boolean startRent(SeRent rent) {
+        if (getRent().hasRenter()) return false;
+
+        setRent(rent);
+
+        return true;
+    }
+
+    /**
+     * Ends the rent and gives the renter the deposit back. Of several calls only the one that removed the renter does.
+     *
+     * @return {@code true} if there was a renter
      */
     public boolean endRent() {
-        UUID renter = getRent().getRenterId();
+        UUID renter;
+        double deposit;
 
-        if (!rent.clearRenter()) return false;
+        synchronized (this) {
+            renter = getRent().clearRenter();
+            deposit = rent.getSecurityDeposit();
+        }
+
+        if (renter == null) return false;
+
+        OwedMoney.pay(renter, deposit);
 
         update();
         forgetEntry(renter);

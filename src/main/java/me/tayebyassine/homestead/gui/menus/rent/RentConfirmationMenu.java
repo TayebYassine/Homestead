@@ -12,6 +12,7 @@ import me.tayebyassine.homestead.models.serialize.SeRent;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
 import org.bukkit.entity.Player;
@@ -92,30 +93,32 @@ public final class RentConfirmationMenu {
             Homestead.callEvent(startEvent);
             if (startEvent.isCancelled()) return;
 
-            synchronized (region) {
+            // Nobody ends the rent before it is paid.
+            synchronized (subArea != null ? subArea : region) {
                 // Another player rented it, or it was deleted.
                 if (RegionManager.findRegion(region.getUniqueId()) == null
                         || (subArea != null && SubAreaManager.findSubArea(subArea.getUniqueId()) == null)
-                        || (subArea != null ? subArea.getRent() : region.getRent()).hasRenter()) {
+                        || !(subArea != null ? subArea.startRent(newRent) : region.startRent(newRent))) {
                     Messages.send(player, "commands.rent.13");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
 
                 if (!PlayerBank.withdraw(player, totalCost)) {
+                    if (subArea != null) {
+                        subArea.setRent(rentOffer);
+                    } else {
+                        region.setRent(rentOffer);
+                    }
+
                     Messages.send(player, "signs.4");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
 
-                PlayerBank.deposit(region.getOwner(), price);
-
-                if (subArea != null) {
-                    subArea.setRent(newRent);
-                } else {
-                    region.setRent(newRent);
-                }
             }
+
+            OwedMoney.pay(region.getOwnerId(), price);
 
             if (subArea != null) {
                 Messages.send(player, "signs.9", untilAt > 0 ? Formatter.getRemainingTime(untilAt) : Formatter.getNever());

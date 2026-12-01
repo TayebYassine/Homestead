@@ -190,6 +190,7 @@ commands:
     1: "{__prefix__} &eYou must confirm the deletion of this region."
     2: "{__prefix__} &cOnly the region owner can delete this region."
     3: "{__prefix__} &7Region &2{0}&7 has been permanently deleted."
+    4: "{__prefix__} &cThe money of the region's bank could not be paid to the owner, the region was not deleted."
   deny:
     0: "{__prefix__} &cPlease provide the region name."
     1: "{__prefix__} &cNo region found with the name '&2{0}&c'."
@@ -502,6 +503,7 @@ commands:
     6: "{__prefix__} &cYou cannot withdraw nothing."
     7: "{__prefix__} &cYou do not have that much money to withdraw."
     8: "{__prefix__} &7You have withdrawn &c{0}&7 from the region &2{1}&7."
+    9: "{__prefix__} &cThe payment was refused. The money stays in the region's bank."
 
   # Operator
   op_reload:

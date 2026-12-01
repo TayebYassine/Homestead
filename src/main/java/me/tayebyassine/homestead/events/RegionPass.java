@@ -18,7 +18,7 @@ public final class RegionPass {
         throw new AssertionError("Uninstantiable class");
     }
 
-    static void run(Runnable pass) {
+    public static void run(Runnable pass) {
         RUNNING.lock();
         try {
             if (Database.acceptsChanges()) {

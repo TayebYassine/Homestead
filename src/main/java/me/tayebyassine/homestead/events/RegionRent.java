@@ -9,7 +9,6 @@ import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.SubArea;
 import me.tayebyassine.homestead.models.serialize.SeRent;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
@@ -35,17 +34,12 @@ public final class RegionRent {
 
             if (rent.hasRenter() && rent.isExpired()) {
                 OfflinePlayer renter = rent.getRenter();
-                double deposit = rent.getSecurityDeposit();
 
                 if (!region.endRent()) {
                     continue;
                 }
 
                 if (renter != null) {
-                    if (deposit > 0) {
-                        PlayerBank.deposit(renter, deposit);
-                    }
-
                     Homestead.callEvent(new RentExpireEvent(region, null, renter, rent));
 
                     if (renter.isOnline()) {
@@ -76,17 +70,12 @@ public final class RegionRent {
 
             if (region != null && rent.hasRenter() && rent.isExpired()) {
                 OfflinePlayer renter = rent.getRenter();
-                double deposit = rent.getSecurityDeposit();
 
                 if (!subArea.endRent()) {
                     continue;
                 }
 
                 if (renter != null) {
-                    if (deposit > 0) {
-                        PlayerBank.deposit(renter, deposit);
-                    }
-
                     Homestead.callEvent(new RentExpireEvent(region, subArea, renter, rent));
 
                     if (renter.isOnline()) {

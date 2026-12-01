@@ -351,6 +351,8 @@ public final class MiscellaneousSettingsMenu {
             }
             if (!(event.isRightClick() && event.isShiftClick())) return;
 
+            final UUID ownerId = region.getOwnerId();
+
             if (!PlayerUtility.isOperator(_player) && !region.isOwner(_player)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
@@ -371,7 +373,11 @@ public final class MiscellaneousSettingsMenu {
                 Homestead.callEvent(deleteEvent);
                 if (deleteEvent.isCancelled()) return;
 
-                RegionManager.payBankToOwner(region);
+                if (!RegionManager.payBankToOwner(region, ownerId)) {
+                    Messages.send(player, "commands.delete.4");
+                    PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                    return;
+                }
                 RegionManager.deleteRegion(region.getUniqueId());
 
                 PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);

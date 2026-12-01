@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Sub-command ({@code /hs delete}) that deletes the current region after confirmation.
@@ -46,6 +47,8 @@ public final class DeleteRegionSubCmd extends SubCommandBuilder {
             return true;
         }
 
+        final UUID ownerId = region.getOwnerId();
+
         if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
             Messages.send(player, "commands.delete.2");
             return true;
@@ -62,7 +65,10 @@ public final class DeleteRegionSubCmd extends SubCommandBuilder {
 
         final String regionName = region.getName();
 
-        RegionManager.payBankToOwner(region);
+        if (!RegionManager.payBankToOwner(region, ownerId)) {
+            Messages.send(player, "commands.delete.4");
+            return true;
+        }
 
         RegionManager.deleteRegion(region.getUniqueId());
 

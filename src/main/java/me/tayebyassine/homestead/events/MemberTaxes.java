@@ -11,6 +11,7 @@ import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.economy.TaxesUtility;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -56,7 +57,7 @@ public final class MemberTaxes {
                     if (PlayerBank.get(targetPlayer) >= amountToPay && PlayerBank.withdraw(targetPlayer, amountToPay)) {
                         // The region is being deleted.
                         if (!region.addToBank(amountToPay, Double.POSITIVE_INFINITY)) {
-                            PlayerBank.deposit(targetPlayer, amountToPay);
+                            OwedMoney.pay(targetPlayer.getUniqueId(), amountToPay);
                             break;
                         }
 

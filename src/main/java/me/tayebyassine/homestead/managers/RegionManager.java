@@ -17,6 +17,7 @@ import me.tayebyassine.homestead.storage.StorageManager;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -211,14 +212,38 @@ public final class RegionManager {
     /**
      * Gives the money of a region that is about to be deleted to its owner. The bank takes no money afterwards.
      *
-     * @param region the region
+     * @param region  the region
+     * @param ownerId the owner when the deletion was allowed
+     * @return {@code false} if the region must not be deleted: it has another owner now, or the economy refused the
+     * money and it is still in the bank
      */
-    public static void payBankToOwner(Region region) {
-        double amount = region.closeBank();
+    public static boolean payBankToOwner(Region region, UUID ownerId) {
+        double amount;
 
-        if (amount > 0) {
-            PlayerBank.deposit(region.getOwner(), amount);
+        synchronized (region) {
+            if (!region.getOwnerId().equals(ownerId)) {
+                return false;
+            }
+
+            amount = region.closeBank();
         }
+
+        OfflinePlayer owner = region.getOwner();
+
+        if (owner == null || !Homestead.VAULT.isEconomyReady()) {
+            OwedMoney.pay(ownerId, amount);
+        } else if (!PlayerBank.deposit(owner, amount)) {
+            region.reopenBank(amount);
+
+            if (findRegion(region.getUniqueId()) == region) {
+                return false;
+            }
+
+            // Another thread deleted it meanwhile.
+            OwedMoney.pay(ownerId, region.closeBank());
+        }
+
+        return true;
     }
 
     /**
@@ -316,7 +341,7 @@ public final class RegionManager {
 
         // The other region is being deleted.
         if (bank > 0 && !to.addToBank(bank, Double.POSITIVE_INFINITY)) {
-            PlayerBank.deposit(from.getOwner(), bank);
+            OwedMoney.pay(from.getOwnerId(), bank);
         }
 
         for (RegionChunk chunk : chunks) {

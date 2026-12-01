@@ -12,6 +12,7 @@ import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.NumberUtils;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.command.CommandSender;
@@ -93,7 +94,15 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        PlayerBank.deposit(player, amount);
+        if (!PlayerBank.deposit(player, amount)) {
+            // The bank is closed: what it had belongs to the owner.
+            if (!region.addToBank(amount, Double.POSITIVE_INFINITY)) {
+                OwedMoney.pay(region.getOwnerId(), amount);
+            }
+
+            Messages.send(player, "commands.withdraw.9");
+            return true;
+        }
 
         Messages.send(player, "commands.withdraw.8", Formatter.getBalance(amount), region.getName());
 

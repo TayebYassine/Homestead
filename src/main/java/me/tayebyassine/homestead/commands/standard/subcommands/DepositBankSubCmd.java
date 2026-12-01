@@ -13,6 +13,7 @@ import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.NumberUtils;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.command.CommandSender;
@@ -105,7 +106,7 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
 
         // Another player filled the bank, or the region is being deleted.
         if (!region.addToBank(amount, limit)) {
-            PlayerBank.deposit(player, amount);
+            OwedMoney.pay(player.getUniqueId(), amount);
             Messages.send(player, "commands.deposit.8");
             return true;
         }

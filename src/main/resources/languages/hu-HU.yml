@@ -175,6 +175,7 @@ commands:
     1: '{__prefix__} &eMeg kell erősítened a régió törlését.'
     2: '{__prefix__} &cCsak a régió tulajdonosa törölheti ezt a régiót.'
     3: '{__prefix__} &7A &2{0}&7 régió véglegesen törölve.'
+    4: '{__prefix__} &cA régió bankjának pénzét nem sikerült kifizetni a tulajdonosnak, a régió nem lett törölve.'
   deny:
     0: '{__prefix__} &cKérjük, add meg a régió nevét.'
     1: '{__prefix__} &cNem található régió ''&2{0}&c'' néven.'
@@ -487,6 +488,7 @@ commands:
     6: '{__prefix__} &cNem vehetsz ki semmit.'
     7: '{__prefix__} &cNincs annyi pénzed a kivételhez.'
     8: '{__prefix__} &7Kivettél &c{0}&7 összeget a &2{1}&7 régióból.'
+    9: '{__prefix__} &cA kifizetés elutasítva. A pénz a régió bankjában marad.'
   op_claim:
     0: '{__prefix__} &7Nincs elegendő argumentum, használat: &e{0}'
     1: '{__prefix__} &cNem sikerült megtalálni a régiót.'
