@@ -143,13 +143,40 @@ class DatabaseImportTest {
 
     @Test
     void theTextsOfRentsEndWithTheCaches() throws Exception {
-        sql("UPDATE regions SET rent = 'no rent' WHERE id = 1000");
+        Fixture.world(WORLD);
+        String block = new SeBlock(WORLD, 1, 2, 3).serialize();
+        sql("UPDATE regions SET rent = 'no rent' WHERE id = 1000", "DELETE FROM subareas",
+                "INSERT INTO subareas (id, regionId, name, worldId, point1, point2, playerFlags, rent, createdAt) VALUES (1000, 1000, 'a', '"
+                        + WORLD + "', '" + block + "', '" + block + "', 0, 'another text', 1)");
         Database database = Database.open(this::database, null);
+        // A region and a sub-area with the same id.
+        Homestead.REGION_CACHE.get(1000L).setBank(4);
+        Homestead.SUBAREA_CACHE.get(1000L).setPlayerFlags(9);
+        database.exportFromCache();
+        assertEquals("no rent", text("SELECT rent FROM regions WHERE id = 1000"));
+        assertEquals("another text", text("SELECT rent FROM subareas"));
+
         Database.clearCaches();
         Fixture.imported(true);
         fill(1000);
+        Homestead.SUBAREA_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.SubArea(1000, 1000, "a", WORLD, new SeBlock(WORLD, 1, 2, 3), new SeBlock(WORLD, 1, 2, 3), 0, new SeRent(), 1));
         database.exportFromCache();
         assertEquals(new SeRent().serialize(), text("SELECT rent FROM regions WHERE id = 1000"));
+        assertEquals(new SeRent().serialize(), text("SELECT rent FROM subareas WHERE id = 1000"));
+    }
+
+    @Test
+    void aRowWithoutARentIsImported() throws Exception {
+        for (String none : new String[]{"NULL", "''", "' '"}) {
+            Database.clearCaches();
+            sql("UPDATE regions SET rent = " + none);
+            Database database = Database.open(this::database, null);
+            assertEquals(new SeRent().serialize(), Homestead.REGION_CACHE.get(1000L).getRent().serialize());
+            Homestead.REGION_CACHE.get(1000L).setBank(Homestead.REGION_CACHE.get(1000L).getBank() + 1);
+            database.exportFromCache();
+            assertEquals(new SeRent().serialize(), text("SELECT rent FROM regions WHERE id = 1000"));
+            database.closeConnection();
+        }
     }
 
     @Test
