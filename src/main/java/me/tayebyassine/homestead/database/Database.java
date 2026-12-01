@@ -629,6 +629,36 @@ public final class Database {
         }
     }
 
+    /**
+     * Store the contents of every cache in a database of another provider. Rows that are there
+     * but not in the caches are removed in the same transaction.
+     *
+     * @throws Exception if no import has completed yet, or if the export fails
+     */
+    public void replaceContents() throws Exception {
+        synchronized (LOCK) {
+            for (Dao<?, Long> dao : List.of(regionDao, regionMemberDao, regionChunkDao, regionLogDao, regionInviteDao,
+                    regionBanDao, regionRateDao, subAreaDao, warDao, levelDao)) {
+                knownIds.put(dao.getTableName(), storedIds(dao.getTableName(), "id"));
+            }
+            knownIds.get(warDao.getTableName()).addAll(storedIds(tablePrefix + "war_regions", "warId"));
+
+            exportFromCache();
+        }
+    }
+
+    private Set<Long> storedIds(String table, String column) throws SQLException {
+        Set<Long> ids = new HashSet<>();
+        try (Connection raw = rawConnection();
+             Statement stmt = raw.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT " + quote(column) + " FROM " + quote(table))) {
+            while (rs.next()) {
+                ids.add(rs.getLong(1));
+            }
+        }
+        return ids;
+    }
+
     public void closeConnection() throws Exception {
         synchronized (LOCK) {
             if (closed) return;

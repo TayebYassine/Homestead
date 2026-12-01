@@ -536,6 +536,23 @@ class DatabaseImportTest {
     }
 
     @Test
+    void exportToAnotherDatabaseRemovesTheRowsThatAreNotThere() throws Exception {
+        sql("CREATE TRIGGER fail BEFORE INSERT ON levels BEGIN SELECT RAISE(ABORT, 'full'); END",
+                "INSERT INTO war_regions VALUES (9, 9)");
+        for (var cache : List.of(Homestead.REGION_CACHE, Homestead.LEVEL_CACHE)) cache.clear();
+        Fixture.imported(true);
+        fill(3000);
+        Database other = database();
+        assertThrows(Exception.class, other::replaceContents);
+        assertEquals(2, count("regions"));
+        assertEquals(5, count("war_regions"));
+        sql("DROP TRIGGER fail");
+        other.replaceContents();
+        assertRows(1);
+        assertEquals("region3000", text("SELECT name FROM regions"));
+    }
+
+    @Test
     void subAreaThatCannotBeLoadedIsKept() throws Exception {
         sql("INSERT INTO subareas (id, regionId, name, worldId, point1, point2, playerFlags, createdAt) VALUES (5, 1000, 'a', '"
                 + WORLD + "', '" + WORLD + ",1,1,1', '" + WORLD + ",2,2,2', 0, 1)");

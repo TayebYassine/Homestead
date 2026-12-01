@@ -49,39 +49,36 @@ public final class ExportSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        try {
-            Logger.info("Please wait...");
+        Logger.info("Please wait...");
 
-            Logger.warning("-".repeat(70));
-            for (int i = 0; i < 5; i++) {
-                Logger.warning("THE DATA EXPORTER IS ASYNCHRONOUS, PLEASE DO **NOT** SHUT DOWN YOUR SERVER UNTIL YOU SEE \"Done!\".");
-            }
-            Logger.warning("-".repeat(70));
-
-            final Database instance = new Database(provider);
-
-            Homestead.getInstance().runAsyncTask(() -> {
-                try {
-                    instance.exportFromCache();
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-
-                Logger.info("Done!");
-
-                ListUtils.printTable(new String[]{"Model", "Exported"}, DataStats.dataRows());
-
-                try {
-                    instance.closeConnection();
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            });
-        } catch (Exception e) {
-            Logger.error(e);
+        Logger.warning("-".repeat(70));
+        for (int i = 0; i < 5; i++) {
+            Logger.warning("THE DATA EXPORTER IS ASYNCHRONOUS, PLEASE DO **NOT** SHUT DOWN YOUR SERVER UNTIL YOU SEE \"Done!\".");
         }
+        Logger.warning("-".repeat(70));
+
+        Homestead.getInstance().runAsyncTask(() -> export(provider));
 
         return true;
+    }
+
+    private void export(Driver provider) {
+        try {
+            Database instance = new Database(provider);
+
+            try {
+                instance.replaceContents();
+            } finally {
+                instance.closeConnection();
+            }
+
+            Logger.info("Done!");
+
+            ListUtils.printTable(new String[]{"Model", "Exported"}, DataStats.dataRows());
+        } catch (Exception e) {
+            Logger.error("The data could not be exported.");
+            Logger.error(e);
+        }
     }
 
     @Override

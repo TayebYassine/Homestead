@@ -28,6 +28,8 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.CleanupMode;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
+import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -356,6 +358,39 @@ class StartupTest {
         assertDoesNotThrow(() -> new ExportSubCmd().onExecution(sender, new String[]{"mariadb"}));
         new ImportSubCmd().onExecution(sender, new String[]{"GriefPrevention"});
         Mockito.verify(sender).sendMessage(Database.NOT_IMPORTED_MESSAGE);
+    }
+
+    private Runnable exportCommand() {
+        new ExportSubCmd().onExecution(Mockito.mock(CommandSender.class), new String[]{"sqlite"});
+        ArgumentCaptor<Runnable> task = ArgumentCaptor.forClass(Runnable.class);
+        Mockito.verify(Homestead.getInstance()).runAsyncTask(task.capture());
+        return task.getValue();
+    }
+
+    @Test
+    void exportCommandWorksOffTheMainThreadAndClosesTheConnection() throws Exception {
+        reconnect();
+        Homestead.database = Mockito.mock(Database.class);
+        Mockito.when(Homestead.database.getProvider()).thenReturn(Driver.MARIADB);
+        use("b.db");
+        Runnable task = exportCommand();
+        assertFalse(java.nio.file.Files.exists(folder.resolve("b.db")));
+        task.run();
+        assertEquals(1, regions("b.db"));
+    }
+
+    @Test
+    void exportCommandClosesTheConnectionOfAFailedExport() throws Exception {
+        reconnect();
+        Homestead.database = Mockito.mock(Database.class);
+        Mockito.when(Homestead.database.getProvider()).thenReturn(Driver.MARIADB);
+        Runnable task = exportCommand();
+        try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class,
+                (database, context) -> Mockito.doThrow(new SQLException("full")).when(database).replaceContents())) {
+            assertDoesNotThrow(task::run);
+            Mockito.verify(made.constructed().getFirst()).replaceContents();
+            Mockito.verify(made.constructed().getFirst()).closeConnection();
+        }
     }
 
     @Test
