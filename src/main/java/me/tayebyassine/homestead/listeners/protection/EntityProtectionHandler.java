@@ -23,6 +23,8 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
+import org.bukkit.event.hanging.HangingBreakEvent;
+import org.bukkit.event.hanging.HangingPlaceEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
@@ -254,12 +256,41 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         if (isHangingDecor(entity)) {
             if (remover instanceof Player player) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.BREAK_BLOCKS, cancel);
+            } else if (shooter(remover) != null) {
+                checkClaimedPlayerFlag(shooter(remover), location, PlayerFlag.BREAK_BLOCKS, cancel);
             } else if (Explosives.isExplosive(remover)) {
                 checkWorldFlag(chunk, WorldFlag.EXPLOSION_DAMAGE, cancel);
+            } else {
+                checkClaimedWorldFlag(location, WorldFlag.ENTITY_GRIEFING, cancel);
             }
+        } else if (remover instanceof Player player && land(location) != null) {
+            checkPlayerFlag(player, chunk, location, PlayerFlag.INTERACT_ENTITIES, cancel);
         } else {
             checkWorldFlag(chunk, WorldFlag.ENTITY_GRIEFING, cancel);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onHangingBreakWithoutEntity(HangingBreakEvent event) {
+        if (event.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION
+                && !(event instanceof HangingBreakByEntityEvent)) {
+            checkClaimedWorldFlag(event.getEntity().getLocation(), WorldFlag.EXPLOSION_DAMAGE,
+                    () -> event.setCancelled(true));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onHangingPlace(HangingPlaceEvent event) {
+        if (event.getPlayer() == null) {
+            return;
+        }
+
+        // Tying a lead to a fence arrives here too, and is an interaction with the animal.
+        PlayerFlag flag = event.getEntity() instanceof LeashHitch
+                ? PlayerFlag.INTERACT_ENTITIES : PlayerFlag.PLACE_BLOCKS;
+        Location location = event.getBlock().getRelative(event.getBlockFace()).getLocation();
+
+        checkClaimedPlayerFlag(event.getPlayer(), location, flag, () -> event.setCancelled(true));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
