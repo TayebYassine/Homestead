@@ -115,7 +115,6 @@ public final class RentConfirmationMenu {
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
-
             }
 
             OwedMoney.pay(region.getOwnerId(), price);

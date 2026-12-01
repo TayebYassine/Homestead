@@ -738,11 +738,30 @@ class MoneyTest extends LandFixture {
         }).when(economy).deposit(Mockito.any(), Mockito.anyDouble());
         OwedMoney.payAll();
 
-        // An unreadable file stays.
+        // Nor when that cannot be written down.
+        Mockito.doAnswer(call -> fail("paid")).when(economy).deposit(Mockito.any(), Mockito.anyDouble());
+        File folder = new File(owedFile().getPath() + ".new");
+        assertTrue(folder.mkdir());
+        java.lang.reflect.Field kept = OwedMoney.class.getDeclaredField("owed");
+        kept.setAccessible(true);
+        ((org.bukkit.configuration.file.YamlConfiguration) kept.get(null)).set(owner.getUniqueId().toString(), 3.0);
+        OwedMoney.payAll();
+        assertEquals(3, owed(owner));
+        assertTrue(folder.delete());
+
+        // An unreadable file stays, also when it cannot be moved.
         java.nio.file.Files.writeString(owedFile().toPath(), "a: [");
         forgetOwed();
+        assertTrue(owedFile().getParentFile().setWritable(false));
+        try {
+            for (int i = 0; i < 2; i++) assertThrows(IllegalStateException.class, () -> OwedMoney.pay(unknown, 4));
+        } finally {
+            assertTrue(owedFile().getParentFile().setWritable(true));
+        }
+        assertEquals("a: [", java.nio.file.Files.readString(owedFile().toPath()));
+        forgetOwed();
         assertEquals(0, owed(owner));
-        File[] aside = owedFile().getParentFile().listFiles((folder, name) -> name.startsWith("owed.yml.unreadable-"));
+        File[] aside = owedFile().getParentFile().listFiles((parent, name) -> name.startsWith("owed.yml.unreadable-"));
         assertEquals(1, aside.length);
         assertEquals("a: [", java.nio.file.Files.readString(aside[0].toPath()));
         aside[0].deleteOnExit();

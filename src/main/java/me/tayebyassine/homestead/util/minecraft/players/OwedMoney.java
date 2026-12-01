@@ -56,7 +56,12 @@ public final class OwedMoney {
             synchronized (LOCK) {
                 amount = owed.getDouble(key);
                 owed.set(key, null);
-                save();
+
+                // It would be paid again after the next start.
+                if (!save()) {
+                    owed.set(key, amount);
+                    return;
+                }
             }
 
             if (amount > 0 && !tryToPay(UUID.fromString(key), amount)) {
@@ -105,14 +110,10 @@ public final class OwedMoney {
             return;
         }
 
-        owed = new YamlConfiguration();
-
-        if (!file().exists()) {
-            return;
-        }
+        YamlConfiguration loaded = new YamlConfiguration();
 
         try {
-            owed.load(file());
+            if (file().exists()) loaded.load(file());
         } catch (IOException | InvalidConfigurationException e) {
             File aside = new File(file().getPath() + ".unreadable-" + System.currentTimeMillis());
             Logger.error("owed.yml could not be read, it is kept as " + aside.getName() + ".");
@@ -120,17 +121,22 @@ public final class OwedMoney {
             if (!file().renameTo(aside)) {
                 throw new IllegalStateException("owed.yml could not be moved.");
             }
+            loaded = new YamlConfiguration();
         }
+
+        owed = loaded;
     }
 
-    private static void save() {
+    private static boolean save() {
         File newFile = new File(file().getPath() + ".new");
 
         try {
             owed.save(newFile);
             Files.move(newFile.toPath(), file().toPath(), StandardCopyOption.REPLACE_EXISTING);
+            return true;
         } catch (IOException e) {
             Logger.error(e);
+            return false;
         }
     }
 }
