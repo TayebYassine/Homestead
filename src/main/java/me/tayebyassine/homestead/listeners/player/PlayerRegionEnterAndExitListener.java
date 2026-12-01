@@ -8,6 +8,7 @@ import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionBan;
+import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -15,18 +16,25 @@ import me.tayebyassine.homestead.sessions.ClaimFlySession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
 import me.tayebyassine.homestead.util.minecraft.platform.PlatformBridge;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import me.tayebyassine.homestead.weatherandtime.RegionTime;
 import me.tayebyassine.homestead.weatherandtime.RegionWeather;
+import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.WeatherType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -43,6 +51,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class PlayerRegionEnterAndExitListener implements Listener {
     private static final Map<UUID, Long> REGION_ENTRY_MAP = new ConcurrentHashMap<>();
+    private static final long JUDGE_AGAIN = -1L;
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
@@ -57,32 +66,22 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
 
         boolean isRegionInfoMessagesEnabled = Resources.<RegionsFile>get(ResourceType.Regions).isEnterExitRegionMessageEnabled();
 
-        if (ChunkManager.isChunkClaimed(chunk)) {
-            // Player enters a region
+        Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
 
-            Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-            assert region != null;
+        if (region != null) {
+            // Player enters a region
 
             if (REGION_ENTRY_MAP.containsKey(player.getUniqueId()) && REGION_ENTRY_MAP.get(player.getUniqueId()) == region.getUniqueId()) {
                 return;
             } else {
-                if (!PlayerUtility.isOperator(player) && ClaimFlySession.hasSession(player)) {
-                    ClaimFlySession.removeSession(player);
-
-                    player.setFlying(false);
-
-                    Messages.send(player, "commands.fly.2");
-                }
+                endClaimFly(player);
             }
 
             RegionBan ban = BanManager.getBannedPlayer(region, player);
 
-            if (!PlayerUtility.isOperator(player) && ban != null) {
-                Chunk nearbyChunk = ChunkManager.findNearbyUnclaimedChunk(player);
-
-                if (nearbyChunk != null) {
-                    PlayerUtility.teleportPlayerToChunk(player, nearbyChunk);
-                }
+            if (!PlayerUtility.isOperator(player) && ban != null && !region.isOwner(player)
+                    && !WarManager.isPlayerInWar(player, WarManager.findWarByRegion(region.getUniqueId()))) {
+                sendOut(player, region);
 
                 Messages.send(player, "common.region_ban", region.getName(), ban.getReason());
 
@@ -91,11 +90,7 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
 
             if (!PlayerUtility.isOperator(player) && !region.isOwner(player)
                     && !PlayerUtility.hasPermissionFlag(region, player, PlayerFlag.PASSTHROUGH, true) && !WarManager.isRegionInWar(region)) {
-                Chunk nearbyChunk = ChunkManager.findNearbyUnclaimedChunk(player);
-
-                if (nearbyChunk != null) {
-                    PlayerUtility.teleportPlayerToChunk(player, nearbyChunk);
-                }
+                sendOut(player, region);
 
                 return;
             }
@@ -161,13 +156,17 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
         } else {
             // Player leaves a region
 
-            if (!REGION_ENTRY_MAP.containsKey(player.getUniqueId())) {
+            endClaimFly(player);
+
+            Long entered = REGION_ENTRY_MAP.get(player.getUniqueId());
+
+            if (entered == null) {
                 return;
             }
 
-            Region region = RegionManager.findRegion(REGION_ENTRY_MAP.get(player.getUniqueId()));
+            region = RegionManager.findRegion(entered);
 
-            if (isRegionInfoMessagesEnabled) {
+            if (isRegionInfoMessagesEnabled && !entered.equals(JUDGE_AGAIN)) {
                 Placeholder placeholder = new Placeholder();
 
                 if (region != null) {
@@ -194,14 +193,31 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
             if (player.hasPotionEffect(PotionEffectType.GLOWING)) {
                 player.removePotionEffect(PotionEffectType.GLOWING);
             }
+        }
+    }
 
-            if (!PlayerUtility.isOperator(player) && ClaimFlySession.hasSession(player)) {
-                ClaimFlySession.removeSession(player);
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlayerTeleport(PlayerTeleportEvent event) {
+        if (event.getTo() == null) return;
 
-                player.setFlying(false);
+        RegionChunk from = claimAt(event.getFrom());
+        RegionChunk to = claimAt(event.getTo());
 
-                Messages.send(player, "commands.fly.2");
-            }
+        if (from == null || to == null || from.getRegionId() != to.getRegionId()) {
+            endClaimFly(event.getPlayer());
+        }
+    }
+
+    @EventHandler
+    public void onPlayerChangedWorld(PlayerChangedWorldEvent event) {
+        endClaimFly(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        // A session of the last visit: the place it was made in may have changed hands since.
+        if (ClaimFlySession.hasSession(event.getPlayer())) {
+            ClaimFlySession.removeSession(event.getPlayer());
         }
     }
 
@@ -210,6 +226,45 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
         Player player = event.getPlayer();
 
         REGION_ENTRY_MAP.remove(player.getUniqueId());
+    }
+
+    /**
+     * Forgets that a player was let into a region, so that his next step there is judged again.
+     * The entry itself stays: what the region gave him is still taken back when he leaves.
+     */
+    public static void forget(UUID playerId, long regionId) {
+        REGION_ENTRY_MAP.replace(playerId, regionId, JUDGE_AGAIN);
+    }
+
+    private static RegionChunk claimAt(Location location) {
+        return ChunkManager.findChunk(location.getWorld().getUID(),
+                location.getBlockX() >> 4, location.getBlockZ() >> 4);
+    }
+
+    private static void endClaimFly(Player player) {
+        if (!PlayerUtility.isOperator(player) && ClaimFlySession.hasSession(player)) {
+            ClaimFlySession.removeSession(player);
+
+            Messages.send(player, "commands.fly.2");
+        }
+    }
+
+    /**
+     * Teleports a player out of a region: to the nearest unclaimed chunk with a place to stand, else to a spawn.
+     */
+    private static void sendOut(Player player, Region region) {
+        Location target = ChunkUtility.getLocation(player, ChunkManager.findNearbyUnclaimedChunk(player));
+
+        if (target == null) {
+            target = player.getWorld().getSpawnLocation();
+            RegionChunk claim = claimAt(target);
+
+            if (claim != null && claim.getRegionId() == region.getUniqueId()) {
+                target = Bukkit.getWorlds().getFirst().getSpawnLocation();
+            }
+        }
+
+        PlayerUtility.teleportPlayer(player, target);
     }
 
     private boolean isWearingElytra(Player player) {

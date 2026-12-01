@@ -1,10 +1,12 @@
 package me.tayebyassine.homestead.sessions;
 
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 
-import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Tracks which players are in claim-fly mode.
@@ -16,7 +18,7 @@ import java.util.UUID;
  */
 public final class ClaimFlySession {
 
-    public static final HashSet<UUID> SESSIONS = new HashSet<>();
+    public static final Set<UUID> SESSIONS = ConcurrentHashMap.newKeySet();
 
     private ClaimFlySession() {
         throw new AssertionError("Uninstantiable class");
@@ -49,7 +51,7 @@ public final class ClaimFlySession {
      */
     public static void removeSession(Player player) {
         SESSIONS.remove(player.getUniqueId());
-        player.setAllowFlight(false);
+        revokeFlight(player);
     }
 
     /**
@@ -64,9 +66,17 @@ public final class ClaimFlySession {
         for (UUID uuid : SESSIONS) {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
-                player.setAllowFlight(false);
+                revokeFlight(player);
             }
         }
         SESSIONS.clear();
+    }
+
+    /** Flight that comes with the game mode is not the session's to take. */
+    private static void revokeFlight(Player player) {
+        if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
+            player.setFlying(false);
+            player.setAllowFlight(false);
+        }
     }
 }

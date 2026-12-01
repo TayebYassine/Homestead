@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionMember;
 import me.tayebyassine.homestead.models.RegionMember.LinkageType;
@@ -364,6 +365,8 @@ public final class MemberManager {
         for (SubArea subArea : SubAreaManager.getSubAreasOfRegion(regionId)) {
             removeMemberFromSubArea(player, subArea.getUniqueId());
         }
+
+        PlayerRegionEnterAndExitListener.forget(player.getUniqueId(), regionId);
     }
 
     /**
