@@ -42,6 +42,10 @@ public final class Database {
 
     public static final String NOT_IMPORTED_MESSAGE = "§c[HOMESTEAD] The region data has not been loaded yet. Please try again later.";
 
+    // Lengths of the columns of the strings that players write. A TEXT column holds 65535 bytes.
+    private static final int VARCHAR_LENGTH = 255;
+    private static final int TEXT_LENGTH = 65535 / 4;
+
     /**
      * Guards imports, exports and reconnects across every instance.
      */
@@ -50,6 +54,9 @@ public final class Database {
     // Stored locations whose world was not loaded during the import.
     private static final Map<Long, String> UNRESOLVED_LOCATIONS = new ConcurrentHashMap<>();
     private static final Map<Long, String> UNRESOLVED_WELCOME_SIGNS = new ConcurrentHashMap<>();
+
+    // Rows the database refused, so that each one is logged once.
+    private static final Set<String> REFUSED_ROWS = ConcurrentHashMap.newKeySet();
 
     private static volatile boolean imported = false;
 
@@ -337,6 +344,23 @@ public final class Database {
     }
 
     // Serialization helpers
+    private static String cut(String text, int length) {
+        if (text == null) {
+            return null;
+        }
+
+        if (text.codePointCount(0, text.length()) > length) {
+            text = text.substring(0, text.offsetByCodePoints(0, length));
+        }
+
+        // Half a character, where another limit has cut the text before.
+        if (!text.isEmpty() && Character.isHighSurrogate(text.charAt(text.length() - 1))) {
+            text = text.substring(0, text.length() - 1);
+        }
+
+        return text;
+    }
+
     private static SeLocation parseSeLocation(String value) {
         return value == null || value.isBlank() ? null : SeLocation.deserialize(value);
     }
@@ -562,7 +586,6 @@ public final class Database {
                 warRegions.put(war.getUniqueId(), List.copyOf(new LinkedHashSet<>(war.getRegionIds())));
             }
 
-            Rows<WarEntity> wars = warRows(warList, warRegions);
             List<Rows<?>> tables = List.of(
                     regionRows(Homestead.REGION_CACHE.getAll()),
                     regionMemberRows(Homestead.MEMBER_CACHE.getAll()),
@@ -572,17 +595,19 @@ public final class Database {
                     regionBanRows(Homestead.BAN_CACHE.getAll()),
                     regionRateRows(Homestead.RATE_CACHE.getAll()),
                     subAreaRows(Homestead.SUBAREA_CACHE.getAll()),
-                    wars,
+                    warRows(warList, warRegions),
                     levelRows(Homestead.LEVEL_CACHE.getAll()));
 
+            Map<String, Set<Long>> refusedRows = new HashMap<>();
+
             try {
-                TransactionManager.callInTransaction(connectionSource, () -> {
-                    exportWarRegions(wars, warRegions);
-                    for (Rows<?> rows : tables) {
-                        exportAll(rows);
-                    }
-                    return null;
-                });
+                try {
+                    exportAll(tables, null);
+                } catch (SQLException e) {
+                    // Maybe only because of one row: once more, each row on its own.
+                    Logger.debug("The export failed, trying every row on its own: " + e.getSQLState());
+                    exportAll(tables, refusedRows);
+                }
             } catch (Exception | Error e) {
                 // Nobody knows how far it came, the next export writes everything.
                 storedRows.clear();
@@ -590,9 +615,15 @@ public final class Database {
             }
 
             for (Rows<?> rows : tables) {
-                knownIds.put(rows.dao.getTableName(), new HashSet<>(rows.entities.keySet()));
+                Set<Long> refused = refusedRows.getOrDefault(rows.dao.getTableName(), Set.of());
+                Set<Long> known = new HashSet<>(rows.entities.keySet());
+                known.addAll(refused);
+                rows.fingerprints.keySet().removeAll(refused);
+                knownIds.put(rows.dao.getTableName(), known);
                 storedRows.put(rows.dao.getTableName(), rows.fingerprints);
             }
+
+            logRefusedRows(refusedRows);
 
             Logger.debug("Done exporting data.");
         }
@@ -632,18 +663,15 @@ public final class Database {
     /**
      * The rows of one table, as they were when the export started.
      */
-    private record Rows<T>(Dao<T, Long> dao, Map<Long, T> entities, Map<Long, Long> fingerprints) {
-        Rows(Dao<T, Long> dao) {
-            this(dao, new LinkedHashMap<>(), new HashMap<>());
+    private record Rows<T>(Dao<T, Long> dao, Map<Long, T> entities, Map<Long, Long> fingerprints,
+                           Map<Long, List<Long>> regionIds) {
+        Rows(Dao<T, Long> dao, Map<Long, List<Long>> regionIds) {
+            this(dao, new LinkedHashMap<>(), new HashMap<>(), regionIds);
         }
 
         void add(long id, T entity) throws SQLException {
-            add(id, entity, List.of());
-        }
-
-        void add(long id, T entity, List<Long> regionIds) throws SQLException {
             entities.put(id, entity);
-            fingerprints.put(id, fingerprint(dao, entity, regionIds));
+            fingerprints.put(id, fingerprint(dao, entity, regionIds.getOrDefault(id, List.of())));
         }
     }
 
@@ -688,30 +716,157 @@ public final class Database {
         return fingerprint != null && fingerprint.equals(rows.fingerprints.get(id));
     }
 
-    private <T> void exportAll(Rows<T> rows) throws SQLException {
+    /**
+     * One step of an export, for one row.
+     */
+    @FunctionalInterface
+    private interface Step {
+        void run() throws SQLException;
+    }
+
+    /**
+     * Write every table in one transaction.
+     *
+     * @param refusedRows {@code null} to fail with the first row that is refused, otherwise
+     *                    the refused rows are left out and added to it
+     */
+    private void exportAll(List<Rows<?>> tables, Map<String, Set<Long>> refusedRows) throws SQLException {
+        TransactionManager.callInTransaction(connectionSource, () -> {
+            for (Rows<?> rows : tables) {
+                exportAll(rows, refusedRows);
+            }
+            return null;
+        });
+    }
+
+    private <T> void exportAll(Rows<T> rows, Map<String, Set<Long>> refusedRows) throws SQLException {
         Dao<T, Long> dao = rows.dao;
+        String table = dao.getTableName();
 
         // Known before they are written, so that a failed export can still be cleaned up later.
-        knownIds.computeIfAbsent(dao.getTableName(), key -> new HashSet<>()).addAll(rows.entities.keySet());
+        knownIds.computeIfAbsent(table, key -> new HashSet<>()).addAll(rows.entities.keySet());
 
-        Map<Long, Long> before = storedRows.getOrDefault(dao.getTableName(), Map.of());
+        // The connection of the transaction that is running.
+        DatabaseConnection connection = connectionSource.getReadWriteConnection(table);
+        try {
+            Set<Long> refused = new HashSet<>();
+            SQLException error = null;
+            int written = 0;
 
-        for (Map.Entry<Long, T> row : rows.entities.entrySet()) {
-            if (isStored(rows, row.getKey())) {
-                continue;
+            for (Map.Entry<Long, T> row : rows.entities.entrySet()) {
+                if (isStored(rows, row.getKey())) {
+                    continue;
+                }
+
+                SQLException failure = attempt(connection, refusedRows != null, () -> {
+                    write(dao, row.getKey(), row.getValue());
+                    writeRegionsOfWar(connection, row.getKey(), rows.regionIds.get(row.getKey()));
+                });
+                if (failure == null) {
+                    written++;
+                } else {
+                    error = failure;
+                    refused.add(row.getKey());
+                }
             }
 
-            // One query is enough for a row that is already there.
-            if (!before.containsKey(row.getKey()) || dao.update(row.getValue()) == 0) {
-                dao.createOrUpdate(row.getValue());
+            List<Long> removedIds = new ArrayList<>(removedIds(dao, rows.entities.keySet()));
+            // In parts, the databases limit the number of identifiers in one statement.
+            int size = refusedRows == null ? 500 : 1;
+            for (int i = 0; i < removedIds.size(); i += size) {
+                List<Long> ids = removedIds.subList(i, Math.min(i + size, removedIds.size()));
+
+                SQLException failure = attempt(connection, refusedRows != null, () -> {
+                    if (dao == warDao) {
+                        for (long id : ids) {
+                            writeRegionsOfWar(connection, id, List.of());
+                        }
+                    }
+                    dao.deleteIds(ids);
+                });
+                if (failure == null) {
+                    written++;
+                } else {
+                    error = failure;
+                    refused.addAll(ids);
+                }
+            }
+
+            // Only rows may be left out. A table that takes no row at all is a failed export.
+            if (error != null && written == 0 && !canWrite(dao, connection)) {
+                throw error;
+            }
+
+            if (!refused.isEmpty()) {
+                refusedRows.put(table, refused);
+            }
+        } finally {
+            connectionSource.releaseConnection(connection);
+        }
+    }
+
+    /**
+     * @return the error of the step, or {@code null} if it succeeded; without a savepoint it is thrown
+     */
+    private SQLException attempt(DatabaseConnection connection, boolean savepoint, Step step) throws SQLException {
+        if (!savepoint) {
+            step.run();
+            return null;
+        }
+
+        Savepoint before = connection.setSavePoint("row");
+        try {
+            step.run();
+        } catch (SQLException e) {
+            connection.rollback(before);
+            return e;
+        }
+        connection.releaseSavePoint(before);
+        return null;
+    }
+
+    private <T> void write(Dao<T, Long> dao, long id, T entity) throws SQLException {
+        // One query is enough for a row that is already there.
+        if (!storedRows.getOrDefault(dao.getTableName(), Map.of()).containsKey(id) || dao.update(entity) == 0) {
+            dao.createOrUpdate(entity);
+        }
+    }
+
+    /**
+     * Check whether a table takes any row, with one that is taken back.
+     */
+    private <T> boolean canWrite(Dao<T, Long> dao, DatabaseConnection connection) throws SQLException {
+        T entity = dao.createObjectInstance();
+        for (FieldType field : dao.getTableInfo().getFieldTypes()) {
+            if (field.isId()) {
+                field.assignField(connectionSource, entity, Long.MIN_VALUE, false, null);
+            } else if (field.getType() == String.class) {
+                field.assignField(connectionSource, entity, "", false, null);
             }
         }
 
-        // In parts, the databases limit the number of identifiers in one statement.
-        List<Long> removedIds = new ArrayList<>(removedIds(dao, rows.entities.keySet()));
-        for (int i = 0; i < removedIds.size(); i += 500) {
-            dao.deleteIds(removedIds.subList(i, Math.min(i + 500, removedIds.size())));
+        Savepoint before = connection.setSavePoint("probe");
+        try {
+            dao.create(entity);
+            return true;
+        } catch (SQLException e) {
+            return false;
+        } finally {
+            connection.rollback(before);
         }
+    }
+
+    private void logRefusedRows(Map<String, Set<Long>> refusedRows) {
+        Set<String> names = new HashSet<>();
+        refusedRows.forEach((table, ids) -> ids.forEach(id -> names.add(table + " " + id)));
+
+        for (String name : names) {
+            if (REFUSED_ROWS.add(name)) {
+                Logger.error("The database refuses this row, it was left out of the export (table and id): " + name);
+            }
+        }
+
+        REFUSED_ROWS.retainAll(names);
     }
 
     private Set<Long> removedIds(Dao<?, Long> dao, Set<Long> cacheIds) {
@@ -730,7 +885,7 @@ public final class Database {
     }
 
     private Rows<RegionEntity> regionRows(List<Region> regions) throws SQLException {
-        Rows<RegionEntity> rows = new Rows<>(regionDao);
+        Rows<RegionEntity> rows = new Rows<>(regionDao, Map.of());
         for (Region region : regions) {
             rows.add(region.getUniqueId(), toEntity(region));
         }
@@ -740,9 +895,9 @@ public final class Database {
     private RegionEntity toEntity(Region region) {
         RegionEntity entity = new RegionEntity();
         entity.id = region.getUniqueId();
-        entity.name = region.getName();
-        entity.displayName = region.getDisplayName();
-        entity.description = region.getDescription();
+        entity.name = cut(region.getName(), VARCHAR_LENGTH);
+        entity.displayName = cut(region.getDisplayName(), VARCHAR_LENGTH);
+        entity.description = cut(region.getDescription(), TEXT_LENGTH);
         entity.ownerId = region.getOwnerId().toString();
         entity.location = region.getLocation() == null ? UNRESOLVED_LOCATIONS.get(entity.id) : region.getLocation().serialize();
         entity.playerFlags = region.getPlayerFlags();
@@ -750,7 +905,7 @@ public final class Database {
         entity.taxes = region.getTaxes();
         entity.bank = region.getBank();
         entity.mapColor = region.getMapColor();
-        entity.mapIcon = region.getMapIcon();
+        entity.mapIcon = cut(region.getMapIcon(), VARCHAR_LENGTH);
         entity.rent = region.getRent().serialize();
         entity.weather = region.getWeather();
         entity.time = region.getTime();
@@ -795,7 +950,7 @@ public final class Database {
     }
 
     private Rows<RegionMemberEntity> regionMemberRows(List<RegionMember> members) throws SQLException {
-        Rows<RegionMemberEntity> rows = new Rows<>(regionMemberDao);
+        Rows<RegionMemberEntity> rows = new Rows<>(regionMemberDao, Map.of());
         for (RegionMember member : members) {
             RegionMemberEntity entity = new RegionMemberEntity();
             entity.id = member.getUniqueId();
@@ -823,7 +978,7 @@ public final class Database {
     }
 
     private Rows<RegionChunkEntity> regionChunkRows(List<RegionChunk> chunks) throws SQLException {
-        Rows<RegionChunkEntity> rows = new Rows<>(regionChunkDao);
+        Rows<RegionChunkEntity> rows = new Rows<>(regionChunkDao, Map.of());
         for (RegionChunk chunk : chunks) {
             RegionChunkEntity entity = new RegionChunkEntity();
             entity.id = chunk.getUniqueId();
@@ -849,13 +1004,13 @@ public final class Database {
     }
 
     private Rows<RegionLogEntity> regionLogRows(List<RegionLog> logs) throws SQLException {
-        Rows<RegionLogEntity> rows = new Rows<>(regionLogDao);
+        Rows<RegionLogEntity> rows = new Rows<>(regionLogDao, Map.of());
         for (RegionLog log : logs) {
             RegionLogEntity entity = new RegionLogEntity();
             entity.id = log.getUniqueId();
             entity.regionId = log.getRegionId();
-            entity.author = log.getAuthor();
-            entity.message = log.getMessage();
+            entity.author = cut(log.getAuthor(), VARCHAR_LENGTH);
+            entity.message = cut(log.getMessage(), TEXT_LENGTH);
             entity.sentAt = log.getSentAt();
             entity.read = log.isRead();
             rows.add(log.getUniqueId(), entity);
@@ -874,7 +1029,7 @@ public final class Database {
     }
 
     private Rows<RegionRateEntity> regionRateRows(List<RegionRate> rates) throws SQLException {
-        Rows<RegionRateEntity> rows = new Rows<>(regionRateDao);
+        Rows<RegionRateEntity> rows = new Rows<>(regionRateDao, Map.of());
         for (RegionRate rate : rates) {
             RegionRateEntity entity = new RegionRateEntity();
             entity.id = rate.getUniqueId();
@@ -898,7 +1053,7 @@ public final class Database {
     }
 
     private Rows<RegionInviteEntity> regionInviteRows(List<RegionInvite> invites) throws SQLException {
-        Rows<RegionInviteEntity> rows = new Rows<>(regionInviteDao);
+        Rows<RegionInviteEntity> rows = new Rows<>(regionInviteDao, Map.of());
         for (RegionInvite invite : invites) {
             RegionInviteEntity entity = new RegionInviteEntity();
             entity.id = invite.getUniqueId();
@@ -921,13 +1076,13 @@ public final class Database {
     }
 
     private Rows<RegionBanEntity> regionBanRows(List<RegionBan> bans) throws SQLException {
-        Rows<RegionBanEntity> rows = new Rows<>(regionBanDao);
+        Rows<RegionBanEntity> rows = new Rows<>(regionBanDao, Map.of());
         for (RegionBan ban : bans) {
             RegionBanEntity entity = new RegionBanEntity();
             entity.id = ban.getUniqueId();
             entity.regionId = ban.getRegionId();
             entity.playerId = ban.getPlayerId().toString();
-            entity.reason = ban.getReason();
+            entity.reason = cut(ban.getReason(), TEXT_LENGTH);
             entity.bannedAt = ban.getBannedAt();
             rows.add(ban.getUniqueId(), entity);
         }
@@ -951,12 +1106,12 @@ public final class Database {
     }
 
     private Rows<SubAreaEntity> subAreaRows(List<SubArea> subAreas) throws SQLException {
-        Rows<SubAreaEntity> rows = new Rows<>(subAreaDao);
+        Rows<SubAreaEntity> rows = new Rows<>(subAreaDao, Map.of());
         for (SubArea subArea : subAreas) {
             SubAreaEntity entity = new SubAreaEntity();
             entity.id = subArea.getUniqueId();
             entity.regionId = subArea.getRegionId();
-            entity.name = subArea.getName();
+            entity.name = cut(subArea.getName(), VARCHAR_LENGTH);
             entity.worldId = subArea.getWorldId().toString();
             entity.point1 = subArea.getPoint1().serialize();
             entity.point2 = subArea.getPoint2().serialize();
@@ -979,7 +1134,7 @@ public final class Database {
     }
 
     private Rows<LevelEntity> levelRows(List<Level> levels) throws SQLException {
-        Rows<LevelEntity> rows = new Rows<>(levelDao);
+        Rows<LevelEntity> rows = new Rows<>(levelDao, Map.of());
         for (Level level : levels) {
             LevelEntity entity = new LevelEntity();
             entity.id = level.getUniqueId();
@@ -1027,13 +1182,13 @@ public final class Database {
     }
 
     private Rows<WarEntity> warRows(List<War> wars, Map<Long, List<Long>> warRegions) throws SQLException {
-        Rows<WarEntity> rows = new Rows<>(warDao);
+        Rows<WarEntity> rows = new Rows<>(warDao, warRegions);
         for (War war : wars) {
             WarEntity entity = new WarEntity();
             entity.id = war.getUniqueId();
-            entity.name = war.getName();
-            entity.displayName = war.getDisplayName();
-            entity.description = war.getDescription();
+            entity.name = cut(war.getName(), VARCHAR_LENGTH);
+            entity.displayName = cut(war.getDisplayName(), VARCHAR_LENGTH);
+            entity.description = cut(war.getDescription(), TEXT_LENGTH);
             entity.prize = war.getPrize();
             entity.startedAt = war.getStartedAt();
             entity.wagerType = war.getWagerType().name();
@@ -1041,41 +1196,31 @@ public final class Database {
             entity.attackerKills = war.getAttackerKills();
             entity.defenderKills = war.getDefenderKills();
             entity.timeout = war.getTimeout();
-            rows.add(war.getUniqueId(), entity, warRegions.get(war.getUniqueId()));
+            rows.add(war.getUniqueId(), entity);
         }
         return rows;
     }
 
-    private void exportWarRegions(Rows<WarEntity> wars, Map<Long, List<Long>> warRegions) throws SQLException {
-        String warRegionsTable = tablePrefix + "war_regions";
-        // The connection of the transaction that is running.
-        DatabaseConnection connection = connectionSource.getReadWriteConnection(warRegionsTable);
+    private void writeRegionsOfWar(DatabaseConnection connection, long warId, List<Long> regionIds) throws SQLException {
+        if (regionIds == null) {
+            return;
+        }
+
         Connection raw = connection.getUnderlyingConnection();
-        try (PreparedStatement delete = raw.prepareStatement(
-                "DELETE FROM " + quote(warRegionsTable) + " WHERE " + quote("warId") + "=?");
-             PreparedStatement insert = raw.prepareStatement(
-                     "INSERT INTO " + quote(warRegionsTable) + " (" + quote("warId") + ", " + quote("regionId")
-                             + ") VALUES (?,?)")) {
-            for (Map.Entry<Long, List<Long>> war : warRegions.entrySet()) {
-                if (isStored(wars, war.getKey())) {
-                    continue;
-                }
-                delete.setLong(1, war.getKey());
-                delete.addBatch();
-                for (long regionId : war.getValue()) {
-                    insert.setLong(1, war.getKey());
-                    insert.setLong(2, regionId);
-                    insert.addBatch();
-                }
+        String table = quote(tablePrefix + "war_regions");
+
+        try (PreparedStatement delete = raw.prepareStatement("DELETE FROM " + table + " WHERE " + quote("warId") + "=?")) {
+            delete.setLong(1, warId);
+            delete.executeUpdate();
+        }
+
+        try (PreparedStatement insert = raw.prepareStatement("INSERT INTO " + table
+                + " (" + quote("warId") + ", " + quote("regionId") + ") VALUES (?,?)")) {
+            for (long regionId : regionIds) {
+                insert.setLong(1, warId);
+                insert.setLong(2, regionId);
+                insert.executeUpdate();
             }
-            for (long warId : removedIds(warDao, warRegions.keySet())) {
-                delete.setLong(1, warId);
-                delete.addBatch();
-            }
-            delete.executeBatch();
-            insert.executeBatch();
-        } finally {
-            connectionSource.releaseConnection(connection);
         }
     }
 }
