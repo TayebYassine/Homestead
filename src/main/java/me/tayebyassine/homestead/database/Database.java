@@ -59,6 +59,8 @@ public final class Database {
     // Stored locations whose world was not loaded during the import.
     private static final Map<Long, String> UNRESOLVED_LOCATIONS = new ConcurrentHashMap<>();
     private static final Map<Long, String> UNRESOLVED_WELCOME_SIGNS = new ConcurrentHashMap<>();
+    private static final Map<Long, UnresolvedRent> UNRESOLVED_RENTS = new ConcurrentHashMap<>();
+    private static final Map<Long, UnresolvedRent> UNRESOLVED_AREA_RENTS = new ConcurrentHashMap<>();
 
     // Rows the database refused, so that each one is logged once.
     private static final Set<String> REFUSED_ROWS = ConcurrentHashMap.newKeySet();
@@ -128,31 +130,31 @@ public final class Database {
         this.tablePrefix = sanitizePrefix(tablePrefix);
 
         this.connectionSource = createConnectionSource();
-        this.regionTableConfig = tableConfig(RegionEntity.class, "regions");
-        this.regionMemberTableConfig = tableConfig(RegionMemberEntity.class, "region_members");
-        this.regionChunkTableConfig = tableConfig(RegionChunkEntity.class, "region_chunks");
-        this.regionLogTableConfig = tableConfig(RegionLogEntity.class, "region_logs");
-        this.regionRateTableConfig = tableConfig(RegionRateEntity.class, "region_rates");
-        this.regionInviteTableConfig = tableConfig(RegionInviteEntity.class, "region_invites");
-        this.regionBanTableConfig = tableConfig(RegionBanEntity.class, "region_banned_players");
-        this.subAreaTableConfig = tableConfig(SubAreaEntity.class, "subareas");
-        this.levelTableConfig = tableConfig(LevelEntity.class, "levels");
-        this.warTableConfig = tableConfig(WarEntity.class, "wars");
-
-        this.regionDao = DaoManager.createDao(connectionSource, regionTableConfig);
-        this.regionMemberDao = DaoManager.createDao(connectionSource, regionMemberTableConfig);
-        this.regionChunkDao = DaoManager.createDao(connectionSource, regionChunkTableConfig);
-        this.regionLogDao = DaoManager.createDao(connectionSource, regionLogTableConfig);
-        this.regionRateDao = DaoManager.createDao(connectionSource, regionRateTableConfig);
-        this.regionInviteDao = DaoManager.createDao(connectionSource, regionInviteTableConfig);
-        this.regionBanDao = DaoManager.createDao(connectionSource, regionBanTableConfig);
-        this.subAreaDao = DaoManager.createDao(connectionSource, subAreaTableConfig);
-        this.levelDao = DaoManager.createDao(connectionSource, levelTableConfig);
-        this.warDao = DaoManager.createDao(connectionSource, warTableConfig);
-
         try {
+            this.regionTableConfig = tableConfig(RegionEntity.class, "regions");
+            this.regionMemberTableConfig = tableConfig(RegionMemberEntity.class, "region_members");
+            this.regionChunkTableConfig = tableConfig(RegionChunkEntity.class, "region_chunks");
+            this.regionLogTableConfig = tableConfig(RegionLogEntity.class, "region_logs");
+            this.regionRateTableConfig = tableConfig(RegionRateEntity.class, "region_rates");
+            this.regionInviteTableConfig = tableConfig(RegionInviteEntity.class, "region_invites");
+            this.regionBanTableConfig = tableConfig(RegionBanEntity.class, "region_banned_players");
+            this.subAreaTableConfig = tableConfig(SubAreaEntity.class, "subareas");
+            this.levelTableConfig = tableConfig(LevelEntity.class, "levels");
+            this.warTableConfig = tableConfig(WarEntity.class, "wars");
+
+            this.regionDao = DaoManager.createDao(connectionSource, regionTableConfig);
+            this.regionMemberDao = DaoManager.createDao(connectionSource, regionMemberTableConfig);
+            this.regionChunkDao = DaoManager.createDao(connectionSource, regionChunkTableConfig);
+            this.regionLogDao = DaoManager.createDao(connectionSource, regionLogTableConfig);
+            this.regionRateDao = DaoManager.createDao(connectionSource, regionRateTableConfig);
+            this.regionInviteDao = DaoManager.createDao(connectionSource, regionInviteTableConfig);
+            this.regionBanDao = DaoManager.createDao(connectionSource, regionBanTableConfig);
+            this.subAreaDao = DaoManager.createDao(connectionSource, subAreaTableConfig);
+            this.levelDao = DaoManager.createDao(connectionSource, levelTableConfig);
+            this.warDao = DaoManager.createDao(connectionSource, warTableConfig);
+
             prepareTables();
-        } catch (Exception e) {
+        } catch (Exception | Error e) {
             connectionSource.closeQuietly();
             throw e;
         }
@@ -293,7 +295,7 @@ public final class Database {
 
             try {
                 database.importToCache();
-            } catch (Exception e) {
+            } catch (Exception | Error e) {
                 database.connectionSource.closeQuietly();
                 throw e;
             }
@@ -352,6 +354,8 @@ public final class Database {
 
             UNRESOLVED_LOCATIONS.clear();
             UNRESOLVED_WELCOME_SIGNS.clear();
+            UNRESOLVED_RENTS.clear();
+            UNRESOLVED_AREA_RENTS.clear();
 
             Homestead.REGION_CACHE.clear();
             Homestead.MEMBER_CACHE.clear();
@@ -466,8 +470,48 @@ public final class Database {
         return location;
     }
 
-    private static SeRent parseSeRent(String value) {
-        return value == null || value.isBlank() ? null : SeRent.deserialize(value);
+    private static SeRent parseSeRent(String value, long id, Map<Long, UnresolvedRent> unresolved) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+
+        SeRent rent = SeRent.deserialize(value);
+        String parsed = rent.serialize();
+
+        if (!parsed.equals(value)) {
+            unresolved.put(id, new UnresolvedRent(value, parsed));
+        }
+
+        return rent;
+    }
+
+    /**
+     * @return the text of a rent, or the stored text as long as a rent that could not be read (completely) is unchanged
+     */
+    private static String serializeRent(SeRent rent, long id, Map<Long, UnresolvedRent> unresolved) {
+        String text = rent.serialize();
+        UnresolvedRent stored = unresolved.get(id);
+
+        if (stored == null) {
+            return text;
+        }
+
+        if (stored.parsed().equals(text)) {
+            return stored.text();
+        }
+
+        unresolved.remove(id);
+
+        return text;
+    }
+
+    /**
+     * A stored rent that differs from what was read of it.
+     *
+     * @param text   the stored text
+     * @param parsed the text of the rent that was read
+     */
+    private record UnresolvedRent(String text, String parsed) {
     }
 
     private ConnectionSource createConnectionSource() throws Exception {
@@ -1025,7 +1069,7 @@ public final class Database {
         entity.bank = region.getBank();
         entity.mapColor = region.getMapColor();
         entity.mapIcon = cut(region.getMapIcon(), VARCHAR_LENGTH);
-        entity.rent = region.getRent().serialize();
+        entity.rent = serializeRent(region.getRent(), entity.id, UNRESOLVED_RENTS);
         entity.weather = region.getWeather();
         entity.time = region.getTime();
         entity.welcomeSign = region.getWelcomeSign() == null ? UNRESOLVED_WELCOME_SIGNS.get(entity.id) : region.getWelcomeSign().serialize();
@@ -1045,7 +1089,7 @@ public final class Database {
         region.setBank(entity.bank);
         region.setMapColor(entity.mapColor);
         region.setMapIcon(entity.mapIcon);
-        region.setRent(parseSeRent(entity.rent));
+        region.setRent(parseSeRent(entity.rent, entity.id, UNRESOLVED_RENTS));
         region.setWeather(entity.weather);
         region.setTime(entity.time);
         region.setWelcomeSign(parseSeLocation(entity.welcomeSign, entity.id, UNRESOLVED_WELCOME_SIGNS));
@@ -1219,7 +1263,7 @@ public final class Database {
             }
             list.add(new SubArea(entity.id, entity.regionId, entity.name,
                     UUID.fromString(entity.worldId), point1, point2,
-                    entity.playerFlags, parseSeRent(entity.rent), entity.createdAt));
+                    entity.playerFlags, parseSeRent(entity.rent, entity.id, UNRESOLVED_AREA_RENTS), entity.createdAt));
         }
         return list;
     }
@@ -1235,7 +1279,7 @@ public final class Database {
             entity.point1 = subArea.getPoint1().serialize();
             entity.point2 = subArea.getPoint2().serialize();
             entity.playerFlags = subArea.getPlayerFlags();
-            entity.rent = subArea.getRent().serialize();
+            entity.rent = serializeRent(subArea.getRent(), entity.id, UNRESOLVED_AREA_RENTS);
             entity.createdAt = subArea.getCreatedAt();
             rows.add(subArea.getUniqueId(), entity);
         }

@@ -4,6 +4,11 @@ import me.tayebyassine.homestead.Fixture;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.models.*;
 import me.tayebyassine.homestead.models.serialize.SeBlock;
+import me.tayebyassine.homestead.models.serialize.SeRent;
+import com.j256.ormlite.dao.DaoManager;
+import com.j256.ormlite.jdbc.DataSourceConnectionSource;
+import org.mockito.MockedConstruction;
+import org.mockito.MockedStatic;
 import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -96,6 +101,94 @@ class DatabaseImportTest {
         assertRows(2);
         Fixture.reset();
         Database.clearCaches();
+    }
+
+    @Test
+    void aRentThatCannotBeReadKeepsItsText() throws Exception {
+        Fixture.world(WORLD);
+        for (String text : new String[]{"no rent", "null,1,2", new UUID(5, 5) + ",1,2,3,4.0,5.0,null", "null,1,2,3,4.0,5.0,notice"}) {
+            Database.clearCaches();
+            sql("UPDATE regions SET rent = '" + text + "' WHERE id = 1000", "DELETE FROM subareas",
+                    "INSERT INTO subareas (id, regionId, name, worldId, point1, point2, playerFlags, rent, createdAt) VALUES (7, 1000, 'a', '"
+                            + WORLD + "', '" + new SeBlock(WORLD, 1, 2, 3).serialize() + "', '" + new SeBlock(WORLD, 1, 2, 3).serialize() + "', 0, '" + text + "', 1)");
+            Database database = Database.open(this::database, null);
+            // Something else of the rows changes.
+            Homestead.REGION_CACHE.get(1000L).setBank(Homestead.REGION_CACHE.get(1000L).getBank() + 1);
+            Homestead.SUBAREA_CACHE.get(7L).setPlayerFlags(9);
+            database.exportFromCache();
+            assertEquals("9", text("SELECT playerFlags FROM subareas"));
+            assertEquals(text, text("SELECT rent FROM regions WHERE id = 1000"));
+            assertEquals(text, text("SELECT rent FROM subareas"));
+            database.replaceContents();
+            assertEquals(text, text("SELECT rent FROM regions WHERE id = 1000"));
+
+            // Once it is changed, the old text is gone for good.
+            String before = Homestead.REGION_CACHE.get(1000L).getRent().serialize();
+            SeRent rent = new SeRent((UUID) null, 1, 2, 3, 4, 77);
+            Homestead.REGION_CACHE.get(1000L).setRent(rent);
+            Homestead.SUBAREA_CACHE.get(7L).setRent(rent);
+            database.exportFromCache();
+            assertEquals(rent.serialize(), text("SELECT rent FROM regions WHERE id = 1000"));
+            assertEquals(rent.serialize(), text("SELECT rent FROM subareas"));
+            if (before.equals(new SeRent().serialize())) {
+                Homestead.REGION_CACHE.get(1000L).setRent(null);
+                Homestead.SUBAREA_CACHE.get(7L).setRent(null);
+                database.exportFromCache();
+                assertEquals(before, text("SELECT rent FROM regions WHERE id = 1000"));
+                assertEquals(before, text("SELECT rent FROM subareas"));
+            }
+            database.closeConnection();
+        }
+    }
+
+    @Test
+    void theTextsOfRentsEndWithTheCaches() throws Exception {
+        sql("UPDATE regions SET rent = 'no rent' WHERE id = 1000");
+        Database database = Database.open(this::database, null);
+        Database.clearCaches();
+        Fixture.imported(true);
+        fill(1000);
+        database.exportFromCache();
+        assertEquals(new SeRent().serialize(), text("SELECT rent FROM regions WHERE id = 1000"));
+    }
+
+    @Test
+    void anErrorClosesTheNewConnection() throws Exception {
+        Database broken = Mockito.mock(Database.class);
+        Mockito.doThrow(new NoClassDefFoundError("test")).when(broken).importToCache();
+        com.j256.ormlite.support.ConnectionSource source = Mockito.mock(com.j256.ormlite.support.ConnectionSource.class);
+        java.lang.reflect.Field field = Database.class.getDeclaredField("connectionSource");
+        field.setAccessible(true);
+        field.set(broken, source);
+        assertThrows(NoClassDefFoundError.class, () -> Database.open(() -> broken, null));
+        Mockito.verify(source).closeQuietly();
+        assertFalse(Database.isImported());
+    }
+
+    @Test
+    void anErrorInTheConstructorClosesTheConnection() {
+        for (Throwable error : new Throwable[]{new NoClassDefFoundError("test"), new SQLException("test")}) {
+            try (MockedConstruction<DataSourceConnectionSource> sources = Mockito.mockConstruction(DataSourceConnectionSource.class);
+                 MockedStatic<DaoManager> daos = Mockito.mockStatic(DaoManager.class, call -> {
+                     throw error;
+                 })) {
+                assertThrows(error.getClass(), this::database);
+                Mockito.verify(sources.constructed().getFirst()).closeQuietly();
+            }
+        }
+    }
+
+    @Test
+    void anErrorWhileTheTablesAreMadeClosesTheConnection() {
+        try (MockedConstruction<DataSourceConnectionSource> sources = Mockito.mockConstruction(DataSourceConnectionSource.class,
+                (source, context) -> {
+                    Mockito.when(source.getDatabaseType()).thenReturn(new com.j256.ormlite.jdbc.db.SqliteDatabaseType());
+                    Mockito.when(source.getReadWriteConnection(Mockito.any())).thenThrow(new NoClassDefFoundError("test"));
+                    Mockito.when(source.getReadOnlyConnection(Mockito.any())).thenThrow(new NoClassDefFoundError("test"));
+                })) {
+            assertThrows(NoClassDefFoundError.class, this::database);
+            Mockito.verify(sources.constructed().getFirst()).closeQuietly();
+        }
     }
 
     @Test

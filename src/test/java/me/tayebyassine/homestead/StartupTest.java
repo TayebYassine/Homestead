@@ -591,6 +591,32 @@ class StartupTest {
     }
 
     @Test
+    void nothingFailsWithoutAConnection() throws Exception {
+        Homestead.database = null;
+        Object[][] rows = assertDoesNotThrow(me.tayebyassine.homestead.commands.operator.subcommands.DataStats::infoRows);
+        assertEquals("none", rows[4][1]);
+        assertEquals("not connected", rows[5][1]);
+
+        List<java.util.concurrent.Callable<?>> charts = new java.util.ArrayList<>();
+        try (MockedConstruction<me.tayebyassine.homestead.integrations.bstats.Metrics> metrics = Mockito.mockConstruction(me.tayebyassine.homestead.integrations.bstats.Metrics.class);
+             MockedConstruction<me.tayebyassine.homestead.integrations.bstats.Metrics.AdvancedPie> pies = Mockito.mockConstruction(
+                     me.tayebyassine.homestead.integrations.bstats.Metrics.AdvancedPie.class, (pie, context) -> {
+                         if (context.arguments().getFirst().equals("database_provider")) charts.add((java.util.concurrent.Callable<?>) context.arguments().get(1));
+                     })) {
+            new me.tayebyassine.homestead.integrations.bStats(Homestead.getInstance());
+        }
+        assertEquals(1, charts.size());
+        assertEquals(java.util.Map.of(), charts.getFirst().call());
+        Homestead.database = Mockito.mock(Database.class);
+        Mockito.when(Homestead.database.getProvider()).thenReturn(Driver.SQLITE);
+        assertEquals(java.util.Map.of("SQLite", 1), charts.getFirst().call());
+
+        Homestead.database = null;
+        Fixture.imported(true);
+        assertNotNull(exportCommand());
+    }
+
+    @Test
     void autoClaimWaitsForTheImport() throws Exception {
         autoClaim();
     }

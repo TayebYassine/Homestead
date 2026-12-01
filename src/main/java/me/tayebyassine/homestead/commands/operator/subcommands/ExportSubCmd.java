@@ -44,7 +44,9 @@ public final class ExportSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (Homestead.database.getProvider() == provider) {
+        Database database = Homestead.database;
+
+        if (database != null && database.getProvider() == provider) {
             Logger.error("Provider already in use.");
             return true;
         }
