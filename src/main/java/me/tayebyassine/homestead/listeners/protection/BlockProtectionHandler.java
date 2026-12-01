@@ -77,21 +77,19 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockSpread(BlockSpreadEvent event) {
-        BlockState newState = event.getNewState();
-        Block block = event.getBlock();
-        Block source = event.getSource();
-        Chunk chunk = block.getLocation().getChunk();
+        Chunk chunk = event.getBlock().getLocation().getChunk();
         Runnable cancel = () -> event.setCancelled(true);
 
-        if (newState.getType() == Material.FIRE) {
-            checkWorldFlag(chunk, WorldFlag.FIRE_SPREAD, cancel);
-        } else if (source.getType() == Material.GRASS_BLOCK || source.getType() == Material.MYCELIUM) {
-            checkWorldFlag(chunk, WorldFlag.GRASS_GROWTH, cancel);
-        } else if (source.getType() == Material.SCULK_CATALYST) {
-            checkWorldFlag(chunk, WorldFlag.SCULK_SPREAD, cancel);
-        } else {
-            checkWorldFlag(chunk, WorldFlag.PLANT_GROWTH, cancel);
-        }
+        // Judged by what appears, never by the source: the source may lie in land that is not loaded,
+        // and asking for its type would make the server wait for the disk.
+        WorldFlag flag = switch (event.getNewState().getType()) {
+            case FIRE -> WorldFlag.FIRE_SPREAD;
+            case GRASS_BLOCK, MYCELIUM -> WorldFlag.GRASS_GROWTH;
+            case SCULK, SCULK_VEIN, SCULK_SENSOR, SCULK_SHRIEKER -> WorldFlag.SCULK_SPREAD;
+            default -> WorldFlag.PLANT_GROWTH;
+        };
+
+        checkWorldFlag(chunk, flag, cancel);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
