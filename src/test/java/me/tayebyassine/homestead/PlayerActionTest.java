@@ -9,10 +9,10 @@ import org.bukkit.block.BlockState;
 import org.bukkit.block.Crafter;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.*;
-import org.bukkit.entity.Boat;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.EquipmentSlot;
@@ -23,6 +23,7 @@ import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -240,5 +241,100 @@ class PlayerActionTest extends LandFixture {
         assertTrue(place(null, OWN), "no player");
         flags(visitor, PlayerFlag.PLACE_BLOCKS);
         assertTrue(place(visitor, OWN));
+    }
+
+    // ---- fishing rods, arrows on switches, pearls and chorus ----
+
+    private boolean pull(Player player, Class<? extends Entity> type, int land, PlayerFishEvent.State state) {
+        Entity caught = entity(type, land);
+        PlayerFishEvent event = event(PlayerFishEvent.class);
+        Mockito.when(event.getPlayer()).thenReturn(player);
+        Mockito.when(event.getCaught()).thenReturn(caught);
+        Mockito.when(event.getState()).thenReturn(state);
+        actions.onPlayerCatchEntity(event);
+        return !event.isCancelled();
+    }
+
+    @TestFactory
+    List<DynamicTest> fishingRods() {
+        Map<Class<? extends Entity>, PlayerFlag> flags = Map.of(Boat.class, PlayerFlag.VEHICLES,
+                Minecart.class, PlayerFlag.VEHICLES, Horse.class, PlayerFlag.VEHICLES,
+                ArmorStand.class, PlayerFlag.ARMOR_STANDS, Player.class, PlayerFlag.PVP,
+                Item.class, PlayerFlag.PICKUP_ITEMS, Cow.class, PlayerFlag.INTERACT_ENTITIES,
+                Villager.class, PlayerFlag.INTERACT_ENTITIES);
+        return flags.entrySet().stream().map(e -> DynamicTest.dynamicTest(e.getKey().getSimpleName(), () -> {
+            PlayerFishEvent.State state = PlayerFishEvent.State.CAUGHT_ENTITY;
+            for (Player player : List.of(owner, friend, op)) assertTrue(pull(player, e.getKey(), OWN, state));
+            for (Player player : List.of(visitor, stranger)) assertFalse(pull(player, e.getKey(), OWN, state));
+            assertTrue(pull(owner, e.getKey(), SECOND, state));
+            assertTrue(pull(stranger, e.getKey(), FREE, state));
+            assertFalse(pull(stranger, e.getKey(), LOST, state));
+            assertTrue(pull(stranger, e.getKey(), OWN, PlayerFishEvent.State.CAUGHT_FISH));
+            flags(visitor, e.getValue());
+            assertTrue(pull(visitor, e.getKey(), OWN, state));
+            List<PlayerFlag> others = new ArrayList<>(List.of(PlayerFlag.values()));
+            others.remove(e.getValue());
+            flags(visitor, others.toArray(PlayerFlag[]::new));
+            assertFalse(pull(visitor, e.getKey(), OWN, state));
+            flags(visitor);
+        })).toList();
+    }
+
+    private boolean shoot(Player shooter, Material type, int land) {
+        Block block = block(land);
+        Mockito.when(block.getType()).thenReturn(type);
+        Arrow arrow = entity(Arrow.class, land);
+        Mockito.when(arrow.getShooter()).thenReturn(shooter);
+        EntityInteractEvent event = event(EntityInteractEvent.class);
+        Mockito.when(event.getEntity()).thenReturn(arrow);
+        Mockito.when(event.getBlock()).thenReturn(block);
+        actions.onProjectilePressesBlock(event);
+        return !event.isCancelled();
+    }
+
+    @Test
+    void arrowsOnSwitches() {
+        Map<Material, PlayerFlag> flags = Map.of(Material.OAK_BUTTON, PlayerFlag.BUTTONS,
+                Material.OAK_PRESSURE_PLATE, PlayerFlag.PRESSURE_PLATES,
+                Material.LIGHT_WEIGHTED_PRESSURE_PLATE, PlayerFlag.PRESSURE_PLATES,
+                Material.TRIPWIRE, PlayerFlag.TRIGGER_TRIPWIRE);
+        flags.forEach((type, flag) -> {
+            for (Player player : List.of(owner, friend, op)) assertTrue(shoot(player, type, OWN));
+            for (Player player : List.of(visitor, stranger)) assertFalse(shoot(player, type, OWN), type.name());
+            assertTrue(shoot(owner, type, SECOND));
+            assertTrue(shoot(stranger, type, FREE));
+            assertFalse(shoot(stranger, type, LOST));
+            assertTrue(shoot(null, type, OWN), "nobody shot it");
+            flags(visitor, flag);
+            assertTrue(shoot(visitor, type, OWN));
+            flags(visitor);
+            assertTrue(shoot(stranger, Material.STONE, OWN), "other blocks");
+        });
+    }
+
+    private boolean teleport(Player player, int from, int to, PlayerTeleportEvent.TeleportCause cause) {
+        PlayerTeleportEvent event = new PlayerTeleportEvent(player, at(from), to < 0 ? null : at(to), cause);
+        actions.onPlayerTeleportIntoClaim(event);
+        return !event.isCancelled();
+    }
+
+    @Test
+    void pearlsAndChorus() {
+        for (var cause : List.of(PlayerTeleportEvent.TeleportCause.ENDER_PEARL, PlayerTeleportEvent.TeleportCause.CONSUMABLE_EFFECT)) {
+            for (Player player : List.of(owner, friend, op)) assertTrue(teleport(player, FREE, OWN, cause));
+            for (Player player : List.of(visitor, stranger)) assertFalse(teleport(player, FREE, OWN, cause));
+            assertFalse(teleport(stranger, NEIGHBOUR, SECOND, cause), "from his own land into another");
+            assertFalse(teleport(stranger, FREE, LOST, cause));
+            assertTrue(teleport(stranger, FREE, FREE2, cause));
+            assertTrue(teleport(stranger, OWN, FREE, cause), "out of a claim");
+            assertTrue(teleport(stranger, FREE, NEIGHBOUR, cause), "home");
+            assertTrue(teleport(visitor, OWN, SECOND, cause), "inside the land of one owner");
+            assertTrue(teleport(stranger, FREE, -1, cause));
+            flags(visitor, PlayerFlag.TELEPORT);
+            assertTrue(teleport(visitor, FREE, OWN, cause));
+            flags(visitor);
+        }
+        assertTrue(teleport(stranger, FREE, OWN, PlayerTeleportEvent.TeleportCause.PLUGIN));
+        assertTrue(teleport(stranger, FREE, OWN, PlayerTeleportEvent.TeleportCause.COMMAND));
     }
 }

@@ -12,8 +12,10 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.*;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.damage.DamageSource;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Player;
@@ -28,6 +30,7 @@ import org.bukkit.event.block.EntityBlockFormEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.entity.PlayerLeashEntityEvent;
@@ -204,6 +207,19 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onProjectilePressesBlock(EntityInteractEvent event) {
+        Player player = shooter(event.getEntity());
+        String type = event.getBlock().getType().name();
+        PlayerFlag flag = type.endsWith("_BUTTON") ? PlayerFlag.BUTTONS
+                : type.endsWith("_PRESSURE_PLATE") ? PlayerFlag.PRESSURE_PLATES
+                : type.equals("TRIPWIRE") ? PlayerFlag.TRIGGER_TRIPWIRE : null;
+
+        if (player != null && flag != null) {
+            checkClaimedPlayerFlag(player, event.getBlock().getLocation(), flag, () -> event.setCancelled(true));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityPlace(EntityPlaceEvent event) {
         if (event.getPlayer() != null) {
             checkClaimedPlayerFlag(event.getPlayer(), event.getEntity().getLocation(),
@@ -348,6 +364,17 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerTeleportIntoClaim(PlayerTeleportEvent event) {
+        boolean thrown = event.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL
+                || event.getCause() == PlayerTeleportEvent.TeleportCause.CONSUMABLE_EFFECT;
+
+        if (thrown && event.getTo() != null && !sameLand(land(event.getFrom()), land(event.getTo()))) {
+            checkClaimedPlayerFlag(event.getPlayer(), event.getTo(), PlayerFlag.TELEPORT,
+                    () -> event.setCancelled(true));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerDropItem(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
         Location location = player.getLocation();
@@ -473,6 +500,23 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         if (!mayReach(land(from), land(to), WorldFlag.WILDERNESS_MINECARTS)) {
             event.getVehicle().remove();
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerCatchEntity(PlayerFishEvent event) {
+        Entity caught = event.getCaught();
+
+        if (event.getState() != PlayerFishEvent.State.CAUGHT_ENTITY || caught == null) {
+            return;
+        }
+
+        PlayerFlag flag = caught instanceof Vehicle ? PlayerFlag.VEHICLES
+                : caught instanceof ArmorStand ? PlayerFlag.ARMOR_STANDS
+                : caught instanceof Player ? PlayerFlag.PVP
+                : caught instanceof Item ? PlayerFlag.PICKUP_ITEMS
+                : PlayerFlag.INTERACT_ENTITIES;
+
+        checkClaimedPlayerFlag(event.getPlayer(), caught.getLocation(), flag, () -> event.setCancelled(true));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
