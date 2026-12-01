@@ -17,6 +17,8 @@ import org.bukkit.entity.minecart.StorageMinecart;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.type.Chest;
 import org.bukkit.block.data.type.Fence;
 
 import java.util.List;
@@ -123,6 +125,20 @@ public abstract class ProtectionHandler {
 
         if (land != null && (land.getRegion() == null || !land.getRegion().isWorldFlagSet(flag))) {
             deny.run();
+        }
+    }
+
+    /**
+     * Checks a double chest also by its other half, which may stand in another land.
+     */
+    protected void checkOtherHalf(Player player, Block block, Runnable deny) {
+        if (block.getBlockData() instanceof Chest chest && chest.getType() != Chest.Type.SINGLE) {
+            // A left half has the other one clockwise of the side it faces.
+            int turn = chest.getType() == Chest.Type.LEFT ? 1 : -1;
+            BlockFace face = chest.getFacing();
+
+            checkClaimedPlayerFlag(player, block.getLocation().add(-turn * face.getModZ(), 0, turn * face.getModX()),
+                    PlayerFlag.CONTAINERS, deny);
         }
     }
 

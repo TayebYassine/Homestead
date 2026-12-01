@@ -197,7 +197,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         Chunk chunk = location.getChunk();
 
         if (entity instanceof Sheep || entity instanceof Goat || entity instanceof Cow || entity instanceof Villager
-                || entity instanceof Bee || entity instanceof FallingBlock || block.getType().hasGravity()) {
+                || entity instanceof Bee || entity instanceof FallingBlock) {
             return;
         }
 

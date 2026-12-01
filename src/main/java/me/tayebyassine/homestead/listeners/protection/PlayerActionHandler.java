@@ -111,6 +111,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 checkPlayerFlag(player, chunk, location, PlayerFlag.PLACE_BLOCKS, cancel);
             } else if (isContainerLike(type)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.CONTAINERS, cancel);
+                checkOtherHalf(player, clicked, cancel);
             } else if (isAnvil(type)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.USE_ANVIL, cancel);
             } else if (Tag.TRAPDOORS.isTagged(type)) {

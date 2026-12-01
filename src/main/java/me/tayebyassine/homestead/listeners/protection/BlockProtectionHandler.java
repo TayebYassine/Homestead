@@ -20,6 +20,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.world.PortalCreateEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 
 import java.util.List;
@@ -45,6 +46,9 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
                 checkClaimedPlayerFlag(event.getPlayer(), part.getLocation(), PlayerFlag.PLACE_BLOCKS, cancel);
             }
         }
+
+        // A chest that joins another one opens both.
+        checkOtherHalf(event.getPlayer(), block, cancel);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -144,6 +148,26 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSpongeAbsorb(SpongeAbsorbEvent event) {
         keepInSameLand(event.getBlocks(), land(event.getBlock()));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPortalPair(PortalCreateEvent event) {
+        // The portal on the other side is built by the game, over whatever stands there.
+        if (event.getReason() != PortalCreateEvent.CreateReason.NETHER_PAIR) {
+            return;
+        }
+
+        Runnable cancel = () -> event.setCancelled(true);
+
+        for (BlockState part : event.getBlocks()) {
+            if (event.getEntity() instanceof Player player) {
+                checkClaimedPlayerFlag(player, part.getLocation(), PlayerFlag.PLACE_BLOCKS, cancel);
+            } else {
+                checkClaimedWorldFlag(part.getLocation(), WorldFlag.ENTITY_GRIEFING, cancel);
+            }
+
+            if (event.isCancelled()) return;
+        }
     }
 
     /**
