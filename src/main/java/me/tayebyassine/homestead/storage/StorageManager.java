@@ -4,8 +4,9 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.logs.Logger;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 import java.io.FileDescriptor;
@@ -32,7 +33,9 @@ public final class StorageManager {
 
     private static final Map<Long, SharedStorage> STORAGES = new ConcurrentHashMap<>();
     private static final Map<Long, Set<StorageMenu>> ACTIVE_MENUS = new ConcurrentHashMap<>();
+    // For the storages and the configuration. The file is written without it.
     private static final Object SAVE_LOCK = new Object();
+    private static final Object FILE_LOCK = new Object();
     private static File storageFile;
     private static FileConfiguration storageConfig;
 
@@ -62,7 +65,25 @@ public final class StorageManager {
                 Logger.error(e);
             }
         }
-        storageConfig = YamlConfiguration.loadConfiguration(storageFile);
+
+        YamlConfiguration config = new YamlConfiguration();
+
+        try {
+            config.load(storageFile);
+        } catch (IOException | InvalidConfigurationException e) {
+            File aside = new File(storageFile.getPath() + ".unreadable-" + System.currentTimeMillis());
+            Logger.error("storages.yml could not be read! The storages start empty, the file is kept as " + aside.getName() + ".");
+            Logger.error(e);
+
+            if (!storageFile.renameTo(aside)) {
+                Logger.error("The file could not be renamed: no storage is opened or saved.");
+                config = null;
+            }
+        }
+
+        synchronized (SAVE_LOCK) {
+            storageConfig = config;
+        }
     }
 
     /**
@@ -73,21 +94,44 @@ public final class StorageManager {
      * @return the shared storage instance, never {@code null}
      */
     public static SharedStorage getStorage(long regionId) {
-        return STORAGES.computeIfAbsent(regionId, id -> {
-            String data;
-            synchronized (SAVE_LOCK) {
-                data = storageConfig.getString("storages." + id);
+        synchronized (SAVE_LOCK) {
+            SharedStorage storage = STORAGES.get(regionId);
+
+            if (storage != null) return storage;
+
+            if (storageConfig == null) {
+                storage = SharedStorage.createEmpty(regionId);
+                storage.close();
+                return storage;
             }
-            if (data != null && !data.isEmpty()) {
-                try {
-                    return SharedStorage.deserialize(id, data);
-                } catch (Exception e) {
-                    Logger.error("Failed to load storage for " + id);
-                    Logger.error(e);
-                }
+
+            String data = storageConfig.getString("storages." + regionId);
+
+            storage = data == null || data.isEmpty()
+                    ? SharedStorage.createEmpty(regionId)
+                    : SharedStorage.deserialize(regionId, data);
+
+            if (!storage.isComplete()) {
+                String aside = "unreadable." + regionId + "." + System.currentTimeMillis();
+                Logger.error("The storage of the region " + regionId + " could not be read completely. It is kept in storages.yml as " + aside + ".");
+                storageConfig.set(aside, data);
             }
-            return SharedStorage.createEmpty(id);
-        });
+
+            STORAGES.put(regionId, storage);
+            return storage;
+        }
+    }
+
+    /**
+     * Check whether a part of the region's storage could not be read and was kept aside.
+     *
+     * @param regionId the unique region ID
+     * @return {@code true} if something is missing in the storage
+     */
+    public static boolean isUnreadable(long regionId) {
+        synchronized (SAVE_LOCK) {
+            return storageConfig == null || storageConfig.contains("unreadable." + regionId);
+        }
     }
 
     /**
@@ -115,30 +159,41 @@ public final class StorageManager {
     }
 
     /**
-     * Create a new empty storage for the given region and persist it.
+     * Create a new empty storage for the given region and persist it,
+     * unless there is one.
      *
      * @param regionId the unique region ID
      * @param size     the inventory size (must be a valid Bukkit size)
-     * @return the newly created storage
+     * @return the storage of the region
      */
     public static SharedStorage createStorage(long regionId, int size) {
-        SharedStorage storage = new SharedStorage(regionId, size);
-        STORAGES.put(regionId, storage);
+        SharedStorage storage;
+
+        synchronized (SAVE_LOCK) {
+            if (storageConfig == null || hasStorage(regionId)) return getStorage(regionId);
+
+            storage = new SharedStorage(regionId, size);
+            STORAGES.put(regionId, storage);
+        }
+
         saveStorage(regionId);
         return storage;
     }
 
     /**
      * Replace the storage for the given region with a new instance and
-     * refresh all open menus.
+     * close all open menus.
      *
      * @param regionId   the unique region ID
      * @param newStorage the replacement storage
      */
     public static void replaceStorage(long regionId, SharedStorage newStorage) {
-        STORAGES.put(regionId, newStorage);
+        synchronized (SAVE_LOCK) {
+            SharedStorage old = STORAGES.put(regionId, newStorage);
+            if (old != null) old.close();
+        }
         saveStorage(regionId);
-        updateAllMenus(regionId);
+        closeAllMenus(regionId);
     }
 
     /**
@@ -152,12 +207,30 @@ public final class StorageManager {
             return;
         }
 
-        STORAGES.remove(regionId);
         synchronized (SAVE_LOCK) {
+            SharedStorage storage = STORAGES.remove(regionId);
+            if (storage != null) storage.close();
+            if (storageConfig == null) return;
+
             storageConfig.set("storages." + regionId, null);
-            saveConfig();
         }
+        writeSoon();
         closeAllMenus(regionId);
+    }
+
+    /**
+     * Delete the storage for the given region if nothing is in it.
+     *
+     * @param regionId the unique region ID
+     * @return {@code false} if it contains something, and was not deleted
+     */
+    public static boolean deleteStorageIfEmpty(long regionId) {
+        synchronized (SAVE_LOCK) {
+            if (hasStorage(regionId) && !getStorage(regionId).closeIfEmpty()) return false;
+        }
+
+        deleteStorage(regionId);
+        return true;
     }
 
     /**
@@ -175,9 +248,26 @@ public final class StorageManager {
             if (storage == null) {
                 return;
             }
-            storageConfig.set("storages." + regionId, storage.serialize());
+            serialize(regionId, storage);
         }
-        INSTANCE.runAsyncTask(StorageManager::saveConfig);
+        writeSoon();
+    }
+
+    private static void serialize(long regionId, SharedStorage storage) {
+        try {
+            storageConfig.set("storages." + regionId, storage.serialize());
+        } catch (RuntimeException | LinkageError e) {
+            Logger.error("The storage of the region " + regionId + " could not be saved.");
+            Logger.error(e);
+        }
+    }
+
+    private static void writeSoon() {
+        if (INSTANCE.isEnabled()) {
+            INSTANCE.runAsyncTask(StorageManager::saveConfig);
+        } else {
+            saveConfig();
+        }
     }
 
     /**
@@ -193,10 +283,10 @@ public final class StorageManager {
 
         synchronized (SAVE_LOCK) {
             for (Map.Entry<Long, SharedStorage> entry : STORAGES.entrySet()) {
-                storageConfig.set("storages." + entry.getKey().toString(), entry.getValue().serialize());
+                serialize(entry.getKey(), entry.getValue());
             }
-            saveConfig();
         }
+        saveConfig();
     }
 
     /**
@@ -216,12 +306,22 @@ public final class StorageManager {
             return;
         }
 
-        synchronized (SAVE_LOCK) {
+        synchronized (FILE_LOCK) {
+            YamlConfiguration snapshot = new YamlConfiguration();
+
+            synchronized (SAVE_LOCK) {
+                if (storageConfig == null) return;
+
+                storageConfig.getValues(true).forEach((path, value) -> {
+                    if (!(value instanceof ConfigurationSection)) snapshot.set(path, value);
+                });
+            }
+
             File newFile = new File(storageFile.getPath() + ".new");
 
             try {
                 try (FileOutputStream output = new FileOutputStream(newFile)) {
-                    output.write(storageConfig.saveToString().getBytes(StandardCharsets.UTF_8));
+                    output.write(snapshot.saveToString().getBytes(StandardCharsets.UTF_8));
                     sync(output.getFD());
                 }
 
@@ -270,11 +370,11 @@ public final class StorageManager {
         Set<StorageMenu> menus = ACTIVE_MENUS.get(regionId);
         if (menus == null || menus.isEmpty()) return;
         List<StorageMenu> snapshot = new ArrayList<>(menus);
-        INSTANCE.runSyncTask(() -> {
-            for (StorageMenu menu : snapshot) {
+        for (StorageMenu menu : snapshot) {
+            INSTANCE.runPlayerTask(menu.getPlayer(), () -> {
                 if (menu.isValid()) menu.refreshDisplay();
-            }
-        });
+            });
+        }
     }
 
     /**
@@ -287,13 +387,11 @@ public final class StorageManager {
         Set<StorageMenu> menus = ACTIVE_MENUS.get(regionId);
         if (menus == null || menus.isEmpty()) return;
         List<StorageMenu> snapshot = new ArrayList<>(menus);
-        INSTANCE.runSyncTask(() -> {
-            SharedStorage storage = getStorage(regionId);
-            ItemStack item = storage.getItem(slot);
-            for (StorageMenu menu : snapshot) {
-                if (menu.isValid()) menu.updateSlot(slot, item);
-            }
-        });
+        for (StorageMenu menu : snapshot) {
+            INSTANCE.runPlayerTask(menu.getPlayer(), () -> {
+                if (menu.isValid()) menu.refreshSlot(slot);
+            });
+        }
     }
 
     /**

@@ -279,6 +279,7 @@ commands:
     2: "{__prefix__} &cOnly the region owner can perform this action."
     3: "{__prefix__} &cUnable to find the region that requested the merge."
     4: "{__prefix__} &aRegions have been merged successfully."
+    5: "{__prefix__} &cThe storage of the other region must be empty first."
   merge:
     0: "{__prefix__} &7You do not have a selected region. Use: &e/hs set [region]"
     1: "{__prefix__} &cPlease provide the region name."
@@ -388,6 +389,7 @@ commands:
     0: "{__prefix__} &cThis feature is currently disabled."
     1: "{__prefix__} &7You do not have a selected region. Use: &e/hs set [region]"
     2: "{__prefix__} &cYou are not a member of this region. You cannot access the storage."
+    3: "{__prefix__} &cA part of this storage could not be read. It was kept, please tell an administrator."
   subareas:
     0: "{__prefix__} &7You do not have a selected region. Use: &e/hs set [region]"
     1: "{__prefix__} &7Insufficient arguments, usage: &e{0}"

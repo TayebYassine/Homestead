@@ -44,6 +44,9 @@ class StorageSyncTest {
         Field config = StorageManager.class.getDeclaredField("storageConfig");
         config.setAccessible(true);
         config.set(null, null);
+        Field all = StorageManager.class.getDeclaredField("STORAGES");
+        all.setAccessible(true);
+        ((java.util.Map<?, ?>) all.get(null)).clear();
     }
 
     @Test

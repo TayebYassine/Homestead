@@ -264,6 +264,7 @@ commands:
     2: '{__prefix__} &cCsak a régió tulajdonosa hajthatja végre ezt a műveletet.'
     3: '{__prefix__} &cNem sikerült megtalálni az egyesítést kérő régiót.'
     4: '{__prefix__} &aA régiók sikeresen egyesítve.'
+    5: '{__prefix__} &cElőbb ki kell üríteni a másik régió tárolóját.'
   merge:
     0: '{__prefix__} &7Nincs kiválasztott régiód. Használd: &e/hs set [régió]'
     1: '{__prefix__} &cKérjük, add meg a régió nevét.'
@@ -373,6 +374,7 @@ commands:
     0: '{__prefix__} &cEz a funkció jelenleg le van tiltva.'
     1: '{__prefix__} &7Nincs kiválasztott régiód. Használd: &e/hs set [régió]'
     2: '{__prefix__} &cNem vagy tagja ennek a régiónak. Nem férhetsz hozzá a tárolóhoz.'
+    3: '{__prefix__} &cA tároló egy részét nem sikerült beolvasni. Megmaradt, kérjük, szólj egy adminisztrátornak.'
   subareas:
     0: '{__prefix__} &7Nincs kiválasztott régiód. Használd: &e/hs set [régió]'
     1: '{__prefix__} &7Nincs elegendő argumentum, használat: &2{0}'

@@ -1,12 +1,13 @@
 package me.tayebyassine.homestead.storage;
 
 import me.tayebyassine.homestead.managers.MemberManager;
+import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.gui.helpers.MenuTitles;
+import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 /**
  * High-level, region-aware facade for the storage system.
@@ -89,10 +90,7 @@ public final class RegionStorage {
         if (newSize <= existing.getSize()) return false;
 
         SharedStorage newStorage = new SharedStorage(regionId, newSize);
-        for (int i = 0; i < existing.getSize(); i++) {
-            ItemStack item = existing.getItem(i);
-            if (item != null) newStorage.setItem(i, item);
-        }
+        existing.close().forEach(newStorage::setItem);
 
         StorageManager.replaceStorage(regionId, newStorage);
         return true;
@@ -128,11 +126,21 @@ public final class RegionStorage {
 
         SharedStorage storage = getStorage(region);
 
+        // It was deleted meanwhile, and its storage stays deleted.
+        if (RegionManager.findRegion(region.getUniqueId()) != region) {
+            deleteStorage(region);
+            return;
+        }
+
+        if (StorageManager.isUnreadable(region.getUniqueId())) {
+            Messages.send(player, "commands.storage.3");
+        }
+
         String title = MenuTitles.getTitle("region_storage").replace("{region}", region.getName());
 
         StorageMenu menu = new StorageMenu(player, region.getUniqueId(), title, storage.getSize());
 
-        menu.addItem(getStorageSize(region) - 9, MenuButtons.getBackButton(), (_player, click) -> {
+        menu.addItem(storage.getSize() - 9, MenuButtons.getBackButton(), (_player, click) -> {
             if (click.isLeftClick()) {
                 _player.closeInventory();
             }

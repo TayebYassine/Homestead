@@ -266,6 +266,7 @@ commands:
     2: '{__prefix__} &cSolo el dueño de la región puede realizar esta acción.'
     3: '{__prefix__} &cNo se puede encontrar la región que solicitó la fusión.'
     4: '{__prefix__} &aLas regiones se han fusionado exitosamente.'
+    5: '{__prefix__} &cPrimero hay que vaciar el almacenamiento de la otra región.'
   merge:
     0: '{__prefix__} &7No tienes una región seleccionada. Usa: &e/hs set [región]'
     1: '{__prefix__} &cPor favor proporciona el nombre de la región.'
@@ -375,6 +376,7 @@ commands:
     0: '{__prefix__} &cEsta función está actualmente desactivada.'
     1: '{__prefix__} &7No tienes una región seleccionada. Usa: &e/hs set [región]'
     2: '{__prefix__} &cNo eres miembro de esta región. No puedes acceder al almacenamiento.'
+    3: '{__prefix__} &cNo se pudo leer una parte de este almacenamiento. Se ha conservado, avisa a un administrador.'
   subareas:
     0: '{__prefix__} &7No tienes una región seleccionada. Usa: &e/hs set [región]'
     1: '{__prefix__} &7Argumentos insuficientes, uso: &2{0}'

@@ -51,6 +51,7 @@ public final class Fixture {
         Mockito.when(plugin.getName()).thenReturn("homestead");
         Mockito.when(plugin.namespace()).thenReturn("homestead");
         Mockito.when(plugin.isEnabled()).thenReturn(true);
+        Mockito.when(SERVER.isPrimaryThread()).thenReturn(true);
         Mockito.when(SERVER.getOnlinePlayers()).thenReturn(java.util.List.of());
         Mockito.doAnswer(call -> {
             call.getArgument(0, Runnable.class).run();
