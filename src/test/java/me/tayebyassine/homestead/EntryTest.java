@@ -20,6 +20,18 @@ import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 
+import me.tayebyassine.homestead.listeners.protection.PlayerActionHandler;
+import me.tayebyassine.homestead.models.RegionMember;
+import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.models.serialize.SeRent;
+import org.bukkit.Chunk;
+import org.bukkit.entity.Boat;
+import org.bukkit.entity.Cow;
+import org.bukkit.entity.Entity;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityMountEvent;
+import org.bukkit.event.vehicle.VehicleMoveEvent;
+import java.util.concurrent.CompletableFuture;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -39,21 +51,41 @@ class EntryTest extends LandFixture {
             Mockito.when(player.getGameMode()).thenReturn(GameMode.SURVIVAL);
             entry.onPlayerQuit(new PlayerQuitEvent(player, ""));
         }
-        Mockito.when(world.getSpawnLocation()).thenReturn(at(FREE));
+        loading = null;
+        Mockito.when(world.getSpawnLocation()).thenAnswer(call -> at(FREE));
+        Mockito.when(world.getChunkAtAsync(Mockito.any(Location.class))).thenAnswer(call -> loading != null ? loading
+                : CompletableFuture.completedFuture(chunk(call.getArgument(0, Location.class).getBlockX() >> 4)));
+        Mockito.doAnswer(call -> {
+            call.getArgument(1, Runnable.class).run();
+            return null;
+        }).when(Homestead.getInstance()).runLocationTask(Mockito.any(), Mockito.any());
         Mockito.when(Bukkit.getServer().getWorlds()).thenReturn(List.of(world));
     }
 
     /** Takes a step in a land; false when the player is sent out. */
     private boolean step(Player player, int land) {
-        sentTo = null;
         Mockito.when(player.getLocation()).thenAnswer(call -> at(land));
-        Mockito.when(player.teleport(Mockito.any(Location.class), Mockito.any(TeleportCause.class))).thenAnswer(call -> {
+        return walk(player, land, true);
+    }
+
+    private boolean walk(Player player, int land, boolean arrives) {
+        sentTo = null;
+        teleport = new CompletableFuture<>();
+        if (arrives) teleport.complete(true);
+        Mockito.when(player.teleportAsync(Mockito.any(Location.class), Mockito.any(TeleportCause.class))).thenAnswer(call -> {
             sentTo = call.getArgument(0);
-            return true;
+            return teleport;
         });
-        entry.onPlayerMove(new PlayerMoveEvent(player, at(land), at(land).add(1, 0, 0)));
+        PlayerMoveEvent event = new PlayerMoveEvent(player, at(land), at(land).add(1, 0, 0));
+        entry.onPlayerMove(event);
+        Mockito.verify(player, Mockito.never()).teleport(Mockito.any(Location.class), Mockito.any(TeleportCause.class));
+        moved = !event.isCancelled();
         return sentTo == null;
     }
+
+    private CompletableFuture<Boolean> teleport;
+    private CompletableFuture<Chunk> loading;
+    private boolean moved;
 
     // ---- bans and trust ----
 
@@ -151,6 +183,293 @@ class EntryTest extends LandFixture {
         assertTrue(step(stranger, LOST));
         assertTrue(step(owner, OWN));
         assertTrue(step(owner, LOST));
+    }
+
+    // ---- the way out ----
+
+    @Test
+    void nothingIsLoadedInTheMove() {
+        assertFalse(step(stranger, OWN));
+        assertFalse(moved);
+        assertEquals(-8, sentTo.getBlockX(), "the nearest unclaimed chunk");
+        Mockito.verify(world, Mockito.never()).getChunkAt(Mockito.anyInt(), Mockito.anyInt());
+        Mockito.verify(world, Mockito.never()).getChunkAt(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyBoolean());
+        Mockito.verify(world, Mockito.never()).getChunkAt(Mockito.any(Location.class));
+        Mockito.verify(stranger).leaveVehicle();
+    }
+
+    @Test
+    void hisEyesKeepTheirDirection() {
+        Mockito.when(stranger.getLocation()).thenAnswer(call -> new Location(world, 8, Y, 8, 40, 20));
+        walk(stranger, OWN, true);
+        assertEquals(40, sentTo.getYaw());
+        assertEquals(20, sentTo.getPitch());
+    }
+
+    @Test
+    void nobodyGetsFurtherWhileHeWaits() {
+        loading = new CompletableFuture<>();
+        assertTrue(step(stranger, OWN), "not yet");
+        assertFalse(moved);
+        for (int i = 0; i < 3; i++) {
+            assertTrue(step(stranger, OWN));
+            assertFalse(moved, "waits for the chunk");
+        }
+        assertTrue(step(owner, OWN));
+        assertTrue(moved, "others walk on");
+        teleport = new CompletableFuture<>();
+        loading.complete(chunk(FREE));
+        assertNotNull(sentTo);
+        assertFalse(walk(stranger, OWN, true) && moved, "waits for the teleport");
+        Mockito.verify(world, Mockito.times(1)).getChunkAtAsync(Mockito.any(Location.class));
+        teleport.complete(true);
+    }
+
+    @Test
+    void whoIsStillThereIsSentOutAgain() {
+        Mockito.when(stranger.getLocation()).thenAnswer(call -> at(OWN));
+        assertFalse(walk(stranger, OWN, false));
+        CompletableFuture<Boolean> first = teleport;
+        assertTrue(walk(stranger, OWN, true), "already on his way");
+        assertFalse(moved);
+        first.completeExceptionally(new IllegalStateException());
+        assertFalse(walk(stranger, OWN, true));
+    }
+
+    @Test
+    void aChunkThatDoesNotLoad() {
+        loading = CompletableFuture.failedFuture(new IllegalStateException());
+        assertFalse(step(stranger, OWN));
+        assertEquals(at(FREE), sentTo, "the spawn");
+    }
+
+    @Test
+    void quittingForgetsTheWayOut() {
+        loading = new CompletableFuture<>();
+        step(stranger, OWN);
+        entry.onPlayerQuit(new PlayerQuitEvent(stranger, ""));
+        loading = null;
+        assertFalse(step(stranger, OWN));
+    }
+
+    private void banTold(int times) {
+        messages.verify(() -> me.tayebyassine.homestead.util.minecraft.chat.Messages.send(Mockito.any(Player.class),
+                Mockito.eq("common.region_ban"), Mockito.any(Object[].class)), Mockito.times(times));
+    }
+
+    @Test
+    void theBanIsToldOnceInThreeSeconds() throws Exception {
+        BanManager.banPlayer(10, stranger, "reason");
+        for (int i = 0; i < 5; i++) step(stranger, OWN);
+        banTold(1);
+        BanManager.banPlayer(10, visitor, "reason");
+        step(visitor, OWN);
+        banTold(2);
+        java.lang.reflect.Field told = PlayerRegionEnterAndExitListener.class.getDeclaredField("BAN_TOLD");
+        told.setAccessible(true);
+        ((java.util.Map<UUID, Long>) told.get(null)).replaceAll((id, at) -> at - 3000);
+        step(stranger, OWN);
+        banTold(3);
+        entry.onPlayerQuit(new PlayerQuitEvent(stranger, ""));
+        step(stranger, OWN);
+        banTold(4);
+    }
+
+    // ---- passengers ----
+
+    private boolean carried(Player player, int from, int to) {
+        sentTo = null;
+        Mockito.when(player.teleportAsync(Mockito.any(Location.class), Mockito.any(TeleportCause.class))).thenAnswer(call -> {
+            sentTo = call.getArgument(0);
+            return CompletableFuture.completedFuture(true);
+        });
+        Mockito.when(player.getLocation()).thenAnswer(call -> at(from));
+        Boat boat = entity(Boat.class, to);
+        Cow cow = entity(Cow.class, to);
+        Mockito.when(boat.getPassengers()).thenReturn(List.of(cow, player));
+        entry.onVehicleMove(new VehicleMoveEvent(boat, at(from), at(to)));
+        return sentTo == null;
+    }
+
+    @Test
+    void passengersAreJudgedLikeEveryoneElse() {
+        BanManager.banPlayer(10, stranger, "reason");
+        assertFalse(carried(stranger, FREE, OWN));
+        Mockito.verify(stranger).leaveVehicle();
+        assertTrue(carried(stranger, FREE, FREE2));
+        assertTrue(carried(stranger, OWN, OWN), "the same chunk");
+        assertTrue(carried(owner, FREE, OWN));
+        ClaimFlySession.newSession(owner);
+        assertTrue(carried(owner, OWN, FREE));
+        assertFalse(flies(owner));
+    }
+
+    private boolean mounts(Entity rider, int land) {
+        Boat boat = entity(Boat.class, land);
+        EntityMountEvent event = new EntityMountEvent(rider, boat);
+        entry.onEntityMount(event);
+        return !event.isCancelled();
+    }
+
+    @Test
+    void theBannedDoNotMount() {
+        for (Player player : List.of(stranger, owner, op)) BanManager.banPlayer(10, player, "reason");
+        assertFalse(mounts(stranger, OWN));
+        banTold(1);
+        assertTrue(mounts(stranger, SECOND));
+        assertTrue(mounts(stranger, LOST));
+        assertTrue(mounts(stranger, FREE));
+        for (Player player : List.of(owner, op, visitor)) assertTrue(mounts(player, OWN));
+        assertTrue(mounts(entity(Cow.class, OWN), OWN));
+    }
+
+    // ---- what makes the next step be judged again ----
+
+    @Test
+    void theOwnerOfYesterdayIsJudgedAgain() {
+        for (boolean byId : new boolean[]{true, false}) {
+            region.setOwner(owner);
+            assertTrue(step(owner, OWN));
+            ClaimFlySession.newSession(owner);
+            if (byId) region.setOwnerId(friend.getUniqueId());
+            else region.setOwner(friend);
+            assertFalse(step(owner, OWN));
+            assertFalse(flies(owner));
+        }
+    }
+
+    private void judgedAgain(Runnable change) {
+        assertTrue(step(stranger, OWN));
+        ClaimFlySession.newSession(stranger);
+        assertTrue(step(stranger, OWN));
+        assertTrue(flies(stranger));
+        change.run();
+        step(stranger, OWN);
+        assertFalse(flies(stranger));
+    }
+
+    @Test
+    void theRentIsJudgedAgain() {
+        region.setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
+        SeRent rent = new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5);
+        judgedAgain(() -> region.setRent(rent));
+        judgedAgain(() -> assertTrue(region.endRent()));
+        assertFalse(region.endRent(), "ended already");
+        region.setRent(new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5));
+        judgedAgain(() -> region.setRent(null));
+        SubArea area = new SubArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
+        Homestead.SUBAREA_CACHE.putOrUpdate(area);
+        judgedAgain(() -> area.setRent(new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5)));
+        judgedAgain(() -> assertTrue(area.endRent()));
+        assertFalse(area.endRent());
+        area.setRent(new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5));
+        judgedAgain(() -> area.setRent(null));
+    }
+
+    @Test
+    void everyEndOfAMembershipIsJudgedAgain() {
+        region.setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
+        judgedAgain(() -> MemberManager.removeMember(member(stranger, 10).getUniqueId()));
+        member(stranger, 10).setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
+        judgedAgain(() -> MemberManager.removeAllMembersOfRegion(10));
+        member(stranger, 10).setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
+        judgedAgain(() -> MemberManager.removeAllMembersOfPlayer(stranger));
+        SubArea area = new SubArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
+        Homestead.SUBAREA_CACHE.putOrUpdate(area);
+        judgedAgain(() -> {
+            Homestead.MEMBER_CACHE.putOrUpdate(new RegionMember(77, stranger.getUniqueId(),
+                    RegionMember.LinkageType.SUBAREA, 50, 0, 0, 0, 1));
+            MemberManager.removeAllMembersOfSubArea(50);
+        });
+        judgedAgain(() -> BanManager.banPlayer(10, stranger, "reason"));
+        MemberManager.removeMember(999);
+    }
+
+    // ---- the fall after a flight ----
+
+    private final PlayerActionHandler actions = new PlayerActionHandler();
+
+    private boolean hurtByFall(Player player, EntityDamageEvent.DamageCause cause) {
+        EntityDamageEvent event = event(EntityDamageEvent.class);
+        Mockito.when(event.getEntity()).thenReturn(player);
+        Mockito.when(event.getCause()).thenReturn(cause);
+        Mockito.when(player.getLocation()).thenAnswer(call -> at(FREE));
+        actions.onPlayerFallDamage(event);
+        return !event.isCancelled();
+    }
+
+    private boolean hurtByFall(Player player) {
+        return hurtByFall(player, EntityDamageEvent.DamageCause.FALL);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static java.util.Map<UUID, Long> falling() throws Exception {
+        java.lang.reflect.Field field = ClaimFlySession.class.getDeclaredField("FALLING");
+        field.setAccessible(true);
+        return (java.util.Map<UUID, Long>) field.get(null);
+    }
+
+    @Test
+    void theEndOfAFlightDoesNotHurt() throws Exception {
+        ClaimFlySession.newSession(owner);
+        step(owner, FREE);
+        assertTrue(hurtByFall(owner, EntityDamageEvent.DamageCause.FLY_INTO_WALL));
+        assertFalse(hurtByFall(owner), "once");
+        assertTrue(hurtByFall(owner), "only once");
+        ClaimFlySession.newSession(owner);
+        ClaimFlySession.removeSession(owner);
+        assertTrue(hurtByFall(stranger), "never flew");
+        falling().replaceAll((id, until) -> until - 15_000);
+        assertTrue(hurtByFall(owner), "15 s later");
+        Mockito.when(owner.isOnGround()).thenReturn(true);
+        ClaimFlySession.newSession(owner);
+        ClaimFlySession.removeSession(owner);
+        assertTrue(hurtByFall(owner), "he stood");
+    }
+
+    @Test
+    void itEndsWhenHeStandsOrSwims() throws Exception {
+        for (boolean ground : new boolean[]{true, false}) {
+            Mockito.when(owner.isOnGround()).thenReturn(false);
+            Mockito.when(owner.isInWater()).thenReturn(false);
+            ClaimFlySession.newSession(owner);
+            ClaimFlySession.removeSession(owner);
+            step(owner, FREE);
+            assertTrue(falling().get(owner.getUniqueId()) > System.currentTimeMillis() + 5_000, "still falls");
+            if (ground) Mockito.when(owner.isOnGround()).thenReturn(true);
+            else Mockito.when(owner.isInWater()).thenReturn(true);
+            step(owner, FREE);
+            assertTrue(falling().get(owner.getUniqueId()) <= System.currentTimeMillis() + 500);
+            assertTrue(falling().get(owner.getUniqueId()) > System.currentTimeMillis(), "the damage of this fall comes next");
+        }
+    }
+
+    @Test
+    void quittingEndsTheSessionAndARejoinSaysSo() {
+        ClaimFlySession.newSession(owner);
+        entry.onPlayerQuit(new PlayerQuitEvent(owner, ""));
+        assertFalse(flies(owner));
+        Mockito.verify(owner).setAllowFlight(false);
+        messages.verifyNoInteractions();
+        entry.onPlayerJoin(new PlayerJoinEvent(owner, ""));
+        messages.verify(() -> me.tayebyassine.homestead.util.minecraft.chat.Messages.send(owner, "commands.fly.2"));
+        assertFalse(hurtByFall(owner), "he joined in the air");
+        messages.clearInvocations();
+        entry.onPlayerJoin(new PlayerJoinEvent(owner, ""));
+        entry.onPlayerQuit(new PlayerQuitEvent(stranger, ""));
+        entry.onPlayerJoin(new PlayerJoinEvent(stranger, ""));
+        messages.verifyNoInteractions();
+    }
+
+    @Test
+    void theStopOfThePluginDoesNotHurt() throws Exception {
+        ClaimFlySession.newSession(owner);
+        ClaimFlySession.newSession(friend);
+        Mockito.when(friend.isOnGround()).thenReturn(true);
+        ClaimFlySession.cleanupAll();
+        Mockito.verify(owner).setFallDistance(Mockito.floatThat(distance -> distance < -300));
+        Mockito.verify(friend, Mockito.never()).setFallDistance(Mockito.anyFloat());
+        assertTrue(falling().isEmpty());
     }
 
     // ---- claim-fly ----

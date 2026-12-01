@@ -297,7 +297,7 @@ public final class RentConfigMenu {
             Homestead.callEvent(endEvent);
             if (endEvent.isCancelled()) return;
 
-            if (!rent.clearRenter()) return;
+            if (!(subArea != null ? subArea.endRent() : region.endRent())) return;
 
             if (deposit > 0) {
                 PlayerBank.deposit(renter, deposit);
@@ -336,7 +336,7 @@ public final class RentConfigMenu {
             Homestead.callEvent(endEvent);
             if (endEvent.isCancelled()) return;
 
-            if (!rent.clearRenter()) return;
+            if (!(subArea != null ? subArea.endRent() : region.endRent())) return;
 
             if (deposit > 0) {
                 PlayerBank.deposit(renter, deposit);

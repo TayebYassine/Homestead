@@ -336,7 +336,17 @@ public final class MemberManager {
      * @param id the member ID
      */
     public static void removeMember(long id) {
+        RegionMember member = Homestead.MEMBER_CACHE.get(id);
+
         Homestead.MEMBER_CACHE.remove(id);
+
+        // What he was let into is judged again.
+        if (member != null) {
+            SubArea subArea = member.getSubArea();
+
+            PlayerRegionEnterAndExitListener.forget(member.getPlayerId(),
+                    subArea != null ? subArea.getRegionId() : member.getRegionId());
+        }
     }
 
     /**

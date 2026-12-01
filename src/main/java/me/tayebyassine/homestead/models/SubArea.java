@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.models;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.serialize.SeBlock;
 import me.tayebyassine.homestead.models.serialize.SeLocation;
@@ -437,8 +438,33 @@ public final class SubArea {
      * @param rent the new rent, or {@code null} to reset to defaults
      */
     public void setRent(@Nullable SeRent rent) {
+        UUID previous = getRent().getRenterId();
+
         this.rent = rent != null ? rent : new SeRent();
         update();
+        forgetEntry(previous);
+        forgetEntry(this.rent.getRenterId());
+    }
+
+    /**
+     * Ends the rent.
+     *
+     * @return {@code true} if there was a renter, who gets the deposit back now
+     */
+    public boolean endRent() {
+        UUID renter = getRent().getRenterId();
+
+        if (!rent.clearRenter()) return false;
+
+        update();
+        forgetEntry(renter);
+
+        return true;
+    }
+
+    /** The next step of the player in the region is judged again. */
+    private void forgetEntry(@Nullable UUID playerId) {
+        if (playerId != null) PlayerRegionEnterAndExitListener.forget(playerId, regionId);
     }
     
     private void update() {

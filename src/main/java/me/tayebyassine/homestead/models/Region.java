@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.models;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
 import me.tayebyassine.homestead.flags.FlagCalculator;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
@@ -182,8 +183,11 @@ public final class Region {
      * @param ownerId the new owner UUID
      */
     public void setOwnerId(@NotNull UUID ownerId) {
+        UUID previous = this.ownerId;
+
         this.ownerId = ownerId;
         update();
+        forgetEntry(previous);
     }
 
     /**
@@ -203,8 +207,7 @@ public final class Region {
      * @param owner the new owner
      */
     public void setOwner(@NotNull OfflinePlayer owner) {
-        this.ownerId = owner.getUniqueId();
-        update();
+        setOwnerId(owner.getUniqueId());
     }
 
     /**
@@ -533,8 +536,33 @@ public final class Region {
      * @param rent the new rent, or {@code null} to reset to defaults
      */
     public void setRent(@Nullable SeRent rent) {
+        UUID previous = getRent().getRenterId();
+
         this.rent = rent != null ? rent : new SeRent();
         update();
+        forgetEntry(previous);
+        forgetEntry(this.rent.getRenterId());
+    }
+
+    /**
+     * Ends the rent.
+     *
+     * @return {@code true} if there was a renter, who gets the deposit back now
+     */
+    public boolean endRent() {
+        UUID renter = getRent().getRenterId();
+
+        if (!rent.clearRenter()) return false;
+
+        update();
+        forgetEntry(renter);
+
+        return true;
+    }
+
+    /** The next step of the player here is judged again. */
+    private void forgetEntry(@Nullable UUID playerId) {
+        if (playerId != null) PlayerRegionEnterAndExitListener.forget(playerId, id);
     }
 
     /**

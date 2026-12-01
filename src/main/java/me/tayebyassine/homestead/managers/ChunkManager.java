@@ -846,15 +846,16 @@ public final class ChunkManager {
 
     /**
      * Finds a nearby unclaimed chunk around the player's current chunk within a radius up to 30.
+     * Nothing is loaded.
      *
      * @param player the player
-     * @return an unclaimed chunk, or {@code null}
+     * @return a place in an unclaimed chunk, or {@code null}
      */
-    public static Chunk findNearbyUnclaimedChunk(Player player) {
+    public static Location findNearbyUnclaimedPlace(Player player) {
         World world = player.getWorld();
         UUID worldId = world.getUID();
-        Chunk start = player.getLocation().getChunk();
-        int sx = start.getX(), sz = start.getZ();
+        Location start = player.getLocation();
+        int sx = start.getBlockX() >> 4, sz = start.getBlockZ() >> 4;
 
         for (int radius = 1; radius <= 30; radius++) {
             for (int x = -radius; x <= radius; x++) {
@@ -862,7 +863,7 @@ public final class ChunkManager {
                     if (Math.abs(x) != radius && Math.abs(z) != radius) continue;
                     int cx = sx + x, cz = sz + z;
                     if (findChunk(worldId, cx, cz) != null) continue;
-                    return world.getChunkAt(cx, cz);
+                    return new Location(world, cx * 16 + 8, start.getY(), cz * 16 + 8);
                 }
             }
         }
