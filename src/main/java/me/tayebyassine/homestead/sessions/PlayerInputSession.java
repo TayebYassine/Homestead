@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -49,6 +50,7 @@ public final class PlayerInputSession implements Listener {
     private final Player player;
     private final BiConsumer<Player, String> callback;
     private final Function<String, Boolean> validator;
+    private final BooleanSupplier requirement;
     private final Consumer<Player> onCancel;
     private final int promptId;
     private final Placeholder promptPlaceholder;
@@ -62,6 +64,7 @@ public final class PlayerInputSession implements Listener {
         this.player = builder.player;
         this.callback = builder.callback;
         this.validator = builder.validator;
+        this.requirement = builder.requirement;
         this.onCancel = builder.onCancel;
         this.promptId = builder.promptId;
         this.promptPlaceholder = builder.promptPlaceholder;
@@ -157,7 +160,9 @@ public final class PlayerInputSession implements Listener {
 
         if (validator != null && validator.apply(msg)) {
             plugin.runSyncTask(() -> {
-                callback.accept(player, msg);
+                if (requirement.getAsBoolean()) {
+                    callback.accept(player, msg);
+                }
                 internalDestroy();
             });
         }
@@ -187,6 +192,7 @@ public final class PlayerInputSession implements Listener {
         private final Player player;
         private BiConsumer<Player, String> callback;
         private Function<String, Boolean> validator;
+        private BooleanSupplier requirement = () -> true;
         private Consumer<Player> onCancel;
         private int promptId;
         private Placeholder promptPlaceholder;
@@ -217,6 +223,14 @@ public final class PlayerInputSession implements Listener {
          */
         public Builder validator(Function<String, Boolean> validator) {
             this.validator = validator;
+            return this;
+        }
+
+        /**
+         * Set a condition that is checked again when the player answers.
+         */
+        public Builder requires(BooleanSupplier requirement) {
+            this.requirement = requirement;
             return this;
         }
 

@@ -1,5 +1,6 @@
 package me.tayebyassine.homestead.gui.menus.subarea;
 
+import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.flags.FlagCalculator;
@@ -39,6 +40,8 @@ public final class SubAreaMemberFlags {
 
     public SubAreaMemberFlags(Player player, Region region, SubArea subArea, RegionMember member) {
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{playername}", member.getPlayerName()), 9 * 5)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player)
+                        && Homestead.MEMBER_CACHE.get(member.getUniqueId()) == member)
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(buildItemsList(member))

@@ -40,6 +40,7 @@ public final class BannedPlayersMenu {
         this.bannedPlayers = BanManager.getBansOfRegion(region);
 
         PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 4)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, region))

@@ -302,6 +302,11 @@ public final class RegionManager {
         }
 
         for (RegionMember member : members) {
+            // The owner and the members of the other region keep their own role.
+            if (to.isOwner(member.getPlayerId()) || MemberManager.isMemberOfRegion(to.getUniqueId(), member.getPlayerId())) {
+                continue;
+            }
+
             member.setRegionId(to.getUniqueId());
         }
 

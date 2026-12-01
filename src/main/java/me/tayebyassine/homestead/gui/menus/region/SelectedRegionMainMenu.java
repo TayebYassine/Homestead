@@ -74,6 +74,7 @@ public final class SelectedRegionMainMenu {
                 .add("{rent-enabled}", Formatter.getToggle(isRentEnabled));
 
         Menu.Builder<?> builder = Menu.builder(MENU_KEY, new Placeholder().add("{region}", region.getName()), 9 * 4)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handlePlayersManagement(player, region))
                 .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleClaimedChunks(player, region))
                 .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleFlags(player, region))

@@ -58,6 +58,7 @@ public final class MiscellaneousSettingsMenu {
                 .add("{region-description}", region.getDescription() == null ? Formatter.getNone() : region.getDescription());
 
         Menu.builder(MENU_KEY, 9 * 3)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleRename(player, region))
                 .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleDisplayName(player, region))
                 .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleDescription(player, region))
@@ -96,6 +97,7 @@ public final class MiscellaneousSettingsMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(1)
                     .validator(msg -> validateRename(player, region, msg))
+                    .requires(() -> PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.RENAME_REGION, true))
                     .callback((p, input) -> {
                         String oldName = region.getName();
                         Cooldown.startCooldown(player, Cooldown.Type.REGION_RENAME_CHANGE);
@@ -138,6 +140,7 @@ public final class MiscellaneousSettingsMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(2)
                     .validator(msg -> validateDisplayName(player, region, msg))
+                    .requires(() -> PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.RENAME_REGION, true))
                     .callback((p, input) -> {
                         String oldDisplayname = region.getDisplayName();
                         Cooldown.startCooldown(player, Cooldown.Type.REGION_RENAME_CHANGE);
@@ -180,6 +183,7 @@ public final class MiscellaneousSettingsMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(3)
                     .validator(msg -> validateDescription(player, region, msg))
+                    .requires(() -> PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.SET_DESCRIPTION, true))
                     .callback((p, input) -> {
                         String oldDescription = region.getDescription();
                         Cooldown.startCooldown(player, Cooldown.Type.REGION_DESCRIPTION_CHANGE);
@@ -266,6 +270,8 @@ public final class MiscellaneousSettingsMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(4)
                     .validator(msg -> validateTransferOwnership(player, region, msg))
+                    .requires(() -> RegionManager.findRegion(region.getUniqueId()) != null
+                            && (PlayerUtility.isOperator(player) || region.isOwner(player)))
                     .callback((p, input) -> {
                         OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
 

@@ -71,6 +71,7 @@ public final class RentConfigMenu {
                         : Formatter.getNone());
 
         Menu.builder(MENU_KEY, new Placeholder().add("{region-or-subarea}", subArea != null ? subArea.getName() : region.getName()), 9 * 3)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handlePrice(player, region, subArea, placeholder))
                 .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleDuration(player, region, subArea, placeholder))
                 .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleSetPermanent(player, region, subArea))
@@ -103,6 +104,8 @@ public final class RentConfigMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(10, placeholder)
                     .validator(msg -> validatePrice(player, msg, min, max))
+                    .requires(() -> checkValid(player, region, subArea)
+                            && PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.MANAGE_SUBAREAS, true))
                     .callback((p, input) -> {
                         double price = Double.parseDouble(input);
                         SeRent rent = subArea != null ? subArea.getRent() : region.getRent();
@@ -136,6 +139,8 @@ public final class RentConfigMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(11, placeholder)
                     .validator(msg -> validateDuration(player, msg, minDays, maxDays))
+                    .requires(() -> checkValid(player, region, subArea)
+                            && PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.MANAGE_SUBAREAS, true))
                     .callback((p, input) -> {
                         long days = Long.parseLong(input);
                         long duration = days == -1 ? -1L : days * 24L * 60 * 60 * 1000;
@@ -184,6 +189,8 @@ public final class RentConfigMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(12, placeholder)
                     .validator(msg -> validatePrice(player, msg, min, max))
+                    .requires(() -> checkValid(player, region, subArea)
+                            && PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.MANAGE_SUBAREAS, true))
                     .callback((p, input) -> {
                         double deposit = Double.parseDouble(input);
                         SeRent rent = subArea != null ? subArea.getRent() : region.getRent();
@@ -240,6 +247,8 @@ public final class RentConfigMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(13)
                     .validator(msg -> validateNoticeDays(player, msg, 1, 30))
+                    .requires(() -> checkValid(player, region, subArea)
+                            && PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.MANAGE_SUBAREAS, true))
                     .callback((p, input) -> {
                         int days = input.isEmpty() ? noticeDays : Integer.parseInt(input);
                         long noticeAt = System.currentTimeMillis();

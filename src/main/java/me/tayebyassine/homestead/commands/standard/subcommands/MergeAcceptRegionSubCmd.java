@@ -49,7 +49,7 @@ public final class MergeAcceptRegionSubCmd extends SubCommandBuilder {
 
         Region from = RegionManager.findRegion(MergeRegionRequest.getFrom(region));
 
-        if (from == null) {
+        if (from == null || !MergeRegionRequest.isOwnerUnchanged(from)) {
             Messages.send(player, "commands.mergeaccept.3");
             return true;
         }

@@ -43,6 +43,7 @@ public final class InvitedPlayersMenu {
         this.invites = InviteManager.getInvitesOfRegion(region);
 
         PaginationMenu.builder(MENU_KEY, 9 * 4)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, region))
