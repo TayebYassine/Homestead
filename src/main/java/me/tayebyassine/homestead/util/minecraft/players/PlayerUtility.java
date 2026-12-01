@@ -224,6 +224,18 @@ public final class PlayerUtility {
     }
 
     /**
+     * Checks whether the player is an operator, or the owner or a member of the region.
+     *
+     * @param region the region
+     * @param player the player to check
+     * @return {@code true} if the region still exists and the player may act in it
+     */
+    public static boolean belongsToRegion(Region region, OfflinePlayer player) {
+        return RegionManager.findRegion(region.getUniqueId()) != null
+                && (isOperator(player) || region.isOwner(player) || MemberManager.isMemberOfRegion(region, player));
+    }
+
+    /**
      * Resolves a control flag for a region by delegating to
      * {@link #hasControlPermissionFlag(long, Player, ControlFlag, boolean)}.
      */

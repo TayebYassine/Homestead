@@ -6,6 +6,7 @@ import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -91,6 +92,11 @@ public final class TargetRegionSession {
         long regionId = session == null ? -1L : session;
 
         Region region = RegionManager.findRegion(regionId);
+
+        // Access may have ended since the target was set.
+        if (region != null && !PlayerUtility.belongsToRegion(region, player)) {
+            region = null;
+        }
 
         if (region == null && Resources.<RegionsFile>get(ResourceType.Regions).isAutoSetTargetRegion() && player.isOnline() && !RegionManager.getRegionsOwnedByPlayer(player).isEmpty()) {
             randomizeRegion((Player) player);

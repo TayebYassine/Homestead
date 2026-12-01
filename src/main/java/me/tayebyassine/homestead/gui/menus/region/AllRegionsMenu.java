@@ -138,6 +138,11 @@ public final class AllRegionsMenu {
             return;
         }
 
+        if (!PlayerUtility.belongsToRegion(region, clicker)) {
+            menuPlayer.closeInventory();
+            return;
+        }
+
         Region current = TargetRegionSession.getRegion(clicker);
         if (current != null && current.getUniqueId() == region.getUniqueId()) return;
 
@@ -154,6 +159,12 @@ public final class AllRegionsMenu {
             menuPlayer.closeInventory();
             return;
         }
+
+        if (!PlayerUtility.belongsToRegion(region, clicker)) {
+            menuPlayer.closeInventory();
+            return;
+        }
+
         new SelectedRegionMainMenu(clicker, region);
     }
 
