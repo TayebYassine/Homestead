@@ -2,6 +2,9 @@ package me.tayebyassine.homestead;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.listeners.protection.PlayerActionHandler;
+import me.tayebyassine.homestead.resources.ResourceType;
+import me.tayebyassine.homestead.resources.Resources;
+import me.tayebyassine.homestead.resources.files.FlagsFile;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -336,5 +339,28 @@ class PlayerActionTest extends LandFixture {
         }
         assertTrue(teleport(stranger, FREE, OWN, PlayerTeleportEvent.TeleportCause.PLUGIN));
         assertTrue(teleport(stranger, FREE, OWN, PlayerTeleportEvent.TeleportCause.COMMAND));
+    }
+
+    @Test
+    void itemsAreCheckedThoughTheBlockWasRefused() throws Exception {
+        for (String name : List.of("onPlayerPlaceSpawnEgg", "onPlayerInteractThrowThrowable")) {
+            assertFalse(PlayerActionHandler.class.getMethod(name, PlayerInteractEvent.class)
+                    .getAnnotation(org.bukkit.event.EventHandler.class).ignoreCancelled(), name);
+        }
+    }
+
+    @Test
+    void nobodyPlacesAsBefore() {
+        for (int land : new int[]{OWN, LOST, FREE}) assertTrue(place(null, land));
+    }
+
+    @Test
+    void theRulesOfUnclaimedLandStayWhereTheyWere() {
+        FlagsFile flags = Resources.get(ResourceType.Flags);
+        Mockito.when(flags.isWorldRulesEnabled()).thenReturn(true);
+        Mockito.when(flags.getWorldPlayerFlags(Mockito.anyString())).thenReturn(0L);
+        assertTrue(place(stranger, FREE));
+        assertTrue(pull(stranger, Cow.class, FREE, PlayerFishEvent.State.CAUGHT_ENTITY));
+        assertTrue(teleport(stranger, OWN, FREE, PlayerTeleportEvent.TeleportCause.ENDER_PEARL));
     }
 }

@@ -256,4 +256,24 @@ class EntryTest extends LandFixture {
         assertDoesNotThrow(() -> sessions.forEach(id -> sessions.add(new UUID(8, id.getLeastSignificantBits()))));
         sessions.clear();
     }
+
+    @Test
+    void theSpawnOfAnotherLandWillDo() {
+        Mockito.when(world.getEnvironment()).thenReturn(World.Environment.NETHER);
+        Mockito.when(world.getSpawnLocation()).thenReturn(at(NEIGHBOUR));
+        World first = Fixture.world(new UUID(0, 98));
+        Location spawn = new Location(first, 1, 2, 3);
+        Mockito.when(first.getSpawnLocation()).thenReturn(spawn);
+        Mockito.when(Bukkit.getServer().getWorlds()).thenReturn(List.of(first, world));
+        assertFalse(step(stranger, OWN));
+        assertEquals(at(NEIGHBOUR), sentTo);
+    }
+
+    @Test
+    void flyEndsInTheNextRegion() {
+        step(owner, OWN);
+        ClaimFlySession.newSession(owner);
+        step(owner, SECOND);
+        assertFalse(flies(owner));
+    }
 }

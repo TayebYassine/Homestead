@@ -56,7 +56,7 @@ class ClaimTest extends LandFixture {
         limits.when(() -> Limits.getRegionLimit(Mockito.any(), Mockito.any())).thenAnswer(call -> limit);
         Map<List<Integer>, Chunk> handles = new HashMap<>();
         Mockito.when(world.getChunkAt(Mockito.anyInt(), Mockito.anyInt(), Mockito.eq(false))).thenAnswer(call -> {
-            named++;
+            if (++named > 1000) throw new AssertionError("chunk by chunk over a far area");
             int x = call.getArgument(0), z = call.getArgument(1);
             return handles.computeIfAbsent(List.of(x, z), key -> {
                 Chunk chunk = Mockito.mock(Chunk.class);

@@ -10,7 +10,9 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -123,5 +125,32 @@ class DamageTest extends LandFixture {
         assertFalse(hit(entity(Wolf.class, OWN), null, entity(Cow.class, OWN)), "animals stay under the world flag");
         allow(region, WorldFlag.ENTITY_DAMAGE);
         assertTrue(hit(entity(Wolf.class, OWN), null, entity(Cow.class, OWN)));
+    }
+
+    @Test
+    void thePlayerBehindItNeedsTheFlagOfTheVictim() {
+        allow(region, WorldFlag.EXPLOSION_DAMAGE);
+        TNTPrimed tnt = entity(TNTPrimed.class, OWN);
+        Map<Class<? extends Entity>, PlayerFlag> needs = Map.of(Player.class, PlayerFlag.PVP,
+                Zombie.class, PlayerFlag.DAMAGE_HOSTILE_ENTITIES, IronGolem.class, PlayerFlag.DAMAGE_HOSTILE_ENTITIES,
+                Cow.class, PlayerFlag.DAMAGE_PASSIVE_ENTITIES, ArmorStand.class, PlayerFlag.BREAK_BLOCKS,
+                EnderCrystal.class, PlayerFlag.BREAK_BLOCKS);
+        needs.forEach((type, flag) -> {
+            flags(visitor, flag);
+            assertTrue(hit(tnt, visitor, entity(type, OWN)), type.getSimpleName());
+            flags(visitor, Arrays.stream(PlayerFlag.values()).filter(other -> other != flag).toArray(PlayerFlag[]::new));
+            assertFalse(hit(tnt, visitor, entity(type, OWN)), type.getSimpleName());
+        });
+    }
+
+    @Test
+    void lightningNamesItsPlayerItself() {
+        allow(region, WorldFlag.ENTITY_DAMAGE);
+        LightningStrike lightning = entity(LightningStrike.class, OWN);
+        assertTrue(hit(lightning, null, entity(Cow.class, OWN)), "a storm");
+        Mockito.when(lightning.getCausingPlayer()).thenReturn(stranger);
+        assertFalse(hit(lightning, null, entity(Cow.class, OWN)));
+        Mockito.when(lightning.getCausingPlayer()).thenReturn(owner);
+        assertTrue(hit(lightning, null, entity(Cow.class, OWN)));
     }
 }

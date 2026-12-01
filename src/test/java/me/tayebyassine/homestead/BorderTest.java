@@ -301,4 +301,23 @@ class BorderTest extends LandFixture {
         assertFalse(fall(at(OWN), NEIGHBOUR, FallingBlock.class));
         assertFalse(fall(at(FREE), LOST, FallingBlock.class));
     }
+
+    @Test
+    void insideOneChunkNothingIsChecked() {
+        for (int land : LANDS) {
+            assertTrue(flow(block(land), block(land).getRelative(BlockFace.DOWN)), "liquid in " + land);
+        }
+    }
+
+    @Test
+    void serversThatRememberNoOrigin() {
+        FallingBlock entity = entity(FallingBlock.class, OWN);
+        Mockito.when(entity.getOrigin()).thenThrow(new NoSuchMethodError());
+        EntityChangeBlockEvent event = event(EntityChangeBlockEvent.class);
+        Block block = block(OWN);
+        Mockito.when(event.getEntity()).thenReturn(entity);
+        Mockito.when(event.getBlock()).thenReturn(block);
+        assertDoesNotThrow(() -> blocks.onFallingBlockLand(event));
+        assertFalse(event.isCancelled());
+    }
 }
