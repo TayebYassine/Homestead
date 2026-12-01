@@ -1,0 +1,127 @@
+package me.tayebyassine.homestead;
+
+import me.tayebyassine.homestead.database.cache.*;
+import me.tayebyassine.homestead.resources.ResourceFile;
+import me.tayebyassine.homestead.resources.ResourceType;
+import me.tayebyassine.homestead.resources.Resources;
+import me.tayebyassine.homestead.resources.files.*;
+import org.bukkit.Bukkit;
+import org.bukkit.Server;
+import org.bukkit.World;
+import org.mockito.Mockito;
+
+import java.lang.reflect.Field;
+import java.util.Map;
+import java.util.UUID;
+import java.util.logging.Logger;
+
+/**
+ * Empty caches and a server without any world, so that the managers run without a real server.
+ */
+public final class Fixture {
+
+    private static final Server SERVER = Mockito.mock(Server.class, Mockito.RETURNS_DEEP_STUBS);
+
+    private static Homestead plugin;
+
+    private Fixture() {
+    }
+
+    public static Server reset() {
+        Mockito.reset(SERVER);
+        Mockito.when(SERVER.getLogger()).thenReturn(Logger.getLogger("test"));
+        Mockito.when(SERVER.getWorld(Mockito.any(UUID.class))).thenReturn(null);
+        Mockito.when(SERVER.getPlayer(Mockito.any(UUID.class))).thenReturn(null);
+
+        if (Bukkit.getServer() == null) {
+            try {
+                Field server = Bukkit.class.getDeclaredField("server");
+                server.setAccessible(true);
+                server.set(null, SERVER);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        }
+
+        // The models keep the first instance they saw.
+        if (plugin == null) plugin = Mockito.mock(Homestead.class);
+        Mockito.reset(plugin);
+        Mockito.when(plugin.getName()).thenReturn("homestead");
+        Mockito.when(plugin.namespace()).thenReturn("homestead");
+        Mockito.when(plugin.isEnabled()).thenReturn(true);
+        Mockito.when(SERVER.getOnlinePlayers()).thenReturn(java.util.List.of());
+        Mockito.doAnswer(call -> {
+            call.getArgument(0, Runnable.class).run();
+            return null;
+        }).when(plugin).runSyncTask(Mockito.any());
+        Mockito.doAnswer(call -> {
+            call.getArgument(1, Runnable.class).run();
+            return null;
+        }).when(plugin).runPlayerTask(Mockito.any(), Mockito.any());
+        try {
+            Field instance = Homestead.class.getDeclaredField("INSTANCE");
+            instance.setAccessible(true);
+            instance.set(null, plugin);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+        Homestead.VAULT = Mockito.mock(me.tayebyassine.homestead.integrations.Vault.class);
+        Mockito.when(Homestead.VAULT.isEconomyReady()).thenReturn(true);
+
+        resource(ResourceType.Config, ConfigFile.class);
+        resource(ResourceType.Language, LanguageFile.class);
+        resource(ResourceType.Menus, MenusFile.class);
+        resource(ResourceType.Flags, FlagsFile.class);
+        resource(ResourceType.Levels, LevelsFile.class);
+        resource(ResourceType.Limits, LimitsFile.class);
+        resource(ResourceType.Regions, RegionsFile.class);
+
+        Homestead.REGION_CACHE = new RegionCache();
+        Homestead.MEMBER_CACHE = new RegionMemberCache();
+        Homestead.BAN_CACHE = new RegionBanCache();
+        Homestead.CHUNK_CACHE = new RegionChunkCache();
+        Homestead.REGION_INDEXED_CHUNK_CACHE = new RegionIndexedChunkCache();
+        Homestead.POSITION_INDEXED_CHUNK_CACHE = new PositionIndexedChunkCache();
+        Homestead.INVITE_CACHE = new RegionInviteCache();
+        Homestead.LOG_CACHE = new RegionLogCache();
+        Homestead.RATE_CACHE = new RegionRateCache();
+        Homestead.WAR_CACHE = new WarsCache();
+        Homestead.SUBAREA_CACHE = new SubAreasCache();
+        Homestead.LEVEL_CACHE = new LevelsCache();
+
+        imported(true);
+
+        return SERVER;
+    }
+
+    /** Set whether the caches count as completely imported, without a database. */
+    public static void imported(boolean value) {
+        try {
+            Field field = Class.forName("me.tayebyassine.homestead.database.Database").getDeclaredField("imported");
+            field.setAccessible(true);
+            field.set(null, value);
+        } catch (NoSuchFieldException e) {
+            // Nothing to set without the import check.
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends ResourceFile> void resource(ResourceType type, Class<T> file) {
+        try {
+            Field registry = Resources.class.getDeclaredField("REGISTRY");
+            registry.setAccessible(true);
+            ((Map<ResourceType, ResourceFile>) registry.get(null)).put(type, Mockito.mock(file));
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    public static World world(UUID id) {
+        World world = Mockito.mock(World.class);
+        Mockito.when(world.getUID()).thenReturn(id);
+        Mockito.when(SERVER.getWorld(id)).thenReturn(world);
+        return world;
+    }
+}

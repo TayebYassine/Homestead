@@ -1,0 +1,269 @@
+package me.tayebyassine.homestead;
+
+import me.tayebyassine.homestead.commands.CommandBuilder;
+import me.tayebyassine.homestead.commands.operator.HomesteadAdminCommand;
+import me.tayebyassine.homestead.commands.operator.subcommands.*;
+import me.tayebyassine.homestead.database.Database;
+import me.tayebyassine.homestead.database.Driver;
+import me.tayebyassine.homestead.listeners.player.PlayerAutoClaimListener;
+import me.tayebyassine.homestead.managers.ChunkManager;
+import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.resources.ResourceType;
+import me.tayebyassine.homestead.resources.Resources;
+import me.tayebyassine.homestead.resources.files.*;
+import me.tayebyassine.homestead.sessions.AutoClaimSession;
+import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
+import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
+import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import org.bukkit.*;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.CleanupMode;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import java.lang.reflect.Method;
+import java.nio.file.Path;
+import java.sql.*;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Start, reconnect and stop of the plugin, and what is refused before the import. */
+class StartupTest {
+
+    private static final UUID WORLD = new UUID(0, 3);
+
+    @TempDir(cleanup = CleanupMode.NEVER)
+    Path folder;
+
+    private ConfigFile config;
+    private MockedStatic<Messages> messages;
+
+    private String url(String file) {
+        return "jdbc:sqlite:" + folder.resolve(file);
+    }
+
+    private long regions(String file) throws Exception {
+        try (Connection c = DriverManager.getConnection(url(file)); Statement s = c.createStatement();
+             ResultSet r = s.executeQuery("SELECT COUNT(*) FROM regions")) {
+            r.next();
+            return r.getLong(1);
+        }
+    }
+
+    private void use(String file) {
+        Mockito.when(config.getString("database.sqlite")).thenReturn(folder.resolve(file).toString());
+    }
+
+    private static void fill() {
+        Homestead.REGION_CACHE.putOrUpdate(new Region(1000, "a", new UUID(0, 1), 1));
+        RegionChunk chunk = new RegionChunk(1001, 1000, WORLD, 0, 0, 1, true);
+        Homestead.CHUNK_CACHE.putOrUpdate(chunk);
+    }
+
+    /** A stored region with a force loaded chunk, empty caches, and the state of a failed start. */
+    @BeforeEach
+    void stored() throws Exception {
+        start();
+        Homestead.database = Database.open(Driver.SQLITE, null);
+        fill();
+        Homestead.database.exportFromCache();
+        Homestead.database.closeConnection();
+        assertEquals(1, regions("a.db"));
+        messages.close();
+        start();
+        Database.clearCaches();
+        Homestead.database = null;
+        ProtectionMode.enableAutomatic();
+        assertTrue(ProtectionMode.isEnabled());
+    }
+
+    private void start() {
+        Fixture.reset();
+        messages = Mockito.mockStatic(Messages.class);
+        config = Resources.get(ResourceType.Config);
+        Mockito.when(config.getDatabaseProvider()).thenReturn("sqlite");
+        use("a.db");
+        OfflinePlayer unknown = Mockito.mock(OfflinePlayer.class);
+        Mockito.when(Bukkit.getServer().getOfflinePlayer(Mockito.any(UUID.class))).thenReturn(unknown);
+    }
+
+    @AfterEach
+    void tearDown() {
+        messages.close();
+        ProtectionMode.end();
+        ProtectionMode.clearManualOverride();
+        Homestead.database = null;
+    }
+
+    private void reconnect() throws Exception {
+        Method method = Homestead.class.getDeclaredMethod("tryReconnectDatabase");
+        method.setAccessible(true);
+        method.invoke(Homestead.getInstance());
+    }
+
+    private void disable() {
+        Mockito.doCallRealMethod().when(Homestead.getInstance()).onDisable();
+        Homestead.getInstance().onDisable();
+    }
+
+    @Test
+    void reconnectLoadsEverythingAndEndsProtectionMode() throws Exception {
+        Fixture.world(WORLD);
+        try (MockedStatic<PersistentChunkTicket> tickets = Mockito.mockStatic(PersistentChunkTicket.class)) {
+            reconnect();
+            tickets.verify(() -> PersistentChunkTicket.addPersistent(Mockito.any(), Mockito.any(World.class), Mockito.eq(0), Mockito.eq(0)));
+        }
+        assertNotNull(Homestead.database);
+        assertTrue(Database.isImported());
+        assertEquals(1, Homestead.REGION_CACHE.size());
+        assertFalse(ProtectionMode.isEnabled());
+        Homestead.database.exportFromCache();
+        assertEquals(1, regions("a.db"));
+        // It can still be turned on by itself later.
+        ProtectionMode.enableAutomatic();
+        assertTrue(ProtectionMode.isEnabled());
+    }
+
+    @Test
+    void failedReconnectKeepsProtectionModeAndDeletesNothing() throws Exception {
+        use("missing/folder/a.db");
+        reconnect();
+        assertNull(Homestead.database);
+        assertFalse(Database.isImported());
+        assertTrue(ProtectionMode.isEnabled());
+        use("a.db");
+        assertEquals(1, regions("a.db"));
+    }
+
+    @Test
+    void laterReconnectKeepsProtectionModeAndTheChanges() throws Exception {
+        reconnect();
+        ProtectionMode.enable();
+        Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
+        reconnect();
+        assertTrue(ProtectionMode.isEnabled());
+        assertEquals(2, Homestead.REGION_CACHE.size());
+        Homestead.database.exportFromCache();
+        assertEquals(2, regions("a.db"));
+    }
+
+    @Test
+    void nothingIsOpenedOnceThePluginIsDisabled() {
+        Mockito.when(Homestead.getInstance().isEnabled()).thenReturn(false);
+        assertThrows(IllegalStateException.class, () -> Database.open(Driver.SQLITE, null));
+    }
+
+    @Test
+    void disableStoresTheCaches() throws Exception {
+        reconnect();
+        Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
+        disable();
+        assertEquals(2, regions("a.db"));
+        assertTrue(Homestead.REGION_CACHE.isEmpty());
+        assertFalse(Database.isImported());
+    }
+
+    @Test
+    void disableAfterAFailedStartDeletesNothing() throws Exception {
+        disable();
+        assertEquals(1, regions("a.db"));
+    }
+
+    @Test
+    void disableWithADatabaseThatWasNeverImportedDeletesNothing() throws Exception {
+        Homestead.database = new Database(Driver.SQLITE);
+        Homestead.REGION_CACHE.clear();
+        disable();
+        assertEquals(1, regions("a.db"));
+    }
+
+    @Test
+    void disableBeforeTheCachesExist() {
+        Homestead.LEVEL_CACHE = null;
+        assertDoesNotThrow(this::disable);
+    }
+
+    private static final class Counting extends CommandBuilder {
+        int runs;
+
+        Counting() {
+            super("counting");
+        }
+
+        @Override
+        public boolean onDefaultExecution(CommandSender sender, String[] args) {
+            runs++;
+            return true;
+        }
+    }
+
+    @Test
+    void commandsAreRefusedBeforeTheImport() throws Exception {
+        ConsoleCommandSender sender = Mockito.mock(ConsoleCommandSender.class);
+        Mockito.when(sender.hasPermission(Mockito.anyString())).thenReturn(true);
+        Counting command = new Counting();
+        command.onCommand(sender, Mockito.mock(Command.class), "counting", new String[0]);
+        assertEquals(0, command.runs);
+        Mockito.verify(sender).sendMessage(Database.NOT_IMPORTED_MESSAGE);
+        reconnect();
+        command.onCommand(sender, Mockito.mock(Command.class), "counting", new String[0]);
+        assertEquals(1, command.runs);
+    }
+
+    @Test
+    void operatorCommandsStayBeforeTheImport() {
+        ConsoleCommandSender sender = Mockito.mock(ConsoleCommandSender.class);
+        Mockito.when(sender.hasPermission(Mockito.anyString())).thenReturn(true);
+        new HomesteadAdminCommand().onCommand(sender, Mockito.mock(Command.class), "hsadmin", new String[0]);
+        Mockito.verify(sender, Mockito.never()).sendMessage(Database.NOT_IMPORTED_MESSAGE);
+    }
+
+    @Test
+    void protectionModeCannotBeTurnedOffBeforeTheImport() throws Exception {
+        CommandSender sender = Mockito.mock(CommandSender.class);
+        new ProtectionModeSubCmd().onExecution(sender, new String[]{"off"});
+        assertTrue(ProtectionMode.isEnabled());
+        Mockito.verify(sender).sendMessage(Database.NOT_IMPORTED_MESSAGE);
+    }
+
+    @Test
+    void dataIsNotExportedOrImportedByCommandBeforeTheImport() {
+        CommandSender sender = Mockito.mock(CommandSender.class);
+        assertDoesNotThrow(() -> new ExportSubCmd().onExecution(sender, new String[]{"mariadb"}));
+        new ImportSubCmd().onExecution(sender, new String[]{"GriefPrevention"});
+        Mockito.verify(sender).sendMessage(Database.NOT_IMPORTED_MESSAGE);
+    }
+
+    @Test
+    void autoClaimWaitsForTheImport() throws Exception {
+        World world = Fixture.world(WORLD);
+        Chunk chunk = Mockito.mock(Chunk.class);
+        Mockito.when(chunk.getWorld()).thenReturn(world);
+        Player player = Mockito.mock(Player.class, Mockito.RETURNS_DEEP_STUBS);
+        UUID id = new UUID(1, 1);
+        Mockito.when(player.getUniqueId()).thenReturn(id);
+        Mockito.when(player.hasPermission(Mockito.anyString())).thenReturn(true);
+        Location location = Mockito.mock(Location.class);
+        Mockito.when(location.getChunk()).thenReturn(chunk);
+        Mockito.when(player.getLocation()).thenReturn(location);
+        AutoClaimSession.newSession(player);
+        PlayerMoveEvent event = Mockito.mock(PlayerMoveEvent.class);
+        Mockito.when(event.getPlayer()).thenReturn(player);
+        try (MockedStatic<ChunkManager> chunks = Mockito.mockStatic(ChunkManager.class);
+             MockedStatic<Limits> ignored = Mockito.mockStatic(Limits.class)) {
+            new PlayerAutoClaimListener().onPlayerMove(event);
+            chunks.verifyNoInteractions();
+        }
+        AutoClaimSession.removeSession(player);
+    }
+}
