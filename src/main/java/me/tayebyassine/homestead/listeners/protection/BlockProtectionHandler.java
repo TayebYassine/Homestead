@@ -90,6 +90,13 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         };
 
         checkWorldFlag(chunk, flag, cancel);
+
+        RegionChunk land = land(event.getBlock());
+
+        // The coordinates of the source, and nothing else of it.
+        if (land != null && !sameLand(land(event.getSource()), land)) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

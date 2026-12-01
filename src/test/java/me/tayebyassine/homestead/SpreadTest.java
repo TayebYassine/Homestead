@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -39,6 +40,8 @@ class SpreadTest {
         block = Mockito.mock(Block.class);
         Mockito.when(block.getLocation()).thenReturn(location);
         source = Mockito.mock(Block.class);
+        Mockito.when(source.getWorld()).thenReturn(world);
+        Mockito.when(block.getWorld()).thenReturn(world);
         RegionChunk data = new RegionChunk(30, 10, WORLD, 0, 0, 1, false);
         Homestead.CHUNK_CACHE.putOrUpdate(data);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
@@ -51,7 +54,10 @@ class SpreadTest {
         Mockito.when(state.getType()).thenReturn(type);
         BlockSpreadEvent event = new BlockSpreadEvent(block, source, state);
         new BlockProtectionHandler().onBlockSpread(event);
-        Mockito.verifyNoInteractions(source);
+        Mockito.verify(source, Mockito.never()).getType();
+        Mockito.verify(source, Mockito.never()).getState();
+        Mockito.verify(source, Mockito.never()).getBlockData();
+        Mockito.verify(source, Mockito.never()).getChunk();
         return !event.isCancelled();
     }
 
@@ -63,6 +69,34 @@ class SpreadTest {
             assertTrue(spreads(type), type + " with only " + flag);
             region.setWorldFlags(all & ~flag.getBitmask());
             assertFalse(spreads(type), type + " with everything but " + flag);
+        }
+    }
+
+    @Test
+    void theSourceMustStandInTheSameLand() {
+        long all = 0;
+        for (WorldFlag flag : WorldFlag.values()) all |= flag.getBitmask();
+        Region other = new Region(11, "b", new UUID(1, 2), 1);
+        Homestead.REGION_CACHE.putOrUpdate(other);
+        region.setWorldFlags(all);
+        other.setWorldFlags(all);
+        for (Material type : List.of(Material.SCULK, Material.MYCELIUM, Material.VINE, Material.FIRE)) {
+            for (int from : new int[]{1, 2}) {
+                RegionChunk data = new RegionChunk(31, 11, WORLD, 1, 0, 1, false);
+                Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
+                Mockito.when(source.getX()).thenReturn(from * 16);
+                assertFalse(spreads(type), type + " from outside");
+                // out of the claim
+                Mockito.when(source.getX()).thenReturn(0);
+                Mockito.when(block.getX()).thenReturn(48);
+                assertTrue(spreads(type));
+                Mockito.when(block.getX()).thenReturn(0);
+                assertTrue(spreads(type), "inside");
+            }
+            Mockito.when(source.getX()).thenReturn(16);
+            other.setOwnerId(new UUID(1, 1));
+            assertTrue(spreads(type), type + " from land of the same owner");
+            other.setOwnerId(new UUID(1, 2));
         }
     }
 
