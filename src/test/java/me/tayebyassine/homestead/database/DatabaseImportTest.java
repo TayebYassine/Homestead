@@ -575,6 +575,25 @@ class DatabaseImportTest {
         assertEquals(1, errors(database::exportFromCache).size());
         assertEquals(2, count("regions"));
         assertNull(text("SELECT id FROM regions WHERE id < 0"));
+
+        // Written as soon as the database takes it, also without another change.
+        sql("DROP TRIGGER refuse_regionsUPDATE");
+        assertTrue(errors(database::exportFromCache).isEmpty());
+        assertEquals("refused", text("SELECT name FROM regions WHERE id = 1000"));
+    }
+
+    @Test
+    void nothingOfARefusedRowIsWritten() throws Throwable {
+        Database database = Database.open(this::database, null);
+        sql("CREATE TRIGGER refuse BEFORE INSERT ON war_regions WHEN NEW.regionId = 5 BEGIN SELECT RAISE(ABORT, 'refused'); END");
+        Homestead.WAR_CACHE.get(1004L).setName("changed");
+        Homestead.WAR_CACHE.get(1004L).setRegionIds(List.of(5L));
+        Homestead.WAR_CACHE.get(2004L).setName("fine");
+        List<String> lines = errors(database::exportFromCache);
+        assertEquals(1, lines.size(), lines.toString());
+        assertNotEquals("changed", text("SELECT name FROM wars WHERE id = 1004"));
+        assertEquals("fine", text("SELECT name FROM wars WHERE id = 2004"));
+        assertEquals(4, count("war_regions"));
     }
 
     @Test

@@ -229,11 +229,13 @@ class StartupTest {
         }).thenReturn(file);
         Thread first = thread(() -> Database.reconnect(Driver.SQLITE));
         assertTrue(inside.await(5, TimeUnit.SECONDS));
-        Thread second = thread(() -> Database.reconnect(Driver.SQLITE));
+        boolean[] imported = {true};
+        Thread second = thread(() -> imported[0] = Database.reconnect(Driver.SQLITE));
         second.join(500);
         go.countDown();
         first.join(5000);
         second.join(5000);
+        assertFalse(imported[0]);
         assertEquals(2, Homestead.REGION_CACHE.size());
         assertNotNull(before[0]);
         Mockito.verify(before[0]).closeQuietly();
@@ -383,7 +385,7 @@ class StartupTest {
         long before = retry.getLong(null);
         retry.setLong(null, retryMillis);
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
-        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        if (Database.isImported()) Homestead.REGION_CACHE.get(1000L).setName("changed");
         try {
             disable();
         } finally {
@@ -395,6 +397,47 @@ class StartupTest {
     private List<String> newFiles() {
         String[] names = folder.toFile().list((directory, name) -> name.startsWith("unsaved-") && name.endsWith(".db"));
         return java.util.Arrays.stream(names).sorted(java.util.Comparator.comparingInt(String::length).thenComparing(name -> name)).toList();
+    }
+
+    @Test
+    void aConnectionThatWasClearedIsClosed() throws Exception {
+        reconnect();
+        ConnectionSource before = spyConnection(Homestead.database);
+        Database.clearCaches();
+        reconnect();
+        Mockito.verify(before).closeQuietly();
+        assertEquals(1, Homestead.REGION_CACHE.size());
+    }
+
+    @Test
+    void aFailedExportReplacesTheConnection() throws Exception {
+        reconnect();
+        Database before = Homestead.database;
+        refuseWrites();
+        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        store();
+        assertNotNull(Homestead.database);
+        assertNotSame(before, Homestead.database);
+    }
+
+    @Test
+    void aStopWithoutAConnectionSaysNothing() {
+        try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
+            Database.shutdown();
+            log.verifyNoInteractions();
+        }
+    }
+
+    @Test
+    void theNewFileIsClosed() throws Exception {
+        reconnect();
+        Homestead.database = Mockito.spy(Homestead.database);
+        Mockito.doThrow(new SQLException("gone")).when(Homestead.database).exportFromCache();
+        try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class)) {
+            assertEquals(1, stopWithoutDatabase(0).size());
+            Mockito.verify(made.constructed().getLast()).exportFromCache();
+            Mockito.verify(made.constructed().getLast()).closeConnection();
+        }
     }
 
     @Test
@@ -464,9 +507,7 @@ class StartupTest {
     @Test
     void aStopBeforeTheImportWritesNoFile() throws Exception {
         Homestead.database = new Database(Driver.SQLITE);
-        Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
-        disable();
-        assertTrue(newFiles().isEmpty());
+        assertTrue(stopWithoutDatabase(0).isEmpty());
         assertEquals(1, regions("a.db"));
     }
 
@@ -553,6 +594,7 @@ class StartupTest {
     void dataIsNotExportedOrImportedByCommandBeforeTheImport() {
         CommandSender sender = Mockito.mock(CommandSender.class);
         assertDoesNotThrow(() -> new ExportSubCmd().onExecution(sender, new String[]{"mariadb"}));
+        Mockito.verify(Homestead.getInstance(), Mockito.never()).runAsyncTask(Mockito.any());
         new ImportSubCmd().onExecution(sender, new String[]{"GriefPrevention"});
         Mockito.verify(sender).sendMessage(Database.NOT_IMPORTED_MESSAGE);
     }
@@ -584,7 +626,10 @@ class StartupTest {
         Runnable task = exportCommand();
         try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class,
                 (database, context) -> Mockito.doThrow(new SQLException("full")).when(database).replaceContents())) {
-            assertDoesNotThrow(task::run);
+            try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
+                assertDoesNotThrow(task::run);
+                log.verify(() -> Logger.error("The data could not be exported."));
+            }
             Mockito.verify(made.constructed().getFirst()).replaceContents();
             Mockito.verify(made.constructed().getFirst()).closeConnection();
         }
