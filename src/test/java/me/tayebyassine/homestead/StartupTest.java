@@ -386,10 +386,20 @@ class StartupTest {
         retry.setLong(null, retryMillis);
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
         if (Database.isImported()) Homestead.REGION_CACHE.get(1000L).setName("changed");
+        Thread stopping = Thread.currentThread();
+        java.util.Timer limit = new java.util.Timer(true);
+        limit.schedule(new java.util.TimerTask() {
+            @Override
+            public void run() {
+                stopping.interrupt();
+            }
+        }, retryMillis + 20_000);
         try {
             disable();
         } finally {
+            limit.cancel();
             retry.setLong(null, before);
+            assertFalse(Thread.interrupted(), "the stop did not end by itself");
         }
         return newFiles();
     }

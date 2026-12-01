@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
+import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -199,6 +200,13 @@ public final class StorageManager {
     }
 
     /**
+     * Brings what was written to the disk, and not only into the system's memory.
+     */
+    static void sync(FileDescriptor file) throws IOException {
+        file.sync();
+    }
+
+    /**
      * Write the in-memory {@link FileConfiguration} to the
      * {@code storages.yml} file. It is written to a new file first, so
      * that a write that stops halfway leaves the old one as it was.
@@ -214,7 +222,7 @@ public final class StorageManager {
             try {
                 try (FileOutputStream output = new FileOutputStream(newFile)) {
                     output.write(storageConfig.saveToString().getBytes(StandardCharsets.UTF_8));
-                    output.getFD().sync();
+                    sync(output.getFD());
                 }
 
                 try {
