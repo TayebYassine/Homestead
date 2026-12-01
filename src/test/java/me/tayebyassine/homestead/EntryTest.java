@@ -571,8 +571,27 @@ class EntryTest extends LandFixture {
     @Test
     void sessionsMayChangeWhileTheyAreRead() {
         Set<UUID> sessions = ClaimFlySession.SESSIONS;
-        for (int i = 0; i < 10; i++) sessions.add(new UUID(9, i));
-        assertDoesNotThrow(() -> sessions.forEach(id -> sessions.add(new UUID(8, id.getLeastSignificantBits()))));
+        for (int i = 0; i < 1000; i++) sessions.add(new UUID(9, i));
+        java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
+        Thread writer = new Thread(() -> {
+            for (int i = 0; !stop.get(); i = (i + 1) % 1000) {
+                sessions.add(new UUID(8, i));
+                sessions.remove(new UUID(8, i));
+            }
+        });
+        writer.start();
+        try {
+            assertDoesNotThrow(() -> {
+                for (int round = 0; round < 2000; round++) {
+                    int seen = 0;
+                    for (UUID id : sessions) if (id.getMostSignificantBits() == 9) seen++;
+                    assertEquals(1000, seen);
+                }
+            });
+        } finally {
+            stop.set(true);
+        }
+        assertDoesNotThrow(() -> writer.join());
         sessions.clear();
     }
 
