@@ -90,9 +90,22 @@ public final class Fixture {
         Homestead.LEVEL_CACHE = new LevelsCache();
 
         imported(true);
+        unsavedFiles(false);
         me.tayebyassine.homestead.database.Database.setExportFailing(false);
 
         return SERVER;
+    }
+
+    public static void unsavedFiles(boolean value) {
+        try {
+            Field field = Class.forName("me.tayebyassine.homestead.database.Database").getDeclaredField("unsavedFiles");
+            field.setAccessible(true);
+            field.set(null, value);
+        } catch (NoSuchFieldException e) {
+            // Nothing to set without the files.
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
     }
 
     /** Set whether the caches count as completely imported, without a database. */

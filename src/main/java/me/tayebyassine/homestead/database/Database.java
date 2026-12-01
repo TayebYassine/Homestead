@@ -37,6 +37,7 @@ import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 
 public final class Database {
 
@@ -46,6 +47,7 @@ public final class Database {
             "subareas", "levels", "wars", "war_regions");
 
     public static final String NOT_IMPORTED_MESSAGE = "§c[HOMESTEAD] The region data has not been loaded yet. Please try again later.";
+    public static final String UNSAVED_FILES_MESSAGE = "§c[HOMESTEAD] Nothing can be changed: the last stop left data that has to be put back first. The console says how.";
     public static final String NOT_STORED_MESSAGE = "§c[HOMESTEAD] The region data cannot be stored at the moment. Please try again later.";
 
     // Lengths of the columns of the strings that players write. A TEXT column holds 65535 bytes.
@@ -55,7 +57,7 @@ public final class Database {
     /**
      * Guards imports, exports and reconnects across every instance.
      */
-    private static final Object LOCK = new Object();
+    private static final ReentrantLock LOCK = new ReentrantLock();
 
     // Stored locations whose world was not loaded during the import.
     private static final Map<Long, String> UNRESOLVED_LOCATIONS = new ConcurrentHashMap<>();
@@ -69,8 +71,14 @@ public final class Database {
     private static volatile boolean imported = false;
     private static volatile boolean exportFailing = false;
 
+    // Whether a stop left a file that nobody put back yet.
+    private static volatile boolean unsavedFiles = false;
+
     // How long a failing export is tried again when the plugin stops.
     private static long shutdownRetryMillis = 10_000L;
+
+    // How long a stop waits for an export, import or reconnect that is still running.
+    private static long shutdownWaitMillis = 20_000L;
 
     /**
      * Per table, the identifiers this instance loaded or stored. Only these may be deleted by an export.
@@ -190,29 +198,53 @@ public final class Database {
      * @throws Exception if the connection or the import fails; the current connection is kept then
      */
     public static boolean reconnect(Driver provider) throws Exception {
-        synchronized (LOCK) {
+        LOCK.lock();
+        try {
             boolean firstImport = !imported;
 
             Homestead.database = open(provider, Homestead.database);
 
             return firstImport;
+        } finally {
+            LOCK.unlock();
         }
     }
 
     /**
      * Store the caches a last time and close the connection of the plugin.
+     *
+     * @return {@code false} if another thread is still busy with the database; it is left alone then
      */
-    public static void shutdown() {
+    public static boolean shutdown() {
+        long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(shutdownWaitMillis);
+        boolean free = false;
+
         // Under the lock, so that a reconnect in progress cannot replace the connection afterwards.
-        synchronized (LOCK) {
+        try {
+            free = LOCK.tryLock(shutdownWaitMillis, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        if (!free) {
+            Logger.error("The database does not answer, the stop does not wait any longer.");
+
+            if (imported && Homestead.database != null) {
+                storeInNewFile(Homestead.database);
+            }
+
+            return false;
+        }
+
+        try {
             if (Homestead.database == null) {
-                return;
+                return true;
             }
 
             Logger.info("Closing database connection...");
 
-            if (imported && !storeLastTime()) {
-                storeInNewFile(Homestead.database.provider);
+            if (imported && !storeLastTime(until)) {
+                storeInNewFile(Homestead.database);
             }
 
             try {
@@ -220,16 +252,20 @@ public final class Database {
             } catch (Exception e) {
                 Logger.error(e);
             }
+        } finally {
+            LOCK.unlock();
         }
+
+        return true;
     }
 
-    private static boolean storeLastTime() {
-        long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(shutdownRetryMillis);
+    private static boolean storeLastTime(long end) {
+        long until = Math.min(end, System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(shutdownRetryMillis));
 
         while (true) {
             try {
-                Homestead.database.exportFromCache();
-                return true;
+                // Rows that are refused are in the new file at least.
+                return Homestead.database.exportFromCache() == 0;
             } catch (Exception | Error e) {
                 Logger.error(e);
             }
@@ -255,7 +291,7 @@ public final class Database {
     /**
      * Store the caches in a new SQLite file in the plugin folder, for the next start.
      */
-    private static void storeInNewFile(Driver provider) {
+    private static void storeInNewFile(Database refusing) {
         try {
             File folder = Homestead.getInstance().getDataFolder();
             String name = "unsaved-" + DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").format(LocalDateTime.now());
@@ -265,29 +301,98 @@ public final class Database {
             }
 
             Database database = new Database(Driver.SQLITE, "jdbc:sqlite:" + file.getAbsolutePath(), null, null, "");
+            int refused;
             try {
-                database.exportFromCache();
+                // Without the lock, it may be the one that is missing.
+                refused = database.store();
             } finally {
-                database.closeConnection();
+                database.connectionSource.closeQuietly();
             }
 
             Logger.error("The region data could not be stored in the database, everything was written to "
-                    + file.getAbsolutePath() + " instead. To put it back: set database.provider to sqlite and database.sqlite"
-                    + " to this file, start the server, run 'hsadmin export " + provider + "' in the console, stop it,"
-                    + " and set database.provider and database.sqlite back.");
+                    + file.getAbsolutePath() + " instead." + (refused > 0 ? " " + refused + " rows are missing in it." : "")
+                    + " " + recipe(refusing.provider, refusing.jdbcUrl, file));
         } catch (Exception | Error e) {
             Logger.error("The region data could not be stored, neither in the database nor in a new file.");
             Logger.error(e);
         }
     }
 
+    /**
+     * @return how to put the data of a new file back
+     */
+    private static String recipe(Driver provider, String jdbcUrl, File file) {
+        if (provider != Driver.SQLITE) {
+            return "To put it back: set database.provider to sqlite and database.sqlite to this file, start the server, run 'hsadmin export "
+                    + provider + "' in the console and wait for \"Done!\", stop the server, set database.provider and database.sqlite back,"
+                    + " move this file to another folder and start the server.";
+        }
+
+        File used = new File(jdbcUrl.substring("jdbc:sqlite:".length())).getAbsoluteFile();
+
+        if (used.equals(file.getAbsoluteFile())) {
+            return "The plugin uses this file now. If it was set only to put the data back: run 'hsadmin export' with the name of the other provider"
+                    + " in the console and wait for \"Done!\", stop the server, set database.provider and database.sqlite back,"
+                    + " move this file to another folder and start the server. To keep using it: stop the server, give this file another name,"
+                    + " set database.sqlite to that name and start the server.";
+        }
+
+        return "To put it back: stop the server, move " + used + " (and the files next to it that have the same name with -wal or -shm"
+                + " at the end) to another folder, move this file there under the name " + used + " and start the server.";
+    }
+
+    /**
+     * Look for files of a stop that could not store the data. As long as there is one, the database is older than it and
+     * nothing is changed.
+     */
+    public static void lookForUnsavedFiles() {
+        File[] files = Homestead.getInstance().getDataFolder()
+                .listFiles((folder, name) -> name.startsWith("unsaved-") && name.endsWith(".db"));
+
+        if (files == null) {
+            return;
+        }
+
+        boolean found = files.length > 0;
+
+        if (found && !unsavedFiles) {
+            Driver provider = Homestead.database != null ? Homestead.database.provider
+                    : Driver.parse(Resources.<ConfigFile>get(ResourceType.Config).getDatabaseProvider());
+            File newest = Arrays.stream(files).max(Comparator.comparingLong(File::lastModified).thenComparing(File::getName)).orElseThrow();
+
+            Logger.error("============================================================");
+            Logger.error("A STOP COULD NOT STORE THE REGION DATA");
+            Logger.error("The plugin folder holds " + files.length + " files of such stops, the newest one is " + newest.getAbsolutePath() + ".");
+            Logger.error("It holds everything that the database misses. Claims stay protected, but nothing can be changed until");
+            Logger.error("no file whose name starts with unsaved- is left in the plugin folder.");
+            if (provider != null) {
+                Logger.error(recipe(provider, resolveJdbcUrl(provider), newest));
+            }
+            Logger.error("If the data of the files is not needed: move them to another folder.");
+            Logger.error("============================================================");
+        } else if (!found && unsavedFiles) {
+            Logger.info("No unsaved region data is left in the plugin folder, changes are accepted again.");
+        }
+
+        unsavedFiles = found;
+    }
+
+    public static boolean hasUnsavedFiles() {
+        return unsavedFiles;
+    }
+
     static Database open(Callable<Database> opener, Database previous) throws Exception {
-        synchronized (LOCK) {
+        LOCK.lock();
+        try {
             Database database = opener.call();
 
             if (imported) {
                 if (previous != null) {
-                    database.knownIds.putAll(previous.knownIds);
+                    // What another database had says nothing about this one.
+                    if (database.provider == previous.provider && database.jdbcUrl.equals(previous.jdbcUrl)
+                            && database.tablePrefix.equals(previous.tablePrefix)) {
+                        database.knownIds.putAll(previous.knownIds);
+                    }
                     previous.connectionSource.closeQuietly();
                 }
 
@@ -307,6 +412,8 @@ public final class Database {
             }
 
             return database;
+        } finally {
+            LOCK.unlock();
         }
     }
 
@@ -320,12 +427,13 @@ public final class Database {
     }
 
     /**
-     * Check whether anything may be changed: the data was imported, and the last export could store it.
+     * Check whether anything may be changed: the data was imported, the last export could store it, no older stop left
+     * data that was not put back, and the plugin is not being stopped.
      *
      * @return {@code true} if changes are accepted
      */
     public static boolean acceptsChanges() {
-        return imported && !exportFailing;
+        return imported && !exportFailing && !unsavedFiles && Homestead.getInstance().isEnabled();
     }
 
     /**
@@ -347,7 +455,7 @@ public final class Database {
      * @return what to tell a player whose change is not accepted
      */
     public static String getRefusalMessage() {
-        return imported ? NOT_STORED_MESSAGE : NOT_IMPORTED_MESSAGE;
+        return !imported ? NOT_IMPORTED_MESSAGE : unsavedFiles ? UNSAVED_FILES_MESSAGE : NOT_STORED_MESSAGE;
     }
 
     /**
@@ -363,7 +471,8 @@ public final class Database {
      * Clear every cache. Nothing is exported until the next complete import.
      */
     public static void clearCaches() {
-        synchronized (LOCK) {
+        LOCK.lock();
+        try {
             Homestead.landReady = false;
             imported = false;
             exportFailing = false;
@@ -385,13 +494,15 @@ public final class Database {
             Homestead.WAR_CACHE.clear();
             Homestead.SUBAREA_CACHE.clear();
             Homestead.LEVEL_CACHE.clear();
+        } finally {
+            LOCK.unlock();
         }
     }
 
     private static String resolveJdbcUrl(Driver provider) {
         ConfigFile config = Resources.get(ResourceType.Config);
 
-        return switch (provider) {
+        return withTimeouts(provider, switch (provider) {
             case POSTGRESQL -> "jdbc:postgresql://" + config.getString("database.postgresql.host")
                     + ":" + config.getInt("database.postgresql.port")
                     + "/" + config.getString("database.postgresql.database")
@@ -405,7 +516,31 @@ public final class Database {
                     + "/" + config.getString("database.mysql.database")
                     + config.getString("database.mysql.jdbc_url_parameters");
             case SQLITE -> "jdbc:sqlite:" + config.getString("database.sqlite");
-        };
+        });
+    }
+
+    /**
+     * Add the time a connection may take (10 s) and an answer may take (60 s), unless the URL names them. Without them, a
+     * connection that died is waited for without end.
+     */
+    static String withTimeouts(Driver provider, String url) {
+        if (provider == Driver.SQLITE) {
+            return url;
+        }
+
+        int unit = provider == Driver.POSTGRESQL ? 1 : 1000;
+        Map<String, Integer> seconds = new LinkedHashMap<>();
+        seconds.put("connectTimeout", 10);
+        seconds.put("socketTimeout", 60);
+
+        for (Map.Entry<String, Integer> each : seconds.entrySet()) {
+            if (!url.toLowerCase(Locale.ROOT).matches(".*[?&]" + each.getKey().toLowerCase(Locale.ROOT) + "=.*")) {
+                String separator = !url.contains("?") ? "?" : url.endsWith("?") || url.endsWith("&") ? "" : "&";
+                url += separator + each.getKey() + "=" + each.getValue() * unit;
+            }
+        }
+
+        return url;
     }
 
     private static String resolveUsername(Driver provider) {
@@ -661,7 +796,8 @@ public final class Database {
      * @throws Exception if any table fails to load; the caches are empty in that case
      */
     public void importToCache() throws Exception {
-        synchronized (LOCK) {
+        LOCK.lock();
+        try {
             clearCaches();
             knownIds.clear();
             storedRows.clear();
@@ -713,88 +849,104 @@ public final class Database {
                 clearCaches();
                 throw e;
             }
+        } finally {
+            LOCK.unlock();
         }
     }
 
     /**
      * Store the contents of every cache in the database, in one transaction.
      *
+     * @return how many rows the database refused
      * @throws Exception if no import has completed yet, or if the export fails
      */
-    public void exportFromCache() throws Exception {
-        synchronized (LOCK) {
-            if (!imported) {
-                throw new IllegalStateException("Nothing to export: the data has not been imported completely.");
-            }
-
-            Logger.debug("Started exporting data from cache to the database...");
-
-            // All the snapshots are taken before the first row is written, so that no row is
-            // changed between two tables while the database is slow.
-            List<War> warList = Homestead.WAR_CACHE.getAll();
-            Map<Long, List<Long>> warRegions = new HashMap<>();
-            for (War war : warList) {
-                warRegions.put(war.getUniqueId(), List.copyOf(new LinkedHashSet<>(war.getRegionIds())));
-            }
-
-            List<Rows<?>> tables = List.of(
-                    regionRows(Homestead.REGION_CACHE.getAll()),
-                    regionMemberRows(Homestead.MEMBER_CACHE.getAll()),
-                    regionChunkRows(Homestead.CHUNK_CACHE.getAll()),
-                    regionLogRows(Homestead.LOG_CACHE.getAll()),
-                    regionInviteRows(Homestead.INVITE_CACHE.getAll()),
-                    regionBanRows(Homestead.BAN_CACHE.getAll()),
-                    regionRateRows(Homestead.RATE_CACHE.getAll()),
-                    subAreaRows(Homestead.SUBAREA_CACHE.getAll()),
-                    warRows(warList, warRegions),
-                    levelRows(Homestead.LEVEL_CACHE.getAll()));
-
-            Map<String, Set<Long>> refusedRows = new HashMap<>();
-
-            try {
-                try {
-                    exportAll(tables, null);
-                } catch (SQLException e) {
-                    // Maybe only because of one row: once more, each row on its own.
-                    Logger.debug("The export failed, trying every row on its own: " + e.getSQLState());
-                    exportAll(tables, refusedRows);
-                }
-            } catch (Exception | Error e) {
-                // Nobody knows how far it came, the next export writes everything.
-                storedRows.clear();
-                throw e;
-            }
-
-            for (Rows<?> rows : tables) {
-                Set<Long> refused = refusedRows.getOrDefault(rows.dao.getTableName(), Set.of());
-                Set<Long> known = new HashSet<>(rows.entities.keySet());
-                known.addAll(refused);
-                rows.fingerprints.keySet().removeAll(refused);
-                knownIds.put(rows.dao.getTableName(), known);
-                storedRows.put(rows.dao.getTableName(), rows.fingerprints);
-            }
-
-            logRefusedRows(refusedRows);
-
-            Logger.debug("Done exporting data.");
+    public int exportFromCache() throws Exception {
+        LOCK.lock();
+        try {
+            return store();
+        } finally {
+            LOCK.unlock();
         }
+    }
+
+    private int store() throws Exception {
+        if (!imported) {
+            throw new IllegalStateException("Nothing to export: the data has not been imported completely.");
+        }
+
+        Logger.debug("Started exporting data from cache to the database...");
+
+        // All the snapshots are taken before the first row is written, so that no row is
+        // changed between two tables while the database is slow.
+        List<War> warList = Homestead.WAR_CACHE.getAll();
+        Map<Long, List<Long>> warRegions = new HashMap<>();
+        for (War war : warList) {
+            warRegions.put(war.getUniqueId(), List.copyOf(new LinkedHashSet<>(war.getRegionIds())));
+        }
+
+        List<Rows<?>> tables = List.of(
+                regionRows(Homestead.REGION_CACHE.getAll()),
+                regionMemberRows(Homestead.MEMBER_CACHE.getAll()),
+                regionChunkRows(Homestead.CHUNK_CACHE.getAll()),
+                regionLogRows(Homestead.LOG_CACHE.getAll()),
+                regionInviteRows(Homestead.INVITE_CACHE.getAll()),
+                regionBanRows(Homestead.BAN_CACHE.getAll()),
+                regionRateRows(Homestead.RATE_CACHE.getAll()),
+                subAreaRows(Homestead.SUBAREA_CACHE.getAll()),
+                warRows(warList, warRegions),
+                levelRows(Homestead.LEVEL_CACHE.getAll()));
+
+        Map<String, Map<Long, SQLException>> refusedRows = new HashMap<>();
+
+        try {
+            try {
+                exportAll(tables, null);
+            } catch (SQLException e) {
+                // Maybe only because of one row: once more, each row on its own.
+                Logger.debug("The export failed, trying every row on its own: " + e.getSQLState());
+                exportAll(tables, refusedRows);
+            }
+        } catch (Exception | Error e) {
+            // Nobody knows how far it came, the next export writes everything.
+            storedRows.clear();
+            throw e;
+        }
+
+        for (Rows<?> rows : tables) {
+            Set<Long> refused = refusedRows.getOrDefault(rows.dao.getTableName(), Map.of()).keySet();
+            Set<Long> known = new HashSet<>(rows.entities.keySet());
+            known.addAll(refused);
+            rows.fingerprints.keySet().removeAll(refused);
+            knownIds.put(rows.dao.getTableName(), known);
+            storedRows.put(rows.dao.getTableName(), rows.fingerprints);
+        }
+
+        logRefusedRows(refusedRows);
+
+        Logger.debug("Done exporting data.");
+
+        return refusedRows.values().stream().mapToInt(Map::size).sum();
     }
 
     /**
      * Store the contents of every cache in a database of another provider. Rows that are there
      * but not in the caches are removed in the same transaction.
      *
+     * @return how many rows the database refused
      * @throws Exception if no import has completed yet, or if the export fails
      */
-    public void replaceContents() throws Exception {
-        synchronized (LOCK) {
+    public int replaceContents() throws Exception {
+        LOCK.lock();
+        try {
             for (Dao<?, Long> dao : List.of(regionDao, regionMemberDao, regionChunkDao, regionLogDao, regionInviteDao,
                     regionBanDao, regionRateDao, subAreaDao, warDao, levelDao)) {
                 knownIds.put(dao.getTableName(), storedIds(dao.getTableName(), "id"));
             }
             knownIds.get(warDao.getTableName()).addAll(storedIds(tablePrefix + "war_regions", "warId"));
 
-            exportFromCache();
+            return exportFromCache();
+        } finally {
+            LOCK.unlock();
         }
     }
 
@@ -811,13 +963,16 @@ public final class Database {
     }
 
     public void closeConnection() throws Exception {
-        synchronized (LOCK) {
+        LOCK.lock();
+        try {
             if (closed) return;
 
             connectionSource.close();
             closed = true;
 
             Logger.warning("Connection closed for " + provider + ".");
+        } finally {
+            LOCK.unlock();
         }
     }
 
@@ -911,16 +1066,21 @@ public final class Database {
      * @param refusedRows {@code null} to fail with the first row that is refused, otherwise
      *                    the refused rows are left out and added to it
      */
-    private void exportAll(List<Rows<?>> tables, Map<String, Set<Long>> refusedRows) throws SQLException {
+    private void exportAll(List<Rows<?>> tables, Map<String, Map<Long, SQLException>> refusedRows) throws SQLException {
         TransactionManager.callInTransaction(connectionSource, () -> {
-            for (Rows<?> rows : tables) {
-                exportAll(rows, refusedRows);
+            try {
+                for (Rows<?> rows : tables) {
+                    exportAll(rows, refusedRows);
+                }
+            } catch (Error e) {
+                // The transaction is only rolled back after an exception.
+                throw new SQLException(e);
             }
             return null;
         });
     }
 
-    private <T> void exportAll(Rows<T> rows, Map<String, Set<Long>> refusedRows) throws SQLException {
+    private <T> void exportAll(Rows<T> rows, Map<String, Map<Long, SQLException>> refusedRows) throws SQLException {
         Dao<T, Long> dao = rows.dao;
         String table = dao.getTableName();
 
@@ -930,7 +1090,7 @@ public final class Database {
         // The connection of the transaction that is running.
         DatabaseConnection connection = connectionSource.getReadWriteConnection(table);
         try {
-            Set<Long> refused = new HashSet<>();
+            Map<Long, SQLException> refused = new HashMap<>();
             SQLException error = null;
             int written = 0;
 
@@ -947,7 +1107,7 @@ public final class Database {
                     written++;
                 } else {
                     error = failure;
-                    refused.add(row.getKey());
+                    refused.put(row.getKey(), failure);
                 }
             }
 
@@ -967,7 +1127,7 @@ public final class Database {
                 });
                 if (failure != null) {
                     error = failure;
-                    refused.addAll(ids);
+                    ids.forEach(id -> refused.put(id, failure));
                 }
             }
 
@@ -1035,15 +1195,21 @@ public final class Database {
         }
     }
 
-    private void logRefusedRows(Map<String, Set<Long>> refusedRows) {
+    private void logRefusedRows(Map<String, Map<Long, SQLException>> refusedRows) {
         Set<String> names = new HashSet<>();
-        refusedRows.forEach((table, ids) -> ids.forEach(id -> names.add(table + " " + id)));
+        refusedRows.forEach((table, rows) -> rows.forEach((id, error) -> {
+            String name = table + " " + id;
+            names.add(name);
 
-        for (String name : names) {
             if (REFUSED_ROWS.add(name)) {
-                Logger.error("The database refuses this row, it was left out of the export (table and id): " + name);
+                Throwable cause = error;
+                while (cause.getCause() != null) {
+                    cause = cause.getCause();
+                }
+
+                Logger.error("The database refuses this row, it was left out of the export (table and id): " + name + ": " + cause.getMessage());
             }
-        }
+        }));
 
         REFUSED_ROWS.retainAll(names);
     }

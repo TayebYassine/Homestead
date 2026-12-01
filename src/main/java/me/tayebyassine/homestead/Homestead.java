@@ -13,6 +13,7 @@ import me.tayebyassine.homestead.database.Driver;
 import me.tayebyassine.homestead.database.cache.*;
 import me.tayebyassine.homestead.discord.DiscordWebhookClient;
 import me.tayebyassine.homestead.events.MemberTaxes;
+import me.tayebyassine.homestead.events.RegionPass;
 import me.tayebyassine.homestead.events.RegionRent;
 import me.tayebyassine.homestead.events.RegionUpkeep;
 import me.tayebyassine.homestead.integrations.*;
@@ -266,7 +267,7 @@ public class Homestead extends JavaPlugin {
             }
 
             Homestead.database = Database.open(provider, null);
-        } catch (Exception e) {
+        } catch (Exception | Error e) {
             Logger.error("A critical database error occurred while starting up. The plugin will NOT be disabled.");
             Logger.error("The plugin will enter protection mode to keep all claims safe from griefing and land theft.");
             Logger.error(e);
@@ -274,6 +275,8 @@ public class Homestead extends JavaPlugin {
             ProtectionMode.enableAutomatic();
             Homestead.database = null;
         }
+
+        Database.lookForUnsavedFiles();
 
         if (!IntegrationUtility.isEnabled(IntegrationUtility.Integration.VAULT)) {
             Logger.error("Unable to start the plugin; \"Vault\" is required. Shutting down plugin instance...");
@@ -318,7 +321,7 @@ public class Homestead extends JavaPlugin {
 
         StorageManager.init();
 
-        if (Homestead.database != null && Resources.<RegionsFile>get(ResourceType.Regions).isCleanStartupEnabled()) {
+        if (Homestead.database != null && !Database.hasUnsavedFiles() && Resources.<RegionsFile>get(ResourceType.Regions).isCleanStartupEnabled()) {
             Logger.info("Cleaning up corrupted data... This may take a while!");
 
             int regions = RegionManager.cleanupInvalidRegions();
@@ -412,6 +415,7 @@ public class Homestead extends JavaPlugin {
         int cacheInterval = Resources.<ConfigFile>get(ResourceType.Config).getCacheInterval();
 
         runAsyncTimerTask(this::storeData, 10, cacheInterval);
+        runAsyncTimerTask(Database::lookForUnsavedFiles, 60);
 
         if (Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsEnabled() && Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsIconsEnabled()) {
             if (DynamicMaps.isPl3xMapInstalled() || DynamicMaps.isSquaremapInstalled()) {
@@ -496,19 +500,22 @@ public class Homestead extends JavaPlugin {
         ChunkGlowSpawner.shutdownAll();
         SelectedAreaGlowSpawner.shutdownAll();
 
-        Database.shutdown();
-
-        if (Homestead.MOVE_CHECK_TASK != null) {
-            Homestead.MOVE_CHECK_TASK.cancel();
-        }
+        RegionPass.awaitEnd();
 
         Logger.info("Saving storage...");
 
         StorageManager.saveAll();
 
+        boolean closed = Database.shutdown();
+
+        if (Homestead.MOVE_CHECK_TASK != null) {
+            Homestead.MOVE_CHECK_TASK.cancel();
+        }
+
         Logger.info("Cleaning cache...");
 
-        if (Homestead.LEVEL_CACHE != null) {
+        // A thread that is still busy with the database keeps its data.
+        if (closed && Homestead.LEVEL_CACHE != null) {
             Database.clearCaches();
         }
 
@@ -944,7 +951,7 @@ public class Homestead extends JavaPlugin {
 
                 Database.setExportFailing(false);
                 ProtectionMode.endAutomatic();
-            } catch (Exception e) {
+            } catch (Exception | Error e) {
                 // The plugin was disabled while this run was waiting.
                 if (!isEnabled()) {
                     return;

@@ -68,16 +68,21 @@ public final class ExportSubCmd extends SubCommandBuilder {
         try {
             Database instance = new Database(provider);
 
+            int refused;
             try {
-                instance.replaceContents();
+                refused = instance.replaceContents();
             } finally {
                 instance.closeConnection();
+            }
+
+            if (refused > 0) {
+                Logger.error(refused + " rows were refused by the target database, they are not in it. The log names each of them.");
             }
 
             Logger.info("Done!");
 
             ListUtils.printTable(new String[]{"Model", "Exported"}, DataStats.dataRows());
-        } catch (Exception e) {
+        } catch (Exception | Error e) {
             Logger.error("The data could not be exported.");
             Logger.error(e);
         }

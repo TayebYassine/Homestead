@@ -22,11 +22,15 @@ public final class RegionRent {
      * Trigger event for: Region Rent
      */
     public static void trigger() {
-        if (!Database.acceptsChanges()) {
-            return;
-        }
+        RegionPass.run(RegionRent::pass);
+    }
 
+    private static void pass() {
         for (Region region : RegionManager.getAll()) {
+            if (!Database.acceptsChanges()) {
+                return;
+            }
+
             SeRent rent = region.getRent();
 
             if (rent.hasRenter() && rent.isExpired()) {
@@ -63,6 +67,10 @@ public final class RegionRent {
         }
 
         for (SubArea subArea : SubAreaManager.getAll()) {
+            if (!Database.acceptsChanges()) {
+                return;
+            }
+
             SeRent rent = subArea.getRent();
             Region region = subArea.getRegion();
 

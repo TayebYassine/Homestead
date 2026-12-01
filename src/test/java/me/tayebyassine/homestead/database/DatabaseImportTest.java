@@ -593,10 +593,12 @@ class DatabaseImportTest {
         Homestead.LOG_CACHE.remove(1003L);
         fill(3000);
 
-        List<String> lines = errors(database::exportFromCache);
+        int[] count = new int[1];
+        List<String> lines = errors(() -> count[0] = database.exportFromCache());
+        assertEquals(2, count[0]);
         assertEquals(2, lines.size(), lines.toString());
-        assertTrue(lines.stream().anyMatch(line -> line.endsWith("regions 1000")));
-        assertTrue(lines.stream().anyMatch(line -> line.endsWith("wars 1004")));
+        assertTrue(lines.stream().anyMatch(line -> line.contains("regions 1000: ") && line.endsWith("(refused)")), lines.toString());
+        assertTrue(lines.stream().anyMatch(line -> line.contains("wars 1004: ") && line.endsWith("(refused)")), lines.toString());
         assertTrue(lines.stream().noneMatch(line -> line.contains("refused'")));
         assertEquals("region1000", text("SELECT name FROM regions WHERE id = 1000"));
         assertEquals("fine", text("SELECT name FROM regions WHERE id = 2000"));
@@ -605,11 +607,13 @@ class DatabaseImportTest {
         assertEquals(2 + 1 + 2, count("war_regions"));
         assertNull(text("SELECT id FROM levels WHERE id < 0"));
 
-        assertTrue(errors(database::exportFromCache).isEmpty());
+        assertTrue(errors(() -> count[0] = database.replaceContents()).isEmpty());
+        assertEquals(2, count[0], "tried again");
 
         Homestead.REGION_CACHE.get(1000L).setName("better");
         Homestead.WAR_CACHE.get(1004L).setName("better");
-        assertTrue(errors(database::exportFromCache).isEmpty());
+        assertTrue(errors(() -> count[0] = database.exportFromCache()).isEmpty());
+        assertEquals(0, count[0]);
         assertEquals("better", text("SELECT name FROM regions WHERE id = 1000"));
         assertEquals(1 + 1 + 2, count("war_regions"));
 
@@ -663,7 +667,9 @@ class DatabaseImportTest {
         sql("CREATE TRIGGER keep BEFORE DELETE ON regions WHEN OLD.id = 1000 BEGIN SELECT RAISE(ABORT, 'kept'); END");
         Homestead.REGION_CACHE.remove(1000L);
         Homestead.REGION_CACHE.remove(2000L);
-        assertEquals(1, errors(database::exportFromCache).size());
+        int[] count = new int[1];
+        assertEquals(1, errors(() -> count[0] = database.exportFromCache()).size());
+        assertEquals(1, count[0]);
         assertEquals("1000", text("SELECT id FROM regions"));
         sql("DROP TRIGGER keep");
         database.exportFromCache();
@@ -712,6 +718,67 @@ class DatabaseImportTest {
         other.replaceContents();
         assertRows(1);
         assertEquals("region3000", text("SELECT name FROM regions"));
+    }
+
+    @Test
+    void everyConnectionHasTimeouts() throws Exception {
+        for (Driver driver : new Driver[]{Driver.MYSQL, Driver.MARIADB}) {
+            assertEquals("jdbc:x://h/d?connectTimeout=10000&socketTimeout=60000", Database.withTimeouts(driver, "jdbc:x://h/d"));
+            assertEquals("jdbc:x://h/d?a=b&connectTimeout=10000&socketTimeout=60000", Database.withTimeouts(driver, "jdbc:x://h/d?a=b"));
+            assertEquals("jdbc:x://h/d?a=b&connectTimeout=10000&socketTimeout=60000", Database.withTimeouts(driver, "jdbc:x://h/d?a=b&"));
+            assertEquals("jdbc:x://h/d?connectTimeout=10000&socketTimeout=60000", Database.withTimeouts(driver, "jdbc:x://h/d?"));
+        }
+        assertEquals("jdbc:x://h/d?connectTimeout=10&socketTimeout=60", Database.withTimeouts(Driver.POSTGRESQL, "jdbc:x://h/d"));
+        assertEquals("jdbc:x://h/d?CONNECTTIMEOUT=1&socketTimeout=60", Database.withTimeouts(Driver.POSTGRESQL, "jdbc:x://h/d?CONNECTTIMEOUT=1"));
+        assertEquals("jdbc:x://h/d?a=b&socketTimeout=1&connectTimeout=10", Database.withTimeouts(Driver.POSTGRESQL, "jdbc:x://h/d?a=b&socketTimeout=1"));
+        assertEquals("jdbc:x://h/d?myconnectTimeout=1&connectTimeout=10&socketTimeout=60", Database.withTimeouts(Driver.POSTGRESQL, "jdbc:x://h/d?myconnectTimeout=1"));
+        assertEquals("jdbc:sqlite:a.db", Database.withTimeouts(Driver.SQLITE, "jdbc:sqlite:a.db"));
+
+        // The connection of the plugin has them, whatever the config says.
+        java.lang.reflect.Method url = Database.class.getDeclaredMethod("resolveJdbcUrl", Driver.class);
+        url.setAccessible(true);
+        for (Driver driver : Driver.values()) {
+            assertEquals(driver != Driver.SQLITE, url.invoke(null, driver).toString().contains("connectTimeout="), driver.toString());
+        }
+    }
+
+    @Test
+    void anErrorTakesBackWhatTheExportWrote() throws Exception {
+        Database database = Database.open(this::database, null);
+        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        fill(3000);
+        java.lang.reflect.Field field = Database.class.getDeclaredField("levelDao");
+        field.setAccessible(true);
+        Object before = field.get(database);
+        com.j256.ormlite.dao.Dao<?, ?> broken = Mockito.mock(com.j256.ormlite.dao.Dao.class, call -> {
+            if (call.getMethod().getName().equals("createOrUpdate")) throw new StackOverflowError("test");
+            return call.getMethod().invoke(before, call.getArguments());
+        });
+        field.set(database, broken);
+        assertThrows(SQLException.class, database::exportFromCache);
+        assertRows(2);
+        assertEquals("region1000", text("SELECT name FROM regions WHERE id = 1000"));
+        field.set(database, before);
+        database.exportFromCache();
+        assertRows(3);
+        assertEquals("changed", text("SELECT name FROM regions WHERE id = 1000"));
+    }
+
+    @Test
+    void anotherDatabaseLosesNothing() throws Exception {
+        Database first = Database.open(this::database, null);
+        Homestead.REGION_CACHE.remove(1000L);
+        Homestead.LOG_CACHE.remove(2003L);
+        // The same rows in a database that this server did not read.
+        Path other = folder.resolve("other.db");
+        first.closeConnection();
+        java.nio.file.Files.copy(folder.resolve("test.db"), other);
+        Database second = Database.open(() -> new Database(Driver.SQLITE, "jdbc:sqlite:" + other, null, null, ""), first);
+        second.exportFromCache();
+        second.closeConnection();
+        java.nio.file.Files.copy(other, folder.resolve("test.db"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        assertEquals(2, count("regions"));
+        assertEquals(2, count("region_logs"));
     }
 
     @Test

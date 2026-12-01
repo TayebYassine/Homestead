@@ -21,11 +21,15 @@ public final class RegionUpkeep {
      * Trigger event for: Region Upkeep
      */
     public static void trigger() {
-        if (!Database.acceptsChanges()) {
-            return;
-        }
+        RegionPass.run(RegionUpkeep::pass);
+    }
 
+    private static void pass() {
         for (Region region : RegionManager.getAll()) {
+            if (!Database.acceptsChanges()) {
+                return;
+            }
+
             if (System.currentTimeMillis() > region.getUpkeepAt()) {
                 double amountToPay = UpkeepUtility.getAmountToPay(region);
 

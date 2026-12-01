@@ -24,11 +24,15 @@ public final class MemberTaxes {
      * Trigger event for: Member Taxes
      */
     public static void trigger() {
-        if (!Database.acceptsChanges()) {
-            return;
-        }
+        RegionPass.run(MemberTaxes::pass);
+    }
 
+    private static void pass() {
         for (Region region : RegionManager.getAll()) {
+            if (!Database.acceptsChanges()) {
+                return;
+            }
+
             double amountToPay = region.getTaxes();
 
             if (amountToPay <= 0) {
