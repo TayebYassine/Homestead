@@ -31,7 +31,7 @@ public final class MemberTaxes {
         for (Region region : RegionManager.getAll()) {
             double amountToPay = region.getTaxes();
 
-            if (amountToPay == 0) {
+            if (amountToPay <= 0) {
                 continue;
             }
 
@@ -51,7 +51,13 @@ public final class MemberTaxes {
 
                     if (PlayerBank.get(targetPlayer) >= amountToPay) {
                         PlayerBank.withdraw(targetPlayer, amountToPay);
-                        region.depositBank(amountToPay);
+
+                        // The region is being deleted.
+                        if (!region.addToBank(amountToPay, Double.POSITIVE_INFINITY)) {
+                            PlayerBank.deposit(targetPlayer, amountToPay);
+                            break;
+                        }
+
                         member.setTaxesAt(TaxesUtility.getNewTaxesAt());
 
                         if (targetPlayer.isOnline()) {

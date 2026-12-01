@@ -8,7 +8,6 @@ import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -61,12 +60,11 @@ public final class DeleteRegionSubCmd extends SubCommandBuilder {
         Homestead.callEvent(deleteEvent);
         if (deleteEvent.isCancelled()) return true;
 
-        final double bankAmount = region.getBank();
         final String regionName = region.getName();
 
-        RegionManager.deleteRegion(region.getUniqueId());
+        RegionManager.payBankToOwner(region);
 
-        PlayerBank.deposit(region.getOwner(), bankAmount);
+        RegionManager.deleteRegion(region.getUniqueId());
 
         Messages.send(player, "commands.delete.3", regionName);
 

@@ -23,7 +23,6 @@ import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.java.StringUtils;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.Chunk;
@@ -362,9 +361,8 @@ public final class MiscellaneousSettingsMenu {
                 Homestead.callEvent(deleteEvent);
                 if (deleteEvent.isCancelled()) return;
 
-                double amountToGive = region.getBank();
+                RegionManager.payBankToOwner(region);
                 RegionManager.deleteRegion(region.getUniqueId());
-                PlayerBank.deposit(region.getOwner(), amountToGive);
 
                 PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
 

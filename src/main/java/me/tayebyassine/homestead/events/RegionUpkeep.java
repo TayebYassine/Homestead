@@ -29,7 +29,7 @@ public final class RegionUpkeep {
             if (System.currentTimeMillis() > region.getUpkeepAt()) {
                 double amountToPay = UpkeepUtility.getAmountToPay(region);
 
-                if (amountToPay > region.getBank()) {
+                if (!region.payFromBank(amountToPay)) {
                     int chunksToRemove = UpkeepUtility.getChunksToRemove(region);
 
                     if (chunksToRemove > 0) {
@@ -51,8 +51,6 @@ public final class RegionUpkeep {
                         Messages.send(regionOwner, "common.upkeep_error_cannot_pay", placeholder);
                     }
                 } else {
-                    region.withdrawBank(amountToPay);
-
                     region.setUpkeepAt(UpkeepUtility.getNewUpkeepAt());
 
                     OfflinePlayer owner = region.getOwner();

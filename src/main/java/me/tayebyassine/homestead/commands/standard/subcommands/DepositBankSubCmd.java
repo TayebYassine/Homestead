@@ -91,13 +91,21 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if ((amount + region.getBank()) >= Limits.getRegionLimit(region, Limits.LimitType.MAX_BANK_DEPOSIT)) {
+        double limit = Limits.getRegionLimit(region, Limits.LimitType.MAX_BANK_DEPOSIT);
+
+        if ((amount + region.getBank()) >= limit) {
             Messages.send(player, "commands.deposit.8");
             return true;
         }
 
         PlayerBank.withdraw(player, amount);
-        region.depositBank(amount);
+
+        // Another player filled the bank, or the region is being deleted.
+        if (!region.addToBank(amount, limit)) {
+            PlayerBank.deposit(player, amount);
+            Messages.send(player, "commands.deposit.8");
+            return true;
+        }
 
         Messages.send(player, "commands.deposit.9", Formatter.getBalance(amount), region.getName());
 

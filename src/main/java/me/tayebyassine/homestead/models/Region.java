@@ -44,7 +44,8 @@ public final class Region {
     private long playerFlags = 0L;
     private long worldFlags = 0L;
     private double taxes = 0.0;
-    private double bank = 0.0;
+    private volatile double bank = 0.0;
+    private boolean bankClosed = false;
     private int mapColor = MapColor.DEFAULT;
     private String mapIcon;
     private SeRent rent;
@@ -391,7 +392,7 @@ public final class Region {
      *
      * @param bank the new balance
      */
-    public void setBank(double bank) {
+    public synchronized void setBank(double bank) {
         this.bank = bank;
         update();
     }
@@ -403,9 +404,23 @@ public final class Region {
      * @param amount the amount to deposit
      */
     public void depositBank(double amount) {
-        if (amount <= 0) return;
+        addToBank(amount, Double.POSITIVE_INFINITY);
+    }
 
-        setBank(getBank() + amount);
+    /**
+     * Deposit an amount into the bank if the new balance is below the
+     * limit and the region is not being deleted.
+     *
+     * @param amount the amount to deposit
+     * @param limit  the balance that must not be reached
+     * @return {@code true} if it was deposited
+     */
+    public synchronized boolean addToBank(double amount, double limit) {
+        if (bankClosed || amount <= 0 || bank + amount >= limit) return false;
+
+        setBank(bank + amount);
+
+        return true;
     }
 
     /**
@@ -414,10 +429,52 @@ public final class Region {
      *
      * @param amount the amount to withdraw
      */
-    public void withdrawBank(double amount) {
+    public synchronized void withdrawBank(double amount) {
         if (amount <= 0 || !Double.isFinite(amount)) return;
 
-        setBank(Math.max(0, getBank() - amount));
+        setBank(Math.max(0, bank - amount));
+    }
+
+    /**
+     * Withdraw exactly an amount from the bank, or nothing.
+     *
+     * @param amount the amount to withdraw
+     * @return {@code true} if the bank had enough
+     */
+    public synchronized boolean payFromBank(double amount) {
+        if (amount > bank) return false;
+
+        withdrawBank(amount);
+
+        return true;
+    }
+
+    /**
+     * Withdraw what the bank has, at most an amount.
+     *
+     * @param amount the amount to withdraw at most
+     * @return the amount that was withdrawn
+     */
+    public synchronized double takeFromBank(double amount) {
+        double taken = Math.min(amount, bank);
+
+        if (!Double.isFinite(taken) || taken <= 0) return 0;
+
+        withdrawBank(taken);
+
+        return taken;
+    }
+
+    /**
+     * Withdraw everything and refuse every later deposit, for a region
+     * that is about to be deleted.
+     *
+     * @return the amount that was withdrawn
+     */
+    public synchronized double closeBank() {
+        bankClosed = true;
+
+        return takeFromBank(Double.POSITIVE_INFINITY);
     }
 
     /**

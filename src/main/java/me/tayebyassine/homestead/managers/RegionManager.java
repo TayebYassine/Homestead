@@ -17,6 +17,7 @@ import me.tayebyassine.homestead.storage.StorageManager;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 
@@ -208,6 +209,19 @@ public final class RegionManager {
 
 
     /**
+     * Gives the money of a region that is about to be deleted to its owner. The bank takes no money afterwards.
+     *
+     * @param region the region
+     */
+    public static void payBankToOwner(Region region) {
+        double amount = region.closeBank();
+
+        if (amount > 0) {
+            PlayerBank.deposit(region.getOwner(), amount);
+        }
+    }
+
+    /**
      * Permanently deletes the specified region and all related data.
      * If configured, all linked chunks are regenerated via FastAsyncWorldEdit.
      *
@@ -219,6 +233,9 @@ public final class RegionManager {
         if (region == null) {
             return;
         }
+
+        // Deposits are refused from here on
+        region.closeBank();
 
         // Collect chunks before deletion for potential regeneration
         List<RegionChunk> chunksToRegen = new ArrayList<>(ChunkManager.getChunksOfRegion(id));
@@ -289,12 +306,16 @@ public final class RegionManager {
             return;
         }
 
-        final double bank = from.getBank();
         final List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(from.getUniqueId());
         final List<SubArea> subAreas = SubAreaManager.getSubAreasOfRegion(from.getUniqueId());
         final List<RegionMember> members = MemberManager.getMembersOfRegion(from.getUniqueId());
 
-        to.depositBank(bank);
+        final double bank = from.closeBank();
+
+        // The other region is being deleted.
+        if (bank > 0 && !to.addToBank(bank, Double.POSITIVE_INFINITY)) {
+            PlayerBank.deposit(from.getOwner(), bank);
+        }
 
         for (RegionChunk chunk : chunks) {
             chunk.setRegionId(to.getUniqueId());
