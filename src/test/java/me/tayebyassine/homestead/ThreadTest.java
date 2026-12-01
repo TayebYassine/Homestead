@@ -233,6 +233,66 @@ class ThreadTest {
         });
     }
 
+    /** What a thread said, with the statics of the claim command replaced in this thread. */
+    private static List<String> claims(Player player, Region region, Chunk chunk) throws Exception {
+        List<String> sent = new ArrayList<>();
+        java.lang.reflect.Method claim = me.tayebyassine.homestead.commands.standard.ClaimCommand.class
+                .getDeclaredMethod("validateAndClaim", Player.class, Region.class, List.class);
+        claim.setAccessible(true);
+        try (MockedStatic<Limits> limits = Mockito.mockStatic(Limits.class, call -> call.getMethod().getReturnType() == int.class ? 100 : null);
+             MockedStatic<Formatter> ignored = Mockito.mockStatic(Formatter.class);
+             MockedStatic<me.tayebyassine.homestead.managers.LogManager> ignored4 = Mockito.mockStatic(me.tayebyassine.homestead.managers.LogManager.class);
+             MockedStatic<me.tayebyassine.homestead.borders.ChunkBorder> ignored2 = Mockito.mockStatic(me.tayebyassine.homestead.borders.ChunkBorder.class);
+             MockedStatic<Messages> ignored3 = Mockito.mockStatic(Messages.class, call -> {
+                 if (call.getMethod().getName().equals("send")) sent.add(call.getArgument(1).toString());
+                 return null;
+             })) {
+            claim.invoke(new me.tayebyassine.homestead.commands.standard.ClaimCommand(), player, region, List.of(chunk));
+        }
+        return sent;
+    }
+
+    @Test
+    void whoIsSecondAtAClaimPaysNothing() throws Exception {
+        Mockito.when(Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice()).thenReturn(5.0);
+        EconomyProvider economy = economy();
+        Player[] players = {player(1), player(2)};
+        Region[] regions = {new Region(10, "a", players[0].getUniqueId(), 1), new Region(11, "b", players[1].getUniqueId(), 1)};
+        for (int i = 0; i < 2; i++) {
+            Player player = players[i];
+            UUID id = player.getUniqueId();
+            Homestead.REGION_CACHE.putOrUpdate(regions[i]);
+            regions[i].setLocation(new SeLocation(WORLD, 1, 64, 1, 0, 0));
+            Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(player);
+        }
+        Map<UUID, Double> money = new ConcurrentHashMap<>();
+        Mockito.doAnswer(call -> money.getOrDefault(id(call), 0d)).when(economy).getBalance(Mockito.any());
+        Mockito.doAnswer(call -> {
+            money.merge(id(call), -call.getArgument(1, Double.class), Double::sum);
+            return true;
+        }).when(economy).withdraw(Mockito.any(), Mockito.anyDouble());
+        Chunk chunk = chunk(1);
+        // Both have seen that nobody has the chunk.
+        CyclicBarrier seen = new CyclicBarrier(2);
+        org.bukkit.plugin.PluginManager plugins = org.bukkit.Bukkit.getServer().getPluginManager();
+        Mockito.doAnswer(call -> {
+            seen.await();
+            return null;
+        }).when(plugins).callEvent(Mockito.any(me.tayebyassine.homestead.api.events.chunk.ChunkClaimEvent.class));
+        List<List<String>> said = java.util.Collections.synchronizedList(new ArrayList<>(Arrays.asList(null, null)));
+        for (Player player : players) money.put(player.getUniqueId(), 100d);
+        together(2, 40, (thread, round) -> said.set(thread, claims(players[thread], regions[thread], chunk)), () -> {
+            int winner = (int) ChunkManager.getAll().getFirst().getRegionId() - 10;
+            assertOneRow(ChunkManager.getAll().getFirst());
+            assertEquals(List.of("commands.claim.11"), said.get(winner));
+            assertEquals(List.of("commands.claim.16"), said.get(1 - winner));
+            assertEquals(95, money.get(players[winner].getUniqueId()));
+            assertEquals(100, money.get(players[1 - winner].getUniqueId()));
+            money.put(players[winner].getUniqueId(), 100d);
+            assertTrue(ChunkManager.undoClaim(10 + winner, chunk));
+        });
+    }
+
     @Test
     void aClaimedChunkIsRefused() {
         assertNull(ChunkManager.claimChunk(10, chunk(1)));
@@ -695,7 +755,7 @@ class ThreadTest {
             row(30, WORLD, 0);
             region.setLocation(home);
             assertNull(ChunkManager.forceUnclaimChunk(10, chunk(0)));
-            assertSame(home, region.getLocation());
+            assertSame(home, region.getStoredLocation());
         }
     }
 
@@ -703,8 +763,13 @@ class ThreadTest {
     void aChunkOfAnotherRegionIsNotUnclaimed() {
         region(20);
         RegionChunk row = row(30, WORLD, 1);
+        region.setLocation(new SeLocation(WORLD, 16, 64, 0, 0, 0));
         assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.forceUnclaimChunk(20, chunk(1)));
+        assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.unclaimChunk(20, chunk(1)));
+        assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.forceUnclaimChunk(10, chunk(2)));
         assertOneRow(row);
+        assertNotNull(region.getLocation());
+        Mockito.verify(world, Mockito.never()).removePluginChunkTicket(Mockito.anyInt(), Mockito.anyInt(), Mockito.any());
     }
 
     @Test
@@ -1050,6 +1115,19 @@ class ThreadTest {
             if (thread == 0) StorageManager.saveStorage(5001);
             else StorageManager.deleteStorage(5001);
         }, () -> assertEquals(Set.of("5000"), stored(file)));
+
+        // Asked for during the deletion: a new one, without the old items.
+        for (int i = 0; i < 60; i++) {
+            StorageManager.createStorage(5001, 18);
+            StorageManager.saveStorage(5001);
+            Thread thread = new Thread(() -> StorageManager.deleteStorage(5001));
+            thread.start();
+            while (StorageManager.getStorage(5001).getSize() == 18) Thread.onSpinWait();
+            thread.join(10_000);
+            assertEquals(StorageManager.getExistingStorage(5001).getSize(), StorageManager.getStorage(5001).getSize());
+            assertNotEquals(18, StorageManager.getStorage(5001).getSize());
+            StorageManager.deleteStorage(5001);
+        }
     }
 
     @Test

@@ -151,6 +151,24 @@ class CooldownTest extends LandFixture {
     }
 
     @Test
+    void aCooldownThatEndsWhileItIsReadIsReadOnce() {
+        Player player = Mockito.mock(Player.class);
+        UUID id = new UUID(7, 8);
+        for (boolean kind : new boolean[]{false, true}) {
+            Mockito.when(player.getUniqueId()).thenReturn(id);
+            Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM);
+            // Whoever looks a second time finds nothing.
+            int[] reads = {0};
+            Mockito.when(player.getUniqueId()).thenAnswer(call -> {
+                if (++reads[0] == 2) Cooldown.removePlayerCooldown(id);
+                return id;
+            });
+            assertTrue(kind ? Cooldown.hasCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM) : Cooldown.hasCooldown(player));
+            Cooldown.removePlayerCooldown(id);
+        }
+    }
+
+    @Test
     void everyErrorOfAClaimHasItsSentence() {
         Map<ChunkManager.Error, List<String>> sentences = Map.of(
                 ChunkManager.Error.REGION_NOT_FOUND, List.of("9", "9"),
