@@ -221,10 +221,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityPlace(EntityPlaceEvent event) {
-        if (event.getPlayer() != null) {
-            checkClaimedPlayerFlag(event.getPlayer(), event.getEntity().getLocation(),
-                    PlayerFlag.PLACE_BLOCKS, () -> event.setCancelled(true));
-        }
+        checkClaimedPlayerFlag(event.getPlayer(), event.getEntity().getLocation(),
+                PlayerFlag.PLACE_BLOCKS, () -> event.setCancelled(true));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
