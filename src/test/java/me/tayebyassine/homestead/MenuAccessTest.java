@@ -1,5 +1,6 @@
 package me.tayebyassine.homestead;
 
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.gui.InventoryManager;
 import me.tayebyassine.homestead.gui.Menu;
@@ -259,6 +260,40 @@ class MenuAccessTest {
         // An empty slot: without the check nothing at all would happen.
         click(member, 12, ClickType.LEFT);
         Mockito.verify(member).closeInventory();
+    }
+
+    @Test
+    void nothingIsChangedInAMenuWhileExportsFail() {
+        for (boolean failing : new boolean[]{true, false}) {
+            Database.setExportFailing(failing);
+            InventoryManager.unregister(owner);
+            Mockito.clearInvocations(owner);
+            int[] runs = new int[3];
+            Menu.builder("menu", 9).button(0, Mockito.mock(ItemStack.class), (p, e) -> runs[0]++).build().open(owner);
+            click(owner, 0, ClickType.LEFT);
+            Mockito.verify(owner, Mockito.times(failing ? 1 : 0)).closeInventory();
+            Mockito.verify(owner, Mockito.times(failing ? 1 : 0)).sendMessage(Database.NOT_STORED_MESSAGE);
+            InventoryManager.unregister(owner);
+            PaginationMenu.builder("list", 36).items(List.of())
+                    .nextPageItem(Mockito.mock(ItemStack.class)).prevPageItem(Mockito.mock(ItemStack.class)).actionButton(0, Mockito.mock(ItemStack.class), (p, e) -> runs[1]++).build().open(owner);
+            for (int slot = 30; slot < 33; slot++) click(owner, slot, ClickType.LEFT);
+            int expected = failing ? 0 : 1;
+            assertEquals(expected, runs[0]);
+            assertEquals(expected, runs[1]);
+        }
+    }
+
+    @Test
+    void answersAreRefusedWhileExportsFail() {
+        for (boolean failing : new boolean[]{true, false}) {
+            Database.setExportFailing(false);
+            int[] runs = new int[1];
+            PlayerInputSession session = PlayerInputSession.builder(Homestead.getInstance(), owner)
+                    .validator(text -> true).callback((p, text) -> runs[0]++).build();
+            Database.setExportFailing(failing);
+            session.onChat(new AsyncPlayerChatEvent(false, owner, "text", new HashSet<>()));
+            assertEquals(failing ? 0 : 1, runs[0]);
+        }
     }
 
     private RegionChunk chunk(long id, long regionId) {

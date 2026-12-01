@@ -90,6 +90,7 @@ public final class Fixture {
         Homestead.LEVEL_CACHE = new LevelsCache();
 
         imported(true);
+        me.tayebyassine.homestead.database.Database.setExportFailing(false);
 
         return SERVER;
     }

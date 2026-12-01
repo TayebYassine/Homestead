@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.events;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
@@ -23,6 +24,10 @@ public final class MemberTaxes {
      * Trigger event for: Member Taxes
      */
     public static void trigger() {
+        if (!Database.acceptsChanges()) {
+            return;
+        }
+
         for (Region region : RegionManager.getAll()) {
             double amountToPay = region.getTaxes();
 

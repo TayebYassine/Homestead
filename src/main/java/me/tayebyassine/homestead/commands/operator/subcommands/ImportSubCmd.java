@@ -47,8 +47,8 @@ public final class ImportSubCmd extends SubCommandBuilder {
 
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        if (!Database.isImported()) {
-            sender.sendMessage(Database.NOT_IMPORTED_MESSAGE);
+        if (!Database.acceptsChanges()) {
+            sender.sendMessage(Database.getRefusalMessage());
             return true;
         }
 

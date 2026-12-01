@@ -28,10 +28,14 @@ import me.tayebyassine.homestead.resources.files.ConfigFile;
 import org.sqlite.SQLiteConfig;
 import org.sqlite.SQLiteDataSource;
 
+import java.io.File;
 import java.sql.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 public final class Database {
 
@@ -41,6 +45,7 @@ public final class Database {
             "subareas", "levels", "wars", "war_regions");
 
     public static final String NOT_IMPORTED_MESSAGE = "§c[HOMESTEAD] The region data has not been loaded yet. Please try again later.";
+    public static final String NOT_STORED_MESSAGE = "§c[HOMESTEAD] The region data cannot be stored at the moment. Please try again later.";
 
     // Lengths of the columns of the strings that players write. A TEXT column holds 65535 bytes.
     private static final int VARCHAR_LENGTH = 255;
@@ -59,6 +64,10 @@ public final class Database {
     private static final Set<String> REFUSED_ROWS = ConcurrentHashMap.newKeySet();
 
     private static volatile boolean imported = false;
+    private static volatile boolean exportFailing = false;
+
+    // How long a failing export is tried again when the plugin stops.
+    private static long shutdownRetryMillis = 10_000L;
 
     /**
      * Per table, the identifiers this instance loaded or stored. Only these may be deleted by an export.
@@ -199,10 +208,8 @@ public final class Database {
 
             Logger.info("Closing database connection...");
 
-            try {
-                Homestead.database.exportFromCache();
-            } catch (Exception e) {
-                Logger.error(e);
+            if (imported && !storeLastTime()) {
+                storeInNewFile(Homestead.database.provider);
             }
 
             try {
@@ -210,6 +217,64 @@ public final class Database {
             } catch (Exception e) {
                 Logger.error(e);
             }
+        }
+    }
+
+    private static boolean storeLastTime() {
+        long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(shutdownRetryMillis);
+
+        while (true) {
+            try {
+                Homestead.database.exportFromCache();
+                return true;
+            } catch (Exception | Error e) {
+                Logger.error(e);
+            }
+
+            if (System.nanoTime() >= until) {
+                return false;
+            }
+
+            try {
+                Thread.sleep(Math.min(1000L, shutdownRetryMillis / 4));
+
+                Driver provider = Homestead.database.provider;
+                Homestead.database = open(() -> new Database(provider), Homestead.database);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            } catch (Exception | Error e) {
+                Logger.debug("Unable to reconnect for the last export.");
+            }
+        }
+    }
+
+    /**
+     * Store the caches in a new SQLite file in the plugin folder, for the next start.
+     */
+    private static void storeInNewFile(Driver provider) {
+        try {
+            File folder = Homestead.getInstance().getDataFolder();
+            String name = "unsaved-" + DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").format(LocalDateTime.now());
+            File file = new File(folder, name + ".db");
+            for (int i = 2; !file.createNewFile(); i++) {
+                file = new File(folder, name + "-" + i + ".db");
+            }
+
+            Database database = new Database(Driver.SQLITE, "jdbc:sqlite:" + file.getAbsolutePath(), null, null, "");
+            try {
+                database.exportFromCache();
+            } finally {
+                database.closeConnection();
+            }
+
+            Logger.error("The region data could not be stored in the database, everything was written to "
+                    + file.getAbsolutePath() + " instead. To put it back: set database.provider to sqlite and database.sqlite"
+                    + " to this file, start the server, run 'hsadmin export " + provider + "' in the console, stop it,"
+                    + " and set database.provider and database.sqlite back.");
+        } catch (Exception | Error e) {
+            Logger.error("The region data could not be stored, neither in the database nor in a new file.");
+            Logger.error(e);
         }
     }
 
@@ -252,12 +317,38 @@ public final class Database {
     }
 
     /**
+     * Check whether anything may be changed: the data was imported, and the last export could store it.
+     *
+     * @return {@code true} if changes are accepted
+     */
+    public static boolean acceptsChanges() {
+        return imported && !exportFailing;
+    }
+
+    /**
+     * @return what to tell a player whose change is not accepted
+     */
+    public static String getRefusalMessage() {
+        return imported ? NOT_STORED_MESSAGE : NOT_IMPORTED_MESSAGE;
+    }
+
+    /**
+     * Set whether the last export of the timer failed.
+     *
+     * @param failing {@code true} to refuse changes until the next good export
+     */
+    public static void setExportFailing(boolean failing) {
+        exportFailing = failing;
+    }
+
+    /**
      * Clear every cache. Nothing is exported until the next complete import.
      */
     public static void clearCaches() {
         synchronized (LOCK) {
             Homestead.landReady = false;
             imported = false;
+            exportFailing = false;
 
             UNRESOLVED_LOCATIONS.clear();
             UNRESOLVED_WELCOME_SIGNS.clear();
@@ -814,9 +905,7 @@ public final class Database {
                     }
                     dao.deleteIds(ids);
                 });
-                if (failure == null) {
-                    written++;
-                } else {
+                if (failure != null) {
                     error = failure;
                     refused.addAll(ids);
                 }

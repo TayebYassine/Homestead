@@ -114,6 +114,7 @@ class LandTest {
             return null;
         }).when(Homestead.database).exportFromCache();
         Homestead.landReady = true;
+        Fixture.imported(true);
         Mockito.doCallRealMethod().when(Homestead.getInstance()).onDisable();
         Homestead.getInstance().onDisable();
         assertEquals(false, seen.get());

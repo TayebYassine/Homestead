@@ -39,8 +39,8 @@ public final class RegionManager {
      * @return the created region
      */
     public static Region createRegion(String name, OfflinePlayer player) {
-        if (!Database.isImported()) {
-            throw new IllegalStateException("The region data has not been loaded yet.");
+        if (!Database.acceptsChanges()) {
+            throw new IllegalStateException(Database.getRefusalMessage());
         }
 
         String newName = name;

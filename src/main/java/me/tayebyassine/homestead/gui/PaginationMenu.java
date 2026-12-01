@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.gui;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.api.events.menu.MenuButtonRenderEvent;
 import me.tayebyassine.homestead.api.events.menu.MenuClickEvent;
 import me.tayebyassine.homestead.api.events.menu.MenuCloseEvent;
@@ -309,6 +310,12 @@ public class PaginationMenu implements Listener {
         InventoryManager.updateCooldown(player);
 
         event.setCancelled(true);
+
+        if (!Database.acceptsChanges()) {
+            player.closeInventory();
+            player.sendMessage(Database.getRefusalMessage());
+            return;
+        }
 
         if (!requirement.getAsBoolean()) {
             player.closeInventory();

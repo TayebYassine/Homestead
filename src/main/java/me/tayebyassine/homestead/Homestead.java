@@ -935,6 +935,9 @@ public class Homestead extends JavaPlugin {
             try {
                 Homestead.database.exportFromCache();
                 ProtectionMode.clearManualOverride();
+
+                Database.setExportFailing(false);
+                ProtectionMode.endAutomatic();
             } catch (Exception e) {
                 // The plugin was disabled while this run was waiting.
                 if (!isEnabled()) {
@@ -945,6 +948,7 @@ public class Homestead extends JavaPlugin {
                 Logger.error("The plugin will enter protection mode to keep all claims safe from griefing and land theft.");
                 Logger.error(e);
 
+                Database.setExportFailing(true);
                 ProtectionMode.enable();
                 tryReconnectDatabase();
             }
@@ -962,7 +966,7 @@ public class Homestead extends JavaPlugin {
      *
      * <p>If the data was never imported, it is imported now and protection
      * mode ends. Otherwise, the caches are kept, and protection mode stays on
-     * until an operator turns it off manually.
+     * until the next good export.
      * </p>
      */
     private void tryReconnectDatabase() {
@@ -980,7 +984,7 @@ public class Homestead extends JavaPlugin {
 
             if (firstImport) {
                 runSyncTask(ChunkManager::reregisterForceLoadedChunks);
-                ProtectionMode.end();
+                ProtectionMode.endAutomatic();
             }
         } catch (Exception e) {
             Logger.error("Unable to re-establish the database connection. The plugin will remain in protection mode and retry on the next cycle.");

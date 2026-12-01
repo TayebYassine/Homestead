@@ -6,6 +6,7 @@ import me.tayebyassine.homestead.commands.operator.subcommands.*;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.database.Driver;
 import me.tayebyassine.homestead.listeners.player.PlayerAutoClaimListener;
+import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionChunk;
@@ -273,6 +274,202 @@ class StartupTest {
         assertFalse(ProtectionMode.isEnabled());
     }
 
+    private void sql(String file, String... statements) throws Exception {
+        try (Connection c = DriverManager.getConnection(url(file)); Statement s = c.createStatement()) {
+            for (String each : statements) {
+                s.executeUpdate(each);
+            }
+        }
+    }
+
+    private void refuseWrites() throws Exception {
+        sql("a.db", "CREATE TRIGGER no1 BEFORE INSERT ON regions BEGIN SELECT RAISE(ABORT, 'read only'); END",
+                "CREATE TRIGGER no2 BEFORE UPDATE ON regions BEGIN SELECT RAISE(ABORT, 'read only'); END");
+    }
+
+    private void allowWrites() throws Exception {
+        sql("a.db", "DROP TRIGGER no1", "DROP TRIGGER no2");
+    }
+
+    @Test
+    void changesAreRefusedWhileExportsFail() throws Exception {
+        reconnect();
+        store();
+        assertTrue(Database.acceptsChanges());
+
+        refuseWrites();
+        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        store();
+        assertFalse(Database.acceptsChanges());
+        assertTrue(Database.isImported());
+        assertTrue(ProtectionMode.isEnabled());
+
+        ConsoleCommandSender sender = Mockito.mock(ConsoleCommandSender.class);
+        Mockito.when(sender.hasPermission(Mockito.anyString())).thenReturn(true);
+        Counting command = new Counting();
+        command.onCommand(sender, Mockito.mock(Command.class), "counting", new String[0]);
+        assertEquals(0, command.runs);
+        new ImportSubCmd().onExecution(sender, new String[0]);
+        Mockito.verify(sender, Mockito.times(2)).sendMessage(Database.NOT_STORED_MESSAGE);
+        new HomesteadAdminCommand().onCommand(sender, Mockito.mock(Command.class), "hsadmin", new String[0]);
+        Mockito.verify(sender, Mockito.times(2)).sendMessage(Database.NOT_STORED_MESSAGE);
+        assertThrows(IllegalStateException.class, () -> me.tayebyassine.homestead.managers.RegionManager.createRegion("b", null));
+        autoClaim();
+
+        store();
+        assertFalse(Database.acceptsChanges());
+
+        allowWrites();
+        store();
+        assertTrue(Database.acceptsChanges());
+        assertFalse(ProtectionMode.isEnabled());
+        command.onCommand(sender, Mockito.mock(Command.class), "counting", new String[0]);
+        assertEquals(1, command.runs);
+        assertEquals(1, regions("a.db"));
+    }
+
+    @Test
+    void moneyIsNotMovedWhileExportsFail() throws Exception {
+        reconnect();
+        Homestead.REGION_CACHE.clear();
+        Region region = Mockito.mock(Region.class);
+        Homestead.REGION_CACHE.put(1L, region);
+        Database.setExportFailing(true);
+        me.tayebyassine.homestead.events.MemberTaxes.trigger();
+        me.tayebyassine.homestead.events.RegionUpkeep.trigger();
+        me.tayebyassine.homestead.events.RegionRent.trigger();
+        Mockito.verifyNoInteractions(region);
+    }
+
+    @Test
+    void protectionModeOfAnOperatorStaysAfterAGoodExport() throws Exception {
+        reconnect();
+        ProtectionMode.end();
+        ProtectionMode.setEnabled(true);
+        store();
+        assertTrue(ProtectionMode.isEnabled());
+
+        ProtectionMode.end();
+        ProtectionMode.enable();
+        new ProtectionModeSubCmd().onExecution(Mockito.mock(CommandSender.class), new String[]{"on"});
+        store();
+        assertTrue(ProtectionMode.isEnabled());
+
+        ProtectionMode.setEnabled(false);
+        ProtectionMode.enable();
+        store();
+        assertFalse(ProtectionMode.isEnabled());
+    }
+
+    @Test
+    void protectionModeOfAnOperatorStaysAfterTheImport() throws Exception {
+        ProtectionMode.setEnabled(true);
+        reconnect();
+        assertTrue(ProtectionMode.isEnabled());
+    }
+
+    @Test
+    void theStateOfTheExportsEndsWithTheCaches() {
+        Database.setExportFailing(true);
+        Database.clearCaches();
+        Fixture.imported(true);
+        assertTrue(Database.acceptsChanges());
+    }
+
+    /** Stop while nothing can be stored, and return the new files, oldest first. */
+    private List<String> stopWithoutDatabase(long retryMillis) throws Exception {
+        java.lang.reflect.Field retry = Database.class.getDeclaredField("shutdownRetryMillis");
+        retry.setAccessible(true);
+        long before = retry.getLong(null);
+        retry.setLong(null, retryMillis);
+        Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
+        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        try {
+            disable();
+        } finally {
+            retry.setLong(null, before);
+        }
+        return newFiles();
+    }
+
+    private List<String> newFiles() {
+        String[] names = folder.toFile().list((directory, name) -> name.startsWith("unsaved-") && name.endsWith(".db"));
+        return java.util.Arrays.stream(names).sorted(java.util.Comparator.comparingInt(String::length).thenComparing(name -> name)).toList();
+    }
+
+    @Test
+    void aStopThatCannotStoreWritesANewFile() throws Exception {
+        for (int round = 1; round <= 2; round++) {
+            if (round == 1) reconnect();
+            else Homestead.database = Database.open(Driver.SQLITE, null);
+            Homestead.REGION_CACHE.get(1000L).setBank(5);
+            refuseWrites();
+            List<String> lines = new java.util.ArrayList<>();
+            List<String> files;
+            try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
+                log.when(() -> Logger.error(Mockito.any(String[].class))).thenAnswer(call -> lines.add(call.getArgument(0)));
+                files = stopWithoutDatabase(0);
+            }
+            assertEquals(round, files.size());
+            String file = files.getLast();
+            assertEquals(1, lines.stream().filter(line -> line.contains(file) && line.contains("hsadmin export SQLite")).count(), lines.toString());
+            assertEquals(1, regions(file));
+            assertTrue(Homestead.REGION_CACHE.isEmpty());
+            allowWrites();
+        }
+
+        // The next start reads it.
+        use(newFiles().getLast());
+        Homestead.database = Database.open(Driver.SQLITE, null);
+        assertEquals("changed", Homestead.REGION_CACHE.get(1000L).getName());
+        assertEquals(5, Homestead.REGION_CACHE.get(1000L).getBank());
+        assertEquals(1, Homestead.CHUNK_CACHE.size());
+    }
+
+    @Test
+    void aFileOfAnotherStopIsNeverOverwritten() throws Exception {
+        reconnect();
+        refuseWrites();
+        java.util.concurrent.atomic.AtomicInteger names = new java.util.concurrent.atomic.AtomicInteger();
+        java.time.format.DateTimeFormatter pattern = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+        for (int second = 0; second < 5; second++) {
+            java.nio.file.Files.writeString(folder.resolve("unsaved-" + pattern.format(java.time.LocalDateTime.now().plusSeconds(second)) + ".db"), "old");
+        }
+        stopWithoutDatabase(0);
+        for (String name : newFiles()) {
+            if (java.nio.file.Files.size(folder.resolve(name)) == 3) names.incrementAndGet();
+        }
+        assertEquals(5, names.get());
+        assertEquals(6, newFiles().size());
+    }
+
+    @Test
+    void aStopTriesAgainBeforeItWritesANewFile() throws Exception {
+        reconnect();
+        Homestead.database = Mockito.spy(Homestead.database);
+        Mockito.doThrow(new SQLException("gone")).when(Homestead.database).exportFromCache();
+        assertTrue(stopWithoutDatabase(2000).isEmpty());
+        try (Connection c = DriverManager.getConnection(url("a.db")); Statement s = c.createStatement();
+             ResultSet r = s.executeQuery("SELECT name FROM regions")) {
+            assertEquals("changed", r.getString(1));
+        }
+    }
+
+    @Test
+    void aGoodStopWritesNoFile() throws Exception {
+        reconnect();
+        assertTrue(stopWithoutDatabase(0).isEmpty());
+    }
+
+    @Test
+    void aStopBeforeTheImportWritesNoFile() throws Exception {
+        Homestead.database = new Database(Driver.SQLITE);
+        Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
+        disable();
+        assertTrue(newFiles().isEmpty());
+        assertEquals(1, regions("a.db"));
+    }
+
     @Test
     void nothingIsOpenedOnceThePluginIsDisabled() {
         Mockito.when(Homestead.getInstance().isEnabled()).thenReturn(false);
@@ -395,6 +592,10 @@ class StartupTest {
 
     @Test
     void autoClaimWaitsForTheImport() throws Exception {
+        autoClaim();
+    }
+
+    private void autoClaim() throws Exception {
         World world = Fixture.world(WORLD);
         Chunk chunk = Mockito.mock(Chunk.class);
         Mockito.when(chunk.getWorld()).thenReturn(world);

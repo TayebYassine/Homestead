@@ -78,7 +78,7 @@ public final class PlayerAutoClaimListener implements Listener {
         }
         lastClaimAttempt.put(player, now);
 
-        if (!Database.isImported()) {
+        if (!Database.acceptsChanges()) {
             return;
         }
 

@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.events;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.Region;
@@ -20,6 +21,10 @@ public final class RegionUpkeep {
      * Trigger event for: Region Upkeep
      */
     public static void trigger() {
+        if (!Database.acceptsChanges()) {
+            return;
+        }
+
         for (Region region : RegionManager.getAll()) {
             if (System.currentTimeMillis() > region.getUpkeepAt()) {
                 double amountToPay = UpkeepUtility.getAmountToPay(region);

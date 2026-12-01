@@ -2,6 +2,7 @@ package me.tayebyassine.homestead.sessions;
 
 import com.google.common.base.Function;
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -160,7 +161,9 @@ public final class PlayerInputSession implements Listener {
 
         if (validator != null && validator.apply(msg)) {
             plugin.runSyncTask(() -> {
-                if (requirement.getAsBoolean()) {
+                if (!Database.acceptsChanges()) {
+                    player.sendMessage(Database.getRefusalMessage());
+                } else if (requirement.getAsBoolean()) {
                     callback.accept(player, msg);
                 }
                 internalDestroy();

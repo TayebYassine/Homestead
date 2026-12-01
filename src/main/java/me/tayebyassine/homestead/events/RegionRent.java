@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.events;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.api.events.rent.RentExpireEvent;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
@@ -21,6 +22,10 @@ public final class RegionRent {
      * Trigger event for: Region Rent
      */
     public static void trigger() {
+        if (!Database.acceptsChanges()) {
+            return;
+        }
+
         for (Region region : RegionManager.getAll()) {
             SeRent rent = region.getRent();
 

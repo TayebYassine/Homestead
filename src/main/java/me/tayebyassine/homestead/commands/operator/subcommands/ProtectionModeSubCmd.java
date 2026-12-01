@@ -34,6 +34,11 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
         }
 
         if (target == ProtectionMode.isEnabled()) {
+            // It stays on now, also if it was the plugin that turned it on.
+            if (target) {
+                ProtectionMode.setEnabled(true);
+            }
+
             Messages.send(sender, "commands.op_protectionmode.3", target ? "enabled" : "disabled");
             return true;
         }

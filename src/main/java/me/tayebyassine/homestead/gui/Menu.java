@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.gui;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.api.events.menu.MenuButtonRenderEvent;
 import me.tayebyassine.homestead.api.events.menu.MenuClickEvent;
 import me.tayebyassine.homestead.api.events.menu.MenuCloseEvent;
@@ -254,6 +255,12 @@ public class Menu implements Listener {
         BiConsumer<Player, InventoryClickEvent> action = callbacks.get(slot);
         if (action != null) {
             plugin.runPlayerTask(player, () -> {
+                if (!Database.acceptsChanges()) {
+                    player.closeInventory();
+                    player.sendMessage(Database.getRefusalMessage());
+                    return;
+                }
+
                 if (!requirement.getAsBoolean()) {
                     player.closeInventory();
                     return;

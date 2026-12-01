@@ -224,9 +224,9 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        // Anything changed before the import would be lost. Operators need their commands to fix it.
-        if (!Database.isImported() && !(this instanceof HomesteadAdminCommand)) {
-            sender.sendMessage(Database.NOT_IMPORTED_MESSAGE);
+        // Anything changed before the import, or while exports fail, could be lost. Operators need their commands to fix it.
+        if (!Database.acceptsChanges() && !(this instanceof HomesteadAdminCommand)) {
+            sender.sendMessage(Database.getRefusalMessage());
             return true;
         }
 
