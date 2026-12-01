@@ -38,7 +38,10 @@ public final class ChunkManager {
      */
     private static Error createChunk(long regionId, Chunk chunk) {
         synchronized (Homestead.CHUNK_CACHE) {
-            if (RegionManager.findRegion(regionId) == null) {
+            Region region = RegionManager.findRegion(regionId);
+
+            // A closed bank: it is being deleted.
+            if (region == null || region.isBankClosed()) {
                 return Error.REGION_NOT_FOUND;
             }
 
@@ -175,7 +178,13 @@ public final class ChunkManager {
     public static boolean undoClaim(long regionId, Chunk chunk) {
         RegionChunk row = findChunk(chunk);
 
-        return row != null && row.getRegionId() == regionId && deleteChunk(row);
+        return row != null && undoClaim(regionId, row);
+    }
+
+    private static boolean undoClaim(long regionId, RegionChunk row) {
+        synchronized (Homestead.CHUNK_CACHE) {
+            return row.getRegionId() == regionId && deleteChunk(row);
+        }
     }
 
     /**
@@ -185,9 +194,9 @@ public final class ChunkManager {
      * @param row    the chunk
      */
     static void forceUnclaimChunk(Region region, RegionChunk row) {
-        releaseChunk(region, row.getWorld(), row.getWorldId(), row.getX(), row.getZ());
-
-        deleteChunk(row);
+        if (undoClaim(region.getUniqueId(), row)) {
+            releaseChunk(region, row.getWorld(), row.getWorldId(), row.getX(), row.getZ());
+        }
     }
 
     /**
@@ -201,7 +210,12 @@ public final class ChunkManager {
      */
     private static void releaseChunk(Region region, World world, UUID worldId, int x, int z) {
         if (world != null) {
-            PersistentChunkTicket.removePersistent(Homestead.getInstance(), world, x, z);
+            onServerThread(world, x, z, () -> {
+                // Unless somebody claimed it again.
+                if (findChunk(worldId, x, z) == null) {
+                    PersistentChunkTicket.removePersistent(Homestead.getInstance(), world, x, z);
+                }
+            });
         }
 
         for (SubArea subArea : SubAreaManager.getSubAreasOfRegion(region.getUniqueId())) {
@@ -214,7 +228,9 @@ public final class ChunkManager {
 
         if (world != null && Resources.<ConfigFile>get(ResourceType.Config).regenerateChunksWithFAWE() && !Homestead.isFolia()) {
             Homestead.getInstance().runAsyncTask(() -> {
-                FastAsyncWorldEditAPI.regenerateChunk(world, world.getChunkAt(x, z));
+                if (findChunk(worldId, x, z) == null) {
+                    FastAsyncWorldEditAPI.regenerateChunk(world, x, z);
+                }
             });
         }
 
@@ -223,6 +239,15 @@ public final class ChunkManager {
         if (location != null && worldId.equals(location.getWorldId())
                 && (int) Math.floor(location.getX()) >> 4 == x && (int) Math.floor(location.getZ()) >> 4 == z) {
             region.resetLocation();
+        }
+    }
+
+    /** Runs a task on the thread of the chunk, now if it is this one. */
+    private static void onServerThread(World world, int x, int z, Runnable task) {
+        if (Homestead.isFolia() ? Bukkit.isOwnedByCurrentRegion(world, x, z) : Bukkit.isPrimaryThread()) {
+            task.run();
+        } else {
+            Homestead.getInstance().runLocationTask(new Location(world, x << 4, 0, z << 4), task);
         }
     }
 
@@ -765,7 +790,7 @@ public final class ChunkManager {
         if (rc == null || rc.getRegionId() != fromRegionId) return false;
         if (RegionManager.findRegion(toRegionId) == null) return false;
         rc.setRegionId(toRegionId);
-        return true;
+        return rc.getRegionId() == toRegionId;
     }
 
     /**
@@ -782,9 +807,10 @@ public final class ChunkManager {
 
         List<RegionChunk> toTransfer = new ArrayList<>(getChunksOfRegion(fromRegionId));
 
-        for (RegionChunk chunk : toTransfer) {
+        toTransfer.removeIf(chunk -> {
             chunk.setRegionId(toRegionId);
-        }
+            return chunk.getRegionId() != toRegionId;
+        });
 
         return toTransfer.size();
     }

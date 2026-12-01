@@ -262,14 +262,14 @@ public final class RegionManager {
         // Deposits are refused from here on
         region.closeBank();
 
-        // Collect chunks before deletion for potential regeneration
-        List<RegionChunk> chunksToRegen = new ArrayList<>(ChunkManager.getChunksOfRegion(id));
+        // The renters get their deposits back
+        region.endRent();
 
         // Delete related sub-areas
         SubAreaManager.deleteSubAreasOfRegion(id);
 
         // Delete related chunks
-        for (RegionChunk chunk : chunksToRegen) {
+        for (RegionChunk chunk : new ArrayList<>(ChunkManager.getChunksOfRegion(id))) {
             ChunkManager.forceUnclaimChunk(region, chunk);
         }
 
@@ -294,18 +294,6 @@ public final class RegionManager {
         // Delete related storage
         StorageManager.deleteStorage(id);
 
-        // Regenerate chunks if configured
-        if (Resources.<ConfigFile>get(ResourceType.Config).regenerateChunksWithFAWE() && !Homestead.isFolia()) {
-            Homestead.getInstance().runAsyncTask(() -> {
-                for (RegionChunk chunk : chunksToRegen) {
-                    World world = chunk.getWorld();
-                    if (world != null) {
-                        FastAsyncWorldEditAPI.regenerateChunk(world, world.getChunkAt(chunk.getX(), chunk.getZ()));
-                    }
-                }
-            });
-        }
-
         // Clear player sessions
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             Region target = TargetRegionSession.hasSession(onlinePlayer) ? TargetRegionSession.getRegion(onlinePlayer) : null;
@@ -317,8 +305,9 @@ public final class RegionManager {
 
         Homestead.REGION_CACHE.remove(id);
 
-        // A chunk that was claimed while the rest was deleted.
+        // What was added while the rest was deleted.
         ChunkManager.deleteChunksOfRegion(id);
+        StorageManager.deleteStorage(id);
     }
 
     /**
@@ -329,20 +318,53 @@ public final class RegionManager {
      * @param to   the region to merge into
      */
     public static void mergeRegions(Region from, Region to) {
-        if (from.getUniqueId() == to.getUniqueId()) {
-            return;
+        tryToMerge(from, to, from.getOwnerId());
+    }
+
+    /**
+     * Merges all data from one region into another and deletes the source region.
+     *
+     * @param from    the region to merge from (will be deleted)
+     * @param to      the region to merge into
+     * @param ownerId the owner of the source region when the merge was allowed
+     * @return {@code null} if they were merged, otherwise the path of the message that says why not
+     */
+    public static String tryToMerge(Region from, Region to, UUID ownerId) {
+        final double bank;
+
+        // No chunk is claimed or moved, and no region is deleted, until all of it is moved.
+        synchronized (Homestead.CHUNK_CACHE) {
+            synchronized (from) {
+                if (from.getUniqueId() == to.getUniqueId()
+                        || findRegion(from.getUniqueId()) != from || findRegion(to.getUniqueId()) != to
+                        || from.isBankClosed() || to.isBankClosed() || !from.getOwnerId().equals(ownerId)) {
+                    return "commands.mergeaccept.3";
+                }
+
+                if (!StorageManager.deleteStorageIfEmpty(from.getUniqueId())) {
+                    return "commands.mergeaccept.5";
+                }
+
+                bank = from.closeBank();
+            }
+
+            moveRows(from, to);
         }
-
-        final List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(from.getUniqueId());
-        final List<SubArea> subAreas = SubAreaManager.getSubAreasOfRegion(from.getUniqueId());
-        final List<RegionMember> members = MemberManager.getMembersOfRegion(from.getUniqueId());
-
-        final double bank = from.closeBank();
 
         // The other region is being deleted.
         if (bank > 0 && !to.addToBank(bank, Double.POSITIVE_INFINITY)) {
             OwedMoney.pay(from.getOwnerId(), bank);
         }
+
+        deleteRegion(from.getUniqueId());
+
+        return null;
+    }
+
+    private static void moveRows(Region from, Region to) {
+        final List<RegionChunk> chunks = new ArrayList<>(ChunkManager.getChunksOfRegion(from.getUniqueId()));
+        final List<SubArea> subAreas = SubAreaManager.getSubAreasOfRegion(from.getUniqueId());
+        final List<RegionMember> members = MemberManager.getMembersOfRegion(from.getUniqueId());
 
         for (RegionChunk chunk : chunks) {
             chunk.setRegionId(to.getUniqueId());
@@ -360,8 +382,6 @@ public final class RegionManager {
 
             member.setRegionId(to.getUniqueId());
         }
-
-        deleteRegion(from.getUniqueId());
     }
 
     /**

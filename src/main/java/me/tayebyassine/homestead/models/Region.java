@@ -47,7 +47,7 @@ public final class Region {
     private long worldFlags = 0L;
     private double taxes = 0.0;
     private volatile double bank = 0.0;
-    private boolean bankClosed = false;
+    private volatile boolean bankClosed = false;
     private int mapColor = MapColor.DEFAULT;
     private String mapIcon;
     private SeRent rent;
@@ -495,7 +495,7 @@ public final class Region {
     /**
      * @return {@code true} while the region is being deleted
      */
-    public synchronized boolean isBankClosed() {
+    public boolean isBankClosed() {
         return bankClosed;
     }
 

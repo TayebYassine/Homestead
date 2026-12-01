@@ -464,12 +464,12 @@ class AccessTest {
         MergeRegionRequest.newMergeRequest(other, region);
         other.setOwner(p("former"));
         try (MockedStatic<RegionManager> regions = Mockito.mockStatic(RegionManager.class, Mockito.CALLS_REAL_METHODS)) {
-            regions.when(() -> RegionManager.mergeRegions(Mockito.any(), Mockito.any())).thenAnswer(call -> null);
+            regions.when(() -> RegionManager.tryToMerge(Mockito.any(), Mockito.any(), Mockito.any())).thenAnswer(call -> null);
             acceptMerge();
-            regions.verify(() -> RegionManager.mergeRegions(Mockito.any(), Mockito.any()), Mockito.never());
+            regions.verify(() -> RegionManager.tryToMerge(Mockito.any(), Mockito.any(), Mockito.any()), Mockito.never());
             other.setOwner(p("stranger"));
             acceptMerge();
-            regions.verify(() -> RegionManager.mergeRegions(other, region));
+            regions.verify(() -> RegionManager.tryToMerge(other, region, p("stranger").getUniqueId()));
         }
     }
 
@@ -482,6 +482,7 @@ class AccessTest {
             // Stubbing runs the real method once, so the region is filled afterwards.
             regions.when(() -> RegionManager.deleteRegion(20L)).thenAnswer(call -> null);
             Homestead.REGION_CACHE.putOrUpdate(other);
+            other.reopenBank(0);
             double1 = member(p("with"), 20, ~0L);
             owner = member(p("owner"), 20, ~0L);
             fresh = member(p("former"), 20, 0);

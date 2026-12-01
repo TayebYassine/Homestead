@@ -550,7 +550,12 @@ public final class SubAreaManager {
      * @param id the sub-area ID
      */
     public static void deleteSubArea(long id) {
-        Homestead.SUBAREA_CACHE.remove(id);
+        SubArea subArea = Homestead.SUBAREA_CACHE.remove(id);
+
+        // The renter gets the deposit back.
+        if (subArea != null) {
+            subArea.endRent();
+        }
     }
 
     /**

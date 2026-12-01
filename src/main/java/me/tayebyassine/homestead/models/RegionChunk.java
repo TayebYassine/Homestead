@@ -112,7 +112,7 @@ public final class RegionChunk {
 
     /**
      * Set the owning region ID. Automatically updates the region and
-     * position indexed caches.
+     * position indexed caches. Nothing happens if the region is being deleted.
      *
      * @param regionId the new region ID
      */
@@ -121,6 +121,13 @@ public final class RegionChunk {
             long oldRegionId = this.regionId;
 
             if (oldRegionId == regionId) {
+                return;
+            }
+
+            Region region = RegionManager.findRegion(regionId);
+
+            // No row is moved into a region that is being deleted.
+            if (region != null && region.isBankClosed()) {
                 return;
             }
 
