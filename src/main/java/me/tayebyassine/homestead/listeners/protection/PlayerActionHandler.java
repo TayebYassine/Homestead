@@ -3,6 +3,9 @@ package me.tayebyassine.homestead.listeners.protection;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.util.Explosives;
+import me.tayebyassine.homestead.listeners.util.RegionProtection;
+import me.tayebyassine.homestead.sessions.ClaimFlySession;
+import io.papermc.paper.entity.TeleportFlag;
 import org.bukkit.Chunk;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
@@ -47,6 +50,7 @@ import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -508,8 +512,25 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return;
         }
 
-        if (!mayReach(land(from), land(to), WorldFlag.WILDERNESS_MINECARTS)) {
-            event.getVehicle().remove();
+        if (mayReach(land(from), land(to), WorldFlag.WILDERNESS_MINECARTS)) {
+            return;
+        }
+
+        Vehicle cart = event.getVehicle();
+        Player rider = rider(cart);
+
+        if (rider == null
+                || !RegionProtection.hasPermission(rider, to.getChunk(), to, PlayerFlag.VEHICLES)) {
+            cart.setVelocity(new Vector());
+            putBack(cart, from);
+        }
+    }
+
+    private static void putBack(Entity vehicle, Location from) {
+        try {
+            vehicle.teleport(from, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        } catch (UnsupportedOperationException | LinkageError e) {
+            // Folia and servers without the flag: it stays where it was stopped.
         }
     }
 
@@ -584,6 +605,11 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
 
         if (event.getEntity() instanceof Player player) {
+            if (cause == DamageCause.FALL && ClaimFlySession.endFall(player)) {
+                event.setCancelled(true);
+                return;
+            }
+
             Location location = player.getLocation();
             Runnable cancel = () -> event.setCancelled(true);
 

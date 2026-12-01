@@ -165,14 +165,51 @@ class BorderTest extends LandFixture {
     }
 
     private boolean ride(int from, int to) {
+        return ride(from, to, null);
+    }
+
+    private boolean ride(int from, int to, Player rider) {
+        return ride(from, to, rider, call -> true);
+    }
+
+    private boolean ride(int from, int to, Player rider, org.mockito.stubbing.Answer<Boolean> teleport) {
         Minecart cart = entity(Minecart.class, from);
+        if (rider != null) Mockito.when(cart.getPassengers()).thenReturn(List.of(rider));
+        Mockito.when(cart.teleport(Mockito.any(Location.class), Mockito.any(io.papermc.paper.entity.TeleportFlag[].class))).thenAnswer(teleport);
         VehicleMoveEvent event = Mockito.mock(VehicleMoveEvent.class);
         Mockito.when(event.getVehicle()).thenReturn(cart);
         Mockito.when(event.getFrom()).thenReturn(at(from));
         Mockito.when(event.getTo()).thenReturn(at(to));
         new PlayerActionHandler().onVehicleMove(event);
-        return Mockito.mockingDetails(cart).getInvocations().stream()
-                .noneMatch(call -> call.getMethod().getName().equals("remove"));
+        Mockito.verify(cart, Mockito.never()).remove();
+        boolean stopped = Mockito.mockingDetails(cart).getInvocations().stream()
+                .anyMatch(call -> call.getMethod().getName().equals("setVelocity")
+                        && call.getArgument(0, org.bukkit.util.Vector.class).isZero());
+        Mockito.verify(cart, Mockito.times(stopped ? 1 : 0)).teleport(at(from),
+                io.papermc.paper.entity.TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        return !stopped;
+    }
+
+    @Test
+    void ridersOfMinecarts() {
+        for (Player player : List.of(owner, friend, op)) assertTrue(ride(FREE, OWN, player));
+        for (Player player : List.of(visitor, stranger)) assertFalse(ride(FREE, OWN, player));
+        assertTrue(ride(FREE, NEIGHBOUR, stranger));
+        assertFalse(ride(FREE, LOST, stranger));
+        flags(visitor, me.tayebyassine.homestead.flags.PlayerFlag.VEHICLES);
+        assertTrue(ride(FREE, OWN, visitor));
+        // it cannot be put back
+        assertFalse(ride(FREE, OWN, stranger, call -> { throw new UnsupportedOperationException(); }));
+        assertFalse(ride(FREE, OWN, stranger, call -> { throw new NoSuchMethodError(); }));
+    }
+
+    @Test
+    void aRefusedRiderIsToldOnceInAWhile() {
+        for (int i = 0; i < 4; i++) ride(FREE, OWN, stranger);
+        messages.verify(() -> me.tayebyassine.homestead.util.minecraft.chat.Messages.send(Mockito.any(Player.class),
+                Mockito.eq("common.no_flag_permission"), Mockito.any(me.tayebyassine.homestead.util.java.Placeholder.class)), Mockito.atMost(1));
+        messages.verify(() -> me.tayebyassine.homestead.util.minecraft.chat.Messages.send(Mockito.any(Player.class),
+                Mockito.eq("common.no_flag_permission"), Mockito.any(Object[].class)), Mockito.atMost(1));
     }
 
     @Test
