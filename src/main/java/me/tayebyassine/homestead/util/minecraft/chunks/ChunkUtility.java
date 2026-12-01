@@ -10,6 +10,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -23,30 +24,41 @@ public final class ChunkUtility {
         return getChunksInArea(corner1.toBukkit(), corner2.toBukkit());
     }
 
+    /**
+     * Returns the chunks between two blocks, row by row. The list holds no chunks and loads none:
+     * each one is named when it is asked for.
+     */
     public static List<Chunk> getChunksInArea(Block corner1, Block corner2) {
         if (corner1 == null || corner2 == null) return new ArrayList<>();
 
         World world = corner1.getWorld();
-        List<Chunk> chunks = new ArrayList<>();
 
-        int minX = Math.min(corner1.getX(), corner2.getX());
-        int maxX = Math.max(corner1.getX(), corner2.getX());
-        int minZ = Math.min(corner1.getZ(), corner2.getZ());
-        int maxZ = Math.max(corner1.getZ(), corner2.getZ());
+        int minChunkX = Math.min(corner1.getX(), corner2.getX()) >> 4;
+        int minChunkZ = Math.min(corner1.getZ(), corner2.getZ()) >> 4;
+        int depth = (Math.max(corner1.getZ(), corner2.getZ()) >> 4) - minChunkZ + 1;
+        int size = (int) Math.min(Integer.MAX_VALUE, countChunksInArea(corner1, corner2));
 
-        int minChunkX = minX >> 4;
-        int maxChunkX = maxX >> 4;
-        int minChunkZ = minZ >> 4;
-        int maxChunkZ = maxZ >> 4;
-
-        for (int x = minChunkX; x <= maxChunkX; x++) {
-            for (int z = minChunkZ; z <= maxChunkZ; z++) {
-                Chunk chunk = world.getChunkAt(x, z);
-                chunks.add(chunk);
+        return new AbstractList<>() {
+            @Override
+            public Chunk get(int index) {
+                return world.getChunkAt(minChunkX + index / depth, minChunkZ + index % depth, false);
             }
-        }
 
-        return chunks;
+            @Override
+            public int size() {
+                return size;
+            }
+        };
+    }
+
+    /**
+     * Returns how many chunks the area between two blocks touches.
+     */
+    public static long countChunksInArea(Block corner1, Block corner2) {
+        long width = Math.abs((long) (corner1.getX() >> 4) - (corner2.getX() >> 4)) + 1;
+        long depth = Math.abs((long) (corner1.getZ() >> 4) - (corner2.getZ() >> 4)) + 1;
+
+        return width * depth;
     }
 
     public static Chunk findNearbyUnclaimedChunk(Location location, int maxRadius) {
