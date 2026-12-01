@@ -100,6 +100,7 @@ class BorderTest extends LandFixture {
         assertFalse(extend(over(LOST, 1), BlockFace.WEST, over(LOST, 0)));
         assertFalse(extend(over(LOST, 1), BlockFace.WEST));
         assertFalse(retract(over(LOST, 1), BlockFace.EAST, over(LOST, -1)));
+        assertFalse(retract(over(LOST, 2), BlockFace.EAST, over(LOST, 0)), "pulled out");
         assertFalse(extend(over(LOST, -4), BlockFace.EAST, over(LOST, -3)), "a claim without a region is closed");
         assertTrue(extend(over(LOST, 0), BlockFace.EAST, over(LOST, 1)), "to unclaimed land");
         assertTrue(retract(over(LOST, 1), BlockFace.WEST, over(LOST, 3)));
