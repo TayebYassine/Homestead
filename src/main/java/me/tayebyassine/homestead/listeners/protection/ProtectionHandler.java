@@ -126,6 +126,14 @@ public abstract class ProtectionHandler {
         }
     }
 
+    /**
+     * Returns the player who shot a projectile, or {@code null}.
+     */
+    protected static Player shooter(Entity entity) {
+        return entity instanceof Projectile projectile && projectile.getShooter() instanceof Player player
+                ? player : null;
+    }
+
     protected boolean isShulkerBox(Material type) {
         if (Tag.SHULKER_BOXES.isTagged(type)) return true;
 

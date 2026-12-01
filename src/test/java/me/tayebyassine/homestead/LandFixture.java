@@ -10,6 +10,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.junit.jupiter.api.*;
@@ -186,6 +187,7 @@ abstract class LandFixture {
         T entity = Mockito.mock(type);
         Mockito.when(entity.getLocation()).thenAnswer(call -> at(chunk));
         Mockito.when(entity.getWorld()).thenReturn(world);
+        Mockito.when(entity.getType()).thenReturn(EntityType.UNKNOWN);
         return entity;
     }
 

@@ -123,32 +123,67 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         Chunk chunk = location.getChunk();
         Runnable cancel = () -> event.setCancelled(true);
 
-        Player shooterPlayer = null;
-        if (damager instanceof Projectile projectile) {
-            ProjectileSource source = projectile.getShooter();
-            if (source instanceof Player player) {
-                shooterPlayer = player;
-            }
-        }
-
-        Player effectiveDamager = (damager instanceof Player player) ? player : shooterPlayer;
+        Player effectiveDamager = (damager instanceof Player player) ? player : shooter(damager);
 
         if (effectiveDamager != null) {
             if (entity instanceof ArmorStand || isCushion(entity)) {
                 checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.BREAK_BLOCKS, cancel);
-            } else if (entity instanceof Player victim) {
+            } else if (entity instanceof Player) {
                 checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.PVP, cancel);
             } else if (entity instanceof Monster || entity instanceof IronGolem) {
                 checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.DAMAGE_HOSTILE_ENTITIES, cancel);
             } else if (entity instanceof Mob) {
                 checkPlayerFlag(effectiveDamager, chunk, location, PlayerFlag.DAMAGE_PASSIVE_ENTITIES, cancel);
+            } else {
+                checkClaimedDamage(effectiveDamager, entity, cancel);
             }
-        } else if (damager instanceof Projectile) {
+            return;
+        }
+
+        if (damager instanceof Projectile) {
             checkWorldFlag(chunk, WorldFlag.PROJECTILES, cancel);
         } else if (Explosives.isExplosive(damager)) {
             checkWorldFlag(chunk, WorldFlag.EXPLOSION_DAMAGE, cancel);
         } else {
             checkWorldFlag(chunk, WorldFlag.ENTITY_DAMAGE, cancel);
+        }
+
+        // TNT, crystals, clouds and lightning name the player who caused them.
+        Entity cause = damager instanceof LightningStrike lightning
+                ? lightning.getCausingPlayer() : event.getDamageSource().getCausingEntity();
+
+        if (cause instanceof Player player && !event.isCancelled()) {
+            checkClaimedDamage(player, entity, cancel);
+        }
+    }
+
+    /**
+     * Checks in claims whether a player may damage an entity of any kind. Hanging entities and vehicles have
+     * their own events; projectiles and interaction entities have nothing to lose.
+     */
+    private void checkClaimedDamage(Player player, Entity entity, Runnable cancel) {
+        PlayerFlag flag = PlayerFlag.BREAK_BLOCKS;
+
+        if (entity instanceof Player) {
+            flag = PlayerFlag.PVP;
+        } else if (entity instanceof Monster || entity instanceof IronGolem) {
+            flag = PlayerFlag.DAMAGE_HOSTILE_ENTITIES;
+        } else if (entity instanceof LivingEntity && !(entity instanceof ArmorStand)) {
+            flag = PlayerFlag.DAMAGE_PASSIVE_ENTITIES;
+        } else if (entity instanceof Hanging || entity instanceof Vehicle
+                || entity instanceof Projectile || entity instanceof Interaction) {
+            return;
+        }
+
+        checkClaimedPlayerFlag(player, entity.getLocation(), flag, cancel);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onExplosionDamageWithoutEntity(EntityDamageEvent event) {
+        if (event.getCause() == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION
+                && !(event instanceof EntityDamageByEntityEvent)) {
+            checkClaimedWorldFlag(event.getEntity().getLocation(), WorldFlag.EXPLOSION_DAMAGE,
+                    () -> event.setCancelled(true));
         }
     }
 
