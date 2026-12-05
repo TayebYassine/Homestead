@@ -34,6 +34,7 @@ What an administrator may notice.
 **Money and regions**
 
 - The answer of the economy plugin decides. Money that cannot be paid out (unknown player, refused) is kept in `owed.yml` and paid later.
+- An `owed.yml` that cannot be read is kept as `owed.yml.unreadable-<time>`, and one that cannot be moved either is never written over. A payment that cannot be written down in `owed.yml` is not made and is tried again later.
 - A region whose bank cannot be paid to its owner is not deleted. The deposits of its renters come back.
 - Two players who confirm the same rent: the first one gets it, the other one pays nothing.
 - A merge is refused while the storage of the region that would disappear holds items.
