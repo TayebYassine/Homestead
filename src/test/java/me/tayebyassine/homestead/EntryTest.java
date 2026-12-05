@@ -193,7 +193,8 @@ class EntryTest extends LandFixture {
         assertNull(me.tayebyassine.homestead.managers.ChunkManager.findNearbyUnclaimedPlace(stranger));
         assertFalse(step(stranger, OWN));
         assertNotNull(sentTo);
-        Mockito.verify(world, Mockito.never()).getChunkAtAsync(Mockito.any(Location.class));
+        // also not with null: a server would throw
+        Mockito.verify(world, Mockito.never()).getChunkAtAsync(Mockito.<Location>any());
     }
 
     @Test
