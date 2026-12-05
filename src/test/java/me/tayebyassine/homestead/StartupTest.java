@@ -957,6 +957,13 @@ class StartupTest {
         for (String message : new String[]{Database.NOT_IMPORTED_MESSAGE, Database.NOT_STORED_MESSAGE, Database.UNSAVED_FILES_MESSAGE}) {
             assertTrue(message.contains("changed: "), message);
         }
+        // Before the import it cannot be turned off, and the operator is not told that it is.
+        Fixture.imported(false);
+        ProtectionMode.enable();
+        new ProtectionModeSubCmd().onExecution(sender, new String[]{"off"});
+        assertTrue(ProtectionMode.isEnabled());
+        Mockito.verify(sender).sendMessage(Database.NOT_IMPORTED_MESSAGE);
+        messages.verify(() -> me.tayebyassine.homestead.util.minecraft.chat.Messages.send(sender, "commands.op_protectionmode.2"), Mockito.times(1));
     }
 
     @Test
