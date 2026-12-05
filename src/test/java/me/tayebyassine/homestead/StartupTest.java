@@ -459,6 +459,11 @@ class StartupTest {
             assertEquals(1, made.constructed().size());
             Mockito.verify(stopped).closeConnection();
         }
+        // Nor does an error while the new file is written.
+        Mockito.when(Homestead.getInstance().getDataFolder()).thenThrow(new NoClassDefFoundError("test"));
+        java.lang.reflect.Method storeInNewFile = Database.class.getDeclaredMethod("storeInNewFile", Database.class);
+        storeInNewFile.setAccessible(true);
+        assertDoesNotThrow(() -> storeInNewFile.invoke(null, (Object) null));
     }
 
     @Test

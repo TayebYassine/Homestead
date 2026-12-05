@@ -212,6 +212,7 @@ class ThreadTest {
         MemberTaxes.trigger();
         Mockito.verify(economy, Mockito.never()).withdraw(Mockito.any(), Mockito.anyDouble());
         Mockito.verify(economy, Mockito.never()).deposit(Mockito.any(), Mockito.anyDouble());
+        Mockito.verify(region, Mockito.atLeastOnce()).getTaxes();
         assertNotNull(Homestead.MEMBER_CACHE.get(11L), "nobody is put out for a tax of nothing");
     }
 
