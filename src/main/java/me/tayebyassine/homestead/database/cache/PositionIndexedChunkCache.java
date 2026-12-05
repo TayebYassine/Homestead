@@ -14,7 +14,8 @@ public final class PositionIndexedChunkCache {
     }
 
     public void remove(RegionChunk chunk) {
-        cache.remove(new ChunkPositionKey(chunk.getWorldId(), chunk.getX(), chunk.getZ()));
+        cache.computeIfPresent(new ChunkPositionKey(chunk.getWorldId(), chunk.getX(), chunk.getZ()),
+                (key, current) -> current == chunk ? null : current);
     }
 
     public RegionChunk get(ChunkPositionKey key) {

@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.commands.operator.subcommands;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
@@ -29,6 +30,8 @@ public final class ReloadSubCmd extends SubCommandBuilder {
 
         try {
             Resources.load(instance);
+
+            Database.lookForUnsavedFiles();
 
             ChunkBorder.stopAll();
 

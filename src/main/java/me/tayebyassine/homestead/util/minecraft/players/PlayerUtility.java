@@ -124,7 +124,7 @@ public final class PlayerUtility {
      */
     public static boolean hasPermissionFlag(long regionId, Player player, PlayerFlag flag, boolean notify) {
         Region region = RegionManager.findRegion(regionId);
-        if (region == null) return true;
+        if (region == null) return isOperator(player);
 
         boolean response;
 
@@ -167,7 +167,7 @@ public final class PlayerUtility {
     public static boolean hasPermissionFlag(long regionId, long subAreaId,
                                             Player player, PlayerFlag flag, boolean notify) {
         Region region = RegionManager.findRegion(regionId);
-        if (region == null) return true;
+        if (region == null) return isOperator(player);
 
         SubArea subArea = SubAreaManager.findSubArea(subAreaId);
 
@@ -202,6 +202,21 @@ public final class PlayerUtility {
     }
 
     /**
+     * Checks whether the player is an operator, or the owner or a member of the region.
+     *
+     * @param region the region
+     * @param player the player to check
+     * @return {@code true} if the region still exists and the player may act in it
+     */
+    public static boolean belongsToRegion(Region region, OfflinePlayer player) {
+        // An online player can also be an operator by permission.
+        boolean operator = player instanceof Player online ? isOperator(online) : isOperator(player);
+
+        return RegionManager.findRegion(region.getUniqueId()) != null
+                && (operator || region.isOwner(player) || MemberManager.isMemberOfRegion(region, player));
+    }
+
+    /**
      * Resolves a control flag for a region by delegating to
      * {@link #hasControlPermissionFlag(long, Player, ControlFlag, boolean)}.
      */
@@ -218,7 +233,7 @@ public final class PlayerUtility {
         if (region != null) {
             if (PlayerUtility.isOperator(player) || region.isOwner(player)) return true;
 
-            boolean response = true;
+            boolean response = false;
 
             if (MemberManager.isMemberOfRegion(region, player)) {
                 RegionMember member = MemberManager.getMemberOfRegion(region, player);
@@ -244,7 +259,7 @@ public final class PlayerUtility {
             return response;
         }
 
-        return true;
+        return false;
     }
 
     private static void sendDenialMessage(Player player, Region region, ControlFlag flag) {

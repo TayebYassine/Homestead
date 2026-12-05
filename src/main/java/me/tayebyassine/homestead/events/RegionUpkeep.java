@@ -1,7 +1,9 @@
 package me.tayebyassine.homestead.events;
 
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
@@ -19,11 +21,24 @@ public final class RegionUpkeep {
      * Trigger event for: Region Upkeep.
      */
     public static void trigger() {
+        RegionPass.run(RegionUpkeep::pass);
+    }
+
+    private static void pass() {
         for (Region region : RegionManager.getAll()) {
+            if (!Database.acceptsChanges()) {
+                return;
+            }
+
+            // A region in a war keeps its bank and land until the war ends; the upkeep stays due.
+            if (WarManager.isRegionInWar(region)) {
+                continue;
+            }
+
             if (System.currentTimeMillis() > region.getUpkeepAt()) {
                 double amountToPay = UpkeepUtility.getAmountToPay(region);
 
-                if (amountToPay > region.getBank()) {
+                if (!region.payFromBank(amountToPay)) {
                     int chunksToRemove = UpkeepUtility.getChunksToRemove(region);
 
                     if (chunksToRemove > 0) {
@@ -45,8 +60,6 @@ public final class RegionUpkeep {
                         Messages.send(regionOwner, "common.upkeep_error_cannot_pay", placeholder);
                     }
                 } else {
-                    region.withdrawBank(amountToPay);
-
                     region.setUpkeepAt(UpkeepUtility.getNewUpkeepAt());
 
                     OfflinePlayer owner = region.getOwner();

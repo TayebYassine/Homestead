@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionMember;
 import me.tayebyassine.homestead.models.RegionMember.LinkageType;
@@ -105,9 +106,7 @@ public final class MemberManager {
      * Returns the list of members of a region.
      */
     public static List<RegionMember> getMembersOfRegion(long regionId) {
-        return Homestead.MEMBER_CACHE.getAll().stream()
-                .filter(m -> m.getRegionId() == regionId)
-                .collect(Collectors.toList());
+        return Homestead.MEMBER_CACHE.getByRegion(regionId);
     }
 
     /**
@@ -257,7 +256,17 @@ public final class MemberManager {
      * Removes a member.
      */
     public static void removeMember(long id) {
+        RegionMember member = Homestead.MEMBER_CACHE.get(id);
+
         Homestead.MEMBER_CACHE.remove(id);
+
+        // What he was let into is judged again.
+        if (member != null) {
+            SubArea subArea = member.getSubArea();
+
+            PlayerRegionEnterAndExitListener.forget(member.getPlayerId(),
+                    subArea != null ? subArea.getRegionId() : member.getRegionId());
+        }
     }
 
     /**
@@ -280,6 +289,8 @@ public final class MemberManager {
         for (SubArea subArea : SubAreaManager.getSubAreasOfRegion(regionId)) {
             removeMemberFromSubArea(player, subArea.getUniqueId());
         }
+
+        PlayerRegionEnterAndExitListener.forget(player.getUniqueId(), regionId);
     }
 
     /**
@@ -385,8 +396,7 @@ public final class MemberManager {
      * Checks if a player is a member of a region.
      */
     public static boolean isMemberOfRegion(long regionId, UUID playerId) {
-        return getMembersOfRegion(regionId).stream()
-                .anyMatch(b -> b.getPlayerId().equals(playerId));
+        return Homestead.MEMBER_CACHE.isMember(regionId, playerId);
     }
 
     /**
@@ -531,18 +541,14 @@ public final class MemberManager {
 
 
     /**
-     * Removes all member entries with invalid references: - Players whose UUID no longer maps to a known
-     * player - Regions that no longer exist (for REGION linkage) - Sub-areas that no longer exist
-     * (for SUBAREA linkage)
+     * Removes all member entries with invalid references: - Regions that no longer exist (for REGION linkage)
+     * - Sub-areas that no longer exist (for SUBAREA linkage). A player whose name is not known now may be
+     * known again later.
      */
     public static int cleanupInvalidMembers() {
         List<Long> toRemove = new ArrayList<>();
 
         for (RegionMember member : Homestead.MEMBER_CACHE.getAll()) {
-            OfflinePlayer player = member.getPlayer();
-
-            boolean invalidPlayer = player == null || player.getName() == null;
-
             boolean invalidLinkage = false;
             if (member.getLinkageType() == RegionMember.LinkageType.REGION) {
                 invalidLinkage = member.getRegion() == null;
@@ -550,7 +556,7 @@ public final class MemberManager {
                 invalidLinkage = member.getSubArea() == null;
             }
 
-            if (invalidPlayer || invalidLinkage) {
+            if (invalidLinkage) {
                 toRemove.add(member.getUniqueId());
             }
         }

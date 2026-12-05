@@ -71,12 +71,10 @@ public final class DelayedTeleport {
             removeBossBar(playerId);
 
             double price = Resources.<RegionsFile>get(ResourceType.Regions).getDelayedTeleportPrice();
-            if (price > 0 && PlayerBank.get(player) < price) {
+            if (price > 0 && (PlayerBank.get(player) < price || !PlayerBank.withdraw(player, price))) {
                 Messages.send(player, "common.teleport_error_cannot_pay", Formatter.getBalance(price));
                 return;
             }
-
-            if (price > 0) PlayerBank.withdraw(player, price);
 
             teleportPlayer(player, location);
         }, delay);
@@ -177,7 +175,7 @@ public final class DelayedTeleport {
         removeBossBar(playerId);
 
         if (location == null) {
-            Messages.send(player, "common.teleport_error.null");
+            Messages.send(player, "common.teleport_error_null");
             return;
         }
 

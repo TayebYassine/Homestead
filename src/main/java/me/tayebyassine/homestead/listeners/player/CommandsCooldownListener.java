@@ -9,15 +9,17 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
-import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Applies a per-player cooldown to Homestead commands to prevent spam, based on the configured
  * {@code COMMANDS_COOLDOWN} limit.
  */
 public final class CommandsCooldownListener implements Listener {
-    private static final HashSet<UUID> COOLDOWN = new HashSet<>();
+    /** Every entry leaves with its time, not with its player: joining again must not end a cooldown. */
+    private static final Set<UUID> COOLDOWN = ConcurrentHashMap.newKeySet();
 
     @EventHandler
     public void onPlayerCommand(PlayerCommandPreprocessEvent event) {

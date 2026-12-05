@@ -1,21 +1,24 @@
 package me.tayebyassine.homestead.sessions;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Manages the "target region" session for each player. The target region is the region that subsequent
@@ -23,7 +26,7 @@ import java.util.UUID;
  */
 public final class TargetRegionSession {
 
-    public static final HashMap<UUID, Long> SESSIONS = new HashMap<UUID, Long>();
+    public static final Map<UUID, Long> SESSIONS = new ConcurrentHashMap<>();
     private static final Random random = new Random();
     private static final NamespacedKey PDC_KEY = new NamespacedKey(Homestead.getInstance(), "target-region");
 
@@ -71,7 +74,13 @@ public final class TargetRegionSession {
 
         Region region = RegionManager.findRegion(regionId);
 
-        if (region == null && Resources.<RegionsFile>get(ResourceType.Regions).isAutoSetTargetRegion() && player.isOnline() && !RegionManager.getRegionsOwnedByPlayer(player).isEmpty()) {
+        // Access may have ended since the target was set.
+        if (region != null && !PlayerUtility.belongsToRegion(region, player)) {
+            region = null;
+        }
+
+        // Never choose another one while the regions are still being loaded.
+        if (region == null && Database.isImported() && Resources.<RegionsFile>get(ResourceType.Regions).isAutoSetTargetRegion() && player.isOnline() && !RegionManager.getRegionsOwnedByPlayer(player).isEmpty()) {
             randomizeRegion((Player) player);
 
             return getRegion(player);
@@ -129,7 +138,11 @@ public final class TargetRegionSession {
     }
 
     private static void putSession(OfflinePlayer player, Long regionId) {
-        SESSIONS.put(player.getUniqueId(), regionId);
+        if (regionId == null) {
+            SESSIONS.remove(player.getUniqueId());
+        } else {
+            SESSIONS.put(player.getUniqueId(), regionId);
+        }
         saveToPersistentData(player, regionId);
     }
 

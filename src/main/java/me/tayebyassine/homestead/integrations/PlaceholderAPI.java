@@ -8,6 +8,7 @@ import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionMember;
+import me.tayebyassine.homestead.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -167,18 +168,22 @@ public final class PlaceholderAPI extends PlaceholderExpansion {
                 yield Formatter.getDuration(member.getTaxesAt());
             }
             case "war_name" -> {
-                if (region == null || !WarManager.isRegionInWar(region.getUniqueId()) || !Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) {
+                War war = region == null ? null : WarManager.findWarByRegion(region.getUniqueId());
+
+                if (war == null || !Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("war_name");
                 }
 
-                yield WarManager.findWarByRegion(region.getUniqueId()).getName();
+                yield war.getName();
             }
             case "war_prize" -> {
-                if (region == null || !WarManager.isRegionInWar(region.getUniqueId()) || !Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) {
+                War war = region == null ? null : WarManager.findWarByRegion(region.getUniqueId());
+
+                if (war == null || !Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("war_prize");
                 }
 
-                yield Formatter.getBalance(WarManager.findWarByRegion(region.getUniqueId()).getPrize());
+                yield Formatter.getBalance(war.getPrize());
             }
             default -> null;
         };

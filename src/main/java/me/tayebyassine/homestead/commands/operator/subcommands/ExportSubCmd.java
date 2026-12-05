@@ -39,44 +39,53 @@ public final class ExportSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (Homestead.DATABASE.getProvider() == provider) {
+        if (!Database.isImported()) {
+            Logger.error(Database.NOT_IMPORTED_MESSAGE);
+            return true;
+        }
+
+        Database database = Homestead.DATABASE;
+
+        if (database != null && database.getProvider() == provider) {
             Logger.error("Provider already in use.");
             return true;
         }
 
-        try {
-            Logger.info("Please wait...");
+        Logger.info("Please wait...");
 
-            Logger.warning("-".repeat(70));
-            for (int i = 0; i < 5; i++) {
-                Logger.warning("THE DATA EXPORTER IS ASYNCHRONOUS, PLEASE DO **NOT** SHUT DOWN YOUR SERVER UNTIL YOU SEE \"Done!\".");
-            }
-            Logger.warning("-".repeat(70));
-
-            final Database instance = new Database(provider);
-
-            Homestead.getInstance().runAsyncTask(() -> {
-                try {
-                    instance.exportFromCache();
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-
-                Logger.info("Done!");
-
-                ListUtils.printTable(new String[]{"Model", "Exported"}, DataStats.dataRows());
-
-                try {
-                    instance.closeConnection();
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            });
-        } catch (Exception e) {
-            Logger.error(e);
+        Logger.warning("-".repeat(70));
+        for (int i = 0; i < 5; i++) {
+            Logger.warning("THE DATA EXPORTER IS ASYNCHRONOUS, PLEASE DO **NOT** SHUT DOWN YOUR SERVER UNTIL YOU SEE \"Done!\".");
         }
+        Logger.warning("-".repeat(70));
+
+        Homestead.getInstance().runAsyncTask(() -> export(provider));
 
         return true;
+    }
+
+    private void export(Driver provider) {
+        try {
+            Database instance = new Database(provider);
+
+            int refused;
+            try {
+                refused = instance.replaceContents();
+            } finally {
+                instance.closeConnection();
+            }
+
+            if (refused > 0) {
+                Logger.error(refused + " rows were refused by the target database, they are not in it. The log names each of them.");
+            }
+
+            Logger.info("Done!");
+
+            ListUtils.printTable(new String[]{"Model", "Exported"}, DataStats.dataRows());
+        } catch (Exception | Error e) {
+            Logger.error("The data could not be exported.");
+            Logger.error(e);
+        }
     }
 
     @Override

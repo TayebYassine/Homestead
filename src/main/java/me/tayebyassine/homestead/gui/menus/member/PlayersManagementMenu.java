@@ -10,6 +10,7 @@ import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
@@ -27,6 +28,7 @@ public final class PlayersManagementMenu {
                 .add("{region-invited-players}", InviteManager.getInvitesOfRegion(region).size());
 
         Menu.builder(MENU_KEY, 9 * 3)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .button(11, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleMembers(player, region))
                 .button(13, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleBanned(player, region))
                 .button(15, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleInvited(player, region))

@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Represents a war between multiple regions. A war tracks participating regions by ID, a shared prize
@@ -15,7 +16,7 @@ import java.util.List;
 public final class War {
 
     private final long id;
-    private final List<Long> regionIds;
+    private volatile CopyOnWriteArrayList<Long> regionIds;
     private String name;
     private String displayName;
     private String description;
@@ -35,7 +36,7 @@ public final class War {
         this.name = name;
         this.displayName = name;
         this.description = "";
-        this.regionIds = new ArrayList<>();
+        this.regionIds = new CopyOnWriteArrayList<>();
         this.prize = 0.0;
         this.startedAt = System.currentTimeMillis();
         this.wagerType = WagerType.MONEY;
@@ -63,7 +64,7 @@ public final class War {
         this.name = name;
         this.displayName = displayName;
         this.description = description;
-        this.regionIds = new ArrayList<>(regionIds);
+        this.regionIds = new CopyOnWriteArrayList<>(regionIds);
         this.prize = prize;
         this.startedAt = startedAt;
         this.wagerType = wagerType != null ? wagerType : WagerType.MONEY;
@@ -136,8 +137,7 @@ public final class War {
      * Replace all participating region IDs.
      */
     public void setRegionIds(List<Long> regionIds) {
-        this.regionIds.clear();
-        this.regionIds.addAll(regionIds);
+        this.regionIds = new CopyOnWriteArrayList<>(regionIds);
         update();
     }
 
@@ -160,19 +160,22 @@ public final class War {
      * Adds a region to the war.
      */
     public void addRegionId(long regionId) {
-        if (!this.regionIds.contains(regionId)) {
-            this.regionIds.add(regionId);
+        if (this.regionIds.addIfAbsent(regionId)) {
             update();
         }
     }
 
     /**
-     * Removes a region from the war.
+     * Removes a region from the war; returns {@code true} if it was in the war.
      */
-    public void removeRegionId(long regionId) {
-        if (this.regionIds.remove(regionId)) {
-            update();
+    public boolean removeRegionId(long regionId) {
+        if (!this.regionIds.remove(regionId)) {
+            return false;
         }
+
+        update();
+
+        return true;
     }
 
     /**
@@ -291,14 +294,16 @@ public final class War {
      * Returns the winning region.
      */
     public @Nullable Region getWinner() {
-        if (regionIds.size() == 1) {
-            return Homestead.REGION_CACHE.get(regionIds.getFirst());
+        List<Long> ids = getRegionIds();
+
+        if (ids.size() == 1) {
+            return Homestead.REGION_CACHE.get(ids.getFirst());
         }
         return null;
     }
 
     private void update() {
-        Homestead.WAR_CACHE.putOrUpdate(this);
+        Homestead.WAR_CACHE.update(this);
     }
 
     /**

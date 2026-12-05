@@ -20,13 +20,15 @@ public final class LevelManager {
      * Creates a new level entry for a region.
      */
     public static Level createLevel(long regionId) {
-        if (getLevelByRegion(regionId) != null) {
-            return null;
-        }
+        synchronized (Homestead.LEVEL_CACHE) {
+            if (getLevelByRegion(regionId) != null) {
+                return null;
+            }
 
-        Level level = new Level(Homestead.getSnowflake().nextId(), regionId, 0, 0, 0, System.currentTimeMillis());
-        Homestead.LEVEL_CACHE.putOrUpdate(level);
-        return level;
+            Level level = new Level(Homestead.getSnowflake().nextId(), regionId, 0, 0, 0, System.currentTimeMillis());
+            Homestead.LEVEL_CACHE.putOrUpdate(level);
+            return level;
+        }
     }
 
     /**
@@ -71,7 +73,13 @@ public final class LevelManager {
     public static Level getOrCreateLevel(long regionId) {
         Level level = getLevelByRegion(regionId);
         if (level == null) {
-            level = createLevel(regionId);
+            // The caches are keyed by the level, so this is the lock of the region.
+            synchronized (Homestead.LEVEL_CACHE) {
+                level = getLevelByRegion(regionId);
+                if (level == null) {
+                    level = createLevel(regionId);
+                }
+            }
         }
         return level;
     }
@@ -106,7 +114,7 @@ public final class LevelManager {
     public static void addXp(long regionId, long amount) {
         Level level = getOrCreateLevel(regionId);
         level.addXp(amount);
-        Homestead.LEVEL_CACHE.putOrUpdate(level);
+        Homestead.LEVEL_CACHE.update(level);
     }
 
     /**
@@ -118,7 +126,7 @@ public final class LevelManager {
         long amount = (long) Math.floor(nextLevelXp * (percentage / 100.0));
         if (amount > 0) {
             level.addXp(amount);
-            Homestead.LEVEL_CACHE.putOrUpdate(level);
+            Homestead.LEVEL_CACHE.update(level);
         }
     }
 
@@ -131,7 +139,7 @@ public final class LevelManager {
 
         long newXp = (long) Math.floor(level.getExperience() * factor);
         level.setXp(newXp);
-        Homestead.LEVEL_CACHE.putOrUpdate(level);
+        Homestead.LEVEL_CACHE.update(level);
     }
 
     /**
@@ -168,7 +176,7 @@ public final class LevelManager {
         Level level = getLevelByRegion(regionId);
         if (level != null) {
             level.removeXp(amount);
-            Homestead.LEVEL_CACHE.putOrUpdate(level);
+            Homestead.LEVEL_CACHE.update(level);
         }
     }
 
@@ -178,7 +186,7 @@ public final class LevelManager {
     public static void setXp(long regionId, long experience) {
         Level level = getOrCreateLevel(regionId);
         level.setXp(experience);
-        Homestead.LEVEL_CACHE.putOrUpdate(level);
+        Homestead.LEVEL_CACHE.update(level);
     }
 
     /**
@@ -187,7 +195,7 @@ public final class LevelManager {
     public static void setLevel(long regionId, int level) {
         Level lvl = getOrCreateLevel(regionId);
         lvl.setLevel(level);
-        Homestead.LEVEL_CACHE.putOrUpdate(lvl);
+        Homestead.LEVEL_CACHE.update(lvl);
     }
 
     /**
@@ -197,7 +205,7 @@ public final class LevelManager {
         if (levels <= 0) return;
         Level level = getOrCreateLevel(regionId);
         level.setLevel(level.getLevel() + levels);
-        Homestead.LEVEL_CACHE.putOrUpdate(level);
+        Homestead.LEVEL_CACHE.update(level);
     }
 
     /**
@@ -209,7 +217,7 @@ public final class LevelManager {
         if (level == null) return;
 
         level.setLevel(Math.max(0, level.getLevel() - levels));
-        Homestead.LEVEL_CACHE.putOrUpdate(level);
+        Homestead.LEVEL_CACHE.update(level);
     }
 
     /**
@@ -219,7 +227,7 @@ public final class LevelManager {
         Level level = getLevelByRegion(regionId);
         if (level != null) {
             level.reset();
-            Homestead.LEVEL_CACHE.putOrUpdate(level);
+            Homestead.LEVEL_CACHE.update(level);
         }
     }
 
@@ -230,7 +238,7 @@ public final class LevelManager {
         int count = 0;
         for (Level level : getAll()) {
             level.reset();
-            Homestead.LEVEL_CACHE.putOrUpdate(level);
+            Homestead.LEVEL_CACHE.update(level);
             count++;
         }
         return count;

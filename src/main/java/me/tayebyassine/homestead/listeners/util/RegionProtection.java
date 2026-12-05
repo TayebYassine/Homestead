@@ -35,7 +35,7 @@ public final class RegionProtection {
         if (!ChunkManager.isChunkClaimed(chunk)) return true;
 
         Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-        if (region == null) return true;
+        if (region == null) return false;
 
         if (region.isOwner(player)) return true;
 

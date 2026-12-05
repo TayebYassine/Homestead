@@ -11,6 +11,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -37,8 +38,7 @@ public final class StorageMenu implements Listener {
 
     private Menu passthroughMenu;
 
-    private boolean valid;
-    private ItemStack cursorItem;
+    private volatile boolean valid;
 
     /**
      * Creates and open a new storage menu for the given player.
@@ -52,7 +52,6 @@ public final class StorageMenu implements Listener {
         this.inventory = Bukkit.createInventory(null, size, ColorTranslator.translate(title));
         this.callbacks = new HashMap<>();
         this.valid = true;
-        this.cursorItem = null;
 
         refreshDisplay();
         StorageManager.registerMenu(regionId, this);
@@ -100,6 +99,13 @@ public final class StorageMenu implements Listener {
     }
 
     /**
+     * Shows what is in a slot of the storage.
+     */
+    void refreshSlot(int slot) {
+        updateSlot(slot, storage.getItem(slot));
+    }
+
+    /**
      * Open the inventory for the player and register it with the inventory manager.
      */
     public void open() {
@@ -119,7 +125,7 @@ public final class StorageMenu implements Listener {
         unregisterPassthrough();
 
         if (player.getOpenInventory().getTopInventory().equals(inventory)) {
-            plugin.runSyncTask(player::closeInventory);
+            plugin.runPlayerTask(player, player::closeInventory);
         }
     }
 
@@ -138,7 +144,8 @@ public final class StorageMenu implements Listener {
         if (!event.getWhoClicked().equals(player)) return;
         if (!event.getInventory().equals(inventory)) return;
 
-        if (event.getClick() == ClickType.MIDDLE || !valid) {
+        // A double click would take items out of the window that the storage still has.
+        if (event.getClick() == ClickType.MIDDLE || event.getAction() == InventoryAction.COLLECT_TO_CURSOR || !valid) {
             event.setCancelled(true);
             return;
         }
@@ -164,58 +171,47 @@ public final class StorageMenu implements Listener {
         if (slot < 0) return;
 
         handleStorageClick(event, slot);
-        final ItemStack cursorSnapshot = this.cursorItem;
-        plugin.runPlayerTask(player, () -> {
-            player.setItemOnCursor(cursorSnapshot);
-            player.updateInventory();
-        });
+        plugin.runPlayerTask(player, player::updateInventory);
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInventoryDrag(InventoryDragEvent event) {
         if (!(event.getWhoClicked() instanceof Player p) || !p.equals(player)) return;
         if (!event.getInventory().equals(inventory)) return;
 
-        boolean affectsStorage = event.getRawSlots().stream()
-                .anyMatch(s -> s >= 0 && s < storage.getSize() && !callbacks.containsKey(s));
+        Map<Integer, ItemStack> shown = new HashMap<>(event.getNewItems());
+        shown.keySet().removeIf(slot -> slot < 0 || slot >= inventory.getSize());
 
-        if (!affectsStorage) return;
+        if (shown.isEmpty()) return;
 
-        event.setCancelled(true);
+        if (!valid || shown.keySet().stream().anyMatch(callbacks::containsKey)) {
+            event.setCancelled(true);
+            return;
+        }
 
-        ItemStack oldCursor = event.getOldCursor();
-        if (oldCursor == null || oldCursor.getType().isAir()) return;
+        // The server takes what it shows in the window from the cursor. The player keeps what the storage did not take.
+        int refused = 0;
 
-        int totalPlaced = 0;
-
-        for (Map.Entry<Integer, ItemStack> entry : event.getNewItems().entrySet()) {
+        for (Map.Entry<Integer, ItemStack> entry : shown.entrySet()) {
             int slot = entry.getKey();
-            if (slot < 0 || slot >= storage.getSize() || callbacks.containsKey(slot)) continue;
+            ItemStack before = inventory.getItem(slot);
+            int amount = entry.getValue().getAmount() - (before == null ? 0 : before.getAmount());
 
-            ItemStack afterDrag = entry.getValue();
-            ItemStack current = storage.getItem(slot);
-            int currentAmount = current != null ? current.getAmount() : 0;
-            int amountAdded = afterDrag.getAmount() - currentAmount;
-
-            if (amountAdded > 0) {
-                storage.placeItem(slot, afterDrag);
-                totalPlaced += amountAdded;
-                updateSlot(slot, afterDrag);
-                StorageManager.updateSlot(regionId, slot);
-            }
+            refused += amount - storage.put(slot, entry.getValue(), amount);
+            StorageManager.updateSlot(regionId, slot);
         }
 
-        if (totalPlaced > 0) {
-            int remaining = oldCursor.getAmount() - totalPlaced;
-            cursorItem = remaining > 0 ? oldCursor.clone() : null;
-            if (cursorItem != null) cursorItem.setAmount(remaining);
-            StorageManager.saveStorage(regionId);
-            final ItemStack cursorSnapshot = cursorItem;
-            plugin.runPlayerTask(player, () -> {
-                player.setItemOnCursor(cursorSnapshot);
-                player.updateInventory();
-            });
+        if (refused > 0) {
+            ItemStack cursor = event.getOldCursor().clone();
+            cursor.setAmount(refused + (event.getCursor() == null ? 0 : event.getCursor().getAmount()));
+            event.setCursor(cursor);
         }
+
+        StorageManager.saveStorage(regionId);
+        plugin.runPlayerTask(player, () -> {
+            refreshDisplay();
+            player.updateInventory();
+        });
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
@@ -239,151 +235,88 @@ public final class StorageMenu implements Listener {
         ClickType clickType = event.getClick();
         ItemStack cursor = event.getCursor();
 
+        boolean empty = cursor == null || cursor.getType().isAir();
+
         switch (clickType) {
 
             case LEFT -> {
-                if (cursor == null || cursor.getType().isAir()) {
-                    ItemStack taken = storage.takeItem(slot);
-                    cursorItem = taken;
-                    updateSlot(slot, null);
-                    if (taken != null) StorageManager.updateSlot(regionId, slot);
+                if (empty) {
+                    player.setItemOnCursor(storage.take(slot, Integer.MAX_VALUE));
+                    break;
+                }
 
-                } else {
-                    ItemStack stored = storage.getItem(slot);
-                    if (stored != null && stored.isSimilar(cursor)) {
-                        int canAdd = stored.getMaxStackSize() - stored.getAmount();
-                        int toAdd = Math.min(canAdd, cursor.getAmount());
-                        if (toAdd > 0) {
-                            ItemStack merged = stored.clone();
-                            merged.setAmount(stored.getAmount() + toAdd);
-                            storage.placeItem(slot, merged);
-                            int leftover = cursor.getAmount() - toAdd;
-                            cursorItem = leftover > 0 ? cursor.clone() : null;
-                            if (cursorItem != null) cursorItem.setAmount(leftover);
-                            updateSlot(slot, merged);
-                            StorageManager.updateSlot(regionId, slot);
-                        }
-                    } else {
-                        ItemStack old = storage.swapItem(slot, cursor);
-                        cursorItem = old;
-                        updateSlot(slot, cursor);
-                        StorageManager.updateSlot(regionId, slot);
-                    }
+                ItemStack stored = storage.getItem(slot);
+
+                if (stored == null || stored.isSimilar(cursor)) {
+                    takeFromCursor(cursor, storage.put(slot, cursor, cursor.getAmount()));
+                } else if (storage.swap(slot, stored, cursor)) {
+                    player.setItemOnCursor(stored);
                 }
             }
 
             case RIGHT -> {
-                if (cursor == null || cursor.getType().isAir()) {
-                    ItemStack stored = storage.getItem(slot);
-                    if (stored == null) break;
-
-                    if (stored.getAmount() > 1) {
-                        int half = stored.getAmount() / 2;
-                        ItemStack pickup = stored.clone();
-                        pickup.setAmount(half);
-                        ItemStack remaining = stored.clone();
-                        remaining.setAmount(stored.getAmount() - half);
-                        storage.placeItem(slot, remaining);
-                        cursorItem = pickup;
-                        updateSlot(slot, remaining);
-                        StorageManager.updateSlot(regionId, slot);
-                    } else {
-                        ItemStack taken = storage.takeItem(slot);
-                        cursorItem = taken;
-                        updateSlot(slot, null);
-                        if (taken != null) StorageManager.updateSlot(regionId, slot);
-                    }
-
+                if (empty) {
+                    player.setItemOnCursor(storage.takeHalf(slot));
                 } else {
-                    ItemStack stored = storage.getItem(slot);
-                    if (stored == null || stored.getType().isAir()) {
-                        ItemStack single = cursor.clone();
-                        single.setAmount(1);
-                        storage.placeItem(slot, single);
-                        int remaining = cursor.getAmount() - 1;
-                        cursorItem = remaining > 0 ? cursor.clone() : null;
-                        if (cursorItem != null) cursorItem.setAmount(remaining);
-                        updateSlot(slot, single);
-                        StorageManager.updateSlot(regionId, slot);
-
-                    } else if (stored.isSimilar(cursor) && stored.getAmount() < stored.getMaxStackSize()) {
-                        ItemStack grown = stored.clone();
-                        grown.setAmount(stored.getAmount() + 1);
-                        storage.placeItem(slot, grown);
-                        int remaining = cursor.getAmount() - 1;
-                        cursorItem = remaining > 0 ? cursor.clone() : null;
-                        if (cursorItem != null) cursorItem.setAmount(remaining);
-                        updateSlot(slot, grown);
-                        StorageManager.updateSlot(regionId, slot);
-                    }
+                    takeFromCursor(cursor, storage.put(slot, cursor, 1));
                 }
             }
 
             case SHIFT_LEFT, SHIFT_RIGHT -> {
-                ItemStack item = storage.takeItem(slot);
+                ItemStack item = storage.take(slot, Integer.MAX_VALUE);
                 if (item != null) {
-                    Map<Integer, ItemStack> leftover = player.getInventory().addItem(item);
-                    if (leftover.isEmpty()) {
-                        updateSlot(slot, null);
-                        StorageManager.updateSlot(regionId, slot);
-                    } else {
-                        ItemStack returned = leftover.values().iterator().next();
-                        storage.placeItem(slot, returned);
-                        updateSlot(slot, returned);
-                        StorageManager.updateSlot(regionId, slot);
+                    for (ItemStack leftover : player.getInventory().addItem(item).values()) {
+                        int back = storage.put(slot, leftover, leftover.getAmount());
+
+                        // Another player put something there meanwhile.
+                        if (back < leftover.getAmount()) {
+                            leftover.setAmount(leftover.getAmount() - back);
+                            player.getWorld().dropItemNaturally(player.getLocation(), leftover);
+                        }
                     }
                 }
             }
 
-            case DROP -> {
-                ItemStack stored = storage.getItem(slot);
-                if (stored != null) {
-                    ItemStack drop = stored.clone();
-                    drop.setAmount(1);
-                    player.getWorld().dropItemNaturally(player.getLocation(), drop);
-                    if (stored.getAmount() > 1) {
-                        ItemStack remaining = stored.clone();
-                        remaining.setAmount(stored.getAmount() - 1);
-                        storage.placeItem(slot, remaining);
-                        updateSlot(slot, remaining);
-                    } else {
-                        storage.takeItem(slot);
-                        updateSlot(slot, null);
-                    }
-                    StorageManager.updateSlot(regionId, slot);
-                }
-            }
-
-            case CONTROL_DROP -> {
-                ItemStack item = storage.takeItem(slot);
+            case DROP, CONTROL_DROP -> {
+                ItemStack item = storage.take(slot, clickType == ClickType.DROP ? 1 : Integer.MAX_VALUE);
                 if (item != null) {
                     player.getWorld().dropItemNaturally(player.getLocation(), item);
-                    updateSlot(slot, null);
-                    StorageManager.updateSlot(regionId, slot);
                 }
             }
 
             case NUMBER_KEY -> {
                 int hotbarSlot = event.getHotbarButton();
                 if (hotbarSlot >= 0 && hotbarSlot < 9) {
-                    ItemStack hotbarItem = player.getInventory().getItem(hotbarSlot);
-                    ItemStack stored = storage.swapItem(slot, hotbarItem);
-                    player.getInventory().setItem(hotbarSlot, stored);
-                    updateSlot(slot, hotbarItem != null && !hotbarItem.getType().isAir() ? hotbarItem : null);
-                    StorageManager.updateSlot(regionId, slot);
+                    ItemStack stored = storage.getItem(slot);
+                    if (storage.swap(slot, stored, player.getInventory().getItem(hotbarSlot))) {
+                        player.getInventory().setItem(hotbarSlot, stored);
+                    }
                 }
             }
 
             case SWAP_OFFHAND -> {
-                ItemStack offhand = player.getInventory().getItemInOffHand();
-                ItemStack stored = storage.swapItem(slot, offhand);
-                player.getInventory().setItemInOffHand(stored);
-                updateSlot(slot, offhand != null && !offhand.getType().isAir() ? offhand : null);
-                StorageManager.updateSlot(regionId, slot);
+                ItemStack stored = storage.getItem(slot);
+                if (storage.swap(slot, stored, player.getInventory().getItemInOffHand())) {
+                    player.getInventory().setItemInOffHand(stored);
+                }
+            }
+
+            default -> {
             }
         }
 
+        refreshSlot(slot);
+        StorageManager.updateSlot(regionId, slot);
         StorageManager.saveStorage(regionId);
+    }
+
+    /** What the storage took is no longer on the cursor. */
+    private void takeFromCursor(ItemStack cursor, int amount) {
+        if (amount <= 0) return;
+
+        ItemStack rest = cursor.clone();
+        rest.setAmount(cursor.getAmount() - amount);
+        player.setItemOnCursor(rest.getAmount() > 0 ? rest : null);
     }
 
     /**
@@ -395,29 +328,18 @@ public final class StorageMenu implements Listener {
 
         ItemStack remaining = item.clone();
 
-        for (int i = 0; i < storage.getSize() && remaining.getAmount() > 0; i++) {
-            if (callbacks.containsKey(i)) continue;
-            ItemStack stored = storage.getItem(i);
-            if (stored == null || !stored.isSimilar(remaining)) continue;
-            int canAdd = stored.getMaxStackSize() - stored.getAmount();
-            if (canAdd <= 0) continue;
-            int toAdd = Math.min(canAdd, remaining.getAmount());
-            ItemStack grown = stored.clone();
-            grown.setAmount(stored.getAmount() + toAdd);
-            storage.placeItem(i, grown);
-            remaining.setAmount(remaining.getAmount() - toAdd);
-            updateSlot(i, grown);
-            StorageManager.updateSlot(regionId, i);
-        }
+        for (boolean similar : new boolean[]{true, false}) {
+            for (int i = 0; i < storage.getSize() && remaining.getAmount() > 0; i++) {
+                if (callbacks.containsKey(i)) continue;
+                if (similar && !remaining.isSimilar(storage.getItem(i))) continue;
 
-        for (int i = 0; i < storage.getSize() && remaining.getAmount() > 0; i++) {
-            if (callbacks.containsKey(i)) continue;
-            if (storage.getItem(i) != null) continue;
-            ItemStack toPlace = remaining.clone();
-            storage.placeItem(i, toPlace);
-            remaining.setAmount(0);
-            updateSlot(i, toPlace);
-            StorageManager.updateSlot(regionId, i);
+                int added = storage.put(i, remaining, remaining.getAmount());
+                if (added == 0) continue;
+
+                remaining.setAmount(remaining.getAmount() - added);
+                refreshSlot(i);
+                StorageManager.updateSlot(regionId, i);
+            }
         }
 
         player.getInventory().setItem(event.getSlot(), remaining.getAmount() > 0 ? remaining : null);

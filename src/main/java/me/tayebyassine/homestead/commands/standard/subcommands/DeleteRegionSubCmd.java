@@ -5,16 +5,17 @@ import me.tayebyassine.homestead.api.events.region.RegionDeleteEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Sub-command ({@code /hs delete}) that deletes the current region after confirmation.
@@ -47,6 +48,8 @@ public final class DeleteRegionSubCmd extends SubCommandBuilder {
             return true;
         }
 
+        final UUID ownerId = region.getOwnerId();
+
         if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
             Messages.send(player, "commands.delete.2");
             return true;
@@ -57,16 +60,23 @@ public final class DeleteRegionSubCmd extends SubCommandBuilder {
             return true;
         }
 
+        if (WarManager.isRegionInWar(region)) {
+            Messages.send(player, "commands.delete.5");
+            return true;
+        }
+
         RegionDeleteEvent deleteEvent = new RegionDeleteEvent(region);
         Homestead.callEvent(deleteEvent);
         if (deleteEvent.isCancelled()) return true;
 
-        final double bankAmount = region.getBank();
         final String regionName = region.getName();
 
-        RegionManager.deleteRegion(region.getUniqueId());
+        if (!RegionManager.payBankToOwner(region, ownerId)) {
+            Messages.send(player, "commands.delete.4");
+            return true;
+        }
 
-        PlayerBank.deposit(region.getOwner(), bankAmount);
+        RegionManager.deleteRegion(region.getUniqueId());
 
         Messages.send(player, "commands.delete.3", regionName);
 

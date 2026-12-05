@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.gui;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.api.events.menu.*;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.gui.helpers.MenuTitles;
@@ -23,6 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -45,6 +47,7 @@ public class PaginationMenu implements Listener {
     private final int itemsPerPage;
     private final Consumer<Inventory> openHandler;
     private final ItemStack filler;
+    private final BooleanSupplier requirement;
     private final String menuKey;
     private int currentPage = 0;
     private boolean pageChanged = false;
@@ -63,6 +66,7 @@ public class PaginationMenu implements Listener {
         this.itemsPerPage = builder.itemsPerPage;
         this.openHandler = builder.openHandler;
         this.filler = builder.filler;
+        this.requirement = builder.requirement;
         this.menuKey = builder.menuKey;
 
 
@@ -146,6 +150,11 @@ public class PaginationMenu implements Listener {
      * Opens the menu for the specified player.
      */
     public void open(Player player) {
+        if (!requirement.getAsBoolean()) {
+            destroy();
+            return;
+        }
+
         this.viewer = player;
         Inventory pageInv = createPage(currentPage);
         for (int i = 0; i < pageInv.getSize(); i++) {
@@ -264,6 +273,17 @@ public class PaginationMenu implements Listener {
         InventoryManager.updateCooldown(player);
 
         event.setCancelled(true);
+
+        if (Database.refusesChanges(player)) {
+            player.closeInventory();
+            return;
+        }
+
+        if (!requirement.getAsBoolean()) {
+            player.closeInventory();
+            return;
+        }
+
         int slot = event.getRawSlot();
 
         ItemStack clickedItem = slot >= 0 && slot < size ? event.getView().getTopInventory().getItem(slot) : null;
@@ -358,6 +378,7 @@ public class PaginationMenu implements Listener {
         private int itemsPerPage = -1;
         private Consumer<Inventory> openHandler;
         private ItemStack filler;
+        private BooleanSupplier requirement = () -> true;
 
         private Builder(String menuKey, int size) {
             this(menuKey, null, size);
@@ -370,6 +391,14 @@ public class PaginationMenu implements Listener {
             this.title = MenuTitles.getTitle(menuKey, placeholder);
             this.size = size;
             this.menuKey = menuKey;
+        }
+
+        /**
+         * Set a condition that is checked when the menu opens and again on every click.
+         */
+        public Builder requires(BooleanSupplier requirement) {
+            this.requirement = requirement;
+            return this;
         }
 
         /**

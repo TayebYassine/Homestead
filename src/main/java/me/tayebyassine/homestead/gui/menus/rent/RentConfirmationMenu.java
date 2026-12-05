@@ -4,12 +4,15 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.rent.RentStartEvent;
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
+import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.SubAreaManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.SubArea;
 import me.tayebyassine.homestead.models.serialize.SeRent;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
 import org.bukkit.entity.Player;
@@ -62,15 +65,14 @@ public final class RentConfirmationMenu {
                 }
             }
 
-            double totalCost = rentOffer.getPrice() + rentOffer.getSecurityDeposit();
+            double price = rentOffer.getPrice();
+            double deposit = rentOffer.getSecurityDeposit();
+            double totalCost = price + deposit;
             if (totalCost > PlayerBank.get(player)) {
                 Messages.send(player, "signs.4");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
-
-            PlayerBank.withdraw(player, totalCost);
-            PlayerBank.deposit(region.getOwner(), rentOffer.getPrice());
 
             long startedAt = System.currentTimeMillis();
             long untilAt = rentOffer.isPermanent() ? -1L : startedAt + rentOffer.getDuration();
@@ -80,19 +82,43 @@ public final class RentConfirmationMenu {
                     rentOffer.getDuration(),
                     startedAt,
                     untilAt,
-                    rentOffer.getSecurityDeposit(),
-                    rentOffer.getPrice()
+                    deposit,
+                    price
             );
 
             RentStartEvent startEvent = new RentStartEvent(region, subArea, player, newRent);
             Homestead.callEvent(startEvent);
             if (startEvent.isCancelled()) return;
 
+            // Nobody ends the rent before it is paid.
+            synchronized (subArea != null ? subArea : region) {
+                // Another player rented it, or it was deleted.
+                if (RegionManager.findRegion(region.getUniqueId()) == null
+                        || (subArea != null && SubAreaManager.findSubArea(subArea.getUniqueId()) == null)
+                        || !(subArea != null ? subArea.startRent(newRent) : region.startRent(newRent))) {
+                    Messages.send(player, "commands.rent.13");
+                    PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                    return;
+                }
+
+                if (!PlayerBank.withdraw(player, totalCost)) {
+                    if (subArea != null) {
+                        subArea.setRent(rentOffer);
+                    } else {
+                        region.setRent(rentOffer);
+                    }
+
+                    Messages.send(player, "signs.4");
+                    PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                    return;
+                }
+            }
+
+            OwedMoney.pay(region.getOwnerId(), price);
+
             if (subArea != null) {
-                subArea.setRent(newRent);
                 Messages.send(player, "signs.9", untilAt > 0 ? Formatter.getRemainingTime(untilAt) : Formatter.getNever());
             } else {
-                region.setRent(newRent);
                 Messages.send(player, "signs.8", untilAt > 0 ? Formatter.getRemainingTime(untilAt) : Formatter.getNever());
             }
 

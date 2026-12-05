@@ -6,14 +6,22 @@ import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.models.RegionChunk;
+import io.papermc.paper.entity.Leashable;
+import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Tag;
-import org.bukkit.block.Block;
+import org.bukkit.World;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.type.Chest;
 import org.bukkit.inventory.PlayerInventory;
+
+import java.util.List;
 
 /**
  * Base class for region protection handlers providing shared permission checking and material
@@ -35,7 +43,7 @@ public abstract class ProtectionHandler {
         if (ChunkManager.isChunkClaimed(chunk)) {
             Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
 
-            if (region != null && !region.isWorldFlagSet(flag)) {
+            if ((region == null || !region.isWorldFlagSet(flag))) {
                 deny.run();
             }
         } else {
@@ -43,6 +51,183 @@ public abstract class ProtectionHandler {
                 deny.run();
             }
         }
+    }
+
+    /**
+     * Returns the claim a block stands in, by coordinates, without loading the chunk.
+     *
+     * @return the claim, or {@code null} for unclaimed land
+     */
+    protected static RegionChunk land(Block block) {
+        return ChunkManager.findChunk(block.getWorld().getUID(), block.getX() >> 4, block.getZ() >> 4);
+    }
+
+    protected static RegionChunk land(Location location) {
+        return ChunkManager.findChunk(location.getWorld().getUID(),
+                location.getBlockX() >> 4, location.getBlockZ() >> 4);
+    }
+
+    protected static RegionChunk land(World world, int x, int z) {
+        return ChunkManager.findChunk(world.getUID(), x >> 4, z >> 4);
+    }
+
+    /**
+     * Two places are the same land when both are unclaimed, or when both belong to the same region
+     * or to regions of the same owner. A claim without a region is nobody's: never the same as anything.
+     */
+    protected static boolean sameLand(RegionChunk a, RegionChunk b) {
+        if (a == null || b == null) return a == b;
+
+        Region regionA = a.getRegion();
+        if (regionA == null) return false;
+        if (a.getRegionId() == b.getRegionId()) return true;
+
+        Region regionB = b.getRegion();
+        return regionB != null && regionA.getOwnerId() != null
+                && regionA.getOwnerId().equals(regionB.getOwnerId());
+    }
+
+    /**
+     * Returns whether something that starts in one land may change a block or an entity of another.
+     */
+    protected static boolean mayReach(RegionChunk from, RegionChunk to, WorldFlag flag) {
+        if (to == null) return true;
+
+        Region region = to.getRegion();
+        if (region == null) return false;
+
+        return sameLand(from, to) || region.isWorldFlagSet(flag);
+    }
+
+    /**
+     * Takes every claimed block out of an explosion that started in another land, or whose region refuses it.
+     */
+    protected static void keepClaimedBlocks(List<Block> blocks, RegionChunk source, WorldFlag flag) {
+        blocks.removeIf(block -> {
+            RegionChunk land = land(block);
+            if (land == null) return false;
+
+            Region region = land.getRegion();
+            return region == null || !region.isWorldFlagSet(flag) || !sameLand(source, land);
+        });
+    }
+
+    /**
+     * Like {@link #checkPlayerFlag}, but leaves unclaimed land alone.
+     */
+    protected void checkClaimedPlayerFlag(Player player, Location location, PlayerFlag flag, Runnable deny) {
+        if (land(location) != null) {
+            checkPlayerFlag(player, location.getChunk(), location, flag, deny);
+        }
+    }
+
+    /**
+     * Like {@link #checkWorldFlag}, but leaves unclaimed land alone.
+     */
+    protected void checkClaimedWorldFlag(Location location, WorldFlag flag, Runnable deny) {
+        RegionChunk land = land(location);
+
+        if (land != null && (land.getRegion() == null || !land.getRegion().isWorldFlagSet(flag))) {
+            deny.run();
+        }
+    }
+
+    /**
+     * Checks a double chest also by its other half, which may stand in another land.
+     */
+    protected void checkOtherHalf(Player player, Block block, Runnable deny) {
+        if (block.getBlockData() instanceof Chest chest && chest.getType() != Chest.Type.SINGLE) {
+            // A left half has the other one clockwise of the side it faces.
+            int turn = chest.getType() == Chest.Type.LEFT ? 1 : -1;
+            BlockFace face = chest.getFacing();
+
+            checkClaimedPlayerFlag(player, block.getLocation().add(-turn * face.getModZ(), 0, turn * face.getModX()),
+                    PlayerFlag.CONTAINERS, deny);
+        }
+    }
+
+    /**
+     * Returns the player who shot a projectile, or {@code null}.
+     */
+    protected static Player shooter(Entity entity) {
+        return entity instanceof Projectile projectile && projectile.getShooter() instanceof Player player
+                ? player : null;
+    }
+
+    /**
+     * Returns the player who rides an entity, also on top of another passenger, or {@code null}.
+     */
+    protected static Player rider(Entity vehicle) {
+        for (Entity passenger : vehicle.getPassengers()) {
+            Player player = passenger instanceof Player riding ? riding : rider(passenger);
+
+            if (player != null) return player;
+        }
+
+        return null;
+    }
+
+    /**
+     * Returns the player who holds the lead of an entity, or {@code null}.
+     */
+    protected static Player leashHolder(Entity entity) {
+        Entity holder = null;
+
+        try {
+            if (entity instanceof Leashable animal && animal.isLeashed()) holder = animal.getLeashHolder();
+        } catch (NoClassDefFoundError e) {
+            // Not every server has leads for boats.
+            if (entity instanceof LivingEntity animal && animal.isLeashed()) holder = animal.getLeashHolder();
+        }
+
+        return holder instanceof Player player ? player : null;
+    }
+
+    /**
+     * Returns the player who made an entity be where it is: who shot, rides, leads or threw it, or {@code null}.
+     */
+    protected static Player playerBehind(Entity entity) {
+        Player player = shooter(entity);
+
+        if (player == null) player = rider(entity);
+        if (player == null) player = leashHolder(entity);
+
+        return player == null && entity instanceof Item item && item.getThrower() != null
+                ? Bukkit.getPlayer(item.getThrower()) : player;
+    }
+
+    /**
+     * Checks in claims whether a player may damage an entity of any kind. Hanging entities and vehicles have
+     * their own events; projectiles and interaction entities have nothing to lose.
+     */
+    protected void checkClaimedDamage(Player player, Entity entity, Runnable cancel) {
+        PlayerFlag flag = flagToHurt(entity);
+
+        if (flag != null) checkClaimedPlayerFlag(player, entity.getLocation(), flag, cancel);
+    }
+
+    /** Entities that are also judged in unclaimed land. */
+    protected boolean isCommonVictim(Entity entity) {
+        return entity instanceof Player || entity instanceof Mob || entity instanceof ArmorStand || isCushion(entity);
+    }
+
+    protected PlayerFlag flagToHurt(Entity entity) {
+        if (isCushion(entity)) return PlayerFlag.BREAK_BLOCKS;
+        if (entity instanceof Player) return PlayerFlag.PVP;
+        if (entity instanceof Monster || entity instanceof IronGolem) return PlayerFlag.DAMAGE_HOSTILE_ENTITIES;
+        if (entity instanceof LivingEntity && !(entity instanceof ArmorStand)) return PlayerFlag.DAMAGE_PASSIVE_ENTITIES;
+
+        return entity instanceof Hanging || entity instanceof Vehicle
+                || entity instanceof Projectile || entity instanceof Interaction ? null : PlayerFlag.BREAK_BLOCKS;
+    }
+
+    /**
+     * Returns whether a player may hurt an entity where it stands. In claims only.
+     */
+    protected boolean mayHurt(Player player, Entity entity) {
+        boolean[] may = {true};
+        checkClaimedDamage(player, entity, () -> may[0] = false);
+        return may[0];
     }
 
     protected boolean isShulkerBox(Material type) {
@@ -96,10 +281,8 @@ public abstract class ProtectionHandler {
         return type == Material.SUSPICIOUS_GRAVEL || type == Material.SUSPICIOUS_SAND;
     }
 
-    protected boolean isArchaeologyBlockWithBrush(Material type, Player player) {
-        if (!isArchaeologyBlock(type)) return false;
-
-        return player.getInventory().getItemInMainHand().getType() == Material.BRUSH;
+    protected boolean isArchaeologyBlockWithBrush(Material type, ItemStack used) {
+        return isArchaeologyBlock(type) && used != null && used.getType() == Material.BRUSH;
     }
 
     protected boolean isSmallInteractable(Material type) {
@@ -110,14 +293,15 @@ public abstract class ProtectionHandler {
         return type.name().contains("POTTED");
     }
 
-    protected boolean isLecternOrVaultWithKey(Material type, Player player) {
+    protected boolean isLecternOrVaultWithKey(Material type, ItemStack used) {
+        Material inHand = used == null ? Material.AIR : used.getType();
+
         if (type == Material.LECTERN) {
-            Material inHand = player.getInventory().getItemInMainHand().getType();
             return inHand == Material.WRITTEN_BOOK || inHand == Material.WRITABLE_BOOK;
         }
 
         if (type == Material.VAULT) {
-            return player.getInventory().getItemInMainHand().getType().name().contains("TRIAL_KEY");
+            return inHand.name().contains("TRIAL_KEY");
         }
 
         return false;

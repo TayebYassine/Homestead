@@ -33,6 +33,7 @@ public final class RegionLogsMenu {
         this.logs = LogManager.getLogs(region);
 
         PaginationMenu.builder(MENU_KEY, 9 * 5)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, region))
@@ -56,6 +57,11 @@ public final class RegionLogsMenu {
 
             if (LogManager.getLogs(region).isEmpty()) {
                 Messages.send(player, "commands.logs.1");
+                return;
+            }
+
+            if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.MANAGE_LOGS, true)) {
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 

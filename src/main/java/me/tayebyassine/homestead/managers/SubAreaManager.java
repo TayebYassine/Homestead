@@ -5,9 +5,7 @@ import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.models.RegionMember;
 import me.tayebyassine.homestead.models.SubArea;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -341,7 +339,12 @@ public final class SubAreaManager {
 
     /** Permanently deletes the specified sub-area and its related members. */
     public static void deleteSubArea(long id) {
-        Homestead.SUBAREA_CACHE.remove(id);
+        SubArea subArea = Homestead.SUBAREA_CACHE.remove(id);
+
+        // The renter gets the deposit back.
+        if (subArea != null) {
+            subArea.endRent();
+        }
     }
 
     /** Deletes all sub-areas belonging to a region. */
@@ -373,40 +376,21 @@ public final class SubAreaManager {
     }
 
     /**
-     * Removes all sub-areas with invalid references: - Worlds that no longer exist - Regions that no
-     * longer exist - Members whose player UUID no longer maps to a known player.
+     * Removes all sub-areas whose region no longer exists. A world that is not loaded now may be loaded later:
+     * its sub-areas stay.
      */
     public static int cleanupInvalidSubAreas() {
-        Set<UUID> validWorlds = Bukkit.getWorlds().stream()
-                .map(World::getUID)
-                .collect(Collectors.toSet());
-
         List<Long> toRemove = new ArrayList<>();
-        int memberFixes = 0;
 
         for (SubArea subArea : Homestead.SUBAREA_CACHE.getAll()) {
-            boolean invalidWorld = !validWorlds.contains(subArea.getWorldId());
-
-            boolean invalidRegion = subArea.getRegion() == null;
-
-            if (invalidWorld || invalidRegion) {
+            if (subArea.getRegion() == null) {
                 toRemove.add(subArea.getUniqueId());
-                continue;
-            }
-
-            for (RegionMember member : MemberManager.getMembersOfSubArea(subArea.getUniqueId())) {
-                OfflinePlayer player = member.getPlayer();
-
-                if (player == null || player.getName() == null) {
-                    MemberManager.removeMember(member.getUniqueId());
-                    memberFixes++;
-                }
             }
         }
 
         for (Long id : toRemove) {
             deleteSubArea(id);
         }
-        return toRemove.size() + memberFixes;
+        return toRemove.size();
     }
 }

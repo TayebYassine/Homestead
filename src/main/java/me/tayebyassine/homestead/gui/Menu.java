@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.gui;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.api.events.menu.MenuButtonRenderEvent;
 import me.tayebyassine.homestead.api.events.menu.MenuClickEvent;
 import me.tayebyassine.homestead.api.events.menu.MenuCloseEvent;
@@ -24,6 +25,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 
 /**
  * Base menu class providing a builder-pattern API for creating non-paginated Bukkit inventory menus.
@@ -33,6 +35,7 @@ public class Menu implements Listener {
     protected final Homestead plugin;
     protected final Inventory inventory;
     protected final Map<Integer, BiConsumer<Player, InventoryClickEvent>> callbacks = new HashMap<>();
+    protected final BooleanSupplier requirement;
     protected final String menuKey;
     protected boolean passthrough;
 
@@ -40,6 +43,7 @@ public class Menu implements Listener {
         this.plugin = Homestead.getInstance();
         this.inventory = Bukkit.createInventory(null, builder.size, ColorTranslator.translate(builder.title));
         this.passthrough = builder.passthrough;
+        this.requirement = builder.requirement;
         this.menuKey = builder.menuKey;
 
         for (Map.Entry<Integer, ItemStack> entry : builder.items.entrySet()) {
@@ -141,6 +145,11 @@ public class Menu implements Listener {
      * Opens this menu for the specified player and registers the player with {@link InventoryManager}.
      */
     public void open(Player player) {
+        if (!requirement.getAsBoolean()) {
+            destroy();
+            return;
+        }
+
         for (int i = 0; i < inventory.getSize(); i++) {
             ItemStack item = inventory.getItem(i);
             if (item != null) {
@@ -198,7 +207,19 @@ public class Menu implements Listener {
 
         BiConsumer<Player, InventoryClickEvent> action = callbacks.get(slot);
         if (action != null) {
-            plugin.runPlayerTask(player, () -> action.accept(player, event));
+            plugin.runPlayerTask(player, () -> {
+                if (Database.refusesChanges(player)) {
+                    player.closeInventory();
+                    return;
+                }
+
+                if (!requirement.getAsBoolean()) {
+                    player.closeInventory();
+                    return;
+                }
+
+                action.accept(player, event);
+            });
         }
     }
 
@@ -229,6 +250,7 @@ public class Menu implements Listener {
         protected String title;
         protected boolean passthrough;
         protected ItemStack filler;
+        protected BooleanSupplier requirement = () -> true;
         protected String menuKey;
 
         protected Builder(String menuKey, int size) {
@@ -256,6 +278,14 @@ public class Menu implements Listener {
         @SuppressWarnings("unchecked")
         protected T self() {
             return (T) this;
+        }
+
+        /**
+         * Set a condition that is checked when the menu opens and again on every click.
+         */
+        public T requires(BooleanSupplier requirement) {
+            this.requirement = requirement;
+            return self();
         }
 
         /**

@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.listeners.signs;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.region.RegionOwnerUpdateEvent;
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.gui.menus.rent.RentConfirmationMenu;
 import me.tayebyassine.homestead.managers.*;
 import me.tayebyassine.homestead.models.Region;
@@ -15,12 +16,15 @@ import me.tayebyassine.homestead.resources.files.RegionsFile;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.platform.PlatformBridge;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import org.bukkit.ChatColor;
 import org.bukkit.Chunk;
+import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
+import org.bukkit.block.sign.Side;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -29,7 +33,9 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.SignChangeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.persistence.PersistentDataType;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -39,6 +45,9 @@ public final class CustomSignsListener implements Listener {
 
     private static final boolean ADVENTURE_SUPPORTED = PlatformBridge.isAdventureClassPresent();
     private static final long MS_PER_WEEK = 7L * 24 * 60 * 60 * 1000;
+
+    /** On a rent or sell sign: the owner this listener wrote it for. */
+    private static final NamespacedKey WRITTEN_FOR = new NamespacedKey("homestead", "sign_written_for");
 
     private final SignFormatter welcomeFormatter = (event, player, region) -> {
         if (!isWelcomeSignsEnabled()) {
@@ -118,6 +127,40 @@ public final class CustomSignsListener implements Listener {
         return ChatColor.stripColor(line != null ? line : "");
     }
 
+    private static String plain(String line) {
+        return ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', line));
+    }
+
+    private static void mark(SignChangeEvent event, Player owner) {
+        if (event.getSide() != Side.FRONT || !(event.getBlock().getState() instanceof Sign sign)) return;
+
+        if (owner != null) {
+            sign.getPersistentDataContainer().set(WRITTEN_FOR, PersistentDataType.STRING, owner.getUniqueId().toString());
+        } else if (sign.getPersistentDataContainer().has(WRITTEN_FOR, PersistentDataType.STRING)) {
+            sign.getPersistentDataContainer().remove(WRITTEN_FOR);
+        } else {
+            return;
+        }
+
+        sign.update();
+    }
+
+    /**
+     * Returns the region a rent or sell sign speaks for: the one it stands in, if the sign names it and
+     * was written for its owner.
+     */
+    private static Region findRegionOfSign(Sign sign) {
+        Region region = ChunkManager.getRegionOwnsTheChunk(sign.getBlock().getChunk());
+        String writtenFor = sign.getPersistentDataContainer().get(WRITTEN_FOR, PersistentDataType.STRING);
+
+        if (region == null || RegionManager.findRegion(getSignLine(sign, 1)) != region
+                || !region.getOwnerId().toString().equals(writtenFor)) {
+            return null;
+        }
+
+        return region;
+    }
+
     private static RegionsFile getRegionsConfig() {
         return Resources.get(ResourceType.Regions);
     }
@@ -132,10 +175,15 @@ public final class CustomSignsListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onSignChange(SignChangeEvent event) {
-        SignType type = SignType.fromString(getEventLine(event, 0));
+        SignType type = SignType.fromString(plain(getEventLine(event, 0)));
         if (type == null) return;
 
         Player player = event.getPlayer();
+        if (Database.refusesChanges(player)) {
+            event.setCancelled(true);
+            return;
+        }
+
         Region region = validateOwnerRegion(player, event.getBlock().getChunk());
         if (region == null) {
             event.getBlock().breakNaturally();
@@ -151,7 +199,18 @@ public final class CustomSignsListener implements Listener {
         if (shouldBreak) {
             event.getBlock().breakNaturally();
         } else {
+            mark(event, type == SignType.WELCOME ? null : player);
             Messages.send(player, "signs.7");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onOtherSignChange(SignChangeEvent event) {
+        Region region = ChunkManager.getRegionOwnsTheChunk(event.getBlock().getChunk());
+
+        if (SignType.fromString(plain(getEventLine(event, 0))) == null
+                || region == null || !region.isOwner(event.getPlayer())) {
+            mark(event, null);
         }
     }
 
@@ -168,36 +227,48 @@ public final class CustomSignsListener implements Listener {
         event.setCancelled(true);
         Player player = event.getPlayer();
 
+        if (type != SignType.WELCOME && Database.refusesChanges(player)) return;
+
         switch (type) {
-            case WELCOME -> Messages.send(player, "signs.3");
-            case RENT -> handleRentInteraction(player, sign, clickedBlock);
-            case SELL -> handleSellInteraction(player, sign, clickedBlock);
+            case WELCOME -> {
+                if (isWelcomeSignsEnabled()) Messages.send(player, "signs.3");
+            }
+            case RENT -> {
+                if (isFeatureEnabled("renting.enabled")) handleRentInteraction(player, sign, clickedBlock);
+            }
+            case SELL -> {
+                if (isFeatureEnabled("selling.enabled")) handleSellInteraction(player, sign, clickedBlock);
+            }
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onSignBreak(BlockBreakEvent event) {
-        Block block = event.getBlock();
-        if (!block.getType().name().toLowerCase().contains("sign")) return;
-
-        Chunk chunk = block.getChunk();
-        if (!ChunkManager.isChunkClaimed(chunk)) return;
-
-        Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-        if (region == null) return;
-
-        if (block.getState() instanceof Sign sign
-                && getSignLine(sign, 0).equalsIgnoreCase("[Welcome]")) {
-            region.setWelcomeSign(null);
+    public void beforeSignBreak(BlockBreakEvent event) {
+        if (findRegionOfWelcomeSign(event.getBlock()) != null && Database.refusesChanges(event.getPlayer())) {
+            event.setCancelled(true);
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSignBreak(BlockBreakEvent event) {
+        Region region = findRegionOfWelcomeSign(event.getBlock());
+        if (region != null) region.setWelcomeSign(null);
+    }
+
+    private static Region findRegionOfWelcomeSign(Block block) {
+        if (!block.getType().name().toLowerCase().contains("sign")) return null;
+
+        Region region = ChunkManager.getRegionOwnsTheChunk(block.getChunk());
+        if (region == null) return null;
+
+        return block.getState() instanceof Sign sign
+                && getSignLine(sign, 0).equalsIgnoreCase("[Welcome]") ? region : null;
     }
 
     private void handleRentInteraction(Player player, Sign sign, Block signBlock) {
         try {
-            String regionName = getSignLine(sign, 1);
-
-            Region region = RegionManager.findRegion(regionName);
-            if (region == null || !canRent(player, region)) return;
+            Region region = findRegionOfSign(sign);
+            if (!canRent(player, region)) return;
 
             SeRent existingRent = region.getRent();
             SubArea subArea = SubAreaManager.findSubAreaHasLocationInside(signBlock.getLocation());
@@ -223,35 +294,51 @@ public final class CustomSignsListener implements Listener {
         }
 
         try {
-            String regionName = getSignLine(sign, 1);
             double price = parseFormattedPrice(getSignLine(sign, 2));
 
-            Region region = RegionManager.findRegion(regionName);
-            if (region == null || !canPurchase(player, region)) return;
+            Region region = findRegionOfSign(sign);
+            if (!canPurchase(player, region)) return;
 
             if (price > PlayerBank.get(player)) {
                 Messages.send(player, "signs.6");
                 return;
             }
 
-            executePurchase(player, region, price, signBlock);
+            executePurchase(player, region, price, sign);
 
         } catch (NumberFormatException e) {
             Messages.send(player, "signs.5");
         }
     }
 
-    private void executePurchase(Player player, Region region, double price, Block signBlock) {
+    private void executePurchase(Player player, Region region, double price, Sign sign) {
         Cooldown.startCooldown(player, Cooldown.Type.REGION_TRANSFER_OWNERSHIP);
 
-        PlayerBank.withdraw(player, price);
-        PlayerBank.deposit(region.getOwner(), price);
+        final OfflinePlayer oldOwner;
+        final UUID oldOwnerId;
 
-        final OfflinePlayer oldOwner = region.getOwner();
+        synchronized (region) {
+            // Another player bought the region meanwhile, or it is being deleted.
+            if (findRegionOfSign(sign) != region || region.isBankClosed()) {
+                Messages.send(player, "signs.12");
+                return;
+            }
 
-        region.setOwner(player);
+            if (!PlayerBank.withdraw(player, price)) {
+                Messages.send(player, "signs.6");
+                return;
+            }
 
-        signBlock.breakNaturally();
+            oldOwner = region.getOwner();
+
+            oldOwnerId = region.getOwnerId();
+
+            region.setOwner(player);
+        }
+
+        OwedMoney.pay(oldOwnerId, price);
+
+        sign.getBlock().breakNaturally();
 
         MemberManager.removeMemberFromRegion(region.getOwner(), region);
         InviteManager.deleteInvitesOfPlayer(region, player);

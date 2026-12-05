@@ -1,0 +1,234 @@
+package me.tayebyassine.homestead;
+
+import me.tayebyassine.homestead.commands.operator.subcommands.ClaimSubCmd;
+import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.listeners.player.CommandsCooldownListener;
+import me.tayebyassine.homestead.listeners.player.EntityDeathListener;
+import me.tayebyassine.homestead.listeners.player.PlayerAutoClaimListener;
+import me.tayebyassine.homestead.managers.ChunkManager;
+import me.tayebyassine.homestead.resources.ResourceType;
+import me.tayebyassine.homestead.resources.Resources;
+import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.sessions.AutoClaimSession;
+import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.util.java.Formatter;
+import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** How long cooldowns last, and what does not use them up. */
+class CooldownTest extends LandFixture {
+
+    private final List<Runnable> tasks = new ArrayList<>();
+    private final List<String> said = new ArrayList<>();
+    private RegionsFile config;
+
+    @BeforeEach
+    void start() {
+        config = Resources.get(ResourceType.Regions);
+        Mockito.when(config.getCooldownValue(Mockito.anyString())).thenReturn(60);
+        Mockito.doAnswer(call -> {
+            tasks.add(call.getArgument(0));
+            return null;
+        }).when(Homestead.getInstance()).runSyncTaskLater(Mockito.any(), Mockito.anyInt());
+        Mockito.doAnswer(call -> {
+            tasks.add(call.getArgument(0));
+            return null;
+        }).when(Homestead.getInstance()).runAsyncTaskLater(Mockito.any(), Mockito.anyInt());
+        messages.when(() -> Messages.send(Mockito.any(Player.class), Mockito.anyString())).thenAnswer(call -> said.add(call.getArgument(1)));
+        Cooldown.removePlayerCooldown(owner.getUniqueId());
+        TargetRegionSession.SESSIONS.clear();
+        TargetRegionSession.newSession(owner, region);
+    }
+
+    @AfterEach
+    void stop() {
+        Cooldown.removePlayerCooldown(owner.getUniqueId());
+        AutoClaimSession.SESSIONS.clear();
+        TargetRegionSession.SESSIONS.clear();
+    }
+
+    private static Set<?> cooldowns(Class<?> listener) throws Exception {
+        Field field = listener.getDeclaredField("COOLDOWN");
+        field.setAccessible(true);
+        return (Set<?>) field.get(null);
+    }
+
+    @Test
+    void aCommandCooldownEndsWithItsTimeOnly() throws Exception {
+        Set<?> cooldowns = cooldowns(CommandsCooldownListener.class);
+        cooldowns.clear();
+        CommandsCooldownListener listener = new CommandsCooldownListener();
+        org.bukkit.command.PluginCommand command = Mockito.mock(org.bukkit.command.PluginCommand.class);
+        Mockito.when(command.getPlugin()).thenReturn(Homestead.getInstance());
+        Mockito.when(Homestead.getInstance().getServer()).thenReturn(org.bukkit.Bukkit.getServer());
+        Mockito.when(org.bukkit.Bukkit.getServer().getPluginCommand(Mockito.anyString())).thenReturn(command);
+        try (MockedStatic<Limits> limits = Mockito.mockStatic(Limits.class)) {
+            limits.when(() -> Limits.getPlayerLimit(owner, Limits.LimitType.COMMANDS_COOLDOWN)).thenReturn(5);
+            PlayerCommandPreprocessEvent event = event(PlayerCommandPreprocessEvent.class);
+            Mockito.when(event.getMessage()).thenReturn("/hs");
+            Mockito.when(event.getPlayer()).thenReturn(owner);
+            listener.onPlayerCommand(event);
+            assertFalse(event.isCancelled());
+            quit(listener);
+            listener.onPlayerCommand(event);
+            assertTrue(event.isCancelled(), "joining again ends nothing");
+            assertEquals(1, tasks.size());
+            tasks.removeFirst().run();
+            assertTrue(cooldowns.isEmpty(), "nothing is left of a player who does not come back");
+        }
+    }
+
+    /** Whatever the listener does when a player leaves. */
+    private void quit(Listener listener) throws Exception {
+        PlayerQuitEvent event = Mockito.mock(PlayerQuitEvent.class);
+        Mockito.when(event.getPlayer()).thenReturn(owner);
+        for (Method method : listener.getClass().getDeclaredMethods()) {
+            if (Arrays.equals(method.getParameterTypes(), new Class<?>[]{PlayerQuitEvent.class})) method.invoke(listener, event);
+        }
+    }
+
+    @Test
+    void whatRegionsAndTasksUseTogetherIsConcurrent() throws Exception {
+        for (Class<?> listener : List.of(CommandsCooldownListener.class, EntityDeathListener.class)) {
+            Set<?> cooldowns = cooldowns(listener);
+            assertTrue(cooldowns.getClass().getName().startsWith("java.util.concurrent."), listener + " " + cooldowns.getClass());
+            assertTrue(Arrays.stream(listener.getDeclaredMethods()).noneMatch(method -> Arrays.asList(method.getParameterTypes()).contains(PlayerQuitEvent.class)));
+        }
+    }
+
+    @Test
+    void aCooldownIsOfItsKind() {
+        Player player = Mockito.mock(Player.class);
+        Mockito.when(player.getUniqueId()).thenReturn(new UUID(7, 7));
+        assertFalse(Cooldown.hasCooldown(player));
+        assertFalse(Cooldown.hasCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM));
+        Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM);
+        assertTrue(Cooldown.hasCooldown(player));
+        assertTrue(Cooldown.hasCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM));
+        assertFalse(Cooldown.hasCooldown(player, Cooldown.Type.REGION_TELEPORT));
+        tasks.removeFirst().run();
+        assertFalse(Cooldown.hasCooldown(player));
+    }
+
+    @Test
+    void aLaterCooldownEndsWithItsOwnTime() throws Exception {
+        Cooldown.startCooldown(owner, Cooldown.Type.REGION_CHUNK_CLAIM);
+        Cooldown.removePlayerCooldown(owner.getUniqueId());
+        Mockito.when(config.getCooldownValue(Mockito.anyString())).thenReturn(90);
+        Cooldown.startCooldown(owner, Cooldown.Type.REGION_CHUNK_CLAIM);
+        tasks.removeFirst().run();
+        assertTrue(Cooldown.hasCooldown(owner, Cooldown.Type.REGION_CHUNK_CLAIM));
+        tasks.removeFirst().run();
+        assertFalse(Cooldown.hasCooldown(owner, Cooldown.Type.REGION_CHUNK_CLAIM));
+    }
+
+    /** Another player claims the chunk between the check and the claim. */
+    private void claimedMeanwhile(int land) {
+        boolean[] done = {false};
+        Mockito.when(config.isAdjacentChunksRuleEnabled()).thenAnswer(call -> {
+            if (!done[0]) {
+                done[0] = true;
+                assertNull(ChunkManager.claimChunk(neighbour, chunk(land)));
+            }
+            return false;
+        });
+    }
+
+    @Test
+    void aCooldownThatEndsWhileItIsReadIsReadOnce() {
+        Player player = Mockito.mock(Player.class);
+        UUID id = new UUID(7, 8);
+        for (boolean kind : new boolean[]{false, true}) {
+            Mockito.when(player.getUniqueId()).thenReturn(id);
+            Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM);
+            // Whoever looks a second time finds nothing.
+            int[] reads = {0};
+            Mockito.when(player.getUniqueId()).thenAnswer(call -> {
+                if (++reads[0] == 2) Cooldown.removePlayerCooldown(id);
+                return id;
+            });
+            assertTrue(kind ? Cooldown.hasCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM) : Cooldown.hasCooldown(player));
+            Cooldown.removePlayerCooldown(id);
+        }
+    }
+
+    @Test
+    void everyErrorOfAClaimHasItsSentence() {
+        Map<ChunkManager.Error, List<String>> sentences = Map.of(
+                ChunkManager.Error.REGION_NOT_FOUND, List.of("9", "9"),
+                ChunkManager.Error.CHUNK_NOT_ADJACENT_TO_REGION, List.of("10", "10"),
+                ChunkManager.Error.CHUNK_IN_DISABLED_WORLD, List.of("14", "1"),
+                ChunkManager.Error.CHUNK_ALREADY_CLAIMED, List.of("16", "3"));
+        sentences.forEach((error, keys) -> {
+            assertEquals("commands.claim." + keys.getFirst(), error.getClaimMessage(true));
+            assertEquals("commands.claim." + keys.getLast(), error.getClaimMessage(false));
+        });
+    }
+
+    @Test
+    void autoClaimSaysThatAnotherWasFaster() throws Exception {
+        PlayerAutoClaimListener listener = new PlayerAutoClaimListener();
+        Field attempts = PlayerAutoClaimListener.class.getDeclaredField("lastClaimAttempt");
+        attempts.setAccessible(true);
+        AutoClaimSession.newSession(owner);
+        Mockito.when(owner.getLocation()).thenAnswer(call -> at(FREE));
+        PlayerMoveEvent move = Mockito.mock(PlayerMoveEvent.class);
+        Mockito.when(move.getPlayer()).thenReturn(owner);
+        try (MockedStatic<Limits> ignored = Mockito.mockStatic(Limits.class);
+             MockedStatic<Formatter> ignored2 = Mockito.mockStatic(Formatter.class)) {
+            claimedMeanwhile(FREE);
+            listener.onPlayerMove(move);
+            assertEquals(List.of("commands.claim.3"), said);
+            assertTrue(((Map<?, ?>) attempts.get(listener)).isEmpty(), "he may try the next chunk at once");
+            assertTrue(ChunkManager.isChunkClaimedByRegion(12, chunk(FREE)));
+
+            said.clear();
+            Homestead.REGION_INDEXED_CHUNK_CACHE.add(ChunkManager.findChunk(chunk(OWN)));
+            Mockito.when(owner.getLocation()).thenAnswer(call -> at(FREE2));
+            Mockito.when(config.isAdjacentChunksRuleEnabled()).thenReturn(true);
+            listener.onPlayerMove(move);
+            assertEquals(List.of("commands.claim.10"), said);
+            assertEquals(1, ((Map<?, ?>) attempts.get(listener)).size());
+        }
+    }
+
+    @Test
+    void theOperatorIsToldWhatWasNotClaimed() {
+        Mockito.when(world.isChunkLoaded(Mockito.anyInt(), Mockito.anyInt())).thenAnswer(call ->
+                call.getArgument(0, Integer.class) == FREE && call.getArgument(1, Integer.class) == 0);
+        Mockito.when(op.getLocation()).thenAnswer(call -> at(FREE));
+        claimedMeanwhile(FREE);
+        new ClaimSubCmd().onExecution(op, new String[]{"land10", "here"});
+        assertEquals(List.of("commands.claim.16"), said);
+
+        said.clear();
+        assertTrue(ChunkManager.undoClaim(12, chunk(FREE)));
+        new ClaimSubCmd().onExecution(op, new String[]{"land10", "here"});
+        assertEquals(List.of("commands.op_claim.6"), said);
+
+        // One of two.
+        said.clear();
+        Mockito.when(world.isChunkLoaded(Mockito.anyInt(), Mockito.anyInt())).thenAnswer(call ->
+                call.getArgument(0, Integer.class) >= 9 && call.getArgument(1, Integer.class) == 0);
+        Mockito.when(op.getLocation()).thenAnswer(call -> at(9));
+        claimedMeanwhile(10);
+        new ClaimSubCmd().onExecution(op, new String[]{"land10", "here", "2"});
+        assertEquals(List.of("commands.claim.3", "commands.op_claim.6"), said);
+    }
+}

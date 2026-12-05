@@ -1,11 +1,13 @@
 package me.tayebyassine.homestead.util.minecraft.chunks;
 
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.logs.Logger;
 import org.bukkit.Bukkit;
 
 public final class ProtectionMode {
     private static volatile boolean ENABLED = false;
     private static volatile boolean MANUALLY_DISABLED = false;
+    private static volatile boolean MANUALLY_ENABLED = false;
 
     private ProtectionMode() {
     }
@@ -16,6 +18,7 @@ public final class ProtectionMode {
 
     public static void setEnabled(boolean value) {
         if (value) {
+            MANUALLY_ENABLED = true;
             enable();
         } else {
             disable();
@@ -48,22 +51,51 @@ public final class ProtectionMode {
         Logger.error("============================================================");
 
         Bukkit.broadcast("§c[HOMESTEAD] Protection mode has been enabled. All region claims are locked down.", "homestead.commands.homesteadadmin");
-        Bukkit.broadcast("§c[HOMESTEAD] The plugin is not fully functional. An operator must run §7/hsadmin protectionmode false§c once the issue is fixed.", "homestead.commands.homesteadadmin");
+        Bukkit.broadcast(MANUALLY_ENABLED
+                ? "§c[HOMESTEAD] It stays enabled until an operator runs §7/hsadmin protectionmode false§c."
+                : "§c[HOMESTEAD] The plugin is not fully functional. It resumes by itself once the region data can be loaded and stored again.", "homestead.commands.homesteadadmin");
         Bukkit.broadcast("§c[HOMESTEAD] Please check the console for more details.", "homestead.commands.homesteadadmin");
     }
 
     public static void disable() {
+        if (!Database.isImported()) {
+            Logger.error("Protection mode stays enabled: the region data has not been loaded yet.");
+            return;
+        }
+
         if (!ENABLED) {
             MANUALLY_DISABLED = true;
             return;
         }
 
-        ENABLED = false;
+        end();
         MANUALLY_DISABLED = true;
+    }
+
+    /**
+     * End protection mode without preventing it from being enabled automatically later.
+     */
+    public static void end() {
+        MANUALLY_ENABLED = false;
+
+        if (!ENABLED) {
+            return;
+        }
+
+        ENABLED = false;
 
         Logger.info("Protection mode disabled. The plugin has resumed normal operation.");
 
         Bukkit.broadcast("§a[HOMESTEAD] Protection mode has been disabled. Region claims are no longer locked down.", "homestead.commands.homesteadadmin");
+    }
+
+    /**
+     * End protection mode, unless an operator turned it on.
+     */
+    public static void endAutomatic() {
+        if (!MANUALLY_ENABLED) {
+            end();
+        }
     }
 
     public static void clearManualOverride() {

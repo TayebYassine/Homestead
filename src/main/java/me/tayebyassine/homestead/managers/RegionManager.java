@@ -1,10 +1,10 @@
 package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.integrations.FastAsyncWorldEditAPI;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.models.*;
-import me.tayebyassine.homestead.models.serialize.SeLocation;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -16,6 +16,8 @@ import me.tayebyassine.homestead.storage.StorageManager;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 
@@ -34,6 +36,10 @@ public final class RegionManager {
      * Creates a region, appending a counter until the name is unique.
      */
     public static Region createRegion(String name, OfflinePlayer player) {
+        if (!Database.acceptsChanges()) {
+            throw new IllegalStateException(Database.getRefusalMessage());
+        }
+
         String newName = name;
         int counter = 1;
 
@@ -172,6 +178,43 @@ public final class RegionManager {
 
 
     /**
+     * Gives the money of a region that is about to be deleted to its owner. The bank takes no money afterwards.
+     *
+     * @param region  the region
+     * @param ownerId the owner when the deletion was allowed
+     * @return {@code false} if the region must not be deleted: it has another owner now, or the economy refused the
+     * money and it is still in the bank
+     */
+    public static boolean payBankToOwner(Region region, UUID ownerId) {
+        double amount;
+
+        synchronized (region) {
+            if (!region.getOwnerId().equals(ownerId)) {
+                return false;
+            }
+
+            amount = region.closeBank();
+        }
+
+        OfflinePlayer owner = region.getOwner();
+
+        if (owner == null || !Homestead.VAULT.isEconomyReady()) {
+            OwedMoney.pay(ownerId, amount);
+        } else if (!PlayerBank.deposit(owner, amount)) {
+            region.reopenBank(amount);
+
+            if (findRegion(region.getUniqueId()) == region) {
+                return false;
+            }
+
+            // Another thread deleted it meanwhile.
+            OwedMoney.pay(ownerId, region.closeBank());
+        }
+
+        return true;
+    }
+
+    /**
      * Permanently deletes the specified region and all related data.
      */
     public static void deleteRegion(long id) {
@@ -181,15 +224,18 @@ public final class RegionManager {
             return;
         }
 
-        // Collect chunks before deletion for potential regeneration
-        List<RegionChunk> chunksToRegen = new ArrayList<>(ChunkManager.getChunksOfRegion(id));
+        // Deposits are refused from here on
+        region.closeBank();
+
+        // The renters get their deposits back
+        region.endRent();
 
         // Delete related sub-areas
         SubAreaManager.deleteSubAreasOfRegion(id);
 
         // Delete related chunks
-        for (RegionChunk chunk : chunksToRegen) {
-            ChunkManager.forceUnclaimChunk(id, chunk.toBukkit());
+        for (RegionChunk chunk : new ArrayList<>(ChunkManager.getChunksOfRegion(id))) {
+            ChunkManager.forceUnclaimChunk(region, chunk);
         }
 
         // Delete related members
@@ -213,42 +259,77 @@ public final class RegionManager {
         // Delete related storage
         StorageManager.deleteStorage(id);
 
-        // Regenerate chunks if configured
-        if (Resources.<ConfigFile>get(ResourceType.Config).regenerateChunksWithFAWE() && !Homestead.isFolia()) {
-            Homestead.getInstance().runAsyncTask(() -> {
-                for (RegionChunk chunk : chunksToRegen) {
-                    World world = chunk.getWorld();
-                    if (world != null) {
-                        FastAsyncWorldEditAPI.regenerateChunk(world, world.getChunkAt(chunk.getX(), chunk.getZ()));
-                    }
-                }
-            });
-        }
-
         // Clear player sessions
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            if (TargetRegionSession.hasSession(onlinePlayer) && TargetRegionSession.getRegion(onlinePlayer).getUniqueId() == id) {
+            Region target = TargetRegionSession.hasSession(onlinePlayer) ? TargetRegionSession.getRegion(onlinePlayer) : null;
+
+            if (target != null && target.getUniqueId() == id) {
                 TargetRegionSession.randomizeRegion(onlinePlayer);
             }
         }
 
         Homestead.REGION_CACHE.remove(id);
+
+        // What was added while the rest was deleted.
+        ChunkManager.deleteChunksOfRegion(id);
+        StorageManager.deleteStorage(id);
     }
 
     /**
      * Merges all data from one region into another and deletes the source region.
      */
     public static void mergeRegions(Region from, Region to) {
-        if (from.getUniqueId() == to.getUniqueId()) {
-            return;
+        tryToMerge(from, to, from.getOwnerId());
+    }
+
+    /**
+     * Merges all data from one region into another and deletes the source region.
+     *
+     * @param from    the region to merge from (will be deleted)
+     * @param to      the region to merge into
+     * @param ownerId the owner of the source region when the merge was allowed
+     * @return {@code null} if they were merged, otherwise the path of the message that says why not
+     */
+    public static String tryToMerge(Region from, Region to, UUID ownerId) {
+        final double bank;
+
+        // No chunk is claimed or moved, and no region is deleted, until all of it is moved.
+        synchronized (Homestead.CHUNK_CACHE) {
+            synchronized (from) {
+                if (from.getUniqueId() == to.getUniqueId()
+                        || findRegion(from.getUniqueId()) != from || findRegion(to.getUniqueId()) != to
+                        || from.isBankClosed() || to.isBankClosed() || !from.getOwnerId().equals(ownerId)) {
+                    return "commands.mergeaccept.3";
+                }
+
+                if (WarManager.isRegionInWar(from.getUniqueId()) || WarManager.isRegionInWar(to.getUniqueId())) {
+                    return "commands.mergeaccept.6";
+                }
+
+                if (!StorageManager.deleteStorageIfEmpty(from.getUniqueId())) {
+                    return "commands.mergeaccept.5";
+                }
+
+                bank = from.closeBank();
+            }
+
+            moveRows(from, to);
         }
 
-        final double bank = from.getBank();
-        final List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(from.getUniqueId());
+        // The other region is being deleted.
+        if (bank > 0 && !to.addToBank(bank, Double.POSITIVE_INFINITY)) {
+            OwedMoney.pay(from.getOwnerId(), bank);
+        }
+
+        deleteRegion(from.getUniqueId());
+
+        return null;
+    }
+
+    private static void moveRows(Region from, Region to) {
+        final List<RegionChunk> chunks = new ArrayList<>(ChunkManager.getChunksOfRegion(from.getUniqueId()));
         final List<SubArea> subAreas = SubAreaManager.getSubAreasOfRegion(from.getUniqueId());
         final List<RegionMember> members = MemberManager.getMembersOfRegion(from.getUniqueId());
-
-        to.depositBank(bank);
 
         for (RegionChunk chunk : chunks) {
             chunk.setRegionId(to.getUniqueId());
@@ -259,10 +340,13 @@ public final class RegionManager {
         }
 
         for (RegionMember member : members) {
+            // The owner and the members of the other region keep their own role.
+            if (to.isOwner(member.getPlayerId()) || MemberManager.isMemberOfRegion(to.getUniqueId(), member.getPlayerId())) {
+                continue;
+            }
+
             member.setRegionId(to.getUniqueId());
         }
-
-        deleteRegion(from.getUniqueId());
     }
 
     /**
@@ -633,38 +717,45 @@ public final class RegionManager {
     }
 
     /**
-     * Removes all regions with invalid references: - Owners whose UUID no longer maps to a known player -
-     * Worlds that no longer exist (for spawn location and welcome sign) Also cleans invalid spawn
-     * locations and welcome signs.
+     * Removes all regions without an owner. An owner whose name is not known, or a world that is not loaded
+     * now, may be there again later: nothing is deleted or reset, one warning says how many there are.
      */
     public static int cleanupInvalidRegions() {
         List<Long> toRemove = new ArrayList<>();
-        int fixes = 0;
+        int names = 0;
+        int places = 0;
 
         for (Region region : getAll()) {
-            OfflinePlayer owner = region.getOwner();
-            if (owner == null || owner.getName() == null) {
+            if (region.getOwnerId() == null) {
                 toRemove.add(region.getUniqueId());
                 continue;
             }
 
-            SeLocation spawnLoc = region.getLocation();
-            if (spawnLoc != null && spawnLoc.toBukkit() == null) {
-                region.resetLocation();
-                fixes++;
-            }
+            OfflinePlayer owner = region.getOwner();
 
-            SeLocation welcomeSignLoc = region.getWelcomeSign();
-            if (welcomeSignLoc != null && welcomeSignLoc.toBukkit() == null) {
-                region.setWelcomeSign(null);
-                fixes++;
-            }
+            if (owner == null || owner.getName() == null) names++;
+            if (region.getLocation() != region.getStoredLocation()) places++;
+            if (region.getWelcomeSign() != region.getStoredWelcomeSign()) places++;
+        }
+
+        for (RegionMember member : Homestead.MEMBER_CACHE.getAll()) {
+            OfflinePlayer player = member.getPlayer();
+
+            if (player == null || player.getName() == null) names++;
+        }
+
+        for (RegionChunk chunk : ChunkManager.getAll()) {
+            if (chunk.getWorld() == null) places++;
+        }
+
+        if (names + places > 0) {
+            Logger.warning(names + " owners or members whose name is not known and " + places + " chunks, homes or signs of worlds that are not loaded: they are kept.");
         }
 
         for (Long id : toRemove) {
             deleteRegion(id);
         }
-        return toRemove.size() + fixes;
+        return toRemove.size();
     }
 
     public enum RegionSorting {

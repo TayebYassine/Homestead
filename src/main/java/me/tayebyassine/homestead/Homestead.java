@@ -13,6 +13,7 @@ import me.tayebyassine.homestead.database.Driver;
 import me.tayebyassine.homestead.database.cache.*;
 import me.tayebyassine.homestead.discord.DiscordWebhookClient;
 import me.tayebyassine.homestead.events.MemberTaxes;
+import me.tayebyassine.homestead.events.RegionPass;
 import me.tayebyassine.homestead.events.RegionRent;
 import me.tayebyassine.homestead.events.RegionUpkeep;
 import me.tayebyassine.homestead.integrations.*;
@@ -22,6 +23,7 @@ import me.tayebyassine.homestead.listeners.entities.ItemTransportingEntityValida
 import me.tayebyassine.homestead.listeners.player.*;
 import me.tayebyassine.homestead.listeners.protection.BlockProtectionHandler;
 import me.tayebyassine.homestead.listeners.protection.EntityProtectionHandler;
+import me.tayebyassine.homestead.listeners.protection.EntityPushListener;
 import me.tayebyassine.homestead.listeners.protection.InventoryProtectionHandler;
 import me.tayebyassine.homestead.listeners.protection.PlayerActionHandler;
 import me.tayebyassine.homestead.listeners.selection.SelectionToolListener;
@@ -41,6 +43,7 @@ import me.tayebyassine.homestead.util.java.ListUtils;
 import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
 import me.tayebyassine.homestead.util.minecraft.players.DelayedTeleport;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.plugins.IntegrationUtility;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapIcon;
 import me.tayebyassine.homestead.util.minecraft.threads.TaskHandle;
@@ -61,6 +64,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 /**
@@ -85,14 +89,23 @@ public class Homestead extends JavaPlugin {
     public static SubAreasCache SUBAREA_CACHE;
     public static LevelsCache LEVEL_CACHE;
 
-    public static Database DATABASE;
+    public static volatile Database DATABASE;
     public static Vault VAULT;
+    /**
+     * Whether the caches hold a complete import of regions, members and chunks. Safe to read on any thread.
+     */
+    public static volatile boolean landReady = false;
     private static Homestead INSTANCE;
     private static DiscordWebhookClient DISCORD_WEBHOOK;
     private static boolean IS_FOLIA = false;
     private static boolean IS_PAPER = false;
     private static long STARTED_AT;
     private static TaskHandle MOVE_CHECK_TASK;
+    private static final ReentrantLock STORING = new ReentrantLock();
+
+    // After how many seconds a failed export is tried again, then at the interval. Guarded by STORING.
+    private static final int[] RETRY_SECONDS = {10, 30};
+    private int failedExports = 0;
 
     /**
      * Returns the snowflake ID generator used for unique region, chunk, and sub-area identifiers.
@@ -233,9 +246,8 @@ public class Homestead extends JavaPlugin {
                 throw new IllegalStateException("Database provider not found.");
             }
 
-            Homestead.DATABASE = new Database(provider);
-            Homestead.DATABASE.importToCache();
-        } catch (Exception e) {
+            Homestead.DATABASE = Database.open(provider, null);
+        } catch (Exception | Error e) {
             Logger.error("A critical database error occurred while starting up. The plugin will NOT be disabled.");
             Logger.error("The plugin will enter protection mode to keep all claims safe from griefing and land theft.");
             Logger.error(e);
@@ -243,6 +255,8 @@ public class Homestead extends JavaPlugin {
             ProtectionMode.enableAutomatic();
             Homestead.DATABASE = null;
         }
+
+        Database.lookForUnsavedFiles();
 
         if (!IntegrationUtility.isEnabled(IntegrationUtility.Integration.VAULT)) {
             Logger.error("Unable to start the plugin; \"Vault\" is required. Shutting down plugin instance...");
@@ -287,7 +301,7 @@ public class Homestead extends JavaPlugin {
 
         StorageManager.init();
 
-        if (Resources.<RegionsFile>get(ResourceType.Regions).isCleanStartupEnabled()) {
+        if (Homestead.DATABASE != null && !Database.hasUnsavedFiles() && Resources.<RegionsFile>get(ResourceType.Regions).isCleanStartupEnabled()) {
             Logger.info("Cleaning up corrupted data... This may take a while!");
 
             int regions = RegionManager.cleanupInvalidRegions();
@@ -380,24 +394,9 @@ public class Homestead extends JavaPlugin {
 
         int cacheInterval = Resources.<ConfigFile>get(ResourceType.Config).getCacheInterval();
 
-        runAsyncTimerTask(() -> {
-            if (Homestead.DATABASE == null) {
-                tryReconnectDatabase();
-                return;
-            }
-
-            try {
-                Homestead.DATABASE.exportFromCache();
-                ProtectionMode.clearManualOverride();
-            } catch (Exception e) {
-                Logger.error("A critical database error occurred while exporting data. The plugin will NOT be disabled.");
-                Logger.error("The plugin will enter protection mode to keep all claims safe from griefing and land theft.");
-                Logger.error(e);
-
-                ProtectionMode.enable();
-                tryReconnectDatabase();
-            }
-        }, 10, cacheInterval);
+        runAsyncTimerTask(this::storeData, 10, cacheInterval);
+        runAsyncTimerTask(Database::lookForUnsavedFiles, 60);
+        runAsyncTimerTask(() -> RegionPass.run(OwedMoney::payAll), 60);
 
         if (Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsEnabled() && Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsIconsEnabled()) {
             if (DynamicMaps.isPl3xMapInstalled() || DynamicMaps.isSquaremapInstalled()) {
@@ -473,42 +472,29 @@ public class Homestead extends JavaPlugin {
      * Called when the plugin is disabled by the server.
      */
     public void onDisable() {
+        Homestead.landReady = false;
+
         ChunkGlowSpawner.shutdownAll();
         SelectedAreaGlowSpawner.shutdownAll();
 
-        if (Homestead.DATABASE != null) {
-            Logger.info("Closing database connection...");
-
-            try {
-                Homestead.DATABASE.exportFromCache();
-                Homestead.DATABASE.closeConnection();
-            } catch (Exception e) {
-                Logger.error(e);
-            }
-        }
-
-        if (Homestead.MOVE_CHECK_TASK != null) {
-            Homestead.MOVE_CHECK_TASK.cancel();
-        }
+        RegionPass.awaitEnd();
 
         Logger.info("Saving storage...");
 
         StorageManager.saveAll();
 
+        boolean closed = Database.shutdown();
+
+        if (Homestead.MOVE_CHECK_TASK != null) {
+            Homestead.MOVE_CHECK_TASK.cancel();
+        }
+
         Logger.info("Cleaning cache...");
 
-        Homestead.REGION_CACHE.clear();
-        Homestead.MEMBER_CACHE.clear();
-        Homestead.BAN_CACHE.clear();
-        Homestead.CHUNK_CACHE.clear();
-        Homestead.REGION_INDEXED_CHUNK_CACHE.clear();
-        Homestead.POSITION_INDEXED_CHUNK_CACHE.clear();
-        Homestead.INVITE_CACHE.clear();
-        Homestead.LOG_CACHE.clear();
-        Homestead.RATE_CACHE.clear();
-        Homestead.WAR_CACHE.clear();
-        Homestead.SUBAREA_CACHE.clear();
-        Homestead.LEVEL_CACHE.clear();
+        // A thread that is still busy with the database keeps its data.
+        if (closed && Homestead.LEVEL_CACHE != null) {
+            Database.clearCaches();
+        }
 
         Logger.info("Cleaning sessions...");
         AutoClaimSession.SESSIONS.clear();
@@ -550,6 +536,11 @@ public class Homestead extends JavaPlugin {
         registerEvent(new InventoryProtectionHandler());
         registerEvent(new PlayerRegionEnterAndExitListener());
         registerEvent(new PrivateRegionChatListener());
+        registerEvent(new SessionQuitListener());
+
+        if (EntityPushListener.isClassFound()) {
+            registerEvent(new EntityPushListener());
+        }
 
         if (GlowEntityEntitiesLoadListener.isClassFound()) {
             registerEvent(new GlowEntityEntitiesLoadListener());
@@ -834,7 +825,56 @@ public class Homestead extends JavaPlugin {
     }
 
     /**
+     * One run of the export timer. A run that starts while another one is still
+     * busy is skipped.
+     */
+    private void storeData() {
+        if (!isEnabled() || !STORING.tryLock()) {
+            return;
+        }
+
+        try {
+            if (Homestead.DATABASE == null) {
+                tryReconnectDatabase();
+                return;
+            }
+
+            try {
+                Homestead.DATABASE.exportFromCache();
+                ProtectionMode.clearManualOverride();
+
+                Database.setExportFailing(false);
+                failedExports = 0;
+                ProtectionMode.endAutomatic();
+            } catch (Exception | Error e) {
+                // The plugin was disabled while this run was waiting.
+                if (!isEnabled()) {
+                    return;
+                }
+
+                Logger.error("A critical database error occurred while exporting data. The plugin will NOT be disabled.");
+                Logger.error("The plugin will enter protection mode to keep all claims safe from griefing and land theft.");
+                Logger.error(e);
+
+                Database.setExportFailing(true);
+                ProtectionMode.enable();
+                tryReconnectDatabase();
+
+                // Players can change nothing now: not only at the next run of the timer.
+                if (failedExports < RETRY_SECONDS.length) {
+                    runAsyncTaskLater(this::storeData, RETRY_SECONDS[failedExports++]);
+                }
+            }
+        } finally {
+            STORING.unlock();
+        }
+    }
+
+    /**
      * Attempt to (re)establish the database connection.
+     *
+     * <p>If the data was never imported, it is imported now and protection mode ends; otherwise the caches are
+     * kept and protection mode stays on until the next good export.</p>
      */
     private void tryReconnectDatabase() {
         try {
@@ -845,8 +885,14 @@ public class Homestead extends JavaPlugin {
                 return;
             }
 
-            Homestead.DATABASE = new Database(provider);
+            boolean firstImport = Database.reconnect(provider);
+
             Logger.info("Database connection re-established successfully.");
+
+            if (firstImport) {
+                runSyncTask(ChunkManager::reregisterForceLoadedChunks);
+                ProtectionMode.endAutomatic();
+            }
         } catch (Exception e) {
             Logger.error("Unable to re-establish the database connection. The plugin will remain in protection mode and retry on the next cycle.");
         }

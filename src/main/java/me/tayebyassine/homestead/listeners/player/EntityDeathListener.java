@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.listeners.player;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LevelManager;
 import me.tayebyassine.homestead.models.Region;
@@ -21,15 +22,17 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 
-import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Awards region XP when the region owner kills a rewarded entity inside their own claimed chunks
  * (or an Ender Dragon anywhere), subject to a configurable cooldown.
  */
 public final class EntityDeathListener implements Listener {
-    private static final HashSet<UUID> COOLDOWN = new HashSet<UUID>();
+    /** Every entry leaves with its time, not with its player: joining again must not end a cooldown. */
+    private static final Set<UUID> COOLDOWN = ConcurrentHashMap.newKeySet();
 
     private static String getBeautifulName(Entity entity) {
         String rawName = entity.getType().name();
@@ -80,6 +83,10 @@ public final class EntityDeathListener implements Listener {
         }
 
         if (!(entity instanceof EnderDragon) && !ChunkManager.isChunkClaimedByRegion(region, chunk)) {
+            return;
+        }
+
+        if (Database.refusesChanges(killer)) {
             return;
         }
 

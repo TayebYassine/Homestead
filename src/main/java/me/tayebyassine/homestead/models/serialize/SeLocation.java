@@ -49,12 +49,23 @@ public final class SeLocation {
      * Deserialize a location from its comma-separated string form.
      */
     public static SeLocation deserialize(@NotNull String serialized) {
+        SeLocation location = parse(serialized);
+
+        return location.getWorld() == null ? null : location;
+    }
+
+    /**
+     * Read a location, also one of a world that is not loaded.
+     *
+     * @param serialized the serialized string
+     * @return the location
+     * @throws IllegalArgumentException if the format is invalid
+     */
+    public static SeLocation parse(@NotNull String serialized) {
         String[] split = serialized.split(",");
 
         try {
             UUID worldId = UUID.fromString(split[0]);
-
-            if (Bukkit.getWorld(worldId) == null) return null;
 
             double x = Double.parseDouble(split[1]);
             double y = Double.parseDouble(split[2]);

@@ -46,6 +46,7 @@ public final class SubAreaMenu {
                 .add("{rent-enabled}", Formatter.getToggle(isRentEnabled));
 
         Menu.builder(MENU_KEY, new Placeholder().add("{subarea}", subArea.getName()), 9 * 3)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .button(11, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleRename(player, region, subArea))
                 .button(12, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleFlags(player, region, subArea))
                 .button(13, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleMembers(player, region, subArea))
@@ -77,6 +78,8 @@ public final class SubAreaMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(7)
                     .validator(msg -> validateRename(player, region, subArea, msg))
+                    .requires(() -> checkValid(player, region, subArea)
+                            && PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.MANAGE_SUBAREAS, true))
                     .callback((p, input) -> {
                         subArea.setName(input);
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);

@@ -1,10 +1,12 @@
 package me.tayebyassine.homestead.models;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.serialize.SeBlock;
 import me.tayebyassine.homestead.models.serialize.SeLocation;
 import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -334,11 +336,57 @@ public final class SubArea {
      * Sets the rent configuration.
      */
     public void setRent(@Nullable SeRent rent) {
+        UUID previous = getRent().getRenterId();
+
         this.rent = rent != null ? rent : new SeRent();
         update();
+        forgetEntry(previous);
+        forgetEntry(this.rent.getRenterId());
+    }
+
+    /**
+     * Starts a rent, unless there is one.
+     *
+     * @return {@code false} if there is a renter already
+     */
+    public synchronized boolean startRent(SeRent rent) {
+        if (getRent().hasRenter()) return false;
+
+        setRent(rent);
+
+        return true;
+    }
+
+    /**
+     * Ends the rent and gives the renter the deposit back. Of several calls only the one that removed the renter does.
+     *
+     * @return {@code true} if there was a renter
+     */
+    public boolean endRent() {
+        UUID renter;
+        double deposit;
+
+        synchronized (this) {
+            renter = getRent().clearRenter();
+            deposit = rent.getSecurityDeposit();
+        }
+
+        if (renter == null) return false;
+
+        OwedMoney.pay(renter, deposit);
+
+        update();
+        forgetEntry(renter);
+
+        return true;
+    }
+
+    /** The next step of the player in the region is judged again. */
+    private void forgetEntry(@Nullable UUID playerId) {
+        if (playerId != null) PlayerRegionEnterAndExitListener.forget(playerId, regionId);
     }
 
     private void update() {
-        Homestead.SUBAREA_CACHE.putOrUpdate(this);
+        Homestead.SUBAREA_CACHE.update(this);
     }
 }

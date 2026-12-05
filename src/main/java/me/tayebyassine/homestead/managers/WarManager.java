@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.managers;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.war.WarKillEvent;
 import me.tayebyassine.homestead.api.events.war.WarOwnershipTransferEvent;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionMember;
@@ -14,6 +15,7 @@ import me.tayebyassine.homestead.resources.files.RegionsFile;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
@@ -341,12 +343,22 @@ public final class WarManager {
 
         long delayTicks = delayMillis / 50;
 
+        handleTimeoutLater(war.getUniqueId(), (int) Math.max(1, delayTicks / 20));
+    }
+
+    private static void handleTimeoutLater(long warId, int seconds) {
         Homestead.getInstance().runSyncTaskLater(() -> {
-            War currentWar = findWar(war.getUniqueId());
-            if (currentWar != null) {
-                handleTimeout(currentWar);
+            War war = findWar(warId);
+
+            if (war == null) return;
+
+            // The war waits until its end can be stored.
+            if (Database.acceptsChanges()) {
+                handleTimeout(war);
+            } else {
+                handleTimeoutLater(warId, 10);
             }
-        }, (int) Math.max(1, delayTicks / 20));
+        }, seconds);
     }
 
     /**
@@ -560,12 +572,28 @@ public final class WarManager {
      */
     public static War removeRegionFromWar(long regionId) {
         for (War war : getAll()) {
-            if (war.getRegionIds().contains(regionId)) {
-                war.removeRegionId(regionId);
+            if (war.removeRegionId(regionId)) {
                 return war;
             }
         }
         return null;
+    }
+
+    /**
+     * Moves the prize of a war, as far as the loser's bank has it, into the winner's bank.
+     *
+     * @param war    the war
+     * @param loser  the region that pays
+     * @param winner the region that is paid
+     */
+    public static void payPrize(War war, Region loser, Region winner) {
+        double prize = loser.takeFromBank(war.getPrize());
+
+        // The winner is being deleted, perhaps the loser too.
+        if (prize > 0 && !winner.addToBank(prize, Double.POSITIVE_INFINITY)
+                && !loser.addToBank(prize, Double.POSITIVE_INFINITY)) {
+            OwedMoney.pay(loser.getOwnerId(), prize);
+        }
     }
 
     /**

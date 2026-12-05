@@ -4,11 +4,14 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.chunk.ChunkUnclaimEvent;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.flags.ControlFlag;
+import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.ButtonData;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.ChunkManager;
+import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionChunk;
@@ -21,7 +24,7 @@ import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.Chunk;
@@ -45,6 +48,7 @@ public final class ClaimedChunksMenu {
         this.chunks = ChunkManager.getChunksOfRegion(region);
 
         PaginationMenu.builder(MENU_KEY, 9 * 5)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, region))
@@ -67,6 +71,12 @@ public final class ClaimedChunksMenu {
 
         RegionChunk chunk = chunks.get(context.index());
 
+        if (!isStillClaimed(region, chunk)) {
+            chunks = ChunkManager.getChunksOfRegion(region);
+            context.instance().setItems(getItems(player, region));
+            return;
+        }
+
         if (context.event().isRightClick()) {
             handleTeleport(player, region, chunk);
         } else if (context.event().isShiftClick() && context.event().isLeftClick()) {
@@ -74,6 +84,10 @@ public final class ClaimedChunksMenu {
         } else {
             handleUnclaim(player, region, chunk, context);
         }
+    }
+
+    private static boolean isStillClaimed(Region region, RegionChunk chunk) {
+        return Homestead.CHUNK_CACHE.get(chunk.getUniqueId()) == chunk && chunk.getRegionId() == region.getUniqueId();
     }
 
     private void handleTeleport(Player player, Region region, RegionChunk chunk) {
@@ -84,6 +98,14 @@ public final class ClaimedChunksMenu {
 
         if (!player.hasPermission("homestead.actions.regions.teleport")) {
             Messages.send(player, "common.no_permission");
+            PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+            return;
+        }
+
+        if (!PlayerUtility.isOperator(player)
+                && !region.isOwner(player)
+                && !(MemberManager.isMemberOfRegion(region, player)
+                && PlayerUtility.hasPermissionFlag(region, player, PlayerFlag.TELEPORT_SPAWN, true))) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -117,7 +139,10 @@ public final class ClaimedChunksMenu {
 
         Homestead.getInstance().runLocationTask(chunk.toBukkitDisplayLocation(), () -> {
             Chunk bukkitChunk = chunk.toBukkit();
-            if (bukkitChunk == null) return;
+            if (bukkitChunk == null || !isStillClaimed(region, chunk)) return;
+
+            // Changes may have been refused since the click.
+            if (Database.refusesChanges(player)) return;
 
             boolean newState = !chunk.isForceLoaded();
             chunk.setForceLoaded(newState);
@@ -157,6 +182,8 @@ public final class ClaimedChunksMenu {
             Chunk bukkitChunk = chunk.toBukkit();
             if (bukkitChunk == null) return;
 
+            if (Database.refusesChanges(player)) return;
+
             if (!ChunkManager.isChunkClaimed(bukkitChunk) || !ChunkManager.isChunkClaimedByRegion(region, bukkitChunk)) {
                 return;
             }
@@ -172,12 +199,9 @@ public final class ClaimedChunksMenu {
             Homestead.callEvent(unclaimEvent);
             if (unclaimEvent.isCancelled()) return;
 
-            int before = ChunkManager.getChunksOfRegion(region).size();
-            ChunkManager.unclaimChunk(region.getUniqueId(), bukkitChunk);
-
-            if (ChunkManager.getChunksOfRegion(region).size() < before) {
+            if (ChunkManager.unclaimChunk(region.getUniqueId(), bukkitChunk) == null) {
                 double chunkPrice = Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice();
-                if (chunkPrice > 0) PlayerBank.deposit(region.getOwner(), chunkPrice);
+                if (chunkPrice > 0) OwedMoney.pay(region.getOwnerId(), chunkPrice);
             }
 
             Homestead.getInstance().runPlayerTask(player, () -> {
