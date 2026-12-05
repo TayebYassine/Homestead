@@ -1147,7 +1147,8 @@ class ThreadTest {
             StorageManager.saveStorage(5001);
             Thread thread = new Thread(() -> StorageManager.deleteStorage(5001));
             thread.start();
-            while (StorageManager.getStorage(5001).getSize() == 18) Thread.onSpinWait();
+            long until = System.nanoTime() + 5_000_000_000L;
+            while (StorageManager.getStorage(5001).getSize() == 18 && System.nanoTime() < until) Thread.onSpinWait();
             thread.join(10_000);
             assertEquals(StorageManager.getExistingStorage(5001).getSize(), StorageManager.getStorage(5001).getSize());
             assertNotEquals(18, StorageManager.getStorage(5001).getSize());
