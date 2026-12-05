@@ -848,6 +848,40 @@ class MoneyTest extends LandFixture {
         assertEquals(60, region.getBank());
     }
 
+    @Test
+    void aRegionInAWarIsNotDeleted() {
+        Mockito.when(config.isWarsEnabled()).thenReturn(true);
+        War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
+        Homestead.WAR_CACHE.putOrUpdate(war);
+        region.setBank(300);
+        for (boolean menu : new boolean[]{false, true}) {
+            deletes(menu);
+            assertTrue(said.contains("commands.delete.5"), said.toString());
+            assertFalse(said.contains("commands.delete.3"));
+            assertSame(region, RegionManager.findRegion(10));
+            assertEquals(300, region.getBank());
+            assertEquals(0, balance(owner));
+            assertSame(war, WarManager.findWarByRegion(10));
+        }
+    }
+
+    @Test
+    void aRegionInAWarIsNotMerged() {
+        Mockito.when(config.isWarsEnabled()).thenReturn(true);
+        War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
+        Homestead.WAR_CACHE.putOrUpdate(war);
+        region.setBank(300);
+        // Into another region of the same owner, and the other way round.
+        assertEquals("commands.mergeaccept.6", RegionManager.tryToMerge(region, second, owner.getUniqueId()));
+        assertEquals("commands.mergeaccept.6", RegionManager.tryToMerge(second, region, owner.getUniqueId()));
+        assertSame(region, RegionManager.findRegion(10));
+        assertSame(second, RegionManager.findRegion(11));
+        assertEquals(300, region.getBank());
+        assertFalse(region.isBankClosed());
+        assertEquals(10, ChunkManager.findChunk(region.getUniqueId() + 100).getRegionId());
+        assertSame(war, WarManager.findWarByRegion(10));
+    }
+
     private void deletes(boolean menu) {
         said.clear();
         TargetRegionSession.newSession(owner, region);

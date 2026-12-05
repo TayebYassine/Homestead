@@ -5,6 +5,7 @@ import me.tayebyassine.homestead.api.events.region.RegionDeleteEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -56,6 +57,11 @@ public final class DeleteRegionSubCmd extends SubCommandBuilder {
 
         if (!args[0].equalsIgnoreCase("confirm")) {
             Messages.send(player, "commands.delete.1");
+            return true;
+        }
+
+        if (WarManager.isRegionInWar(region)) {
+            Messages.send(player, "commands.delete.5");
             return true;
         }
 

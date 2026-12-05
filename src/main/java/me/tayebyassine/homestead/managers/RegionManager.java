@@ -302,6 +302,10 @@ public final class RegionManager {
                     return "commands.mergeaccept.3";
                 }
 
+                if (WarManager.isRegionInWar(from.getUniqueId()) || WarManager.isRegionInWar(to.getUniqueId())) {
+                    return "commands.mergeaccept.6";
+                }
+
                 if (!StorageManager.deleteStorageIfEmpty(from.getUniqueId())) {
                     return "commands.mergeaccept.5";
                 }

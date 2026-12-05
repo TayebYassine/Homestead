@@ -176,6 +176,7 @@ commands:
     2: '{__prefix__} &cCsak a régió tulajdonosa törölheti ezt a régiót.'
     3: '{__prefix__} &7A &2{0}&7 régió véglegesen törölve.'
     4: '{__prefix__} &cA régió bankjának pénzét nem sikerült kifizetni a tulajdonosnak, a régió nem lett törölve.'
+    5: '{__prefix__} &cEz a régió háborúban áll, a háború végéig nem törölhető.'
   deny:
     0: '{__prefix__} &cKérjük, add meg a régió nevét.'
     1: '{__prefix__} &cNem található régió ''&2{0}&c'' néven.'
@@ -265,6 +266,7 @@ commands:
     3: '{__prefix__} &cNem sikerült megtalálni az egyesítést kérő régiót.'
     4: '{__prefix__} &aA régiók sikeresen egyesítve.'
     5: '{__prefix__} &cElőbb ki kell üríteni a másik régió tárolóját.'
+    6: '{__prefix__} &cHáborúban álló régió a háború végéig nem egyesíthető.'
   merge:
     0: '{__prefix__} &7Nincs kiválasztott régiód. Használd: &e/hs set [régió]'
     1: '{__prefix__} &cKérjük, add meg a régió nevét.'

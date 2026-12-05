@@ -178,6 +178,7 @@ commands:
     2: '{__prefix__} &cSolo el dueño de la región puede eliminar esta región.'
     3: '{__prefix__} &7Región &2{0}&7 ha sido eliminada permanentemente.'
     4: '{__prefix__} &cEl dinero del banco de la región no se pudo pagar al dueño, la región no fue eliminada.'
+    5: '{__prefix__} &cEsta región está en guerra, no se puede eliminar hasta que termine la guerra.'
   deny:
     0: '{__prefix__} &cPor favor proporciona el nombre de la región.'
     1: '{__prefix__} &cNo se encontró ninguna región con el nombre ''&2{0}&c''.'
@@ -267,6 +268,7 @@ commands:
     3: '{__prefix__} &cNo se puede encontrar la región que solicitó la fusión.'
     4: '{__prefix__} &aLas regiones se han fusionado exitosamente.'
     5: '{__prefix__} &cPrimero hay que vaciar el almacenamiento de la otra región.'
+    6: '{__prefix__} &cUna región en guerra no se puede fusionar hasta que termine la guerra.'
   merge:
     0: '{__prefix__} &7No tienes una región seleccionada. Usa: &e/hs set [región]'
     1: '{__prefix__} &cPor favor proporciona el nombre de la región.'

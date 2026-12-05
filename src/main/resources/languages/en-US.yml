@@ -191,6 +191,7 @@ commands:
     2: "{__prefix__} &cOnly the region owner can delete this region."
     3: "{__prefix__} &7Region &2{0}&7 has been permanently deleted."
     4: "{__prefix__} &cThe money of the region's bank could not be paid to the owner, the region was not deleted."
+    5: "{__prefix__} &cThis region is in a war, it cannot be deleted until the war ends."
   deny:
     0: "{__prefix__} &cPlease provide the region name."
     1: "{__prefix__} &cNo region found with the name '&2{0}&c'."
@@ -280,6 +281,7 @@ commands:
     3: "{__prefix__} &cUnable to find the region that requested the merge."
     4: "{__prefix__} &aRegions have been merged successfully."
     5: "{__prefix__} &cThe storage of the other region must be empty first."
+    6: "{__prefix__} &cA region in a war cannot be merged until the war ends."
   merge:
     0: "{__prefix__} &7You do not have a selected region. Use: &e/hs set [region]"
     1: "{__prefix__} &cPlease provide the region name."

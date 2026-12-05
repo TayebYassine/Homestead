@@ -39,6 +39,7 @@ What an administrator may notice.
 - Two players who confirm the same rent: the first one gets it, the other one pays nothing.
 - A merge is refused while the storage of the region that would disappear holds items.
 - A wager is never more than the bank of the loser holds.
+- A region in a war cannot be deleted or merged, from either side, until the war ends. Its messages `commands.delete.5` and `commands.mergeaccept.6` are new.
 - Language files: `commands.rent.16`, `commands.storage.3`, `commands.mergeaccept.5`, `commands.withdraw.9`, `commands.delete.4` and, in Spanish and Hungarian, `op_reload`, `op_updates` and `op_protectionmode` are new. They are added to existing files at the start.
 - Addons: `PlayerBank.deposit`, `SeRent.clearRenter` and `RegionManager.payBankToOwner` have new signatures, `Region.getLocation` and `getWelcomeSign` are `null` while the world is not loaded.
 - Known limit: a war that was running when the server stopped has no time-out after the start.

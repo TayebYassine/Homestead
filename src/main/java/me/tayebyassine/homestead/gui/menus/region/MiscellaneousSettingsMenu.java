@@ -350,6 +350,12 @@ public final class MiscellaneousSettingsMenu {
                 return;
             }
 
+            if (WarManager.isRegionInWar(region)) {
+                Messages.send(player, "commands.delete.5");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
             UUID pid = _player.getUniqueId();
             long now = System.currentTimeMillis();
             long pendingRegionId = (DELETE_CONFIRM_REGION.get(pid) == null ? -1L : DELETE_CONFIRM_REGION.get(pid));
