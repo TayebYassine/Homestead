@@ -177,6 +177,10 @@ class ThreadTest {
         Chunk chunk = chunk(1);
         waitsFor(Homestead.CHUNK_CACHE, () -> ChunkManager.forceUnclaimChunk(20, chunk), () -> assertOneRow(row));
         assertTrue(ChunkManager.getAll().isEmpty());
+        // A row without its region, cleaned up at the start.
+        Homestead.CHUNK_CACHE.putOrUpdate(new RegionChunk(9999, 99, WORLD, 5, 0, 1, false));
+        waitsFor(Homestead.CHUNK_CACHE, ChunkManager::cleanupInvalidChunks, () -> assertNotNull(Homestead.CHUNK_CACHE.get(9999L)));
+        assertTrue(ChunkManager.getAll().isEmpty());
     }
 
     @Test
@@ -208,6 +212,7 @@ class ThreadTest {
         MemberTaxes.trigger();
         Mockito.verify(economy, Mockito.never()).withdraw(Mockito.any(), Mockito.anyDouble());
         Mockito.verify(economy, Mockito.never()).deposit(Mockito.any(), Mockito.anyDouble());
+        assertNotNull(Homestead.MEMBER_CACHE.get(11L), "nobody is put out for a tax of nothing");
     }
 
     private static void assertOneRow(RegionChunk expected) {
