@@ -1011,6 +1011,25 @@ class ThreadTest {
     }
 
     @Test
+    void aStorageIsMadeOnceWhenTwoAskAtTheSameTime() throws Exception {
+        storages();
+        me.tayebyassine.homestead.storage.SharedStorage[] second = new me.tayebyassine.homestead.storage.SharedStorage[1];
+        Thread[] other = new Thread[1];
+        me.tayebyassine.homestead.storage.SharedStorage first;
+        // The other one asks while the first is being made; it must wait for it.
+        try (org.mockito.MockedConstruction<me.tayebyassine.homestead.storage.SharedStorage> made = Mockito.mockConstruction(
+                me.tayebyassine.homestead.storage.SharedStorage.class, (storage, context) -> {
+                    other[0] = new Thread(() -> second[0] = StorageManager.createStorage(10, 9));
+                    other[0].start();
+                    other[0].join(500);
+                })) {
+            first = StorageManager.createStorage(10, 9);
+        }
+        other[0].join(5000);
+        assertSame(first, second[0]);
+    }
+
+    @Test
     void aStorageOpenedDuringTheDeletionIsDeletedToo() throws Exception {
         storages();
         StorageManager.createStorage(10, 9);

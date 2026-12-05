@@ -617,6 +617,7 @@ class StorageTest {
         assertEquals(item(1, 1), storage.take(1, 2));
         assertNull(storage.take(1, 2));
         assertTrue(storage.closeIfEmpty());
+        assertEquals(0, storage.put(0, item(1, 1), 1), "an empty storage that is closed takes nothing");
 
         storage = new SharedStorage(1, SIZE);
         storage.setItem(0, item(1, 10));
@@ -726,8 +727,10 @@ class StorageTest {
         assertNull(storage.take(0, 5));
         assertFalse(RegionStorage.upgradeStorage(region, 18));
 
+        SharedStorage upgraded = StorageManager.getStorage(10);
         StorageManager.replaceStorage(10, new SharedStorage(10, SIZE));
         assertEquals(0, storage.put(1, item(1, 1), 1));
+        assertEquals(0, upgraded.put(1, item(1, 1), 1), "the replaced one takes nothing either");
     }
 
     @Test

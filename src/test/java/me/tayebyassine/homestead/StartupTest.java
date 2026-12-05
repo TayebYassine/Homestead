@@ -893,7 +893,12 @@ class StartupTest {
                 ChunkManager::cleanupInvalidChunks, me.tayebyassine.homestead.managers.MemberManager::cleanupInvalidMembers,
                 me.tayebyassine.homestead.managers.BanManager::cleanupInvalidBans, me.tayebyassine.homestead.managers.InviteManager::cleanupInvalidInvites,
                 me.tayebyassine.homestead.managers.RateManager::cleanupInvalidRatings);
-        for (java.util.function.IntSupplier pass : passes) assertEquals(0, pass.getAsInt());
+        List<String> warnings = new java.util.ArrayList<>();
+        try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
+            log.when(() -> Logger.warning(Mockito.any(String[].class))).thenAnswer(call -> warnings.add(call.getArgument(0)));
+            for (java.util.function.IntSupplier pass : passes) assertEquals(0, pass.getAsInt());
+        }
+        assertTrue(warnings.stream().anyMatch(line -> line.startsWith("3 owners or members")), warnings.toString());
         assertEquals(2, Homestead.MEMBER_CACHE.size());
 
         // Without its region or its owner, it goes.
@@ -970,6 +975,17 @@ class StartupTest {
         java.nio.file.Files.move(file, folder.resolve("seen.db"));
         tasks.getAllValues().forEach(Runnable::run);
         assertTrue(Database.acceptsChanges());
+    }
+
+    @Test
+    void noPassRunsOnceThePluginStops() {
+        int[] runs = new int[1];
+        Fixture.imported(true);
+        me.tayebyassine.homestead.events.RegionPass.run(() -> runs[0]++);
+        assertEquals(1, runs[0]);
+        Mockito.when(Homestead.getInstance().isEnabled()).thenReturn(false);
+        me.tayebyassine.homestead.events.RegionPass.run(() -> runs[0]++);
+        assertEquals(1, runs[0]);
     }
 
     @Test
