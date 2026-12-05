@@ -466,7 +466,7 @@ class PlayerActionTest extends LandFixture {
     @Test
     void theRulesOfUnclaimedLandStayWhereTheyWere() {
         FlagsFile flags = Resources.get(ResourceType.Flags);
-        Mockito.when(flags.isWorldRulesEnabled()).thenReturn(true);
+        Mockito.when(flags.isWildernessFlagsEnabled()).thenReturn(true);
         Mockito.when(flags.getWorldPlayerFlags(Mockito.anyString())).thenReturn(0L);
         assertTrue(place(stranger, FREE));
         assertTrue(pull(stranger, Cow.class, FREE, PlayerFishEvent.State.CAUGHT_ENTITY));

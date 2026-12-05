@@ -111,6 +111,8 @@ class MenuAccessTest {
             fake(type, plain);
         }
         fake(LogManager.class, plain);
+        fake(ColorTranslator.class).when(() -> ColorTranslator.lengthWithoutColorCodes(Mockito.anyString()))
+                .thenCallRealMethod();
         items = Mockito.mockConstruction(ItemStack.class);
         Mockito.when(Resources.<MenusFile>get(ResourceType.Menus).getMenuTitle(Mockito.anyString())).thenReturn("title");
         ConfigFile config = Resources.get(ResourceType.Config);

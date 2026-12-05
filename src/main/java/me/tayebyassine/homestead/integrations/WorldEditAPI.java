@@ -14,8 +14,6 @@ public final class WorldEditAPI {
     /**
      * Regenerate chunks with WorldEdit API.
      *
-     * @param world The chunk world
-     * @param chunk The chunk
      * @deprecated Use {@link FastAsyncWorldEditAPI} instead.
      */
     @Deprecated
@@ -26,9 +24,6 @@ public final class WorldEditAPI {
     /**
      * Regenerate chunks with WorldEdit API.
      *
-     * @param world  The chunk world
-     * @param chunkX The chunk X
-     * @param chunkZ The chunk Z
      * @deprecated Use {@link FastAsyncWorldEditAPI} instead.
      */
     @Deprecated

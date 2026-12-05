@@ -19,9 +19,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Sub-command ({@code /hs unban}) that unbans a player from the current region.
- */
+/** Sub-command ({@code /hs unban}) that unbans a player from the current region. */
 public final class UnbanPlayerSubCmd extends SubCommandBuilder {
 
     public UnbanPlayerSubCmd() {

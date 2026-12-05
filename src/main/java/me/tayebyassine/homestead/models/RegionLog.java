@@ -6,10 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Represents a log entry for a region.
- *
- * <p>Log entries track author, message, timestamp, and read status.
- * Messages are capped at 256 characters.</p>
+ * Represents a log entry for a region. Log entries track author, message, timestamp, and read status.
  */
 public final class RegionLog {
 
@@ -21,24 +18,14 @@ public final class RegionLog {
     private boolean read;
 
     /**
-     * Create a new log entry with a generated snowflake ID.
-     *
-     * @param regionId the region ID
-     * @param author   the author name
-     * @param message  the log message (truncated to 256 chars)
+     * Creates a new log entry with a generated snowflake ID.
      */
     public RegionLog(long regionId, String author, String message) {
         this(regionId, author, message, System.currentTimeMillis(), false);
     }
 
     /**
-     * Create a log entry with a generated snowflake ID.
-     *
-     * @param regionId the region ID
-     * @param author   the author name
-     * @param message  the log message
-     * @param sentAt   the send timestamp
-     * @param read     whether the entry has been read
+     * Creates a log entry with a generated snowflake ID.
      */
     public RegionLog(long regionId, String author, String message, long sentAt, boolean read) {
         this.id = Homestead.getSnowflake().nextId();
@@ -50,14 +37,7 @@ public final class RegionLog {
     }
 
     /**
-     * Create a log entry from pre-existing data (deserialization).
-     *
-     * @param id       the snowflake ID
-     * @param regionId the region ID
-     * @param author   the author name
-     * @param message  the log message
-     * @param sentAt   the send timestamp
-     * @param read     whether the entry has been read
+     * Creates a log entry from pre-existing data (deserialization).
      */
     public RegionLog(long id, long regionId, String author, String message, long sentAt, boolean read) {
         this.id = id;
@@ -69,27 +49,21 @@ public final class RegionLog {
     }
 
     /**
-     * Get the unique snowflake ID.
-     *
-     * @return the log ID
+     * Returns the unique snowflake ID.
      */
     public long getUniqueId() {
         return id;
     }
 
     /**
-     * Get the region ID.
-     *
-     * @return the region ID
+     * Returns the region ID.
      */
     public long getRegionId() {
         return regionId;
     }
 
     /**
-     * Set the region ID.
-     *
-     * @param regionId the new region ID
+     * Sets the region ID.
      */
     public void setRegionId(long regionId) {
         this.regionId = regionId;
@@ -97,19 +71,14 @@ public final class RegionLog {
     }
 
     /**
-     * Get the parent region from the cache.
-     *
-     * @return the region, or {@code null} if not found
+     * Returns the parent region from the cache.
      */
     public @Nullable Region getRegion() {
         return RegionManager.findRegion(regionId);
     }
 
     /**
-     * Get the parent region's name safely. Returns {@code "?"} if not
-     * found.
-     *
-     * @return the region name
+     * Returns the parent region's name safely.
      */
     public @NotNull String getRegionName() {
         Region region = getRegion();
@@ -118,18 +87,14 @@ public final class RegionLog {
     }
 
     /**
-     * Get the author name.
-     *
-     * @return the author
+     * Returns the author name.
      */
     public @NotNull String getAuthor() {
         return author;
     }
 
     /**
-     * Set the author name.
-     *
-     * @param author the new author
+     * Sets the author name.
      */
     public void setAuthor(@NotNull String author) {
         this.author = author;
@@ -137,18 +102,14 @@ public final class RegionLog {
     }
 
     /**
-     * Get the log message.
-     *
-     * @return the message
+     * Returns the log message.
      */
     public @NotNull String getMessage() {
         return message;
     }
 
     /**
-     * Set the log message. Truncated to 256 characters.
-     *
-     * @param message the new message
+     * Sets the log message.
      */
     public void setMessage(@NotNull String message) {
         this.message = message.length() > 256 ? message.substring(0, 256) : message;
@@ -156,18 +117,14 @@ public final class RegionLog {
     }
 
     /**
-     * Get the send timestamp.
-     *
-     * @return the epoch-millis timestamp
+     * Returns the send timestamp.
      */
     public long getSentAt() {
         return sentAt;
     }
 
     /**
-     * Set the send timestamp.
-     *
-     * @param sentAt the new timestamp
+     * Sets the send timestamp.
      */
     public void setSentAt(long sentAt) {
         this.sentAt = sentAt;
@@ -176,17 +133,13 @@ public final class RegionLog {
 
     /**
      * Whether this entry has been read.
-     *
-     * @return {@code true} if read
      */
     public boolean isRead() {
         return read;
     }
 
     /**
-     * Set whether this entry has been read.
-     *
-     * @param read {@code true} to mark as read
+     * Sets whether this entry has been read.
      */
     public void setRead(boolean read) {
         this.read = read;

@@ -108,17 +108,17 @@ class LandTest {
     @Test
     void notReadyFromTheStartOfTheDisable() throws Exception {
         AtomicReference<Boolean> seen = new AtomicReference<>();
-        Homestead.database = Mockito.mock(Database.class);
+        Homestead.DATABASE = Mockito.mock(Database.class);
         Mockito.doAnswer(call -> {
             seen.set(Homestead.landReady);
             return null;
-        }).when(Homestead.database).exportFromCache();
+        }).when(Homestead.DATABASE).exportFromCache();
         Homestead.landReady = true;
         Fixture.imported(true);
         Mockito.doCallRealMethod().when(Homestead.getInstance()).onDisable();
         Homestead.getInstance().onDisable();
         assertEquals(false, seen.get());
-        Homestead.database = null;
+        Homestead.DATABASE = null;
     }
 
     @Test

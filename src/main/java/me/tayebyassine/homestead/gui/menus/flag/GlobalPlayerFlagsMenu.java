@@ -23,9 +23,6 @@ import java.util.List;
 
 /**
  * Global player flag configuration menu for a region.
- *
- * <p>Allows toggling player flags that apply globally to all non-member players within the
- * region.</p>
  */
 public final class GlobalPlayerFlagsMenu {
     private static final String MENU_KEY = "region_global_player_flags";
@@ -33,7 +30,7 @@ public final class GlobalPlayerFlagsMenu {
     public GlobalPlayerFlagsMenu(Player player, Region region) {
         List<ItemStack> flagItems = new ArrayList<>();
 
-        for (String flagString : PlayerFlag.getFlags()) {
+        for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags())) {
             boolean value = FlagCalculator.isFlagSet(region.getPlayerFlags(), PlayerFlag.parse(flagString));
             flagItems.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
         }
@@ -72,7 +69,7 @@ public final class GlobalPlayerFlagsMenu {
             return;
         }
 
-        String flagString = PlayerFlag.getFlags().get(context.index());
+        String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags()).get(context.index());
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
             Messages.send(player, "commands.flags.9");

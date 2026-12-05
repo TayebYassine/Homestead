@@ -15,10 +15,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Base class for every top-level Bukkit command.
- *
- * <p>A command may hold any number of {@link SubCommandBuilder sub-commands}. When no sub-command is
- * matched, execution falls back to {@link #onDefaultExecution(CommandSender, String[])}.</p>
+ * Base class for top-level Bukkit commands that delegate to registered sub-commands.
  */
 public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
 
@@ -33,19 +30,14 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
     private Set<CommandSenderType> allowedCommandSenders = EnumSet.of(CommandSenderType.PLAYER, CommandSenderType.CONSOLE);
 
     /**
-     * Creates a command without aliases.
-     *
-     * @param name the command name, as declared in {@code plugin.yml}
+     * Creates a command with no aliases.
      */
     public CommandBuilder(String name) {
         this(name, new String[0]);
     }
 
     /**
-     * Creates a command with the given aliases.
-     *
-     * @param name    the command name, as declared in {@code plugin.yml}
-     * @param aliases the command aliases, each also declared in {@code plugin.yml}
+     * Creates a command with the given name and aliases.
      */
     public CommandBuilder(String name, String... aliases) {
         this.name = name;
@@ -53,9 +45,7 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
     }
 
     /**
-     * Registers a sub-command, together with all of its aliases, on this command.
-     *
-     * @param subCommand the sub-command to register
+     * Registers a sub-command and all of its aliases.
      */
     protected void registerSubCommand(SubCommandBuilder subCommand) {
         subCommands.put(subCommand.getName().toLowerCase(), subCommand);
@@ -66,24 +56,21 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
     }
 
     /**
-     * Resolves a sub-command by name or alias.
-     *
-     * @param name the sub-command name or alias
-     * @return the matching sub-command, or {@code null} if none match
+     * Resolves a sub-command by name or alias, or returns {@code null} if none match.
      */
     protected SubCommandBuilder getSubCommand(String name) {
         return subCommands.get(name.toLowerCase());
     }
 
     /**
-     * @return a de-duplicated view of all registered sub-commands
+     * Returns a de-duplicated view of all registered sub-commands.
      */
     protected Collection<SubCommandBuilder> getAllSubCommands() {
         return new HashSet<>(subCommands.values());
     }
 
     /**
-     * @return a sorted list of the names of all registered sub-commands
+     * Returns the sorted names of all registered sub-commands.
      */
     protected List<String> getSubCommandNames() {
         return getAllSubCommands().stream()
@@ -94,9 +81,6 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
 
     /**
      * Replaces the permission list with a single permission.
-     *
-     * @param permission the required permission
-     * @return this command, for chaining
      */
     public CommandBuilder setPermission(String permission) {
         this.permissions = Collections.singletonList(permission);
@@ -104,10 +88,7 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
     }
 
     /**
-     * Replaces the permission list. All permissions must be held by the sender.
-     *
-     * @param permissions the required permissions
-     * @return this command, for chaining
+     * Replaces the permission list.
      */
     public CommandBuilder setPermission(List<String> permissions) {
         this.permissions = new ArrayList<>(permissions);
@@ -116,9 +97,6 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
 
     /**
      * Sets the allowed executor types for this command.
-     *
-     * @param types the allowed executor types
-     * @return this command, for chaining
      */
     public CommandBuilder setAllowedCommandSenders(CommandSenderType... types) {
         this.allowedCommandSenders = EnumSet.copyOf(Arrays.asList(types));
@@ -127,8 +105,6 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
 
     /**
      * Restricts this command to players only.
-     *
-     * @return this command, for chaining
      */
     public CommandBuilder setPlayerOnly() {
         this.allowedCommandSenders = EnumSet.of(CommandSenderType.PLAYER);
@@ -137,8 +113,6 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
 
     /**
      * Restricts this command to the console only.
-     *
-     * @return this command, for chaining
      */
     public CommandBuilder setConsoleOnly() {
         this.allowedCommandSenders = EnumSet.of(CommandSenderType.CONSOLE);
@@ -147,9 +121,6 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
 
     /**
      * Checks whether the sender holds every required permission.
-     *
-     * @param sender the command sender
-     * @return {@code true} if no permissions are required or the sender holds all of them
      */
     public boolean hasPermission(CommandSender sender) {
         if (permissions.isEmpty()) {
@@ -160,19 +131,11 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
 
     /**
      * Executes the command when no (matching) sub-command is provided.
-     *
-     * @param sender the command sender
-     * @param args   the full command arguments
-     * @return {@code true} to signal that the command was handled
      */
     public abstract boolean onDefaultExecution(CommandSender sender, String[] args);
 
     /**
      * Provides tab-completion suggestions for the default execution of this command.
-     *
-     * @param sender the command sender
-     * @param args   the full command arguments
-     * @return the list of suggestions
      */
     public List<String> onDefaultTabComplete(CommandSender sender, String[] args) {
         return getAllSubCommands().stream()
@@ -185,9 +148,6 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
 
     /**
      * Checks if the given sender is allowed to execute this command.
-     *
-     * @param sender the command sender
-     * @return {@code true} if the sender type is allowed
      */
     public boolean isAllowedCommandSender(CommandSender sender) {
         if (sender instanceof Player) {
@@ -197,9 +157,7 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
     }
 
     /**
-     * Gets a human-readable description of allowed executors.
-     *
-     * @return description string
+     * Returns a human-readable description of allowed executors.
      */
     public String getAllowedCommandSenderDescription() {
         if (allowedCommandSenders.contains(CommandSenderType.PLAYER) && allowedCommandSenders.contains(CommandSenderType.CONSOLE)) {
@@ -276,21 +234,21 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
     }
 
     /**
-     * @return the command name
+     * Returns the command name.
      */
     public String getName() {
         return name;
     }
 
     /**
-     * @return the command aliases
+     * Returns the command aliases.
      */
     public String[] getAliases() {
         return aliases;
     }
 
     /**
-     * @return the command usage string
+     * Returns the command usage string.
      */
     public String getUsage() {
         return usage;
@@ -298,9 +256,6 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
 
     /**
      * Sets the usage string shown to the player.
-     *
-     * @param usage the usage string
-     * @return this command, for chaining
      */
     public CommandBuilder setUsage(String usage) {
         this.usage = usage;
@@ -308,28 +263,28 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
     }
 
     /**
-     * @return an unmodifiable view of the required permissions
+     * Returns an unmodifiable view of the required permissions.
      */
     public List<String> getPermissions() {
         return Collections.unmodifiableList(permissions);
     }
 
     /**
-     * @return {@code true} if this command is restricted to players only
+     * Returns {@code true} if this command is restricted to players only.
      */
     public boolean isPlayerOnly() {
         return allowedCommandSenders.equals(EnumSet.of(CommandSenderType.PLAYER));
     }
 
     /**
-     * @return {@code true} if this command is restricted to the console only
+     * Returns {@code true} if this command is restricted to the console only.
      */
     public boolean isConsoleOnly() {
         return allowedCommandSenders.equals(EnumSet.of(CommandSenderType.CONSOLE));
     }
 
     /**
-     * @return an unmodifiable view of the allowed executor types
+     * Returns an unmodifiable view of the allowed executor types.
      */
     public Set<CommandSenderType> getallowedCommandSenders() {
         return Collections.unmodifiableSet(allowedCommandSenders);
@@ -337,9 +292,6 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
 
     /**
      * Casts the sender to a {@link Player} when possible.
-     *
-     * @param sender the command sender
-     * @return the player, or {@code null} if the sender is not a player
      */
     protected Player asPlayer(CommandSender sender) {
         return sender instanceof Player ? (Player) sender : null;

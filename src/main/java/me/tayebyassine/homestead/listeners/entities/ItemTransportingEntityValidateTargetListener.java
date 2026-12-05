@@ -2,7 +2,7 @@ package me.tayebyassine.homestead.listeners.entities;
 
 import io.papermc.paper.event.entity.ItemTransportingEntityValidateTargetEvent;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.flags.WorldRules;
+import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
@@ -21,7 +21,8 @@ import org.bukkit.event.Listener;
 public final class ItemTransportingEntityValidateTargetListener implements Listener {
 
     /**
-     * @return {@code true} if the Paper {@code ItemTransportingEntityValidateTargetEvent} is available on the server.
+     * Returns {@code true} if the Paper {@code ItemTransportingEntityValidateTargetEvent} is available on
+     * the server.
      */
     public static boolean isClassFound() {
         try {
@@ -58,7 +59,7 @@ public final class ItemTransportingEntityValidateTargetListener implements Liste
                 event.setAllowed(false);
             }
         } else {
-            if (spawnRegionId == null && !WorldRules.isWorldFlagAllowed(targetChunk.getWorld(), WorldFlag.ENTITY_GRIEFING.getBitmask())) {
+            if (spawnRegionId == null && !WildernessFlags.isWorldFlagAllowed(targetChunk.getWorld(), WorldFlag.ENTITY_GRIEFING.getBitmask())) {
                 entity.remove();
             }
         }

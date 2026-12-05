@@ -6,9 +6,7 @@ import me.tayebyassine.homestead.gui.menus.region.TopRegionsMenu;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-/**
- * Sub-command ({@code /hs top}) that opens the top regions menu.
- */
+/** Sub-command ({@code /hs top}) that opens the top regions menu. */
 public final class TopRegionsSubCmd extends SubCommandBuilder {
 
     public TopRegionsSubCmd() {

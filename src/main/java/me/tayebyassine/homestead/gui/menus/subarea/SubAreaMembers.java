@@ -30,9 +30,6 @@ import java.util.function.BiConsumer;
 
 /**
  * Paginated member list for a sub-area.
- *
- * <p>Left-click opens per-member flags, shift+right-click opens player info, shift+left-click
- * removes a member. Includes an "add member" action button.</p>
  */
 public final class SubAreaMembers {
     private static final String MENU_KEY = "sub_area_members";

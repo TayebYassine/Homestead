@@ -17,29 +17,13 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-/**
- * Central manager for region border visualization.
- * <p>
- * Provides a unified API for showing/hiding region borders using different
- * visualization methods: particles, fake blocks, or glowing entities.
- * </p>
- *
- * @see BorderBlockRenderer
- * @see ChunkParticlesSpawner
- * @see ChunkGlowSpawner
- * @see SelectedAreaParticlesSpawner
- * @see SelectedAreaGlowSpawner
- */
+/** Renders region borders using particles, fake blocks, or glowing entities. */
 public final class ChunkBorder {
     private ChunkBorder() {
         throw new AssertionError("Uninstantiable class");
     }
 
-    /**
-     * Gets the currently configured border visualization type.
-     *
-     * @return the border type, or null if borders are disabled
-     */
+    /** Returns the configured border type, or {@code null} if borders are disabled. */
     public static BorderType getBorderType() {
         RegionsFile config = Resources.get(ResourceType.Regions);
 
@@ -57,25 +41,14 @@ public final class ChunkBorder {
         };
     }
 
-    /**
-     * Gets the configured block material for block-based borders.
-     *
-     * @return the material, defaulting to GOLD_BLOCK if invalid
-     */
+    /** Returns the configured border block, defaulting to gold blocks. */
     public static Material getBlockType() {
         String blockType = Resources.<RegionsFile>get(ResourceType.Regions).getBordersBlockType();
         Material material = Material.getMaterial(blockType);
         return material != null ? material : Material.GOLD_BLOCK;
     }
 
-    /**
-     * Stops all border visualizations for a player.
-     * <p>
-     * Only affects borders belonging to this player: their tasks are cancelled, their
-     * fake blocks are cleared, and their glow markers are removed from the world.
-     *
-     * @param player the player to stop borders for
-     */
+    /** Stops all border visualizations owned by a player. */
     public static void stop(Player player) {
         if (player == null) return;
         BorderBlockRenderer.removeAll(player);
@@ -86,27 +59,14 @@ public final class ChunkBorder {
         GlowEntityCleanup.removeOwnedBy(player.getUniqueId());
     }
 
-    /**
-     * Stops all border visualizations for every online player.
-     * <p>
-     * Used when the configuration is reloaded, so border tasks started with the
-     * previous settings cannot keep rendering after the border type has changed.
-     */
+    /** Stops border visualizations for every online player, usually after a config reload. */
     public static void stopAll() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             stop(player);
         }
     }
 
-    /**
-     * Shows the appropriate border for the player's current location.
-     * <p>
-     * Determines the region and subarea at the player's position and starts
-     * the configured visualization method.
-     * </p>
-     *
-     * @param player the player to show borders to
-     */
+    /** Shows the border for the player's current region or sub-area. */
     public static void show(Player player) {
         if (player == null) return;
 
@@ -160,23 +120,15 @@ public final class ChunkBorder {
         }
     }
 
-    /**
-     * Enum representing available border visualization types.
-     */
+    /** Available border visualization types. */
     public enum BorderType {
-        /**
-         * Dust particles along chunk edges.
-         */
+        /** Dust particles along chunk edges. */
         PARTICLES,
 
-        /**
-         * Fake block changes sent to player client.
-         */
+        /** Client-side fake blocks. */
         BLOCKS,
 
-        /**
-         * Glowing entities (invisible markers) at border positions.
-         */
+        /** Invisible glowing entities at border positions. */
         GLOW
     }
 }

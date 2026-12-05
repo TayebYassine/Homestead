@@ -2,7 +2,7 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.flags.WorldRules;
+import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
 import me.tayebyassine.homestead.listeners.util.Explosives;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
@@ -15,6 +15,7 @@ import me.tayebyassine.homestead.resources.files.FlagsFile;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Raid;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -44,19 +45,16 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Handles region protection for entity-related events: damage, interactions,
- * griefing, spawning, deaths, explosions, projectiles, and creature spawns.
+ * Handles region protection for entity-related events: damage, interactions, griefing, spawning,
+ * deaths, explosions, projectiles, and creature spawns.
  */
 public final class EntityProtectionHandler extends ProtectionHandler implements Listener {
 
     public static final Map<UUID, Location> LAST_ENTITY_LOCATIONS = new ConcurrentHashMap<>();
 
     /**
-     * Called from a per-tick task on non-Paper servers to detect when an entity
-     * crosses a region border and apply {@link WorldFlag#ENTITY_GRIEFING} rules
-     * for Copper Golems.
-     *
-     * @param entity the entity whose movement is being evaluated
+     * Called from a per-tick task on non-Paper servers to detect when an entity crosses a region border
+     * and apply {@link WorldFlag#ENTITY_GRIEFING} rules for Copper Golems.
      */
     public static void onEntityMove(Entity entity) {
         try {
@@ -96,7 +94,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
                         entity.remove();
                     }
                 } else {
-                    if (spawnRegionId == null && !WorldRules.isWorldFlagAllowed(toChunk.getWorld(), WorldFlag.ENTITY_GRIEFING)) {
+                    if (spawnRegionId == null && !WildernessFlags.isWorldFlagAllowed(toChunk.getWorld(), WorldFlag.ENTITY_GRIEFING)) {
                         entity.remove();
                     }
                 }
@@ -176,7 +174,9 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         Chunk chunk = location.getChunk();
 
         if (entity instanceof Sheep || entity instanceof Goat || entity instanceof Cow || entity instanceof Villager
-                || entity instanceof Bee || entity instanceof FallingBlock) {
+                || entity instanceof Bee || entity instanceof FallingBlock
+                || (entity instanceof Frog && event.getTo() == Material.FROGSPAWN)
+                || (entity instanceof Turtle && event.getTo() == Material.TURTLE_EGG)) {
             return;
         }
 
@@ -190,6 +190,14 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
             checkClaimedPlayerFlag(shooter(entity), location, flag == null ? PlayerFlag.BREAK_BLOCKS : flag, cancel);
         } else if (entity instanceof Wither || entity instanceof WitherSkull) {
             checkWorldFlag(chunk, WorldFlag.WITHER_DAMAGE, cancel);
+        } else if (entity instanceof Projectile projectile) {
+            // Projectiles break chorus flowers, decorated pots, etc. Check the shooter,
+            // the same way onProjectileHitBreakableBlock does.
+            if (projectile.getShooter() instanceof Player shooter) {
+                checkPlayerFlag(shooter, chunk, location, PlayerFlag.BREAK_BLOCKS, cancel);
+            } else {
+                checkWorldFlag(chunk, WorldFlag.PROJECTILES, cancel);
+            }
         } else {
             checkWorldFlag(chunk, WorldFlag.ENTITY_GRIEFING, cancel);
         }
@@ -212,7 +220,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         } else if (entity instanceof Wither || entity instanceof WitherSkull) {
             keepClaimedBlocks(event.blockList(), source, WorldFlag.WITHER_DAMAGE);
             event.blockList().removeIf(block -> land(block) == null
-                    && !WorldRules.isWorldFlagAllowed(block.getWorld(), WorldFlag.WITHER_DAMAGE));
+                    && !WildernessFlags.isWorldFlagAllowed(block.getWorld(), WorldFlag.WITHER_DAMAGE));
         } else if (entity instanceof Player player) {
             event.blockList().removeIf(block -> land(block) != null && !RegionProtection.hasPermission(
                     player, block.getChunk(), block.getLocation(), PlayerFlag.BREAK_BLOCKS));
@@ -494,7 +502,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
                 event.setCancelled(true);
             }
         } else {
-            if (!WorldRules.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.ENTITY_GRIEFING)) {
+            if (!WildernessFlags.isWorldFlagAllowed(chunk.getWorld(), WorldFlag.ENTITY_GRIEFING)) {
                 event.setCancelled(true);
             }
         }
@@ -537,7 +545,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         };
 
         if (!ChunkManager.isChunkClaimed(chunk)) {
-            if (!WorldRules.isPlayerFlagAllowed(chunk.getWorld(), PlayerFlag.TRIGGER_RAID)) {
+            if (!WildernessFlags.isPlayerFlagAllowed(chunk.getWorld(), PlayerFlag.TRIGGER_RAID)) {
                 cancel.run();
                 return;
             }
@@ -569,8 +577,8 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     }
 
     /**
-     * Shared entity-interaction permission logic for villagers, armor stands,
-     * item frames, and other entities.
+     * Shared entity-interaction permission logic for villagers, armor stands, item frames, and other
+     * entities.
      */
     void applyEntityInteraction(Player player, Entity entity, Runnable cancel) {
         Location location = entity.getLocation();

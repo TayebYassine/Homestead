@@ -7,8 +7,8 @@ import me.tayebyassine.homestead.util.java.ListUtils;
 import org.bukkit.command.CommandSender;
 
 /**
- * Admin sub-command ({@code /hsadmin plugin}) that prints server software and plugin
- * data statistics to the console.
+ * Admin sub-command ({@code /hsadmin plugin}) that prints server software and plugin data statistics
+ * to the console.
  */
 public final class PluginSubCmd extends SubCommandBuilder {
 

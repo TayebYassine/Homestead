@@ -28,9 +28,6 @@ import java.util.List;
 
 /**
  * Per-member player flag configuration menu.
- *
- * <p>Allows toggling individual player flags for a specific region member. Includes a bulk
- * enable/disable option at index 0 (left-click enable all, right-click disable all).</p>
  */
 public final class MemberPlayerFlagsMenu {
     private static final String MENU_KEY = "region_member_flags";
@@ -125,10 +122,12 @@ public final class MemberPlayerFlagsMenu {
     }
 
     private void handleSingleToggle(Player player, Region region, RegionMember member, PaginationMenu.ClickContext context, int index) {
-        int flagListIndex = index - 1;
-        if (flagListIndex < 0 || flagListIndex >= PlayerFlag.getFlags().size()) return;
+        List<String> menuFlags = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags());
 
-        String flagString = PlayerFlag.getFlags().get(flagListIndex);
+        int flagListIndex = index - 1;
+        if (flagListIndex < 0 || flagListIndex >= menuFlags.size()) return;
+
+        String flagString = menuFlags.get(flagListIndex);
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
@@ -158,7 +157,7 @@ public final class MemberPlayerFlagsMenu {
         List<ItemStack> items = new ArrayList<>();
         items.add(MenuButtons.getButton(MENU_KEY, 0));
 
-        for (String flagString : PlayerFlag.getFlags()) {
+        for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags())) {
             boolean value = FlagCalculator.isFlagSet(member.getPlayerFlags(), PlayerFlag.parse(flagString));
             items.add(MenuButtons.getFlagButton(MENU_KEY, 1, flagString, value));
         }

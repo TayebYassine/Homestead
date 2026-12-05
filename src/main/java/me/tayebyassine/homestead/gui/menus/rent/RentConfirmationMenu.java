@@ -22,9 +22,6 @@ import java.util.function.BiConsumer;
 
 /**
  * Rent acceptance/denial confirmation menu.
- *
- * <p>Displays rent details (price, duration, deposit, total cost, player balance) and allows the
- * player to accept or deny the rent offer.</p>
  */
 public final class RentConfirmationMenu {
     private static final String MENU_KEY = "rent_confirmation";

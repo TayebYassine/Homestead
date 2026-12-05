@@ -17,8 +17,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs setspawn}) that sets the spawn location of the current region
- * to the player's current location.
+ * Sub-command ({@code /hs setspawn}) that sets the spawn location of the current region to the
+ * player's current location.
  */
 public final class SetSpawnSubCmd extends SubCommandBuilder {
 

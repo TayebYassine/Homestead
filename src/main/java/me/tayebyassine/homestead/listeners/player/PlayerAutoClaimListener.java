@@ -32,10 +32,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Listener that manages automatic chunk claiming when a player moves between chunks.
- * <p>
- * This system automatically claims chunks during an active AutoClaim session,
- * ensures safe performance by applying cooldowns, and prevents duplicate particle tasks.
- * </p>
  */
 public final class PlayerAutoClaimListener implements Listener {
 
@@ -68,14 +64,6 @@ public final class PlayerAutoClaimListener implements Listener {
 
     /**
      * Attempts to claim a chunk for the player's region.
-     * <p>
-     * The method enforces cooldowns, permission checks, and chunk adjacency rules.
-     * It also ensures the player owns or has rights to modify the region.
-     * If successful, a claim success message is sent and border borders are displayed.
-     * </p>
-     *
-     * @param player The player attempting to claim.
-     * @param chunk  The chunk being claimed.
      */
     private void tryToClaim(Player player, Chunk chunk) {
         long now = System.currentTimeMillis();

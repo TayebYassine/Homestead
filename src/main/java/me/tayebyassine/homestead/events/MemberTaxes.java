@@ -1,6 +1,5 @@
 package me.tayebyassine.homestead.events;
 
-import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
@@ -22,7 +21,7 @@ public final class MemberTaxes {
     }
 
     /**
-     * Trigger event for: Member Taxes
+     * Trigger event for: Member Taxes.
      */
     public static void trigger() {
         RegionPass.run(MemberTaxes::pass);

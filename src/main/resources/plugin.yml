@@ -1,12 +1,12 @@
 name: Homestead
 main: me.tayebyassine.homestead.Homestead
-version: 6.0.0.1
+version: 6.1.0.0
 description: 'A chunk-based land claiming plugin'
 author: TayebYassine
 api-version: '26.1'
 folia-supported: true
 depend: [ Vault ]
-softdepend: [ ServiceIO, VaultUnlocked, Essentials, EssentialsX, CMI, TheNewEconomy, Polyconomy, iConomyUnlocked, BlueMap, squaremap, dynmap, Pl3xMap, ItemsAdder, CraftEngine ]
+softdepend: [ ServiceIO, VaultUnlocked, LuckPerms, ExcellentEconomy, Essentials, EssentialsX, CMI, TheNewEconomy, Polyconomy, iConomyUnlocked, BlueMap, squaremap, dynmap, Pl3xMap, PlaceholderAPI, ItemsAdder, CraftEngine ]
 libraries:
   - "org.xerial:sqlite-jdbc:3.53.2.1"
   - "com.mysql:mysql-connector-j:26.7.0"
@@ -371,6 +371,8 @@ permissions:
       homestead.commands.region.war: true
       homestead.commands.region.withdraw: true
   homestead.admin.forceunclaim:
+    default: op
+  homestead.admin.bypass.ban:
     default: op
   homestead.operator:
     default: op

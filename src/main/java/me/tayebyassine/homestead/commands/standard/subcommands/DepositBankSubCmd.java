@@ -23,8 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs deposit}) that deposits money from the player's balance
- * into the current region's bank.
+ * Sub-command ({@code /hs deposit}) that deposits money from the player's balance into the current
+ * region's bank.
  */
 public final class DepositBankSubCmd extends SubCommandBuilder {
 

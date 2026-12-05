@@ -9,8 +9,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Fired when a rental configuration field is updated.
- * Contains the old and new values for the changed field.
+ * Fired when a rental configuration field is updated. Contains the old and new values for the changed
+ * field.
  */
 public class RentConfigUpdateEvent extends APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
@@ -29,6 +29,10 @@ public class RentConfigUpdateEvent extends APIEvent {
         this.field = field;
         this.oldValue = oldValue;
         this.newValue = newValue;
+    }
+
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
     }
 
     public @NotNull Region getRegion() {
@@ -53,10 +57,6 @@ public class RentConfigUpdateEvent extends APIEvent {
 
     public @Nullable Object getNewValue() {
         return newValue;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

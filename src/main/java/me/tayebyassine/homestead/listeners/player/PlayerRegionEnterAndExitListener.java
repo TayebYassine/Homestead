@@ -20,8 +20,8 @@ import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
 import me.tayebyassine.homestead.util.minecraft.platform.PlatformBridge;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.weatherandtime.RegionTime;
-import me.tayebyassine.homestead.weatherandtime.RegionWeather;
+import me.tayebyassine.homestead.util.minecraft.time.RegionTime;
+import me.tayebyassine.homestead.util.minecraft.weather.RegionWeather;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -50,9 +50,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Tracks when players enter and leave claimed regions.
- *
- * <p>On entry/exit it enforces bans, passthrough restrictions and claim-fly deactivation, displays
- * the region info message, and applies per-region weather, time, glowing and elytra settings.</p>
  */
 public final class PlayerRegionEnterAndExitListener implements Listener {
     private static final Map<UUID, Long> REGION_ENTRY_MAP = new ConcurrentHashMap<>();
@@ -259,7 +256,8 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
     private static RegionBan findBan(Region region, Player player) {
         RegionBan ban = BanManager.getBannedPlayer(region, player);
 
-        return ban == null || PlayerUtility.isOperator(player) || region.isOwner(player)
+        return ban == null || PlayerUtility.isOperator(player) || player.hasPermission("homestead.admin.bypass.ban")
+                || region.isOwner(player)
                 || WarManager.isPlayerInWar(player, WarManager.findWarByRegion(region.getUniqueId())) ? null : ban;
     }
 

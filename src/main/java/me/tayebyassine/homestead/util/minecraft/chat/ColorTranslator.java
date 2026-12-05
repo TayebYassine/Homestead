@@ -141,6 +141,19 @@ public final class ColorTranslator {
         return out.toString();
     }
 
+    /** Returns the length of the input, ignoring legacy color codes. */
+    public static int lengthWithoutColorCodes(String input) {
+        if (input == null) return 0;
+
+        String stripped = input
+                .replaceAll("[&§]x([&§][0-9A-Fa-f]){6}", "")
+                .replaceAll("[&§]#[0-9A-Fa-f]{6}", "")
+                .replaceAll("[&§]#[0-9A-Fa-f]{3}", "")
+                .replaceAll("[&§][0-9A-Fa-fK-ORk-or]", "");
+
+        return stripped.length();
+    }
+
     public static String preserve(String string) {
         if (string == null) return null;
 
@@ -151,6 +164,21 @@ public final class ColorTranslator {
         return string;
     }
 
+    /**
+     * Converts section-sign colour codes ({@code §c}, {@code §x§r§r§g§g§b§b}, {@code §#rrggbb}) into the
+     * {@code &} form understood by {@link #translate(String)} and {@link #legacyToMiniMessage(String)}.
+     */
+    public static String sectionToAmpersand(String input) {
+        if (input == null || input.indexOf('§') == -1) return input;
+
+        input = input.replaceAll(
+                "§[xX]§([0-9A-Fa-f])§([0-9A-Fa-f])§([0-9A-Fa-f])§([0-9A-Fa-f])§([0-9A-Fa-f])§([0-9A-Fa-f])",
+                "&#$1$2$3$4$5$6"
+        );
+
+        return input.replace('§', '&');
+    }
+
     public static String stripForConsole(String input) {
         if (input == null) return null;
         input = input.replaceAll("<[^>]+>", "");
@@ -159,9 +187,6 @@ public final class ColorTranslator {
 
     /**
      * Checks if the input string contains any MiniMessage tag.
-     *
-     * @param input The string to check
-     * @return {@code true} if the string contains any MiniMessage tag, {@code false} otherwise
      */
     public static boolean containsMiniMessageTag(String input) {
         if (input == null || input.isEmpty()) {

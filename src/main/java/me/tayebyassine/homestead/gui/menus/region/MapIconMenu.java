@@ -27,8 +27,6 @@ import java.util.List;
 
 /**
  * Paginated map icon picker for regions with dynamic map support.
- *
- * <p>Displays available icon options. Selected icon is highlighted with an enchant glint.</p>
  */
 public final class MapIconMenu {
     private static final String MENU_KEY = "map_icon";

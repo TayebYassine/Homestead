@@ -23,6 +23,10 @@ public class RegionOwnerUpdateEvent extends APIEvent {
         this.newOwner = newOwner;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull Region getRegion() {
         return region;
     }
@@ -33,10 +37,6 @@ public class RegionOwnerUpdateEvent extends APIEvent {
 
     public @NotNull OfflinePlayer getNewOwner() {
         return newOwner;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

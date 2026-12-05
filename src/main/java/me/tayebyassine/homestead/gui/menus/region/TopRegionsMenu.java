@@ -22,9 +22,6 @@ import java.util.function.BiConsumer;
 
 /**
  * Paginated top regions leaderboard with sorting and public/private toggle.
- *
- * <p>Sort by bank, chunks, members, creation date, or rating. Operators can toggle between
- * public-only and all regions. Shows the player's selected target region rank.</p>
  */
 public final class TopRegionsMenu {
     private static final String MENU_KEY = "top_regions";

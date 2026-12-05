@@ -34,9 +34,6 @@ import java.util.function.BiConsumer;
 
 /**
  * Rent configuration menu for a region or sub-area.
- *
- * <p>Allows setting price, duration, permanent mode, security deposit, notice-to-vacate, cancel
- * rent, and end rent. Works for both region-level and sub-area-level rent.</p>
  */
 public final class RentConfigMenu {
     private static final String MENU_KEY = "rent_config";

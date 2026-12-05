@@ -9,12 +9,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Thread-safe, in-memory representation of a region's shared storage.
- *
- * <p>Items are stored by slot index and serialized to a Base64-encoded
- * string for persistence. All public methods are synchronized on an
- * internal lock to allow safe concurrent access.
- * </p>
+ * Thread-safe, in-memory representation of a region's shared storage. Items are stored by slot index
+ * and serialized to a Base64-encoded string for persistence.
  */
 public final class SharedStorage {
 
@@ -28,10 +24,7 @@ public final class SharedStorage {
     private boolean complete = true;
 
     /**
-     * Create a new storage with the given capacity.
-     *
-     * @param regionId the unique region ID that owns this storage
-     * @param size     the inventory size (must be a valid Bukkit size)
+     * Creates a new storage with the given capacity.
      */
     public SharedStorage(long regionId, int size) {
         this.regionId = regionId;
@@ -42,10 +35,7 @@ public final class SharedStorage {
 
     /**
      * Deserialise a storage from its Base64-encoded representation.
-     *
-     * @param regionId the unique region ID
-     * @param data     the Base64-encoded storage data
-     * @return the deserialised storage, or what could be read of it; see {@link #isComplete()}
+     * Returns what could be read if the data is corrupt; see {@link #isComplete()}.
      */
     public static SharedStorage deserialize(long regionId, String data) {
         SharedStorage storage = createEmpty(regionId);
@@ -203,10 +193,7 @@ public final class SharedStorage {
     }
 
     /**
-     * Create an empty storage with the default size of 54 slots.
-     *
-     * @param regionId the unique region ID
-     * @return a new empty storage
+     * Creates an empty storage with the default size of 54 slots.
      */
     public static SharedStorage createEmpty(long regionId) {
         return new SharedStorage(regionId, 54);
@@ -214,8 +201,6 @@ public final class SharedStorage {
 
     /**
      * Serialize the storage to a Base64-encoded string for persistence.
-     *
-     * @return the encoded storage data
      */
     public String serialize() {
         synchronized (lock) {
@@ -239,28 +224,21 @@ public final class SharedStorage {
     }
 
     /**
-     * Get the unique region ID that owns this storage.
-     *
-     * @return the region ID
+     * Returns the unique region ID that owns this storage.
      */
     public long getRegionId() {
         return regionId;
     }
 
     /**
-     * Get the inventory size of this storage.
-     *
-     * @return the number of slots
+     * Returns the inventory size of this storage.
      */
     public int getSize() {
         return size;
     }
 
     /**
-     * Get a clone of the item in the given slot.
-     *
-     * @param slot the slot index
-     * @return a clone of the item, or {@code null} if the slot is empty
+     * Returns a clone of the item in the given slot.
      */
     public ItemStack getItem(int slot) {
         synchronized (lock) {
@@ -270,9 +248,7 @@ public final class SharedStorage {
     }
 
     /**
-     * Get a snapshot of all items in this storage.
-     *
-     * @return a map of slot index to cloned item
+     * Returns a snapshot of all items in this storage.
      */
     public Map<Integer, ItemStack> getAllItems() {
         synchronized (lock) {
@@ -285,11 +261,7 @@ public final class SharedStorage {
     }
 
     /**
-     * Set the item in the given slot, replacing any existing item. Air or
-     * {@code null} items are treated as removals.
-     *
-     * @param slot the slot index
-     * @param item the item to place, or {@code null} to clear
+     * Sets the item in the given slot, replacing any existing item.
      */
     public void setItem(int slot, ItemStack item) {
         synchronized (lock) {
@@ -305,9 +277,6 @@ public final class SharedStorage {
 
     /**
      * Take (remove and return) the item in the given slot.
-     *
-     * @param slot the slot index
-     * @return a clone of the removed item, or {@code null} if the slot was empty
      */
     public ItemStack takeItem(int slot) {
         synchronized (lock) {
@@ -317,11 +286,7 @@ public final class SharedStorage {
     }
 
     /**
-     * Place an item into the given slot, removing it if air or
-     * {@code null}.
-     *
-     * @param slot the slot index
-     * @param item the item to place, or {@code null} to clear
+     * Place an item into the given slot, removing it if air or {@code null}.
      */
     public void placeItem(int slot, ItemStack item) {
         synchronized (lock) {
@@ -337,10 +302,6 @@ public final class SharedStorage {
 
     /**
      * Atomically swap the item in the given slot with a new item.
-     *
-     * @param slot    the slot index
-     * @param newItem the item to place, or {@code null} to clear
-     * @return a clone of the previous item, or {@code null} if the slot was empty
      */
     public ItemStack swapItem(int slot, ItemStack newItem) {
         synchronized (lock) {

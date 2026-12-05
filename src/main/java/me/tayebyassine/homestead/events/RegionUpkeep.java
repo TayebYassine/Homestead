@@ -1,6 +1,5 @@
 package me.tayebyassine.homestead.events;
 
-import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
@@ -18,7 +17,7 @@ public final class RegionUpkeep {
     }
 
     /**
-     * Trigger event for: Region Upkeep
+     * Trigger event for: Region Upkeep.
      */
     public static void trigger() {
         RegionPass.run(RegionUpkeep::pass);

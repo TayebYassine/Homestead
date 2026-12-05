@@ -16,8 +16,8 @@ import org.bukkit.entity.Player;
 import java.util.Arrays;
 
 /**
- * Sub-command ({@code /hs chat}) that toggles private region chat or sends a message
- * to the current region's members.
+ * Sub-command ({@code /hs chat}) that toggles private region chat or sends a message to the current
+ * region's members.
  */
 public final class ChatSubCmd extends SubCommandBuilder {
 

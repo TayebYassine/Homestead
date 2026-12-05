@@ -25,6 +25,10 @@ public class WarOwnershipTransferEvent extends APIEvent {
         this.newOwner = newOwner;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull War getWar() {
         return war;
     }
@@ -39,10 +43,6 @@ public class WarOwnershipTransferEvent extends APIEvent {
 
     public @NotNull OfflinePlayer getNewOwner() {
         return newOwner;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

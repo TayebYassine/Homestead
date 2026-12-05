@@ -10,9 +10,6 @@ import org.bukkit.command.PluginCommand;
 
 /**
  * Central registry for all top-level Homestead commands.
- *
- * <p>Every command (and its aliases) is bound to the plugin's {@link org.bukkit.command.CommandExecutor}
- * and {@link org.bukkit.command.TabCompleter} here.</p>
  */
 public final class CommandRegistry {
 
@@ -33,8 +30,6 @@ public final class CommandRegistry {
 
     /**
      * Binds a single command, together with all of its aliases, to the plugin.
-     *
-     * @param command the command to register
      */
     public static void register(CommandBuilder command) {
         PluginCommand bukkitCommand = Homestead.getInstance().getCommand(command.getName());

@@ -6,31 +6,16 @@ import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Tracks the level and experience of a region.
- *
- * <p>Regions accumulate experience through various actions and level up
- * according to a quadratic formula:
- * {@code BASE * level^2 + COEFFICIENT * level + CONSTANT}.</p>
- *
- * <p>When a level-up occurs the region owner receives a notification if
- * they are online.</p>
- */
+/** Tracks the level and experience of a region. */
 public final class Level {
 
-    /**
-     * Quadratic coefficient for the XP formula.
-     */
+    /** Quadratic coefficient for the XP formula. */
     public static final double BASE = 5;
 
-    /**
-     * Linear coefficient for the XP formula.
-     */
+    /** Linear coefficient for the XP formula. */
     public static final double COEFFICIENT = 50;
 
-    /**
-     * Constant term for the XP formula.
-     */
+    /** Constant term for the XP formula. */
     public static final double CONSTANT = 100;
 
     private final long id;
@@ -40,27 +25,14 @@ public final class Level {
     private long experience = 0L;
     private long totalExperience = 0L;
 
-    /**
-     * Create a new level tracker with a generated snowflake ID.
-     *
-     * @param regionId the owning region ID
-     */
+    /** Creates a new level tracker with a generated snowflake ID. */
     public Level(long regionId) {
         this.id = Homestead.getSnowflake().nextId();
         this.regionId = regionId;
         this.createdAt = System.currentTimeMillis();
     }
 
-    /**
-     * Create a level tracker from pre-existing data (deserialization).
-     *
-     * @param id              the snowflake ID
-     * @param regionId        the owning region ID
-     * @param level           the current level
-     * @param experience      the current XP within the level
-     * @param totalExperience the lifetime XP earned
-     * @param createdAt       the creation timestamp
-     */
+    /** Creates a level tracker from pre-existing data (deserialization). */
     public Level(long id, long regionId, int level, long experience, long totalExperience, long createdAt) {
         this.id = id;
         this.regionId = regionId;
@@ -70,119 +42,69 @@ public final class Level {
         this.createdAt = createdAt;
     }
 
-    /**
-     * Calculate the XP required to reach a given level.
-     *
-     * @param level the target level
-     * @return the XP needed, or {@code 0} for negative levels
-     */
+    /** Calculates the XP required to reach a given level. */
     public static long getXpForLevel(int level) {
         if (level < 0) return 0;
         double xp = BASE * Math.pow(level, 2) + (COEFFICIENT * level) + CONSTANT;
         return (long) Math.floor(xp);
     }
 
-    /**
-     * Get the unique snowflake ID.
-     *
-     * @return the level ID
-     */
+    /** Returns the unique snowflake ID. */
     public long getUniqueId() {
         return id;
     }
 
-    /**
-     * Get the creation timestamp.
-     *
-     * @return the epoch-millis timestamp
-     */
+    /** Returns the creation timestamp. */
     public long getCreatedAt() {
         return createdAt;
     }
 
-    /**
-     * Get the owning region ID.
-     *
-     * @return the region ID
-     */
+    /** Returns the owning region ID. */
     public long getRegionId() {
         return regionId;
     }
 
-    /**
-     * Set the owning region ID.
-     *
-     * @param regionId the new region ID
-     */
+    /** Sets the owning region ID. */
     public void setRegionId(long regionId) {
         this.regionId = regionId;
         update();
     }
 
-    /**
-     * Get the parent region from the cache.
-     *
-     * @return the region, or {@code null} if not found
-     */
+    /** Returns the parent region from the cache. */
     public @Nullable Region getRegion() {
         return RegionManager.findRegion(regionId);
     }
 
-    /**
-     * Get the parent region's name safely. Returns {@code "?"} if not
-     * found.
-     *
-     * @return the region name
-     */
+    /** Returns the parent region's name safely. */
     public String getRegionName() {
         Region region = getRegion();
 
         return region == null ? "?" : region.getName();
     }
 
-    /**
-     * Get the current level.
-     *
-     * @return the level
-     */
+    /** Returns the current level. */
     public int getLevel() {
         return level;
     }
 
-    /**
-     * Set the level directly. Resets the current experience to zero.
-     *
-     * @param level the new level (clamped to &ge; 0)
-     */
+    /** Sets the level directly. */
     public void setLevel(int level) {
         this.level = Math.max(0, level);
         this.experience = 0;
         update();
     }
 
-    /**
-     * Get the current experience within the level.
-     *
-     * @return the XP
-     */
+    /** Returns the current experience within the level. */
     public long getExperience() {
         return experience;
     }
 
-    /**
-     * Get the lifetime experience earned.
-     *
-     * @return the total XP
-     */
+    /** Returns the lifetime experience earned. */
     public long getTotalExperience() {
         return totalExperience;
     }
 
-    /**
-     * Get the total XP required to reach the current level from level 0.
-     *
-     * @return the cumulative XP
-     */
+    /** Returns the total XP required to reach the current level from level 0. */
     public long getTotalXpForCurrentLevel() {
         long total = 0;
         for (int i = 0; i < this.level; i++) {
@@ -191,50 +113,30 @@ public final class Level {
         return total;
     }
 
-    /**
-     * Get the XP required for the next level-up.
-     *
-     * @return the XP needed
-     */
+    /** Returns the XP required for the next level-up. */
     public long getXpForNextLevel() {
         return getXpForLevel(this.level);
     }
 
-    /**
-     * Get the XP progress toward the next level.
-     *
-     * @return the current XP within the level
-     */
+    /** Returns the XP progress toward the next level. */
     public long getXpProgress() {
         return this.experience;
     }
 
-    /**
-     * Get the XP remaining until the next level.
-     *
-     * @return the remaining XP
-     */
+    /** Returns the XP remaining until the next level. */
     public long getXpRemaining() {
         long needed = getXpForNextLevel();
         return Math.max(0, needed - this.experience);
     }
 
-    /**
-     * Get the progress percentage toward the next level.
-     *
-     * @return the percentage (0.0 &ndash; 100.0)
-     */
+    /** Returns the progress percentage toward the next level. */
     public double getProgressPercentage() {
         long needed = getXpForNextLevel();
         if (needed == 0) return 100.0;
         return (double) this.experience / needed * 100.0;
     }
 
-    /**
-     * Add experience. Triggers level-up checks.
-     *
-     * @param amount the XP to add (ignored if non-positive)
-     */
+    /** Adds experience. */
     public void addXp(long amount) {
         if (amount <= 0) return;
 
@@ -245,22 +147,14 @@ public final class Level {
         update();
     }
 
-    /**
-     * Set the experience directly. Triggers level-up checks.
-     *
-     * @param experience the new XP value
-     */
+    /** Sets the experience directly. */
     public void setXp(long experience) {
         this.experience = Math.max(0, experience);
         checkLevelUp();
         update();
     }
 
-    /**
-     * Remove experience. Never goes below zero.
-     *
-     * @param amount the XP to remove (ignored if non-positive)
-     */
+    /** Removes experience. */
     public void removeXp(long amount) {
         if (amount <= 0) return;
 
@@ -268,9 +162,7 @@ public final class Level {
         update();
     }
 
-    /**
-     * Reset the level to 0 and clear all experience.
-     */
+    /** Resets the level to 0 and clear all experience. */
     public void reset() {
         this.level = 0;
         this.experience = 0;

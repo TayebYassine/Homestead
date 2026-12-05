@@ -2,11 +2,11 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
+import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionChunk;
-import me.tayebyassine.homestead.flags.WorldRules;
 import io.papermc.paper.entity.Leashable;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
@@ -15,26 +15,23 @@ import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.entity.*;
-import org.bukkit.entity.minecart.HopperMinecart;
-import org.bukkit.entity.minecart.StorageMinecart;
-import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Chest;
-import org.bukkit.block.data.type.Fence;
+import org.bukkit.inventory.PlayerInventory;
 
 import java.util.List;
 
 /**
- * Base class for region protection handlers providing shared permission
- * checking and material classification helpers.
+ * Base class for region protection handlers providing shared permission checking and material
+ * classification helpers.
  */
 public abstract class ProtectionHandler {
 
     protected void checkPlayerFlag(Player player, Chunk chunk, Location location, PlayerFlag flag, Runnable deny) {
         if (!ChunkManager.isChunkClaimed(chunk)
-                && !WorldRules.isPlayerFlagAllowed(chunk.getWorld(), flag)) {
+                && !WildernessFlags.isPlayerFlagAllowed(chunk.getWorld(), flag)) {
             deny.run();
             return;
         }
@@ -50,7 +47,7 @@ public abstract class ProtectionHandler {
                 deny.run();
             }
         } else {
-            if (!WorldRules.isWorldFlagAllowed(chunk.getWorld(), flag)) {
+            if (!WildernessFlags.isWorldFlagAllowed(chunk.getWorld(), flag)) {
                 deny.run();
             }
         }

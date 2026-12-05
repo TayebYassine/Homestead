@@ -9,7 +9,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * A utility class that manages {@link RegionRate}.
+ * Manages {@link RegionRate} entries for regions.
  */
 public final class RateManager {
     private RateManager() {
@@ -17,30 +17,21 @@ public final class RateManager {
     }
 
     /**
-     * Retrieves a specific rating by its unique ID.
-     *
-     * @param id the rating ID
-     * @return the {@link RegionRate}, or {@code null} if not found
+     * Returns the rating with the given ID, or {@code null} if not found.
      */
     public static RegionRate getRate(long id) {
         return Homestead.RATE_CACHE.get(id);
     }
 
     /**
-     * Returns all ratings for a specific region.
-     *
-     * @param region the region
-     * @return list of ratings
+     * Returns all ratings for a region.
      */
     public static List<RegionRate> getRatesOfRegion(Region region) {
         return getRatesOfRegion(region.getUniqueId());
     }
 
     /**
-     * Returns all ratings for a specific region.
-     *
-     * @param regionId the region ID
-     * @return list of ratings
+     * Returns all ratings for a region ID.
      */
     public static List<RegionRate> getRatesOfRegion(long regionId) {
         return Homestead.RATE_CACHE.getAll().stream()
@@ -49,9 +40,7 @@ public final class RateManager {
     }
 
     /**
-     * Returns the number of ratings in the server.
-     *
-     * @return rating count
+     * Returns the total number of ratings.
      */
     public static int getRateCount() {
         return Homestead.RATE_CACHE.getAll().size();
@@ -59,19 +48,13 @@ public final class RateManager {
 
     /**
      * Returns the number of ratings for a region.
-     *
-     * @param region the region
-     * @return rating count
      */
     public static int getRateCount(Region region) {
         return getRateCount(region.getUniqueId());
     }
 
     /**
-     * Returns the number of ratings for a region.
-     *
-     * @param regionId the region ID
-     * @return rating count
+     * Returns the number of ratings for a region ID.
      */
     public static int getRateCount(long regionId) {
         return (int) Homestead.RATE_CACHE.getAll().stream()
@@ -81,22 +64,14 @@ public final class RateManager {
 
 
     /**
-     * Add a rate score from a player to a region.
-     *
-     * @param region the region
-     * @param player the player
-     * @param score  the score; ranging from 0 to 5
+     * Adds a player's score (0 to 5) to a region, replacing any existing score.
      */
     public static void rateRegion(Region region, OfflinePlayer player, int score) {
         rateRegion(region.getUniqueId(), player, score);
     }
 
     /**
-     * Add a rate score from a player to a region.
-     *
-     * @param regionId the region ID
-     * @param player   the player
-     * @param score    the score; ranging from 0 to 5
+     * Adds a player's score (0 to 5) to a region ID, replacing any existing score.
      */
     public static void rateRegion(long regionId, OfflinePlayer player, int score) {
         RegionRate rate = Homestead.RATE_CACHE.getAll().stream()
@@ -110,24 +85,14 @@ public final class RateManager {
     }
 
     /**
-     * Updates an existing rating or creates a new one.
-     *
-     * @param player the player
-     * @param region the region
-     * @param score  the new score
-     * @return {@code true} if an existing rating was updated, {@code false} if a new one was created
+     * Updates an existing rating or creates one, returning {@code true} if it already existed.
      */
     public static boolean updateRating(OfflinePlayer player, Region region, int score) {
         return updateRating(player, region.getUniqueId(), score);
     }
 
     /**
-     * Updates an existing rating or creates a new one.
-     *
-     * @param player   the player
-     * @param regionId the region ID
-     * @param score    the new score
-     * @return {@code true} if an existing rating was updated, {@code false} if a new one was created
+     * Updates an existing rating or creates one, returning {@code true} if it already existed.
      */
     public static boolean updateRating(OfflinePlayer player, long regionId, int score) {
         boolean existed = hasRatedRegion(player, regionId);
@@ -136,20 +101,14 @@ public final class RateManager {
     }
 
     /**
-     * Returns the sum of all rating scores for a region.
-     *
-     * @param region the region
-     * @return total score
+     * Returns the sum of all scores for a region.
      */
     public static int getTotalScore(Region region) {
         return getTotalScore(region.getUniqueId());
     }
 
     /**
-     * Returns the sum of all rating scores for a region.
-     *
-     * @param regionId the region ID
-     * @return total score
+     * Returns the sum of all scores for a region ID.
      */
     public static int getTotalScore(long regionId) {
         return Homestead.RATE_CACHE.getAll().stream()
@@ -159,20 +118,14 @@ public final class RateManager {
     }
 
     /**
-     * Get the average rating of all scores submitted by players.
-     *
-     * @param region the region
-     * @return average rating, or {@code 0.0} if no ratings
+     * Returns the average score for a region, or {@code 0.0} if it has no ratings.
      */
     public static double getAverageRating(Region region) {
         return getAverageRating(region.getUniqueId());
     }
 
     /**
-     * Get the average rating of all scores submitted by players.
-     *
-     * @param regionId the region ID
-     * @return average rating, or {@code 0.0} if no ratings
+     * Returns the average score for a region ID, or {@code 0.0} if it has no ratings.
      */
     public static double getAverageRating(long regionId) {
         List<RegionRate> rates = getRatesOfRegion(regionId);
@@ -183,40 +136,28 @@ public final class RateManager {
     }
 
     /**
-     * Returns the average rating rounded to the nearest integer (useful for star displays).
-     *
-     * @param region the region
-     * @return rounded rating, or {@code 0} if no ratings
+     * Returns the average score rounded to the nearest integer.
      */
     public static int getAverageRatingRounded(Region region) {
         return getAverageRatingRounded(region.getUniqueId());
     }
 
     /**
-     * Returns the average rating rounded to the nearest integer (useful for star displays).
-     *
-     * @param regionId the region ID
-     * @return rounded rating, or {@code 0} if no ratings
+     * Returns the average score rounded to the nearest integer.
      */
     public static int getAverageRatingRounded(long regionId) {
         return (int) Math.round(getAverageRating(regionId));
     }
 
     /**
-     * Returns the mode (most common rating) for a region.
-     *
-     * @param region the region
-     * @return mode score, or {@code 0} if no ratings
+     * Returns the most common score for a region, or {@code 0} if it has no ratings.
      */
     public static int getModeRating(Region region) {
         return getModeRating(region.getUniqueId());
     }
 
     /**
-     * Returns the mode (most common rating) for a region.
-     *
-     * @param regionId the region ID
-     * @return mode score, or {@code 0} if no ratings
+     * Returns the most common score for a region ID, or {@code 0} if it has no ratings.
      */
     public static int getModeRating(long regionId) {
         Map<Integer, Integer> frequency = getRatingDistribution(regionId);
@@ -233,20 +174,14 @@ public final class RateManager {
     }
 
     /**
-     * Returns a distribution map of ratings (score -> count) for a region.
-     *
-     * @param region the region
-     * @return map of score to count
+     * Returns a map of score to count for a region.
      */
     public static Map<Integer, Integer> getRatingDistribution(Region region) {
         return getRatingDistribution(region.getUniqueId());
     }
 
     /**
-     * Returns a distribution map of ratings (score -> count) for a region.
-     *
-     * @param regionId the region ID
-     * @return map of score to count
+     * Returns a map of score to count for a region ID.
      */
     public static Map<Integer, Integer> getRatingDistribution(long regionId) {
         Map<Integer, Integer> distribution = new HashMap<>();
@@ -257,22 +192,14 @@ public final class RateManager {
     }
 
     /**
-     * Returns the percentage of ratings that match a specific score.
-     *
-     * @param region the region
-     * @param score  the score to check
-     * @return percentage from 0.0 to 100.0
+     * Returns the percentage of ratings with the given score, from 0.0 to 100.0.
      */
     public static double getRatingPercentage(Region region, int score) {
         return getRatingPercentage(region.getUniqueId(), score);
     }
 
     /**
-     * Returns the percentage of ratings that match a specific score.
-     *
-     * @param regionId the region ID
-     * @param score    the score to check
-     * @return percentage from 0.0 to 100.0
+     * Returns the percentage of ratings with the given score, from 0.0 to 100.0.
      */
     public static double getRatingPercentage(long regionId, int score) {
         int total = getRateCount(regionId);
@@ -282,10 +209,7 @@ public final class RateManager {
     }
 
     /**
-     * Returns the top-rated regions, sorted by average rating descending.
-     *
-     * @param limit maximum number of results
-     * @return list of top-rated regions
+     * Returns the highest-rated regions, best first.
      */
     public static List<Region> getTopRatedRegions(int limit) {
         return RegionManager.getAll().stream()
@@ -295,10 +219,7 @@ public final class RateManager {
     }
 
     /**
-     * Returns the lowest-rated regions, sorted by average rating ascending.
-     *
-     * @param limit maximum number of results
-     * @return list of lowest-rated regions
+     * Returns the lowest-rated regions, worst first.
      */
     public static List<Region> getLowestRatedRegions(int limit) {
         return RegionManager.getAll().stream()
@@ -308,9 +229,7 @@ public final class RateManager {
     }
 
     /**
-     * Returns all regions that have not received any ratings.
-     *
-     * @return list of unrated regions
+     * Returns all regions that have no ratings.
      */
     public static List<Region> getUnratedRegions() {
         return RegionManager.getAll().stream()
@@ -319,20 +238,14 @@ public final class RateManager {
     }
 
     /**
-     * Returns the average rating a specific player gives across all regions.
-     *
-     * @param player the player
-     * @return average score given, or {@code 0.0} if no ratings
+     * Returns the average score a player gives across all regions, or {@code 0.0} if none.
      */
     public static double getPlayerAverageRating(OfflinePlayer player) {
         return getPlayerAverageRating(player.getUniqueId());
     }
 
     /**
-     * Returns the average rating a specific player gives across all regions.
-     *
-     * @param playerId the player UUID
-     * @return average score given, or {@code 0.0} if no ratings
+     * Returns the average score a player gives across all regions, or {@code 0.0} if none.
      */
     public static double getPlayerAverageRating(UUID playerId) {
         return Homestead.RATE_CACHE.getAll().stream()
@@ -343,20 +256,14 @@ public final class RateManager {
     }
 
     /**
-     * Returns all region IDs that a player has rated.
-     *
-     * @param player the player
-     * @return list of region IDs
+     * Returns the IDs of all regions a player has rated.
      */
     public static List<Long> getRegionsRatedByPlayer(OfflinePlayer player) {
         return getRegionsRatedByPlayer(player.getUniqueId());
     }
 
     /**
-     * Returns all region IDs that a player has rated.
-     *
-     * @param playerId the player UUID
-     * @return list of region IDs
+     * Returns the IDs of all regions a player has rated.
      */
     public static List<Long> getRegionsRatedByPlayer(UUID playerId) {
         return Homestead.RATE_CACHE.getAll().stream()
@@ -367,11 +274,7 @@ public final class RateManager {
     }
 
     /**
-     * Checks if a player has rated a region.
-     *
-     * @param player the player
-     * @param region the region
-     * @return {@code true} if the player has rated the region
+     * Checks whether a player has rated a region.
      */
     public static boolean hasRatedRegion(OfflinePlayer player, Region region) {
         return hasRatedRegion(player, region.getUniqueId());
@@ -379,10 +282,6 @@ public final class RateManager {
 
     /**
      * Checks if a player has rated a region.
-     *
-     * @param player   the player
-     * @param regionId the region ID
-     * @return {@code true} if the player has rated the region
      */
     public static boolean hasRatedRegion(OfflinePlayer player, long regionId) {
         return Homestead.RATE_CACHE.getAll().stream()
@@ -391,10 +290,6 @@ public final class RateManager {
 
     /**
      * Checks if a player has rated a region using UUID only.
-     *
-     * @param playerId the player UUID
-     * @param regionId the region ID
-     * @return {@code true} if the player has rated the region
      */
     public static boolean hasRatedRegion(UUID playerId, long regionId) {
         return Homestead.RATE_CACHE.getAll().stream()
@@ -403,10 +298,6 @@ public final class RateManager {
 
     /**
      * Retrieves a player's specific rating for a region.
-     *
-     * @param player the player
-     * @param region the region
-     * @return the {@link RegionRate}, or {@code null} if not found
      */
     public static RegionRate getPlayerRate(OfflinePlayer player, Region region) {
         return getPlayerRate(player, region.getUniqueId());
@@ -414,10 +305,6 @@ public final class RateManager {
 
     /**
      * Retrieves a player's specific rating for a region.
-     *
-     * @param player   the player
-     * @param regionId the region ID
-     * @return the {@link RegionRate}, or {@code null} if not found
      */
     public static RegionRate getPlayerRate(OfflinePlayer player, long regionId) {
         return Homestead.RATE_CACHE.getAll().stream()
@@ -428,10 +315,6 @@ public final class RateManager {
 
     /**
      * Deletes a specific player's rating for a region.
-     *
-     * @param player the player
-     * @param region the region
-     * @return {@code true} if a rating was found and deleted
      */
     public static boolean deletePlayerRating(OfflinePlayer player, Region region) {
         return deletePlayerRating(player, region.getUniqueId());
@@ -439,10 +322,6 @@ public final class RateManager {
 
     /**
      * Deletes a specific player's rating for a region.
-     *
-     * @param player   the player
-     * @param regionId the region ID
-     * @return {@code true} if a rating was found and deleted
      */
     public static boolean deletePlayerRating(OfflinePlayer player, long regionId) {
         RegionRate rate = getPlayerRate(player, regionId);
@@ -453,9 +332,6 @@ public final class RateManager {
 
     /**
      * Deletes all ratings submitted by a specific player.
-     *
-     * @param player the player
-     * @return the number of ratings deleted
      */
     public static int deleteAllRatingsByPlayer(OfflinePlayer player) {
         return deleteAllRatingsByPlayer(player.getUniqueId());
@@ -463,9 +339,6 @@ public final class RateManager {
 
     /**
      * Deletes all ratings submitted by a specific player.
-     *
-     * @param playerId the player UUID
-     * @return the number of ratings deleted
      */
     public static int deleteAllRatingsByPlayer(UUID playerId) {
         List<Long> toRemove = Homestead.RATE_CACHE.getAll().stream()
@@ -480,18 +353,14 @@ public final class RateManager {
     }
 
     /**
-     * Delete all ratings sent to this region.
-     *
-     * @param region the region
+     * Deletes all ratings sent to this region.
      */
     public static void deleteAll(Region region) {
         deleteAll(region.getUniqueId());
     }
 
     /**
-     * Delete all ratings sent to this region.
-     *
-     * @param regionId the region ID
+     * Deletes all ratings sent to this region.
      */
     public static void deleteAll(long regionId) {
         List<Long> toRemove = Homestead.RATE_CACHE.getAll().stream()
@@ -505,9 +374,7 @@ public final class RateManager {
     }
 
     /**
-     * Deletes every rating in the cache. Use with caution.
-     *
-     * @return the number of ratings deleted
+     * Deletes every rating in the cache.
      */
     public static int deleteAllRatings() {
         List<Long> ids = Homestead.RATE_CACHE.getAll().stream()
@@ -521,10 +388,8 @@ public final class RateManager {
     }
 
     /**
-     * Removes all ratings whose region no longer exists. A player whose name is not
-     * known now may be known again later.
-     *
-     * @return number of corrupted ratings removed
+     * Removes all ratings whose region no longer exists; a player whose name is not known now may be known
+     * again later.
      */
     public static int cleanupInvalidRatings() {
         List<Long> toRemove = new ArrayList<>();

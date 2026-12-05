@@ -30,18 +30,9 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
- * A session that waits for a player to type text input in chat.
- *
- * <p>Sessions are created via the {@link Builder} and automatically
- * register as a Bukkit {@link Listener} to intercept the next chat
- * message. The session supports configurable prompt display (chat,
- * title, or action bar), input validation, a cancel keyword, and an
- * automatic timeout.
- * </p>
- *
- * <p>Only one session can be active per player at a time; creating a new
- * session replaces any previous one.
- * </p>
+ * A session that waits for a player to type text input in chat. Sessions are created via the
+ * {@link Builder} and automatically register as a Bukkit {@link Listener} to intercept the next chat
+ * message.
  */
 public final class PlayerInputSession implements Listener {
 
@@ -110,21 +101,14 @@ public final class PlayerInputSession implements Listener {
     }
 
     /**
-     * Check whether the given player is currently waiting for input.
-     *
-     * @param player the player to check
-     * @return {@code true} if an active input session exists for the player
+     * Checks whether the given player is currently waiting for input.
      */
     public static boolean isWaitingForInput(Player player) {
         return SESSIONS.containsKey(player.getUniqueId());
     }
 
     /**
-     * Create a new builder for a player input session.
-     *
-     * @param plugin the plugin instance
-     * @param player the player to request input from
-     * @return a new builder instance
+     * Creates a new builder for a player input session.
      */
     public static Builder builder(Homestead plugin, Player player) {
         return new Builder(plugin, player);
@@ -184,8 +168,7 @@ public final class PlayerInputSession implements Listener {
     }
 
     /**
-     * A builder for constructing {@link PlayerInputSession} instances with
-     * a fluent API.
+     * A builder for constructing {@link PlayerInputSession} instances with a fluent API.
      */
     public static final class Builder {
 
@@ -205,10 +188,7 @@ public final class PlayerInputSession implements Listener {
         }
 
         /**
-         * Set the callback invoked with the player's input.
-         *
-         * @param callback the callback receiving the player and their input
-         * @return this builder
+         * Sets the callback invoked with the player's input.
          */
         public Builder callback(BiConsumer<Player, String> callback) {
             this.callback = callback;
@@ -216,11 +196,7 @@ public final class PlayerInputSession implements Listener {
         }
 
         /**
-         * Set a validator that filters acceptable input. The session is
-         * only forwarded to the callback when this returns {@code true}.
-         *
-         * @param validator the input validator
-         * @return this builder
+         * Sets a validator that filters acceptable input.
          */
         public Builder validator(Function<String, Boolean> validator) {
             this.validator = validator;
@@ -228,7 +204,7 @@ public final class PlayerInputSession implements Listener {
         }
 
         /**
-         * Set a condition that is checked again when the player answers.
+         * Sets a condition that is checked again when the player answers.
          */
         public Builder requires(BooleanSupplier requirement) {
             this.requirement = requirement;
@@ -236,10 +212,7 @@ public final class PlayerInputSession implements Listener {
         }
 
         /**
-         * Set a callback invoked when the player types "cancel".
-         *
-         * @param onCancel the cancel callback
-         * @return this builder
+         * Sets a callback invoked when the player types "cancel".
          */
         public Builder onCancel(Consumer<Player> onCancel) {
             this.onCancel = onCancel;
@@ -247,10 +220,7 @@ public final class PlayerInputSession implements Listener {
         }
 
         /**
-         * Set the prompt ID used to look up the display message.
-         *
-         * @param promptId the prompt identifier
-         * @return this builder
+         * Sets the prompt ID used to look up the display message.
          */
         public Builder prompt(int promptId) {
             this.promptId = promptId;
@@ -258,11 +228,7 @@ public final class PlayerInputSession implements Listener {
         }
 
         /**
-         * Set the prompt ID and placeholder values for the display message.
-         *
-         * @param promptId          the prompt identifier
-         * @param promptPlaceholder the placeholder values to apply
-         * @return this builder
+         * Sets the prompt ID and placeholder values for the display message.
          */
         public Builder prompt(int promptId, Placeholder promptPlaceholder) {
             this.promptId = promptId;
@@ -271,11 +237,7 @@ public final class PlayerInputSession implements Listener {
         }
 
         /**
-         * Set the timeout in seconds before the session is automatically
-         * destroyed.
-         *
-         * @param seconds the timeout duration
-         * @return this builder
+         * Sets the timeout in seconds before the session is automatically destroyed.
          */
         public Builder timeout(int seconds) {
             this.timeoutSeconds = seconds;
@@ -283,11 +245,7 @@ public final class PlayerInputSession implements Listener {
         }
 
         /**
-         * Build the session. A callback must have been set via
-         * {@link #callback(BiConsumer)}.
-         *
-         * @return the new player input session
-         * @throws IllegalStateException if no callback was set
+         * Builds the session.
          */
         public PlayerInputSession build() {
             if (callback == null) {

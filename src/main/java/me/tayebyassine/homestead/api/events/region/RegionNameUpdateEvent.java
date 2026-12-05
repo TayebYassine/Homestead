@@ -21,6 +21,10 @@ public class RegionNameUpdateEvent extends APIEvent {
         this.newName = newName;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull Region getRegion() {
         return region;
     }
@@ -31,10 +35,6 @@ public class RegionNameUpdateEvent extends APIEvent {
 
     public @NotNull String getNewName() {
         return newName;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

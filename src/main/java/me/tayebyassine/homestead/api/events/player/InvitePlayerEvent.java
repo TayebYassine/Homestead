@@ -19,16 +19,16 @@ public class InvitePlayerEvent extends me.tayebyassine.homestead.api.events.APIE
         this.target = target;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull Region getRegion() {
         return region;
     }
 
     public @NotNull OfflinePlayer getInvitedPlayer() {
         return target;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

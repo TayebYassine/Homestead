@@ -1,12 +1,7 @@
 package me.tayebyassine.homestead.gui.menus.region;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.api.events.region.RegionDeleteEvent;
-import me.tayebyassine.homestead.api.events.region.RegionNameUpdateEvent;
-import me.tayebyassine.homestead.api.events.region.RegionDisplaynameUpdateEvent;
-import me.tayebyassine.homestead.api.events.region.RegionDescriptionUpdateEvent;
-import me.tayebyassine.homestead.api.events.region.RegionLocationUpdateEvent;
-import me.tayebyassine.homestead.api.events.region.RegionOwnerUpdateEvent;
+import me.tayebyassine.homestead.api.events.region.*;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.Menu;
@@ -38,10 +33,6 @@ import java.util.function.BiConsumer;
 
 /**
  * Region miscellaneous settings menu.
- *
- * <p>Provides region rename, display name, description, set spawn, transfer ownership, dynamic map
- * config (color/icon), and delete region actions. Delete requires shift+right-click twice within
- * 6 seconds for confirmation.</p>
  */
 public final class MiscellaneousSettingsMenu {
     private static final String MENU_KEY = "miscellaneous_settings";

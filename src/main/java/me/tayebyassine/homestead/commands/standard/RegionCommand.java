@@ -10,8 +10,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Main player command ({@code /region}, {@code /rg}, {@code /hs}, {@code /homestead})
- * exposing every region management sub-command.
+ * Main player command ({@code /region}, {@code /rg}, {@code /hs}, {@code /homestead}) exposing every
+ * region management sub-command.
  */
 public final class RegionCommand extends CommandBuilder {
 

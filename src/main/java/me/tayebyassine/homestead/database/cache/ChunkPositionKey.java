@@ -6,8 +6,8 @@ public record ChunkPositionKey(UUID worldId, int x, int z) {
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof ChunkPositionKey c) {
-            return c.x() == this.x && c.z() == this.z && c.worldId().equals(this.worldId);
+        if (obj instanceof ChunkPositionKey(UUID id, int x1, int z1)) {
+            return x1 == this.x && z1 == this.z && id.equals(this.worldId);
         }
         return false;
     }

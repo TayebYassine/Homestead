@@ -4,8 +4,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.block.SignChangeEvent;
 
 /**
- * Abstraction layer for API calls that exist on Paper (Adventure) but differ
- * on Spigot.
+ * Abstraction layer for API calls that exist on Paper (Adventure) but differ on Spigot.
  */
 public interface IPlatformBridge {
 

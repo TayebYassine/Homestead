@@ -25,9 +25,6 @@ import java.util.List;
 
 /**
  * Per-member control flag configuration menu.
- *
- * <p>Allows the region owner/operator to toggle control flags (e.g., {@link ControlFlag#MANAGE_SUBAREAS},
- * {@link ControlFlag#UNTRUST_PLAYERS}) for a specific member.</p>
  */
 public final class MemberControlFlagsMenu {
     private static final String MENU_KEY = "region_member_control_flags";
@@ -35,7 +32,7 @@ public final class MemberControlFlagsMenu {
     public MemberControlFlagsMenu(Player player, Region region, RegionMember member) {
         List<ItemStack> items = new ArrayList<>();
 
-        for (String flagString : ControlFlag.getFlags()) {
+        for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(ControlFlag.getFlags())) {
             boolean value = FlagCalculator.isFlagSet(member.getControlFlags(), ControlFlag.parse(flagString));
             items.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
         }
@@ -78,7 +75,7 @@ public final class MemberControlFlagsMenu {
             return;
         }
 
-        String flagString = ControlFlag.getFlags().get(context.index());
+        String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(ControlFlag.getFlags()).get(context.index());
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
             Messages.send(player, "commands.flags.9");

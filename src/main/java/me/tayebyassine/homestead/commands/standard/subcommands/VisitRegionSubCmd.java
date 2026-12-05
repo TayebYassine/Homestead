@@ -23,8 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs visit}) that teleports to a region's welcome sign or spawn,
- * or opens the welcome signs menu when no region is specified.
+ * Sub-command ({@code /hs visit}) that teleports to a region's welcome sign or spawn, or opens the
+ * welcome signs menu when no region is specified.
  */
 public final class VisitRegionSubCmd extends SubCommandBuilder {
 

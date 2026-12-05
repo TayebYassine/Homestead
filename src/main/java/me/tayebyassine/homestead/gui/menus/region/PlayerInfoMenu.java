@@ -11,9 +11,6 @@ import org.bukkit.entity.Player;
 
 /**
  * Read-only player information display.
- *
- * <p>Shows target player's region count, name, online status, balance, ping, join date, owned
- * regions, and trusted regions.</p>
  */
 public final class PlayerInfoMenu {
     private static final String MENU_KEY = "player_info";

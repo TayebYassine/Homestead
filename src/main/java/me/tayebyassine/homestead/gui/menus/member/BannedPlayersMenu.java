@@ -26,12 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/**
- * Paginated banned players list for a region.
- *
- * <p>Left-click unbans a player. Includes "ban player" (text input) and "unban all" action
- * buttons.</p>
- */
+/** Paginated banned players list for a region. */
 public final class BannedPlayersMenu {
     private static final String MENU_KEY = "region_banned_players";
     private List<RegionBan> bannedPlayers;

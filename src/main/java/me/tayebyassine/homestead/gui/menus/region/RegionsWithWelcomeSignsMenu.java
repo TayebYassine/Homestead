@@ -19,11 +19,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Paginated list of regions with welcome signs.
- *
- * <p>Allows players to browse and teleport to regions that have set a welcome sign location.</p>
- */
+/** Paginated list of regions with welcome signs. */
 public final class RegionsWithWelcomeSignsMenu {
     private static final String MENU_KEY = "regions_with_welcome_signs";
 

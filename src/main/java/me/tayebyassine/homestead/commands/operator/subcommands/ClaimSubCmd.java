@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Admin sub-command ({@code /hsadmin claim}) that claims a square area of chunks
- * for any region, centered on the player's position or on given chunk coordinates.
+ * Admin sub-command ({@code /hsadmin claim}) that claims a square area of chunks for any region,
+ * centered on the player's position or on given chunk coordinates.
  */
 public final class ClaimSubCmd extends SubCommandBuilder {
 

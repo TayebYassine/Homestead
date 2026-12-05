@@ -114,11 +114,13 @@ class ProjectileTest extends LandFixture {
         assertFalse(changes(arrow(visitor, true), Material.OAK_PLANKS, OWN), "any other block");
         flags(visitor, PlayerFlag.BREAK_BLOCKS);
         assertTrue(changes(arrow(visitor, true), Material.OAK_PLANKS, OWN));
-        for (Entity entity : List.of(entity(Enderman.class, OWN), arrow(entity(Skeleton.class, OWN), true))) {
+        Map<Entity, WorldFlag> changers = Map.of(entity(Enderman.class, OWN), WorldFlag.ENTITY_GRIEFING,
+                arrow(entity(Skeleton.class, OWN), true), WorldFlag.PROJECTILES);
+        changers.forEach((entity, flag) -> {
             assertFalse(changes(entity, Material.TNT, OWN));
-            allow(region, WorldFlag.ENTITY_GRIEFING);
+            allow(region, flag);
             assertTrue(changes(entity, Material.TNT, OWN));
             allow(region);
-        }
+        });
     }
 }

@@ -14,9 +14,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Sub-command ({@code /hs set}) that selects a region as the current target.
- */
+/** Sub-command ({@code /hs set}) that selects a region as the current target. */
 public final class SetRegionSubCmd extends SubCommandBuilder {
 
     public SetRegionSubCmd() {

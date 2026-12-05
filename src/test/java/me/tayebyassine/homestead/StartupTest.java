@@ -84,15 +84,15 @@ class StartupTest {
     void stored() throws Exception {
         start();
         Fixture.imported(false);
-        Homestead.database = Database.open(Driver.SQLITE, null);
+        Homestead.DATABASE = Database.open(Driver.SQLITE, null);
         fill();
-        Homestead.database.exportFromCache();
-        Homestead.database.closeConnection();
+        Homestead.DATABASE.exportFromCache();
+        Homestead.DATABASE.closeConnection();
         assertEquals(1, regions("a.db"));
         messages.close();
         start();
         Database.clearCaches();
-        Homestead.database = null;
+        Homestead.DATABASE = null;
         ProtectionMode.enableAutomatic();
         assertTrue(ProtectionMode.isEnabled());
     }
@@ -112,7 +112,7 @@ class StartupTest {
         messages.close();
         ProtectionMode.end();
         ProtectionMode.clearManualOverride();
-        Homestead.database = null;
+        Homestead.DATABASE = null;
     }
 
     private void reconnect() throws Exception {
@@ -133,11 +133,11 @@ class StartupTest {
             reconnect();
             tickets.verify(() -> PersistentChunkTicket.addPersistent(Mockito.any(), Mockito.any(World.class), Mockito.eq(0), Mockito.eq(0)));
         }
-        assertNotNull(Homestead.database);
+        assertNotNull(Homestead.DATABASE);
         assertTrue(Database.isImported());
         assertEquals(1, Homestead.REGION_CACHE.size());
         assertFalse(ProtectionMode.isEnabled());
-        Homestead.database.exportFromCache();
+        Homestead.DATABASE.exportFromCache();
         assertEquals(1, regions("a.db"));
         // It can still be turned on by itself later.
         ProtectionMode.enableAutomatic();
@@ -148,7 +148,7 @@ class StartupTest {
     void failedReconnectKeepsProtectionModeAndDeletesNothing() throws Exception {
         use("missing/folder/a.db");
         reconnect();
-        assertNull(Homestead.database);
+        assertNull(Homestead.DATABASE);
         assertFalse(Database.isImported());
         assertTrue(ProtectionMode.isEnabled());
         use("a.db");
@@ -163,7 +163,7 @@ class StartupTest {
         reconnect();
         assertTrue(ProtectionMode.isEnabled());
         assertEquals(2, Homestead.REGION_CACHE.size());
-        Homestead.database.exportFromCache();
+        Homestead.DATABASE.exportFromCache();
         assertEquals(2, regions("a.db"));
     }
 
@@ -225,7 +225,7 @@ class StartupTest {
             assertTrue(go.await(10, TimeUnit.SECONDS));
             return file;
         }).thenAnswer(call -> {
-            before[0] = spyConnection(Homestead.database);
+            before[0] = spyConnection(Homestead.DATABASE);
             Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
             return file;
         }).thenReturn(file);
@@ -261,10 +261,10 @@ class StartupTest {
         latches[1].countDown();
         first.join(5000);
         stop.join(5000);
-        assertNotNull(Homestead.database);
+        assertNotNull(Homestead.DATABASE);
         java.lang.reflect.Field closed = Database.class.getDeclaredField("closed");
         closed.setAccessible(true);
-        assertTrue(closed.getBoolean(Homestead.database));
+        assertTrue(closed.getBoolean(Homestead.DATABASE));
         assertEquals(1, regions("a.db"));
     }
 
@@ -414,7 +414,7 @@ class StartupTest {
     @Test
     void aConnectionThatWasClearedIsClosed() throws Exception {
         reconnect();
-        ConnectionSource before = spyConnection(Homestead.database);
+        ConnectionSource before = spyConnection(Homestead.DATABASE);
         Database.clearCaches();
         reconnect();
         Mockito.verify(before).closeQuietly();
@@ -424,12 +424,12 @@ class StartupTest {
     @Test
     void aFailedExportReplacesTheConnection() throws Exception {
         reconnect();
-        Database before = Homestead.database;
+        Database before = Homestead.DATABASE;
         refuseWrites();
         Homestead.REGION_CACHE.get(1000L).setName("changed");
         store();
-        assertNotNull(Homestead.database);
-        assertNotSame(before, Homestead.database);
+        assertNotNull(Homestead.DATABASE);
+        assertNotSame(before, Homestead.DATABASE);
     }
 
     @Test
@@ -443,18 +443,18 @@ class StartupTest {
     @Test
     void errorsDoNotEndAStop() throws Exception {
         reconnect();
-        Homestead.database = Mockito.spy(Homestead.database);
-        Mockito.doThrow(new NoClassDefFoundError("test")).when(Homestead.database).exportFromCache();
+        Homestead.DATABASE = Mockito.spy(Homestead.DATABASE);
+        Mockito.doThrow(new NoClassDefFoundError("test")).when(Homestead.DATABASE).exportFromCache();
         Mockito.when(config.getString("database.sqlite")).thenThrow(new NoClassDefFoundError("test"));
         assertEquals(1, stopWithoutDatabase(400).size());
 
         Fixture.imported(true);
         Homestead.REGION_CACHE.putOrUpdate(new Region(1000, "a", new UUID(0, 1), 1));
-        Homestead.database = Mockito.mock(Database.class);
-        Mockito.doThrow(new NoClassDefFoundError("test")).when(Homestead.database).exportFromCache();
+        Homestead.DATABASE = Mockito.mock(Database.class);
+        Mockito.doThrow(new NoClassDefFoundError("test")).when(Homestead.DATABASE).exportFromCache();
         try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class,
                 (database, context) -> Mockito.doThrow(new NoClassDefFoundError("test")).when(database).exportFromCache())) {
-            Database stopped = Homestead.database;
+            Database stopped = Homestead.DATABASE;
             assertDoesNotThrow(() -> stopWithoutDatabase(0));
             assertEquals(1, made.constructed().size());
             Mockito.verify(stopped).closeConnection();
@@ -479,7 +479,7 @@ class StartupTest {
     void aStopThatCannotStoreWritesANewFile() throws Exception {
         for (int round = 1; round <= 2; round++) {
             if (round == 1) reconnect();
-            else Homestead.database = Database.open(Driver.SQLITE, null);
+            else Homestead.DATABASE = Database.open(Driver.SQLITE, null);
             Homestead.REGION_CACHE.get(1000L).setBank(5);
             refuseWrites();
             List<String> lines = new java.util.ArrayList<>();
@@ -498,7 +498,7 @@ class StartupTest {
 
         // The next start reads it.
         use(newFiles().getLast());
-        Homestead.database = Database.open(Driver.SQLITE, null);
+        Homestead.DATABASE = Database.open(Driver.SQLITE, null);
         assertEquals("changed", Homestead.REGION_CACHE.get(1000L).getName());
         assertEquals(5, Homestead.REGION_CACHE.get(1000L).getBank());
         assertEquals(1, Homestead.CHUNK_CACHE.size());
@@ -552,8 +552,8 @@ class StartupTest {
         new Database(Driver.SQLITE).closeConnection();
         sql("b.db", "CREATE TRIGGER no BEFORE INSERT ON regions WHEN NEW.id > 0 BEGIN SELECT RAISE(ABORT, 'no'); END");
         Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
-        Homestead.database = Mockito.mock(Database.class);
-        Mockito.when(Homestead.database.getProvider()).thenReturn(Driver.MARIADB);
+        Homestead.DATABASE = Mockito.mock(Database.class);
+        Mockito.when(Homestead.DATABASE.getProvider()).thenReturn(Driver.MARIADB);
         Runnable task = exportCommand();
         List<String> lines = new java.util.ArrayList<>();
         try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
@@ -566,7 +566,7 @@ class StartupTest {
     @Test
     void theStopDoesNotWaitForADeadConnection() throws Exception {
         reconnect();
-        Homestead.database.exportFromCache();
+        Homestead.DATABASE.exportFromCache();
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
         set(Database.class, "shutdownWaitMillis", 500);
         CountDownLatch[] latches = slowConnection();
@@ -659,7 +659,7 @@ class StartupTest {
         CommandSender sender = Mockito.mock(CommandSender.class);
         assertTrue(Database.refusesChanges(sender));
         Mockito.verify(sender).sendMessage(Database.UNSAVED_FILES_MESSAGE);
-        Homestead.database.exportFromCache();
+        Homestead.DATABASE.exportFromCache();
 
         java.nio.file.Files.move(file, folder.resolve("seen.db"));
         assertFalse(Database.acceptsChanges());
@@ -676,7 +676,7 @@ class StartupTest {
         String file = stopWithoutDatabase(0).getFirst();
         allowWrites();
         assertEquals("a", name("a.db"));
-        Homestead.database = Database.open(Driver.SQLITE, null);
+        Homestead.DATABASE = Database.open(Driver.SQLITE, null);
         return file;
     }
 
@@ -699,7 +699,7 @@ class StartupTest {
         }
         java.nio.file.Files.move(path, used);
         // start the server
-        Homestead.database = Database.open(Driver.SQLITE, null);
+        Homestead.DATABASE = Database.open(Driver.SQLITE, null);
         look();
         assertTrue(Database.acceptsChanges());
         assertEquals("changed", Homestead.REGION_CACHE.get(1000L).getName());
@@ -721,14 +721,14 @@ class StartupTest {
         disable();
 
         use(file);
-        Homestead.database = Database.open(Driver.SQLITE, null);
+        Homestead.DATABASE = Database.open(Driver.SQLITE, null);
         List<String> lines = look();
         assertTrue(lines.stream().anyMatch(line -> line.startsWith("The plugin uses this file now.")), lines.toString());
         assertFalse(Database.acceptsChanges());
         assertEquals("changed", Homestead.REGION_CACHE.get(1000L).getName());
 
-        Homestead.database = Mockito.spy(Homestead.database);
-        Mockito.when(Homestead.database.getProvider()).thenReturn(Driver.MARIADB);
+        Homestead.DATABASE = Mockito.spy(Homestead.DATABASE);
+        Mockito.when(Homestead.DATABASE.getProvider()).thenReturn(Driver.MARIADB);
         use("a.db");
         exportCommand().run();
         assertEquals("changed", name("a.db"));
@@ -738,7 +738,7 @@ class StartupTest {
         java.nio.file.Files.move(path.toPath(), folder.resolve("other/" + file));
 
         use("a.db");
-        Homestead.database = Database.open(Driver.SQLITE, null);
+        Homestead.DATABASE = Database.open(Driver.SQLITE, null);
         look();
         assertTrue(Database.acceptsChanges());
         assertEquals("changed", Homestead.REGION_CACHE.get(1000L).getName());
@@ -798,7 +798,7 @@ class StartupTest {
         reconnect();
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
         for (Runnable pass : passes) {
-            Homestead.database = Mockito.mock(Database.class);
+            Homestead.DATABASE = Mockito.mock(Database.class);
             CountDownLatch inside = new CountDownLatch(1), go = new CountDownLatch(1);
             java.util.concurrent.atomic.AtomicInteger asked = new java.util.concurrent.atomic.AtomicInteger();
             regions(() -> {
@@ -812,7 +812,7 @@ class StartupTest {
             Thread stop = thread(this::disable);
             stop.join(500);
             assertTrue(stop.isAlive(), "did not wait");
-            Mockito.verifyNoInteractions(Homestead.database);
+            Mockito.verifyNoInteractions(Homestead.DATABASE);
             go.countDown();
             stop.join(5000);
             running.join(5000);
@@ -873,7 +873,7 @@ class StartupTest {
         assertEquals(7, Homestead.REGION_CACHE.get(1000L).getBank());
         assertEquals(java.util.Set.of(1001L, 1003L), Homestead.CHUNK_CACHE.keySet(), "only the row without a region goes");
         assertEquals(1, lines.stream().filter(line -> line.startsWith("1 owners or members") && line.contains(" 5 chunks, homes or signs")).count(), lines.toString());
-        Homestead.database.exportFromCache();
+        Homestead.DATABASE.exportFromCache();
         try (Connection c = DriverManager.getConnection(url("a.db")); Statement s = c.createStatement();
              ResultSet r = s.executeQuery("SELECT location, welcomeSign FROM regions")) {
             assertTrue(r.next());
@@ -921,13 +921,13 @@ class StartupTest {
     void aFailedExportIsTriedAgainSoon() throws Exception {
         reconnect();
         Homestead plugin = Homestead.getInstance();
-        Homestead.database = Mockito.spy(Homestead.database);
-        Mockito.doThrow(new SQLException("gone")).when(Homestead.database).exportFromCache();
-        Database failing = Homestead.database;
+        Homestead.DATABASE = Mockito.spy(Homestead.DATABASE);
+        Mockito.doThrow(new SQLException("gone")).when(Homestead.DATABASE).exportFromCache();
+        Database failing = Homestead.DATABASE;
         ArgumentCaptor<Runnable> again = ArgumentCaptor.forClass(Runnable.class);
         ArgumentCaptor<Integer> seconds = ArgumentCaptor.forClass(Integer.class);
         for (int i = 0; i < 3; i++) {
-            Homestead.database = failing;
+            Homestead.DATABASE = failing;
             if (i == 0) store();
             else again.getValue().run();
             Mockito.verify(plugin, Mockito.times(Math.min(i + 1, 2))).runAsyncTaskLater(again.capture(), seconds.capture());
@@ -940,7 +940,7 @@ class StartupTest {
         again.getValue().run();
         assertTrue(Database.acceptsChanges());
         Mockito.verify(plugin, Mockito.times(2)).runAsyncTaskLater(Mockito.any(), Mockito.anyInt());
-        Homestead.database = failing;
+        Homestead.DATABASE = failing;
         store();
         Mockito.verify(plugin, Mockito.times(2)).runAsyncTaskLater(Mockito.any(), Mockito.eq(10));
     }
@@ -1003,7 +1003,7 @@ class StartupTest {
     @Test
     void theStopDoesNotWaitLongForAPass() throws Exception {
         reconnect();
-        Homestead.database = Mockito.mock(Database.class);
+        Homestead.DATABASE = Mockito.mock(Database.class);
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
         CountDownLatch inside = new CountDownLatch(1), go = new CountDownLatch(1);
         regions(() -> {
@@ -1027,8 +1027,8 @@ class StartupTest {
     @Test
     void aStopTriesAgainBeforeItWritesANewFile() throws Exception {
         reconnect();
-        Homestead.database = Mockito.spy(Homestead.database);
-        Mockito.doThrow(new SQLException("gone")).when(Homestead.database).exportFromCache();
+        Homestead.DATABASE = Mockito.spy(Homestead.DATABASE);
+        Mockito.doThrow(new SQLException("gone")).when(Homestead.DATABASE).exportFromCache();
         assertTrue(stopWithoutDatabase(2000).isEmpty());
         try (Connection c = DriverManager.getConnection(url("a.db")); Statement s = c.createStatement();
              ResultSet r = s.executeQuery("SELECT name FROM regions")) {
@@ -1044,7 +1044,7 @@ class StartupTest {
 
     @Test
     void aStopBeforeTheImportWritesNoFile() throws Exception {
-        Homestead.database = new Database(Driver.SQLITE);
+        Homestead.DATABASE = new Database(Driver.SQLITE);
         assertTrue(stopWithoutDatabase(0).isEmpty());
         assertEquals(1, regions("a.db"));
     }
@@ -1073,7 +1073,7 @@ class StartupTest {
 
     @Test
     void disableWithADatabaseThatWasNeverImportedDeletesNothing() throws Exception {
-        Homestead.database = new Database(Driver.SQLITE);
+        Homestead.DATABASE = new Database(Driver.SQLITE);
         Homestead.REGION_CACHE.clear();
         disable();
         assertEquals(1, regions("a.db"));
@@ -1147,8 +1147,8 @@ class StartupTest {
     @Test
     void exportCommandWorksOffTheMainThreadAndClosesTheConnection() throws Exception {
         reconnect();
-        Homestead.database = Mockito.mock(Database.class);
-        Mockito.when(Homestead.database.getProvider()).thenReturn(Driver.MARIADB);
+        Homestead.DATABASE = Mockito.mock(Database.class);
+        Mockito.when(Homestead.DATABASE.getProvider()).thenReturn(Driver.MARIADB);
         use("b.db");
         Runnable task = exportCommand();
         assertFalse(java.nio.file.Files.exists(folder.resolve("b.db")));
@@ -1165,8 +1165,8 @@ class StartupTest {
     @Test
     void exportCommandClosesTheConnectionOfAFailedExport() throws Exception {
         reconnect();
-        Homestead.database = Mockito.mock(Database.class);
-        Mockito.when(Homestead.database.getProvider()).thenReturn(Driver.MARIADB);
+        Homestead.DATABASE = Mockito.mock(Database.class);
+        Mockito.when(Homestead.DATABASE.getProvider()).thenReturn(Driver.MARIADB);
         Runnable task = exportCommand();
         try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class,
                 (database, context) -> Mockito.doThrow(new SQLException("full")).when(database).replaceContents())) {
@@ -1188,7 +1188,7 @@ class StartupTest {
 
     @Test
     void nothingFailsWithoutAConnection() throws Exception {
-        Homestead.database = null;
+        Homestead.DATABASE = null;
         Object[][] rows = assertDoesNotThrow(me.tayebyassine.homestead.commands.operator.subcommands.DataStats::infoRows);
         assertEquals("none", rows[4][1]);
         assertEquals("not connected", rows[5][1]);
@@ -1203,11 +1203,11 @@ class StartupTest {
         }
         assertEquals(1, charts.size());
         assertEquals(java.util.Map.of(), charts.getFirst().call());
-        Homestead.database = Mockito.mock(Database.class);
-        Mockito.when(Homestead.database.getProvider()).thenReturn(Driver.SQLITE);
+        Homestead.DATABASE = Mockito.mock(Database.class);
+        Mockito.when(Homestead.DATABASE.getProvider()).thenReturn(Driver.SQLITE);
         assertEquals(java.util.Map.of("SQLite", 1), charts.getFirst().call());
 
-        Homestead.database = null;
+        Homestead.DATABASE = null;
         Fixture.imported(true);
         assertNotNull(exportCommand());
     }

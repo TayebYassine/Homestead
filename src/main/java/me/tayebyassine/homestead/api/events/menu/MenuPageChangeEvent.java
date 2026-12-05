@@ -7,8 +7,8 @@ import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Fired when a player navigates to a different page in a paginated menu.
- * Cancel this event to prevent the page transition.
+ * Fired when a player navigates to a different page in a paginated menu. Cancel this event to prevent
+ * the page transition.
  */
 public class MenuPageChangeEvent extends APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();

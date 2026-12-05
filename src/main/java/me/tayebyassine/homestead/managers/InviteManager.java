@@ -12,7 +12,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * A utility class that manages {@link RegionInvite}.
+ * Manages {@link RegionInvite} entries.
  */
 public final class InviteManager {
     private InviteManager() {
@@ -20,20 +20,14 @@ public final class InviteManager {
     }
 
     /**
-     * Invite a player to a region.
-     *
-     * @param region the region
-     * @param player the player
+     * Invites a player to a region.
      */
     public static void invitePlayer(Region region, OfflinePlayer player) {
         invitePlayer(region.getUniqueId(), player);
     }
 
     /**
-     * Invite a player to a region.
-     *
-     * @param regionId the region ID
-     * @param player   the player
+     * Invites a player to a region.
      */
     public static void invitePlayer(long regionId, OfflinePlayer player) {
         RegionInvite invite = new RegionInvite(regionId, player);
@@ -41,32 +35,21 @@ public final class InviteManager {
     }
 
     /**
-     * Retrieves a specific invite by its unique ID.
-     *
-     * @param id the invite ID
-     * @return the {@link RegionInvite}, or {@code null} if not found
+     * Returns an invite by ID, or {@code null} if not found.
      */
     public static RegionInvite getInvite(long id) {
         return Homestead.INVITE_CACHE.get(id);
     }
 
     /**
-     * Retrieves the invite for a specific player in a specific region.
-     *
-     * @param region the region
-     * @param player the player
-     * @return the {@link RegionInvite}, or {@code null} if not found
+     * Returns a player's invite for a region, or {@code null} if not found.
      */
     public static RegionInvite getInvite(Region region, OfflinePlayer player) {
         return getInvite(region.getUniqueId(), player.getUniqueId());
     }
 
     /**
-     * Retrieves the invite for a specific player in a specific region using UUIDs.
-     *
-     * @param regionId the region ID
-     * @param playerId the player UUID
-     * @return the {@link RegionInvite}, or {@code null} if not found
+     * Returns a player's invite for a region, or {@code null} if not found.
      */
     public static RegionInvite getInvite(long regionId, UUID playerId) {
         return getInvitesOfRegion(regionId).stream()
@@ -76,20 +59,14 @@ public final class InviteManager {
     }
 
     /**
-     * Returns a list of invites created by a region.
-     *
-     * @param region the region
-     * @return list of invites
+     * Returns all invites for a region.
      */
     public static List<RegionInvite> getInvitesOfRegion(Region region) {
         return getInvitesOfRegion(region.getUniqueId());
     }
 
     /**
-     * Returns a list of invites created by a region.
-     *
-     * @param regionId the region ID
-     * @return list of invites
+     * Returns all invites for a region.
      */
     public static List<RegionInvite> getInvitesOfRegion(long regionId) {
         return Homestead.INVITE_CACHE.getAll().stream()
@@ -99,8 +76,6 @@ public final class InviteManager {
 
     /**
      * Returns the number of pending invites in the server.
-     *
-     * @return the invite count
      */
     public static int getInviteCount() {
         return Homestead.INVITE_CACHE.getAll().size();
@@ -108,9 +83,6 @@ public final class InviteManager {
 
     /**
      * Returns the number of pending invites for a region.
-     *
-     * @param region the region
-     * @return the invite count
      */
     public static int getInviteCount(Region region) {
         return getInviteCount(region.getUniqueId());
@@ -118,9 +90,6 @@ public final class InviteManager {
 
     /**
      * Returns the number of pending invites for a region.
-     *
-     * @param regionId the region ID
-     * @return the invite count
      */
     public static int getInviteCount(long regionId) {
         return (int) Homestead.INVITE_CACHE.getAll().stream()
@@ -130,9 +99,6 @@ public final class InviteManager {
 
     /**
      * Returns a list of invites that invited a specific player.
-     *
-     * @param player the player
-     * @return list of invites
      */
     public static List<RegionInvite> getInvitesOfPlayer(OfflinePlayer player) {
         return getInvitesOfPlayer(player.getUniqueId());
@@ -140,9 +106,6 @@ public final class InviteManager {
 
     /**
      * Returns a list of invites that invited a specific player.
-     *
-     * @param playerId the player UUID
-     * @return list of invites
      */
     public static List<RegionInvite> getInvitesOfPlayer(UUID playerId) {
         return Homestead.INVITE_CACHE.getAll().stream()
@@ -152,9 +115,6 @@ public final class InviteManager {
 
     /**
      * Returns the number of pending invites a player has across all regions.
-     *
-     * @param player the player
-     * @return the invite count
      */
     public static int getInviteCountOfPlayer(OfflinePlayer player) {
         return getInvitesOfPlayer(player).size();
@@ -162,9 +122,6 @@ public final class InviteManager {
 
     /**
      * Returns all unique player UUIDs that have been invited to a region.
-     *
-     * @param region the region
-     * @return list of player UUIDs
      */
     public static List<UUID> getInvitedPlayers(Region region) {
         return getInvitedPlayers(region.getUniqueId());
@@ -172,9 +129,6 @@ public final class InviteManager {
 
     /**
      * Returns all unique player UUIDs that have been invited to a region.
-     *
-     * @param regionId the region ID
-     * @return list of player UUIDs
      */
     public static List<UUID> getInvitedPlayers(long regionId) {
         return getInvitesOfRegion(regionId).stream()
@@ -185,9 +139,6 @@ public final class InviteManager {
 
     /**
      * Returns all region IDs that a player has been invited to.
-     *
-     * @param player the player
-     * @return list of region IDs
      */
     public static List<Long> getRegionsInvitedTo(OfflinePlayer player) {
         return getRegionsInvitedTo(player.getUniqueId());
@@ -195,9 +146,6 @@ public final class InviteManager {
 
     /**
      * Returns all region IDs that a player has been invited to.
-     *
-     * @param playerId the player UUID
-     * @return list of region IDs
      */
     public static List<Long> getRegionsInvitedTo(UUID playerId) {
         return getInvitesOfPlayer(playerId).stream()
@@ -208,10 +156,6 @@ public final class InviteManager {
 
     /**
      * Returns the most recent invites for a region, sorted newest first.
-     *
-     * @param region the region
-     * @param limit  maximum number of results
-     * @return list of recent invites
      */
     public static List<RegionInvite> getRecentInvites(Region region, int limit) {
         return getRecentInvites(region.getUniqueId(), limit);
@@ -219,10 +163,6 @@ public final class InviteManager {
 
     /**
      * Returns the most recent invites for a region, sorted newest first.
-     *
-     * @param regionId the region ID
-     * @param limit    maximum number of results
-     * @return list of recent invites
      */
     public static List<RegionInvite> getRecentInvites(long regionId, int limit) {
         return getInvitesOfRegion(regionId).stream()
@@ -232,9 +172,7 @@ public final class InviteManager {
     }
 
     /**
-     * Delete a player invitation.
-     *
-     * @param id the invite ID
+     * Deletes a player invitation.
      */
     public static void deleteInvite(long id) {
         Homestead.INVITE_CACHE.remove(id);
@@ -242,8 +180,6 @@ public final class InviteManager {
 
     /**
      * Deletes all invites created by a region.
-     *
-     * @param region the region
      */
     public static void deleteInvitesOfRegion(Region region) {
         deleteInvitesOfRegion(region.getUniqueId());
@@ -251,8 +187,6 @@ public final class InviteManager {
 
     /**
      * Deletes all invites created by a region.
-     *
-     * @param regionId the region ID
      */
     public static void deleteInvitesOfRegion(long regionId) {
         for (RegionInvite invite : getInvitesOfRegion(regionId)) {
@@ -262,8 +196,6 @@ public final class InviteManager {
 
     /**
      * Deletes all invites that invited a specific player.
-     *
-     * @param player the player
      */
     public static void deleteInvitesOfPlayer(OfflinePlayer player) {
         deleteInvitesOfPlayer(player.getUniqueId());
@@ -271,8 +203,6 @@ public final class InviteManager {
 
     /**
      * Deletes all invites that invited a specific player.
-     *
-     * @param playerId the player UUID
      */
     public static void deleteInvitesOfPlayer(UUID playerId) {
         for (RegionInvite invite : getInvitesOfPlayer(playerId)) {
@@ -282,9 +212,6 @@ public final class InviteManager {
 
     /**
      * Deletes all invites sent by a region that invited a specific player.
-     *
-     * @param region the region
-     * @param player the player
      */
     public static void deleteInvitesOfPlayer(Region region, OfflinePlayer player) {
         deleteInvitesOfPlayer(region.getUniqueId(), player);
@@ -292,9 +219,6 @@ public final class InviteManager {
 
     /**
      * Deletes all invites sent by a region that invited a specific player.
-     *
-     * @param regionId the region ID
-     * @param player   the player
      */
     public static void deleteInvitesOfPlayer(long regionId, OfflinePlayer player) {
         for (RegionInvite invite : getInvitesOfPlayer(player)) {
@@ -306,10 +230,6 @@ public final class InviteManager {
 
     /**
      * Checks if a player is invited by a region.
-     *
-     * @param region the region
-     * @param player the player
-     * @return {@code true} if the player is invited, {@code false} otherwise
      */
     public static boolean isInvited(Region region, OfflinePlayer player) {
         return isInvited(region.getUniqueId(), player);
@@ -317,10 +237,6 @@ public final class InviteManager {
 
     /**
      * Checks if a player is invited by a region.
-     *
-     * @param regionId the region ID
-     * @param player   the player
-     * @return {@code true} if the player is invited, {@code false} otherwise
      */
     public static boolean isInvited(long regionId, OfflinePlayer player) {
         return getInvitesOfRegion(regionId).stream()
@@ -329,11 +245,6 @@ public final class InviteManager {
 
     /**
      * Checks if a player has a pending invite from a region.
-     * This is an alias for {@link #isInvited(Region, OfflinePlayer)} for semantic clarity.
-     *
-     * @param region the region
-     * @param player the player
-     * @return {@code true} if a pending invite exists
      */
     public static boolean hasPendingInvite(Region region, OfflinePlayer player) {
         return isInvited(region, player);
@@ -341,10 +252,6 @@ public final class InviteManager {
 
     /**
      * Checks if an invitation has expired based on a maximum age in milliseconds.
-     *
-     * @param invite       the invite
-     * @param maxAgeMillis maximum age in milliseconds
-     * @return {@code true} if the invite is older than the specified age
      */
     public static boolean isInviteExpired(RegionInvite invite, long maxAgeMillis) {
         return System.currentTimeMillis() - invite.getInvitedAt() > maxAgeMillis;
@@ -352,9 +259,6 @@ public final class InviteManager {
 
     /**
      * Deletes all invites older than the specified maximum age.
-     *
-     * @param maxAge maximum age in seconds
-     * @return the number of deleted invites
      */
     public static int deleteExpiredInvites(long maxAge) {
         long now = System.currentTimeMillis();
@@ -370,9 +274,7 @@ public final class InviteManager {
     }
 
     /**
-     * Deletes every invite in the cache. Use with caution.
-     *
-     * @return the number of deleted invites
+     * Deletes every invite in the cache.
      */
     public static int deleteAllInvites() {
         List<Long> ids = Homestead.INVITE_CACHE.getAll().stream()
@@ -386,10 +288,8 @@ public final class InviteManager {
     }
 
     /**
-     * Removes all invites whose region no longer exists. A player whose name is not
-     * known now may be known again later.
-     *
-     * @return number of corrupted invites removed
+     * Removes all invites whose region no longer exists; a player whose name is not known now may be known
+     * again later.
      */
     public static int cleanupInvalidInvites() {
         List<Long> toRemove = new ArrayList<>();

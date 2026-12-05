@@ -130,7 +130,7 @@ class ExplosionTest extends LandFixture {
     @Test
     void worldRulesOfUnclaimedLandStay() {
         FlagsFile flags = Resources.get(ResourceType.Flags);
-        Mockito.when(flags.isWorldRulesEnabled()).thenReturn(true);
+        Mockito.when(flags.isWildernessFlagsEnabled()).thenReturn(true);
         Mockito.when(flags.getWorldWorldFlags("world")).thenReturn(0L);
         assertNull(explode(FREE), "block");
         assertEquals(List.of(), explode(entity(Wither.class, FREE), FREE), "wither");

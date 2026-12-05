@@ -26,6 +26,10 @@ public class RentExpireEvent extends APIEvent {
         this.rent = rent;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
     public @NotNull Region getRegion() {
         return region;
     }
@@ -40,10 +44,6 @@ public class RentExpireEvent extends APIEvent {
 
     public @NotNull SeRent getRent() {
         return rent;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

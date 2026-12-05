@@ -18,7 +18,7 @@ public final class RegionRent {
     }
 
     /**
-     * Trigger event for: Region Rent
+     * Trigger event for: Region Rent.
      */
     public static void trigger() {
         RegionPass.run(RegionRent::pass);

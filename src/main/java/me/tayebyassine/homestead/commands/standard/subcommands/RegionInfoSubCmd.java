@@ -14,8 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs info}) that opens the info menu of a region,
- * or of the region the sender is standing in when none is specified.
+ * Sub-command ({@code /hs info}) that opens the info menu of a region, or of the region the sender is
+ * standing in when none is specified.
  */
 public final class RegionInfoSubCmd extends SubCommandBuilder {
 

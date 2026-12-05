@@ -29,8 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs flags}) that manages player, global, and world flags
- * of the current region.
+ * Sub-command ({@code /hs flags}) that manages player, global, and world flags of the current region.
  */
 public final class FlagsSubCmd extends SubCommandBuilder {
 

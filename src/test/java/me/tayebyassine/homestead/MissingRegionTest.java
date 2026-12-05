@@ -105,7 +105,7 @@ class MissingRegionTest extends LandFixture {
         Fixture.imported(false);
         Database.clearCaches();
         Database first = Database.open(Driver.SQLITE, null);
-        Homestead.database = first;
+        Homestead.DATABASE = first;
         store();
         first.exportFromCache();
         Path file = folder.resolve("a.db");
@@ -116,14 +116,14 @@ class MissingRegionTest extends LandFixture {
         // The next start.
         Database.clearCaches();
         assertFalse(ChunkManager.isChunkClaimed(chunk(LOST)));
-        Homestead.database = Database.open(Driver.SQLITE, null);
+        Homestead.DATABASE = Database.open(Driver.SQLITE, null);
         assertTrue(ChunkManager.isChunkClaimed(chunk(LOST)));
         assertNull(ChunkManager.getRegionOwnsTheChunk(chunk(LOST)));
         closed();
 
         // Whatever is stored later.
         Homestead.REGION_CACHE.get(10L).setBank(5);
-        Homestead.database.exportFromCache();
+        Homestead.DATABASE.exportFromCache();
         assertEquals(1, count(file, "region_chunks WHERE regionId = 13"));
         assertTrue(ChunkManager.isChunkClaimed(chunk(LOST)));
     }

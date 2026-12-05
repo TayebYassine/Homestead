@@ -10,11 +10,8 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 
 /**
- * Central logging facade for the plugin.
- *
- * <p>Routes messages to both the server logger and the persistent
- * {@link LogsFile}. Debug output is only emitted when debug mode is
- * enabled in the configuration.</p>
+ * Central logging facade for the plugin. Routes messages to both the server logger and the persistent
+ * {@link LogsFile}.
  */
 public class Logger {
 
@@ -32,8 +29,6 @@ public class Logger {
 
     /**
      * Log a predefined info message.
-     *
-     * @param message the predefined message
      */
     public static void info(PredefinedMessage message) {
         for (String each : message.getStrings()) {
@@ -43,8 +38,6 @@ public class Logger {
 
     /**
      * Log an info-level message.
-     *
-     * @param message the message parts to join
      */
     public static void info(String... message) {
         logger.info(String.join(" ", message));
@@ -53,8 +46,6 @@ public class Logger {
 
     /**
      * Log a predefined warning message.
-     *
-     * @param message the predefined message
      */
     public static void warning(PredefinedMessage message) {
         for (String each : message.getStrings()) {
@@ -64,8 +55,6 @@ public class Logger {
 
     /**
      * Log a warning-level message.
-     *
-     * @param message the message parts to join
      */
     public static void warning(String... message) {
         logger.warning(String.join(" ", message));
@@ -73,9 +62,7 @@ public class Logger {
     }
 
     /**
-     * Check whether debug mode is currently enabled.
-     *
-     * @return {@code true} if debug mode is on
+     * Checks whether debug mode is currently enabled.
      */
     private static boolean isDebugEnabled() {
         try {
@@ -88,8 +75,6 @@ public class Logger {
 
     /**
      * Append a line to the persistent log file.
-     *
-     * @param line the line to write
      */
     private static void saveLog(String line) {
         if (logs != null) {
@@ -99,8 +84,6 @@ public class Logger {
 
     /**
      * Log a predefined debug message.
-     *
-     * @param message the predefined message
      */
     public static void debug(PredefinedMessage message) {
         for (String each : message.getStrings()) {
@@ -109,9 +92,7 @@ public class Logger {
     }
 
     /**
-     * Log a debug-level message. Only emitted when debug mode is enabled.
-     *
-     * @param message the message parts to join
+     * Log a debug-level message.
      */
     public static void debug(String... message) {
         if (isDebugEnabled()) {
@@ -121,10 +102,7 @@ public class Logger {
     }
 
     /**
-     * Log a debug-level message composed of arbitrary objects. Only
-     * emitted when debug mode is enabled.
-     *
-     * @param message the objects to join
+     * Log a debug-level message composed of arbitrary objects.
      */
     public static void debug(Object... message) {
         if (isDebugEnabled()) {
@@ -141,8 +119,6 @@ public class Logger {
 
     /**
      * Log a predefined error message.
-     *
-     * @param message the predefined message
      */
     public static void error(PredefinedMessage message) {
         for (String each : message.getStrings()) {
@@ -152,8 +128,6 @@ public class Logger {
 
     /**
      * Log an error-level message.
-     *
-     * @param message the message parts to join
      */
     public static void error(String... message) {
         logger.severe(String.join(" ", message));
@@ -161,10 +135,7 @@ public class Logger {
     }
 
     /**
-     * Log an error-level message and print the full stack trace. Includes
-     * a user-facing notice to report the issue.
-     *
-     * @param error the throwable to log
+     * Log an error-level message and print the full stack trace.
      */
     public static void error(Throwable error) {
         Logger.error("An unexpected error occurred while running Homestead. The plugin could be disabled at any time to avoid any exploits or data corruption.");
@@ -179,8 +150,7 @@ public class Logger {
     }
 
     /**
-     * Display the ASCII-art plugin banner and version information in the
-     * server console. Also emits a snapshot warning if applicable.
+     * Display the ASCII-art plugin banner and version information in the server console.
      */
     public void sendPluginBanner() {
         StringBuilder lineSplitter = new StringBuilder();
@@ -231,7 +201,7 @@ public class Logger {
         }),
 
         /**
-         * Update available notification.
+         * Updates available notification.
          */
         UPDATE_FOUND(new String[]{
                 "There is an available update for Homestead.",
@@ -267,9 +237,7 @@ public class Logger {
         }
 
         /**
-         * Get the message lines.
-         *
-         * @return the message strings
+         * Returns the message lines.
          */
         public String[] getStrings() {
             return strings;

@@ -7,10 +7,8 @@ import org.bukkit.entity.Player;
 import java.util.*;
 
 /**
- * Base class for every sub-command registered on a {@link CommandBuilder}.
- *
- * <p>Sub-commands are looked up by name or alias (case-insensitive). A sub-command may declare
- * its own permissions, execution context (player only / console only) and usage string.</p>
+ * Base class for every sub-command registered on a {@link CommandBuilder}. Sub-commands are looked up
+ * by name or alias (case-insensitive).
  */
 public abstract class SubCommandBuilder {
 
@@ -25,8 +23,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Creates a sub-command without aliases.
-     *
-     * @param name the sub-command name
      */
     public SubCommandBuilder(String name) {
         this(name, new String[0]);
@@ -34,9 +30,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Creates a sub-command with the given aliases.
-     *
-     * @param name    the sub-command name
-     * @param aliases additional names this sub-command responds to
      */
     public SubCommandBuilder(String name, String... aliases) {
         this.name = name.toLowerCase();
@@ -45,19 +38,11 @@ public abstract class SubCommandBuilder {
 
     /**
      * Executes this sub-command.
-     *
-     * @param sender the command sender
-     * @param args   the arguments following the sub-command name
-     * @return {@code true} to signal that the command was handled
      */
     public abstract boolean onExecution(CommandSender sender, String[] args);
 
     /**
      * Provides tab-completion suggestions for this sub-command.
-     *
-     * @param sender the command sender
-     * @param args   the arguments following the sub-command name
-     * @return the list of suggestions
      */
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         return new ArrayList<>();
@@ -65,9 +50,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Replaces the permission list with a single permission.
-     *
-     * @param permission the required permission
-     * @return this sub-command, for chaining
      */
     public SubCommandBuilder setPermission(String permission) {
         this.permissions = Collections.singletonList(permission);
@@ -75,10 +57,7 @@ public abstract class SubCommandBuilder {
     }
 
     /**
-     * Replaces the permission list. All permissions must be held by the sender.
-     *
-     * @param permissions the required permissions
-     * @return this sub-command, for chaining
+     * Replaces the permission list.
      */
     public SubCommandBuilder setPermission(List<String> permissions) {
         this.permissions = new ArrayList<>(permissions);
@@ -87,11 +66,8 @@ public abstract class SubCommandBuilder {
 
     /**
      * Convenience helper that builds the standard {@code region} permission set:
-     * {@code homestead.commands.region} and {@code homestead.commands.region.<name>},
-     * followed by any extra permissions.
-     *
-     * @param extraPermissions additional permissions, may be empty
-     * @return this sub-command, for chaining
+     * {@code homestead.commands.region} and {@code homestead.commands.region.<name>}, followed by any
+     * extra permissions.
      */
     protected SubCommandBuilder setRegionPermission(String... extraPermissions) {
         return setPermission(buildPermissionSet("homestead.commands.region", extraPermissions));
@@ -99,11 +75,8 @@ public abstract class SubCommandBuilder {
 
     /**
      * Convenience helper that builds the standard admin permission set:
-     * {@code homestead.commands.homesteadadmin} and
-     * {@code homestead.commands.homesteadadmin.<name>}, followed by any extra permissions.
-     *
-     * @param extraPermissions additional permissions, may be empty
-     * @return this sub-command, for chaining
+     * {@code homestead.commands.homesteadadmin} and {@code homestead.commands.homesteadadmin.<name>},
+     * followed by any extra permissions.
      */
     protected SubCommandBuilder setAdminPermission(String... extraPermissions) {
         return setPermission(buildPermissionSet("homestead.commands.homesteadadmin", extraPermissions));
@@ -117,9 +90,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Sets the allowed executor types for this sub-command.
-     *
-     * @param types the allowed executor types
-     * @return this sub-command, for chaining
      */
     public SubCommandBuilder setAllowedCommandSenders(CommandSenderType... types) {
         this.allowedCommandSenders = EnumSet.copyOf(Arrays.asList(types));
@@ -128,8 +98,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Restricts this sub-command to players only.
-     *
-     * @return this sub-command, for chaining
      */
     public SubCommandBuilder setPlayerOnly() {
         this.allowedCommandSenders = EnumSet.of(CommandSenderType.PLAYER);
@@ -138,8 +106,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Restricts this sub-command to the console only.
-     *
-     * @return this sub-command, for chaining
      */
     public SubCommandBuilder setConsoleOnly() {
         this.allowedCommandSenders = EnumSet.of(CommandSenderType.CONSOLE);
@@ -148,9 +114,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Checks whether the sender holds every required permission.
-     *
-     * @param sender the command sender
-     * @return {@code true} if no permissions are required or the sender holds all of them
      */
     public boolean hasPermission(CommandSender sender) {
         if (permissions.isEmpty()) {
@@ -161,9 +124,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Checks whether this sub-command matches the given input (name or alias).
-     *
-     * @param input the raw input
-     * @return {@code true} if the input matches the name or any alias
      */
     public boolean matches(String input) {
         if (name.equalsIgnoreCase(input)) {
@@ -180,21 +140,21 @@ public abstract class SubCommandBuilder {
     }
 
     /**
-     * @return the sub-command name
+     * Returns the sub-command name.
      */
     public String getName() {
         return name;
     }
 
     /**
-     * @return the sub-command aliases
+     * Returns the sub-command aliases.
      */
     public String[] getAliases() {
         return aliases;
     }
 
     /**
-     * @return the sub-command usage string
+     * Returns the sub-command usage string.
      */
     public String getUsage() {
         return usage;
@@ -202,9 +162,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Sets the usage string shown to the player.
-     *
-     * @param usage the usage string
-     * @return this sub-command, for chaining
      */
     public SubCommandBuilder setUsage(String usage) {
         this.usage = usage;
@@ -212,14 +169,14 @@ public abstract class SubCommandBuilder {
     }
 
     /**
-     * @return an unmodifiable view of the required permissions
+     * Returns an unmodifiable view of the required permissions.
      */
     public List<String> getPermissions() {
         return Collections.unmodifiableList(permissions);
     }
 
     /**
-     * @return {@code true} if this sub-command is restricted to players only
+     * Returns {@code true} if this sub-command is restricted to players only.
      */
     public boolean isPlayerOnly() {
         return allowedCommandSenders.equals(EnumSet.of(CommandSenderType.PLAYER));
@@ -227,9 +184,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Sets whether this sub-command is restricted to players.
-     *
-     * @param playerOnly {@code true} to restrict to players
-     * @return this sub-command, for chaining
      */
     public SubCommandBuilder setPlayerOnly(boolean playerOnly) {
         if (playerOnly) {
@@ -241,7 +195,7 @@ public abstract class SubCommandBuilder {
     }
 
     /**
-     * @return {@code true} if this sub-command is restricted to the console only
+     * Returns {@code true} if this sub-command is restricted to the console only.
      */
     public boolean isConsoleOnly() {
         return allowedCommandSenders.equals(EnumSet.of(CommandSenderType.CONSOLE));
@@ -249,9 +203,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Checks if the given sender is allowed to execute this sub-command.
-     *
-     * @param sender the command sender
-     * @return {@code true} if the sender type is allowed
      */
     public boolean isAllowedCommandSender(CommandSender sender) {
         if (sender instanceof Player) {
@@ -261,9 +212,7 @@ public abstract class SubCommandBuilder {
     }
 
     /**
-     * Gets a human-readable description of allowed executors.
-     *
-     * @return description string
+     * Returns a human-readable description of allowed executors.
      */
     public String getAllowedCommandSenderDescription() {
         if (allowedCommandSenders.contains(CommandSenderType.PLAYER) && allowedCommandSenders.contains(CommandSenderType.CONSOLE)) {
@@ -277,7 +226,7 @@ public abstract class SubCommandBuilder {
     }
 
     /**
-     * @return an unmodifiable view of the allowed executor types
+     * Returns an unmodifiable view of the allowed executor types.
      */
     public Set<CommandSenderType> getallowedCommandSenders() {
         return Collections.unmodifiableSet(allowedCommandSenders);
@@ -285,9 +234,6 @@ public abstract class SubCommandBuilder {
 
     /**
      * Casts the sender to a {@link Player} when possible.
-     *
-     * @param sender the command sender
-     * @return the player, or {@code null} if the sender is not a player
      */
     protected Player asPlayer(CommandSender sender) {
         return sender instanceof Player ? (Player) sender : null;

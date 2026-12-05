@@ -200,7 +200,7 @@ public final class Database {
         try {
             boolean firstImport = !imported;
 
-            Homestead.database = open(provider, Homestead.database);
+            Homestead.DATABASE = open(provider, Homestead.DATABASE);
 
             return firstImport;
         } finally {
@@ -227,26 +227,26 @@ public final class Database {
         if (!free) {
             Logger.error("The database does not answer, the stop does not wait any longer.");
 
-            if (imported && Homestead.database != null) {
-                storeInNewFile(Homestead.database);
+            if (imported && Homestead.DATABASE != null) {
+                storeInNewFile(Homestead.DATABASE);
             }
 
             return false;
         }
 
         try {
-            if (Homestead.database == null) {
+            if (Homestead.DATABASE == null) {
                 return true;
             }
 
             Logger.info("Closing database connection...");
 
             if (imported && !storeLastTime(until)) {
-                storeInNewFile(Homestead.database);
+                storeInNewFile(Homestead.DATABASE);
             }
 
             try {
-                Homestead.database.closeConnection();
+                Homestead.DATABASE.closeConnection();
             } catch (Exception e) {
                 Logger.error(e);
             }
@@ -263,7 +263,7 @@ public final class Database {
         while (true) {
             try {
                 // Rows that are refused are in the new file at least.
-                return Homestead.database.exportFromCache() == 0;
+                return Homestead.DATABASE.exportFromCache() == 0;
             } catch (Exception | Error e) {
                 Logger.error(e);
             }
@@ -275,8 +275,8 @@ public final class Database {
             try {
                 Thread.sleep(Math.min(1000L, shutdownRetryMillis / 4));
 
-                Driver provider = Homestead.database.provider;
-                Homestead.database = open(() -> new Database(provider), Homestead.database);
+                Driver provider = Homestead.DATABASE.provider;
+                Homestead.DATABASE = open(() -> new Database(provider), Homestead.DATABASE);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return false;
@@ -354,7 +354,7 @@ public final class Database {
         boolean found = files.length > 0;
 
         if (found && !unsavedFiles) {
-            Driver provider = Homestead.database != null ? Homestead.database.provider
+            Driver provider = Homestead.DATABASE != null ? Homestead.DATABASE.provider
                     : Driver.parse(Resources.<ConfigFile>get(ResourceType.Config).getDatabaseProvider());
             File newest = Arrays.stream(files).max(Comparator.comparingLong(File::lastModified).thenComparing(File::getName)).orElseThrow();
 

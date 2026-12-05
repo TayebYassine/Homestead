@@ -22,8 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs withdraw}) that withdraws money from the current region's bank
- * into the player's balance.
+ * Sub-command ({@code /hs withdraw}) that withdraws money from the current region's bank into the
+ * player's balance.
  */
 public final class WithdrawBankSubCmd extends SubCommandBuilder {
 

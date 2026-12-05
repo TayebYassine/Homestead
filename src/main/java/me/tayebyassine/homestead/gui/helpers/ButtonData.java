@@ -6,9 +6,6 @@ import java.util.List;
 
 /**
  * Holds the raw data for a single menu button: display name, lore lines, and item type.
- *
- * <p>Instances are created by {@link MenuButtons} and consumed by {@link MenuItems} to
- * produce the final {@link org.bukkit.inventory.ItemStack}.</p>
  */
 public final class ButtonData {
     private final String name;
@@ -18,10 +15,6 @@ public final class ButtonData {
 
     /**
      * Creates a new button data instance.
-     *
-     * @param name the display name
-     * @param lore the lore lines
-     * @param type the raw material type string (e.g. {@code DIAMOND}, {@code PLAYERHEAD-...})
      */
     public ButtonData(String name, List<String> lore, String type) {
         this.name = name;
@@ -53,8 +46,6 @@ public final class ButtonData {
 
     /**
      * Overrides the original type string and re-resolves the {@link Material}.
-     *
-     * @param type the new raw material type string
      */
     public void setOriginalType(String type) {
         this.originalType = type;

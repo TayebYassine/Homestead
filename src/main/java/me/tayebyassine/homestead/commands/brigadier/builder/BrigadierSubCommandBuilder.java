@@ -11,8 +11,7 @@ import java.util.List;
 
 /**
  * A single literal node (and its optional arguments and nested literals) of a Brigadier command tree.
- *
- * <p>Instances are obtained through {@link BrigadierCommandBuilder#literalSub(String)}.</p>
+ * Instances are obtained through {@link BrigadierCommandBuilder#literalSub(String)}.
  */
 public final class BrigadierSubCommandBuilder {
 
@@ -30,9 +29,6 @@ public final class BrigadierSubCommandBuilder {
 
     /**
      * Appends a free-form string argument.
-     *
-     * @param name the argument name
-     * @return this node, for chaining
      */
     public BrigadierSubCommandBuilder stringArg(String name) {
         arguments.add(new ArgumentNode(name, StringArgumentType.string()));
@@ -41,9 +37,6 @@ public final class BrigadierSubCommandBuilder {
 
     /**
      * Appends a greedy string argument (consumes the remainder of the input).
-     *
-     * @param name the argument name
-     * @return this node, for chaining
      */
     public BrigadierSubCommandBuilder greedyStringArg(String name) {
         arguments.add(new ArgumentNode(name, StringArgumentType.greedyString()));
@@ -52,9 +45,6 @@ public final class BrigadierSubCommandBuilder {
 
     /**
      * Appends an integer argument.
-     *
-     * @param name the argument name
-     * @return this node, for chaining
      */
     public BrigadierSubCommandBuilder intArg(String name) {
         arguments.add(new ArgumentNode(name, IntegerArgumentType.integer()));
@@ -63,11 +53,6 @@ public final class BrigadierSubCommandBuilder {
 
     /**
      * Appends an integer argument restricted to the given range (inclusive).
-     *
-     * @param name the argument name
-     * @param min  the minimum allowed value
-     * @param max  the maximum allowed value
-     * @return this node, for chaining
      */
     public BrigadierSubCommandBuilder intArg(String name, int min, int max) {
         arguments.add(new ArgumentNode(name, IntegerArgumentType.integer(min, max)));
@@ -76,9 +61,6 @@ public final class BrigadierSubCommandBuilder {
 
     /**
      * Appends a nested literal to this node.
-     *
-     * @param name the literal name
-     * @return the nested node
      */
     public BrigadierSubCommandBuilder literalSub(String name) {
         BrigadierSubCommandBuilder nested = new BrigadierSubCommandBuilder(parent, name);
@@ -89,8 +71,6 @@ public final class BrigadierSubCommandBuilder {
 
     /**
      * Ends the current chain and returns the root {@link BrigadierCommandBuilder}.
-     *
-     * @return the root builder
      */
     public BrigadierCommandBuilder end() {
         return parent;
@@ -98,8 +78,6 @@ public final class BrigadierSubCommandBuilder {
 
     /**
      * Ends a nested literal and returns its parent node.
-     *
-     * @return the parent node
      */
     public BrigadierSubCommandBuilder endNested() {
         return parentSub;
@@ -138,8 +116,8 @@ public final class BrigadierSubCommandBuilder {
     }
 
     /**
-         * Holds an argument name and its Brigadier {@link ArgumentType}.
-         */
-        private record ArgumentNode(String name, ArgumentType<?> type) {
+     * Holds an argument name and its Brigadier {@link ArgumentType}.
+     */
+    private record ArgumentNode(String name, ArgumentType<?> type) {
     }
 }

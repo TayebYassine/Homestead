@@ -1,4 +1,4 @@
-package me.tayebyassine.homestead.weatherandtime;
+package me.tayebyassine.homestead.util.minecraft.weather;
 
 import java.util.List;
 

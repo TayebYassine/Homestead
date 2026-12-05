@@ -70,7 +70,7 @@ public final class bStats {
                 public Map<String, Integer> call() {
                     Map<String, Integer> map = new HashMap<>();
 
-                    Database database = Homestead.database;
+                    Database database = Homestead.DATABASE;
 
                     if (database != null && database.getProvider() != null) {
                         map.put(database.getProvider().toString(), 1);

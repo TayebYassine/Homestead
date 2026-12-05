@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.util.java;
 
+import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,7 +43,9 @@ public final class StringUtils {
     }
 
     public static boolean isValidRegionDisplayName(String name) {
-        return name.length() >= 2 && name.length() <= 96;
+        int length = ColorTranslator.lengthWithoutColorCodes(name);
+
+        return length >= 2 && length <= 96;
     }
 
     public static boolean isValidSubAreaName(String name) {
@@ -55,6 +59,8 @@ public final class StringUtils {
     }
 
     public static boolean isValidRegionDescription(String description) {
-        return description.length() >= 6 && description.length() <= 256;
+        int length = ColorTranslator.lengthWithoutColorCodes(description);
+
+        return length >= 6 && length <= 256;
     }
 }

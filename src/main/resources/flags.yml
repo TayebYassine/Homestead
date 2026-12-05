@@ -22,6 +22,10 @@ flags-configuration:
   # true = Yes, false = No
   allow-all-flags-for-trusted-players: true
 
+  # Hide disabled flags from the flag menus?
+  # true = Hide them (the other flags move up to fill the gaps), false = Show them
+  hide-disabled-flags: false
+
 # ============================================================================
 # DEFAULT FLAG VALUES
 # ============================================================================
@@ -99,15 +103,15 @@ default-world-flags:
   weather-snow: true                # Snow form during weather storm (in cold biomes)
 
 # ============================================================================
-# UNCLAIMED CHUNKS FLAGS
+# WILDERNESS FLAGS
 # ============================================================================
 
-# Apply player flags (global) and world flags for unclaimed chunks for each specific world
-# Flags that are ignored from the rules: liquid-flow, wilderness-dispensers, wilderness-pistons, wilderness-minecarts
+# Apply player flags (global) and world flags for unclaimed (wilderness) chunks for each specific world
+# Flags that are ignored: liquid-flow, wilderness-dispensers, wilderness-pistons, wilderness-minecarts
 # Note: Since there are almost a hundred of flags, a website was designed to reduce the length of the file.
 # Use this website to calculate flags: https://tayebyassine.github.io/HomesteadFlagsCalculator
 # Select the flags, and then copy the bitwise value and paste it.
-world-rules:
+wilderness-flags:
   # Apply flags for unclaimed chunks?
   # true = Yes, false = No
   enabled: false

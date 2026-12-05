@@ -58,8 +58,8 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * Handles region protection for player-initiated actions: block interactions,
- * item usage, bucket operations, vehicles, elytra, fall damage, potions, and more.
+ * Handles region protection for player-initiated actions: block interactions, item usage, bucket
+ * operations, vehicles, elytra, fall damage, potions, and more.
  */
 public final class PlayerActionHandler extends ProtectionHandler implements Listener {
 
@@ -70,8 +70,6 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
     /**
      * Handles most player interactions with blocks and placeable items in (claimed) chunks.
-     * Uses Bukkit tags where available and centralizes the permission gating into
-     * {@link #checkPlayerFlag}.
      */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteract(PlayerInteractEvent event) {

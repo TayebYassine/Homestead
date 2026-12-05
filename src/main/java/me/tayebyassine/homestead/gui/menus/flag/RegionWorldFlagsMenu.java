@@ -26,9 +26,6 @@ import java.util.List;
 
 /**
  * World flag configuration menu for a region.
- *
- * <p>Allows toggling world flags (e.g., explosions, fire spread, mob spawning) that affect the
- * region's world behavior.</p>
  */
 public final class RegionWorldFlagsMenu {
     private static final String MENU_KEY = "region_world_flags";
@@ -36,7 +33,7 @@ public final class RegionWorldFlagsMenu {
     public RegionWorldFlagsMenu(Player player, Region region) {
         List<ItemStack> items = new ArrayList<>();
 
-        for (String flagString : WorldFlag.getFlags()) {
+        for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(WorldFlag.getFlags())) {
             boolean value = FlagCalculator.isFlagSet(region.getWorldFlags(), WorldFlag.parse(flagString));
             items.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
         }
@@ -72,7 +69,7 @@ public final class RegionWorldFlagsMenu {
             return;
         }
 
-        String flagString = WorldFlag.getFlags().get(context.index());
+        String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(WorldFlag.getFlags()).get(context.index());
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
             Messages.send(player, "commands.flags.9");

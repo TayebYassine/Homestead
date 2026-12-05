@@ -13,13 +13,17 @@ import org.jetbrains.annotations.NotNull;
  */
 public class ChunkUnclaimEvent extends APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
-    private boolean cancelled = false;
     private final Region region;
     private final Chunk chunk;
+    private boolean cancelled = false;
 
     public ChunkUnclaimEvent(@NotNull Region region, @NotNull Chunk chunk) {
         this.region = region;
         this.chunk = chunk;
+    }
+
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
     }
 
     public @NotNull Chunk getChunk() {
@@ -28,10 +32,6 @@ public class ChunkUnclaimEvent extends APIEvent implements Cancellable {
 
     public @NotNull Region getRegion() {
         return region;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS;
     }
 
     @Override

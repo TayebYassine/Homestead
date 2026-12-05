@@ -23,11 +23,28 @@ public class MenuOpenEvent extends APIEvent {
         this.paginated = paginated;
     }
 
-    public @NotNull Player getPlayer() { return player; }
-    public @NotNull String getMenuKey() { return menuKey; }
-    public @NotNull Inventory getInventory() { return inventory; }
-    public boolean isPaginated() { return paginated; }
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
 
-    @Override public HandlerList getHandlers() { return HANDLERS; }
-    public static HandlerList getHandlerList() { return HANDLERS; }
+    public @NotNull Player getPlayer() {
+        return player;
+    }
+
+    public @NotNull String getMenuKey() {
+        return menuKey;
+    }
+
+    public @NotNull Inventory getInventory() {
+        return inventory;
+    }
+
+    public boolean isPaginated() {
+        return paginated;
+    }
+
+    @Override
+    public HandlerList getHandlers() {
+        return HANDLERS;
+    }
 }

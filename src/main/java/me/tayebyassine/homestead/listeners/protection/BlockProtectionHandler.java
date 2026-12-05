@@ -27,8 +27,8 @@ import org.bukkit.event.world.StructureGrowEvent;
 import java.util.List;
 
 /**
- * Handles region protection for block-related world events: placement, destruction,
- * fire, growth, pistons, dispensers, liquids, explosions, and weather.
+ * Handles region protection for block-related world events: placement, destruction, fire, growth,
+ * pistons, dispensers, liquids, explosions, and weather.
  */
 public final class BlockProtectionHandler extends ProtectionHandler implements Listener {
 

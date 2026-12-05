@@ -31,9 +31,6 @@ import java.util.function.BiConsumer;
 
 /**
  * Paginated invited players list for a region.
- *
- * <p>Left-click cancels an invite. Includes "invite player" (text input) and "clear all invites"
- * action buttons.</p>
  */
 public final class InvitedPlayersMenu {
     private static final String MENU_KEY = "region_invited_players";

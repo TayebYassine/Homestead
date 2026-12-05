@@ -9,8 +9,8 @@ import me.tayebyassine.homestead.models.serialize.SeLocation;
 import me.tayebyassine.homestead.models.serialize.SeRent;
 import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapColor;
-import me.tayebyassine.homestead.weatherandtime.RegionTime;
-import me.tayebyassine.homestead.weatherandtime.RegionWeather;
+import me.tayebyassine.homestead.util.minecraft.time.RegionTime;
+import me.tayebyassine.homestead.util.minecraft.weather.RegionWeather;
 import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
@@ -20,17 +20,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Represents a claimable region in the world.
- *
- * <p>A region is the primary territorial unit. Each region has an owner,
- * optional metadata (display name, description), bitmask-based player and
- * world flags, financial state (taxes, bank), map rendering options, a
- * configurable weather/time override, and an optional rent system.
- * </p>
- *
- * <p>Every mutating method automatically pushes the change to
- * {@link Homestead#REGION_CACHE} via {@link #update()} so that callers
- * never have to remember to persist.</p>
+ * A claimable region, the primary territorial unit, with an owner, flags, finances, map options,
+ * weather/time overrides, and optional rent. Mutations persist automatically through
+ * {@link #update()}.
  */
 public final class Region {
 
@@ -57,20 +49,14 @@ public final class Region {
     private long upkeepAt = 0L;
 
     /**
-     * Create a new region with a generated snowflake ID.
-     *
-     * @param name   the region name
-     * @param player the owner
+     * Creates a new region owned by the given player, with a generated snowflake ID.
      */
     public Region(String name, OfflinePlayer player) {
         this(name, player.getUniqueId());
     }
 
     /**
-     * Create a new region with a generated snowflake ID.
-     *
-     * @param name    the region name
-     * @param ownerId the owner UUID
+     * Creates a new region for the given owner UUID, with a generated snowflake ID.
      */
     public Region(String name, UUID ownerId) {
         this.id = Homestead.getSnowflake().nextId();
@@ -80,12 +66,7 @@ public final class Region {
     }
 
     /**
-     * Create a region from pre-existing data (deserialization).
-     *
-     * @param id        the snowflake ID
-     * @param name      the region name
-     * @param ownerId   the owner UUID
-     * @param createdAt the creation timestamp
+     * Restores a region from persisted data.
      */
     public Region(long id, String name, UUID ownerId, long createdAt) {
         this.id = id;
@@ -95,36 +76,28 @@ public final class Region {
     }
 
     /**
-     * Get the unique snowflake ID of this region.
-     *
-     * @return the region ID
+     * Returns the region's snowflake ID.
      */
     public long getUniqueId() {
         return id;
     }
 
     /**
-     * Get the creation timestamp.
-     *
-     * @return the epoch-millis timestamp when the region was created
+     * Returns the creation timestamp in epoch millis.
      */
     public long getCreatedAt() {
         return createdAt;
     }
 
     /**
-     * Get the region name.
-     *
-     * @return the name
+     * Returns the region name.
      */
     public @NotNull String getName() {
         return name;
     }
 
     /**
-     * Set the region name.
-     *
-     * @param name the new name
+     * Sets the region name.
      */
     public void setName(@NotNull String name) {
         this.name = name;
@@ -132,18 +105,14 @@ public final class Region {
     }
 
     /**
-     * Get the optional display name.
-     *
-     * @return the display name, or {@code null} if not set
+     * Returns the optional display name.
      */
     public @Nullable String getDisplayName() {
         return displayName;
     }
 
     /**
-     * Set the optional display name.
-     *
-     * @param displayName the display name, or {@code null} to clear
+     * Sets the optional display name.
      */
     public void setDisplayName(@Nullable String displayName) {
         this.displayName = displayName;
@@ -151,18 +120,14 @@ public final class Region {
     }
 
     /**
-     * Get the optional description.
-     *
-     * @return the description, or {@code null} if not set
+     * Returns the optional description.
      */
     public @Nullable String getDescription() {
         return description;
     }
 
     /**
-     * Set the optional description.
-     *
-     * @param description the description, or {@code null} to clear
+     * Sets the optional description.
      */
     public void setDescription(@Nullable String description) {
         this.description = description;
@@ -170,18 +135,14 @@ public final class Region {
     }
 
     /**
-     * Get the owner UUID.
-     *
-     * @return the owner UUID
+     * Returns the owner UUID.
      */
     public @NotNull UUID getOwnerId() {
         return ownerId;
     }
 
     /**
-     * Set the owner UUID.
-     *
-     * @param ownerId the new owner UUID
+     * Sets the owner UUID.
      */
     public void setOwnerId(@NotNull UUID ownerId) {
         UUID previous = this.ownerId;
@@ -192,9 +153,7 @@ public final class Region {
     }
 
     /**
-     * Get the owner as an offline player.
-     *
-     * @return the owner, or {@code null} if not found
+     * Returns the owner as an offline player.
      */
     public @Nullable OfflinePlayer getOwner() {
         if (INSTANCE == null) return null;
@@ -203,19 +162,14 @@ public final class Region {
     }
 
     /**
-     * Set the owner.
-     *
-     * @param owner the new owner
+     * Sets the owner.
      */
     public void setOwner(@NotNull OfflinePlayer owner) {
         setOwnerId(owner.getUniqueId());
     }
 
     /**
-     * Get the owner's name safely. If the player was not found by their
-     * ID, it will return {@code "?"} instead.
-     *
-     * @return the owner's name if found, {@code "?"} otherwise
+     * Returns the owner's name safely.
      */
     public @NotNull String getOwnerName() {
         OfflinePlayer player = getOwner();
@@ -224,29 +178,21 @@ public final class Region {
     }
 
     /**
-     * Check whether the given player is the owner.
-     *
-     * @param player the player to check
-     * @return {@code true} if the player is the owner
+     * Checks whether the given player is the owner.
      */
     public boolean isOwner(OfflinePlayer player) {
         return isOwner(player.getUniqueId());
     }
 
     /**
-     * Check whether the given UUID is the owner.
-     *
-     * @param id the UUID to check
-     * @return {@code true} if the UUID matches the owner
+     * Checks whether the given UUID is the owner.
      */
     public boolean isOwner(UUID id) {
         return this.ownerId.equals(id);
     }
 
     /**
-     * Get the region's set location (spawn/home point).
-     *
-     * @return the location, or {@code null} if not set or its world is not loaded
+     * Returns the region's set location (spawn/home point), or {@code null} if not set or its world is not loaded.
      */
     public @Nullable SeLocation getLocation() {
         SeLocation location = this.location;
@@ -263,9 +209,7 @@ public final class Region {
     }
 
     /**
-     * Set the region's location from a Bukkit location.
-     *
-     * @param location the new location, or {@code null} to clear
+     * Sets the region's location from a Bukkit location.
      */
     public void setLocation(@Nullable Location location) {
         this.location = location == null ? null : new SeLocation(location);
@@ -273,9 +217,7 @@ public final class Region {
     }
 
     /**
-     * Set the region's location from a serialisable location.
-     *
-     * @param location the new location, or {@code null} to clear
+     * Sets the region's location from a serialisable location.
      */
     public void setLocation(@Nullable SeLocation location) {
         this.location = location;
@@ -283,7 +225,7 @@ public final class Region {
     }
 
     /**
-     * Reset the region's location to {@code null}.
+     * Resets the region's location to {@code null}.
      */
     public void resetLocation() {
         this.location = null;
@@ -291,18 +233,14 @@ public final class Region {
     }
 
     /**
-     * Get the player flags bitmask.
-     *
-     * @return the player flags
+     * Returns the player flags bitmask.
      */
     public long getPlayerFlags() {
         return playerFlags;
     }
 
     /**
-     * Set the player flags bitmask.
-     *
-     * @param playerFlags the new player flags
+     * Sets the player flags bitmask.
      */
     public void setPlayerFlags(long playerFlags) {
         this.playerFlags = playerFlags;
@@ -310,11 +248,7 @@ public final class Region {
     }
 
     /**
-     * Check whether a specific player flag is set.
-     *
-     * @param flag the flag bitmask
-     * @return {@code true} if the flag is set, or if protection mode is
-     * enabled
+     * Checks whether a specific player flag is set.
      */
     public boolean isPlayerFlagSet(long flag) {
         if (ProtectionMode.isEnabled()) return false;
@@ -323,28 +257,21 @@ public final class Region {
     }
 
     /**
-     * Check whether a specific player flag is set.
-     *
-     * @param flag the flag
-     * @return {@code true} if the flag is set
+     * Checks whether a specific player flag is set.
      */
     public boolean isPlayerFlagSet(PlayerFlag flag) {
         return isPlayerFlagSet(flag.getBitmask());
     }
 
     /**
-     * Get the world flags' bitmask.
-     *
-     * @return the world flags
+     * Returns the world flags' bitmask.
      */
     public long getWorldFlags() {
         return worldFlags;
     }
 
     /**
-     * Set the world flags' bitmask.
-     *
-     * @param worldFlags the new world flags
+     * Sets the world flags' bitmask.
      */
     public void setWorldFlags(long worldFlags) {
         this.worldFlags = worldFlags;
@@ -352,10 +279,7 @@ public final class Region {
     }
 
     /**
-     * Check whether a specific world flag is set.
-     *
-     * @param flag the flag bitmask
-     * @return {@code true} if the flag is set
+     * Checks whether a specific world flag is set.
      */
     public boolean isWorldFlagSet(long flag) {
         if (ProtectionMode.isEnabled()) return false;
@@ -364,28 +288,21 @@ public final class Region {
     }
 
     /**
-     * Check whether a specific world flag is set.
-     *
-     * @param flag the flag
-     * @return {@code true} if the flag is set
+     * Checks whether a specific world flag is set.
      */
     public boolean isWorldFlagSet(WorldFlag flag) {
         return isWorldFlagSet(flag.getBitmask());
     }
 
     /**
-     * Get the accumulated taxes.
-     *
-     * @return the taxes
+     * Returns the accumulated taxes.
      */
     public double getTaxes() {
         return taxes;
     }
 
     /**
-     * Set the accumulated taxes.
-     *
-     * @param taxes the new tax amount
+     * Sets the accumulated taxes.
      */
     public void setTaxes(double taxes) {
         this.taxes = taxes;
@@ -393,18 +310,14 @@ public final class Region {
     }
 
     /**
-     * Get the bank balance.
-     *
-     * @return the bank balance
+     * Returns the bank balance.
      */
     public double getBank() {
         return bank;
     }
 
     /**
-     * Set the bank balance.
-     *
-     * @param bank the new balance
+     * Sets the bank balance.
      */
     public synchronized void setBank(double bank) {
         this.bank = bank;
@@ -412,10 +325,7 @@ public final class Region {
     }
 
     /**
-     * Deposit an amount into the bank. Ignored if the amount is
-     * non-positive.
-     *
-     * @param amount the amount to deposit
+     * Deposit an amount into the bank.
      */
     public void depositBank(double amount) {
         addToBank(amount, Double.POSITIVE_INFINITY);
@@ -438,10 +348,7 @@ public final class Region {
     }
 
     /**
-     * Withdraw an amount from the bank. Ignored if the amount is
-     * non-positive or non-finite. The balance never goes below zero.
-     *
-     * @param amount the amount to withdraw
+     * Withdraw an amount from the bank.
      */
     public synchronized void withdrawBank(double amount) {
         if (amount <= 0 || !Double.isFinite(amount)) return;
@@ -510,18 +417,14 @@ public final class Region {
     }
 
     /**
-     * Get the map colour index.
-     *
-     * @return the colour index
+     * Returns the map colour index.
      */
     public int getMapColor() {
         return mapColor;
     }
 
     /**
-     * Set the map colour index.
-     *
-     * @param mapColor the new colour index
+     * Sets the map colour index.
      */
     public void setMapColor(int mapColor) {
         this.mapColor = mapColor;
@@ -529,18 +432,14 @@ public final class Region {
     }
 
     /**
-     * Get the map icon code.
-     *
-     * @return the icon, or {@code null} if not set
+     * Returns the map icon code.
      */
     public @Nullable String getMapIcon() {
         return mapIcon;
     }
 
     /**
-     * Set the map icon code.
-     *
-     * @param mapIcon the icon, or {@code null} to clear
+     * Sets the map icon code.
      */
     public void setMapIcon(@Nullable String mapIcon) {
         this.mapIcon = mapIcon;
@@ -548,9 +447,7 @@ public final class Region {
     }
 
     /**
-     * Get the rent configuration. Always returns a non-null instance.
-     *
-     * @return the rent
+     * Returns the rent configuration.
      */
     public @NotNull SeRent getRent() {
         if (rent == null) {
@@ -560,9 +457,7 @@ public final class Region {
     }
 
     /**
-     * Set the rent configuration.
-     *
-     * @param rent the new rent, or {@code null} to reset to defaults
+     * Sets the rent configuration.
      */
     public void setRent(@Nullable SeRent rent) {
         UUID previous = getRent().getRenterId();
@@ -616,18 +511,14 @@ public final class Region {
     }
 
     /**
-     * Get the weather override.
-     *
-     * @return the weather state
+     * Returns the weather override.
      */
     public int getWeather() {
         return weather;
     }
 
     /**
-     * Set the weather override.
-     *
-     * @param weather the new weather state
+     * Sets the weather override.
      */
     public void setWeather(int weather) {
         this.weather = weather;
@@ -635,18 +526,14 @@ public final class Region {
     }
 
     /**
-     * Get the time override.
-     *
-     * @return the time state
+     * Returns the time override.
      */
     public int getTime() {
         return time;
     }
 
     /**
-     * Set the time override.
-     *
-     * @param time the new time state
+     * Sets the time override.
      */
     public void setTime(int time) {
         this.time = time;
@@ -654,9 +541,7 @@ public final class Region {
     }
 
     /**
-     * Get the welcome sign location.
-     *
-     * @return the sign location, or {@code null} if not set or its world is not loaded
+     * Returns the welcome sign location, or {@code null} if not set or its world is not loaded.
      */
     public @Nullable SeLocation getWelcomeSign() {
         SeLocation sign = this.welcomeSign;
@@ -673,9 +558,7 @@ public final class Region {
     }
 
     /**
-     * Set the welcome sign location.
-     *
-     * @param welcomeSign the sign location, or {@code null} to clear
+     * Sets the welcome sign location.
      */
     public void setWelcomeSign(@Nullable SeLocation welcomeSign) {
         this.welcomeSign = welcomeSign;
@@ -683,18 +566,14 @@ public final class Region {
     }
 
     /**
-     * Get the last upkeep timestamp.
-     *
-     * @return the epoch-millis timestamp
+     * Returns the last upkeep timestamp.
      */
     public long getUpkeepAt() {
         return upkeepAt;
     }
 
     /**
-     * Set the last upkeep timestamp.
-     *
-     * @param upkeepAt the epoch-millis timestamp
+     * Sets the last upkeep timestamp.
      */
     public void setUpkeepAt(long upkeepAt) {
         this.upkeepAt = upkeepAt;
@@ -702,11 +581,7 @@ public final class Region {
     }
 
     /**
-     * Check if the region is public. A region is public when both the
-     * {@link PlayerFlag#PASSTHROUGH} and {@link PlayerFlag#TELEPORT_SPAWN}
-     * flags are enabled for global players.
-     *
-     * @return {@code true} if the region is public
+     * Checks if the region is public.
      */
     public boolean isPublic() {
         return FlagCalculator.isFlagSet(playerFlags, PlayerFlag.PASSTHROUGH.getBitmask()) && FlagCalculator.isFlagSet(playerFlags, PlayerFlag.TELEPORT_SPAWN.getBitmask());

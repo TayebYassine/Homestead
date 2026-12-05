@@ -19,9 +19,7 @@ import org.bukkit.entity.Player;
 
 import java.util.Arrays;
 
-/**
- * Sub-command ({@code /hs setdisplayname}) that sets the display name of the current region.
- */
+/** Sub-command ({@code /hs setdisplayname}) that sets the display name of the current region. */
 public final class SetDisplayNameSubCmd extends SubCommandBuilder {
 
     public SetDisplayNameSubCmd() {

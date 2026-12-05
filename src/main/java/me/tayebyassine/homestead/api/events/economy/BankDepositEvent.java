@@ -5,9 +5,7 @@ import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
 
-/**
- * Fired when money is deposited into a region's bank.
- */
+/** Fired when money is deposited into a region's bank. */
 public class BankDepositEvent extends me.tayebyassine.homestead.api.events.APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
     private final Region region;

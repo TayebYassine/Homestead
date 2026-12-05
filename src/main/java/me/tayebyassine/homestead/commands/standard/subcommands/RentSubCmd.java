@@ -19,7 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs rent}) that configures renting for the current region or a specific sub-area.
+ * Sub-command ({@code /hs rent}) that configures renting for the current region or a specific
+ * sub-area.
  */
 public final class RentSubCmd extends SubCommandBuilder {
 

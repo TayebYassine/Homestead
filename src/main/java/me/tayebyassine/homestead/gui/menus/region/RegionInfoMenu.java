@@ -15,9 +15,6 @@ import java.util.function.BiConsumer;
 
 /**
  * Read-only region information display.
- *
- * <p>Shows region name, creation date, members, bank balance, rating, owner, and global rank.
- * Includes a button to open the rating menu.</p>
  */
 public final class RegionInfoMenu {
     private static final String MENU_KEY = "region_info";

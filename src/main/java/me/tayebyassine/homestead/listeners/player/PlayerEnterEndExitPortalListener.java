@@ -25,10 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Solution to {@link PlayerPortalEvent} since it doesn't emit when a player enters the Exit Portal,
- * which is weird. This listener will save players locations in the End when they're near to the
- * Exit Portal (or End Fountain) by 8 blocks radius. If a player changes the world from End to any,
- * and near the Exit Portal, and the last location's block is {@code END_PORTAL} ({@link Material}), it will teleport them
- * back to their region spawn (depending on the server settings).
+ * which is weird.
  */
 public final class PlayerEnterEndExitPortalListener implements Listener {
 

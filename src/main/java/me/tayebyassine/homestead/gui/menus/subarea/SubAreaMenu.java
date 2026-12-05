@@ -30,8 +30,6 @@ import java.util.function.BiConsumer;
 
 /**
  * Sub-area management hub menu.
- *
- * <p>Provides rename, flags, members, end rent, and delete actions for a specific sub-area.</p>
  */
 public final class SubAreaMenu {
     private static final String MENU_KEY = "sub_area";

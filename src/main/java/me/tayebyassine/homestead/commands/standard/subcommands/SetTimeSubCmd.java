@@ -8,7 +8,7 @@ import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.weatherandtime.RegionTime;
+import me.tayebyassine.homestead.util.minecraft.time.RegionTime;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 

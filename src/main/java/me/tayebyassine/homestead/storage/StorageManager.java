@@ -20,12 +20,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Central manager for all region storages.
- *
- * <p>Handles loading, saving, and caching of {@link SharedStorage} instances,
- * and coordinates open {@link StorageMenu} views so they stay synchronised
- * when the underlying storage changes.
- * </p>
+ * Manages region storages: caching, persistence, and keeping open menus in sync.
  */
 public final class StorageManager {
 
@@ -44,16 +39,15 @@ public final class StorageManager {
     }
 
     /**
-     * Initialize the storage manager with the plugin instance and load
-     * the persisted storage file.
+     * Initialize the storage manager with the plugin instance and load the persisted storage file.
      */
     public static void init() {
         loadStorageFile();
     }
 
     /**
-     * Load or create the {@code storages.yml} file and parse its contents
-     * into a {@link FileConfiguration}.
+     * Loads or create the {@code storages.yml} file and parse its contents into a
+     * {@link FileConfiguration}.
      */
     private static void loadStorageFile() {
         storageFile = new File(INSTANCE.getDataFolder(), "storages.yml");
@@ -87,11 +81,8 @@ public final class StorageManager {
     }
 
     /**
-     * Get the storage for the given region, creating it from the persisted
-     * file if it is not yet cached.
-     *
-     * @param regionId the unique region ID
-     * @return the shared storage instance, never {@code null}
+     * Returns the storage for the given region, creating it from the persisted file if it is not yet
+     * cached.
      */
     public static SharedStorage getStorage(long regionId) {
         synchronized (SAVE_LOCK) {
@@ -135,22 +126,14 @@ public final class StorageManager {
     }
 
     /**
-     * Get the cached storage for the given region without loading from
-     * disk.
-     *
-     * @param regionId the unique region ID
-     * @return the cached storage, or {@code null} if not yet loaded
+     * Returns the cached storage for the given region without loading from disk.
      */
     public static SharedStorage getExistingStorage(long regionId) {
         return STORAGES.get(regionId);
     }
 
     /**
-     * Check whether a storage exists for the given region, either in the
-     * in-memory cache or on disk.
-     *
-     * @param regionId the unique region ID
-     * @return {@code true} if a storage is present
+     * Checks whether a storage exists for the given region, either in the in-memory cache or on disk.
      */
     public static boolean hasStorage(long regionId) {
         synchronized (SAVE_LOCK) {
@@ -159,12 +142,7 @@ public final class StorageManager {
     }
 
     /**
-     * Create a new empty storage for the given region and persist it,
-     * unless there is one.
-     *
-     * @param regionId the unique region ID
-     * @param size     the inventory size (must be a valid Bukkit size)
-     * @return the storage of the region
+     * Creates a new empty storage for the given region and persists it, unless there is one.
      */
     public static SharedStorage createStorage(long regionId, int size) {
         SharedStorage storage;
@@ -181,11 +159,7 @@ public final class StorageManager {
     }
 
     /**
-     * Replace the storage for the given region with a new instance and
-     * close all open menus.
-     *
-     * @param regionId   the unique region ID
-     * @param newStorage the replacement storage
+     * Replace the storage for the given region with a new instance and close all open menus.
      */
     public static void replaceStorage(long regionId, SharedStorage newStorage) {
         synchronized (SAVE_LOCK) {
@@ -197,10 +171,8 @@ public final class StorageManager {
     }
 
     /**
-     * Delete the storage for the given region from both the cache and the
-     * persisted file, and close all open menus.
-     *
-     * @param regionId the unique region ID
+     * Deletes the storage for the given region from both the cache and the persisted file, and close all
+     * open menus.
      */
     public static void deleteStorage(long regionId) {
         if (storageConfig == null) {
@@ -235,8 +207,6 @@ public final class StorageManager {
 
     /**
      * Persist the storage for the given region to disk asynchronously.
-     *
-     * @param regionId the unique region ID
      */
     public static void saveStorage(long regionId) {
         if (storageConfig == null) {
@@ -272,9 +242,6 @@ public final class StorageManager {
 
     /**
      * Persist all cached storages to disk synchronously.
-     *
-     * <p>Called during plugin shutdown to ensure no data is lost.
-     * </p>
      */
     public static void saveAll() {
         if (storageConfig == null) {
@@ -297,9 +264,8 @@ public final class StorageManager {
     }
 
     /**
-     * Write the in-memory {@link FileConfiguration} to the
-     * {@code storages.yml} file. It is written to a new file first, so
-     * that a write that stops halfway leaves the old one as it was.
+     * Write the in-memory {@link FileConfiguration} to the {@code storages.yml} file. It is written to a new
+     * file first, so that a write that stops halfway leaves the old one as it was.
      */
     private static void saveConfig() {
         if (storageConfig == null) {
@@ -337,21 +303,14 @@ public final class StorageManager {
     }
 
     /**
-     * Register an open {@link StorageMenu} so it receives updates when the
-     * underlying storage changes.
-     *
-     * @param regionId the unique region ID
-     * @param menu     the menu to register
+     * Registers an open {@link StorageMenu} so it receives updates when the underlying storage changes.
      */
     public static void registerMenu(long regionId, StorageMenu menu) {
         ACTIVE_MENUS.computeIfAbsent(regionId, k -> ConcurrentHashMap.newKeySet()).add(menu);
     }
 
     /**
-     * Unregister a {@link StorageMenu} so it no longer receives updates.
-     *
-     * @param regionId the unique region ID
-     * @param menu     the menu to unregister
+     * Unregisters a {@link StorageMenu} so it no longer receives updates.
      */
     public static void unregisterMenu(long regionId, StorageMenu menu) {
         Set<StorageMenu> menus = ACTIVE_MENUS.get(regionId);
@@ -363,8 +322,6 @@ public final class StorageManager {
 
     /**
      * Refresh the full display of all open menus for the given region.
-     *
-     * @param regionId the unique region ID
      */
     public static void updateAllMenus(long regionId) {
         Set<StorageMenu> menus = ACTIVE_MENUS.get(regionId);
@@ -378,10 +335,7 @@ public final class StorageManager {
     }
 
     /**
-     * Update a single slot across all open menus for the given region.
-     *
-     * @param regionId the unique region ID
-     * @param slot     the inventory slot index
+     * Updates a single slot across all open menus for the given region.
      */
     public static void updateSlot(long regionId, int slot) {
         Set<StorageMenu> menus = ACTIVE_MENUS.get(regionId);
@@ -395,10 +349,7 @@ public final class StorageManager {
     }
 
     /**
-     * Force-close all open menus for the given region. Typically called
-     * when the storage is being deleted.
-     *
-     * @param regionId the unique region ID
+     * Force-close all open menus for the given region.
      */
     public static void closeAllMenus(long regionId) {
         Set<StorageMenu> menus = ACTIVE_MENUS.remove(regionId);
@@ -410,10 +361,7 @@ public final class StorageManager {
     }
 
     /**
-     * Force-close all menus owned by the given player. Called when the
-     * player disconnects.
-     *
-     * @param player the player whose menus to close
+     * Force-close all menus owned by the given player.
      */
     public static void closePlayerMenus(Player player) {
         for (Iterator<Map.Entry<Long, Set<StorageMenu>>> it = ACTIVE_MENUS.entrySet().iterator(); it.hasNext(); ) {

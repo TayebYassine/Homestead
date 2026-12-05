@@ -4,16 +4,6 @@ import java.util.*;
 
 /**
  * Enum representing player flags that control individual player permissions within a region.
- * <p>
- * Player flags govern what actions a specific player can perform in a region, such as
- * breaking/placing blocks, using containers, interacting with entities, PvP combat,
- * and various other gameplay mechanics. These flags are typically assigned per-member
- * or for everyone within a region. Each flag is represented as a unique bit in a 64-bit integer.
- * </p>
- *
- * @see FlagCalculator
- * @see WorldFlag
- * @see ControlFlag
  */
 public enum PlayerFlag {
     /**
@@ -199,9 +189,8 @@ public enum PlayerFlag {
     /**
      * Allows punching sulfur cubes (custom gameplay mechanic).
      *
-     * @deprecated Due to heavy main-thread CPU overhead from constant raycasting
-     * and high vulnerability to client-side bypasses. Use
-     * {@link PlayerFlag#INTERACT_ENTITIES} instead.
+     * @deprecated Due to heavy main-thread CPU overhead from constant raycasting and high
+     * vulnerability to client-side bypasses. Use {@link PlayerFlag#INTERACT_ENTITIES} instead.
      */
     @Deprecated
     PUNCH_SULFUR_CUBES(1L << 36, "punch-sulfur-cubes"),
@@ -231,8 +220,6 @@ public enum PlayerFlag {
 
     /**
      * Returns a sorted list of all player flag config names.
-     *
-     * @return list of flag names
      */
     public static List<String> getFlags() {
         List<String> flags = new ArrayList<>(BY_NAME.keySet());
@@ -242,9 +229,6 @@ public enum PlayerFlag {
 
     /**
      * Parses a flag name and returns its bitmask value.
-     *
-     * @param name the config name of the flag (case-insensitive)
-     * @return the bitmask value, or 0 if not found
      */
     public static long parse(String name) {
         PlayerFlag flag = BY_NAME.get(name.toLowerCase());
@@ -253,9 +237,6 @@ public enum PlayerFlag {
 
     /**
      * Returns the config name of a flag given its bitmask value.
-     *
-     * @param flag the bitmask value
-     * @return the config name, or null if not found
      */
     public static String from(long flag) {
         for (PlayerFlag f : values()) {
@@ -266,9 +247,6 @@ public enum PlayerFlag {
 
     /**
      * Returns a list of flag names that are set (enabled) in the given bitmask.
-     *
-     * @param flags the combined bitmask of flags
-     * @return list of enabled flag names
      */
     public static List<String> getSet(long flags) {
         List<String> enabled = new ArrayList<>();
@@ -282,9 +260,6 @@ public enum PlayerFlag {
 
     /**
      * Returns a list of flag names that are not set (disabled) in the given bitmask.
-     *
-     * @param flags the combined bitmask of flags
-     * @return list of disabled flag names
      */
     public static List<String> getUnset(long flags) {
         List<String> disabled = new ArrayList<>();
@@ -298,8 +273,6 @@ public enum PlayerFlag {
 
     /**
      * Returns the bitmask value of this flag.
-     *
-     * @return the bitmask as a long value
      */
     public long getBitmask() {
         return bitmask;
@@ -307,8 +280,6 @@ public enum PlayerFlag {
 
     /**
      * Returns the configuration name of this flag (lowercase with hyphens).
-     *
-     * @return the config name
      */
     public String getName() {
         return name;

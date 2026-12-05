@@ -157,7 +157,7 @@ class HangingTest extends LandFixture {
         assertTrue(remove(LeashHitch.class, OWN, visitor));
         assertFalse(remove(LeashHitch.class, OWN, entity(Skeleton.class, OWN)), "the world flag stays for others");
         FlagsFile flags = Resources.get(ResourceType.Flags);
-        Mockito.when(flags.isWorldRulesEnabled()).thenReturn(true);
+        Mockito.when(flags.isWildernessFlagsEnabled()).thenReturn(true);
         Mockito.when(flags.getWorldWorldFlags("world")).thenReturn(0L);
         assertFalse(remove(LeashHitch.class, FREE, stranger), "the rule of unclaimed land stays");
     }

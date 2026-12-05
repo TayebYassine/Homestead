@@ -15,9 +15,6 @@ public final class MenuTitles {
 
     /**
      * Resolves a menu title by its configuration key.
-     *
-     * @param menuKey the menu key defined in the {@code menus} section of the YAML
-     * @return the resolved title string, or the menuKey itself as a fallback
      */
     public static String getTitle(String menuKey) {
         return Resources.<MenusFile>get(ResourceType.Menus).getMenuTitle(menuKey);

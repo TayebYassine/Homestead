@@ -18,10 +18,6 @@ import org.bukkit.event.world.ChunkLoadEvent;
 /**
  * Protects the plugin's visual border blocks from being broken or dropped, and cleans up a player's
  * rendered borders when the block is removed or the player quits.
- * <p>
- * Also keeps glowing border markers private: they are hidden from players who join after the
- * markers spawned, and removed from the world when a chunk loads so markers persisted by older
- * plugin versions disappear as soon as the server touches the chunk holding them.
  */
 public final class BorderBreakListener implements Listener {
 

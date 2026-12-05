@@ -17,9 +17,7 @@ import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-/**
- * Sub-command ({@code /hs rename}) that renames the current region.
- */
+/** Sub-command ({@code /hs rename}) that renames the current region. */
 public final class RenameRegionSubCmd extends SubCommandBuilder {
 
     public RenameRegionSubCmd() {

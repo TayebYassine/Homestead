@@ -24,8 +24,8 @@ import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.weatherandtime.RegionTime;
-import me.tayebyassine.homestead.weatherandtime.RegionWeather;
+import me.tayebyassine.homestead.util.minecraft.time.RegionTime;
+import me.tayebyassine.homestead.util.minecraft.weather.RegionWeather;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
@@ -33,10 +33,6 @@ import java.util.function.BiConsumer;
 
 /**
  * The main region management hub menu.
- *
- * <p>Displays all region details (owner, bank, chunks, members, upkeep, rent, sub-areas, logs,
- * weather/time) and provides navigation to all region sub-menus. Operators see a "show all"
- * toggle; non-owners see a limited set of buttons.</p>
  */
 public final class SelectedRegionMainMenu {
     private static final String MENU_KEY = "region_menu";
