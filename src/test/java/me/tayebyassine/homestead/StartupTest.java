@@ -1165,6 +1165,13 @@ class StartupTest {
             Mockito.verify(made.constructed().getFirst()).replaceContents();
             Mockito.verify(made.constructed().getFirst()).closeConnection();
         }
+        // A driver that cannot be loaded is an error, not an exception.
+        try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class,
+                (database, context) -> Mockito.doThrow(new NoClassDefFoundError("driver")).when(database).replaceContents());
+             MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
+            assertDoesNotThrow(task::run);
+            log.verify(() -> Logger.error("The data could not be exported."));
+        }
     }
 
     @Test

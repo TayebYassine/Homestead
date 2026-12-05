@@ -782,6 +782,20 @@ class DatabaseImportTest {
     }
 
     @Test
+    void anotherPrefixIsAnotherDatabase() throws Exception {
+        Database first = Database.open(this::database, null);
+        String url = "jdbc:sqlite:" + folder.resolve("test.db");
+        Database prefixed = new Database(Driver.SQLITE, url, null, null, "x_");
+        prefixed.exportFromCache();
+        prefixed.closeConnection();
+        Homestead.REGION_CACHE.remove(1000L);
+        Database second = Database.open(() -> new Database(Driver.SQLITE, url, null, null, "x_"), first);
+        second.exportFromCache();
+        second.closeConnection();
+        assertEquals(2, count("x_regions"), "rows that this server did not read there are kept");
+    }
+
+    @Test
     void subAreaThatCannotBeLoadedIsKept() throws Exception {
         sql("INSERT INTO subareas (id, regionId, name, worldId, point1, point2, playerFlags, createdAt) VALUES (5, 1000, 'a', '"
                 + WORLD + "', '" + WORLD + ",1,1,1', '" + WORLD + ",2,2,2', 0, 1)");
@@ -794,6 +808,8 @@ class DatabaseImportTest {
     @Test
     void locationOfAMissingWorldIsKept() throws Exception {
         String raw = WORLD + ",1.0,64.0,1.0,0.0,0.0";
+        assertNull(me.tayebyassine.homestead.models.serialize.SeLocation.deserialize(raw), "an addon still learns that the world is missing");
+        assertNotNull(me.tayebyassine.homestead.models.serialize.SeLocation.parse(raw));
         sql("UPDATE regions SET location = '" + raw + "', welcomeSign = '" + raw + "' WHERE id = 1000");
         Database database = Database.open(this::database, null);
         assertNull(Homestead.REGION_CACHE.get(1000L).getLocation());
