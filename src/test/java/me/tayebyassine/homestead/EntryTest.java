@@ -179,6 +179,24 @@ class EntryTest extends LandFixture {
     }
 
     @Test
+    void whoHasNoFreeChunkNearIsSentToASpawn() {
+        long id = 50_000;
+        for (int x = -30; x <= 30; x++) {
+            for (int z = -30; z <= 30; z++) {
+                if (me.tayebyassine.homestead.managers.ChunkManager.findChunk(WORLD, x, z) != null) continue;
+                me.tayebyassine.homestead.models.RegionChunk row = new me.tayebyassine.homestead.models.RegionChunk(id++, 10, WORLD, x, z, 1, false);
+                Homestead.CHUNK_CACHE.putOrUpdate(row);
+                Homestead.POSITION_INDEXED_CHUNK_CACHE.add(row);
+            }
+        }
+        Mockito.when(stranger.getLocation()).thenAnswer(call -> at(OWN));
+        assertNull(me.tayebyassine.homestead.managers.ChunkManager.findNearbyUnclaimedPlace(stranger));
+        assertFalse(step(stranger, OWN));
+        assertNotNull(sentTo);
+        Mockito.verify(world, Mockito.never()).getChunkAtAsync(Mockito.any(Location.class));
+    }
+
+    @Test
     void aClaimWithoutARegionIsEntered() {
         assertTrue(step(stranger, LOST));
         assertTrue(step(owner, OWN));
