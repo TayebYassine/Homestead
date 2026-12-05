@@ -99,6 +99,17 @@ class PrimeTest extends LandFixture {
         assertFalse(strikes(stranger, trident, 8, 16 + 3));
         assertTrue(strikes(stranger, trident, 8, -5));
         assertTrue(strikes(null, trident, 8, 8), "nobody threw it");
+        // each corner alone: north-west of the claim, south-west of it, and east of the second land
+        assertFalse(strikes(stranger, trident, -4, 0));
+        assertFalse(strikes(stranger, trident, -4, 19));
+        assertFalse(strikes(stranger, trident, NEIGHBOUR * 16 + 3, -4));
+        assertFalse(strikes(stranger, trident, NEIGHBOUR * 16 + 3, 19));
+        me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode.enableAutomatic();
+        try {
+            assertTrue(strikes(null, trident, 8, 8), "the trident of a drowned while everything is refused");
+        } finally {
+            me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode.end();
+        }
         flags(visitor, PlayerFlag.DAMAGE_PASSIVE_ENTITIES);
         assertTrue(strikes(visitor, trident, 4, 4));
     }

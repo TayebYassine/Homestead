@@ -241,6 +241,9 @@ class EntryTest extends LandFixture {
         loading = CompletableFuture.failedFuture(new IllegalStateException());
         assertFalse(step(stranger, OWN));
         assertEquals(at(FREE), sentTo, "the spawn");
+        loading = CompletableFuture.completedFuture(null);
+        assertFalse(step(stranger, OWN), "no chunk");
+        assertEquals(at(FREE), sentTo, "the spawn again");
     }
 
     @Test
@@ -302,6 +305,25 @@ class EntryTest extends LandFixture {
         ClaimFlySession.newSession(owner);
         assertTrue(carried(owner, OWN, FREE));
         assertFalse(flies(owner));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aPassengerOnHisWayOutIsNotJudgedAgain() throws Exception {
+        BanManager.banPlayer(10, stranger, "reason");
+        CompletableFuture<Boolean> away = new CompletableFuture<>();
+        Mockito.when(stranger.teleportAsync(Mockito.any(Location.class), Mockito.any(TeleportCause.class))).thenReturn(away);
+        Mockito.when(stranger.getLocation()).thenAnswer(call -> at(FREE));
+        Boat boat = entity(Boat.class, OWN);
+        Mockito.when(boat.getPassengers()).thenReturn(List.of(stranger));
+        entry.onVehicleMove(new VehicleMoveEvent(boat, at(FREE), at(OWN)));
+        banTold(1);
+        java.lang.reflect.Field told = PlayerRegionEnterAndExitListener.class.getDeclaredField("BAN_TOLD");
+        told.setAccessible(true);
+        ((java.util.Map<UUID, Long>) told.get(null)).replaceAll((id, at) -> at - 3000);
+        entry.onVehicleMove(new VehicleMoveEvent(boat, at(FREE), at(OWN)));
+        banTold(1);
+        away.complete(true);
     }
 
     private boolean mounts(Entity rider, int land) {
@@ -441,6 +463,9 @@ class EntryTest extends LandFixture {
             step(owner, FREE);
             assertTrue(falling().get(owner.getUniqueId()) <= System.currentTimeMillis() + 500);
             assertTrue(falling().get(owner.getUniqueId()) > System.currentTimeMillis(), "the damage of this fall comes next");
+            falling().replaceAll((id, until) -> until - 1_000);
+            step(owner, FREE);
+            assertTrue(hurtByFall(owner), "standing on does not make it longer");
         }
     }
 

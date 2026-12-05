@@ -589,6 +589,25 @@ class StartupTest {
     }
 
     @Test
+    void aStuckStopBeforeTheImportWritesNoFile() throws Exception {
+        reconnect();
+        Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
+        set(Database.class, "shutdownWaitMillis", 500);
+        CountDownLatch[] latches = slowConnection();
+        Thread first = thread(() -> Database.reconnect(Driver.SQLITE));
+        try {
+            assertTrue(latches[0].await(5, TimeUnit.SECONDS));
+            Fixture.imported(false);
+            assertFalse(Database.shutdown());
+            assertEquals(0, newFiles().size(), "what was not read is not written");
+        } finally {
+            set(Database.class, "shutdownWaitMillis", 20_000);
+            latches[1].countDown();
+            first.join(5000);
+        }
+    }
+
+    @Test
     void theStopStoresTheStoragesFirst() {
         try (MockedStatic<Database> database = Mockito.mockStatic(Database.class);
              MockedStatic<me.tayebyassine.homestead.storage.StorageManager> storages = Mockito.mockStatic(me.tayebyassine.homestead.storage.StorageManager.class)) {
@@ -621,8 +640,13 @@ class StartupTest {
         }
         assertTrue(look().isEmpty());
         java.nio.file.Files.writeString(file, "");
+        java.nio.file.Path older = folder.resolve("unsaved-20251231-000000.db");
+        java.nio.file.Files.writeString(older, "");
+        assertTrue(older.toFile().setLastModified(file.toFile().lastModified() - 60_000));
         List<String> lines = look();
         assertTrue(lines.stream().anyMatch(line -> line.contains(file.toString())), lines.toString());
+        assertTrue(lines.stream().noneMatch(line -> line.contains(older.toString())), "the newest is named");
+        java.nio.file.Files.move(older, folder.resolve("older.db"));
         assertTrue(lines.stream().anyMatch(line -> line.contains("move " + folder.resolve("a.db"))), lines.toString());
         assertTrue(look().isEmpty(), "once");
         assertFalse(Database.acceptsChanges());

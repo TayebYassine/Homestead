@@ -67,7 +67,7 @@ class StorageTest {
 
         @Override
         public Material getType() {
-            return Material.STONE;
+            return kind == 0 ? Material.AIR : Material.STONE;
         }
 
         @Override
@@ -364,9 +364,10 @@ class StorageTest {
         assertEquals(item(1, 3), viewer.cursor);
 
         // Another item: swapped with the left, refused with the right button.
-        viewer.cursor = item(2, 7);
+        ItemStack refused = item(2, 7);
+        viewer.cursor = refused;
         viewer.click(ClickType.RIGHT, 0);
-        assertEquals(item(2, 7), viewer.cursor);
+        assertSame(refused, viewer.cursor, "the cursor is not even set again");
         viewer.click(ClickType.LEFT, 0);
         assertEquals(item(1, 64), viewer.cursor);
         assertEquals(item(2, 7), storage.getItem(0));
@@ -599,6 +600,9 @@ class StorageTest {
         assertEquals(0, storage.put(1, null, 1));
         assertEquals(0, storage.put(1, item(1, 1), 0));
         assertNull(storage.getItem(1));
+        assertEquals(0, storage.put(1, item(0, 1), 1), "air");
+        assertTrue(storage.swap(1, null, item(0, 1)));
+        assertNull(storage.getItem(1), "air is nothing");
         assertFalse(storage.swap(0, null, item(2, 1)));
         assertFalse(storage.swap(0, item(1, 9), item(2, 1)));
         assertFalse(storage.swap(SIZE, null, item(2, 1)));
@@ -894,6 +898,22 @@ class StorageTest {
         StorageManager.saveAll();
         StorageManager.deleteStorage(10);
         assertEquals("storages: [", Files.readString(folder.resolve("storages.yml")));
+    }
+
+    @Test
+    void aWindowThatIsClosedBeforeItsTurnIsNotDrawn() {
+        SharedStorage storage = StorageManager.createStorage(10, SIZE);
+        Viewer one = new Viewer(1).open();
+        List<Runnable> later = new ArrayList<>();
+        Mockito.doAnswer(call -> {
+            later.add(call.getArgument(1));
+            return null;
+        }).when(Homestead.getInstance()).runPlayerTask(Mockito.any(), Mockito.any());
+        storage.setItem(2, item(1, 4));
+        StorageManager.updateSlot(10, 2);
+        Mockito.when(one.player.isOnline()).thenReturn(false);
+        later.forEach(Runnable::run);
+        assertNull(one.window[2]);
     }
 
     @Test
