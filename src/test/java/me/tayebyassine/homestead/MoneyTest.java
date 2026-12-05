@@ -882,6 +882,65 @@ class MoneyTest extends LandFixture {
         assertSame(war, WarManager.findWarByRegion(10));
     }
 
+    @Test
+    void aMergeWithARegionInAWarIsNotRequested() {
+        Mockito.when(config.isWarsEnabled()).thenReturn(true);
+        Homestead.WAR_CACHE.putOrUpdate(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
+        for (Player player : List.of(owner, stranger)) {
+            Mockito.when(player.isOnline()).thenReturn(true);
+            Mockito.when(player.getPlayer()).thenReturn(player);
+        }
+        try {
+            // From the region in the war, and into it.
+            for (List<Region> pair : List.of(List.of(region, second), List.of(second, neighbour))) {
+                said.clear();
+                TargetRegionSession.newSession(owner, pair.get(0));
+                new me.tayebyassine.homestead.commands.standard.subcommands.MergeRegionSubCmd()
+                        .onExecution(owner, new String[]{pair.get(1).getName()});
+                assertEquals(List.of("commands.mergeaccept.6"), said);
+                assertFalse(me.tayebyassine.homestead.sessions.MergeRegionRequest.isFromHaveRequest(pair.get(0)));
+            }
+        } finally {
+            me.tayebyassine.homestead.sessions.MergeRegionRequest.REQUESTS.clear();
+        }
+    }
+
+    @Test
+    void theUpkeepOfARegionInAWarWaitsForTheEnd() {
+        Mockito.when(config.isWarsEnabled()).thenReturn(true);
+        War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
+        Homestead.WAR_CACHE.putOrUpdate(war);
+        second.setUpkeepAt(Long.MAX_VALUE);
+        region.setUpkeepAt(1);
+        try (MockedStatic<me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility> upkeep =
+                     Mockito.mockStatic(me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility.class)) {
+            upkeep.when(() -> me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility.getAmountToPay(Mockito.any()))
+                    .thenReturn(60d);
+            upkeep.when(() -> me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility.getChunksToRemove(Mockito.any()))
+                    .thenReturn(1);
+            upkeep.when(me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility::getNewUpkeepAt)
+                    .thenReturn(Long.MAX_VALUE);
+            // Too poor to pay: no land is taken during the war.
+            try (MockedStatic<ChunkManager> chunks = Mockito.mockStatic(ChunkManager.class, Mockito.CALLS_REAL_METHODS)) {
+                region.setBank(30);
+                me.tayebyassine.homestead.events.RegionUpkeep.trigger();
+                assertEquals(30, region.getBank());
+                chunks.verify(() -> ChunkManager.removeRandomChunk(Mockito.anyLong()), Mockito.never());
+            }
+            // Rich enough: nothing is taken either, the upkeep stays due.
+            region.setBank(100);
+            me.tayebyassine.homestead.events.RegionUpkeep.trigger();
+            assertEquals(100, region.getBank());
+            assertEquals(1, region.getUpkeepAt());
+            // After the war it is paid once.
+            Homestead.WAR_CACHE.remove(war.getUniqueId());
+            me.tayebyassine.homestead.events.RegionUpkeep.trigger();
+            me.tayebyassine.homestead.events.RegionUpkeep.trigger();
+            assertEquals(40, region.getBank());
+            assertEquals(Long.MAX_VALUE, region.getUpkeepAt());
+        }
+    }
+
     private void deletes(boolean menu) {
         said.clear();
         TargetRegionSession.newSession(owner, region);

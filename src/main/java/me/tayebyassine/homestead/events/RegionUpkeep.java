@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.events;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
@@ -27,6 +28,11 @@ public final class RegionUpkeep {
         for (Region region : RegionManager.getAll()) {
             if (!Database.acceptsChanges()) {
                 return;
+            }
+
+            // A region in a war keeps its bank and land until the war ends; the upkeep stays due.
+            if (WarManager.isRegionInWar(region)) {
+                continue;
             }
 
             if (System.currentTimeMillis() > region.getUpkeepAt()) {
