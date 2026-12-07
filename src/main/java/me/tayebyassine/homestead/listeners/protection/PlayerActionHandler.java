@@ -2,19 +2,31 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.listeners.util.Explosives;
+import me.tayebyassine.homestead.listeners.util.RegionProtection;
+import me.tayebyassine.homestead.sessions.ClaimFlySession;
+import io.papermc.paper.entity.TeleportFlag;
 import org.bukkit.Chunk;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Tag;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.type.Fence;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.*;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Vehicle;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -24,22 +36,37 @@ import org.bukkit.event.block.EntityBlockFormEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.entity.PlayerLeashEntityEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
+import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
+import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
 import org.bukkit.event.vehicle.VehicleMoveEvent;
 import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * Handles region protection for player-initiated actions: block interactions, item usage, bucket
  * operations, vehicles, elytra, fall damage, potions, and more.
  */
 public final class PlayerActionHandler extends ProtectionHandler implements Listener {
+
+    /** Blocks that react to a click, but hold nothing of the land. */
+    private static final Set<Material> HARMLESS_BLOCKS = EnumSet.of(Material.CRAFTING_TABLE, Material.FLETCHING_TABLE,
+            Material.ENDER_CHEST, Material.ENCHANTING_TABLE, Material.STONECUTTER, Material.GRINDSTONE,
+            Material.LOOM, Material.SMITHING_TABLE, Material.CARTOGRAPHY_TABLE);
 
     /**
      * Handles most player interactions with blocks and placeable items in (claimed) chunks.
@@ -69,8 +96,16 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
             if (placeSpawnItem) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.PLACE_BLOCKS, cancel);
-                return;
+
+                // The click also reaches the block, unless the player sneaks.
+                if (event.useInteractedBlock() == Event.Result.DENY || player.isSneaking()) {
+                    return;
+                }
             }
+        }
+
+        if (event.getAction() == Action.LEFT_CLICK_BLOCK && clicked != null && clicked.getType() == Material.DRAGON_EGG) {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.BREAK_BLOCKS, cancel);
         }
 
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK && clicked != null) {
@@ -82,13 +117,14 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 checkPlayerFlag(player, chunk, location, PlayerFlag.PLACE_BLOCKS, cancel);
             } else if (isContainerLike(type)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.CONTAINERS, cancel);
+                checkOtherHalf(player, clicked, cancel);
             } else if (isAnvil(type)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.USE_ANVIL, cancel);
             } else if (Tag.TRAPDOORS.isTagged(type)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.TRAP_DOORS, cancel);
             } else if (Tag.DOORS.isTagged(type) || type.name().contains("DOOR")) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.DOORS, cancel);
-            } else if (isArchaeologyBlockWithBrush(type, player)) {
+            } else if (isArchaeologyBlockWithBrush(type, item)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.BREAK_BLOCKS, cancel);
             } else if (Tag.BUTTONS.isTagged(type)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.BUTTONS, cancel);
@@ -96,7 +132,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 checkPlayerFlag(player, chunk, location, PlayerFlag.FENCE_GATES, cancel);
             } else if (isSmallInteractable(type)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.GENERAL_INTERACTION, cancel);
-            } else if (isLecternOrVaultWithKey(type, player)) {
+            } else if (isLecternOrVaultWithKey(type, item)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.CONTAINERS, cancel);
             } else if (type.name().endsWith("_BED")) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.SLEEP, cancel);
@@ -106,6 +142,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 checkPlayerFlag(player, chunk, location, PlayerFlag.USE_BELLS, cancel);
             } else if (isRedstoneInteraction(type)) {
                 checkPlayerFlag(player, chunk, location, PlayerFlag.REDSTONE, cancel);
+            } else if (reactsToClick(clicked, item, player)) {
+                checkOtherBlock(event, clicked);
             }
             return;
         }
@@ -121,10 +159,84 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /**
+     * Returns whether a block without a check of its own reacts to this click. Where it does not, the item in
+     * hand is used on it, and that has its own events.
+     */
+    private boolean reactsToClick(Block block, ItemStack item, Player player) {
+        Material type = block.getType();
+        Material hand = item == null ? Material.AIR : item.getType();
+
+        if (HARMLESS_BLOCKS.contains(type) || isCropBlock(block) || !type.isInteractable()) return false;
+
+        // Sneaking with something in one of the hands never uses the block.
+        if (player.isSneaking() && !(player.getInventory().getItemInMainHand().getType().isAir()
+                && player.getInventory().getItemInOffHand().getType().isAir())) {
+            return false;
+        }
+
+        BlockData data = block.getBlockData();
+
+        if (data instanceof Fence) return false;
+        if (data instanceof Lectern lectern) return lectern.hasBook();
+        if (data instanceof CaveVinesPlant vines) return vines.hasBerries();
+        if (data instanceof Candle) return hand.isAir();
+        if (data instanceof Beehive) return hand == Material.SHEARS || hand == Material.GLASS_BOTTLE;
+
+        return switch (type) {
+            case PUMPKIN -> hand == Material.SHEARS;
+            case TNT -> hand == Material.FLINT_AND_STEEL || hand == Material.FIRE_CHARGE;
+            case REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE -> !hand.isBlock();
+            default -> true;
+        };
+    }
+
+    /**
+     * Checks a click on a block that has no check of its own, in claims only.
+     */
+    private void checkOtherBlock(PlayerInteractEvent event, Block block) {
+        Player player = event.getPlayer();
+        Location location = block.getLocation();
+        Material type = block.getType();
+        Runnable cancel = () -> event.setCancelled(true);
+
+        if (type == Material.TNT) {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.IGNITE, cancel);
+        } else if (type == Material.DRAGON_EGG) {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.BREAK_BLOCKS, cancel);
+        } else if (type == Material.POWDER_SNOW_CAULDRON
+                || type != Material.LECTERN && block.getState() instanceof InventoryHolder) {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.CONTAINERS, cancel);
+        } else {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.GENERAL_INTERACTION,
+                    () -> event.setUseInteractedBlock(Event.Result.DENY));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onProjectilePressesBlock(EntityInteractEvent event) {
+        // A mob that walks here by itself still presses what it steps on: the farms of the land need that.
+        Player player = playerBehind(event.getEntity());
+        String type = event.getBlock().getType().name();
+        PlayerFlag flag = type.endsWith("_BUTTON") ? PlayerFlag.BUTTONS
+                : type.endsWith("_PRESSURE_PLATE") ? PlayerFlag.PRESSURE_PLATES
+                : type.equals("TRIPWIRE") ? PlayerFlag.TRIGGER_TRIPWIRE : null;
+
+        if (player != null && flag != null) {
+            checkClaimedPlayerFlag(player, event.getBlock().getLocation(), flag, () -> event.setCancelled(true));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onEntityPlace(EntityPlaceEvent event) {
+        checkClaimedPlayerFlag(event.getPlayer(), event.getEntity().getLocation(),
+                PlayerFlag.PLACE_BLOCKS, () -> event.setCancelled(true));
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerBucketEmpty(PlayerBucketEmptyEvent event) {
-        Block relative = event.getBlockClicked().getRelative(event.getBlockFace());
-        Location location = relative.getLocation();
+        // The block that changes: the clicked one when it can hold the liquid itself, else the one next to it.
+        Location location = event.getBlock().getLocation();
         Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
@@ -133,8 +245,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerBucketFill(PlayerBucketFillEvent event) {
-        Block relative = event.getBlockClicked().getRelative(event.getBlockFace());
-        Location location = relative.getLocation();
+        Location location = event.getBlock().getLocation();
         Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
@@ -191,28 +302,45 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 PlayerFlag.HARVEST_CROPS, cancel);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    // The two checks of an item in hand also run when only the block's part of the click was refused.
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerPlaceSpawnEgg(PlayerInteractEvent event) {
-        ItemStack item = event.getItem();
-        Block blockClicked = event.getClickedBlock();
-
-        if (item == null || blockClicked == null
-                || (event.getAction() != Action.RIGHT_CLICK_BLOCK && event.getAction() != Action.RIGHT_CLICK_AIR)) {
+        if (event.useItemInHand() == Event.Result.DENY) {
             return;
         }
 
-        if (item.getType().name().endsWith("_SPAWN_EGG")) {
-            Location location = blockClicked.getLocation();
-            Runnable cancel = () -> event.setCancelled(true);
+        ItemStack item = event.getItem();
+        Block blockClicked = event.getClickedBlock();
 
-            checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
-                    PlayerFlag.SPAWN_ENTITIES, cancel);
+        if (item == null || !item.getType().name().endsWith("_SPAWN_EGG")) {
+            return;
+        }
+
+        Player player = event.getPlayer();
+        Runnable cancel = () -> event.setCancelled(true);
+
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && blockClicked != null) {
+            // The mob appears in the clicked block or next to it.
+            Location location = blockClicked.getLocation();
+            Location next = blockClicked.getRelative(event.getBlockFace()).getLocation();
+
+            checkPlayerFlag(player, location.getChunk(), location, PlayerFlag.SPAWN_ENTITIES, cancel);
+            checkPlayerFlag(player, next.getChunk(), next, PlayerFlag.SPAWN_ENTITIES, cancel);
+        } else if (event.getAction() == Action.RIGHT_CLICK_AIR) {
+            // A click on water is a click on air.
+            AttributeInstance reach = player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
+            RayTraceResult water = player.rayTraceBlocks(reach == null ? 5 : reach.getValue(),
+                    FluidCollisionMode.SOURCE_ONLY);
+            Location location = water == null || water.getHitBlock() == null
+                    ? player.getLocation() : water.getHitBlock().getLocation();
+
+            checkPlayerFlag(player, location.getChunk(), location, PlayerFlag.SPAWN_ENTITIES, cancel);
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerInteractThrowThrowable(PlayerInteractEvent event) {
-        if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.useItemInHand() == Event.Result.DENY) {
             return;
         }
 
@@ -254,6 +382,17 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerTeleportIntoClaim(PlayerTeleportEvent event) {
+        boolean thrown = event.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL
+                || event.getCause() == PlayerTeleportEvent.TeleportCause.CONSUMABLE_EFFECT;
+
+        if (thrown && event.getTo() != null) {
+            checkClaimedPlayerFlag(event.getPlayer(), event.getTo(), PlayerFlag.TELEPORT,
+                    () -> event.setCancelled(true));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerDropItem(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
         Location location = player.getLocation();
@@ -284,6 +423,63 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
             checkPlayerFlag(player, location.getChunk(), location,
                     PlayerFlag.VEHICLES, cancel);
+            return;
+        }
+
+        Location location = event.getEntered().getLocation();
+        Player rider = rider(event.getVehicle());
+
+        // An empty boat can be led there.
+        if (rider == null) rider = leashHolder(event.getVehicle());
+
+        if (rider != null) {
+            checkClaimedPlayerFlag(rider, location, PlayerFlag.INTERACT_ENTITIES, () -> event.setCancelled(true));
+        } else if (land(location) != null && !sameLand(land(event.getVehicle().getLocation()), land(location))) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onVehicleCollision(VehicleEntityCollisionEvent event) {
+        Entity pusher = event.getEntity();
+        Player player = pusher instanceof Player walking ? walking : rider(pusher);
+
+        if (player != null && (event.getVehicle() instanceof Boat || event.getVehicle() instanceof Minecart)) {
+            checkClaimedPlayerFlag(player, event.getVehicle().getLocation(), PlayerFlag.VEHICLES,
+                    () -> event.setCancelled(true));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onVehicleDestroy(VehicleDestroyEvent event) {
+        checkVehicleDamage(event.getVehicle(), event.getAttacker(), () -> event.getDamageSource(),
+                () -> event.setCancelled(true));
+    }
+
+    /**
+     * Checks in claims who or what may damage a vehicle. Without an attacker only explosions are checked:
+     * cactus and lava are part of the land the vehicle is in.
+     */
+    private void checkVehicleDamage(Vehicle vehicle, Entity attacker, Supplier<DamageSource> source, Runnable cancel) {
+        Location location = vehicle.getLocation();
+        Player player = attacker instanceof Player direct ? direct : shooter(attacker);
+
+        if (player != null) {
+            checkClaimedPlayerFlag(player, location, PlayerFlag.VEHICLES, cancel);
+        } else if (attacker == null ? isExplosion(source) : Explosives.isExplosive(attacker)) {
+            checkClaimedWorldFlag(location, WorldFlag.EXPLOSION_DAMAGE, cancel);
+        } else if (attacker != null) {
+            checkClaimedWorldFlag(location, WorldFlag.ENTITY_DAMAGE, cancel);
+        }
+    }
+
+    private static boolean isExplosion(Supplier<DamageSource> source) {
+        try {
+            String type = source.get().getDamageType().getKey().getKey();
+            return type.contains("explosion") || type.equals("bad_respawn_point");
+        } catch (NoSuchMethodError e) {
+            // Not every server names the source.
+            return true;
         }
     }
 
@@ -295,6 +491,9 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
             checkPlayerFlag(player, location.getChunk(), location,
                     PlayerFlag.VEHICLES, cancel);
+        } else {
+            checkVehicleDamage(event.getVehicle(), event.getAttacker(), () -> event.getDamageSource(),
+                    () -> event.setCancelled(true));
         }
     }
 
@@ -304,27 +503,50 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return;
         }
 
-        org.bukkit.Chunk fromChunk = event.getFrom().getChunk();
-        org.bukkit.Chunk toChunk = event.getTo().getChunk();
+        Location from = event.getFrom();
+        Location to = event.getTo();
 
-        if (fromChunk.equals(toChunk)) {
+        if (from.getBlockX() >> 4 == to.getBlockX() >> 4 && from.getBlockZ() >> 4 == to.getBlockZ() >> 4) {
             return;
         }
 
-        if (ChunkManager.isChunkClaimed(toChunk)) {
-            Region fromRegion = ChunkManager.getRegionOwnsTheChunk(fromChunk);
-            Region toRegion = ChunkManager.getRegionOwnsTheChunk(toChunk);
-
-            if (fromRegion == null) {
-                if (toRegion != null && !toRegion.isWorldFlagSet(WorldFlag.WILDERNESS_MINECARTS)) {
-                    event.getVehicle().remove();
-                }
-            } else if (toRegion != null && fromRegion.getUniqueId() != toRegion.getUniqueId()) {
-                if (!toRegion.isWorldFlagSet(WorldFlag.WILDERNESS_MINECARTS)) {
-                    event.getVehicle().remove();
-                }
-            }
+        if (mayReach(land(from), land(to), WorldFlag.WILDERNESS_MINECARTS)) {
+            return;
         }
+
+        Vehicle cart = event.getVehicle();
+        Player rider = rider(cart);
+
+        if (rider == null
+                || !RegionProtection.hasPermission(rider, to.getChunk(), to, PlayerFlag.VEHICLES)) {
+            cart.setVelocity(new Vector());
+            putBack(cart, from);
+        }
+    }
+
+    private static void putBack(Entity vehicle, Location from) {
+        try {
+            vehicle.teleport(from, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        } catch (UnsupportedOperationException | LinkageError e) {
+            // Folia and servers without the flag: it stays where it was stopped.
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerCatchEntity(PlayerFishEvent event) {
+        Entity caught = event.getCaught();
+
+        if (event.getState() != PlayerFishEvent.State.CAUGHT_ENTITY || caught == null) {
+            return;
+        }
+
+        PlayerFlag flag = caught instanceof Vehicle ? PlayerFlag.VEHICLES
+                : caught instanceof ArmorStand ? PlayerFlag.ARMOR_STANDS
+                : caught instanceof Player ? PlayerFlag.PVP
+                : caught instanceof Item ? PlayerFlag.PICKUP_ITEMS
+                : PlayerFlag.INTERACT_ENTITIES;
+
+        checkClaimedPlayerFlag(event.getPlayer(), caught.getLocation(), flag, () -> event.setCancelled(true));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -381,6 +603,11 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
 
         if (event.getEntity() instanceof Player player) {
+            if (cause == DamageCause.FALL && ClaimFlySession.endFall(player)) {
+                event.setCancelled(true);
+                return;
+            }
+
             Location location = player.getLocation();
             Runnable cancel = () -> event.setCancelled(true);
 

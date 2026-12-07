@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.listeners.player;
 
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.models.Region;
@@ -32,11 +33,11 @@ public final class PlayerDeathListener implements Listener {
         List<Region> ownedRegions = RegionManager.getRegionsOwnedByPlayer(victim);
 
         for (Region region : ownedRegions) {
-            if (!WarManager.isRegionInWar(region.getUniqueId())) {
+            War war = WarManager.findWarByRegion(region.getUniqueId());
+
+            if (war == null) {
                 continue;
             }
-
-            War war = WarManager.findWarByRegion(region.getUniqueId());
 
             if (WarManager.isOwnershipWar(war)) {
                 handleOwnershipWarDeath(war, victim, killer, event);
@@ -63,7 +64,9 @@ public final class PlayerDeathListener implements Listener {
 
         if (victimRegion.getUniqueId() == killerRegion.getUniqueId()) return;
 
-        WarManager.recordKill(war, killerRegion, victimRegion, killer, victim);
+        if (!Database.refusesChanges(victim)) {
+            WarManager.recordKill(war, killerRegion, victimRegion, killer, victim);
+        }
 
         War updatedWar = WarManager.findWar(war.getUniqueId());
         if (updatedWar == null) return;
@@ -84,12 +87,38 @@ public final class PlayerDeathListener implements Listener {
     }
 
     private void handleMoneyWarDeath(War war, Region region, Player victim, PlayerDeathEvent event) {
+        // The war goes on, and its rule for the inventory stays.
+        if (!Database.refusesChanges(victim) && !endMoneyWar(war, region, victim)) {
+            return;
+        }
+
+        boolean keepInventory = Resources.<RegionsFile>get(ResourceType.Regions).isWarKeepInventory();
+
+        if (keepInventory) {
+            event.setKeepInventory(true);
+            event.getDrops().clear();
+        } else {
+            if (event.getKeepInventory()) {
+                for (ItemStack item : victim.getInventory().getContents()) {
+                    if (item != null) event.getDrops().add(item);
+                }
+            }
+            event.setKeepInventory(false);
+        }
+    }
+
+    /**
+     * Ends the war of a region whose owner died.
+     *
+     * @return {@code false} if another death ended it
+     */
+    private boolean endMoneyWar(War war, Region region, Player victim) {
         final List<OfflinePlayer> warMembers = List.copyOf(WarManager.getMembersOfWar(war.getUniqueId()));
 
         war = WarManager.removeRegionFromWar(region.getUniqueId());
 
         if (war == null) {
-            return;
+            return false;
         }
 
         Region winner = war.getWinner();
@@ -113,34 +142,15 @@ public final class PlayerDeathListener implements Listener {
 
         Messages.send(victim, "common.war_player_death");
 
-        boolean keepInventory = Resources.<RegionsFile>get(ResourceType.Regions).isWarKeepInventory();
-
-        if (keepInventory) {
-            event.setKeepInventory(true);
-            event.getDrops().clear();
-        } else {
-            if (event.getKeepInventory()) {
-                for (ItemStack item : victim.getInventory().getContents()) {
-                    if (item != null) event.getDrops().add(item);
-                }
-            }
-            event.setKeepInventory(false);
-        }
+        return true;
     }
 
     private void distributePrize(War war, Region loser, Region winner) {
-        double prize = war.getPrize();
-
-        if (prize <= 0) {
+        if (war.getPrize() <= 0) {
             return;
         }
 
-        double available = Math.min(prize, loser.getBank());
-
-        if (available > 0) {
-            loser.withdrawBank(available);
-            winner.depositBank(available);
-        }
+        WarManager.payPrize(war, loser, winner);
 
         OfflinePlayer offlineOwner = winner.getOwner();
         Player owner = offlineOwner != null && offlineOwner.isOnline() ? (Player) offlineOwner : null;

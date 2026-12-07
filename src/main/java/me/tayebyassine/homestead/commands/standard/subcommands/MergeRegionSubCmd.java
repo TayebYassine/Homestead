@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.sessions.MergeRegionRequest;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
@@ -60,6 +61,11 @@ public final class MergeRegionSubCmd extends SubCommandBuilder {
 
         if (region.getUniqueId() == targetRegion.getUniqueId()) {
             Messages.send(player, "commands.merge.4");
+            return true;
+        }
+
+        if (WarManager.isRegionInWar(region) || WarManager.isRegionInWar(targetRegion)) {
+            Messages.send(player, "commands.mergeaccept.6");
             return true;
         }
 

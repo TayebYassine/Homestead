@@ -20,7 +20,8 @@ public final class DataStats {
      * Returns rows describing the server software and the plugin's database status.
      */
     public static Object[][] infoRows() {
-        long databaseLatency = Homestead.DATABASE.getLatency();
+        Database database = Homestead.DATABASE;
+        long databaseLatency = database == null ? -1 : database.getLatency();
         long cacheLatency = Database.getCacheLatency();
 
         return new Object[][]{
@@ -28,8 +29,8 @@ public final class DataStats {
                 {"Version", Bukkit.getVersion()},
                 {"Players", Bukkit.getOnlinePlayers().size()},
                 {"Homestead", "v" + Homestead.getVersion()},
-                {"Database Provider", Homestead.DATABASE.getProvider().toString()},
-                {"Database Latency", databaseLatency + " ms (" + getLatencyStatus(databaseLatency) + ")"},
+                {"Database Provider", database == null ? "none" : database.getProvider().toString()},
+                {"Database Latency", database == null ? "not connected" : databaseLatency + " ms (" + getLatencyStatus(databaseLatency) + ")"},
                 {"Cache Latency", cacheLatency + " ms (" + getLatencyStatus(cacheLatency) + ")"},
         };
     }

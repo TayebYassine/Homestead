@@ -6,6 +6,7 @@ import java.io.*;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Thread-safe, in-memory representation of a region's shared storage. Items are stored by slot index
@@ -17,6 +18,10 @@ public final class SharedStorage {
     private final int size;
     private final Map<Integer, ItemStack> items;
     private final Object lock;
+
+    // Nothing is put into it or taken out of it anymore.
+    private boolean closed;
+    private boolean complete = true;
 
     /**
      * Creates a new storage with the given capacity.
@@ -30,8 +35,10 @@ public final class SharedStorage {
 
     /**
      * Deserialise a storage from its Base64-encoded representation.
+     * Returns what could be read if the data is corrupt; see {@link #isComplete()}.
      */
     public static SharedStorage deserialize(long regionId, String data) {
+        SharedStorage storage = createEmpty(regionId);
         try {
             ByteArrayInputStream inputStream = new ByteArrayInputStream(Base64.getDecoder().decode(data));
             DataInputStream dataInput = new DataInputStream(inputStream);
@@ -40,11 +47,13 @@ public final class SharedStorage {
             if (size <= 0 || size > 1080 || itemCount < 0 || itemCount > 1080) {
                 throw new IllegalArgumentException("Invalid storage size or item count");
             }
-            SharedStorage storage = new SharedStorage(regionId, size);
+            storage = new SharedStorage(regionId, size);
             for (int i = 0; i < itemCount; i++) {
                 int slot = dataInput.readInt();
                 int itemBytesLen = dataInput.readInt();
-                if (itemBytesLen <= 0 || itemBytesLen > 1000000) continue;
+                if (itemBytesLen <= 0 || itemBytesLen > dataInput.available()) {
+                    throw new IllegalArgumentException("Invalid item length");
+                }
                 byte[] itemBytes = new byte[itemBytesLen];
                 dataInput.readFully(itemBytes);
                 try {
@@ -52,13 +61,134 @@ public final class SharedStorage {
                     if (item != null && !item.getType().isAir()) {
                         storage.items.put(slot, item);
                     }
-                } catch (Exception ignored) {
+                } catch (Exception | LinkageError e) {
+                    storage.complete = false;
                 }
             }
             dataInput.close();
             return storage;
-        } catch (IOException | IllegalArgumentException e) {
-            return createEmpty(regionId);
+        } catch (IOException | RuntimeException e) {
+            storage.complete = false;
+            return storage;
+        }
+    }
+
+    /**
+     * Whether everything in the data could be read.
+     *
+     * @return {@code false} if something is missing
+     */
+    boolean isComplete() {
+        return complete;
+    }
+
+    /**
+     * Ends the storage: from now on nothing is put into it or taken out of it.
+     *
+     * @return what it contained
+     */
+    Map<Integer, ItemStack> close() {
+        synchronized (lock) {
+            closed = true;
+            return getAllItems();
+        }
+    }
+
+    /**
+     * Ends the storage if nothing is in it.
+     *
+     * @return {@code false} if it contains something
+     */
+    boolean closeIfEmpty() {
+        synchronized (lock) {
+            if (!items.isEmpty()) return false;
+
+            closed = true;
+            return true;
+        }
+    }
+
+    /**
+     * Take items out of a slot.
+     *
+     * @param slot   the slot index
+     * @param amount the highest amount
+     * @return what was taken, or {@code null} if nothing was there
+     */
+    public ItemStack take(int slot, int amount) {
+        synchronized (lock) {
+            ItemStack stored = items.get(slot);
+            if (closed || stored == null || amount <= 0) return null;
+
+            ItemStack taken = stored.clone();
+            taken.setAmount(Math.min(amount, stored.getAmount()));
+
+            if (taken.getAmount() == stored.getAmount()) {
+                items.remove(slot);
+            } else {
+                stored.setAmount(stored.getAmount() - taken.getAmount());
+            }
+            return taken;
+        }
+    }
+
+    /**
+     * Take the smaller half of what is in a slot, or the only item.
+     *
+     * @param slot the slot index
+     * @return what was taken, or {@code null} if nothing was there
+     */
+    public ItemStack takeHalf(int slot) {
+        synchronized (lock) {
+            ItemStack stored = items.get(slot);
+            return stored == null ? null : take(slot, Math.max(1, stored.getAmount() / 2));
+        }
+    }
+
+    /**
+     * Put items into a slot that is empty or contains the same item.
+     *
+     * @param slot   the slot index
+     * @param item   the item
+     * @param amount the highest amount
+     * @return how many of them are in the storage now
+     */
+    public int put(int slot, ItemStack item, int amount) {
+        synchronized (lock) {
+            if (closed || slot < 0 || slot >= size || item == null || item.getType().isAir()) return 0;
+
+            ItemStack stored = items.get(slot);
+            if (stored != null && !stored.isSimilar(item)) return 0;
+
+            int before = stored == null ? 0 : stored.getAmount();
+            int added = Math.min(Math.min(amount, item.getAmount()), item.getMaxStackSize() - before);
+            if (added <= 0) return 0;
+
+            ItemStack now = item.clone();
+            now.setAmount(before + added);
+            items.put(slot, now);
+            return added;
+        }
+    }
+
+    /**
+     * Replace what is in a slot, if it is still what the caller saw there.
+     *
+     * @param slot     the slot index
+     * @param expected what was seen, or {@code null} for nothing
+     * @param item     the new item, or {@code null} for nothing
+     * @return {@code false} if nothing was changed
+     */
+    public boolean swap(int slot, ItemStack expected, ItemStack item) {
+        synchronized (lock) {
+            if (closed || slot < 0 || slot >= size || !Objects.equals(items.get(slot), expected)) return false;
+
+            if (item == null || item.getType().isAir()) {
+                items.remove(slot);
+            } else {
+                items.put(slot, item.clone());
+            }
+            return true;
         }
     }
 
@@ -135,6 +265,8 @@ public final class SharedStorage {
      */
     public void setItem(int slot, ItemStack item) {
         synchronized (lock) {
+            if (closed) return;
+
             if (item == null || item.getType().isAir()) {
                 items.remove(slot);
             } else {
@@ -148,7 +280,7 @@ public final class SharedStorage {
      */
     public ItemStack takeItem(int slot) {
         synchronized (lock) {
-            ItemStack item = items.remove(slot);
+            ItemStack item = closed ? null : items.remove(slot);
             return item != null ? item.clone() : null;
         }
     }
@@ -158,6 +290,8 @@ public final class SharedStorage {
      */
     public void placeItem(int slot, ItemStack item) {
         synchronized (lock) {
+            if (closed) return;
+
             if (item == null || item.getType().isAir()) {
                 items.remove(slot);
             } else {
@@ -171,6 +305,8 @@ public final class SharedStorage {
      */
     public ItemStack swapItem(int slot, ItemStack newItem) {
         synchronized (lock) {
+            if (closed) return newItem;
+
             ItemStack old = items.get(slot);
             if (newItem == null || newItem.getType().isAir()) {
                 items.remove(slot);

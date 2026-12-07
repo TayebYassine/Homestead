@@ -1,0 +1,546 @@
+package me.tayebyassine.homestead;
+
+import me.tayebyassine.homestead.database.Database;
+import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.gui.InventoryManager;
+import me.tayebyassine.homestead.gui.Menu;
+import me.tayebyassine.homestead.gui.PaginationMenu;
+import me.tayebyassine.homestead.gui.helpers.ButtonData;
+import me.tayebyassine.homestead.gui.helpers.MenuButtons;
+import me.tayebyassine.homestead.gui.menus.flag.*;
+import me.tayebyassine.homestead.gui.menus.member.*;
+import me.tayebyassine.homestead.gui.menus.region.*;
+import me.tayebyassine.homestead.gui.menus.rent.RentConfigMenu;
+import me.tayebyassine.homestead.gui.menus.subarea.*;
+import me.tayebyassine.homestead.managers.*;
+import me.tayebyassine.homestead.models.*;
+import me.tayebyassine.homestead.models.serialize.SeBlock;
+import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.resources.ResourceType;
+import me.tayebyassine.homestead.resources.Resources;
+import me.tayebyassine.homestead.resources.files.*;
+import me.tayebyassine.homestead.sessions.PlayerInputSession;
+import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.util.java.Formatter;
+import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
+import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
+import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.*;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.mockito.stubbing.Answer;
+
+import java.util.*;
+import java.util.function.BiConsumer;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Every region menu and every question in the chat, with the real menu classes. */
+class MenuAccessTest {
+
+    private static final UUID WORLD = new UUID(0, 99);
+    private static final long ALL = -1L;
+
+    private final List<MockedStatic<?>> statics = new ArrayList<>();
+    private org.mockito.MockedConstruction<ItemStack> items;
+    private Player owner;
+    private Player member;
+    private Region region;
+    private RegionMember row;
+    private RegionMember areaRow;
+    private SubArea subArea;
+    private Inventory inventory;
+
+    private Player player(int id) {
+        Player player = Mockito.mock(Player.class, Mockito.RETURNS_DEEP_STUBS);
+        UUID uuid = new UUID(1, id);
+        Mockito.when(player.getUniqueId()).thenReturn(uuid);
+        Mockito.when(player.getName()).thenReturn("player" + id);
+        Mockito.when(player.isOnline()).thenReturn(true);
+        Mockito.when(player.getPlayer()).thenReturn(player);
+        Mockito.when(player.hasPermission(Mockito.anyString())).thenAnswer(call -> !call.getArgument(0).equals("homestead.operator"));
+        Mockito.when(Bukkit.getServer().getPlayer(uuid)).thenReturn(player);
+        Mockito.when(Bukkit.getServer().getOfflinePlayer(uuid)).thenReturn(player);
+        Mockito.when(Homestead.getInstance().getOfflinePlayerSync(uuid)).thenReturn(player);
+        Mockito.when(Homestead.getInstance().getOfflinePlayerSync("player" + id)).thenReturn(player);
+        return player;
+    }
+
+    private final Map<Class<?>, MockedStatic<?>> byType = new HashMap<>();
+
+    @SuppressWarnings("unchecked")
+    private <T> MockedStatic<T> fake(Class<T> type) {
+        return (MockedStatic<T>) byType.get(type);
+    }
+
+    private void fake(Class<?> type, Answer<?> answer) {
+        MockedStatic<?> mock = Mockito.mockStatic(type, answer);
+        statics.add(mock);
+        byType.put(type, mock);
+    }
+
+    @BeforeEach
+    void setUp() {
+        Fixture.reset();
+        Answer<Object> plain = call -> {
+            Class<?> type = call.getMethod().getReturnType();
+            if (type == String.class) return "";
+            if (type == ItemStack.class) return Mockito.mock(ItemStack.class);
+            if (type == ButtonData.class) {
+                ButtonData data = Mockito.mock(ButtonData.class);
+                Mockito.when(data.getOriginalType()).thenReturn("STONE");
+                return data;
+            }
+            if (type == int.class) return 100;
+            return Mockito.RETURNS_DEFAULTS.answer(call);
+        };
+        for (Class<?> type : List.of(MenuButtons.class, Formatter.class, ColorTranslator.class, Messages.class,
+                PlayerSound.class, Limits.class, PersistentChunkTicket.class, Cooldown.class)) {
+            fake(type, plain);
+        }
+        fake(LogManager.class, plain);
+        fake(ColorTranslator.class).when(() -> ColorTranslator.lengthWithoutColorCodes(Mockito.anyString()))
+                .thenCallRealMethod();
+        items = Mockito.mockConstruction(ItemStack.class);
+        Mockito.when(Resources.<MenusFile>get(ResourceType.Menus).getMenuTitle(Mockito.anyString())).thenReturn("title");
+        ConfigFile config = Resources.get(ResourceType.Config);
+        Mockito.when(config.getPlayerInputType()).thenReturn("none");
+        Mockito.when(config.isDynamicMapsEnabled()).thenReturn(true);
+        Mockito.when(config.isDynamicMapsIconsEnabled()).thenReturn(true);
+        inventory = Mockito.mock(Inventory.class);
+        Mockito.when(Bukkit.getServer().createInventory(Mockito.any(), Mockito.anyInt(), Mockito.anyString())).thenAnswer(call -> {
+            Mockito.when(inventory.getSize()).thenReturn(call.getArgument(1));
+            return inventory;
+        });
+        Mockito.doAnswer(call -> {
+            call.getArgument(1, Runnable.class).run();
+            return null;
+        }).when(Homestead.getInstance()).runLocationTask(Mockito.any(), Mockito.any());
+
+        owner = player(1);
+        member = player(2);
+        region = new Region(10, "a", owner.getUniqueId(), 1);
+        region.setRent(new SeRent());
+        Homestead.REGION_CACHE.putOrUpdate(region);
+        row = new RegionMember(11, member.getUniqueId(), RegionMember.LinkageType.REGION, 10, 0, ALL, 0, 1);
+        Homestead.MEMBER_CACHE.putOrUpdate(row);
+        subArea = new SubArea(12, 10, "s", WORLD, Mockito.mock(SeBlock.class), Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
+        Homestead.SUBAREA_CACHE.putOrUpdate(subArea);
+        areaRow = new RegionMember(13, member.getUniqueId(), RegionMember.LinkageType.SUBAREA, 12, 0, 0, 0, 1);
+        Homestead.MEMBER_CACHE.putOrUpdate(areaRow);
+        TargetRegionSession.SESSIONS.clear();
+        PlayerInputSession.SESSIONS.clear();
+    }
+
+    @AfterEach
+    void tearDown() {
+        statics.forEach(MockedStatic::close);
+        items.close();
+    }
+
+    private Map<String, BiConsumer<Player, Region>> menus() {
+        Map<String, BiConsumer<Player, Region>> menus = new LinkedHashMap<>();
+        menus.put("GlobalPlayerFlags", GlobalPlayerFlagsMenu::new);
+        menus.put("RegionWorldFlags", RegionWorldFlagsMenu::new);
+        menus.put("BannedPlayers", BannedPlayersMenu::new);
+        menus.put("InvitedPlayers", InvitedPlayersMenu::new);
+        menus.put("PlayersManagement", PlayersManagementMenu::new);
+        menus.put("TrustedPlayers", TrustedPlayersMenu::new);
+        menus.put("ClaimedChunks", ClaimedChunksMenu::new);
+        menus.put("MapColor", MapColorMenu::new);
+        menus.put("MapIcon", MapIconMenu::new);
+        menus.put("MiscellaneousSettings", MiscellaneousSettingsMenu::new);
+        menus.put("RegionLogs", RegionLogsMenu::new);
+        menus.put("SelectedRegionMain", SelectedRegionMainMenu::new);
+        menus.put("SubAreas", SubAreasMenu::new);
+        menus.put("RentConfig", (p, r) -> new RentConfigMenu(p, r, null));
+        menus.put("SubArea", (p, r) -> new SubAreaMenu(p, r, subArea));
+        menus.put("SubAreaFlags", (p, r) -> new SubAreaFlagsMenu(p, r, subArea));
+        menus.put("SubAreaMembers", (p, r) -> new SubAreaMembers(p, r, subArea));
+        return menus;
+    }
+
+    private boolean opens(BiConsumer<Player, Region> menu, Player player) {
+        InventoryManager.unregister(player);
+        menu.accept(player, region);
+        return InventoryManager.getMenu(player) != null;
+    }
+
+    @TestFactory
+    List<DynamicTest> everyMenuNeedsAccess() {
+        List<DynamicTest> tests = new ArrayList<>();
+        menus().forEach((name, menu) -> tests.add(DynamicTest.dynamicTest(name, () -> {
+            Homestead.MEMBER_CACHE.putOrUpdate(row);
+            assertTrue(opens(menu, owner), "owner");
+            assertTrue(opens(menu, member), "member");
+            Homestead.MEMBER_CACHE.remove(11L);
+            assertFalse(opens(menu, member), "former member");
+            assertFalse(opens(menu, player(3)), "stranger");
+            Player staff = player(4);
+            Mockito.when(staff.hasPermission("homestead.operator")).thenReturn(true);
+            assertTrue(opens(menu, staff), "operator by permission");
+            Player op = player(5);
+            Mockito.when(op.isOp()).thenReturn(true);
+            assertTrue(opens(menu, op), "operator");
+        })));
+        return tests;
+    }
+
+    @Test
+    void menusOfAMemberNeedTheSameMembership() {
+        Map<String, Runnable> menus = new LinkedHashMap<>();
+        menus.put("control", () -> new MemberControlFlagsMenu(owner, region, row));
+        menus.put("player", () -> new MemberPlayerFlagsMenu(owner, region, row));
+        menus.put("area", () -> new SubAreaMemberFlags(owner, region, subArea, areaRow));
+        for (boolean present : new boolean[]{true, false}) {
+            if (!present) {
+                Homestead.MEMBER_CACHE.clear();
+                // Trusted again: a new row of the same player.
+                Homestead.MEMBER_CACHE.putOrUpdate(new RegionMember(21, member.getUniqueId(), RegionMember.LinkageType.REGION, 10, 0, 0, 0, 1));
+                Homestead.MEMBER_CACHE.putOrUpdate(new RegionMember(23, member.getUniqueId(), RegionMember.LinkageType.SUBAREA, 12, 0, 0, 0, 1));
+            }
+            menus.forEach((name, menu) -> {
+                InventoryManager.unregister(owner);
+                menu.run();
+                assertEquals(Homestead.MEMBER_CACHE.containsKey(11L), InventoryManager.getMenu(owner) != null, name);
+            });
+        }
+    }
+
+    @Test
+    void menusOfAMemberNeedAccess() {
+        Player stranger = player(3);
+        new MemberControlFlagsMenu(stranger, region, row);
+        assertNull(InventoryManager.getMenu(stranger));
+        new MemberPlayerFlagsMenu(stranger, region, row);
+        assertNull(InventoryManager.getMenu(stranger));
+        new SubAreaMemberFlags(stranger, region, subArea, areaRow);
+        assertNull(InventoryManager.getMenu(stranger));
+    }
+
+    private void click(Player player, int slot, ClickType type) {
+        Object menu = InventoryManager.getMenu(player);
+        assertNotNull(menu);
+        InventoryManager.unregister(player);
+        if (menu instanceof Menu each) InventoryManager.register(player, each);
+        else InventoryManager.register(player, (PaginationMenu) menu);
+        InventoryView view = Mockito.mock(InventoryView.class);
+        Mockito.when(view.getTopInventory()).thenReturn(inventory);
+        InventoryClickEvent event = Mockito.mock(InventoryClickEvent.class);
+        Mockito.when(event.getWhoClicked()).thenReturn(player);
+        Mockito.when(event.getInventory()).thenReturn(inventory);
+        Mockito.when(event.getView()).thenReturn(view);
+        Mockito.when(event.getClick()).thenReturn(type);
+        Mockito.when(event.isLeftClick()).thenReturn(type.isLeftClick());
+        Mockito.when(event.isShiftClick()).thenReturn(type.isShiftClick());
+        Mockito.when(event.isRightClick()).thenReturn(type.isRightClick());
+        Mockito.when(event.getSlot()).thenReturn(slot);
+        Mockito.when(event.getRawSlot()).thenReturn(slot);
+        if (menu instanceof Menu each) each.onInventoryClick(event);
+        else ((PaginationMenu) menu).onInventoryClick(event);
+    }
+
+    @Test
+    void everyClickInAListIsCheckedAgain() {
+        RegionInvite invite = new RegionInvite(40, 10, new UUID(1, 1), 1);
+        Homestead.INVITE_CACHE.putOrUpdate(invite);
+        new InvitedPlayersMenu(member, region);
+        Homestead.MEMBER_CACHE.remove(11L);
+        Mockito.clearInvocations(member);
+        // An empty slot: without the check nothing at all would happen.
+        click(member, 12, ClickType.LEFT);
+        Mockito.verify(member).closeInventory();
+    }
+
+    @Test
+    void nothingIsChangedInAMenuWhileExportsFail() {
+        for (boolean failing : new boolean[]{true, false}) {
+            Database.setExportFailing(failing);
+            InventoryManager.unregister(owner);
+            Mockito.clearInvocations(owner);
+            int[] runs = new int[3];
+            Menu.builder("menu", 9).button(0, Mockito.mock(ItemStack.class), (p, e) -> runs[0]++).build().open(owner);
+            click(owner, 0, ClickType.LEFT);
+            Mockito.verify(owner, Mockito.times(failing ? 1 : 0)).closeInventory();
+            Mockito.verify(owner, Mockito.times(failing ? 1 : 0)).sendMessage(Database.NOT_STORED_MESSAGE);
+            InventoryManager.unregister(owner);
+            PaginationMenu.builder("list", 36).items(List.of())
+                    .nextPageItem(Mockito.mock(ItemStack.class)).prevPageItem(Mockito.mock(ItemStack.class)).actionButton(0, Mockito.mock(ItemStack.class), (p, e) -> runs[1]++).build().open(owner);
+            Mockito.clearInvocations(owner);
+            for (int slot = 30; slot < 33; slot++) click(owner, slot, ClickType.LEFT);
+            Mockito.verify(owner, failing ? Mockito.atLeastOnce() : Mockito.never()).sendMessage(Database.NOT_STORED_MESSAGE);
+            int expected = failing ? 0 : 1;
+            assertEquals(expected, runs[0]);
+            assertEquals(expected, runs[1]);
+        }
+    }
+
+    @Test
+    void answersAreRefusedWhileExportsFail() {
+        for (boolean failing : new boolean[]{true, false}) {
+            Database.setExportFailing(false);
+            int[] runs = new int[1];
+            PlayerInputSession session = PlayerInputSession.builder(Homestead.getInstance(), owner)
+                    .validator(text -> true).callback((p, text) -> runs[0]++).build();
+            Database.setExportFailing(failing);
+            Mockito.clearInvocations(owner);
+            session.onChat(new AsyncPlayerChatEvent(false, owner, "text", new HashSet<>()));
+            assertEquals(failing ? 0 : 1, runs[0]);
+            Mockito.verify(owner, Mockito.times(failing ? 1 : 0)).sendMessage(Database.NOT_STORED_MESSAGE);
+        }
+    }
+
+    private RegionChunk chunk(long id, long regionId) {
+        World world = Fixture.world(WORLD);
+        Mockito.when(world.getChunkAt(Mockito.anyInt(), Mockito.anyInt())).thenReturn(Mockito.mock(Chunk.class));
+        RegionChunk chunk = new RegionChunk(id, regionId, WORLD, 0, 0, 1, false);
+        Homestead.CHUNK_CACHE.putOrUpdate(chunk);
+        Homestead.REGION_INDEXED_CHUNK_CACHE.add(chunk);
+        Homestead.POSITION_INDEXED_CHUNK_CACHE.add(chunk);
+        return chunk;
+    }
+
+    private static void unclaimed(RegionChunk chunk) {
+        Homestead.CHUNK_CACHE.remove(chunk.getUniqueId());
+        Homestead.REGION_INDEXED_CHUNK_CACHE.remove(chunk);
+        Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(chunk);
+    }
+
+    @Test
+    void forceLoadTogglesAChunkOfTheRegion() {
+        RegionChunk chunk = chunk(30, 10);
+        new ClaimedChunksMenu(owner, region);
+        click(owner, 9, ClickType.SHIFT_LEFT);
+        assertTrue(chunk.isForceLoaded());
+    }
+
+    @Test
+    void forceLoadIgnoresAChunkTheRegionNoLongerHas() {
+        RegionChunk chunk = chunk(30, 10);
+        new ClaimedChunksMenu(owner, region);
+        unclaimed(chunk);
+        RegionChunk now = chunk(31, 20);
+        click(owner, 9, ClickType.SHIFT_LEFT);
+        Mockito.verify(Homestead.getInstance(), Mockito.never()).runLocationTask(Mockito.any(), Mockito.any());
+        assertFalse(chunk.isForceLoaded());
+        assertFalse(now.isForceLoaded());
+        assertSame(now, ChunkManager.findChunk(WORLD, 0, 0));
+        assertFalse(Homestead.CHUNK_CACHE.containsKey(30L));
+    }
+
+    @Test
+    void forceLoadChecksAgainWhenItsTaskRuns() {
+        RegionChunk chunk = chunk(30, 10);
+        List<Runnable> tasks = new ArrayList<>();
+        Mockito.doAnswer(call -> {
+            tasks.add(call.getArgument(1));
+            return null;
+        }).when(Homestead.getInstance()).runLocationTask(Mockito.any(), Mockito.any());
+        new ClaimedChunksMenu(owner, region);
+        click(owner, 9, ClickType.SHIFT_LEFT);
+        assertEquals(1, tasks.size());
+        unclaimed(chunk);
+        tasks.getFirst().run();
+        assertFalse(chunk.isForceLoaded());
+    }
+
+    @Test
+    void invitesNeedTheTrustFlag() {
+        for (boolean allowed : new boolean[]{false, true}) {
+            row.setControlFlags(allowed ? ALL : 0);
+            RegionInvite invite = new RegionInvite(40, 10, new UUID(1, 1), 1);
+            Homestead.INVITE_CACHE.putOrUpdate(invite);
+            new InvitedPlayersMenu(member, region);
+            click(member, 9, ClickType.LEFT);
+            assertEquals(allowed, Homestead.INVITE_CACHE.isEmpty(), "one");
+            InventoryManager.unregister(member);
+            Homestead.INVITE_CACHE.putOrUpdate(invite);
+            new InvitedPlayersMenu(member, region);
+            click(member, 32, ClickType.LEFT);
+            assertEquals(allowed, Homestead.INVITE_CACHE.isEmpty(), "all");
+            PlayerInputSession.SESSIONS.clear();
+        }
+    }
+
+    @Test
+    void readingLogsNeedsItsFlag() {
+        RegionLog log = new RegionLog(41, 10, "a", "m", 1, false);
+        MockedStatic<LogManager> logs = fake(LogManager.class);
+        logs.when(() -> LogManager.getLogs(region)).thenReturn(List.of(log));
+        for (boolean allowed : new boolean[]{false, true}) {
+            row.setControlFlags(allowed ? ALL : 0);
+            new RegionLogsMenu(member, region);
+            click(member, 39, ClickType.LEFT);
+            logs.verify(() -> LogManager.markAllAsRead(region), Mockito.times(allowed ? 1 : 0));
+        }
+    }
+
+    @Test
+    void listOfRegionsChecksAccessAtTheClick() {
+        Region second = new Region(20, "b", owner.getUniqueId(), 1);
+        second.setRent(new SeRent());
+        Homestead.REGION_CACHE.putOrUpdate(second);
+        RegionMember otherRow = new RegionMember(51, member.getUniqueId(), RegionMember.LinkageType.REGION, 20, 0, ALL, 0, 1);
+        for (ClickType type : List.of(ClickType.LEFT, ClickType.SHIFT_LEFT)) {
+            for (boolean keeps : new boolean[]{false, true}) {
+                Homestead.MEMBER_CACHE.putOrUpdate(row);
+                Homestead.MEMBER_CACHE.putOrUpdate(otherRow);
+                TargetRegionSession.SESSIONS.clear();
+                InventoryManager.unregister(member);
+                new AllRegionsMenu(member);
+                Object list = InventoryManager.getMenu(member);
+                assertNotNull(list);
+                if (!keeps) {
+                    Homestead.MEMBER_CACHE.remove(11L);
+                    Homestead.MEMBER_CACHE.remove(51L);
+                }
+                Mockito.clearInvocations(member);
+                click(member, 10, type);
+                if (!keeps) Mockito.verify(member, Mockito.atLeastOnce()).closeInventory();
+                if (type == ClickType.LEFT) {
+                    assertEquals(keeps, InventoryManager.getMenu(member) instanceof Menu, "menu");
+                } else {
+                    assertEquals(keeps, TargetRegionSession.SESSIONS.containsKey(member.getUniqueId()), "target");
+                }
+            }
+        }
+    }
+
+    /** Asks in the menu, removes the access, then answers: nothing may change. */
+    private void question(String name, Runnable open, int slot, String text, java.util.function.Supplier<Object> value) {
+        for (boolean keeps : new boolean[]{false, true}) {
+            Homestead.MEMBER_CACHE.putOrUpdate(row);
+            InventoryManager.unregister(member);
+            open.run();
+            click(member, slot, ClickType.LEFT);
+            // The check of the text happened before the access ended.
+            PlayerInputSession session = PlayerInputSession.SESSIONS.get(member.getUniqueId());
+            assertNotNull(session, name);
+            List<Runnable> tasks = new ArrayList<>();
+            Mockito.doAnswer(call -> {
+                tasks.add(call.getArgument(0));
+                return null;
+            }).when(Homestead.getInstance()).runSyncTask(Mockito.any());
+            Object before = value.get();
+            session.onChat(new AsyncPlayerChatEvent(false, member, text, new HashSet<>()));
+            assertEquals(1, tasks.size(), name + ": the text was refused");
+            if (!keeps) MemberManager.removeMemberFromRegion(member, 10);
+            tasks.getFirst().run();
+            if (keeps) assertNotEquals(before, value.get(), name);
+            else assertEquals(before, value.get(), name);
+            PlayerInputSession.SESSIONS.clear();
+        }
+    }
+
+    private Runnable settings() {
+        return () -> new MiscellaneousSettingsMenu(member, region);
+    }
+
+    private Runnable rent() {
+        RegionsFile config = Resources.get(ResourceType.Regions);
+        Mockito.when(config.isRentingEnabled()).thenReturn(true);
+        Mockito.when(config.getMaxRentPrice()).thenReturn(100.0);
+        Mockito.when(config.getMaxRentDays()).thenReturn(100);
+        Mockito.when(config.getMaxSecurityDeposit()).thenReturn(100.0);
+        return () -> new RentConfigMenu(member, region, subArea);
+    }
+
+    @Test
+    void renameIsCheckedAtTheAnswer() {
+        question("rename", settings(), 10, "newname", () -> region.getName());
+    }
+
+    @Test
+    void displayNameIsCheckedAtTheAnswer() {
+        question("display name", settings(), 11, "newname", () -> region.getDisplayName());
+    }
+
+    @Test
+    void descriptionIsCheckedAtTheAnswer() {
+        question("description", settings(), 12, "long text", () -> region.getDescription());
+    }
+
+    @Test
+    void rentPriceIsCheckedAtTheAnswer() {
+        question("price", rent(), 10, "5", () -> subArea.getRent().getPrice());
+    }
+
+    @Test
+    void rentDurationIsCheckedAtTheAnswer() {
+        question("duration", rent(), 11, "5", () -> subArea.getRent().getDuration());
+    }
+
+    @Test
+    void rentDepositIsCheckedAtTheAnswer() {
+        question("deposit", rent(), 13, "5", () -> subArea.getRent().getSecurityDeposit());
+    }
+
+    @Test
+    void rentNoticeIsCheckedAtTheAnswer() {
+        subArea.setRent(new SeRent(new UUID(1, 9), 1000L, 1L, Long.MAX_VALUE, 0.0, 5.0));
+        question("notice", rent(), 14, "5", () -> subArea.getRent().hasNoticeToVacate());
+    }
+
+    @Test
+    void subAreaNameIsCheckedAtTheAnswer() {
+        question("sub-area", () -> new SubAreaMenu(member, region, subArea), 11, "newname", () -> subArea.getName());
+    }
+
+    @Test
+    void theBankOfARegionDeletedInItsMenuIsPaid() {
+        region.setBank(40);
+        new MiscellaneousSettingsMenu(owner, region);
+        double[] paid = new double[1];
+        try (MockedStatic<me.tayebyassine.homestead.util.minecraft.players.PlayerBank> bank = Mockito.mockStatic(me.tayebyassine.homestead.util.minecraft.players.PlayerBank.class, call -> {
+            if (call.getMethod().getName().equals("deposit")) {
+                paid[0] += call.getArgument(1, Double.class);
+                return true;
+            }
+            return Mockito.RETURNS_DEFAULTS.answer(call);
+        })) {
+            click(owner, 16, ClickType.SHIFT_RIGHT);
+            assertNotNull(Homestead.REGION_CACHE.get(10L));
+            click(owner, 16, ClickType.SHIFT_RIGHT);
+        }
+        assertNull(Homestead.REGION_CACHE.get(10L));
+        assertEquals(40, paid[0]);
+    }
+
+    @Test
+    void transferIsCheckedAtTheAnswer() {
+        Player heir = player(6);
+        for (boolean keeps : new boolean[]{false, true}) {
+            region.setOwner(owner);
+            InventoryManager.unregister(owner);
+            new MiscellaneousSettingsMenu(owner, region);
+            List<Runnable> tasks = new ArrayList<>();
+            click(owner, TRANSFER_SLOT, ClickType.LEFT);
+            PlayerInputSession session = PlayerInputSession.SESSIONS.get(owner.getUniqueId());
+            assertNotNull(session);
+            Mockito.doAnswer(call -> {
+                tasks.add(call.getArgument(0));
+                return null;
+            }).when(Homestead.getInstance()).runSyncTask(Mockito.any());
+            session.onChat(new AsyncPlayerChatEvent(false, owner, "player6", new HashSet<>()));
+            assertEquals(1, tasks.size(), "the text was refused");
+            if (!keeps) region.setOwner(member);
+            tasks.getFirst().run();
+            assertEquals(keeps ? heir.getUniqueId() : member.getUniqueId(), region.getOwnerId());
+            PlayerInputSession.SESSIONS.clear();
+        }
+    }
+
+    private static final int TRANSFER_SLOT = 14;
+}

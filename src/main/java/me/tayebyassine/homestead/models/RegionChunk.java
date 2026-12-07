@@ -22,7 +22,7 @@ public final class RegionChunk {
     private final UUID worldId;
     private final int x;
     private final int z;
-    private long regionId;
+    private volatile long regionId;
     private long claimedAt;
     private boolean forceLoaded;
 
@@ -81,20 +81,32 @@ public final class RegionChunk {
     }
 
     /**
-     * Sets the owning region ID and updates the region and position indexed caches.
+     * Sets the owning region ID and updates the region and position indexed caches. Nothing happens if the
+     * region is being deleted.
      */
     public void setRegionId(long regionId) {
-        long oldRegionId = this.regionId;
+        synchronized (Homestead.CHUNK_CACHE) {
+            long oldRegionId = this.regionId;
 
-        if (oldRegionId == regionId) {
-            return;
+            if (oldRegionId == regionId) {
+                return;
+            }
+
+            Region region = RegionManager.findRegion(regionId);
+
+            // No row is moved into a region that is being deleted.
+            if (region != null && region.isBankClosed()) {
+                return;
+            }
+
+            this.regionId = regionId;
+
+            // A chunk that was unclaimed in the meantime stays unclaimed.
+            if (Homestead.CHUNK_CACHE.get(id) == this) {
+                Homestead.REGION_INDEXED_CHUNK_CACHE.removeFromRegion(this, oldRegionId);
+                Homestead.REGION_INDEXED_CHUNK_CACHE.add(this);
+            }
         }
-
-        Homestead.REGION_INDEXED_CHUNK_CACHE.removeFromRegion(this, oldRegionId);
-
-        this.regionId = regionId;
-
-        update();
     }
 
     /**
@@ -220,9 +232,6 @@ public final class RegionChunk {
     }
 
     private void update() {
-        Homestead.REGION_INDEXED_CHUNK_CACHE.add(this);
-        Homestead.POSITION_INDEXED_CHUNK_CACHE.add(this);
-
-        Homestead.CHUNK_CACHE.putOrUpdate(this);
+        Homestead.CHUNK_CACHE.update(this);
     }
 }

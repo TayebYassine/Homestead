@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.models;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
 import me.tayebyassine.homestead.flags.FlagCalculator;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
@@ -10,6 +11,7 @@ import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapColor;
 import me.tayebyassine.homestead.util.minecraft.time.RegionTime;
 import me.tayebyassine.homestead.util.minecraft.weather.RegionWeather;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -31,12 +33,13 @@ public final class Region {
     private String name;
     private String displayName;
     private String description;
-    private UUID ownerId;
+    private volatile UUID ownerId;
     private SeLocation location;
     private long playerFlags = 0L;
     private long worldFlags = 0L;
     private double taxes = 0.0;
-    private double bank = 0.0;
+    private volatile double bank = 0.0;
+    private volatile boolean bankClosed = false;
     private int mapColor = MapColor.DEFAULT;
     private String mapIcon;
     private SeRent rent;
@@ -142,8 +145,11 @@ public final class Region {
      * Sets the owner UUID.
      */
     public void setOwnerId(@NotNull UUID ownerId) {
+        UUID previous = this.ownerId;
+
         this.ownerId = ownerId;
         update();
+        forgetEntry(previous);
     }
 
     /**
@@ -159,8 +165,7 @@ public final class Region {
      * Sets the owner.
      */
     public void setOwner(@NotNull OfflinePlayer owner) {
-        this.ownerId = owner.getUniqueId();
-        update();
+        setOwnerId(owner.getUniqueId());
     }
 
     /**
@@ -187,9 +192,19 @@ public final class Region {
     }
 
     /**
-     * Returns the region's set location (spawn/home point).
+     * Returns the region's set location (spawn/home point), or {@code null} if not set or its world is not loaded.
      */
     public @Nullable SeLocation getLocation() {
+        SeLocation location = this.location;
+        return location == null || location.getWorld() == null ? null : location;
+    }
+
+    /**
+     * Get the region's set location, also in a world that is not loaded.
+     *
+     * @return the location, or {@code null} if not set
+     */
+    public @Nullable SeLocation getStoredLocation() {
         return location;
     }
 
@@ -304,7 +319,7 @@ public final class Region {
     /**
      * Sets the bank balance.
      */
-    public void setBank(double bank) {
+    public synchronized void setBank(double bank) {
         this.bank = bank;
         update();
     }
@@ -313,18 +328,92 @@ public final class Region {
      * Deposit an amount into the bank.
      */
     public void depositBank(double amount) {
-        if (amount <= 0) return;
+        addToBank(amount, Double.POSITIVE_INFINITY);
+    }
 
-        setBank(getBank() + amount);
+    /**
+     * Deposit an amount into the bank if the new balance is below the
+     * limit and the region is not being deleted.
+     *
+     * @param amount the amount to deposit
+     * @param limit  the balance that must not be reached
+     * @return {@code true} if it was deposited
+     */
+    public synchronized boolean addToBank(double amount, double limit) {
+        if (bankClosed || !(amount > 0 && bank + amount < limit)) return false;
+
+        setBank(bank + amount);
+
+        return true;
     }
 
     /**
      * Withdraw an amount from the bank.
      */
-    public void withdrawBank(double amount) {
+    public synchronized void withdrawBank(double amount) {
         if (amount <= 0 || !Double.isFinite(amount)) return;
 
-        setBank(Math.max(0, getBank() - amount));
+        setBank(Math.max(0, bank - amount));
+    }
+
+    /**
+     * Withdraw exactly an amount from the bank, or nothing.
+     *
+     * @param amount the amount to withdraw
+     * @return {@code true} if the bank had enough
+     */
+    public synchronized boolean payFromBank(double amount) {
+        if (!(amount <= bank)) return false;
+
+        withdrawBank(amount);
+
+        return true;
+    }
+
+    /**
+     * Withdraw what the bank has, at most an amount.
+     *
+     * @param amount the amount to withdraw at most
+     * @return the amount that was withdrawn
+     */
+    public synchronized double takeFromBank(double amount) {
+        double taken = Math.min(amount, bank);
+
+        if (!Double.isFinite(taken) || taken <= 0) return 0;
+
+        withdrawBank(taken);
+
+        return taken;
+    }
+
+    /**
+     * Withdraw everything and refuse every later deposit, for a region
+     * that is about to be deleted.
+     *
+     * @return the amount that was withdrawn
+     */
+    public synchronized double closeBank() {
+        bankClosed = true;
+
+        return takeFromBank(Double.POSITIVE_INFINITY);
+    }
+
+    /**
+     * Accept deposits again, because the region is not deleted.
+     *
+     * @param amount what {@link #closeBank()} took
+     */
+    public synchronized void reopenBank(double amount) {
+        bankClosed = false;
+
+        addToBank(amount, Double.POSITIVE_INFINITY);
+    }
+
+    /**
+     * @return {@code true} while the region is being deleted
+     */
+    public boolean isBankClosed() {
+        return bankClosed;
     }
 
     /**
@@ -371,8 +460,54 @@ public final class Region {
      * Sets the rent configuration.
      */
     public void setRent(@Nullable SeRent rent) {
+        UUID previous = getRent().getRenterId();
+
         this.rent = rent != null ? rent : new SeRent();
         update();
+        forgetEntry(previous);
+        forgetEntry(this.rent.getRenterId());
+    }
+
+    /**
+     * Starts a rent, unless there is one.
+     *
+     * @return {@code false} if there is a renter already
+     */
+    public synchronized boolean startRent(SeRent rent) {
+        if (getRent().hasRenter()) return false;
+
+        setRent(rent);
+
+        return true;
+    }
+
+    /**
+     * Ends the rent and gives the renter the deposit back. Of several calls only the one that removed the renter does.
+     *
+     * @return {@code true} if there was a renter
+     */
+    public boolean endRent() {
+        UUID renter;
+        double deposit;
+
+        synchronized (this) {
+            renter = getRent().clearRenter();
+            deposit = rent.getSecurityDeposit();
+        }
+
+        if (renter == null) return false;
+
+        OwedMoney.pay(renter, deposit);
+
+        update();
+        forgetEntry(renter);
+
+        return true;
+    }
+
+    /** The next step of the player here is judged again. */
+    private void forgetEntry(@Nullable UUID playerId) {
+        if (playerId != null) PlayerRegionEnterAndExitListener.forget(playerId, id);
     }
 
     /**
@@ -406,9 +541,19 @@ public final class Region {
     }
 
     /**
-     * Returns the welcome sign location.
+     * Returns the welcome sign location, or {@code null} if not set or its world is not loaded.
      */
     public @Nullable SeLocation getWelcomeSign() {
+        SeLocation sign = this.welcomeSign;
+        return sign == null || sign.getWorld() == null ? null : sign;
+    }
+
+    /**
+     * Get the welcome sign location, also in a world that is not loaded.
+     *
+     * @return the sign location, or {@code null} if not set
+     */
+    public @Nullable SeLocation getStoredWelcomeSign() {
         return welcomeSign;
     }
 
@@ -443,6 +588,6 @@ public final class Region {
     }
 
     private void update() {
-        Homestead.REGION_CACHE.putOrUpdate(this);
+        Homestead.REGION_CACHE.update(this);
     }
 }

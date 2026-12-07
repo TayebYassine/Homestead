@@ -194,6 +194,6 @@ public final class Level {
     }
 
     private void update() {
-        Homestead.LEVEL_CACHE.putOrUpdate(this);
+        Homestead.LEVEL_CACHE.update(this);
     }
 }

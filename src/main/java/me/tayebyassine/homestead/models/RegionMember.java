@@ -18,8 +18,8 @@ public final class RegionMember {
 
     private final long id;
     private final LinkageType linkageType;
-    private UUID playerId;
-    private long regionId = -1L;
+    private volatile UUID playerId;
+    private volatile long regionId = -1L;
     private long subAreaId = -1L;
     private long playerFlags = 0L;
     private long controlFlags = 0L;
@@ -134,7 +134,14 @@ public final class RegionMember {
      * Sets the region ID.
      */
     public void setRegionId(long regionId) {
+        long oldRegionId = this.regionId;
+
+        // In both regions of the index while it moves; the lookups compare the region of the member itself.
+        Homestead.MEMBER_CACHE.index(this, regionId);
         this.regionId = regionId;
+        Homestead.MEMBER_CACHE.index(this, regionId);
+        Homestead.MEMBER_CACHE.removeFromIndex(this, oldRegionId);
+
         update();
     }
 
@@ -246,7 +253,7 @@ public final class RegionMember {
     }
 
     private void update() {
-        Homestead.MEMBER_CACHE.putOrUpdate(this);
+        Homestead.MEMBER_CACHE.update(this);
     }
 
     /**

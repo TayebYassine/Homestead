@@ -40,6 +40,7 @@ public final class InvitedPlayersMenu {
         this.invites = InviteManager.getInvitesOfRegion(region);
 
         PaginationMenu.builder(MENU_KEY, 9 * 4)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, region))
@@ -109,6 +110,11 @@ public final class InvitedPlayersMenu {
             }
             if (!event.isLeftClick()) return;
 
+            if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.TRUST_PLAYERS, true)) {
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
             if (InviteManager.getInvitesOfRegion(region).isEmpty()) {
                 Messages.send(player, "commands.untrust.7");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
@@ -173,6 +179,11 @@ public final class InvitedPlayersMenu {
         RegionInvite invite = invites.get(context.index());
         if (!context.event().isLeftClick()) return;
         if (!InviteManager.isInvited(region, invite.getPlayer())) return;
+
+        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.TRUST_PLAYERS, true)) {
+            PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+            return;
+        }
 
         InviteManager.deleteInvite(invite.getUniqueId());
         invites = InviteManager.getInvitesOfRegion(region);

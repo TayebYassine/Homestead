@@ -143,6 +143,6 @@ public final class RegionInvite {
     }
 
     private void update() {
-        Homestead.INVITE_CACHE.putOrUpdate(this);
+        Homestead.INVITE_CACHE.update(this);
     }
 }

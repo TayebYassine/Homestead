@@ -2,6 +2,7 @@ package me.tayebyassine.homestead.commands.operator.subcommands;
 
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
 import org.bukkit.command.CommandSender;
@@ -22,6 +23,8 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
     public boolean onExecution(CommandSender sender, String[] args) {
         if (args.length == 0) {
             Messages.send(sender, "commands.op_protectionmode.4", ProtectionMode.isEnabled() ? "enabled" : "disabled");
+            // Also without protection mode, changes may be refused.
+            Database.refusesChanges(sender);
             return true;
         }
 
@@ -33,7 +36,17 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
         }
 
         if (target == ProtectionMode.isEnabled()) {
+            // It stays on now, also if it was the plugin that turned it on.
+            if (target) {
+                ProtectionMode.setEnabled(true);
+            }
+
             Messages.send(sender, "commands.op_protectionmode.3", target ? "enabled" : "disabled");
+            return true;
+        }
+
+        if (!target && !Database.isImported()) {
+            sender.sendMessage(Database.NOT_IMPORTED_MESSAGE);
             return true;
         }
 
@@ -43,6 +56,7 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
             Messages.send(sender, "commands.op_protectionmode.1");
         } else {
             Messages.send(sender, "commands.op_protectionmode.2");
+            Database.refusesChanges(sender);
         }
 
         return true;

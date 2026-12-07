@@ -43,7 +43,14 @@ tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
 }
 
+val testLibraries: Configuration = configurations.testImplementation.get()
+testLibraries.extendsFrom(configurations.compileOnly.get())
+
 dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.0")
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.0")
+
     compileOnly("io.papermc.paper:paper-api:26.1.2.build.74-stable")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7") {
         exclude(group = "org.bukkit", module = "bukkit")
@@ -108,6 +115,12 @@ val apiJar by tasks.registering(Jar::class) {
 
 tasks.assemble {
     dependsOn(apiJar)
+}
+
+tasks.test {
+    useJUnitPlatform()
+    jvmArgs("-Dnet.bytebuddy.experimental=true", "-XX:+EnableDynamicAgentLoading")
+    testLogging { events("passed", "failed", "skipped") }
 }
 
 tasks.javadoc {

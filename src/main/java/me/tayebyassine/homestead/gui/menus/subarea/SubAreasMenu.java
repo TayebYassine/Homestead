@@ -10,6 +10,7 @@ import me.tayebyassine.homestead.models.SubArea;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -25,6 +26,7 @@ public final class SubAreasMenu {
         this.subAreas = SubAreaManager.getSubAreasOfRegion(region.getUniqueId());
 
         PaginationMenu.builder(MENU_KEY, 9 * 4)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, region))

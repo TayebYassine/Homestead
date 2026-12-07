@@ -16,7 +16,7 @@ import me.tayebyassine.homestead.resources.files.RegionsFile;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.Chunk;
 import org.bukkit.command.CommandSender;
@@ -93,7 +93,7 @@ public final class UnclaimCommand extends CommandBuilder {
             double chunkPrice = Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice();
 
             if (chunkPrice > 0) {
-                PlayerBank.deposit(region.getOwner(), chunkPrice);
+                OwedMoney.pay(region.getOwnerId(), chunkPrice);
             }
 
             Messages.send(player, "commands.unclaim.5", region.getName(), Formatter.getBalance(chunkPrice));
@@ -104,6 +104,7 @@ public final class UnclaimCommand extends CommandBuilder {
         } else {
             switch (error) {
                 case REGION_NOT_FOUND -> Messages.send(player, "commands.unclaim.6");
+                case CHUNK_NOT_FOUND -> Messages.send(player, "commands.unclaim.3");
                 case CHUNK_WOULD_SPLIT_REGION -> Messages.send(player, "commands.unclaim.7");
             }
         }

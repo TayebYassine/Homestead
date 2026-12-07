@@ -13,6 +13,7 @@ import me.ryanhamshire.GriefPrevention.GriefPrevention;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
@@ -46,6 +47,10 @@ public final class ImportSubCmd extends SubCommandBuilder {
 
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
+        if (Database.refusesChanges(sender)) {
+            return true;
+        }
+
         if (args.length < 1) {
             Logger.error("Insufficient arguments, usage: ", getUsage());
             return true;

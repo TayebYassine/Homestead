@@ -6,11 +6,11 @@ import me.tayebyassine.homestead.integrations.FastAsyncWorldEditAPI;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.models.serialize.SeLocation;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
 import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -29,31 +29,36 @@ public final class ChunkManager {
     }
 
     /**
-     * Creates a chunk entry for a region without any checks, allowing duplicate ownership and a fatal
-     * exploit.
+     * Creates a new chunk entry for a region, unless the chunk is claimed or the region is gone. One position never has
+     * two entries, whichever threads claim it. Returns {@code null} if it was created, the reason otherwise.
      */
-    private static RegionChunk createChunk(Region region, Chunk chunk) {
-        return createChunk(region.getUniqueId(), chunk);
-    }
+    private static Error createChunk(long regionId, Chunk chunk) {
+        synchronized (Homestead.CHUNK_CACHE) {
+            Region region = RegionManager.findRegion(regionId);
 
-    /**
-     * Creates a chunk entry for a region without any checks, allowing duplicate ownership and a fatal
-     * exploit.
-     */
-    private static RegionChunk createChunk(long regionId, Chunk chunk) {
-        RegionChunk regionChunk = new RegionChunk(
-                Homestead.getSnowflake().nextId(),
-                regionId,
-                chunk.getWorld().getUID(),
-                chunk.getX(),
-                chunk.getZ(),
-                System.currentTimeMillis(),
-                false
-        );
-        Homestead.CHUNK_CACHE.putOrUpdate(regionChunk);
-        Homestead.REGION_INDEXED_CHUNK_CACHE.add(regionChunk);
-        Homestead.POSITION_INDEXED_CHUNK_CACHE.add(regionChunk);
-        return regionChunk;
+            // A closed bank: it is being deleted.
+            if (region == null || region.isBankClosed()) {
+                return Error.REGION_NOT_FOUND;
+            }
+
+            if (isChunkClaimed(chunk)) {
+                return Error.CHUNK_ALREADY_CLAIMED;
+            }
+
+            RegionChunk regionChunk = new RegionChunk(
+                    Homestead.getSnowflake().nextId(),
+                    regionId,
+                    chunk.getWorld().getUID(),
+                    chunk.getX(),
+                    chunk.getZ(),
+                    System.currentTimeMillis(),
+                    false
+            );
+            Homestead.CHUNK_CACHE.putOrUpdate(regionChunk);
+            Homestead.REGION_INDEXED_CHUNK_CACHE.add(regionChunk);
+            Homestead.POSITION_INDEXED_CHUNK_CACHE.add(regionChunk);
+            return null;
+        }
     }
 
     /**
@@ -83,9 +88,7 @@ public final class ChunkManager {
             return Error.CHUNK_NOT_ADJACENT_TO_REGION;
         }
 
-        createChunk(regionId, chunk);
-
-        return null;
+        return createChunk(regionId, chunk);
     }
 
     /**
@@ -128,60 +131,118 @@ public final class ChunkManager {
             return Error.CHUNK_WOULD_SPLIT_REGION;
         }
 
-        PersistentChunkTicket.removePersistent(Homestead.getInstance(), chunk);
-
-        for (SubArea subArea : SubAreaManager.getSubAreasOfRegion(regionId)) {
-            for (Chunk subAreaChunk : ChunkUtility.getChunksInArea(subArea.getPoint1(), subArea.getPoint2())) {
-                if (ChunkUtility.areEqual(subAreaChunk, chunk)) {
-                    SubAreaManager.deleteSubArea(subArea.getUniqueId());
-                    break;
-                }
-            }
+        if (!undoClaim(regionId, chunk)) {
+            return Error.CHUNK_NOT_FOUND;
         }
 
-        if (Resources.<ConfigFile>get(ResourceType.Config).regenerateChunksWithFAWE() && !Homestead.isFolia()) {
-            Homestead.getInstance().runAsyncTask(() -> {
-                FastAsyncWorldEditAPI.regenerateChunk(chunk.getWorld(), chunk);
-            });
-        }
-
-        Location location = region.getLocation() != null ? region.getLocation().toBukkit() : null;
-
-        if (location != null && ChunkUtility.areEqual(location.getChunk(), chunk)) {
-            region.resetLocation();
-        }
-
-        deleteChunk(chunk);
+        releaseChunk(region, chunk.getWorld(), chunk.getWorld().getUID(), chunk.getX(), chunk.getZ());
 
         return null;
     }
 
     /**
-     * Permanently deletes a chunk.
+     * Deletes the claim of a chunk and nothing else: what stands in it stays as it is.
+     *
+     * @param regionId the region ID
+     * @param chunk    the chunk
+     * @return {@code false} if the region has no claim on the chunk, or another thread deleted it
      */
-    private static void deleteChunk(Chunk chunk) {
-        RegionChunk chunkData = findChunk(chunk);
+    public static boolean undoClaim(long regionId, Chunk chunk) {
+        RegionChunk row = findChunk(chunk);
 
-        if (chunkData != null) {
-            deleteChunk(chunkData);
+        return row != null && undoClaim(regionId, row);
+    }
+
+    private static boolean undoClaim(long regionId, RegionChunk row) {
+        synchronized (Homestead.CHUNK_CACHE) {
+            return row.getRegionId() == regionId && deleteChunk(row);
+        }
+    }
+
+    /**
+     * Unclaims a chunk of a region by its row, also while its world is not loaded.
+     *
+     * @param region the region
+     * @param row    the chunk
+     */
+    static void forceUnclaimChunk(Region region, RegionChunk row) {
+        if (undoClaim(region.getUniqueId(), row)) {
+            releaseChunk(region, row.getWorld(), row.getWorldId(), row.getX(), row.getZ());
+        }
+    }
+
+    /**
+     * Ends what depends on the claim of a chunk. Loads no chunk.
+     *
+     * @param region  the region
+     * @param world   the world, or {@code null} if it is not loaded
+     * @param worldId the world ID
+     * @param x       the X position of the chunk
+     * @param z       the Z position of the chunk
+     */
+    private static void releaseChunk(Region region, World world, UUID worldId, int x, int z) {
+        if (world != null) {
+            onServerThread(world, x, z, () -> {
+                // Unless somebody claimed it again.
+                if (findChunk(worldId, x, z) == null) {
+                    PersistentChunkTicket.removePersistent(Homestead.getInstance(), world, x, z);
+                }
+            });
+        }
+
+        for (SubArea subArea : SubAreaManager.getSubAreasOfRegion(region.getUniqueId())) {
+            if (subArea.getWorldId().equals(worldId)
+                    && subArea.getMinX() >> 4 <= x && x <= subArea.getMaxX() >> 4
+                    && subArea.getMinZ() >> 4 <= z && z <= subArea.getMaxZ() >> 4) {
+                SubAreaManager.deleteSubArea(subArea.getUniqueId());
+            }
+        }
+
+        if (world != null && Resources.<ConfigFile>get(ResourceType.Config).regenerateChunksWithFAWE() && !Homestead.isFolia()) {
+            Homestead.getInstance().runAsyncTask(() -> {
+                if (findChunk(worldId, x, z) == null) {
+                    FastAsyncWorldEditAPI.regenerateChunk(world, x, z);
+                }
+            });
+        }
+
+        SeLocation location = region.getStoredLocation();
+
+        if (location != null && worldId.equals(location.getWorldId())
+                && (int) Math.floor(location.getX()) >> 4 == x && (int) Math.floor(location.getZ()) >> 4 == z) {
+            region.resetLocation();
+        }
+    }
+
+    /** Runs a task on the thread of the chunk, now if it is this one. */
+    private static void onServerThread(World world, int x, int z, Runnable task) {
+        if (Homestead.isFolia() ? Bukkit.isOwnedByCurrentRegion(world, x, z) : Bukkit.isPrimaryThread()) {
+            task.run();
+        } else {
+            Homestead.getInstance().runLocationTask(new Location(world, x << 4, 0, z << 4), task);
         }
     }
 
     /**
      * Permanently deletes a chunk.
      */
-    private static void deleteChunk(RegionChunk chunk) {
-        deleteChunk(chunk.getUniqueId());
+    private static boolean deleteChunk(RegionChunk chunk) {
+        return deleteChunk(chunk.getUniqueId());
     }
 
     /**
      * Permanently deletes a chunk.
+     * Returns {@code false} if it was gone already.
      */
-    private static void deleteChunk(long id) {
-        RegionChunk r = Homestead.CHUNK_CACHE.remove(id);
-        if (r != null) {
-            Homestead.REGION_INDEXED_CHUNK_CACHE.remove(r);
-            Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(r);
+    private static boolean deleteChunk(long id) {
+        synchronized (Homestead.CHUNK_CACHE) {
+            RegionChunk r = Homestead.CHUNK_CACHE.remove(id);
+            if (r != null) {
+                Homestead.REGION_INDEXED_CHUNK_CACHE.remove(r);
+                Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(r);
+            }
+
+            return r != null;
         }
     }
 
@@ -588,7 +649,7 @@ public final class ChunkManager {
         if (rc == null || rc.getRegionId() != fromRegionId) return false;
         if (RegionManager.findRegion(toRegionId) == null) return false;
         rc.setRegionId(toRegionId);
-        return true;
+        return rc.getRegionId() == toRegionId;
     }
 
     /**
@@ -601,9 +662,10 @@ public final class ChunkManager {
 
         List<RegionChunk> toTransfer = new ArrayList<>(getChunksOfRegion(fromRegionId));
 
-        for (RegionChunk chunk : toTransfer) {
+        toTransfer.removeIf(chunk -> {
             chunk.setRegionId(toRegionId);
-        }
+            return chunk.getRegionId() != toRegionId;
+        });
 
         return toTransfer.size();
     }
@@ -652,12 +714,13 @@ public final class ChunkManager {
 
     /**
      * Finds a nearby unclaimed chunk around the player's current chunk within a radius up to 30.
+     * Nothing is loaded; returns a place in an unclaimed chunk, or {@code null}.
      */
-    public static Chunk findNearbyUnclaimedChunk(Player player) {
+    public static Location findNearbyUnclaimedPlace(Player player) {
         World world = player.getWorld();
         UUID worldId = world.getUID();
-        Chunk start = player.getLocation().getChunk();
-        int sx = start.getX(), sz = start.getZ();
+        Location start = player.getLocation();
+        int sx = start.getBlockX() >> 4, sz = start.getBlockZ() >> 4;
 
         for (int radius = 1; radius <= 30; radius++) {
             for (int x = -radius; x <= radius; x++) {
@@ -665,7 +728,7 @@ public final class ChunkManager {
                     if (Math.abs(x) != radius && Math.abs(z) != radius) continue;
                     int cx = sx + x, cz = sz + z;
                     if (findChunk(worldId, cx, cz) != null) continue;
-                    return world.getChunkAt(cx, cz);
+                    return new Location(world, cx * 16 + 8, start.getY(), cz * 16 + 8);
                 }
             }
         }
@@ -717,6 +780,21 @@ public final class ChunkManager {
     }
 
     /**
+     * Deletes the rows of every chunk of a region.
+     *
+     * @param regionId the region ID
+     */
+    static void deleteChunksOfRegion(long regionId) {
+        synchronized (Homestead.CHUNK_CACHE) {
+            for (RegionChunk chunk : getAll()) {
+                if (chunk.getRegionId() == regionId) {
+                    deleteChunk(chunk);
+                }
+            }
+        }
+    }
+
+    /**
      * Removes a random chunk from the region.
      */
     public static void removeRandomChunk(Region region) {
@@ -731,7 +809,11 @@ public final class ChunkManager {
         if (chunks.isEmpty()) return;
 
         int index = RANDOM.nextInt(chunks.size());
-        forceUnclaimChunk(regionId, chunks.get(index).toBukkit());
+        Region region = RegionManager.findRegion(regionId);
+
+        if (region != null) {
+            forceUnclaimChunk(region, chunks.get(index));
+        }
     }
 
     /**
@@ -749,21 +831,14 @@ public final class ChunkManager {
     }
 
     /**
-     * Removes all claimed chunks with invalid references: - Worlds that no longer exist - Regions that no
-     * longer exist Also cleans orphaned force-loaded chunks.
+     * Removes all claimed chunks whose region no longer exists. A world that is not loaded now may be loaded
+     * later: its chunks stay.
      */
     public static int cleanupInvalidChunks() {
-        Set<UUID> validWorlds = Bukkit.getWorlds().stream()
-                .map(World::getUID)
-                .collect(Collectors.toSet());
-
         List<Long> toRemove = new ArrayList<>();
 
         for (RegionChunk chunk : getAll()) {
-            boolean invalidWorld = !validWorlds.contains(chunk.getWorldId());
-            boolean invalidRegion = chunk.getRegion() == null;
-
-            if (invalidWorld || invalidRegion) {
+            if (chunk.getRegion() == null) {
                 World world = chunk.getWorld();
                 if (world != null) {
                     PersistentChunkTicket.removePersistent(Homestead.getInstance(), world, chunk.getX(), chunk.getZ());
@@ -783,6 +858,21 @@ public final class ChunkManager {
         CHUNK_NOT_FOUND,
         CHUNK_IN_DISABLED_WORLD,
         CHUNK_NOT_ADJACENT_TO_REGION,
-        CHUNK_WOULD_SPLIT_REGION
+        CHUNK_WOULD_SPLIT_REGION,
+        CHUNK_ALREADY_CLAIMED;
+
+        /**
+         * Returns the sentence of the language file for a claim that ended with this error.
+         *
+         * @param single whether one chunk was to be claimed
+         */
+        public String getClaimMessage(boolean single) {
+            return switch (this) {
+                case CHUNK_IN_DISABLED_WORLD -> single ? "commands.claim.14" : "commands.claim.1";
+                case CHUNK_ALREADY_CLAIMED -> single ? "commands.claim.16" : "commands.claim.3";
+                case CHUNK_NOT_ADJACENT_TO_REGION -> "commands.claim.10";
+                default -> "commands.claim.9";
+            };
+        }
     }
 }

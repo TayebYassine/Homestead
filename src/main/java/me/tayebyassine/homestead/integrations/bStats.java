@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.integrations;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.database.Driver;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.integrations.bstats.Metrics;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.*;
@@ -70,10 +70,10 @@ public final class bStats {
                 public Map<String, Integer> call() {
                     Map<String, Integer> map = new HashMap<>();
 
-                    Driver provider = Homestead.DATABASE.getProvider();
+                    Database database = Homestead.DATABASE;
 
-                    if (provider != null) {
-                        map.put(provider.toString(), 1);
+                    if (database != null && database.getProvider() != null) {
+                        map.put(database.getProvider().toString(), 1);
                     }
 
                     return map;

@@ -15,7 +15,6 @@ import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -97,6 +96,12 @@ public final class ClaimCommand extends CommandBuilder {
             return true;
         }
 
+        if (!fitsInLimit(player, region, ChunkUtility.countChunksInArea(firstCorner, secondCorner))) {
+            return true;
+        }
+
+        Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM);
+
         List<Chunk> chunksToClaim = new ArrayList<>();
 
         for (Chunk chunk : ChunkUtility.getChunksInArea(firstCorner, secondCorner)) {
@@ -111,7 +116,7 @@ public final class ClaimCommand extends CommandBuilder {
                 return true;
             }
 
-            if (ChunkManager.getRegionOwnsTheChunk(chunk) != null) {
+            if (ChunkManager.findChunk(chunk) != null) {
                 Messages.send(player, "commands.claim.3");
                 return true;
             }
@@ -129,8 +134,6 @@ public final class ClaimCommand extends CommandBuilder {
         }
 
         SelectionToolListener.cancelPlayerSession(player);
-
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM);
 
         return true;
     }
@@ -152,6 +155,8 @@ public final class ClaimCommand extends CommandBuilder {
             }
         }
 
+        Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM);
+
         Chunk centerChunk = player.getLocation().getChunk();
         int centerX = centerChunk.getX();
         int centerZ = centerChunk.getZ();
@@ -159,7 +164,7 @@ public final class ClaimCommand extends CommandBuilder {
         List<Chunk> chunksToClaim = new ArrayList<>();
         for (int x = centerX - (radius - 1); x <= centerX + (radius - 1); x++) {
             for (int z = centerZ - (radius - 1); z <= centerZ + (radius - 1); z++) {
-                Chunk chunk = centerChunk.getWorld().getChunkAt(x, z);
+                Chunk chunk = centerChunk.getWorld().getChunkAt(x, z, false);
 
                 if (ChunkManager.isChunkInDisabledWorld(chunk)) {
                     Messages.send(player, radius == 1 ? "commands.claim.14" : "commands.claim.1");
@@ -172,7 +177,7 @@ public final class ClaimCommand extends CommandBuilder {
                     return true;
                 }
 
-                if (ChunkManager.getRegionOwnsTheChunk(chunk) != null) {
+                if (ChunkManager.findChunk(chunk) != null) {
                     Messages.send(player, radius == 1 ? "commands.claim.16" : "commands.claim.3");
                     return true;
                 }
@@ -196,7 +201,16 @@ public final class ClaimCommand extends CommandBuilder {
 
         validateAndClaim(player, region, chunksToClaim);
 
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM);
+        return true;
+    }
+
+    private boolean fitsInLimit(Player player, Region region, long count) {
+        int maxChunks = Limits.getRegionLimit(region, Limits.LimitType.CHUNKS_PER_REGION);
+
+        if (ChunkManager.getChunkCount(region) + count > maxChunks) {
+            Messages.send(player, "commands.claim.8");
+            return false;
+        }
 
         return true;
     }
@@ -214,11 +228,7 @@ public final class ClaimCommand extends CommandBuilder {
             return false;
         }
 
-        int currentChunks = ChunkManager.getChunkCount(region);
-        int maxChunks = Limits.getRegionLimit(region, Limits.LimitType.CHUNKS_PER_REGION);
-
-        if (currentChunks + chunksToClaim.size() > maxChunks) {
-            Messages.send(player, "commands.claim.8");
+        if (!fitsInLimit(player, region, chunksToClaim.size())) {
             return false;
         }
 
@@ -239,16 +249,20 @@ public final class ClaimCommand extends CommandBuilder {
         if (lastError != null && claimedCount < chunksToClaim.size()) {
             rollbackClaimedChunks(region, chunksToClaim, claimedCount);
 
-            switch (lastError) {
-                case REGION_NOT_FOUND -> Messages.send(player, "commands.claim.9");
-                case CHUNK_NOT_ADJACENT_TO_REGION -> Messages.send(player, "commands.claim.10");
+            // Another player was faster: that must not cost him the cooldown.
+            if (lastError == ChunkManager.Error.CHUNK_ALREADY_CLAIMED) {
+                Cooldown.removePlayerCooldown(player.getUniqueId());
             }
+
+            Messages.send(player, lastError.getClaimMessage(chunksToClaim.size() == 1));
             return false;
         }
 
         if (claimedCount > 0) {
-            if (totalPrice > 0) {
-                PlayerBank.withdraw(region.getOwner(), totalPrice);
+            if (totalPrice > 0 && !PlayerBank.withdraw(region.getOwner(), totalPrice)) {
+                rollbackClaimedChunks(region, chunksToClaim, claimedCount);
+                Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
+                return false;
             }
 
             if (claimedCount == 1) {
@@ -272,12 +286,7 @@ public final class ClaimCommand extends CommandBuilder {
 
     private void rollbackClaimedChunks(Region region, List<Chunk> chunksToClaim, int claimedCount) {
         for (int i = 0; i < claimedCount; i++) {
-            Chunk claimed = chunksToClaim.get(i);
-            RegionChunk regionChunk = ChunkManager.findChunk(claimed);
-
-            if (regionChunk != null && regionChunk.getRegionId() == region.getUniqueId()) {
-                ChunkManager.forceUnclaimChunk(region, claimed);
-            }
+            ChunkManager.undoClaim(region.getUniqueId(), chunksToClaim.get(i));
         }
     }
 

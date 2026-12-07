@@ -44,8 +44,6 @@ public final class FlySubCmd extends SubCommandBuilder {
         if (ClaimFlySession.hasSession(player)) {
             ClaimFlySession.removeSession(player);
 
-            player.setFlying(false);
-
             Messages.send(player, "commands.fly.2");
         } else {
             ClaimFlySession.newSession(player);

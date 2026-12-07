@@ -37,6 +37,7 @@ public final class MapIconMenu {
         this.icons = MapIcon.getAllIcons();
 
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{region}", region.getName()), 9 * 4)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, region))

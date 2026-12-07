@@ -18,7 +18,6 @@ import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.java.StringUtils;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.Chunk;
@@ -49,6 +48,7 @@ public final class MiscellaneousSettingsMenu {
                 .add("{region-description}", region.getDescription() == null ? Formatter.getNone() : region.getDescription());
 
         Menu.builder(MENU_KEY, 9 * 3)
+                .requires(() -> PlayerUtility.belongsToRegion(region, player))
                 .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleRename(player, region))
                 .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleDisplayName(player, region))
                 .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleDescription(player, region))
@@ -87,6 +87,7 @@ public final class MiscellaneousSettingsMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(1)
                     .validator(msg -> validateRename(player, region, msg))
+                    .requires(() -> PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.RENAME_REGION, true))
                     .callback((p, input) -> {
                         String oldName = region.getName();
                         Cooldown.startCooldown(player, Cooldown.Type.REGION_RENAME_CHANGE);
@@ -129,6 +130,7 @@ public final class MiscellaneousSettingsMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(2)
                     .validator(msg -> validateDisplayName(player, region, msg))
+                    .requires(() -> PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.RENAME_REGION, true))
                     .callback((p, input) -> {
                         String oldDisplayname = region.getDisplayName();
                         Cooldown.startCooldown(player, Cooldown.Type.REGION_RENAME_CHANGE);
@@ -171,6 +173,7 @@ public final class MiscellaneousSettingsMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(3)
                     .validator(msg -> validateDescription(player, region, msg))
+                    .requires(() -> PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.SET_DESCRIPTION, true))
                     .callback((p, input) -> {
                         String oldDescription = region.getDescription();
                         Cooldown.startCooldown(player, Cooldown.Type.REGION_DESCRIPTION_CHANGE);
@@ -257,6 +260,8 @@ public final class MiscellaneousSettingsMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(4)
                     .validator(msg -> validateTransferOwnership(player, region, msg))
+                    .requires(() -> RegionManager.findRegion(region.getUniqueId()) != null
+                            && (PlayerUtility.isOperator(player) || region.isOwner(player)))
                     .callback((p, input) -> {
                         OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
 
@@ -319,6 +324,16 @@ public final class MiscellaneousSettingsMenu {
         };
     }
 
+    /**
+     * Forgets the pending confirmation of a player who left.
+     *
+     * @param player the player
+     */
+    public static void forget(Player player) {
+        DELETE_CONFIRM_REGION.remove(player.getUniqueId());
+        DELETE_CONFIRM_TIME.remove(player.getUniqueId());
+    }
+
     private static BiConsumer<Player, InventoryClickEvent> handleDeleteRegion(Player player, Region region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
@@ -327,8 +342,16 @@ public final class MiscellaneousSettingsMenu {
             }
             if (!(event.isRightClick() && event.isShiftClick())) return;
 
+            final UUID ownerId = region.getOwnerId();
+
             if (!PlayerUtility.isOperator(_player) && !region.isOwner(_player)) {
                 Messages.send(player, "common.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            if (WarManager.isRegionInWar(region)) {
+                Messages.send(player, "commands.delete.5");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -347,9 +370,12 @@ public final class MiscellaneousSettingsMenu {
                 Homestead.callEvent(deleteEvent);
                 if (deleteEvent.isCancelled()) return;
 
-                double amountToGive = region.getBank();
+                if (!RegionManager.payBankToOwner(region, ownerId)) {
+                    Messages.send(player, "commands.delete.4");
+                    PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                    return;
+                }
                 RegionManager.deleteRegion(region.getUniqueId());
-                PlayerBank.deposit(region.getOwner(), amountToGive);
 
                 PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
 

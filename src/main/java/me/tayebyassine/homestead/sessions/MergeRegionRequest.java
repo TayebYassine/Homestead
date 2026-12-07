@@ -4,6 +4,7 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.models.Region;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -16,6 +17,7 @@ public final class MergeRegionRequest {
      * Maps source region ID to target region ID.
      */
     public static final Map<Long, Long> REQUESTS = new ConcurrentHashMap<>();
+    private static final Map<Long, UUID> OWNERS = new ConcurrentHashMap<>();
 
     private MergeRegionRequest() {
         throw new AssertionError("Uninstantiable class");
@@ -32,6 +34,7 @@ public final class MergeRegionRequest {
             return;
         }
 
+        OWNERS.put(fromId, from.getOwnerId());
         REQUESTS.put(fromId, toId);
         startTimer(from);
     }
@@ -48,6 +51,13 @@ public final class MergeRegionRequest {
      */
     public static boolean isToHaveRequest(Region to) {
         return REQUESTS.containsValue(to.getUniqueId());
+    }
+
+    /**
+     * Checks whether the region still has the owner it had when the merge was requested.
+     */
+    public static boolean isOwnerUnchanged(Region from) {
+        return from.getOwnerId().equals(OWNERS.get(from.getUniqueId()));
     }
 
     /**
@@ -74,6 +84,7 @@ public final class MergeRegionRequest {
 
         Homestead.getInstance().runAsyncTaskLater(() -> {
             REQUESTS.remove(id);
+            OWNERS.remove(id);
         }, 60);
     }
 }

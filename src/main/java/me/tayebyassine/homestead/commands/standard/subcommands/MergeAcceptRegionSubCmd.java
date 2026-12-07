@@ -11,6 +11,8 @@ import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.UUID;
+
 /**
  * Sub-command ({@code /hs mergeaccept}) that accepts a pending region merge request.
  */
@@ -49,14 +51,16 @@ public final class MergeAcceptRegionSubCmd extends SubCommandBuilder {
 
         Region from = RegionManager.findRegion(MergeRegionRequest.getFrom(region));
 
-        if (from == null) {
+        final UUID ownerId = from == null ? null : from.getOwnerId();
+
+        if (from == null || !MergeRegionRequest.isOwnerUnchanged(from)) {
             Messages.send(player, "commands.mergeaccept.3");
             return true;
         }
 
-        RegionManager.mergeRegions(from, region);
+        final String refused = RegionManager.tryToMerge(from, region, ownerId);
 
-        Messages.send(player, "commands.mergeaccept.4");
+        Messages.send(player, refused == null ? "commands.mergeaccept.4" : refused);
 
         return true;
     }

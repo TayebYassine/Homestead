@@ -11,8 +11,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Tracks each player's open menu and bans players whose click rate suggests a menu exploit.
  */
 public final class InventoryManager {
-    private static final Map<Player, Object> PLAYER_MENUS = new HashMap<>();
-    private static final Map<Player, Long> CLICK_COOLDOWNS = new HashMap<>();
+    private static final Map<Player, Object> PLAYER_MENUS = new ConcurrentHashMap<>();
+    private static final Map<Player, Long> CLICK_COOLDOWNS = new ConcurrentHashMap<>();
 
     private static final Map<Player, List<Long>> CLICK_TIMESTAMPS = new ConcurrentHashMap<>();
     private static final Map<Player, Long> BAN_EXPIRY = new ConcurrentHashMap<>();
@@ -82,13 +82,15 @@ public final class InventoryManager {
         if (isBanned(player)) return false;
 
         List<Long> timestamps = CLICK_TIMESTAMPS.computeIfAbsent(player, k -> new ArrayList<>());
-        timestamps.add(now);
-        timestamps.removeIf(ts -> (now - ts) > DETECTION_WINDOW_MS);
+        synchronized (timestamps) {
+            timestamps.add(now);
+            timestamps.removeIf(ts -> (now - ts) > DETECTION_WINDOW_MS);
 
-        if (timestamps.size() >= CLICK_THRESHOLD) {
-            banPlayer(player);
-            timestamps.clear();
-            return false;
+            if (timestamps.size() >= CLICK_THRESHOLD) {
+                banPlayer(player);
+                timestamps.clear();
+                return false;
+            }
         }
         return true;
     }
@@ -104,6 +106,15 @@ public final class InventoryManager {
             return false;
         }
         return true;
+    }
+
+    /**
+     * Forgets a player who left. A ban lasts until it expires, whether or not the player comes back.
+     */
+    public static void forget(Player player) {
+        unregister(player);
+        CLICK_TIMESTAMPS.remove(player);
+        BAN_EXPIRY.values().removeIf(expiry -> System.currentTimeMillis() >= expiry);
     }
 
     /**

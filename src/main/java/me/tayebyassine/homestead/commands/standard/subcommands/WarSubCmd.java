@@ -262,12 +262,17 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!WarManager.isRegionInWar(region.getUniqueId())) {
-            Messages.send(player, "commands.war.15");
+        if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
+            Messages.send(player, "common.no_permission");
             return true;
         }
 
         War war = WarManager.findWarByRegion(region.getUniqueId());
+
+        if (war == null) {
+            Messages.send(player, "commands.war.15");
+            return true;
+        }
 
         final List<OfflinePlayer> warMembers = List.copyOf(WarManager.getMembersOfWar(war.getUniqueId()));
 
@@ -277,10 +282,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             Region winner = war.getWinner();
 
             if (winner != null) {
-                double prize = war.getPrize();
-
-                region.withdrawBank(prize);
-                winner.depositBank(prize);
+                WarManager.payPrize(war, region, winner);
 
                 Player owner = getOnlineOwner(winner);
 
