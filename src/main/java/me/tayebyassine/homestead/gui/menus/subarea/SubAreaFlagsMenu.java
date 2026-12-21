@@ -35,7 +35,7 @@ public final class SubAreaFlagsMenu {
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags())) {
             boolean value = FlagCalculator.isFlagSet(subArea.getPlayerFlags(), PlayerFlag.parse(flagString));
-            items.add(MenuButtons.getFlagButton(MENU_KEY, 17, flagString, value));
+            items.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
         }
 
         PaginationMenu.builder(MENU_KEY, 9 * 5)
@@ -91,6 +91,6 @@ public final class SubAreaFlagsMenu {
 
         LogManager.addLog(region, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE, flagString, subArea.getName(), Formatter.getFlagState(!isSet));
 
-        context.instance().replaceSlot(context.index(), MenuButtons.getFlagButton(MENU_KEY, 17, flagString, !isSet));
+        context.instance().replaceSlot(context.index(), MenuButtons.getFlagButton(MENU_KEY, 0, flagString, !isSet));
     }
 }
