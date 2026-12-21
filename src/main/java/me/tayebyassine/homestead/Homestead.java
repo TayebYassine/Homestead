@@ -74,7 +74,7 @@ public class Homestead extends JavaPlugin {
 
     private static final String VERSION = "6.1.0.0";
     private static final boolean SNAPSHOT = false;
-    private static final List<String> MC_VERSIONS = List.of("26.1", "26.1.1", "26.1.2", "26.2", "26.3");
+    private static final List<String> MC_VERSIONS = List.of("26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1");
 
     public static RegionCache REGION_CACHE;
     public static RegionMemberCache MEMBER_CACHE;
