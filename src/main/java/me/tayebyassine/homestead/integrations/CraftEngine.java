@@ -10,8 +10,10 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
+/* Integration with CraftEngine. */
 public class CraftEngine {
 
+    /* Returns the CraftEngine item. */
     public static ItemStack getCEItem(String itemId, String displayname, List<String> lore, Placeholder placeholder) {
         if (isAvailable()) {
             BukkitItemDefinition definition = CraftEngineItems.byId(itemId);
@@ -23,6 +25,7 @@ public class CraftEngine {
         return ItemUtility.applyMetadata(new ItemStack(Material.BARRIER), displayname, lore, placeholder);
     }
 
+    /* Checks whether it is available. */
     public static boolean isAvailable() {
         try {
             Class.forName("net.momirealms.craftengine.bukkit.api.CraftEngineItems");

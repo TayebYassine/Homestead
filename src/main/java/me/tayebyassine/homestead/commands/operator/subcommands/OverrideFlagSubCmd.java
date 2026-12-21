@@ -25,6 +25,7 @@ import java.util.List;
  */
 public final class OverrideFlagSubCmd extends SubCommandBuilder {
 
+    /* Creates the override flag subcommand. */
     public OverrideFlagSubCmd() {
         super("overrideflag");
         setAdminPermission();
@@ -32,6 +33,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER, CommandSenderType.CONSOLE);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         if (args.length < 1) {
@@ -49,6 +51,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Handles the member flags action. */
     private void handleMemberFlags(CommandSender sender, String[] args) {
         if (args.length < 3) {
             Messages.send(sender, "commands.op_overrideflag.0", getUsage());
@@ -91,6 +94,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
         Messages.send(sender, "commands.op_overrideflag.3");
     }
 
+    /* Handles the global flags action. */
     private void handleGlobalFlags(CommandSender sender, String[] args) {
         if (args.length < 2) {
             Messages.send(sender, "commands.op_overrideflag.0", getUsage());
@@ -119,6 +123,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
         Messages.send(sender, "commands.op_overrideflag.3");
     }
 
+    /* Handles the world flags action. */
     private void handleWorldFlags(CommandSender sender, String[] args) {
         if (args.length < 2) {
             Messages.send(sender, "commands.op_overrideflag.0", getUsage());
@@ -150,6 +155,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
         Messages.send(sender, "commands.op_overrideflag.3");
     }
 
+    /* Parses the player flag. */
     private long parsePlayerFlag(CommandSender sender, String flagInput) {
         if (!PlayerFlag.getFlags().contains(flagInput)) {
             Messages.send(sender, "commands.op_overrideflag.2");
@@ -158,10 +164,12 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
         return PlayerFlag.parse(flagInput);
     }
 
+    /* Resolves the target state. */
     private boolean resolveTargetState(boolean currentState, String stateInput) {
         return stateInput == null ? !currentState : parseFlagState(stateInput);
     }
 
+    /* Parses the flag state. */
     private boolean parseFlagState(String input) {
         return switch (input.toLowerCase()) {
             case "1", "t", "true", "allow" -> true;
@@ -169,6 +177,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
         };
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -196,6 +205,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 
+    /* Returns all member names. */
     private List<String> getAllMemberNames() {
         List<String> names = new ArrayList<>();
 

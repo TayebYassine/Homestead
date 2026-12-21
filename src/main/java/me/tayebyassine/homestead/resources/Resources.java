@@ -15,6 +15,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
+/* Loads and caches plugin resources. */
 public final class Resources {
 
     private static final String RESOURCE_CONFIG = "config.yml";
@@ -28,9 +29,11 @@ public final class Resources {
 
     private static final Map<ResourceType, ResourceFile> REGISTRY = new EnumMap<>(ResourceType.class);
 
+    /* Creates a new Resources instance. */
     private Resources() {
     }
 
+    /* Returns the value. */
     @SuppressWarnings("unchecked")
     public static <T extends ResourceFile> T get(ResourceType type) {
         ResourceFile file = REGISTRY.get(type);
@@ -42,6 +45,7 @@ public final class Resources {
         return (T) file;
     }
 
+    /* Loads all resource files. */
     public static void load(Homestead plugin) throws IOException {
         Logger.info("Loading resources...");
 
@@ -85,6 +89,7 @@ public final class Resources {
         Logger.info("Loaded all resources!");
     }
 
+    /* Loads the standalone resource. */
     private static void loadStandaloneResource(
             Homestead plugin,
             String resourceName,
@@ -99,6 +104,7 @@ public final class Resources {
         REGISTRY.put(type, factory.create(file));
     }
 
+    /* Resolves the locale file. */
     private static File resolveLocaleFile(File dir, String setting, String fallbackName) {
         String name = setting.endsWith(".yml") ? setting : setting + ".yml";
         File file = new File(dir, name);
@@ -109,6 +115,7 @@ public final class Resources {
         return file;
     }
 
+    /* Creates the folder and copies the default files. */
     private static void ensureDirectoryWithDefault(Homestead plugin, File dir, Set<String> langCodes) throws IOException {
         if (dir.isDirectory()) return;
 
@@ -125,6 +132,7 @@ public final class Resources {
         }
     }
 
+    /* Creates the file when it is missing. */
     private static void ensureFile(Homestead plugin, File file, String resourceName) throws IOException {
         if (file.exists()) return;
 
@@ -136,6 +144,7 @@ public final class Resources {
         FileUtils.copyInputStreamToFile(stream, file);
     }
 
+    /* Checks the resource files and fixes them. */
     private static void validateAndFix(
             Homestead plugin,
             String referenceResource,
@@ -151,6 +160,7 @@ public final class Resources {
         }
     }
 
+    /* Checks the folder and fixes its files. */
     private static void validateAndFixDirectory(
             Homestead plugin,
             File dir,
@@ -177,8 +187,10 @@ public final class Resources {
         }
     }
 
+    /* Creates a resource file from disk. */
     @FunctionalInterface
     private interface ResourceFileFactory {
+        /* Creates a resource file. */
         ResourceFile create(File file) throws FileNotFoundException;
     }
 }

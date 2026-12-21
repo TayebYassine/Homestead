@@ -1,17 +1,17 @@
 package me.tayebyassine.homestead.models;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
 import me.tayebyassine.homestead.flags.FlagCalculator;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
+import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
 import me.tayebyassine.homestead.models.serialize.SeLocation;
 import me.tayebyassine.homestead.models.serialize.SeRent;
 import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
+import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapColor;
 import me.tayebyassine.homestead.util.minecraft.time.RegionTime;
 import me.tayebyassine.homestead.util.minecraft.weather.RegionWeather;
-import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -200,15 +200,6 @@ public final class Region {
     }
 
     /**
-     * Get the region's set location, also in a world that is not loaded.
-     *
-     * @return the location, or {@code null} if not set
-     */
-    public @Nullable SeLocation getStoredLocation() {
-        return location;
-    }
-
-    /**
      * Sets the region's location from a Bukkit location.
      */
     public void setLocation(@Nullable Location location) {
@@ -222,6 +213,15 @@ public final class Region {
     public void setLocation(@Nullable SeLocation location) {
         this.location = location;
         update();
+    }
+
+    /**
+     * Get the region's set location, also in a world that is not loaded.
+     *
+     * @return the location, or {@code null} if not set
+     */
+    public @Nullable SeLocation getStoredLocation() {
+        return location;
     }
 
     /**
@@ -505,7 +505,9 @@ public final class Region {
         return true;
     }
 
-    /** The next step of the player here is judged again. */
+    /**
+     * The next step of the player here is judged again.
+     */
     private void forgetEntry(@Nullable UUID playerId) {
         if (playerId != null) PlayerRegionEnterAndExitListener.forget(playerId, id);
     }
@@ -549,20 +551,20 @@ public final class Region {
     }
 
     /**
+     * Sets the welcome sign location.
+     */
+    public void setWelcomeSign(@Nullable SeLocation welcomeSign) {
+        this.welcomeSign = welcomeSign;
+        update();
+    }
+
+    /**
      * Get the welcome sign location, also in a world that is not loaded.
      *
      * @return the sign location, or {@code null} if not set
      */
     public @Nullable SeLocation getStoredWelcomeSign() {
         return welcomeSign;
-    }
-
-    /**
-     * Sets the welcome sign location.
-     */
-    public void setWelcomeSign(@Nullable SeLocation welcomeSign) {
-        this.welcomeSign = welcomeSign;
-        update();
     }
 
     /**
@@ -587,6 +589,7 @@ public final class Region {
         return FlagCalculator.isFlagSet(playerFlags, PlayerFlag.PASSTHROUGH.getBitmask()) && FlagCalculator.isFlagSet(playerFlags, PlayerFlag.TELEPORT_SPAWN.getBitmask());
     }
 
+    /* Saves the changes to the cache. */
     private void update() {
         Homestead.REGION_CACHE.update(this);
     }

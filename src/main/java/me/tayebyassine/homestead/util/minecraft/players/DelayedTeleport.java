@@ -21,12 +21,14 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/* Teleports a player after a delay. */
 public final class DelayedTeleport {
     public static final Map<UUID, TaskHandle> tasks = new ConcurrentHashMap<>();
     public static final Map<UUID, Location> initialLocations = new ConcurrentHashMap<>();
     public static final Map<UUID, BossBar> activeBossBars = new ConcurrentHashMap<>();
     public static final Map<UUID, TaskHandle> bossBarTaskHandles = new ConcurrentHashMap<>();
 
+    /* Creates a new DelayedTeleport instance. */
     public DelayedTeleport(Player player, Location location) {
         UUID playerId = player.getUniqueId();
 
@@ -82,6 +84,7 @@ public final class DelayedTeleport {
         tasks.put(playerId, task);
     }
 
+    /* Cancels the teleport. */
     public static void cancelTeleport(UUID playerId) {
         TaskHandle task = tasks.remove(playerId);
 
@@ -93,6 +96,7 @@ public final class DelayedTeleport {
         removeBossBar(playerId);
     }
 
+    /* Removes the countdown boss bar. */
     private static void removeBossBar(UUID playerId) {
         TaskHandle countdownTask = bossBarTaskHandles.remove(playerId);
         if (countdownTask != null) {
@@ -105,6 +109,7 @@ public final class DelayedTeleport {
         }
     }
 
+    /* Removes the teleport state of the player. */
     public static void cleanup() {
         for (UUID playerId : activeBossBars.keySet()) {
             removeBossBar(playerId);
@@ -113,6 +118,7 @@ public final class DelayedTeleport {
         initialLocations.clear();
     }
 
+    /* Creates the countdown boss bar. */
     private void setupBossBar(Player player, int totalSeconds) {
         UUID playerId = player.getUniqueId();
         RegionsFile config = Resources.get(ResourceType.Regions);
@@ -170,6 +176,7 @@ public final class DelayedTeleport {
         bossBarTaskHandles.put(playerId, countdownTask);
     }
 
+    /* Teleports the player to the target. */
     private void teleportPlayer(Player player, Location location) {
         UUID playerId = player.getUniqueId();
         removeBossBar(playerId);

@@ -17,14 +17,20 @@ public final class ClaimFlySession {
 
     public static final Set<UUID> SESSIONS = ConcurrentHashMap.newKeySet();
 
-    /** Players whose flight ended in the air, and until when their fall does not hurt them. */
+    /**
+     * Players whose flight ended in the air, and until when their fall does not hurt them.
+     */
     private static final Map<UUID, Long> FALLING = new ConcurrentHashMap<>();
     private static final long FALL_MILLIS = 15_000;
 
-    /** The damage of a fall comes a little later than the first sight of the player on the ground. */
+    /**
+     * The damage of a fall comes a little later than the first sight of the player on the ground.
+     */
     private static final long LANDING_MILLIS = 500;
 
-    /** Players whose session ended because they left the server. */
+    /**
+     * Players whose session ended because they left the server.
+     */
     private static final Set<UUID> LEFT = ConcurrentHashMap.newKeySet();
 
     private ClaimFlySession() {
@@ -123,7 +129,9 @@ public final class ClaimFlySession {
         FALLING.clear();
     }
 
-    /** Flight that comes with the game mode is not the session's to take. */
+    /**
+     * Flight that comes with the game mode is not the session's to take.
+     */
     private static void revokeFlight(Player player) {
         if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
             player.setFlying(false);

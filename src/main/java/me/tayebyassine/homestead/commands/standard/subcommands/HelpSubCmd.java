@@ -18,6 +18,7 @@ public final class HelpSubCmd extends SubCommandBuilder {
 
     private static final int COMMANDS_PER_PAGE = 6;
 
+    /* Creates the help subcommand. */
     public HelpSubCmd() {
         super("help");
         setRegionPermission();
@@ -25,6 +26,7 @@ public final class HelpSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

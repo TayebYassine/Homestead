@@ -2,11 +2,13 @@ package me.tayebyassine.homestead.listeners.util;
 
 import org.bukkit.entity.*;
 
+/* Handles explosion protection checks. */
 public final class Explosives {
     private Explosives() {
         throw new AssertionError("Uninstantiable class");
     }
 
+    /* Checks whether the cause is an explosion. */
     public static boolean isExplosive(Entity e) {
         if (e == null) return false;
 

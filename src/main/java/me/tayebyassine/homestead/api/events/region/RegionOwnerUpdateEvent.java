@@ -17,28 +17,34 @@ public class RegionOwnerUpdateEvent extends APIEvent {
     private final OfflinePlayer oldOwner;
     private final OfflinePlayer newOwner;
 
+    /* Creates the region owner update event. */
     public RegionOwnerUpdateEvent(@NotNull Region region, @Nullable OfflinePlayer oldOwner, @NotNull OfflinePlayer newOwner) {
         this.region = region;
         this.oldOwner = oldOwner;
         this.newOwner = newOwner;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the old owner. */
     public @Nullable OfflinePlayer getOldOwner() {
         return oldOwner;
     }
 
+    /* Returns the new owner. */
     public @NotNull OfflinePlayer getNewOwner() {
         return newOwner;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

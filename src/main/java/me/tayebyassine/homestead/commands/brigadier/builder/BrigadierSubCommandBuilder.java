@@ -22,6 +22,7 @@ public final class BrigadierSubCommandBuilder {
     private final List<BrigadierSubCommandBuilder> nestedSubs = new ArrayList<>();
     private BrigadierSubCommandBuilder parentSub;
 
+    /* Creates a new BrigadierSubCommandBuilder instance. */
     BrigadierSubCommandBuilder(BrigadierCommandBuilder parent, String name) {
         this.parent = parent;
         this.builder = LiteralArgumentBuilder.literal(name);
@@ -83,6 +84,7 @@ public final class BrigadierSubCommandBuilder {
         return parentSub;
     }
 
+    /* Builds the result. */
     LiteralArgumentBuilder<Object> build() {
         if (arguments.isEmpty()) {
             for (BrigadierSubCommandBuilder nested : nestedSubs) {

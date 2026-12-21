@@ -10,6 +10,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.World;
 
+/* Integration with WorldEdit. */
 public final class WorldEditAPI {
     /**
      * Regenerate chunks with WorldEdit API.

@@ -77,6 +77,7 @@ public final class SnowflakeGenerator {
         return Instant.ofEpochMilli(extractTimestamp(snowflakeId));
     }
 
+    /* Generates the worker ID. */
     private static long generateWorkerId() {
         long id = 0L;
         try {
@@ -164,6 +165,7 @@ public final class SnowflakeGenerator {
         return System.currentTimeMillis();
     }
 
+    /* Waits until the clock passes the given time. */
     private long waitForNextMillis(long lastTimestamp) {
         long timestamp = getCurrentTimestamp();
 

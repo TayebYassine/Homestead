@@ -2,6 +2,7 @@ package me.tayebyassine.homestead.util.minecraft.time;
 
 import java.util.List;
 
+/* Time override options. */
 public final class RegionTime {
     public final static int SERVER = 0;
     public final static int SUNRISE = 23500;
@@ -12,13 +13,16 @@ public final class RegionTime {
     public final static int NIGHT = 15000;
     public final static int MIDNIGHT = 18000;
 
+    /* Creates a new RegionTime instance. */
     private RegionTime() {
     }
 
+    /* Returns all entries. */
     public static List<String> getAll() {
         return List.of("Server", "Sunrise", "Morning", "Noon", "Afternoon", "Sunset", "Night", "Midnight");
     }
 
+    /* Returns the next option. */
     public static int next(int current) {
         return switch (current) {
             case SERVER -> SUNRISE;
@@ -33,6 +37,7 @@ public final class RegionTime {
         };
     }
 
+    /* Converts a stored value to a time option. */
     public static String from(int time) {
         return switch (time) {
             case SERVER -> "Server";
@@ -47,6 +52,7 @@ public final class RegionTime {
         };
     }
 
+    /* Parses the input. */
     public static int parse(String time) {
         return switch (time) {
             case "Server" -> SERVER;

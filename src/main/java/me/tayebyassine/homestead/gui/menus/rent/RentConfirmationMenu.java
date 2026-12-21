@@ -26,6 +26,7 @@ import java.util.function.BiConsumer;
 public final class RentConfirmationMenu {
     private static final String MENU_KEY = "rent_confirmation";
 
+    /* Creates the rent confirmation menu. */
     public RentConfirmationMenu(Player player, Region region, SubArea subArea, SeRent rentOffer) {
         Placeholder placeholder = new Placeholder()
                 .add("{region}", region.getName())
@@ -45,6 +46,7 @@ public final class RentConfirmationMenu {
                 .open(player);
     }
 
+    /* Handles the accept action. */
     private static BiConsumer<Player, InventoryClickEvent> handleAccept(Player player, Region region, SubArea subArea, SeRent rentOffer) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
@@ -128,6 +130,7 @@ public final class RentConfirmationMenu {
         };
     }
 
+    /* Handles the deny action. */
     private static BiConsumer<Player, InventoryClickEvent> handleDeny(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;

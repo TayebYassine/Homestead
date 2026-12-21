@@ -3,13 +3,13 @@ package me.tayebyassine.homestead.database;
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.db.DatabaseType;
+import com.j256.ormlite.field.FieldType;
 import com.j256.ormlite.jdbc.DataSourceConnectionSource;
 import com.j256.ormlite.jdbc.JdbcConnectionSource;
 import com.j256.ormlite.jdbc.db.MariaDbDatabaseType;
 import com.j256.ormlite.jdbc.db.MysqlDatabaseType;
 import com.j256.ormlite.jdbc.db.PostgresDatabaseType;
 import com.j256.ormlite.jdbc.db.SqliteDatabaseType;
-import com.j256.ormlite.field.FieldType;
 import com.j256.ormlite.misc.TransactionManager;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.support.DatabaseConnection;
@@ -39,17 +39,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 
+/* Handles database connections, tables and queries. */
 public final class Database {
-
-    private static final List<String> TABLES = List.of(
-            "regions", "region_members", "region_chunks", "region_logs",
-            "region_rates", "region_invites", "region_banned_players",
-            "subareas", "levels", "wars", "war_regions");
 
     public static final String NOT_IMPORTED_MESSAGE = "§c[HOMESTEAD] No region can be used or changed: the region data has not been loaded yet. Claims stay locked, loading is tried again by itself.";
     public static final String UNSAVED_FILES_MESSAGE = "§c[HOMESTEAD] Nothing can be changed: the last stop left data that has to be put back first. The console says how.";
     public static final String NOT_STORED_MESSAGE = "§c[HOMESTEAD] Nothing can be claimed, unclaimed or changed: the region data cannot be stored in the database at the moment. Claims stay protected, storing is tried again by itself.";
-
+    private static final List<String> TABLES = List.of(
+            "regions", "region_members", "region_chunks", "region_logs",
+            "region_rates", "region_invites", "region_banned_players",
+            "subareas", "levels", "wars", "war_regions");
     // Lengths of the columns of the strings that players write. A TEXT column holds 65535 bytes.
     private static final int VARCHAR_LENGTH = 255;
     private static final int TEXT_LENGTH = 65535 / 4;
@@ -73,10 +72,10 @@ public final class Database {
     private static volatile boolean unsavedFiles = false;
 
     // How long a failing export is tried again when the plugin stops.
-    private static long shutdownRetryMillis = 10_000L;
+    private static final long shutdownRetryMillis = 10_000L;
 
     // How long a stop waits for an export, import or reconnect that is still running.
-    private static long shutdownWaitMillis = 20_000L;
+    private static final long shutdownWaitMillis = 20_000L;
 
     /**
      * Per table, the identifiers this instance loaded or stored. Only these may be deleted by an export.
@@ -121,6 +120,7 @@ public final class Database {
 
     private boolean closed = false;
 
+    /* Creates a new Database instance. */
     public Database(Driver provider) throws Exception {
         this(provider,
                 resolveJdbcUrl(provider),
@@ -129,6 +129,7 @@ public final class Database {
                 provider == Driver.SQLITE ? "" : resolveTablePrefix(provider));
     }
 
+    /* Creates a new Database instance. */
     Database(Driver provider, String jdbcUrl, String username, String password, String tablePrefix) throws Exception {
         this.provider = provider;
         this.jdbcUrl = jdbcUrl;
@@ -257,6 +258,7 @@ public final class Database {
         return true;
     }
 
+    /* Stores the last time. */
     private static boolean storeLastTime(long end) {
         long until = Math.min(end, System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(shutdownRetryMillis));
 
@@ -375,10 +377,12 @@ public final class Database {
         unsavedFiles = found;
     }
 
+    /* Checks whether it has unsaved files. */
     public static boolean hasUnsavedFiles() {
         return unsavedFiles;
     }
 
+    /* Opens a database connection. */
     static Database open(Callable<Database> opener, Database previous) throws Exception {
         LOCK.lock();
         try {
@@ -495,6 +499,7 @@ public final class Database {
         }
     }
 
+    /* Resolves the jdbc URL. */
     private static String resolveJdbcUrl(Driver provider) {
         ConfigFile config = Resources.get(ResourceType.Config);
 
@@ -539,6 +544,7 @@ public final class Database {
         return url;
     }
 
+    /* Resolves the username. */
     private static String resolveUsername(Driver provider) {
         ConfigFile config = Resources.get(ResourceType.Config);
 
@@ -550,6 +556,7 @@ public final class Database {
         };
     }
 
+    /* Resolves the password. */
     private static String resolvePassword(Driver provider) {
         ConfigFile config = Resources.get(ResourceType.Config);
 
@@ -561,6 +568,7 @@ public final class Database {
         };
     }
 
+    /* Resolves the table prefix. */
     private static String resolveTablePrefix(Driver provider) {
         ConfigFile config = Resources.get(ResourceType.Config);
 
@@ -572,6 +580,7 @@ public final class Database {
         };
     }
 
+    /* Returns the cache latency. */
     public static long getCacheLatency() {
         return Homestead.REGION_CACHE.getLatency()
                 + Homestead.SUBAREA_CACHE.getLatency()
@@ -603,14 +612,17 @@ public final class Database {
         return text;
     }
 
+    /* Parses the SE location. */
     private static SeLocation parseSeLocation(String value) {
         return value == null || value.isBlank() ? null : SeLocation.parse(value);
     }
 
+    /* Serializes a stored location. */
     private static String serializeSeLocation(SeLocation location) {
         return location == null ? null : location.serialize();
     }
 
+    /* Parses the SE rent. */
     private static SeRent parseSeRent(String value, long id, Map<Long, UnresolvedRent> unresolved) {
         if (value == null || value.isBlank()) {
             return null;
@@ -647,14 +659,30 @@ public final class Database {
     }
 
     /**
-     * A stored rent that differs from what was read of it.
-     *
-     * @param text   the stored text
-     * @param parsed the text of the rent that was read
+     * A 64-bit FNV-1a hash of every column of a row.
      */
-    private record UnresolvedRent(String text, String parsed) {
+    private static <T> long fingerprint(Dao<T, Long> dao, T entity, List<Long> regionIds) throws SQLException {
+        long hash = 0xcbf29ce484222325L;
+        for (FieldType field : dao.getTableInfo().getFieldTypes()) {
+            Object value = field.extractRawJavaFieldValue(entity);
+            hash = fingerprint(hash, value == null ? null : value.toString());
+        }
+        for (long regionId : new TreeSet<>(regionIds)) {
+            hash = fingerprint(hash, String.valueOf(regionId));
+        }
+        return hash;
     }
 
+    /* Returns a short value derived from the data. */
+    private static long fingerprint(long hash, String text) {
+        int length = text == null ? -1 : text.length();
+        for (int i = 0; i < length; i++) {
+            hash = (hash ^ text.charAt(i)) * 0x100000001b3L;
+        }
+        return (hash ^ length) * 0x100000001b3L;
+    }
+
+    /* Creates the connection source. */
     private ConnectionSource createConnectionSource() throws Exception {
         if (provider == Driver.SQLITE) {
             try {
@@ -680,6 +708,7 @@ public final class Database {
         return new JdbcConnectionSource(jdbcUrl, username, password, databaseType());
     }
 
+    /* Returns the database type for the provider. */
     private DatabaseType databaseType() {
         return switch (provider) {
             case POSTGRESQL -> new PostgresDatabaseType();
@@ -689,10 +718,12 @@ public final class Database {
         };
     }
 
+    /* Removes unsupported characters from the prefix. */
     private String sanitizePrefix(String prefix) {
         return prefix == null ? "" : prefix.replaceAll("[^A-Za-z0-9_]", "");
     }
 
+    /* Builds the table config for an entity class. */
     private <T> DatabaseTableConfig<T> tableConfig(Class<T> entityClass, String baseName) throws SQLException {
         DatabaseTableConfig<T> config = DatabaseTableConfig.fromClass(databaseType(), entityClass);
         if (!tablePrefix.isEmpty()) {
@@ -701,12 +732,14 @@ public final class Database {
         return config;
     }
 
+    /* Quotes a table or column name. */
     private String quote(String name) {
         StringBuilder sb = new StringBuilder();
         databaseType().appendEscapedEntityName(sb, name);
         return sb.toString();
     }
 
+    /* Creates the database tables when missing. */
     private void prepareTables() throws SQLException {
         TableUtils.createTableIfNotExists(connectionSource, regionTableConfig);
         TableUtils.createTableIfNotExists(connectionSource, regionMemberTableConfig);
@@ -731,6 +764,7 @@ public final class Database {
         migrateWarTable();
     }
 
+    /* Adds missing war columns to older tables. */
     private void migrateWarTable() throws SQLException {
         String warsTable = tablePrefix + "wars";
         Set<String> existingColumns = new HashSet<>();
@@ -763,6 +797,7 @@ public final class Database {
         }
     }
 
+    /* Opens a plain JDBC connection. */
     private Connection rawConnection() throws SQLException {
         if (provider == Driver.SQLITE) {
             try {
@@ -776,6 +811,7 @@ public final class Database {
                 : DriverManager.getConnection(jdbcUrl, username, password);
     }
 
+    /* Returns the provider. */
     public Driver getProvider() {
         return provider;
     }
@@ -829,12 +865,9 @@ public final class Database {
                 knownIds.put(levelDao.getTableName(), new HashSet<>(Homestead.LEVEL_CACHE.keySet()));
 
                 imported = true;
-                Homestead.landReady = true;
 
                 // The plugin may have been disabled while the import was running.
-                if (!Homestead.getInstance().isEnabled()) {
-                    Homestead.landReady = false;
-                }
+                Homestead.landReady = Homestead.getInstance().isEnabled();
             } catch (Exception | Error e) {
                 clearCaches();
                 throw e;
@@ -859,6 +892,7 @@ public final class Database {
         }
     }
 
+    /* Exports the caches to the database. */
     private int store() throws Exception {
         if (!imported) {
             throw new IllegalStateException("Nothing to export: the data has not been imported completely.");
@@ -940,6 +974,7 @@ public final class Database {
         }
     }
 
+    /* Returns the IDs stored in a table column. */
     private Set<Long> storedIds(String table, String column) throws SQLException {
         Set<Long> ids = new HashSet<>();
         try (Connection raw = rawConnection();
@@ -952,6 +987,7 @@ public final class Database {
         return ids;
     }
 
+    /* Closes the connection. */
     public void closeConnection() throws Exception {
         LOCK.lock();
         try {
@@ -966,6 +1002,7 @@ public final class Database {
         }
     }
 
+    /* Returns the latency. */
     public synchronized long getLatency() {
         if (closed) {
             return -1L;
@@ -986,44 +1023,7 @@ public final class Database {
         }
     }
 
-    /**
-     * The rows of one table, as they were when the export started.
-     */
-    private record Rows<T>(Dao<T, Long> dao, Map<Long, T> entities, Map<Long, Long> fingerprints,
-                           Map<Long, List<Long>> regionIds) {
-        Rows(Dao<T, Long> dao, Map<Long, List<Long>> regionIds) {
-            this(dao, new LinkedHashMap<>(), new HashMap<>(), regionIds);
-        }
-
-        void add(long id, T entity) throws SQLException {
-            entities.put(id, entity);
-            fingerprints.put(id, fingerprint(dao, entity, regionIds.getOrDefault(id, List.of())));
-        }
-    }
-
-    /**
-     * A 64-bit FNV-1a hash of every column of a row.
-     */
-    private static <T> long fingerprint(Dao<T, Long> dao, T entity, List<Long> regionIds) throws SQLException {
-        long hash = 0xcbf29ce484222325L;
-        for (FieldType field : dao.getTableInfo().getFieldTypes()) {
-            Object value = field.extractRawJavaFieldValue(entity);
-            hash = fingerprint(hash, value == null ? null : value.toString());
-        }
-        for (long regionId : new TreeSet<>(regionIds)) {
-            hash = fingerprint(hash, String.valueOf(regionId));
-        }
-        return hash;
-    }
-
-    private static long fingerprint(long hash, String text) {
-        int length = text == null ? -1 : text.length();
-        for (int i = 0; i < length; i++) {
-            hash = (hash ^ text.charAt(i)) * 0x100000001b3L;
-        }
-        return (hash ^ length) * 0x100000001b3L;
-    }
-
+    /* Imports all rows from a table. */
     private <T> List<T> importAll(Dao<T, Long> dao) throws SQLException {
         List<T> entities = dao.queryForAll();
         for (T entity : entities) {
@@ -1032,22 +1032,16 @@ public final class Database {
         return entities;
     }
 
+    /* Records the fingerprint of a stored row. */
     private <T> void stored(Dao<T, Long> dao, T entity, List<Long> regionIds) throws SQLException {
         storedRows.computeIfAbsent(dao.getTableName(), key -> new HashMap<>())
                 .put(dao.extractId(entity), fingerprint(dao, entity, regionIds));
     }
 
+    /* Checks whether it is stored. */
     private boolean isStored(Rows<?> rows, long id) {
         Long fingerprint = storedRows.getOrDefault(rows.dao.getTableName(), Map.of()).get(id);
         return fingerprint != null && fingerprint.equals(rows.fingerprints.get(id));
-    }
-
-    /**
-     * One step of an export, for one row.
-     */
-    @FunctionalInterface
-    private interface Step {
-        void run() throws SQLException;
     }
 
     /**
@@ -1070,6 +1064,7 @@ public final class Database {
         });
     }
 
+    /* Exports all tables. */
     private <T> void exportAll(Rows<T> rows, Map<String, Map<Long, SQLException>> refusedRows) throws SQLException {
         Dao<T, Long> dao = rows.dao;
         String table = dao.getTableName();
@@ -1154,6 +1149,7 @@ public final class Database {
         return null;
     }
 
+    /* Writes the data. */
     private <T> void write(Dao<T, Long> dao, long id, T entity) throws SQLException {
         // One query is enough for a row that is already there.
         if (!storedRows.getOrDefault(dao.getTableName(), Map.of()).containsKey(id) || dao.update(entity) == 0) {
@@ -1185,6 +1181,7 @@ public final class Database {
         }
     }
 
+    /* Logs the rows that the database refused. */
     private void logRefusedRows(Map<String, Map<Long, SQLException>> refusedRows) {
         Set<String> names = new HashSet<>();
         refusedRows.forEach((table, rows) -> rows.forEach((id, error) -> {
@@ -1204,6 +1201,7 @@ public final class Database {
         REFUSED_ROWS.retainAll(names);
     }
 
+    /* Returns the known IDs that are no longer cached. */
     private Set<Long> removedIds(Dao<?, Long> dao, Set<Long> cacheIds) {
         Set<Long> removedIds = new HashSet<>(knownIds.getOrDefault(dao.getTableName(), Set.of()));
         removedIds.removeAll(cacheIds);
@@ -1219,6 +1217,7 @@ public final class Database {
         return list;
     }
 
+    /* Builds the rows for regions. */
     private Rows<RegionEntity> regionRows(List<Region> regions) throws SQLException {
         Rows<RegionEntity> rows = new Rows<>(regionDao, Map.of());
         for (Region region : regions) {
@@ -1227,6 +1226,7 @@ public final class Database {
         return rows;
     }
 
+    /* Converts a region to its database entity. */
     private RegionEntity toEntity(Region region) {
         RegionEntity entity = new RegionEntity();
         entity.id = region.getUniqueId();
@@ -1250,6 +1250,7 @@ public final class Database {
         return entity;
     }
 
+    /* Restores a region from its database entity. */
     private Region fromEntity(RegionEntity entity) {
         Region region = new Region(entity.id, entity.name, UUID.fromString(entity.ownerId), entity.createdAt);
         region.setDisplayName(entity.displayName);
@@ -1284,6 +1285,7 @@ public final class Database {
         return list;
     }
 
+    /* Builds the rows for region members. */
     private Rows<RegionMemberEntity> regionMemberRows(List<RegionMember> members) throws SQLException {
         Rows<RegionMemberEntity> rows = new Rows<>(regionMemberDao, Map.of());
         for (RegionMember member : members) {
@@ -1312,6 +1314,7 @@ public final class Database {
         return list;
     }
 
+    /* Builds the rows for claimed chunks. */
     private Rows<RegionChunkEntity> regionChunkRows(List<RegionChunk> chunks) throws SQLException {
         Rows<RegionChunkEntity> rows = new Rows<>(regionChunkDao, Map.of());
         for (RegionChunk chunk : chunks) {
@@ -1338,6 +1341,7 @@ public final class Database {
         return list;
     }
 
+    /* Builds the rows for region logs. */
     private Rows<RegionLogEntity> regionLogRows(List<RegionLog> logs) throws SQLException {
         Rows<RegionLogEntity> rows = new Rows<>(regionLogDao, Map.of());
         for (RegionLog log : logs) {
@@ -1363,6 +1367,7 @@ public final class Database {
         return list;
     }
 
+    /* Builds the rows for region ratings. */
     private Rows<RegionRateEntity> regionRateRows(List<RegionRate> rates) throws SQLException {
         Rows<RegionRateEntity> rows = new Rows<>(regionRateDao, Map.of());
         for (RegionRate rate : rates) {
@@ -1387,6 +1392,7 @@ public final class Database {
         return list;
     }
 
+    /* Builds the rows for region invites. */
     private Rows<RegionInviteEntity> regionInviteRows(List<RegionInvite> invites) throws SQLException {
         Rows<RegionInviteEntity> rows = new Rows<>(regionInviteDao, Map.of());
         for (RegionInvite invite : invites) {
@@ -1410,6 +1416,7 @@ public final class Database {
         return list;
     }
 
+    /* Builds the rows for region bans. */
     private Rows<RegionBanEntity> regionBanRows(List<RegionBan> bans) throws SQLException {
         Rows<RegionBanEntity> rows = new Rows<>(regionBanDao, Map.of());
         for (RegionBan ban : bans) {
@@ -1440,6 +1447,7 @@ public final class Database {
         return list;
     }
 
+    /* Builds the rows for sub areas. */
     private Rows<SubAreaEntity> subAreaRows(List<SubArea> subAreas) throws SQLException {
         Rows<SubAreaEntity> rows = new Rows<>(subAreaDao, Map.of());
         for (SubArea subArea : subAreas) {
@@ -1468,6 +1476,7 @@ public final class Database {
         return list;
     }
 
+    /* Builds the rows for levels. */
     private Rows<LevelEntity> levelRows(List<Level> levels) throws SQLException {
         Rows<LevelEntity> rows = new Rows<>(levelDao, Map.of());
         for (Level level : levels) {
@@ -1516,6 +1525,7 @@ public final class Database {
         return list;
     }
 
+    /* Builds the rows for wars. */
     private Rows<WarEntity> warRows(List<War> wars, Map<Long, List<Long>> warRegions) throws SQLException {
         Rows<WarEntity> rows = new Rows<>(warDao, warRegions);
         for (War war : wars) {
@@ -1536,6 +1546,7 @@ public final class Database {
         return rows;
     }
 
+    /* Writes the regions of war. */
     private void writeRegionsOfWar(DatabaseConnection connection, long warId, List<Long> regionIds) throws SQLException {
         if (regionIds == null) {
             return;
@@ -1556,6 +1567,41 @@ public final class Database {
                 insert.setLong(2, regionId);
                 insert.executeUpdate();
             }
+        }
+    }
+
+    /**
+     * One step of an export, for one row.
+     */
+    @FunctionalInterface
+    private interface Step {
+        /* Runs the step. */
+        void run() throws SQLException;
+    }
+
+    /**
+     * A stored rent that differs from what was read of it.
+     *
+     * @param text   the stored text
+     * @param parsed the text of the rent that was read
+     */
+    private record UnresolvedRent(String text, String parsed) {
+    }
+
+    /**
+     * The rows of one table, as they were when the export started.
+     */
+    private record Rows<T>(Dao<T, Long> dao, Map<Long, T> entities, Map<Long, Long> fingerprints,
+                           Map<Long, List<Long>> regionIds) {
+        /* Creates a new Rows instance. */
+        Rows(Dao<T, Long> dao, Map<Long, List<Long>> regionIds) {
+            this(dao, new LinkedHashMap<>(), new HashMap<>(), regionIds);
+        }
+
+        /* Adds a row with its fingerprint. */
+        void add(long id, T entity) throws SQLException {
+            entities.put(id, entity);
+            fingerprints.put(id, fingerprint(dao, entity, regionIds.getOrDefault(id, List.of())));
         }
     }
 }

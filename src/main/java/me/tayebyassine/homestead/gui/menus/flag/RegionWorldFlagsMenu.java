@@ -30,6 +30,7 @@ import java.util.List;
 public final class RegionWorldFlagsMenu {
     private static final String MENU_KEY = "region_world_flags";
 
+    /* Creates the region world flags menu. */
     public RegionWorldFlagsMenu(Player player, Region region) {
         List<ItemStack> items = new ArrayList<>();
 
@@ -50,6 +51,7 @@ public final class RegionWorldFlagsMenu {
                 .open(player);
     }
 
+    /* Handles the flag click action. */
     private void handleFlagClick(Player player, Region region, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();

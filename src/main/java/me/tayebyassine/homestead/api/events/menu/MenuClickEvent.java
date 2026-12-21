@@ -23,6 +23,7 @@ public class MenuClickEvent extends APIEvent implements Cancellable {
     private final boolean hasCallback;
     private boolean cancelled = false;
 
+    /* Creates the menu click event. */
     public MenuClickEvent(@NotNull Player player, @NotNull String menuKey, int slot,
                           @NotNull ClickType clickType, @Nullable ItemStack clickedItem, boolean hasCallback) {
         this.player = player;
@@ -33,44 +34,54 @@ public class MenuClickEvent extends APIEvent implements Cancellable {
         this.hasCallback = hasCallback;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the player. */
     public @NotNull Player getPlayer() {
         return player;
     }
 
+    /* Returns the menu key. */
     public @NotNull String getMenuKey() {
         return menuKey;
     }
 
+    /* Returns the slot. */
     public int getSlot() {
         return slot;
     }
 
+    /* Returns the click type. */
     public @NotNull ClickType getClickType() {
         return clickType;
     }
 
+    /* Returns the clicked item. */
     public @Nullable ItemStack getClickedItem() {
         return clickedItem;
     }
 
+    /* Checks whether it has a callback. */
     public boolean hasCallback() {
         return hasCallback;
     }
 
+    /* Checks whether the event is cancelled. */
     @Override
     public boolean isCancelled() {
         return cancelled;
     }
 
+    /* Sets whether the event is cancelled. */
     @Override
     public void setCancelled(boolean cancel) {
         this.cancelled = cancel;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

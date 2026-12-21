@@ -101,6 +101,10 @@ Contributions are welcome! Whether you are fixing a bug, improving the documenta
 
 Please read the guidelines before you open one: [CONTRIBUTING.md](./CONTRIBUTING.md)
 
+Thank you to all the people who contributed to Homestead!
+
+<img src="https://contrib.rocks/image?repo=TayebYassine/Homestead"  alt="Contributors"/>
+
 ## License
 
 Homestead is released under the [Apache License 2.0](./LICENSE).

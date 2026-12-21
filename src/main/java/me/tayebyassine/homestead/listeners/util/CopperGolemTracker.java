@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/* Tracks copper golems that belong to regions. */
 public final class CopperGolemTracker {
 
     private static final Map<UUID, Long> GOLEM_SPAWN_REGION = new ConcurrentHashMap<>();
@@ -19,6 +20,7 @@ public final class CopperGolemTracker {
         throw new AssertionError("Uninstantiable class");
     }
 
+    /* Records the spawn region. */
     public static void recordSpawnRegion(CopperGolem golem) {
         Chunk spawnChunk = golem.getLocation().getChunk();
 
@@ -34,6 +36,7 @@ public final class CopperGolemTracker {
         }
     }
 
+    /* Returns the spawn region ID. */
     public static Long getSpawnRegionId(CopperGolem golem) {
         // It may have been loaded after the start.
         if (!GOLEM_SPAWN_REGION.containsKey(golem.getUniqueId())) {
@@ -45,6 +48,7 @@ public final class CopperGolemTracker {
         return regionId == null || regionId.equals(NO_REGION) ? null : regionId;
     }
 
+    /* Stops tracking the golem. */
     public static void forgetGolem(CopperGolem golem) {
         GOLEM_SPAWN_REGION.remove(golem.getUniqueId());
     }

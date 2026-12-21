@@ -20,12 +20,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/* Integration with squaremap. */
 public final class SquaremapAPI extends AbstractMapIntegration {
 
     private static final String LAYER_ID_PREFIX = "claims_";
     private final Map<World, SimpleLayerProvider> layers = new HashMap<>();
     private Squaremap api;
 
+    /* Creates a new SquaremapAPI instance. */
     public SquaremapAPI(Homestead plugin) {
         super(plugin);
         try {
@@ -35,6 +37,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Clears all map markers. */
     @Override
     public void clearAllMarkers() {
         for (SimpleLayerProvider layer : layers.values()) {
@@ -42,6 +45,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Redraws the map markers. */
     @Override
     public void update() {
         clearAllMarkers();
@@ -52,6 +56,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Adds the chunk marker. */
     public void addChunkMarker(Region region, RegionChunk chunk) {
         if (region.getOwner() == null) return;
 
@@ -73,6 +78,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Returns the map layer, or creates it when missing. */
     private SimpleLayerProvider getOrCreateLayer(World world) {
         if (world == null) return null;
 
@@ -94,6 +100,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         return layer;
     }
 
+    /* Adds the chunk visuals. */
     private void addChunkVisuals(SimpleLayerProvider layer, RegionChunk chunk, String hoverText,
                                  int chunkColor, Region region) {
         boolean north = !isNeighborClaimed(region, chunk, GeoDirection.NORTH);
@@ -117,6 +124,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         if (west) addBorderLine(layer, chunkKey, "west", buildPoints(chunk, GeoDirection.WEST), borderOpts);
     }
 
+    /* Adds the fill polygon. */
     private void addFillPolygon(SimpleLayerProvider layer, RegionChunk chunk, Key chunkKey,
                                 String hoverText, int chunkColor) {
         double minX = chunk.getX() * 16.0;
@@ -144,6 +152,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         layer.addMarker(Key.of(chunkKey + "_fill"), fill);
     }
 
+    /* Builds the points. */
     private List<Point> buildPoints(RegionChunk chunk, GeoDirection side) {
         double minX = chunk.getX() * 16.0;
         double minZ = chunk.getZ() * 16.0;
@@ -158,6 +167,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         };
     }
 
+    /* Adds the border line. */
     private void addBorderLine(SimpleLayerProvider layer, Key chunkKey, String side,
                                List<Point> points, MarkerOptions options) {
         Polyline line = Marker.polyline(points);
@@ -165,6 +175,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         layer.addMarker(Key.of(chunkKey + "_" + side), line);
     }
 
+    /* Adds the region icon. */
     private void addRegionIcon(SimpleLayerProvider layer, Region region, String hoverText) {
         if (region.getLocation() == null) return;
 
@@ -193,6 +204,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Checks whether the chunk holds the region home. */
     private boolean isHomeChunk(Region region, RegionChunk chunk) {
         if (region.getLocation() == null) return false;
 
@@ -205,6 +217,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
                 && region.getLocation().getWorldId().equals(chunk.getWorldId());
     }
 
+    /* Applies the alpha. */
     private Color applyAlpha(int color, int alpha) {
         return new Color(
                 (color >> 16) & 0xFF,

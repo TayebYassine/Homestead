@@ -80,6 +80,7 @@ public final class OwedMoney {
         }
     }
 
+    /* Returns the player IDs with owed money. */
     private static String[] keys() {
         synchronized (LOCK) {
             load();
@@ -87,12 +88,14 @@ public final class OwedMoney {
         }
     }
 
+    /* Tries to pay the owed money. */
     private static boolean tryToPay(UUID playerId, double amount) {
         OfflinePlayer player = Homestead.getInstance().getOfflinePlayerSync(playerId);
 
         return player != null && PlayerBank.deposit(player, amount);
     }
 
+    /* Adds owed money for the player. */
     private static void add(UUID playerId, double amount) {
         synchronized (LOCK) {
             load();
@@ -101,10 +104,12 @@ public final class OwedMoney {
         }
     }
 
+    /* Returns the file used for storage. */
     private static File file() {
         return new File(Homestead.getInstance().getDataFolder(), "owed.yml");
     }
 
+    /* Loads the owed money file. */
     private static void load() {
         if (owed != null) {
             return;
@@ -127,6 +132,7 @@ public final class OwedMoney {
         owed = loaded;
     }
 
+    /* Saves the owed money file. */
     private static boolean save() {
         File newFile = new File(file().getPath() + ".new");
 

@@ -93,6 +93,7 @@ public final class MapColorMenu {
 
     private final List<MapColorEntry> colorEntries;
 
+    /* Creates the map color menu. */
     public MapColorMenu(Player player, Region region) {
         this.colorEntries = getColorEntries();
 
@@ -108,6 +109,7 @@ public final class MapColorMenu {
                 .open(player);
     }
 
+    /* Handles the map color click action. */
     private void handleMapColorClick(Player player, Region region, PaginationMenu.ClickContext context) {
         if (context.index() >= colorEntries.size()) return;
 
@@ -146,6 +148,7 @@ public final class MapColorMenu {
         Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, region));
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Region region) {
         List<ItemStack> items = new ArrayList<>();
         int currentColor = region.getMapColor();
@@ -157,6 +160,7 @@ public final class MapColorMenu {
         return items;
     }
 
+    /* Creates the color item. */
     private ItemStack createColorItem(MapColorEntry entry, boolean isSelected) {
         ItemStack item = new ItemStack(entry.glassPaneMaterial);
         ItemMeta meta = item.getItemMeta();
@@ -175,6 +179,7 @@ public final class MapColorMenu {
         return item;
     }
 
+    /* Returns the color entries. */
     private List<MapColorEntry> getColorEntries() {
         List<MapColorEntry> entries = new ArrayList<>();
 
@@ -206,6 +211,7 @@ public final class MapColorMenu {
         return entries;
     }
 
+    /* Menu entry that describes a map color. */
     private record MapColorEntry(String colorName, int colorValue, Material glassPaneMaterial, String displayName,
                                  String hexCode) {
     }

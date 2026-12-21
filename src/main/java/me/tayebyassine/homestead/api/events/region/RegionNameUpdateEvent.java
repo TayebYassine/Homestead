@@ -15,28 +15,34 @@ public class RegionNameUpdateEvent extends APIEvent {
     private final String oldName;
     private final String newName;
 
+    /* Creates the region name update event. */
     public RegionNameUpdateEvent(@NotNull Region region, @NotNull String oldName, @NotNull String newName) {
         this.region = region;
         this.oldName = oldName;
         this.newName = newName;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the old name. */
     public @NotNull String getOldName() {
         return oldName;
     }
 
+    /* Returns the new name. */
     public @NotNull String getNewName() {
         return newName;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

@@ -160,6 +160,7 @@ public final class RegionRate {
         update();
     }
 
+    /* Saves the changes to the cache. */
     private void update() {
         Homestead.RATE_CACHE.update(this);
     }

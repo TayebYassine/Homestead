@@ -12,6 +12,7 @@ import org.bukkit.command.CommandSender;
  */
 public final class HomesteadAdminCommand extends CommandBuilder {
 
+    /* Creates a new HomesteadAdminCommand instance. */
     public HomesteadAdminCommand() {
         super("homesteadadmin", "hsadmin");
 
@@ -30,6 +31,7 @@ public final class HomesteadAdminCommand extends CommandBuilder {
         registerSubCommand(new ProtectionModeSubCmd());
     }
 
+    /* Runs the default command logic. */
     @Override
     public boolean onDefaultExecution(CommandSender sender, String[] args) {
         if (args.length == 0) {

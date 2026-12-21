@@ -18,6 +18,7 @@ import java.util.UUID;
  */
 public final class MergeAcceptRegionSubCmd extends SubCommandBuilder {
 
+    /* Creates the merge accept region subcommand. */
     public MergeAcceptRegionSubCmd() {
         super("mergeaccept");
         setRegionPermission("homestead.actions.regions.merge");
@@ -25,6 +26,7 @@ public final class MergeAcceptRegionSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

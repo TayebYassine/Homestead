@@ -13,6 +13,7 @@ import java.util.Set;
  */
 public final class LimitsFile extends ResourceFile {
 
+    /* Creates a new LimitsFile instance. */
     public LimitsFile(File file) throws FileNotFoundException {
         super(file);
     }

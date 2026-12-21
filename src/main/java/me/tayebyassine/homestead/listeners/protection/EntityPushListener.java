@@ -25,6 +25,7 @@ public final class EntityPushListener extends ProtectionHandler implements Liste
         }
     }
 
+    /* Handles the entity pushed event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityPushed(EntityPushedByEntityAttackEvent event) {
         Entity pusher = event.getPushedBy();

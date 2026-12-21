@@ -8,58 +8,80 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Typed accessor for the menus YAML configuration file. */
+/**
+ * Typed accessor for the menus YAML configuration file.
+ */
 public final class MenusFile extends ResourceFile {
+    /* Creates a new MenusFile instance. */
     public MenusFile(File file) throws FileNotFoundException {
         super(file);
     }
 
+    /* Returns the raw value at the path. */
     @SuppressWarnings("unchecked")
     public <T> T get(String path) {
         return (T) getRaw(path);
     }
 
-    /** Returns the title for the given menu key. */
+    /**
+     * Returns the title for the given menu key.
+     */
     public String getMenuTitle(String menuKey) {
         return getString("menus." + menuKey + ".title", menuKey);
     }
 
-    /** Returns the display name for a per-menu button. */
+    /**
+     * Returns the display name for a per-menu button.
+     */
     public String getMenuButtonName(String menuKey, int buttonId) {
         return getString("menus." + menuKey + ".buttons." + buttonId + ".name", "UNDEFINED");
     }
 
-    /** Returns the lore lines for a per-menu button. */
+    /**
+     * Returns the lore lines for a per-menu button.
+     */
     public List<String> getMenuButtonLore(String menuKey, int buttonId) {
         return getStringList("menus." + menuKey + ".buttons." + buttonId + ".lore");
     }
 
-    /** Returns the material type string for a per-menu button. */
+    /**
+     * Returns the material type string for a per-menu button.
+     */
     public String getMenuButtonType(String menuKey, int buttonId) {
         return getString("menus." + menuKey + ".buttons." + buttonId + ".type", "BARRIER");
     }
 
-    /** Returns the display name for a named default button (e.g. */
+    /**
+     * Returns the display name for a named default button (e.g.
+     */
     public String getDefaultButtonName(String name) {
         return getString("defaults." + name + ".name", "UNDEFINED");
     }
 
-    /** Returns the lore lines for a named default button. */
+    /**
+     * Returns the lore lines for a named default button.
+     */
     public List<String> getDefaultButtonLore(String name) {
         return getStringList("defaults." + name + ".lore");
     }
 
-    /** Returns the material type string for a named default button. */
+    /**
+     * Returns the material type string for a named default button.
+     */
     public String getDefaultButtonType(String name) {
         return getString("defaults." + name + ".type", "BARRIER");
     }
 
-    /** Checks whether a menu section exists for the given key. */
+    /**
+     * Checks whether a menu section exists for the given key.
+     */
     public boolean hasMenu(String menuKey) {
         return getConfig().isConfigurationSection("menus." + menuKey);
     }
 
-    /** Returns all menu keys defined in the {@code menus} section. */
+    /**
+     * Returns all menu keys defined in the {@code menus} section.
+     */
     public List<String> getMenuKeys() {
         if (!getConfig().isConfigurationSection("menus")) {
             return Collections.emptyList();

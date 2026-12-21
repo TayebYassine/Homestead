@@ -137,6 +137,7 @@ public final class TargetRegionSession {
         saveToPersistentData(player, null);
     }
 
+    /* Stores the session. */
     private static void putSession(OfflinePlayer player, Long regionId) {
         if (regionId == null) {
             SESSIONS.remove(player.getUniqueId());
@@ -146,12 +147,14 @@ public final class TargetRegionSession {
         saveToPersistentData(player, regionId);
     }
 
+    /* Stores the session if absent. */
     private static void putSessionIfAbsent(OfflinePlayer player, long regionId) {
         if (SESSIONS.putIfAbsent(player.getUniqueId(), regionId) == null) {
             saveToPersistentData(player, regionId);
         }
     }
 
+    /* Saves the session to persistent data. */
     private static void saveToPersistentData(OfflinePlayer player, Long regionId) {
         Player online = player.getPlayer();
         if (online == null) return;
@@ -165,6 +168,7 @@ public final class TargetRegionSession {
         }
     }
 
+    /* Loads the session from persistent data. */
     private static Long loadFromPersistentData(OfflinePlayer player) {
         Player online = player.getPlayer();
         if (online == null) return null;

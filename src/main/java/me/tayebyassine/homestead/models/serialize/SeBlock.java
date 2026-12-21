@@ -157,11 +157,13 @@ public final class SeBlock {
         return world.getBlockAt(x, y, z);
     }
 
+    /* Returns a text form of this object. */
     @Override
     public String toString() {
         return serialize();
     }
 
+    /* Checks whether this object equals another one. */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -170,6 +172,7 @@ public final class SeBlock {
                 this.worldId.equals(other.worldId);
     }
 
+    /* Returns the hash code of this object. */
     @Override
     public int hashCode() {
         return java.util.Objects.hash(worldId, x, y, z);

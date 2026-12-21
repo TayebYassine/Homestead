@@ -46,7 +46,9 @@ public final class CustomSignsListener implements Listener {
     private static final boolean ADVENTURE_SUPPORTED = PlatformBridge.isAdventureClassPresent();
     private static final long MS_PER_WEEK = 7L * 24 * 60 * 60 * 1000;
 
-    /** On a rent or sell sign: the owner this listener wrote it for. */
+    /**
+     * On a rent or sell sign: the owner this listener wrote it for.
+     */
     private static final NamespacedKey WRITTEN_FOR = new NamespacedKey("homestead", "sign_written_for");
 
     private final SignFormatter welcomeFormatter = (event, player, region) -> {
@@ -101,16 +103,19 @@ public final class CustomSignsListener implements Listener {
         return false;
     };
 
+    /* Returns the colored text. */
     private static String colored(String text, ChatColor legacy, String adventure) {
         return (ADVENTURE_SUPPORTED ? adventure : legacy) + text;
     }
 
+    /* Formats the sign lines. */
     private static void formatSignLines(SignChangeEvent event, String... lines) {
         for (int i = 0; i < lines.length && i < 4; i++) {
             PlatformBridge.get().setSignLine(event, i, lines[i]);
         }
     }
 
+    /* Checks whether the sign lines have content. */
     private static boolean hasContentInLines(SignChangeEvent event, int... indices) {
         for (int index : indices) {
             if (!getEventLine(event, index).trim().isEmpty()) return true;
@@ -118,19 +123,23 @@ public final class CustomSignsListener implements Listener {
         return false;
     }
 
+    /* Returns the event line. */
     private static String getEventLine(SignChangeEvent event, int index) {
         return event.getLine(index) != null ? event.getLine(index) : "";
     }
 
+    /* Returns the sign line. */
     private static String getSignLine(Sign sign, int index) {
         String line = sign.getLine(index);
         return ChatColor.stripColor(line != null ? line : "");
     }
 
+    /* Returns the plain text. */
     private static String plain(String line) {
         return ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', line));
     }
 
+    /* Stores the owner on the sign. */
     private static void mark(SignChangeEvent event, Player owner) {
         if (event.getSide() != Side.FRONT || !(event.getBlock().getState() instanceof Sign sign)) return;
 
@@ -161,18 +170,33 @@ public final class CustomSignsListener implements Listener {
         return region;
     }
 
+    /* Returns the regions config. */
     private static RegionsFile getRegionsConfig() {
         return Resources.get(ResourceType.Regions);
     }
 
+    /* Checks whether welcome signs are enabled. */
     private static boolean isWelcomeSignsEnabled() {
         return getRegionsConfig().isWelcomeSignEnabled();
     }
 
+    /* Checks whether the feature is enabled. */
     private static boolean isFeatureEnabled(String path) {
         return getRegionsConfig().getBoolean(path);
     }
 
+    /* Finds the region of the welcome sign. */
+    private static Region findRegionOfWelcomeSign(Block block) {
+        if (!block.getType().name().toLowerCase().contains("sign")) return null;
+
+        Region region = ChunkManager.getRegionOwnsTheChunk(block.getChunk());
+        if (region == null) return null;
+
+        return block.getState() instanceof Sign sign
+                && getSignLine(sign, 0).equalsIgnoreCase("[Welcome]") ? region : null;
+    }
+
+    /* Handles the sign change event. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onSignChange(SignChangeEvent event) {
         SignType type = SignType.fromString(plain(getEventLine(event, 0)));
@@ -204,6 +228,7 @@ public final class CustomSignsListener implements Listener {
         }
     }
 
+    /* Handles the other sign change event. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onOtherSignChange(SignChangeEvent event) {
         Region region = ChunkManager.getRegionOwnsTheChunk(event.getBlock().getChunk());
@@ -214,6 +239,7 @@ public final class CustomSignsListener implements Listener {
         }
     }
 
+    /* Handles the player right click sign event. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlayerRightClickSign(PlayerInteractEvent event) {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
@@ -242,6 +268,7 @@ public final class CustomSignsListener implements Listener {
         }
     }
 
+    /* Checks whether the sign may be broken. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void beforeSignBreak(BlockBreakEvent event) {
         if (findRegionOfWelcomeSign(event.getBlock()) != null && Database.refusesChanges(event.getPlayer())) {
@@ -249,22 +276,14 @@ public final class CustomSignsListener implements Listener {
         }
     }
 
+    /* Handles the sign break event. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSignBreak(BlockBreakEvent event) {
         Region region = findRegionOfWelcomeSign(event.getBlock());
         if (region != null) region.setWelcomeSign(null);
     }
 
-    private static Region findRegionOfWelcomeSign(Block block) {
-        if (!block.getType().name().toLowerCase().contains("sign")) return null;
-
-        Region region = ChunkManager.getRegionOwnsTheChunk(block.getChunk());
-        if (region == null) return null;
-
-        return block.getState() instanceof Sign sign
-                && getSignLine(sign, 0).equalsIgnoreCase("[Welcome]") ? region : null;
-    }
-
+    /* Handles the rent interaction action. */
     private void handleRentInteraction(Player player, Sign sign, Block signBlock) {
         try {
             Region region = findRegionOfSign(sign);
@@ -287,6 +306,7 @@ public final class CustomSignsListener implements Listener {
         }
     }
 
+    /* Handles the sell interaction action. */
     private void handleSellInteraction(Player player, Sign sign, Block signBlock) {
         if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_TRANSFER_OWNERSHIP)) {
             Cooldown.sendCooldownMessage(player);
@@ -311,6 +331,7 @@ public final class CustomSignsListener implements Listener {
         }
     }
 
+    /* Runs the purchase command. */
     private void executePurchase(Player player, Region region, double price, Sign sign) {
         Cooldown.startCooldown(player, Cooldown.Type.REGION_TRANSFER_OWNERSHIP);
 
@@ -348,6 +369,7 @@ public final class CustomSignsListener implements Listener {
         Homestead.callEvent(new RegionOwnerUpdateEvent(region, oldOwner, player));
     }
 
+    /* Validates the owner region. */
     private Region validateOwnerRegion(Player player, Chunk chunk) {
         Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
         if (region == null || !region.isOwner(player)) {
@@ -357,6 +379,7 @@ public final class CustomSignsListener implements Listener {
         return region;
     }
 
+    /* Checks whether the player can rent the region. */
     private boolean canRent(Player player, Region region) {
         if (region == null) {
             Messages.send(player, "signs.12");
@@ -373,6 +396,7 @@ public final class CustomSignsListener implements Listener {
         return true;
     }
 
+    /* Checks whether the player can buy the region. */
     private boolean canPurchase(Player player, Region region) {
         if (region == null) {
             Messages.send(player, "signs.12");
@@ -394,6 +418,7 @@ public final class CustomSignsListener implements Listener {
         return true;
     }
 
+    /* Validates the sell price. */
     private PriceValidation validatePriceSell(SignChangeEvent event, Player player) {
         double price = parseSellPrice(getEventLine(event, 2).trim());
 
@@ -412,6 +437,7 @@ public final class CustomSignsListener implements Listener {
         return new PriceValidation(price);
     }
 
+    /* Parses the sell price. */
     private double parseSellPrice(String priceStr) {
         if (priceStr.isEmpty() || priceStr.contains("-")) return Double.NaN;
 
@@ -423,6 +449,7 @@ public final class CustomSignsListener implements Listener {
         }
     }
 
+    /* Parses the duration. */
     private long parseDuration(String duration) {
         if (duration == null || duration.isEmpty()) return 0;
         try {
@@ -446,6 +473,7 @@ public final class CustomSignsListener implements Listener {
         }
     }
 
+    /* Formats the millis to readable. */
     private String formatMillisToReadable(long millis) {
         if (millis < 1000) return millis + "ms";
 
@@ -464,6 +492,7 @@ public final class CustomSignsListener implements Listener {
         return sb.toString().trim();
     }
 
+    /* Appends the time unit. */
     private void appendTimeUnit(StringBuilder sb, long value, String unit) {
         if (value > 0) {
             sb.append(value).append(' ').append(unit);
@@ -472,6 +501,7 @@ public final class CustomSignsListener implements Listener {
         }
     }
 
+    /* Parses the formatted price. */
     private double parseFormattedPrice(String input) throws NumberFormatException {
         String cleanInput = input.replaceAll("[^0-9.,]", "").trim();
 
@@ -493,6 +523,7 @@ public final class CustomSignsListener implements Listener {
         return Double.parseDouble(cleanInput) * multiplier;
     }
 
+    /* Parses the formatted duration. */
     private long parseFormattedDuration(String input) throws NumberFormatException {
         input = input.toLowerCase();
         double num = Double.parseDouble(input.replaceAll("[^0-9.]", ""));
@@ -506,11 +537,13 @@ public final class CustomSignsListener implements Listener {
         return parseDuration(input);
     }
 
+    /* Returns the last character in lower case. */
     private char lastCharLower(String input) {
         if (input == null || input.isEmpty()) return 0;
         return Character.toLowerCase(input.charAt(input.length() - 1));
     }
 
+    /* Kinds of Homestead signs. */
     private enum SignType {
         WELCOME("[welcome]"),
         RENT("[rent]"),
@@ -518,10 +551,12 @@ public final class CustomSignsListener implements Listener {
 
         private final String identifier;
 
+        /* Creates a new SignType instance. */
         SignType(String identifier) {
             this.identifier = identifier;
         }
 
+        /* Parses a sign type from its text. */
         static SignType fromString(String input) {
             String normalized = input.trim().toLowerCase();
             for (SignType type : values()) {
@@ -531,10 +566,13 @@ public final class CustomSignsListener implements Listener {
         }
     }
 
+    /* Validates and formats a sign. */
     private interface SignFormatter {
+        /* Validates and formats the sign. */
         boolean validateAndFormat(SignChangeEvent event, Player player, Region region);
     }
 
+    /* Result of a sign price check. */
     private record PriceValidation(double value) {
     }
 }

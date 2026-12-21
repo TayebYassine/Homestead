@@ -22,6 +22,7 @@ public class RentEndEvent extends APIEvent implements Cancellable {
     private final SeRent rent;
     private boolean cancelled = false;
 
+    /* Creates the rent end event. */
     public RentEndEvent(@NotNull Region region, @Nullable SubArea subArea, @NotNull OfflinePlayer renter, @NotNull SeRent rent) {
         this.region = region;
         this.subArea = subArea;
@@ -29,36 +30,44 @@ public class RentEndEvent extends APIEvent implements Cancellable {
         this.rent = rent;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the sub area. */
     public @Nullable SubArea getSubArea() {
         return subArea;
     }
 
+    /* Returns the renter. */
     public @NotNull OfflinePlayer getRenter() {
         return renter;
     }
 
+    /* Returns the rent. */
     public @NotNull SeRent getRent() {
         return rent;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;
     }
 
+    /* Checks whether the event is cancelled. */
     @Override
     public boolean isCancelled() {
         return cancelled;
     }
 
+    /* Sets whether the event is cancelled. */
     @Override
     public void setCancelled(boolean cancel) {
         this.cancelled = cancel;

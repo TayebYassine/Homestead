@@ -28,6 +28,7 @@ import java.util.List;
  */
 public final class DepositBankSubCmd extends SubCommandBuilder {
 
+    /* Creates the deposit bank subcommand. */
     public DepositBankSubCmd() {
         super("deposit");
         setRegionPermission("homestead.actions.regions.deposit_bank");
@@ -35,6 +36,7 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -118,6 +120,7 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

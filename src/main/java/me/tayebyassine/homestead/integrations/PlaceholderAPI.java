@@ -22,35 +22,43 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+/* Integration with PlaceholderAPI. */
 public final class PlaceholderAPI extends PlaceholderExpansion {
+    /* Creates a new PlaceholderAPI instance. */
     public PlaceholderAPI() {
     }
 
+    /* Returns the identifier. */
     @Override
     public @NotNull String getIdentifier() {
         return "Homestead";
     }
 
+    /* Returns the author. */
     @Override
     public @NotNull String getAuthor() {
         return "TayebYassine";
     }
 
+    /* Returns the version. */
     @Override
     public @NotNull String getVersion() {
         return Homestead.getVersion();
     }
 
+    /* Persists the value. */
     @Override
     public boolean persist() {
         return true;
     }
 
+    /* Checks whether the placeholder hook can register. */
     @Override
     public boolean canRegister() {
         return true;
     }
 
+    /* Handles the placeholder request event. */
     @Override
     public String onPlaceholderRequest(Player player, @NotNull String params) {
         if (player == null) {

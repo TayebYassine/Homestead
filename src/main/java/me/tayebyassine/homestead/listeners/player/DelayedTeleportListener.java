@@ -16,6 +16,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * Cancels pending delayed teleports if the player moves (when configured) or quits the server.
  */
 public final class DelayedTeleportListener implements Listener {
+    /* Handles the player move event. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event) {
         boolean cancelOnMove = Resources.<RegionsFile>get(ResourceType.Regions).isDelayedTeleportCancelOnMove();
@@ -44,6 +45,7 @@ public final class DelayedTeleportListener implements Listener {
         }
     }
 
+    /* Handles the player quit event. */
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();

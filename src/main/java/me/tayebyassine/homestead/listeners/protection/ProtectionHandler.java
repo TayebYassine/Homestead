@@ -1,24 +1,19 @@
 package me.tayebyassine.homestead.listeners.protection;
 
+import io.papermc.paper.entity.Leashable;
 import me.tayebyassine.homestead.flags.PlayerFlag;
-import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.flags.WildernessFlags;
+import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
 import me.tayebyassine.homestead.models.RegionChunk;
-import io.papermc.paper.entity.Leashable;
-import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Tag;
-import org.bukkit.World;
-import org.bukkit.entity.*;
-import org.bukkit.inventory.ItemStack;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Chest;
+import org.bukkit.entity.*;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 import java.util.List;
@@ -29,30 +24,6 @@ import java.util.List;
  */
 public abstract class ProtectionHandler {
 
-    protected void checkPlayerFlag(Player player, Chunk chunk, Location location, PlayerFlag flag, Runnable deny) {
-        if (!ChunkManager.isChunkClaimed(chunk)
-                && !WildernessFlags.isPlayerFlagAllowed(chunk.getWorld(), flag)) {
-            deny.run();
-            return;
-        }
-
-        RegionProtection.hasPermission(player, chunk, location, flag, null, deny);
-    }
-
-    protected void checkWorldFlag(Chunk chunk, WorldFlag flag, Runnable deny) {
-        if (ChunkManager.isChunkClaimed(chunk)) {
-            Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
-
-            if ((region == null || !region.isWorldFlagSet(flag))) {
-                deny.run();
-            }
-        } else {
-            if (!WildernessFlags.isWorldFlagAllowed(chunk.getWorld(), flag)) {
-                deny.run();
-            }
-        }
-    }
-
     /**
      * Returns the claim a block stands in, by coordinates, without loading the chunk.
      *
@@ -62,11 +33,13 @@ public abstract class ProtectionHandler {
         return ChunkManager.findChunk(block.getWorld().getUID(), block.getX() >> 4, block.getZ() >> 4);
     }
 
+    /* Returns the claim at the location, without loading the chunk. */
     protected static RegionChunk land(Location location) {
         return ChunkManager.findChunk(location.getWorld().getUID(),
                 location.getBlockX() >> 4, location.getBlockZ() >> 4);
     }
 
+    /* Returns the claim at the block coordinates. */
     protected static RegionChunk land(World world, int x, int z) {
         return ChunkManager.findChunk(world.getUID(), x >> 4, z >> 4);
     }
@@ -110,40 +83,6 @@ public abstract class ProtectionHandler {
             Region region = land.getRegion();
             return region == null || !region.isWorldFlagSet(flag) || !sameLand(source, land);
         });
-    }
-
-    /**
-     * Like {@link #checkPlayerFlag}, but leaves unclaimed land alone.
-     */
-    protected void checkClaimedPlayerFlag(Player player, Location location, PlayerFlag flag, Runnable deny) {
-        if (land(location) != null) {
-            checkPlayerFlag(player, location.getChunk(), location, flag, deny);
-        }
-    }
-
-    /**
-     * Like {@link #checkWorldFlag}, but leaves unclaimed land alone.
-     */
-    protected void checkClaimedWorldFlag(Location location, WorldFlag flag, Runnable deny) {
-        RegionChunk land = land(location);
-
-        if (land != null && (land.getRegion() == null || !land.getRegion().isWorldFlagSet(flag))) {
-            deny.run();
-        }
-    }
-
-    /**
-     * Checks a double chest also by its other half, which may stand in another land.
-     */
-    protected void checkOtherHalf(Player player, Block block, Runnable deny) {
-        if (block.getBlockData() instanceof Chest chest && chest.getType() != Chest.Type.SINGLE) {
-            // A left half has the other one clockwise of the side it faces.
-            int turn = chest.getType() == Chest.Type.LEFT ? 1 : -1;
-            BlockFace face = chest.getFacing();
-
-            checkClaimedPlayerFlag(player, block.getLocation().add(-turn * face.getModZ(), 0, turn * face.getModX()),
-                    PlayerFlag.CONTAINERS, deny);
-        }
     }
 
     /**
@@ -196,6 +135,66 @@ public abstract class ProtectionHandler {
                 ? Bukkit.getPlayer(item.getThrower()) : player;
     }
 
+    /* Checks the player flag. */
+    protected void checkPlayerFlag(Player player, Chunk chunk, Location location, PlayerFlag flag, Runnable deny) {
+        if (!ChunkManager.isChunkClaimed(chunk)
+                && !WildernessFlags.isPlayerFlagAllowed(chunk.getWorld(), flag)) {
+            deny.run();
+            return;
+        }
+
+        RegionProtection.hasPermission(player, chunk, location, flag, null, deny);
+    }
+
+    /* Checks the world flag. */
+    protected void checkWorldFlag(Chunk chunk, WorldFlag flag, Runnable deny) {
+        if (ChunkManager.isChunkClaimed(chunk)) {
+            Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
+
+            if ((region == null || !region.isWorldFlagSet(flag))) {
+                deny.run();
+            }
+        } else {
+            if (!WildernessFlags.isWorldFlagAllowed(chunk.getWorld(), flag)) {
+                deny.run();
+            }
+        }
+    }
+
+    /**
+     * Like {@link #checkPlayerFlag}, but leaves unclaimed land alone.
+     */
+    protected void checkClaimedPlayerFlag(Player player, Location location, PlayerFlag flag, Runnable deny) {
+        if (land(location) != null) {
+            checkPlayerFlag(player, location.getChunk(), location, flag, deny);
+        }
+    }
+
+    /**
+     * Like {@link #checkWorldFlag}, but leaves unclaimed land alone.
+     */
+    protected void checkClaimedWorldFlag(Location location, WorldFlag flag, Runnable deny) {
+        RegionChunk land = land(location);
+
+        if (land != null && (land.getRegion() == null || !land.getRegion().isWorldFlagSet(flag))) {
+            deny.run();
+        }
+    }
+
+    /**
+     * Checks a double chest also by its other half, which may stand in another land.
+     */
+    protected void checkOtherHalf(Player player, Block block, Runnable deny) {
+        if (block.getBlockData() instanceof Chest chest && chest.getType() != Chest.Type.SINGLE) {
+            // A left half has the other one clockwise of the side it faces.
+            int turn = chest.getType() == Chest.Type.LEFT ? 1 : -1;
+            BlockFace face = chest.getFacing();
+
+            checkClaimedPlayerFlag(player, block.getLocation().add(-turn * face.getModZ(), 0, turn * face.getModX()),
+                    PlayerFlag.CONTAINERS, deny);
+        }
+    }
+
     /**
      * Checks in claims whether a player may damage an entity of any kind. Hanging entities and vehicles have
      * their own events; projectiles and interaction entities have nothing to lose.
@@ -206,16 +205,20 @@ public abstract class ProtectionHandler {
         if (flag != null) checkClaimedPlayerFlag(player, entity.getLocation(), flag, cancel);
     }
 
-    /** Entities that are also judged in unclaimed land. */
+    /**
+     * Entities that are also judged in unclaimed land.
+     */
     protected boolean isCommonVictim(Entity entity) {
         return entity instanceof Player || entity instanceof Mob || entity instanceof ArmorStand || isCushion(entity);
     }
 
+    /* Returns the flag that allows hurting the entity. */
     protected PlayerFlag flagToHurt(Entity entity) {
         if (isCushion(entity)) return PlayerFlag.BREAK_BLOCKS;
         if (entity instanceof Player) return PlayerFlag.PVP;
         if (entity instanceof Monster || entity instanceof IronGolem) return PlayerFlag.DAMAGE_HOSTILE_ENTITIES;
-        if (entity instanceof LivingEntity && !(entity instanceof ArmorStand)) return PlayerFlag.DAMAGE_PASSIVE_ENTITIES;
+        if (entity instanceof LivingEntity && !(entity instanceof ArmorStand))
+            return PlayerFlag.DAMAGE_PASSIVE_ENTITIES;
 
         return entity instanceof Hanging || entity instanceof Vehicle
                 || entity instanceof Projectile || entity instanceof Interaction ? null : PlayerFlag.BREAK_BLOCKS;
@@ -230,12 +233,14 @@ public abstract class ProtectionHandler {
         return may[0];
     }
 
+    /* Checks whether the block is a shulker box. */
     protected boolean isShulkerBox(Material type) {
         if (Tag.SHULKER_BOXES.isTagged(type)) return true;
 
         return type.name().endsWith("SHULKER_BOX");
     }
 
+    /* Checks whether the block is a sign. */
     protected boolean isAnySign(Material type) {
         if (Tag.SIGNS.isTagged(type)) return true;
 
@@ -245,6 +250,7 @@ public abstract class ProtectionHandler {
                 || type.name().endsWith("_WALL_SIGN");
     }
 
+    /* Checks whether the block works like a container. */
     protected boolean isContainerLike(Material type) {
         if (type == Material.ENDER_CHEST) return false;
         if (Tag.CAMPFIRES.isTagged(type)) return true;
@@ -273,18 +279,22 @@ public abstract class ProtectionHandler {
         }
     }
 
+    /* Checks whether the block is an anvil. */
     protected boolean isAnvil(Material type) {
         return type.name().contains("ANVIL");
     }
 
+    /* Checks whether the block is an archaeology block. */
     protected boolean isArchaeologyBlock(Material type) {
         return type == Material.SUSPICIOUS_GRAVEL || type == Material.SUSPICIOUS_SAND;
     }
 
+    /* Checks whether the block is a brushed archaeology block. */
     protected boolean isArchaeologyBlockWithBrush(Material type, ItemStack used) {
         return isArchaeologyBlock(type) && used != null && used.getType() == Material.BRUSH;
     }
 
+    /* Checks whether the block is a small interactable. */
     protected boolean isSmallInteractable(Material type) {
         if (type == Material.CAKE) return true;
         if (type == Material.DECORATED_POT) return true;
@@ -293,6 +303,7 @@ public abstract class ProtectionHandler {
         return type.name().contains("POTTED");
     }
 
+    /* Checks whether the block is a lectern or a vault with a key. */
     protected boolean isLecternOrVaultWithKey(Material type, ItemStack used) {
         Material inHand = used == null ? Material.AIR : used.getType();
 
@@ -307,6 +318,7 @@ public abstract class ProtectionHandler {
         return false;
     }
 
+    /* Checks whether the block is used by redstone. */
     protected boolean isRedstoneInteraction(Material type) {
         return switch (type) {
             case REPEATER, COMPARATOR, COMMAND_BLOCK, COMMAND_BLOCK_MINECART, REDSTONE, REDSTONE_WIRE, NOTE_BLOCK,
@@ -315,6 +327,7 @@ public abstract class ProtectionHandler {
         };
     }
 
+    /* Checks whether the block is a crop. */
     protected boolean isCropBlock(Block block) {
         Material type = block.getType();
 
@@ -325,15 +338,18 @@ public abstract class ProtectionHandler {
                 || type == Material.SWEET_BERRY_BUSH;
     }
 
+    /* Checks whether the player wears an elytra. */
     protected boolean isWearingElytra(Player player) {
         PlayerInventory inventory = player.getInventory();
         return inventory.getChestplate() != null && inventory.getChestplate().getType() == Material.ELYTRA;
     }
 
+    /* Checks whether the block can be broken by a projectile. */
     protected boolean canBeBrokenByProjectile(Block block) {
         return !block.isPreferredTool(new ItemStack(Material.AIR));
     }
 
+    /* Checks whether the entity is hanging decor. */
     protected boolean isHangingDecor(Entity entity) {
         return entity instanceof Painting
                 || entity instanceof ItemFrame
@@ -341,14 +357,17 @@ public abstract class ProtectionHandler {
                 || isCushion(entity);
     }
 
+    /* Checks whether the entity is a cushion. */
     protected boolean isCushion(Entity entity) {
         return isCushion(entity.getType());
     }
 
+    /* Checks whether the block is a cushion. */
     protected boolean isCushion(EntityType type) {
         return isCushion(type.name());
     }
 
+    /* Checks whether the item is a cushion. */
     protected boolean isCushion(String name) {
         return name.contains("CUSHION");
     }

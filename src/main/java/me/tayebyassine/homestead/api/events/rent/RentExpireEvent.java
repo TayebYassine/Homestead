@@ -19,6 +19,7 @@ public class RentExpireEvent extends APIEvent {
     private final OfflinePlayer renter;
     private final SeRent rent;
 
+    /* Creates the rent expire event. */
     public RentExpireEvent(@NotNull Region region, @Nullable SubArea subArea, @NotNull OfflinePlayer renter, @NotNull SeRent rent) {
         this.region = region;
         this.subArea = subArea;
@@ -26,26 +27,32 @@ public class RentExpireEvent extends APIEvent {
         this.rent = rent;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the sub area. */
     public @Nullable SubArea getSubArea() {
         return subArea;
     }
 
+    /* Returns the renter. */
     public @NotNull OfflinePlayer getRenter() {
         return renter;
     }
 
+    /* Returns the rent. */
     public @NotNull SeRent getRent() {
         return rent;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

@@ -5,6 +5,7 @@ import org.bukkit.ChatColor;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+/* Translates color codes in text. */
 public final class ColorTranslator {
     private static final String STANDARD_CODES = "0123456789AaBbCcDdEeFfKkLlMmNnOoRr";
     private static final Pattern MINIMESSAGE_TAG_PATTERN = Pattern.compile(
@@ -36,9 +37,11 @@ public final class ColorTranslator {
             Map.entry('r', "reset")
     );
 
+    /* Creates a new ColorTranslator instance. */
     private ColorTranslator() {
     }
 
+    /* Converts legacy color codes to MiniMessage. */
     public static String legacyToMiniMessage(String input) {
         if (input == null || input.isEmpty()) return input;
 
@@ -95,6 +98,7 @@ public final class ColorTranslator {
         return out.toString();
     }
 
+    /* Translates color codes between formats. */
     public static String translate(String input) {
         if (input == null || input.isEmpty()) return input;
 
@@ -141,7 +145,9 @@ public final class ColorTranslator {
         return out.toString();
     }
 
-    /** Returns the length of the input, ignoring legacy color codes. */
+    /**
+     * Returns the length of the input, ignoring legacy color codes.
+     */
     public static int lengthWithoutColorCodes(String input) {
         if (input == null) return 0;
 
@@ -154,6 +160,7 @@ public final class ColorTranslator {
         return stripped.length();
     }
 
+    /* Keeps the protected parts intact. */
     public static String preserve(String string) {
         if (string == null) return null;
 
@@ -179,6 +186,7 @@ public final class ColorTranslator {
         return input.replace('§', '&');
     }
 
+    /* Removes color codes for console output. */
     public static String stripForConsole(String input) {
         if (input == null) return null;
         input = input.replaceAll("<[^>]+>", "");
@@ -196,12 +204,14 @@ public final class ColorTranslator {
         return MINIMESSAGE_TAG_PATTERN.matcher(input).find();
     }
 
+    /* Expands the hex. */
     private static String expandHex(String hex3) {
         return "" + hex3.charAt(0) + hex3.charAt(0)
                 + hex3.charAt(1) + hex3.charAt(1)
                 + hex3.charAt(2) + hex3.charAt(2);
     }
 
+    /* Returns a substring without cutting a color code. */
     private static String safeSubstring(String s, int start, int end) {
         if (start < 0 || end > s.length()) return null;
         return s.substring(start, end);

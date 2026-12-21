@@ -21,6 +21,7 @@ import org.bukkit.event.world.ChunkLoadEvent;
  */
 public final class BorderBreakListener implements Listener {
 
+    /* Handles the break event. */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
         FakeBorderRegistry.FakeBorderBlock fbb = FakeBorderRegistry.getByLocation(e.getBlock().getLocation());
@@ -29,6 +30,7 @@ public final class BorderBreakListener implements Listener {
         e.setCancelled(true);
     }
 
+    /* Handles the drop event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDrop(BlockDropItemEvent e) {
         if (FakeBorderRegistry.getByLocation(e.getBlock().getLocation()) != null) {
@@ -36,6 +38,7 @@ public final class BorderBreakListener implements Listener {
         }
     }
 
+    /* Handles the break monitor event. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onBreakMonitor(BlockBreakEvent e) {
         if (e.isCancelled()) return;
@@ -45,18 +48,21 @@ public final class BorderBreakListener implements Listener {
         BorderBlockRenderer.removeRegion(fbb.regionId());
     }
 
+    /* Handles the player quit event. */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerQuit(PlayerQuitEvent e) {
         BorderBlockRenderer.removeAll(e.getPlayer());
         ChunkBorder.stop(e.getPlayer());
     }
 
+    /* Handles the player join event. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent e) {
         ChunkGlowSpawner.hideForeignTo(e.getPlayer());
         SelectedAreaGlowSpawner.hideForeignTo(e.getPlayer());
     }
 
+    /* Handles the chunk load event. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onChunkLoad(ChunkLoadEvent e) {
         GlowEntityCleanup.removeTagged(e.getChunk().getEntities());

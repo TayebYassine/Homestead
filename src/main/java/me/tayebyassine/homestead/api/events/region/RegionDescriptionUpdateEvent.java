@@ -16,28 +16,34 @@ public class RegionDescriptionUpdateEvent extends APIEvent {
     private final String oldDescription;
     private final String newDescription;
 
+    /* Creates the region description update event. */
     public RegionDescriptionUpdateEvent(@NotNull Region region, @Nullable String oldDescription, @Nullable String newDescription) {
         this.region = region;
         this.oldDescription = oldDescription;
         this.newDescription = newDescription;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the old description. */
     public @Nullable String getOldDescription() {
         return oldDescription;
     }
 
+    /* Returns the new description. */
     public @Nullable String getNewDescription() {
         return newDescription;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

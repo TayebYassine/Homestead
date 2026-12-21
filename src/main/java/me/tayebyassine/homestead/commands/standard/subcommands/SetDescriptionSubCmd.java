@@ -24,6 +24,7 @@ import java.util.Arrays;
  */
 public final class SetDescriptionSubCmd extends SubCommandBuilder {
 
+    /* Creates the set description subcommand. */
     public SetDescriptionSubCmd() {
         super("setdescription");
         setRegionPermission("homestead.actions.regions.update.description");
@@ -31,6 +32,7 @@ public final class SetDescriptionSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

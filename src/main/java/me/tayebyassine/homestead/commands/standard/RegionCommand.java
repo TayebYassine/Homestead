@@ -15,6 +15,7 @@ import org.bukkit.entity.Player;
  */
 public final class RegionCommand extends CommandBuilder {
 
+    /* Creates a new RegionCommand instance. */
     public RegionCommand() {
         super("region", "rg", "hs", "homestead");
         setPermission("homestead.commands.region");
@@ -72,6 +73,7 @@ public final class RegionCommand extends CommandBuilder {
         registerSubCommand(new SetSpawnSubCmd());
     }
 
+    /* Runs the default command logic. */
     @Override
     public boolean onDefaultExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

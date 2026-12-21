@@ -19,6 +19,7 @@ import java.util.function.BiConsumer;
 public final class RegionInfoMenu {
     private static final String MENU_KEY = "region_info";
 
+    /* Creates the region info menu. */
     public RegionInfoMenu(Player player, Region region, Runnable backButton) {
         Placeholder placeholder = new Placeholder()
                 .add("{region}", region.getName())
@@ -43,6 +44,7 @@ public final class RegionInfoMenu {
                 .open(player);
     }
 
+    /* Handles the rating click. */
     private static BiConsumer<Player, InventoryClickEvent> handleRating(Player player, Region region, Runnable backButton) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
@@ -55,6 +57,7 @@ public final class RegionInfoMenu {
         };
     }
 
+    /* Returns to the previous menu. */
     private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region, Runnable backButton) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {

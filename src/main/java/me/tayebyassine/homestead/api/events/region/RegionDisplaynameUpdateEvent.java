@@ -16,28 +16,34 @@ public class RegionDisplaynameUpdateEvent extends APIEvent {
     private final String oldDisplayname;
     private final String newDisplayname;
 
+    /* Creates the region display name update event. */
     public RegionDisplaynameUpdateEvent(@NotNull Region region, @Nullable String oldDisplayname, @Nullable String newDisplayname) {
         this.region = region;
         this.oldDisplayname = oldDisplayname;
         this.newDisplayname = newDisplayname;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the old display name. */
     public @Nullable String getOldDisplayname() {
         return oldDisplayname;
     }
 
+    /* Returns the new display name. */
     public @Nullable String getNewDisplayname() {
         return newDisplayname;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

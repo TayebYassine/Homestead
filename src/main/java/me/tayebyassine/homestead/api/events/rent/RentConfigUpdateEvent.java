@@ -21,6 +21,7 @@ public class RentConfigUpdateEvent extends APIEvent {
     private final Object oldValue;
     private final Object newValue;
 
+    /* Creates the rent config update event. */
     public RentConfigUpdateEvent(@NotNull Region region, @Nullable SubArea subArea, @NotNull SeRent rent,
                                  @NotNull String field, @Nullable Object oldValue, @Nullable Object newValue) {
         this.region = region;
@@ -31,34 +32,42 @@ public class RentConfigUpdateEvent extends APIEvent {
         this.newValue = newValue;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the sub area. */
     public @Nullable SubArea getSubArea() {
         return subArea;
     }
 
+    /* Returns the rent. */
     public @NotNull SeRent getRent() {
         return rent;
     }
 
+    /* Returns the field. */
     public @NotNull String getField() {
         return field;
     }
 
+    /* Returns the old value. */
     public @Nullable Object getOldValue() {
         return oldValue;
     }
 
+    /* Returns the new value. */
     public @Nullable Object getNewValue() {
         return newValue;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

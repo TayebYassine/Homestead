@@ -16,10 +16,13 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.function.BiConsumer;
 
-/** Player management hub for a region. */
+/**
+ * Player management hub for a region.
+ */
 public final class PlayersManagementMenu {
     private static final String MENU_KEY = "region_players_management";
 
+    /* Creates the players management menu. */
     public PlayersManagementMenu(Player player, Region region) {
         Placeholder placeholder = new Placeholder()
                 .add("{region-members}", MemberManager.getMembersOfRegion(region).size())
@@ -38,6 +41,7 @@ public final class PlayersManagementMenu {
                 .open(player);
     }
 
+    /* Handles the members action. */
     private static BiConsumer<Player, InventoryClickEvent> handleMembers(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegion(player, region) && event.isLeftClick()) {
@@ -46,6 +50,7 @@ public final class PlayersManagementMenu {
         };
     }
 
+    /* Handles the banned action. */
     private static BiConsumer<Player, InventoryClickEvent> handleBanned(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegion(player, region) && event.isLeftClick()) {
@@ -54,6 +59,7 @@ public final class PlayersManagementMenu {
         };
     }
 
+    /* Handles the invited action. */
     private static BiConsumer<Player, InventoryClickEvent> handleInvited(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegion(player, region) && event.isLeftClick()) {
@@ -62,6 +68,7 @@ public final class PlayersManagementMenu {
         };
     }
 
+    /* Returns to the previous menu. */
     private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegion(player, region) && event.isLeftClick()) {
@@ -70,6 +77,7 @@ public final class PlayersManagementMenu {
         };
     }
 
+    /* Checks the region. */
     private static boolean checkRegion(Player player, Region region) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();

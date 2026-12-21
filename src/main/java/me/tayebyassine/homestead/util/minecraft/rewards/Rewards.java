@@ -11,10 +11,13 @@ import org.bukkit.Statistic;
 import java.util.List;
 import java.util.Map;
 
+/* Reward configuration for levels. */
 public final class Rewards {
+    /* Creates a new Rewards instance. */
     private Rewards() {
     }
 
+    /* Returns the chunks by each member. */
     public static int getChunksByEachMember(Region region) {
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isRewardsEnabled()) {
             return 0;
@@ -24,6 +27,7 @@ public final class Rewards {
         return MemberManager.getMembersOfRegion(region).size() * chunksPerMember;
     }
 
+    /* Returns the sub areas by each member. */
     public static int getSubAreasByEachMember(Region region) {
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isRewardsEnabled()) {
             return 0;
@@ -33,6 +37,7 @@ public final class Rewards {
         return MemberManager.getMembersOfRegion(region).size() * subAreasPerMember;
     }
 
+    /* Returns the chunks by play time. */
     public static int getChunksByPlayTime(OfflinePlayer player) {
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isRewardsEnabled()) {
             return 0;
@@ -48,6 +53,7 @@ public final class Rewards {
         return getHighestRewardValue(rewards, playerMinutes, "chunks");
     }
 
+    /* Returns the sub areas by play time. */
     public static int getSubAreasByPlayTime(OfflinePlayer player) {
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isRewardsEnabled()) {
             return 0;
@@ -63,10 +69,12 @@ public final class Rewards {
         return getHighestRewardValue(rewards, playerMinutes, "subareas");
     }
 
+    /* Returns the player minutes. */
     private static long getPlayerMinutes(OfflinePlayer player) {
         return player.getStatistic(Statistic.PLAY_ONE_MINUTE) / (20L * 60L);
     }
 
+    /* Returns the highest reward value. */
     private static int getHighestRewardValue(List<Map<?, ?>> rewards, long playerMinutes, String rewardKey) {
         int maxValue = 0;
 
@@ -82,6 +90,7 @@ public final class Rewards {
         return maxValue;
     }
 
+    /* Calculates the required minutes. */
     private static long calculateRequiredMinutes(Map<?, ?> entry) {
         int minutes = getInt(entry, "minutes");
         int hours = getInt(entry, "hours");
@@ -90,6 +99,7 @@ public final class Rewards {
         return minutes + (hours * 60L) + (days * 24L * 60L);
     }
 
+    /* Returns the int value. */
     private static int getInt(Map<?, ?> map, String key) {
         Object val = map.get(key);
         if (val instanceof Number) {

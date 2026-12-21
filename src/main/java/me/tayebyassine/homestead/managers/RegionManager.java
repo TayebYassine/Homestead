@@ -2,12 +2,10 @@ package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.Database;
-import me.tayebyassine.homestead.integrations.FastAsyncWorldEditAPI;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.models.*;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -326,6 +324,7 @@ public final class RegionManager {
         return null;
     }
 
+    /* Moves the chunks, sub areas and members to the target region. */
     private static void moveRows(Region from, Region to) {
         final List<RegionChunk> chunks = new ArrayList<>(ChunkManager.getChunksOfRegion(from.getUniqueId()));
         final List<SubArea> subAreas = SubAreaManager.getSubAreasOfRegion(from.getUniqueId());
@@ -758,6 +757,7 @@ public final class RegionManager {
         return toRemove.size();
     }
 
+    /* Sorting options for regions. */
     public enum RegionSorting {
         BANK,
         CHUNKS_COUNT,

@@ -170,6 +170,7 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
         return "no one";
     }
 
+    /* Handles the command. */
     @Override
     public final boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!hasPermission(sender)) {
@@ -211,6 +212,7 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
         return subCommand.onExecution(sender, subArgs);
     }
 
+    /* Returns tab completion options. */
     @Override
     public final List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
         if (!hasPermission(sender)) {

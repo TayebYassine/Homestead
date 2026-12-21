@@ -74,6 +74,13 @@ public final class SharedStorage {
     }
 
     /**
+     * Creates an empty storage with the default size of 54 slots.
+     */
+    public static SharedStorage createEmpty(long regionId) {
+        return new SharedStorage(regionId, 54);
+    }
+
+    /**
      * Whether everything in the data could be read.
      *
      * @return {@code false} if something is missing
@@ -190,13 +197,6 @@ public final class SharedStorage {
             }
             return true;
         }
-    }
-
-    /**
-     * Creates an empty storage with the default size of 54 slots.
-     */
-    public static SharedStorage createEmpty(long regionId) {
-        return new SharedStorage(regionId, 54);
     }
 
     /**

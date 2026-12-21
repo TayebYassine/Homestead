@@ -32,6 +32,7 @@ public final class AllRegionsMenu {
     private final List<Region> REGIONS_ADMIN;
     private List<Region> regions = new ArrayList<>();
 
+    /* Creates the menu that lists all regions. */
     public AllRegionsMenu(Player player) {
         this.REGIONS_ADMIN = RegionManager.getAll();
         this.regions = computeRegionList(player);
@@ -48,16 +49,19 @@ public final class AllRegionsMenu {
         gui.open(player);
     }
 
+    /* Checks whether the show all toggle is enabled. */
     private static boolean isShowAllEnabled(Player p) {
         return PlayerUtility.isOperator(p) && ADMIN_SHOW_ALL.contains(p.getUniqueId());
     }
 
+    /* Toggles whether all regions are shown. */
     private static void toggleShowAll(Player p) {
         if (!PlayerUtility.isOperator(p)) return;
         if (!ADMIN_SHOW_ALL.add(p.getUniqueId())) ADMIN_SHOW_ALL.remove(p.getUniqueId());
         PlayerSound.play(p, PlayerSound.PredefinedSound.CLICK);
     }
 
+    /* Handles the region click action. */
     private void handleRegionClick(Player clicker, Player menuPlayer, PaginationMenu.ClickContext context) {
         boolean hasToggle = PlayerUtility.isOperator(clicker);
         int index = context.index();
@@ -87,6 +91,7 @@ public final class AllRegionsMenu {
         }
     }
 
+    /* Handles the info action. */
     private void handleInfo(Player clicker, Player menuPlayer, Region region) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             menuPlayer.closeInventory();
@@ -95,6 +100,7 @@ public final class AllRegionsMenu {
         new RegionInfoMenu(clicker, region, () -> new AllRegionsMenu(clicker));
     }
 
+    /* Handles the teleport action. */
     private void handleTeleport(Player clicker, Player menuPlayer, Region region, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             menuPlayer.closeInventory();
@@ -128,6 +134,7 @@ public final class AllRegionsMenu {
         new DelayedTeleport(clicker, region.getLocation().toBukkit());
     }
 
+    /* Handles the select target action. */
     private void handleSelectTarget(Player clicker, Player menuPlayer, Region region, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             menuPlayer.closeInventory();
@@ -150,6 +157,7 @@ public final class AllRegionsMenu {
         context.instance().setItems(getItems(clicker));
     }
 
+    /* Handles the open menu action. */
     private void handleOpenMenu(Player clicker, Player menuPlayer, Region region) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             menuPlayer.closeInventory();
@@ -164,6 +172,7 @@ public final class AllRegionsMenu {
         new SelectedRegionMainMenu(clicker, region);
     }
 
+    /* Computes the region list. */
     private List<Region> computeRegionList(Player player) {
         if (isShowAllEnabled(player)) return REGIONS_ADMIN;
 
@@ -173,6 +182,7 @@ public final class AllRegionsMenu {
         return ListUtils.removeDuplications(list);
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player) {
         List<ItemStack> items = new ArrayList<>();
 

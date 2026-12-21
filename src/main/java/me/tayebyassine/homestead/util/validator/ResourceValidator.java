@@ -11,12 +11,14 @@ import java.io.InputStreamReader;
 import java.util.Collections;
 import java.util.Set;
 
+/* Checks resource files and repairs them. */
 public final class ResourceValidator {
     private final FileConfiguration defaultConfig;
     private final FileConfiguration targetConfig;
     private final File targetFile;
     private final Set<String> filteredSubtrees;
 
+    /* Creates a new ResourceValidator instance. */
     public ResourceValidator(String resourceFileName, File targetFile) {
         defaultConfig = loadResourceConfig(resourceFileName);
 
@@ -26,6 +28,7 @@ public final class ResourceValidator {
         this.filteredSubtrees = Collections.emptySet();
     }
 
+    /* Creates a new ResourceValidator instance. */
     public ResourceValidator(String resourceFileName, File targetFile, Set<String> filteredSubtrees) {
         defaultConfig = loadResourceConfig(resourceFileName);
 
@@ -35,6 +38,7 @@ public final class ResourceValidator {
         this.filteredSubtrees = filteredSubtrees;
     }
 
+    /* Creates a new ResourceValidator instance. */
     public ResourceValidator(String resourceFileName, String targetFileName, Set<String> filteredSubtrees) {
         defaultConfig = loadResourceConfig(resourceFileName);
 
@@ -45,6 +49,7 @@ public final class ResourceValidator {
         this.filteredSubtrees = filteredSubtrees;
     }
 
+    /* Loads the resource config. */
     private FileConfiguration loadResourceConfig(String resourceFileName) {
         InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourceFileName);
 
@@ -55,10 +60,12 @@ public final class ResourceValidator {
         return YamlConfiguration.loadConfiguration(new InputStreamReader(inputStream));
     }
 
+    /* Checks the resource files and reports problems. */
     public boolean validate() {
         return checkKeys(defaultConfig, targetConfig, "");
     }
 
+    /* Checks the keys in the resource file. */
     private boolean checkKeys(ConfigurationSection defaultSection, ConfigurationSection targetSection, String path) {
         if (defaultSection == null)
             return true;
@@ -97,12 +104,14 @@ public final class ResourceValidator {
         return allKeysPresent;
     }
 
+    /* Fixes the resource files. */
     public void fix() throws IOException {
         fixKeys(defaultConfig, targetConfig, "");
 
         targetConfig.save(targetFile);
     }
 
+    /* Adds missing keys to the resource file. */
     private void fixKeys(ConfigurationSection defaultSection, ConfigurationSection targetSection, String path) {
         if (defaultSection == null)
             return;

@@ -39,12 +39,14 @@ public final class PlayerAutoClaimListener implements Listener {
     private final Map<UUID, Chunk> lastChunks = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastClaimAttempt = new ConcurrentHashMap<>();
 
+    /* Handles the player quit event. */
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         lastChunks.remove(event.getPlayer().getUniqueId());
         lastClaimAttempt.remove(event.getPlayer().getUniqueId());
     }
 
+    /* Handles the player move event. */
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();

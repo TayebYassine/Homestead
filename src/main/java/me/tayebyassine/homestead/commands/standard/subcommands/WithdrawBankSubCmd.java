@@ -27,6 +27,7 @@ import java.util.List;
  */
 public final class WithdrawBankSubCmd extends SubCommandBuilder {
 
+    /* Creates the withdraw bank subcommand. */
     public WithdrawBankSubCmd() {
         super("withdraw");
         setRegionPermission("homestead.actions.regions.withdraw_bank");
@@ -34,6 +35,7 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -111,6 +113,7 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

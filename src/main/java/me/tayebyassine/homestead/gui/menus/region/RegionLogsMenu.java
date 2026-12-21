@@ -29,6 +29,7 @@ public final class RegionLogsMenu {
 
     private List<RegionLog> logs;
 
+    /* Creates the region logs menu. */
     public RegionLogsMenu(Player player, Region region) {
         this.logs = LogManager.getLogs(region);
 
@@ -46,6 +47,7 @@ public final class RegionLogsMenu {
                 .open(player);
     }
 
+    /* Handles the mark all read action. */
     private static BiConsumer<Player, InventoryClickEvent> handleMarkAllRead(Player player, Region region) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
@@ -72,6 +74,7 @@ public final class RegionLogsMenu {
         };
     }
 
+    /* Handles the delete all action. */
     private static BiConsumer<Player, InventoryClickEvent> handleDeleteAll(Player player, Region region) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
@@ -100,6 +103,7 @@ public final class RegionLogsMenu {
         };
     }
 
+    /* Handles the log click action. */
     private void handleLogClick(Player player, Region region, PaginationMenu.ClickContext context) {
         if (context.index() >= logs.size()) return;
 
@@ -123,6 +127,7 @@ public final class RegionLogsMenu {
         }
     }
 
+    /* Handles the delete log action. */
     private void handleDeleteLog(Player player, Region region, RegionLog log, PaginationMenu.ClickContext context) {
         if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
             Messages.send(player, "common.no_permission");
@@ -138,11 +143,13 @@ public final class RegionLogsMenu {
         refreshLogs(player, region, context);
     }
 
+    /* Refreshes the logs. */
     private void refreshLogs(Player player, Region region, PaginationMenu.ClickContext context) {
         logs = LogManager.getLogs(region);
         context.instance().setItems(getItems(player, region));
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Region region) {
         List<ItemStack> items = new ArrayList<>();
 
@@ -162,6 +169,7 @@ public final class RegionLogsMenu {
         return items;
     }
 
+    /* Wraps the message. */
     private String wrapMessage(String message) {
         return MenuButtons.wrapMessage(message);
     }

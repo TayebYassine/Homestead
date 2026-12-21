@@ -252,6 +252,7 @@ public final class RegionMember {
         update();
     }
 
+    /* Saves the changes to the cache. */
     private void update() {
         Homestead.MEMBER_CACHE.update(this);
     }
@@ -273,6 +274,7 @@ public final class RegionMember {
 
         private final int value;
 
+        /* Creates a new LinkageType instance. */
         LinkageType(int value) {
             this.value = value;
         }

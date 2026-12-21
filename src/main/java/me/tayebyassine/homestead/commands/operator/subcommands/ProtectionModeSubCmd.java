@@ -12,6 +12,7 @@ import org.bukkit.command.CommandSender;
  */
 public final class ProtectionModeSubCmd extends SubCommandBuilder {
 
+    /* Creates the protection mode subcommand. */
     public ProtectionModeSubCmd() {
         super("protectionmode");
         setAdminPermission();
@@ -19,6 +20,7 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER, CommandSenderType.CONSOLE);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         if (args.length == 0) {
@@ -62,6 +64,7 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Parses the input. */
     private Boolean parse(String value) {
         return switch (value.toLowerCase()) {
             case "true", "on", "enable", "enabled", "yes", "1" -> true;

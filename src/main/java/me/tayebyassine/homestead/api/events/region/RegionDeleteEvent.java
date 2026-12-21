@@ -15,28 +15,34 @@ public class RegionDeleteEvent extends APIEvent implements Cancellable {
     private final Region region;
     private boolean cancelled = false;
 
+    /* Creates the region delete event. */
     public RegionDeleteEvent(@NotNull Region region) {
         this.region = region;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;
     }
 
+    /* Checks whether the event is cancelled. */
     @Override
     public boolean isCancelled() {
         return cancelled;
     }
 
+    /* Sets whether the event is cancelled. */
     @Override
     public void setCancelled(boolean cancel) {
         this.cancelled = cancel;

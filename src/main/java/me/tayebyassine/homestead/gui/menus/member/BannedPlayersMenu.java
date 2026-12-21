@@ -26,11 +26,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/** Paginated banned players list for a region. */
+/**
+ * Paginated banned players list for a region.
+ */
 public final class BannedPlayersMenu {
     private static final String MENU_KEY = "region_banned_players";
     private List<RegionBan> bannedPlayers;
 
+    /* Creates the banned players menu. */
     public BannedPlayersMenu(Player player, Region region) {
         this.bannedPlayers = BanManager.getBansOfRegion(region);
 
@@ -50,6 +53,7 @@ public final class BannedPlayersMenu {
         gui.open(player);
     }
 
+    /* Handles the ban player action. */
     private static BiConsumer<Player, InventoryClickEvent> handleBanPlayer(Player player, Region region) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
@@ -96,6 +100,7 @@ public final class BannedPlayersMenu {
         };
     }
 
+    /* Handles the unban all action. */
     private static BiConsumer<Player, InventoryClickEvent> handleUnbanAll(Player player, Region region) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
@@ -135,6 +140,7 @@ public final class BannedPlayersMenu {
         };
     }
 
+    /* Validates the ban. */
     private static boolean validateBan(Player player, Region region, String message) {
         OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
@@ -162,6 +168,7 @@ public final class BannedPlayersMenu {
         return true;
     }
 
+    /* Handles the unban action. */
     private void handleUnban(Player player, Region region, PaginationMenu.ClickContext context) {
         if (context.index() >= bannedPlayers.size()) return;
 
@@ -198,6 +205,7 @@ public final class BannedPlayersMenu {
         context.instance().setItems(getItems(player, region));
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Region region) {
         List<ItemStack> items = new ArrayList<>();
 
@@ -214,6 +222,7 @@ public final class BannedPlayersMenu {
         return items;
     }
 
+    /* Wraps the message. */
     private String wrapMessage(String message) {
         return MenuButtons.wrapMessage(message);
     }

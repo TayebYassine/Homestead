@@ -146,6 +146,7 @@ public final class RegionLog {
         update();
     }
 
+    /* Saves the changes to the cache. */
     private void update() {
         Homestead.LOG_CACHE.update(this);
     }

@@ -44,6 +44,7 @@ public final class ClaimedChunksMenu {
 
     private List<RegionChunk> chunks;
 
+    /* Creates the claimed chunks menu. */
     public ClaimedChunksMenu(Player player, Region region) {
         this.chunks = ChunkManager.getChunksOfRegion(region);
 
@@ -61,6 +62,12 @@ public final class ClaimedChunksMenu {
                 .open(player);
     }
 
+    /* Checks whether the chunk is still claimed. */
+    private static boolean isStillClaimed(Region region, RegionChunk chunk) {
+        return Homestead.CHUNK_CACHE.get(chunk.getUniqueId()) == chunk && chunk.getRegionId() == region.getUniqueId();
+    }
+
+    /* Handles the chunk click action. */
     private void handleChunkClick(Player player, Region region, PaginationMenu.ClickContext context) {
         if (context.index() >= chunks.size()) return;
 
@@ -86,10 +93,7 @@ public final class ClaimedChunksMenu {
         }
     }
 
-    private static boolean isStillClaimed(Region region, RegionChunk chunk) {
-        return Homestead.CHUNK_CACHE.get(chunk.getUniqueId()) == chunk && chunk.getRegionId() == region.getUniqueId();
-    }
-
+    /* Handles the teleport action. */
     private void handleTeleport(Player player, Region region, RegionChunk chunk) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
@@ -115,6 +119,7 @@ public final class ClaimedChunksMenu {
         PlayerUtility.teleportPlayerToChunkSafely(player, chunk, null);
     }
 
+    /* Handles the toggle force load action. */
     private void handleToggleForceLoad(Player player, Region region, RegionChunk chunk, PaginationMenu.ClickContext context) {
         if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
             Messages.send(player, "common.no_permission");
@@ -161,6 +166,7 @@ public final class ClaimedChunksMenu {
         });
     }
 
+    /* Handles the unclaim action. */
     private void handleUnclaim(Player player, Region region, RegionChunk chunk, PaginationMenu.ClickContext context) {
         if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_CHUNK_UNCLAIM)) {
             Cooldown.sendCooldownMessage(player);
@@ -216,6 +222,7 @@ public final class ClaimedChunksMenu {
         });
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Region region) {
         List<ItemStack> items = new ArrayList<>();
 

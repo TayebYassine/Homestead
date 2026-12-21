@@ -20,6 +20,7 @@ import java.util.List;
  */
 public final class SetTimeSubCmd extends SubCommandBuilder {
 
+    /* Creates the set time subcommand. */
     public SetTimeSubCmd() {
         super("settime");
         setRegionPermission("homestead.actions.regions.update.time");
@@ -27,6 +28,7 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -67,6 +69,7 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

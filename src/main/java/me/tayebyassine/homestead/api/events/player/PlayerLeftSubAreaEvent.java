@@ -14,23 +14,28 @@ public class PlayerLeftSubAreaEvent extends me.tayebyassine.homestead.api.events
     private final SubArea subArea;
     private final OfflinePlayer player;
 
+    /* Creates the player left sub area event. */
     public PlayerLeftSubAreaEvent(@NotNull SubArea subArea, @NotNull OfflinePlayer player) {
         this.subArea = subArea;
         this.player = player;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the sub area. */
     public @NotNull SubArea getSubArea() {
         return subArea;
     }
 
+    /* Returns the player. */
     public @NotNull OfflinePlayer getPlayer() {
         return player;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

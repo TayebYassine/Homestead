@@ -38,6 +38,7 @@ import java.util.*;
  */
 public final class ImportSubCmd extends SubCommandBuilder {
 
+    /* Creates the import subcommand. */
     public ImportSubCmd() {
         super("import");
         setAdminPermission();
@@ -45,6 +46,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.CONSOLE);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         if (Database.refusesChanges(sender)) {
@@ -71,6 +73,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Imports data from GriefPrevention. */
     private void importFromGriefPrevention() {
         if (!isInstalled("GriefPrevention")) {
             Logger.error("The plugin 'GriefPrevention' was not found, or probably disabled.");
@@ -113,6 +116,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         ListUtils.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
     }
 
+    /* Imports data from LandLord. */
     private void importFromLandLord() {
         if (!isInstalled("LandLord")) {
             Logger.error("The plugin 'LandLord' was not found, or probably disabled.");
@@ -154,6 +158,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         ListUtils.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
     }
 
+    /* Imports data from ClaimChunk. */
     private void importFromClaimChunk() {
         if (!isInstalled("ClaimChunk")) {
             Logger.error("The plugin 'ClaimChunk' was not found, or probably disabled.");
@@ -192,6 +197,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         ListUtils.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
     }
 
+    /* Imports data from Lands. */
     private void importFromLands() {
         if (!isInstalled("Lands")) {
             Logger.error("The plugin 'Lands' was not found, or probably disabled.");
@@ -238,6 +244,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         ListUtils.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
     }
 
+    /* Imports data from HuskClaims. */
     private void importFromHuskClaims() {
         if (!isInstalled("HuskClaims")) {
             Logger.error("The plugin 'HuskClaims' was not found, or probably disabled.");
@@ -275,6 +282,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         ListUtils.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         List<String> suggestions = new ArrayList<>();
@@ -286,16 +294,19 @@ public final class ImportSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 
+    /* Adds the member with region flags. */
     private void addMemberWithRegionFlags(OfflinePlayer player, Region region) {
         MemberManager.addMemberToRegion(player, region);
         MemberManager.getMemberOfRegion(region, player).setPlayerFlags(region.getPlayerFlags());
     }
 
+    /* Logs one imported region. */
     private void logImportedRegion(Region region, String ownerName, UUID ownerId) {
         Logger.info(String.format("Imported region: Name=%s, ID=%s, Owner=%s (%s)",
                 region.getName(), region.getUniqueId(), ownerName, ownerId));
     }
 
+    /* Checks whether the plugin is installed. */
     private boolean isInstalled(String pluginName) {
         try {
             return IntegrationUtility.isEnabled(pluginName);

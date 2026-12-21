@@ -35,6 +35,7 @@ public final class SubAreaMemberFlags {
     private static final String MENU_KEY = "sub_area_member_flags";
     private static final int BULK_INDEX = 0;
 
+    /* Creates a new SubAreaMemberFlags instance. */
     public SubAreaMemberFlags(Player player, Region region, SubArea subArea, RegionMember member) {
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{playername}", member.getPlayerName()), 9 * 5)
                 .requires(() -> PlayerUtility.belongsToRegion(region, player)
@@ -49,6 +50,7 @@ public final class SubAreaMemberFlags {
                 .open(player);
     }
 
+    /* Handles the flag click action. */
     private void handleFlagClick(Player player, Region region, SubArea subArea, RegionMember member, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null || SubAreaManager.findSubArea(subArea.getUniqueId()) == null) {
             player.closeInventory();
@@ -89,6 +91,7 @@ public final class SubAreaMemberFlags {
         handleSingleToggle(player, region, subArea, member, context, index);
     }
 
+    /* Handles the bulk toggle action. */
     private void handleBulkToggle(Player player, RegionMember member, PaginationMenu.ClickContext context) {
         boolean enableAll = context.event().isLeftClick();
         boolean disableAll = context.event().isRightClick();
@@ -124,6 +127,7 @@ public final class SubAreaMemberFlags {
         context.instance().setItems(buildItemsList(member));
     }
 
+    /* Handles the single toggle action. */
     private void handleSingleToggle(Player player, Region region, SubArea subArea, RegionMember member, PaginationMenu.ClickContext context, int index) {
         List<String> menuFlags = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags());
 
@@ -156,6 +160,7 @@ public final class SubAreaMemberFlags {
         context.instance().replaceSlot(index, MenuButtons.getFlagButton(MENU_KEY, 1, flagString, !isSet));
     }
 
+    /* Builds the items list. */
     private List<ItemStack> buildItemsList(RegionMember member) {
         List<ItemStack> items = new ArrayList<>();
         items.add(MenuButtons.getButton(MENU_KEY, 0));

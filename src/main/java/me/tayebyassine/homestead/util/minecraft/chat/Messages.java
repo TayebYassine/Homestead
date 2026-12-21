@@ -12,7 +12,9 @@ import org.bukkit.entity.Player;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/* Sends localized messages. */
 public final class Messages {
+    /* Creates a new Messages instance. */
     private Messages() {
     }
 
@@ -21,22 +23,27 @@ public final class Messages {
         sendFormattedPath(player, path);
     }
 
+    /* Sends the message. */
     public static void send(Player player, String path, Placeholder placeholder) {
         sendFormattedPath(player, path, placeholder);
     }
 
+    /* Sends the message. */
     public static void send(Player player, String path, Object... args) {
         sendFormattedPath(player, path, args);
     }
 
+    /* Sends the message text. */
     public static void sendString(Player player, String message) {
         sendFormatted(player, message);
     }
 
+    /* Sends the message text. */
     public static void sendString(Player player, String message, Placeholder placeholder) {
         sendFormatted(player, message, placeholder);
     }
 
+    /* Sends the message text. */
     public static void sendString(Player player, String message, Object... args) {
         sendFormatted(player, message, args);
     }
@@ -47,22 +54,27 @@ public final class Messages {
     }
 
 
+    /* Sends the message. */
     public static void send(CommandSender sender, String path, Placeholder placeholder) {
         sendFormattedPath(sender, path, placeholder);
     }
 
+    /* Sends the message. */
     public static void send(CommandSender sender, String path, Object... args) {
         sendFormattedPath(sender, path, args);
     }
 
+    /* Sends the message text. */
     public static void sendString(CommandSender sender, String message) {
         sendFormatted(sender, message);
     }
 
+    /* Sends the message text. */
     public static void sendString(CommandSender sender, String message, Placeholder placeholder) {
         sendFormatted(sender, message, placeholder);
     }
 
+    /* Sends the message text. */
     public static void sendString(CommandSender sender, String message, Object... args) {
         sendFormatted(sender, message, args);
     }
@@ -84,6 +96,7 @@ public final class Messages {
         sendFormatted(receiver, message, placeholder);
     }
 
+    /* Sends the formatted message at the path. */
     private static void sendFormattedPath(Object receiver, String path, Object... args) {
         Object obj = Resources.<LanguageFile>get(ResourceType.Language).getRaw(path);
 
@@ -100,6 +113,7 @@ public final class Messages {
         sendFormatted(receiver, message, args);
     }
 
+    /* Sends the formatted message. */
     private static void sendFormatted(Object receiver, String message, Placeholder placeholder) {
 
         if (placeholder == null) {
@@ -121,6 +135,7 @@ public final class Messages {
         }
     }
 
+    /* Sends the formatted message. */
     private static void sendFormatted(Object receiver, String message, Object... args) {
         Placeholder placeholder = new Placeholder();
 

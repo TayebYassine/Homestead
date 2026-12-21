@@ -15,6 +15,7 @@ import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
+/* Periodic task that charges member taxes. */
 public final class MemberTaxes {
     private MemberTaxes() {
         throw new AssertionError("Uninstantiable class");
@@ -27,6 +28,7 @@ public final class MemberTaxes {
         RegionPass.run(MemberTaxes::pass);
     }
 
+    /* Runs one pass over all members. */
     private static void pass() {
         for (Region region : RegionManager.getAll()) {
             if (!Database.acceptsChanges()) {

@@ -19,9 +19,12 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Sub-command ({@code /hs unban}) that unbans a player from the current region. */
+/**
+ * Sub-command ({@code /hs unban}) that unbans a player from the current region.
+ */
 public final class UnbanPlayerSubCmd extends SubCommandBuilder {
 
+    /* Creates the unban player subcommand. */
     public UnbanPlayerSubCmd() {
         super("unban");
         setRegionPermission("homestead.actions.regions.players.unban");
@@ -29,6 +32,7 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -79,6 +83,7 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

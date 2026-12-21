@@ -12,6 +12,7 @@ import org.bukkit.command.CommandSender;
  */
 public final class PluginSubCmd extends SubCommandBuilder {
 
+    /* Creates the plugin subcommand. */
     public PluginSubCmd() {
         super("plugin");
         setAdminPermission();
@@ -19,6 +20,7 @@ public final class PluginSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.CONSOLE);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Logger.info("Please wait...");

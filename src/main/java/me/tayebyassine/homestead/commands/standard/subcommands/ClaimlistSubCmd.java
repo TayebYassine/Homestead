@@ -16,6 +16,7 @@ import org.bukkit.entity.Player;
  */
 public final class ClaimlistSubCmd extends SubCommandBuilder {
 
+    /* Creates the claimlist subcommand. */
     public ClaimlistSubCmd() {
         super("claimlist");
         setRegionPermission();
@@ -23,6 +24,7 @@ public final class ClaimlistSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

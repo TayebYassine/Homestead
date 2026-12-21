@@ -34,6 +34,7 @@ public final class TrustedPlayersMenu {
 
     private List<RegionMember> members;
 
+    /* Creates the trusted players menu. */
     public TrustedPlayersMenu(Player player, Region region) {
         this.members = MemberManager.getMembersOfRegion(region);
 
@@ -51,6 +52,7 @@ public final class TrustedPlayersMenu {
                 .open(player);
     }
 
+    /* Handles the member click action. */
     private void handleMemberClick(Player player, Region region, PaginationMenu.ClickContext context) {
         if (context.index() >= members.size()) return;
 
@@ -80,6 +82,7 @@ public final class TrustedPlayersMenu {
         }
     }
 
+    /* Handles the untrust action. */
     private void handleUntrust(Player player, Region region, RegionMember member, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
@@ -114,6 +117,7 @@ public final class TrustedPlayersMenu {
         context.instance().setItems(getItems(player, region));
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Region region) {
         List<ItemStack> items = new ArrayList<>();
         boolean taxesEnabled = Homestead.VAULT.isEconomyReady()

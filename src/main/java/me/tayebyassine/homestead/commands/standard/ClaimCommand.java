@@ -42,6 +42,7 @@ public final class ClaimCommand extends CommandBuilder {
 
     private static final int MAX_RADIUS = 10;
 
+    /* Creates a new ClaimCommand instance. */
     public ClaimCommand() {
         super("claim");
         setPermission(List.of(
@@ -53,6 +54,7 @@ public final class ClaimCommand extends CommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the default command logic. */
     @Override
     public boolean onDefaultExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -74,6 +76,7 @@ public final class ClaimCommand extends CommandBuilder {
         return claimWithRadius(player, args);
     }
 
+    /* Claims the chunks inside the current selection. */
     private boolean claimWithSelection(Player player, Selection session) {
         Region region = getOrCreateRegion(player);
         if (region == null) {
@@ -138,6 +141,7 @@ public final class ClaimCommand extends CommandBuilder {
         return true;
     }
 
+    /* Claims the chunks around the player in a radius. */
     private boolean claimWithRadius(Player player, String[] args) {
         int radius = 1;
 
@@ -204,6 +208,7 @@ public final class ClaimCommand extends CommandBuilder {
         return true;
     }
 
+    /* Checks whether the claim fits the limit. */
     private boolean fitsInLimit(Player player, Region region, long count) {
         int maxChunks = Limits.getRegionLimit(region, Limits.LimitType.CHUNKS_PER_REGION);
 
@@ -215,6 +220,7 @@ public final class ClaimCommand extends CommandBuilder {
         return true;
     }
 
+    /* Validates the claim and claims the chunks. */
     private boolean validateAndClaim(Player player, Region region, List<Chunk> chunksToClaim) {
         ChunkClaimEvent claimEvent = new ChunkClaimEvent(region, chunksToClaim.getFirst());
         Homestead.callEvent(claimEvent);
@@ -284,12 +290,14 @@ public final class ClaimCommand extends CommandBuilder {
         return true;
     }
 
+    /* Undoes the chunks claimed so far. */
     private void rollbackClaimedChunks(Region region, List<Chunk> chunksToClaim, int claimedCount) {
         for (int i = 0; i < claimedCount; i++) {
             ChunkManager.undoClaim(region.getUniqueId(), chunksToClaim.get(i));
         }
     }
 
+    /* Returns the region, or creates it when missing. */
     private Region getOrCreateRegion(Player player) {
         Region region = TargetRegionSession.getRegion(player);
 
@@ -323,6 +331,7 @@ public final class ClaimCommand extends CommandBuilder {
         return region;
     }
 
+    /* Provides the default tab completion. */
     @Override
     public List<String> onDefaultTabComplete(CommandSender sender, String[] args) {
         List<String> suggestions = new ArrayList<>();

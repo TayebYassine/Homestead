@@ -14,23 +14,28 @@ public class PlayerJoinRegionEvent extends me.tayebyassine.homestead.api.events.
     private final Region region;
     private final OfflinePlayer player;
 
+    /* Creates the player join region event. */
     public PlayerJoinRegionEvent(@NotNull Region region, @NotNull OfflinePlayer player) {
         this.region = region;
         this.player = player;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the player. */
     public @NotNull OfflinePlayer getPlayer() {
         return player;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

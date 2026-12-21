@@ -15,28 +15,34 @@ public class PlayerMailEvent extends me.tayebyassine.homestead.api.events.APIEve
     private final OfflinePlayer player;
     private final String message;
 
+    /* Creates the player mail event. */
     public PlayerMailEvent(@NotNull Region region, @NotNull OfflinePlayer player, @NotNull String message) {
         this.region = region;
         this.player = player;
         this.message = message;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the player. */
     public @NotNull OfflinePlayer getPlayer() {
         return player;
     }
 
+    /* Returns the message. */
     public @NotNull String getMessage() {
         return message;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

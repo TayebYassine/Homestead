@@ -18,6 +18,7 @@ public class MenuPageChangeEvent extends APIEvent implements Cancellable {
     private final int toPage;
     private boolean cancelled = false;
 
+    /* Creates the menu page change event. */
     public MenuPageChangeEvent(@NotNull Player player, @NotNull String menuKey, int fromPage, int toPage) {
         this.player = player;
         this.menuKey = menuKey;
@@ -25,14 +26,46 @@ public class MenuPageChangeEvent extends APIEvent implements Cancellable {
         this.toPage = toPage;
     }
 
-    public @NotNull Player getPlayer() { return player; }
-    public @NotNull String getMenuKey() { return menuKey; }
-    public int getFromPage() { return fromPage; }
-    public int getToPage() { return toPage; }
+    /* Returns the handler list of this event. */
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
 
-    @Override public boolean isCancelled() { return cancelled; }
-    @Override public void setCancelled(boolean cancel) { this.cancelled = cancel; }
+    /* Returns the player. */
+    public @NotNull Player getPlayer() {
+        return player;
+    }
 
-    @Override public HandlerList getHandlers() { return HANDLERS; }
-    public static HandlerList getHandlerList() { return HANDLERS; }
+    /* Returns the menu key. */
+    public @NotNull String getMenuKey() {
+        return menuKey;
+    }
+
+    /* Returns the page the menu leaves. */
+    public int getFromPage() {
+        return fromPage;
+    }
+
+    /* Returns the page the menu goes to. */
+    public int getToPage() {
+        return toPage;
+    }
+
+    /* Checks whether the event is cancelled. */
+    @Override
+    public boolean isCancelled() {
+        return cancelled;
+    }
+
+    /* Sets whether the event is cancelled. */
+    @Override
+    public void setCancelled(boolean cancel) {
+        this.cancelled = cancel;
+    }
+
+    /* Returns the event handlers. */
+    @Override
+    public HandlerList getHandlers() {
+        return HANDLERS;
+    }
 }

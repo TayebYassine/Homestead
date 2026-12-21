@@ -19,12 +19,15 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Paginated list of regions with welcome signs. */
+/**
+ * Paginated list of regions with welcome signs.
+ */
 public final class RegionsWithWelcomeSignsMenu {
     private static final String MENU_KEY = "regions_with_welcome_signs";
 
     private final List<Region> regions;
 
+    /* Creates the regions with welcome signs menu. */
     public RegionsWithWelcomeSignsMenu(Player player) {
         this.regions = ListUtils.removeDuplications(
                 new ArrayList<>(RegionManager.getRegionsWithWelcomeSigns()));
@@ -40,6 +43,7 @@ public final class RegionsWithWelcomeSignsMenu {
                 .open(player);
     }
 
+    /* Handles the teleport action. */
     private void handleTeleport(Player player, PaginationMenu.ClickContext context) {
         if (context.index() >= regions.size()) return;
 
@@ -67,6 +71,7 @@ public final class RegionsWithWelcomeSignsMenu {
         new DelayedTeleport(player, bukkitLocation);
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player) {
         List<ItemStack> items = new ArrayList<>();
 

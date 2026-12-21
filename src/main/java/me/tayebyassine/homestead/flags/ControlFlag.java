@@ -2,60 +2,98 @@ package me.tayebyassine.homestead.flags;
 
 import java.util.*;
 
-/** Enum representing control flags for region management permissions. */
+/**
+ * Enum representing control flags for region management permissions.
+ */
 public enum ControlFlag {
-    /** Allows trusting players to the region. */
+    /**
+     * Allows trusting players to the region.
+     */
     TRUST_PLAYERS(1L, "trust-players"),
 
-    /** Allows untrusting players in the region. */
+    /**
+     * Allows untrusting players in the region.
+     */
     UNTRUST_PLAYERS(1L << 1, "untrust-players"),
 
-    /** Allows banning players from the region. */
+    /**
+     * Allows banning players from the region.
+     */
     BAN_PLAYERS(1L << 2, "ban-players"),
 
-    /** Allows unbanning previously banned players. */
+    /**
+     * Allows unbanning previously banned players.
+     */
     UNBAN_PLAYERS(1L << 3, "unban-players"),
 
-    /** Allows claiming new chunks for the region. */
+    /**
+     * Allows claiming new chunks for the region.
+     */
     CLAIM_CHUNKS(1L << 4, "claim-chunks"),
 
-    /** Allows unclaiming chunks from the region. */
+    /**
+     * Allows unclaiming chunks from the region.
+     */
     UNCLAIM_CHUNKS(1L << 5, "unclaim-chunks"),
 
-    /** Allows depositing money into the region bank. */
+    /**
+     * Allows depositing money into the region bank.
+     */
     DEPOSIT_MONEY(1L << 6, "deposit-money"),
 
-    /** Allows withdrawing money from the region bank. */
+    /**
+     * Allows withdrawing money from the region bank.
+     */
     WITHDRAW_MONEY(1L << 7, "withdraw-money"),
 
-    /** Allows setting global flags that affect all regions. */
+    /**
+     * Allows setting global flags that affect all regions.
+     */
     SET_GLOBAL_FLAGS(1L << 8, "set-global-flags"),
 
-    /** Allows setting world-specific flags for the region. */
+    /**
+     * Allows setting world-specific flags for the region.
+     */
     SET_WORLD_FLAGS(1L << 9, "set-world-flags"),
 
-    /** Allows setting member-specific flags (player flags) for region members. */
+    /**
+     * Allows setting member-specific flags (player flags) for region members.
+     */
     SET_MEMBER_FLAGS(1L << 10, "set-member-flags"),
 
-    /** Allows setting the region's spawn point. */
+    /**
+     * Allows setting the region's spawn point.
+     */
     SET_SPAWN(1L << 11, "set-spawn"),
 
-    /** Allows creating and managing subareas within the region. */
+    /**
+     * Allows creating and managing subareas within the region.
+     */
     MANAGE_SUBAREAS(1L << 12, "manage-subareas"),
 
-    /** Allows renaming the region. */
+    /**
+     * Allows renaming the region.
+     */
     RENAME_REGION(1L << 13, "rename-region"),
 
-    /** Allows setting the region's description. */
+    /**
+     * Allows setting the region's description.
+     */
     SET_DESCRIPTION(1L << 14, "set-description"),
 
-    /** Allows managing region logs (viewing, clearing). */
+    /**
+     * Allows managing region logs (viewing, clearing).
+     */
     MANAGE_LOGS(1L << 15, "manage-logs"),
 
-    /** Allows kicking players from the region. */
+    /**
+     * Allows kicking players from the region.
+     */
     KICK_PLAYERS(1L << 16, "kick-players"),
 
-    /** Allows setting the region's weather and time. */
+    /**
+     * Allows setting the region's weather and time.
+     */
     SET_WEATHER_AND_TIME(1L << 17, "set-weather-and-time");
 
     private static final Map<String, ControlFlag> BY_NAME = new LinkedHashMap<>();
@@ -69,25 +107,32 @@ public enum ControlFlag {
     private final long bitmask;
     private final String name;
 
+    /* Creates a new ControlFlag instance. */
     ControlFlag(long bitmask, String name) {
         this.bitmask = bitmask;
         this.name = name;
     }
 
-    /** Returns a sorted list of all control flag config names. */
+    /**
+     * Returns a sorted list of all control flag config names.
+     */
     public static List<String> getFlags() {
         List<String> flags = new ArrayList<>(BY_NAME.keySet());
         Collections.sort(flags);
         return flags;
     }
 
-    /** Parses a flag name and returns its bitmask value. */
+    /**
+     * Parses a flag name and returns its bitmask value.
+     */
     public static long parse(String name) {
         ControlFlag flag = BY_NAME.get(name.toLowerCase());
         return flag != null ? flag.bitmask : 0;
     }
 
-    /** Returns the config name of a flag given its bitmask value. */
+    /**
+     * Returns the config name of a flag given its bitmask value.
+     */
     public static String from(long flag) {
         for (ControlFlag f : values()) {
             if (f.bitmask == flag) return f.name;
@@ -95,7 +140,9 @@ public enum ControlFlag {
         return null;
     }
 
-    /** Returns a list of flag names that are set (enabled) in the given bitmask. */
+    /**
+     * Returns a list of flag names that are set (enabled) in the given bitmask.
+     */
     public static List<String> getSet(long flags) {
         List<String> enabled = new ArrayList<>();
         for (ControlFlag f : values()) {
@@ -106,7 +153,9 @@ public enum ControlFlag {
         return enabled;
     }
 
-    /** Returns a list of flag names that are not set (disabled) in the given bitmask. */
+    /**
+     * Returns a list of flag names that are not set (disabled) in the given bitmask.
+     */
     public static List<String> getUnset(long flags) {
         List<String> disabled = new ArrayList<>();
         for (ControlFlag f : values()) {
@@ -117,12 +166,16 @@ public enum ControlFlag {
         return disabled;
     }
 
-    /** Returns the bitmask value of this flag. */
+    /**
+     * Returns the bitmask value of this flag.
+     */
     public long getBitmask() {
         return bitmask;
     }
 
-    /** Returns the configuration name of this flag (lowercase with hyphens). */
+    /**
+     * Returns the configuration name of this flag (lowercase with hyphens).
+     */
     public String getName() {
         return name;
     }

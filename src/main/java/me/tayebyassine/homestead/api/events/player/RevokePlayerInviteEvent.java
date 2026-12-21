@@ -14,23 +14,28 @@ public class RevokePlayerInviteEvent extends me.tayebyassine.homestead.api.event
     private final Region region;
     private final OfflinePlayer target;
 
+    /* Creates the revoke player invite event. */
     public RevokePlayerInviteEvent(@NotNull Region region, @NotNull OfflinePlayer target) {
         this.region = region;
         this.target = target;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the invited player. */
     public @NotNull OfflinePlayer getInvitedPlayer() {
         return target;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

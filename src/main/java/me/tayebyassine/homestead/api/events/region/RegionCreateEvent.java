@@ -17,33 +17,40 @@ public class RegionCreateEvent extends APIEvent implements Cancellable {
     private final OfflinePlayer player;
     private boolean cancelled = false;
 
+    /* Creates the region create event. */
     public RegionCreateEvent(@NotNull Region region, @NotNull OfflinePlayer player) {
         this.region = region;
         this.player = player;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the player. */
     public @NotNull OfflinePlayer getPlayer() {
         return player;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;
     }
 
+    /* Checks whether the event is cancelled. */
     @Override
     public boolean isCancelled() {
         return cancelled;
     }
 
+    /* Sets whether the event is cancelled. */
     @Override
     public void setCancelled(boolean cancel) {
         this.cancelled = cancel;

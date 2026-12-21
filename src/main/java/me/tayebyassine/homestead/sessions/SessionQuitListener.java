@@ -14,6 +14,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
  */
 public final class SessionQuitListener implements Listener {
 
+    /* Handles the player quit event. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();

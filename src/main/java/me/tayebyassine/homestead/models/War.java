@@ -302,6 +302,7 @@ public final class War {
         return null;
     }
 
+    /* Saves the changes to the cache. */
     private void update() {
         Homestead.WAR_CACHE.update(this);
     }

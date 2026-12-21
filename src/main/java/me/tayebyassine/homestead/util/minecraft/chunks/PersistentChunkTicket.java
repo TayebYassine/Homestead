@@ -10,10 +10,13 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+/* Keeps chunks loaded with persistent tickets. */
 public final class PersistentChunkTicket {
+    /* Creates a new PersistentChunkTicket instance. */
     private PersistentChunkTicket() {
     }
 
+    /* Adds a persistent ticket for the chunk. */
     public static void addPersistent(Homestead plugin, Chunk chunk) {
         if (chunk == null) return;
 
@@ -26,10 +29,12 @@ public final class PersistentChunkTicket {
         addPersistent(plugin, world, chunk.getX(), chunk.getZ());
     }
 
+    /* Adds a persistent ticket for the chunk. */
     public static void addPersistent(Homestead plugin, World world, int chunkX, int chunkZ) {
         world.addPluginChunkTicket(chunkX, chunkZ, plugin);
     }
 
+    /* Removes the persistent ticket for the chunk. */
     public static void removePersistent(Homestead plugin, Chunk chunk) {
         if (chunk == null) return;
 
@@ -42,10 +47,12 @@ public final class PersistentChunkTicket {
         removePersistent(plugin, world, chunk.getX(), chunk.getZ());
     }
 
+    /* Removes the persistent ticket for the chunk. */
     public static void removePersistent(Homestead plugin, World world, int chunkX, int chunkZ) {
         world.removePluginChunkTicket(chunkX, chunkZ, plugin);
     }
 
+    /* Returns all force loaded chunks. */
     public static List<Chunk> getAllForceLoadedChunks() {
         List<Chunk> result = new ArrayList<>();
 

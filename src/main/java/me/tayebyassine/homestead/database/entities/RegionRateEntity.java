@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.database.entities;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+/* Database entity for region ratings. */
 @DatabaseTable(tableName = "region_rates")
 public final class RegionRateEntity {
 
@@ -21,6 +22,7 @@ public final class RegionRateEntity {
     @DatabaseField(columnName = "ratedAt")
     public long ratedAt;
 
+    /* Creates the region rate entity. */
     public RegionRateEntity() {
     }
 }

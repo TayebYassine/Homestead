@@ -16,33 +16,40 @@ public class UnbanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEv
     private final OfflinePlayer target;
     private boolean cancelled = false;
 
+    /* Creates the unban player event. */
     public UnbanPlayerEvent(@NotNull Region region, @NotNull OfflinePlayer target) {
         this.region = region;
         this.target = target;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the unbanned player. */
     public @NotNull OfflinePlayer getUnbannedPlayer() {
         return target;
     }
 
+    /* Checks whether the event is cancelled. */
     @Override
     public boolean isCancelled() {
         return cancelled;
     }
 
+    /* Sets whether the event is cancelled. */
     @Override
     public void setCancelled(boolean cancel) {
         this.cancelled = cancel;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

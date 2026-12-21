@@ -381,11 +381,14 @@ public final class SubArea {
         return true;
     }
 
-    /** The next step of the player in the region is judged again. */
+    /**
+     * The next step of the player in the region is judged again.
+     */
     private void forgetEntry(@Nullable UUID playerId) {
         if (playerId != null) PlayerRegionEnterAndExitListener.forget(playerId, regionId);
     }
 
+    /* Saves the changes to the cache. */
     private void update() {
         Homestead.SUBAREA_CACHE.update(this);
     }

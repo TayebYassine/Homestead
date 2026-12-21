@@ -2,10 +2,10 @@ package me.tayebyassine.homestead.storage;
 
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.logs.Logger;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 
 import java.io.File;
@@ -223,6 +223,7 @@ public final class StorageManager {
         writeSoon();
     }
 
+    /* Stores one storage in the config. */
     private static void serialize(long regionId, SharedStorage storage) {
         try {
             storageConfig.set("storages." + regionId, storage.serialize());
@@ -232,6 +233,7 @@ public final class StorageManager {
         }
     }
 
+    /* Saves the storage file soon. */
     private static void writeSoon() {
         if (INSTANCE.isEnabled()) {
             INSTANCE.runAsyncTask(StorageManager::saveConfig);

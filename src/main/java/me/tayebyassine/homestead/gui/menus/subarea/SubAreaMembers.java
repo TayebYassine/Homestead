@@ -35,6 +35,7 @@ public final class SubAreaMembers {
     private static final String MENU_KEY = "sub_area_members";
     private List<RegionMember> members;
 
+    /* Creates a new SubAreaMembers instance. */
     public SubAreaMembers(Player player, Region region, SubArea subArea) {
         this.members = MemberManager.getMembersOfSubArea(subArea);
 
@@ -51,6 +52,7 @@ public final class SubAreaMembers {
                 .open(player);
     }
 
+    /* Handles the add member action. */
     private static BiConsumer<Player, InventoryClickEvent> handleAddMember(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
@@ -91,6 +93,7 @@ public final class SubAreaMembers {
         };
     }
 
+    /* Validates the member to add. */
     private static boolean validateAddMember(Player player, Region region, SubArea subArea, String message) {
         OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
@@ -116,6 +119,7 @@ public final class SubAreaMembers {
         return true;
     }
 
+    /* Handles the member click action. */
     private void handleMemberClick(Player player, Region region, SubArea subArea, PaginationMenu.ClickContext context) {
         if (context.index() >= members.size()) return;
 
@@ -137,6 +141,7 @@ public final class SubAreaMembers {
         }
     }
 
+    /* Handles the remove member action. */
     private void handleRemoveMember(Player player, Region region, SubArea subArea, RegionMember member, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
@@ -170,6 +175,7 @@ public final class SubAreaMembers {
         context.instance().setItems(getItems(player, region, subArea));
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Region region, SubArea subArea) {
         List<ItemStack> items = new ArrayList<>();
 

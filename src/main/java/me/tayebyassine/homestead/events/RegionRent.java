@@ -1,8 +1,8 @@
 package me.tayebyassine.homestead.events;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.api.events.rent.RentExpireEvent;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
 import me.tayebyassine.homestead.models.Region;
@@ -12,6 +12,7 @@ import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
+/* Periodic task that handles region rent. */
 public final class RegionRent {
     private RegionRent() {
         throw new AssertionError("Uninstantiable class");
@@ -24,6 +25,7 @@ public final class RegionRent {
         RegionPass.run(RegionRent::pass);
     }
 
+    /* Runs one pass over all rents. */
     private static void pass() {
         for (Region region : RegionManager.getAll()) {
             if (!Database.acceptsChanges()) {

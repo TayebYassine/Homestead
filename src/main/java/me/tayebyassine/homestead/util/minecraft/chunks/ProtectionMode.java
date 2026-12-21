@@ -4,18 +4,22 @@ import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.logs.Logger;
 import org.bukkit.Bukkit;
 
+/* Temporary mode that disables protection checks. */
 public final class ProtectionMode {
     private static volatile boolean ENABLED = false;
     private static volatile boolean MANUALLY_DISABLED = false;
     private static volatile boolean MANUALLY_ENABLED = false;
 
+    /* Creates a new ProtectionMode instance. */
     private ProtectionMode() {
     }
 
+    /* Checks whether protection mode is enabled. */
     public static boolean isEnabled() {
         return ENABLED;
     }
 
+    /* Sets whether protection mode is enabled. */
     public static void setEnabled(boolean value) {
         if (value) {
             MANUALLY_ENABLED = true;
@@ -25,6 +29,7 @@ public final class ProtectionMode {
         }
     }
 
+    /* Enables protection mode for a while. */
     public static void enableAutomatic() {
         if (MANUALLY_DISABLED) {
             return;
@@ -33,6 +38,7 @@ public final class ProtectionMode {
         enable();
     }
 
+    /* Enables protection mode. */
     public static void enable() {
         if (ENABLED) {
             return;
@@ -57,6 +63,7 @@ public final class ProtectionMode {
         Bukkit.broadcast("§c[HOMESTEAD] Please check the console for more details.", "homestead.commands.homesteadadmin");
     }
 
+    /* Disables protection mode. */
     public static void disable() {
         if (!Database.isImported()) {
             Logger.error("Protection mode stays enabled: the region data has not been loaded yet.");
@@ -98,6 +105,7 @@ public final class ProtectionMode {
         }
     }
 
+    /* Clears the manual override. */
     public static void clearManualOverride() {
         MANUALLY_DISABLED = false;
     }

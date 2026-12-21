@@ -12,6 +12,7 @@ import org.bukkit.command.CommandSender;
  */
 public final class CheckUpdatesSubCmd extends SubCommandBuilder {
 
+    /* Creates the check updates subcommand. */
     public CheckUpdatesSubCmd() {
         super("updates");
         setAdminPermission();
@@ -19,6 +20,7 @@ public final class CheckUpdatesSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER, CommandSenderType.CONSOLE);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Homestead.getInstance().runAsyncTask(() -> {

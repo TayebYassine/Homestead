@@ -219,6 +219,7 @@ public final class RegionChunk {
         return new Location(world, x * 16 + 8, 64, z * 16 + 8);
     }
 
+    /* Checks whether this object equals another one. */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -226,11 +227,13 @@ public final class RegionChunk {
         return this.x == other.x && this.z == other.z && this.worldId.equals(other.worldId);
     }
 
+    /* Returns the hash code of this object. */
     @Override
     public int hashCode() {
         return java.util.Objects.hash(worldId, x, z);
     }
 
+    /* Saves the changes to the cache. */
     private void update() {
         Homestead.CHUNK_CACHE.update(this);
     }

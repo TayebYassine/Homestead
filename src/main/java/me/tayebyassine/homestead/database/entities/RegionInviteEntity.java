@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.database.entities;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+/* Database entity for region invites. */
 @DatabaseTable(tableName = "region_invites")
 public final class RegionInviteEntity {
 
@@ -18,6 +19,7 @@ public final class RegionInviteEntity {
     @DatabaseField(columnName = "invitedAt")
     public long invitedAt;
 
+    /* Creates the region invite entity. */
     public RegionInviteEntity() {
     }
 }

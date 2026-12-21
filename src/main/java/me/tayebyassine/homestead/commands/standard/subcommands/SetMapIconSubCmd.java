@@ -24,6 +24,7 @@ import java.util.List;
  */
 public final class SetMapIconSubCmd extends SubCommandBuilder {
 
+    /* Creates the set map icon subcommand. */
     public SetMapIconSubCmd() {
         super("setmapicon");
         setRegionPermission("homestead.actions.regions.update.map_icon");
@@ -31,6 +32,7 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -96,6 +98,7 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

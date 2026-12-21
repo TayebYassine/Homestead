@@ -18,6 +18,7 @@ public class WarKillEvent extends APIEvent {
     private final OfflinePlayer killer;
     private final OfflinePlayer victim;
 
+    /* Creates the war kill event. */
     public WarKillEvent(@NotNull War war, @NotNull Region killerRegion, @NotNull Region victimRegion,
                         @NotNull OfflinePlayer killer, @NotNull OfflinePlayer victim) {
         this.war = war;
@@ -27,30 +28,37 @@ public class WarKillEvent extends APIEvent {
         this.victim = victim;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the war. */
     public @NotNull War getWar() {
         return war;
     }
 
+    /* Returns the killer region. */
     public @NotNull Region getKillerRegion() {
         return killerRegion;
     }
 
+    /* Returns the victim region. */
     public @NotNull Region getVictimRegion() {
         return victimRegion;
     }
 
+    /* Returns the killer. */
     public @NotNull OfflinePlayer getKiller() {
         return killer;
     }
 
+    /* Returns the victim. */
     public @NotNull OfflinePlayer getVictim() {
         return victim;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

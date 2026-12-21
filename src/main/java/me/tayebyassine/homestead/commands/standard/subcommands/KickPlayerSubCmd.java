@@ -25,6 +25,7 @@ import java.util.List;
  */
 public final class KickPlayerSubCmd extends SubCommandBuilder {
 
+    /* Creates the kick player subcommand. */
     public KickPlayerSubCmd() {
         super("kick");
         setRegionPermission("homestead.actions.regions.kick");
@@ -32,6 +33,7 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -96,6 +98,7 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

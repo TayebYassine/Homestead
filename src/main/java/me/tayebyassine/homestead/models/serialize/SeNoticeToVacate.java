@@ -12,14 +12,18 @@ public final class SeNoticeToVacate {
     private int daysToVacate;
     private boolean acknowledged;
 
-    /** Creates a new notice to vacate. */
+    /**
+     * Creates a new notice to vacate.
+     */
     public SeNoticeToVacate(long noticeAt, int daysToVacate) {
         this.noticeAt = noticeAt;
         this.daysToVacate = daysToVacate;
         this.acknowledged = false;
     }
 
-    /** Deserialize a notice from its semicolon-separated string form. */
+    /**
+     * Deserialize a notice from its semicolon-separated string form.
+     */
     public static SeNoticeToVacate deserialize(@NotNull String serialized) {
         String[] split = serialized.split(";");
 
@@ -36,51 +40,69 @@ public final class SeNoticeToVacate {
         }
     }
 
-    /** Returns the timestamp when the notice was issued. */
+    /**
+     * Returns the timestamp when the notice was issued.
+     */
     public long getNoticeAt() {
         return noticeAt;
     }
 
-    /** Sets the timestamp when the notice was issued. */
+    /**
+     * Sets the timestamp when the notice was issued.
+     */
     public void setNoticeAt(long noticeAt) {
         this.noticeAt = noticeAt;
     }
 
-    /** Returns the number of days the renter has to vacate. */
+    /**
+     * Returns the number of days the renter has to vacate.
+     */
     public int getDaysToVacate() {
         return daysToVacate;
     }
 
-    /** Sets the number of days the renter has to vacate. */
+    /**
+     * Sets the number of days the renter has to vacate.
+     */
     public void setDaysToVacate(int daysToVacate) {
         this.daysToVacate = daysToVacate;
     }
 
-    /** Calculates the absolute timestamp by which the renter must vacate. */
+    /**
+     * Calculates the absolute timestamp by which the renter must vacate.
+     */
     public long getVacateAt() {
         return noticeAt + (daysToVacate * 24L * 60 * 60 * 1000);
     }
 
-    /** Whether the renter has acknowledged the notice. */
+    /**
+     * Whether the renter has acknowledged the notice.
+     */
     public boolean isAcknowledged() {
         return acknowledged;
     }
 
-    /** Sets whether the renter has acknowledged the notice. */
+    /**
+     * Sets whether the renter has acknowledged the notice.
+     */
     public void setAcknowledged(boolean acknowledged) {
         this.acknowledged = acknowledged;
     }
 
-    /** Serialise the notice to a semicolon-separated string. */
+    /**
+     * Serialise the notice to a semicolon-separated string.
+     */
     public String serialize() {
         return String.format("%s;%s;%s", noticeAt, daysToVacate, acknowledged);
     }
 
+    /* Returns a text form of this object. */
     @Override
     public String toString() {
         return serialize();
     }
 
+    /* Checks whether this object equals another one. */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -90,6 +112,7 @@ public final class SeNoticeToVacate {
                 && this.acknowledged == other.acknowledged;
     }
 
+    /* Returns the hash code of this object. */
     @Override
     public int hashCode() {
         return java.util.Objects.hash(noticeAt, daysToVacate, acknowledged);

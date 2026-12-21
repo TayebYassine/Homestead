@@ -12,6 +12,7 @@ import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
+/* Periodic task that charges region upkeep. */
 public final class RegionUpkeep {
     private RegionUpkeep() {
         throw new AssertionError("Uninstantiable class");
@@ -24,6 +25,7 @@ public final class RegionUpkeep {
         RegionPass.run(RegionUpkeep::pass);
     }
 
+    /* Runs one pass over all regions. */
     private static void pass() {
         for (Region region : RegionManager.getAll()) {
             if (!Database.acceptsChanges()) {

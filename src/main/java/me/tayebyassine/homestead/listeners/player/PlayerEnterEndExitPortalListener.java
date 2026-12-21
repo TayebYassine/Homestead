@@ -31,6 +31,7 @@ public final class PlayerEnterEndExitPortalListener implements Listener {
 
     private static final Map<UUID, Location> LAST_LOCATIONS = new ConcurrentHashMap<>();
 
+    /* Handles the player move event. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
@@ -50,6 +51,7 @@ public final class PlayerEnterEndExitPortalListener implements Listener {
         }
     }
 
+    /* Handles the player change world event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerChangeWorld(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
@@ -86,6 +88,7 @@ public final class PlayerEnterEndExitPortalListener implements Listener {
         PlayerUtility.teleportPlayer(player, targetLocation);
     }
 
+    /* Handles the player quit event. */
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();

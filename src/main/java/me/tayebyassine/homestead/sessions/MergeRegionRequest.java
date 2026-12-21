@@ -79,6 +79,7 @@ public final class MergeRegionRequest {
         return REQUESTS.get(from.getUniqueId());
     }
 
+    /* Starts the timer. */
     private static void startTimer(Region fromRegion) {
         final long id = fromRegion.getUniqueId();
 

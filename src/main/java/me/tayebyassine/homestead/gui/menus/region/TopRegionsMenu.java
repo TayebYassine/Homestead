@@ -29,10 +29,12 @@ public final class TopRegionsMenu {
     private final boolean isPublicRegionsOnly;
     private List<Region> regions;
 
+    /* Creates the top regions menu. */
     public TopRegionsMenu(Player player, boolean isPublic) {
         this(player, isPublic, SortMode.BANK);
     }
 
+    /* Creates the top regions menu. */
     public TopRegionsMenu(Player player, boolean isPublic, SortMode sortMode) {
         this.isPublicRegionsOnly = isPublic;
 
@@ -63,6 +65,7 @@ public final class TopRegionsMenu {
         builder.build().open(player);
     }
 
+    /* Handles the region click action. */
     private void handleRegionClick(Player player, PaginationMenu.ClickContext context, SortMode sortMode) {
         if (context.index() >= regions.size()) return;
 
@@ -78,6 +81,7 @@ public final class TopRegionsMenu {
         }
     }
 
+    /* Handles the cycle sort action. */
     private BiConsumer<Player, InventoryClickEvent> handleCycleSort(Player player, SortMode sortMode) {
         return (_player, event) -> {
             if (event.isLeftClick()) {
@@ -89,6 +93,7 @@ public final class TopRegionsMenu {
         };
     }
 
+    /* Handles the toggle public action. */
     private BiConsumer<Player, InventoryClickEvent> handleTogglePublic(Player player, SortMode sortMode) {
         return (_player, event) -> {
             if (event.isLeftClick()) {
@@ -97,6 +102,7 @@ public final class TopRegionsMenu {
         };
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player) {
         List<ItemStack> items = new ArrayList<>();
 
@@ -122,6 +128,7 @@ public final class TopRegionsMenu {
         return items;
     }
 
+    /* Sorting options of the top regions menu. */
     public enum SortMode {
         BANK(1, RegionManager.RegionSorting.BANK),
         CHUNKS(2, RegionManager.RegionSorting.CHUNKS_COUNT),
@@ -132,16 +139,19 @@ public final class TopRegionsMenu {
         final int buttonId;
         final RegionManager.RegionSorting sorting;
 
+        /* Creates a new SortMode instance. */
         SortMode(int buttonId, RegionManager.RegionSorting sorting) {
             this.buttonId = buttonId;
             this.sorting = sorting;
         }
 
+        /* Returns the next option. */
         public SortMode next() {
             SortMode[] values = values();
             return values[(this.ordinal() + 1) % values.length];
         }
 
+        /* Returns the previous option. */
         public SortMode previous() {
             SortMode[] values = values();
             return values[(this.ordinal() - 1 + values.length) % values.length];

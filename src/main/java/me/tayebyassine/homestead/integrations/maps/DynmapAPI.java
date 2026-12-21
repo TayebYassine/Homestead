@@ -11,10 +11,12 @@ import org.dynmap.DynmapCommonAPIListener;
 import org.dynmap.markers.AreaMarker;
 import org.dynmap.markers.MarkerSet;
 
+/* Integration with Dynmap. */
 public final class DynmapAPI extends AbstractMapIntegration {
 
     public static MarkerSet markerSet;
 
+    /* Creates a new DynmapAPI instance. */
     public DynmapAPI(Homestead plugin) {
         super(plugin);
         try {
@@ -23,6 +25,7 @@ public final class DynmapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Clears all map markers. */
     @Override
     public void clearAllMarkers() {
         if (markerSet == null) return;
@@ -31,6 +34,7 @@ public final class DynmapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Redraws the map markers. */
     @Override
     public void update() {
         clearAllMarkers();
@@ -41,6 +45,7 @@ public final class DynmapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Adds the chunk marker. */
     public void addChunkMarker(Region region, RegionChunk chunk) {
         if (markerSet == null || region.getOwner() == null) return;
 
@@ -67,10 +72,12 @@ public final class DynmapAPI extends AbstractMapIntegration {
         areaMarker.setDescription(resolveHoverText(region, isOperator));
     }
 
+    /* Builds the marker ID. */
     private String buildMarkerId(RegionChunk chunk) {
         return "claimed_" + chunk.getWorld().getName() + "_" + chunk.getX() + "_" + chunk.getZ();
     }
 
+    /* Sets the marker set. */
     public void setMarkerSet(MarkerSet markerSet) {
         DynmapAPI.markerSet = markerSet;
     }

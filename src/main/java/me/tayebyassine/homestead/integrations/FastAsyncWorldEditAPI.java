@@ -9,6 +9,7 @@ import me.tayebyassine.homestead.logs.Logger;
 import org.bukkit.Chunk;
 import org.bukkit.World;
 
+/* Integration with FastAsyncWorldEdit. */
 public final class FastAsyncWorldEditAPI {
     /**
      * Regenerate chunks with FastAsyncWorldEdit API.
@@ -53,6 +54,7 @@ public final class FastAsyncWorldEditAPI {
         }
     }
 
+    /* Checks whether it is available. */
     public static boolean isAvailable() {
         try {
             Class.forName("com.fastasyncworldedit.core.FaweAPI");

@@ -4,6 +4,7 @@ import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+/* Database entity for regions. */
 @DatabaseTable(tableName = "regions")
 public final class RegionEntity {
 
@@ -61,6 +62,7 @@ public final class RegionEntity {
     @DatabaseField(columnName = "createdAt")
     public long createdAt;
 
+    /* Creates the region entity. */
     public RegionEntity() {
     }
 }

@@ -20,6 +20,7 @@ import java.util.List;
  */
 public final class DenyInviteSubCmd extends SubCommandBuilder {
 
+    /* Creates the deny invite subcommand. */
     public DenyInviteSubCmd() {
         super("deny");
         setRegionPermission();
@@ -27,6 +28,7 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -60,6 +62,7 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

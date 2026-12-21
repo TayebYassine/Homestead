@@ -14,9 +14,12 @@ import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-/** Sub-command ({@code /hs storage}) that opens the storage of the current region. */
+/**
+ * Sub-command ({@code /hs storage}) that opens the storage of the current region.
+ */
 public final class StorageSubCmd extends SubCommandBuilder {
 
+    /* Creates the storage subcommand. */
     public StorageSubCmd() {
         super("storage");
         setRegionPermission("homestead.actions.regions.storage");
@@ -24,6 +27,7 @@ public final class StorageSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

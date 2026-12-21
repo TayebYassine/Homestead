@@ -29,6 +29,7 @@ import java.util.List;
 public final class MemberControlFlagsMenu {
     private static final String MENU_KEY = "region_member_control_flags";
 
+    /* Creates the member control flags menu. */
     public MemberControlFlagsMenu(Player player, Region region, RegionMember member) {
         List<ItemStack> items = new ArrayList<>();
 
@@ -50,6 +51,7 @@ public final class MemberControlFlagsMenu {
                 .open(player);
     }
 
+    /* Handles the flag click action. */
     private void handleFlagClick(Player player, Region region, RegionMember member, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();

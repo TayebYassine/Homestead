@@ -1,7 +1,6 @@
 package me.tayebyassine.homestead.commands.operator.subcommands;
 
 import me.tayebyassine.homestead.commands.CommandSenderType;
-
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
@@ -24,6 +23,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
 
     private static final int MAX_RADIUS = 20;
 
+    /* Creates the claim subcommand. */
     public ClaimSubCmd() {
         super("claim");
         setAdminPermission();
@@ -31,6 +31,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -147,6 +148,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -172,6 +174,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 
+    /* Parses the radius. */
     private Integer parseRadius(Player player, String input) {
         int radius;
 

@@ -22,13 +22,16 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
+/* Sends messages to a Discord webhook. */
 public class DiscordWebhookClient {
     private final String webhookUrl;
 
+    /* Creates a new DiscordWebhookClient instance. */
     public DiscordWebhookClient(String url) {
         this.webhookUrl = url;
     }
 
+    /* Sends the content. */
     public void sendContent(@NotNull String message, Object... data) throws Exception {
         for (int i = 0; i < data.length; i++) {
             message = Formatter.applyPlaceholders(message, new Placeholder()
@@ -39,10 +42,12 @@ public class DiscordWebhookClient {
         executePost("{\"content\": \"" + escapeJson(message) + "\"}");
     }
 
+    /* Sends the content. */
     public void sendContent(@NotNull String message) throws Exception {
         executePost("{\"content\": \"" + escapeJson(message) + "\"}");
     }
 
+    /* Sends the HTTP POST request. */
     private void executePost(String jsonPayload) throws Exception {
         URL url = new URI(webhookUrl).toURL();
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -60,6 +65,7 @@ public class DiscordWebhookClient {
         connection.disconnect();
     }
 
+    /* Escapes the JSON. */
     private String escapeJson(String input) {
         if (input == null) return "";
         return input
@@ -70,14 +76,17 @@ public class DiscordWebhookClient {
                 .replace("\t", "\\t");
     }
 
+    /* Returns the event enabled. */
     public boolean getEventEnabled(String eventName) {
         return Resources.<ConfigFile>get(ResourceType.Config).isDiscordEventEnabled(eventName);
     }
 
+    /* Returns the event message. */
     public String getEventMessage(String eventName) {
         return Resources.<ConfigFile>get(ResourceType.Config).getDiscordEventMessage(eventName);
     }
 
+    /* Calls the Discord webhook for the event. */
     public void callEventDiscordWebhook(APIEvent event) {
         try {
             switch (event) {

@@ -1,8 +1,8 @@
 package me.tayebyassine.homestead.gui;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.api.events.menu.*;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.gui.helpers.MenuTitles;
 import me.tayebyassine.homestead.util.java.Formatter;
@@ -53,6 +53,7 @@ public class PaginationMenu implements Listener {
     private boolean pageChanged = false;
     private Player viewer;
 
+    /* Creates the pagination menu. */
     private PaginationMenu(Builder builder) {
         this.plugin = Homestead.getInstance();
         this.title = builder.title;
@@ -188,10 +189,12 @@ public class PaginationMenu implements Listener {
         return (int) Math.ceil((double) items.size() / getButtonsPerPage());
     }
 
+    /* Returns the buttons per page. */
     private int getButtonsPerPage() {
         return itemsPerPage > 0 ? itemsPerPage : contentSize;
     }
 
+    /* Rebuilds the menu items. */
     private void refresh() {
         InventoryManager.unregister(viewer);
         Inventory newInventory = createPage(currentPage);
@@ -201,6 +204,7 @@ public class PaginationMenu implements Listener {
         plugin.runSyncTaskLater(() -> pageChanged = false, 1);
     }
 
+    /* Creates one page of items. */
     private Inventory createPage(int page) {
         Inventory inv = Bukkit.createInventory(null, size,
                 ColorTranslator.translate(Formatter.formatPaginationMenuTitle(title, page + 1, getTotalPages())));
@@ -364,6 +368,7 @@ public class PaginationMenu implements Listener {
         }
     }
 
+    /* Builder for pagination menus. */
     public static final class Builder {
         private final int size;
         private final Map<Integer, BiConsumer<Player, InventoryClickEvent>> bottomRowActions = new HashMap<>();
@@ -380,10 +385,12 @@ public class PaginationMenu implements Listener {
         private ItemStack filler;
         private BooleanSupplier requirement = () -> true;
 
+        /* Creates a new builder for Builder. */
         private Builder(String menuKey, int size) {
             this(menuKey, null, size);
         }
 
+        /* Creates a new builder for Builder. */
         private Builder(String menuKey, Placeholder placeholder, int size) {
             if (size % 9 != 0 || size < 36) {
                 throw new IllegalArgumentException("Inventory size must be a multiple of 9 and at least 36.");

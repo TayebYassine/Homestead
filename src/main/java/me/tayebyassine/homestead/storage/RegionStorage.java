@@ -1,48 +1,62 @@
 package me.tayebyassine.homestead.storage;
 
+import me.tayebyassine.homestead.gui.helpers.MenuButtons;
+import me.tayebyassine.homestead.gui.helpers.MenuTitles;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.gui.helpers.MenuButtons;
-import me.tayebyassine.homestead.gui.helpers.MenuTitles;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.entity.Player;
 
-/** High-level, region-aware facade for the storage system. */
+/**
+ * High-level, region-aware facade for the storage system.
+ */
 public final class RegionStorage {
 
     private RegionStorage() {
         throw new AssertionError("Uninstantiable class");
     }
 
-    /** Checks whether the given region has a storage. */
+    /**
+     * Checks whether the given region has a storage.
+     */
     public static boolean hasStorage(Region region) {
         return StorageManager.hasStorage(region.getUniqueId());
     }
 
-    /** Returns the storage for the given region, loading it from disk if necessary. */
+    /**
+     * Returns the storage for the given region, loading it from disk if necessary.
+     */
     public static SharedStorage getStorage(Region region) {
         return StorageManager.getStorage(region.getUniqueId());
     }
 
-    /** Returns the current storage size (slot count) for the given region. */
+    /**
+     * Returns the current storage size (slot count) for the given region.
+     */
     public static int getStorageSize(Region region) {
         SharedStorage storage = StorageManager.getExistingStorage(region.getUniqueId());
         return storage != null ? storage.getSize() : 0;
     }
 
-    /** Creates a new storage for the given region. */
+    /**
+     * Creates a new storage for the given region.
+     */
     public static SharedStorage createStorage(Region region, int size) {
         return StorageManager.createStorage(region.getUniqueId(), size);
     }
 
-    /** Deletes the storage for the given region. */
+    /**
+     * Deletes the storage for the given region.
+     */
     public static void deleteStorage(Region region) {
         StorageManager.deleteStorage(region.getUniqueId());
     }
 
-    /** Upgrade the storage for the given region to a larger size. */
+    /**
+     * Upgrade the storage for the given region to a larger size.
+     */
     public static boolean upgradeStorage(Region region, int newSize) {
         long regionId = region.getUniqueId();
         SharedStorage existing = StorageManager.getExistingStorage(regionId);
@@ -60,7 +74,9 @@ public final class RegionStorage {
         return true;
     }
 
-    /** Checks whether the given player can access the region's storage. */
+    /**
+     * Checks whether the given player can access the region's storage.
+     */
     public static boolean canAccess(Region region, Player player) {
         if (PlayerUtility.isOperator(player)) return true;
 
@@ -69,7 +85,9 @@ public final class RegionStorage {
         return MemberManager.isMemberOfRegion(region, player);
     }
 
-    /** Open the region's storage for the given player. */
+    /**
+     * Open the region's storage for the given player.
+     */
     public static void openStorage(Region region, Player player) {
         if (!canAccess(region, player)) {
             return;

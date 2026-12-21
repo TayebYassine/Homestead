@@ -26,10 +26,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/* Integration with Pl3xMap. */
 public final class Pl3xMapAPI extends AbstractMapIntegration {
 
     private final Map<World, SimpleLayer> layers = new HashMap<>();
 
+    /* Creates a new Pl3xMapAPI instance. */
     public Pl3xMapAPI(Homestead plugin) {
         super(plugin);
         try {
@@ -38,6 +40,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Clears all map markers. */
     @Override
     public void clearAllMarkers() {
         for (SimpleLayer layer : layers.values()) {
@@ -45,6 +48,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Redraws the map markers. */
     @Override
     public void update() {
         clearAllMarkers();
@@ -55,6 +59,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Adds the chunk marker. */
     public void addChunkMarker(Region region, RegionChunk chunk) {
         if (region.getOwner() == null) return;
 
@@ -74,6 +79,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Returns the map layer, or creates it when missing. */
     private SimpleLayer getOrCreateLayer(World world) {
         if (world == null) return null;
 
@@ -96,6 +102,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
         return layer;
     }
 
+    /* Adds the chunk visuals. */
     private void addChunkVisuals(SimpleLayer layer, RegionChunk chunk, String hoverText,
                                  int chunkColor, Region region) {
         boolean north = !isNeighborClaimed(region, chunk, GeoDirection.NORTH);
@@ -110,6 +117,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
         if (west) addBorderLine(layer, chunk, GeoDirection.WEST, chunkColor);
     }
 
+    /* Adds the fill rectangle. */
     private void addFillRectangle(SimpleLayer layer, RegionChunk chunk, String hoverText, int chunkColor) {
         String markerId = "fill_" + chunk.getX() + "_" + chunk.getZ();
         Point p1 = Point.of(chunk.getX() * 16, chunk.getZ() * 16);
@@ -128,6 +136,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
         layer.addMarker(rect);
     }
 
+    /* Adds the border line. */
     private void addBorderLine(SimpleLayer layer, RegionChunk chunk, GeoDirection side, int color) {
         int x = chunk.getX(), z = chunk.getZ();
         String markerId = "border_" + x + "_" + z + "_" + side;
@@ -164,6 +173,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
         layer.addMarker(line);
     }
 
+    /* Adds the region icon. */
     private void addRegionIcon(SimpleLayer layer, Region region, String hoverText) {
         if (region.getLocation() == null) return;
 
@@ -195,6 +205,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Checks whether the chunk holds the region home. */
     private boolean isHomeChunk(Region region, RegionChunk chunk) {
         if (region.getLocation() == null) return false;
 

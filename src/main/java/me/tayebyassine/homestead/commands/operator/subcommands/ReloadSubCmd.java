@@ -1,10 +1,10 @@
 package me.tayebyassine.homestead.commands.operator.subcommands;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -15,6 +15,7 @@ import org.bukkit.command.CommandSender;
  */
 public final class ReloadSubCmd extends SubCommandBuilder {
 
+    /* Creates the reload subcommand. */
     public ReloadSubCmd() {
         super("reload");
         setAdminPermission();
@@ -22,6 +23,7 @@ public final class ReloadSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER, CommandSenderType.CONSOLE);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Homestead instance = Homestead.getInstance();

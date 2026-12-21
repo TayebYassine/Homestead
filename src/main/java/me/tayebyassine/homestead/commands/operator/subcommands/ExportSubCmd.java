@@ -18,6 +18,7 @@ import java.util.List;
  */
 public final class ExportSubCmd extends SubCommandBuilder {
 
+    /* Creates the export subcommand. */
     public ExportSubCmd() {
         super("export");
         setAdminPermission();
@@ -25,6 +26,7 @@ public final class ExportSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.CONSOLE);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         if (args.length < 1) {
@@ -64,6 +66,7 @@ public final class ExportSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Exports the value. */
     private void export(Driver provider) {
         try {
             Database instance = new Database(provider);
@@ -88,6 +91,7 @@ public final class ExportSubCmd extends SubCommandBuilder {
         }
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         List<String> suggestions = new ArrayList<>();

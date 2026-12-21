@@ -21,11 +21,7 @@ import me.tayebyassine.homestead.listeners.borders.BorderBreakListener;
 import me.tayebyassine.homestead.listeners.borders.GlowEntityEntitiesLoadListener;
 import me.tayebyassine.homestead.listeners.entities.ItemTransportingEntityValidateTargetListener;
 import me.tayebyassine.homestead.listeners.player.*;
-import me.tayebyassine.homestead.listeners.protection.BlockProtectionHandler;
-import me.tayebyassine.homestead.listeners.protection.EntityProtectionHandler;
-import me.tayebyassine.homestead.listeners.protection.EntityPushListener;
-import me.tayebyassine.homestead.listeners.protection.InventoryProtectionHandler;
-import me.tayebyassine.homestead.listeners.protection.PlayerActionHandler;
+import me.tayebyassine.homestead.listeners.protection.*;
 import me.tayebyassine.homestead.listeners.selection.SelectionToolListener;
 import me.tayebyassine.homestead.listeners.signs.CustomSignsListener;
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
@@ -75,7 +71,9 @@ public class Homestead extends JavaPlugin {
     private static final String VERSION = "6.1.0.0";
     private static final boolean SNAPSHOT = false;
     private static final List<String> MC_VERSIONS = List.of("26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1");
-
+    private static final ReentrantLock STORING = new ReentrantLock();
+    // After how many seconds a failed export is tried again, then at the interval. Guarded by STORING.
+    private static final int[] RETRY_SECONDS = {10, 30};
     public static RegionCache REGION_CACHE;
     public static RegionMemberCache MEMBER_CACHE;
     public static RegionBanCache BAN_CACHE;
@@ -88,7 +86,6 @@ public class Homestead extends JavaPlugin {
     public static WarsCache WAR_CACHE;
     public static SubAreasCache SUBAREA_CACHE;
     public static LevelsCache LEVEL_CACHE;
-
     public static volatile Database DATABASE;
     public static Vault VAULT;
     /**
@@ -101,10 +98,6 @@ public class Homestead extends JavaPlugin {
     private static boolean IS_PAPER = false;
     private static long STARTED_AT;
     private static TaskHandle MOVE_CHECK_TASK;
-    private static final ReentrantLock STORING = new ReentrantLock();
-
-    // After how many seconds a failed export is tried again, then at the interval. Guarded by STORING.
-    private static final int[] RETRY_SECONDS = {10, 30};
     private int failedExports = 0;
 
     /**
@@ -898,6 +891,7 @@ public class Homestead extends JavaPlugin {
         }
     }
 
+    /* Lazily creates the shared snowflake generator. */
     private static class SnowflakeHolder {
         static final SnowflakeGenerator INSTANCE = new SnowflakeGenerator();
     }

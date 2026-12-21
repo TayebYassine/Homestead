@@ -36,6 +36,7 @@ public final class InvitedPlayersMenu {
     private static final String MENU_KEY = "region_invited_players";
     private List<RegionInvite> invites;
 
+    /* Creates the invited players menu. */
     public InvitedPlayersMenu(Player player, Region region) {
         this.invites = InviteManager.getInvitesOfRegion(region);
 
@@ -53,6 +54,7 @@ public final class InvitedPlayersMenu {
                 .open(player);
     }
 
+    /* Handles the invite player action. */
     private static BiConsumer<Player, InventoryClickEvent> handleInvitePlayer(Player player, Region region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
@@ -102,6 +104,7 @@ public final class InvitedPlayersMenu {
         };
     }
 
+    /* Handles the clear invites action. */
     private static BiConsumer<Player, InventoryClickEvent> handleClearInvites(Player player, Region region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
@@ -133,6 +136,7 @@ public final class InvitedPlayersMenu {
         };
     }
 
+    /* Validates the invite. */
     private static boolean validateInvite(Player player, Region region, String message) {
         OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
@@ -173,6 +177,7 @@ public final class InvitedPlayersMenu {
         return true;
     }
 
+    /* Handles the invite click action. */
     private void handleInviteClick(Player player, Region region, PaginationMenu.ClickContext context) {
         if (context.index() >= invites.size()) return;
 
@@ -190,6 +195,7 @@ public final class InvitedPlayersMenu {
         context.instance().setItems(getItems(player, region));
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Region region) {
         List<ItemStack> items = new ArrayList<>();
 

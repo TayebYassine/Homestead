@@ -21,6 +21,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
  * region invites, when the feature is enabled in the configuration.
  */
 public final class PlayerJoinListener implements Listener {
+    /* Handles the player join event. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();

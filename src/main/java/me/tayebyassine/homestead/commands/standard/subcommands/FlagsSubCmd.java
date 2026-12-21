@@ -38,6 +38,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     private static final List<String> ALLOW_INPUTS = List.of("1", "t", "true", "allow");
     private static final List<String> DENY_INPUTS = List.of("0", "f", "false", "deny");
 
+    /* Creates the flags subcommand. */
     public FlagsSubCmd() {
         super("flags");
         setRegionPermission();
@@ -45,6 +46,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -74,6 +76,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -110,6 +113,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 
+    /* Handles the member flags action. */
     private void handleMemberFlags(Player player, Region region, String[] args) {
         if (!checkPermission(player, region, "homestead.actions.regions.update.flags.members", ControlFlag.SET_MEMBER_FLAGS)) {
             return;
@@ -156,6 +160,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
                 flagInput, member.getPlayerName(), Formatter.getFlagState(newState));
     }
 
+    /* Handles the global flags action. */
     private void handleGlobalFlags(Player player, Region region, String[] args) {
         if (!checkPermission(player, region, "homestead.actions.regions.update.flags.global", ControlFlag.SET_GLOBAL_FLAGS)) {
             return;
@@ -183,6 +188,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
                 flagInput, region.getName(), Formatter.getFlagState(newState));
     }
 
+    /* Handles the world flags action. */
     private void handleWorldFlags(Player player, Region region, String[] args) {
         if (!checkPermission(player, region, "homestead.actions.regions.update.flags.world", ControlFlag.SET_WORLD_FLAGS)) {
             return;
@@ -216,6 +222,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
                 flagInput, region.getName(), Formatter.getFlagState(newState));
     }
 
+    /* Checks the permission. */
     private boolean checkPermission(Player player, Region region, String permission, ControlFlag flag) {
         if (!player.hasPermission(permission)) {
             // TODO remove this in the future
@@ -226,6 +233,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         return PlayerUtility.hasControlPermissionFlag(region, player, flag, true);
     }
 
+    /* Resolves the target. */
     private OfflinePlayer resolveTarget(Player player, String targetName) {
         OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
 
@@ -236,10 +244,12 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         return target;
     }
 
+    /* Checks whether the player can modify member flags. */
     private boolean canModifyMemberFlags(Player player, Region region, OfflinePlayer target) {
         return PlayerUtility.isOperator(player) || region.isOwner(player) || !PlayerUtility.equals(player, target);
     }
 
+    /* Checks whether the player flag is valid. */
     private boolean isValidPlayerFlag(Player player, String flagInput) {
         if (!PlayerFlag.getFlags().contains(flagInput)) {
             Messages.send(player, "commands.flags.8");
@@ -249,6 +259,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         return isFlagEnabled(player, flagInput);
     }
 
+    /* Checks whether the world flag is valid. */
     private boolean isValidWorldFlag(Player player, String flagInput) {
         if (!WorldFlag.getFlags().contains(flagInput)) {
             Messages.send(player, "commands.flags.8");
@@ -258,6 +269,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         return isFlagEnabled(player, flagInput);
     }
 
+    /* Checks whether the flag is enabled. */
     private boolean isFlagEnabled(Player player, String flagInput) {
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagInput)) {
             Messages.send(player, "commands.flags.9");
@@ -267,6 +279,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Toggles the flag. */
     private boolean toggleFlag(long currentFlags, long flag, String[] args, int stateIndex) {
         boolean currentState = FlagCalculator.isFlagSet(currentFlags, flag);
 
@@ -285,10 +298,12 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         return !currentState;
     }
 
+    /* Applies the flag. */
     private long applyFlag(long flags, long flag, boolean set) {
         return set ? FlagCalculator.addFlag(flags, flag) : FlagCalculator.removeFlag(flags, flag);
     }
 
+    /* Returns the member names. */
     private List<String> getMemberNames(Player player) {
         List<String> names = new ArrayList<>();
 

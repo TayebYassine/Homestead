@@ -18,38 +18,46 @@ public class BanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEven
     private final String reason;
     private boolean cancelled = false;
 
+    /* Creates the ban player event. */
     public BanPlayerEvent(@NotNull Region region, @NotNull OfflinePlayer target, String reason) {
         this.region = region;
         this.target = target;
         this.reason = reason;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the banned player. */
     public @NotNull OfflinePlayer getBannedPlayer() {
         return target;
     }
 
+    /* Returns the reason. */
     public @Nullable String getReason() {
         return reason;
     }
 
+    /* Checks whether the event is cancelled. */
     @Override
     public boolean isCancelled() {
         return cancelled;
     }
 
+    /* Sets whether the event is cancelled. */
     @Override
     public void setCancelled(boolean cancel) {
         this.cancelled = cancel;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

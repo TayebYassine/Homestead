@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
  */
 public final class AutoSubCmd extends SubCommandBuilder {
 
+    /* Creates the auto subcommand. */
     public AutoSubCmd() {
         super("auto");
         setRegionPermission(
@@ -24,6 +25,7 @@ public final class AutoSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

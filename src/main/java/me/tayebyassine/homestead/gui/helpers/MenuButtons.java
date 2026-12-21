@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
  * configuration.
  */
 public final class MenuButtons {
+    /* Creates a new MenuButtons instance. */
     private MenuButtons() {
     }
 

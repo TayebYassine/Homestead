@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/* Formats text, time and numbers. */
 public final class Formatter {
     /**
      * Applys placeholders to a string.
@@ -30,6 +31,7 @@ public final class Formatter {
         return applyPlaceholders(string, replacements);
     }
 
+    /* Applies the placeholders. */
     private static String applyPlaceholders(String string, Map<String, String> replacements) {
         if (string == null) {
             return "NULL";
@@ -120,6 +122,7 @@ public final class Formatter {
         return getStarColor(rate) + star.repeat(rate);
     }
 
+    /* Returns the star color. */
     private static String getStarColor(int rate) {
         return Resources.<LanguageFile>get(ResourceType.Language).getVariableStarColor(rate);
     }
@@ -207,10 +210,12 @@ public final class Formatter {
         );
     }
 
+    /* Returns the player minutes. */
     private static long getPlayerMinutes(OfflinePlayer player) {
         return player.getStatistic(Statistic.PLAY_ONE_MINUTE) / (20L * 60L);
     }
 
+    /* Formats the pagination menu title. */
     public static String formatPaginationMenuTitle(String title, int currentPage, int totalPages) {
         return applyPlaceholders(
                 Resources.<LanguageFile>get(ResourceType.Language).getFormatterGuiPaginationTitle(),
@@ -315,30 +320,37 @@ public final class Formatter {
                 .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterWarRegionsJoining()));
     }
 
+    /* Returns the text for an empty value. */
     public static String getNone() {
         return Resources.<LanguageFile>get(ResourceType.Language).getVariableNone();
     }
 
+    /* Returns the text for an unknown value. */
     public static String getNA() {
         return Resources.<LanguageFile>get(ResourceType.Language).getVariableNa();
     }
 
+    /* Returns the text for a permanent value. */
     public static String getPermanent() {
         return Resources.<LanguageFile>get(ResourceType.Language).getVariablePermanent();
     }
 
+    /* Returns the text for a never value. */
     public static String getNever() {
         return Resources.<LanguageFile>get(ResourceType.Language).getVariableNever();
     }
 
+    /* Returns the text for a boolean value. */
     public static String getBoolean(boolean value) {
         return value ? Resources.<LanguageFile>get(ResourceType.Language).getVariableIsTrue() : Resources.<LanguageFile>get(ResourceType.Language).getVariableIsFalse();
     }
 
+    /* Returns the text for a toggle value. */
     public static String getToggle(boolean value) {
         return value ? Resources.<LanguageFile>get(ResourceType.Language).getVariableIsEnabled() : Resources.<LanguageFile>get(ResourceType.Language).getVariableIsDisabled();
     }
 
+    /* Returns the flag state. */
     public static String getFlagState(boolean value) {
         return value ? Resources.<LanguageFile>get(ResourceType.Language).getVariableFlagSet() : Resources.<LanguageFile>get(ResourceType.Language).getVariableFlagUnset();
     }

@@ -27,6 +27,7 @@ import java.util.List;
 public final class GlobalPlayerFlagsMenu {
     private static final String MENU_KEY = "region_global_player_flags";
 
+    /* Creates the global player flags menu. */
     public GlobalPlayerFlagsMenu(Player player, Region region) {
         List<ItemStack> flagItems = new ArrayList<>();
 
@@ -48,6 +49,7 @@ public final class GlobalPlayerFlagsMenu {
         gui.open(player);
     }
 
+    /* Handles the flag click action. */
     private void handleFlagClick(Player player, Region region, PaginationMenu.ClickContext context) {
         if (!context.event().isLeftClick()) return;
 

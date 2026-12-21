@@ -20,6 +20,7 @@ import java.util.List;
  */
 public final class AcceptInviteSubCmd extends SubCommandBuilder {
 
+    /* Creates the accept invite subcommand. */
     public AcceptInviteSubCmd() {
         super("accept");
         setRegionPermission();
@@ -27,6 +28,7 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -76,6 +78,7 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

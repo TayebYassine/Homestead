@@ -10,6 +10,7 @@ import me.tayebyassine.homestead.util.java.Placeholder;
  * Resolves menu titles from the YAML configuration.
  */
 public final class MenuTitles {
+    /* Creates a new MenuTitles instance. */
     private MenuTitles() {
     }
 
@@ -20,6 +21,7 @@ public final class MenuTitles {
         return Resources.<MenusFile>get(ResourceType.Menus).getMenuTitle(menuKey);
     }
 
+    /* Returns the title. */
     public static String getTitle(String menuKey, Placeholder placeholder) {
         return Formatter.applyPlaceholders(getTitle(menuKey), placeholder);
     }

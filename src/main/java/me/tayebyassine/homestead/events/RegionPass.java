@@ -12,12 +12,13 @@ public final class RegionPass {
     private static final ReentrantLock RUNNING = new ReentrantLock(true);
 
     // How long a stop waits.
-    private static long waitMillis = 10_000L;
+    private static final long waitMillis = 10_000L;
 
     private RegionPass() {
         throw new AssertionError("Uninstantiable class");
     }
 
+    /* Runs the pass on the server thread. */
     public static void run(Runnable pass) {
         RUNNING.lock();
         try {

@@ -40,6 +40,7 @@ public class Vault {
     private EconomyProvider economy;
     private PermissionsProvider permissions;
 
+    /* Creates a new Vault instance. */
     public Vault(Homestead plugin) {
         if (isVaultUnlockedDetected()) {
             this.vaultUnlockedProvider = new VaultUnlockedProvider(plugin);
@@ -58,10 +59,12 @@ public class Vault {
         }
     }
 
+    /* Checks whether VaultUnlocked is available. */
     public static boolean isVaultUnlockedDetected() {
         return IS_VAULTUNLOCKED_DETECTED;
     }
 
+    /* Sets up the economy provider. */
     public boolean setupEconomy() {
         if (vaultUnlockedProvider != null && vaultUnlockedProvider.setupEconomy()) {
             economy = vaultUnlockedProvider;
@@ -81,6 +84,7 @@ public class Vault {
         return false;
     }
 
+    /* Sets up the permissions provider. */
     public boolean setupPermissions() {
         if (vaultUnlockedProvider != null && vaultUnlockedProvider.setupPermissions()) {
             permissions = vaultUnlockedProvider;
@@ -100,18 +104,22 @@ public class Vault {
         return false;
     }
 
+    /* Returns the economy. */
     public EconomyProvider getEconomy() {
         return economy;
     }
 
+    /* Returns the permissions. */
     public PermissionsProvider getPermissions() {
         return permissions;
     }
 
+    /* Checks whether the economy is ready. */
     public boolean isEconomyReady() {
         return getEconomy() != null;
     }
 
+    /* Checks whether the permissions provider is ready. */
     public boolean isPermissionsReady() {
         return getPermissions() != null;
     }

@@ -30,6 +30,7 @@ import java.util.List;
 public final class SubAreaFlagsMenu {
     private static final String MENU_KEY = "sub_area_flags";
 
+    /* Creates the sub area flags menu. */
     public SubAreaFlagsMenu(Player player, Region region, SubArea subArea) {
         List<ItemStack> items = new ArrayList<>();
 
@@ -50,6 +51,7 @@ public final class SubAreaFlagsMenu {
                 .open(player);
     }
 
+    /* Handles the flag click action. */
     private void handleFlagClick(Player player, Region region, SubArea subArea, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null || SubAreaManager.findSubArea(subArea.getUniqueId()) == null) {
             player.closeInventory();

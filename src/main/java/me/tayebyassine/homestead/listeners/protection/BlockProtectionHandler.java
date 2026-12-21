@@ -34,6 +34,28 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
     private static final int[][] LIGHTNING_REACH = {{0, 0}, {4, 4}, {4, -4}, {-4, 4}, {-4, -4}};
 
+    /**
+     * Takes every block out of a list that stands in a claim of another land than the source.
+     */
+    private static void keepInSameLand(List<BlockState> blocks, RegionChunk source) {
+        blocks.removeIf(state -> {
+            RegionChunk land = land(state.getBlock());
+            return land != null && !sameLand(source, land);
+        });
+    }
+
+    /**
+     * Where an entity came into the world, or {@code null} before that and on servers that do not remember it.
+     */
+    private static Location origin(Entity entity) {
+        try {
+            return entity.getOrigin();
+        } catch (NoSuchMethodError e) {
+            return null;
+        }
+    }
+
+    /* Handles the block place event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
         Block block = event.getBlock();
@@ -54,6 +76,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         checkOtherHalf(event.getPlayer(), block, cancel);
     }
 
+    /* Handles the block break event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
@@ -63,6 +86,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
                 PlayerFlag.BREAK_BLOCKS, cancel);
     }
 
+    /* Handles the block ignite event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockIgnite(BlockIgniteEvent event) {
         Player player = event.getPlayer();
@@ -78,6 +102,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         checkPlayerFlag(player, chunk, location, PlayerFlag.IGNITE, cancel);
     }
 
+    /* Handles the block spread event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockSpread(BlockSpreadEvent event) {
         Chunk chunk = event.getBlock().getLocation().getChunk();
@@ -102,6 +127,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         }
     }
 
+    /* Handles the block grow event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockGrow(BlockGrowEvent event) {
         Chunk chunk = event.getBlock().getLocation().getChunk();
@@ -110,6 +136,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         checkWorldFlag(chunk, WorldFlag.PLANT_GROWTH, cancel);
     }
 
+    /* Handles the block burn event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBurn(BlockBurnEvent event) {
         Chunk chunk = event.getBlock().getLocation().getChunk();
@@ -118,6 +145,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         checkWorldFlag(chunk, WorldFlag.FIRE_SPREAD, cancel);
     }
 
+    /* Handles the block fade event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockFade(BlockFadeEvent event) {
         Material blockType = event.getBlock().getType();
@@ -131,6 +159,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         }
     }
 
+    /* Handles the leaves decay event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onLeavesDecay(LeavesDecayEvent event) {
         Chunk chunk = event.getBlock().getLocation().getChunk();
@@ -139,6 +168,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         checkWorldFlag(chunk, WorldFlag.LEAVES_DECAY, cancel);
     }
 
+    /* Handles the tree grow event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTreeGrow(StructureGrowEvent event) {
         Chunk chunk = event.getLocation().getChunk();
@@ -148,16 +178,19 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         keepInSameLand(event.getBlocks(), land(event.getLocation()));
     }
 
+    /* Handles the fertilize event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onFertilize(BlockFertilizeEvent event) {
         keepInSameLand(event.getBlocks(), land(event.getBlock()));
     }
 
+    /* Handles the sponge absorb event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSpongeAbsorb(SpongeAbsorbEvent event) {
         keepInSameLand(event.getBlocks(), land(event.getBlock()));
     }
 
+    /* Handles the portal pair event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPortalPair(PortalCreateEvent event) {
         // The portal on the other side is built by the game, over whatever stands there.
@@ -178,16 +211,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         }
     }
 
-    /**
-     * Takes every block out of a list that stands in a claim of another land than the source.
-     */
-    private static void keepInSameLand(List<BlockState> blocks, RegionChunk source) {
-        blocks.removeIf(state -> {
-            RegionChunk land = land(state.getBlock());
-            return land != null && !sameLand(source, land);
-        });
-    }
-
+    /* Handles the falling block land event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onFallingBlockLand(EntityChangeBlockEvent event) {
         Location start = event.getEntity() instanceof FallingBlock ? origin(event.getEntity()) : null;
@@ -202,17 +226,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         }
     }
 
-    /**
-     * Where an entity came into the world, or {@code null} before that and on servers that do not remember it.
-     */
-    private static Location origin(Entity entity) {
-        try {
-            return entity.getOrigin();
-        } catch (NoSuchMethodError e) {
-            return null;
-        }
-    }
-
+    /* Handles the liquid flow event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onLiquidFlow(BlockFromToEvent event) {
         Block from = event.getBlock();
@@ -237,6 +251,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         }
     }
 
+    /* Handles the piston extend event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPistonExtend(BlockPistonExtendEvent event) {
         Block head = event.getBlock().getRelative(event.getDirection());
@@ -247,6 +262,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         }
     }
 
+    /* Handles the piston retract event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPistonRetract(BlockPistonRetractEvent event) {
         // The direction is the one the blocks move in, towards the piston.
@@ -271,6 +287,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         return true;
     }
 
+    /* Handles the dispense event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDispense(BlockDispenseEvent event) {
         Block block = event.getBlock();
@@ -281,6 +298,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         }
     }
 
+    /* Handles the block explode event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
         Block block = event.getBlock();
@@ -289,6 +307,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         keepClaimedBlocks(event.blockList(), land(block), WorldFlag.EXPLOSION_DAMAGE);
     }
 
+    /* Handles the TNT prime event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTntPrime(TNTPrimeEvent event) {
         Block block = event.getBlock();
@@ -314,6 +333,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         }
     }
 
+    /* Handles the trident lightning event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTridentLightning(LightningStrikeEvent event) {
         Player player = event.getLightning().getCausingPlayer();
@@ -331,6 +351,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
         }
     }
 
+    /* Handles the snow golem trail event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSnowGolemTrail(EntityBlockFormEvent event) {
         if (!(event.getEntity() instanceof Snowman)) {

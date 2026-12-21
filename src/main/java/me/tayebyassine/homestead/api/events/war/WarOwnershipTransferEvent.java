@@ -17,6 +17,7 @@ public class WarOwnershipTransferEvent extends APIEvent {
     private final OfflinePlayer oldOwner;
     private final OfflinePlayer newOwner;
 
+    /* Creates the war ownership transfer event. */
     public WarOwnershipTransferEvent(@NotNull War war, @NotNull Region region,
                                      @NotNull OfflinePlayer oldOwner, @NotNull OfflinePlayer newOwner) {
         this.war = war;
@@ -25,26 +26,32 @@ public class WarOwnershipTransferEvent extends APIEvent {
         this.newOwner = newOwner;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the war. */
     public @NotNull War getWar() {
         return war;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the old owner. */
     public @NotNull OfflinePlayer getOldOwner() {
         return oldOwner;
     }
 
+    /* Returns the new owner. */
     public @NotNull OfflinePlayer getNewOwner() {
         return newOwner;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

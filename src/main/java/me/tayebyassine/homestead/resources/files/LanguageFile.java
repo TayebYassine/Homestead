@@ -12,10 +12,12 @@ import java.util.List;
  */
 public final class LanguageFile extends ResourceFile {
 
+    /* Creates a new LanguageFile instance. */
     public LanguageFile(File file) throws FileNotFoundException {
         super(file);
     }
 
+    /* Returns the string value. */
     @Override
     public String getString(String path) {
         return getString(path, "NULL @ " + path);

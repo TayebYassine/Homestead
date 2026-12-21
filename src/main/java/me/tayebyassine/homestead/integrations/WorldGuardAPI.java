@@ -8,7 +8,9 @@ import me.tayebyassine.homestead.logs.Logger;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 
+/* Integration with WorldGuard. */
 public final class WorldGuardAPI {
+    /* Checks whether the chunk is inside a WorldGuard region. */
     public static boolean isChunkInRegion(Chunk chunk) {
         if (!isAvailable()) {
             Logger.debug(Logger.PredefinedMessage.WORLDGUARD_PLUGIN_NOT_FOUND);
@@ -51,6 +53,7 @@ public final class WorldGuardAPI {
         return false;
     }
 
+    /* Checks whether it is available. */
     public static boolean isAvailable() {
         try {
             Class.forName("com.sk89q.worldguard.WorldGuard");
@@ -60,6 +63,7 @@ public final class WorldGuardAPI {
         }
     }
 
+    /* Returns the plugin instance. */
     public static com.sk89q.worldguard.WorldGuard getInstance() {
         return com.sk89q.worldguard.WorldGuard.getInstance();
     }

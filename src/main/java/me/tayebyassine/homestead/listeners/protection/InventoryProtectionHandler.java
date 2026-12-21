@@ -19,6 +19,7 @@ import org.bukkit.inventory.InventoryHolder;
  */
 public final class InventoryProtectionHandler extends ProtectionHandler implements Listener {
 
+    /* Handles the inventory instance of entity open event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInventoryInstanceOfEntityOpen(InventoryOpenEvent event) {
         InventoryHolder holder = event.getInventory().getHolder();
@@ -42,6 +43,7 @@ public final class InventoryProtectionHandler extends ProtectionHandler implemen
         }
     }
 
+    /* Handles the player take lectern book event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerTakeLecternBook(PlayerTakeLecternBookEvent event) {
         Lectern lectern = event.getLectern();

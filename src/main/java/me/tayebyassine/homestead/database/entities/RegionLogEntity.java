@@ -4,6 +4,7 @@ import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+/* Database entity for region logs. */
 @DatabaseTable(tableName = "region_logs")
 public final class RegionLogEntity {
 
@@ -25,6 +26,7 @@ public final class RegionLogEntity {
     @DatabaseField(columnName = "read")
     public boolean read;
 
+    /* Creates the region log entity. */
     public RegionLogEntity() {
     }
 }

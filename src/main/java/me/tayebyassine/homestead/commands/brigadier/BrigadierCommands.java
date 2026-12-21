@@ -21,6 +21,7 @@ public final class BrigadierCommands {
         registerAdminCommand();
     }
 
+    /* Registers the region command. */
     private void registerRegionCommand() {
         BrigadierCommandBuilder.create("region")
                 .literalSub("auto").end()
@@ -219,6 +220,7 @@ public final class BrigadierCommands {
                 .register(commodore);
     }
 
+    /* Registers the default commands. */
     private void registerDefaultCommands() {
         BrigadierCommandBuilder.create("claim")
                 .literalSub("radius")
@@ -230,6 +232,7 @@ public final class BrigadierCommands {
                 .register(commodore);
     }
 
+    /* Registers the admin command. */
     private void registerAdminCommand() {
         BrigadierCommandBuilder.create("homesteadadmin")
                 .literalSub("updates")

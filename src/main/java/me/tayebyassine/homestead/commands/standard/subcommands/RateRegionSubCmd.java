@@ -17,6 +17,7 @@ import java.util.List;
  */
 public final class RateRegionSubCmd extends SubCommandBuilder {
 
+    /* Creates the rate region subcommand. */
     public RateRegionSubCmd() {
         super("rate");
         setRegionPermission("homestead.actions.regions.rate");
@@ -24,6 +25,7 @@ public final class RateRegionSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -50,6 +52,7 @@ public final class RateRegionSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

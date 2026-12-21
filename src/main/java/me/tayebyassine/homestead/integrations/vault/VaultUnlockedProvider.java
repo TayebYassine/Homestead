@@ -11,15 +11,18 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 
 import java.math.BigDecimal;
 
+/* Economy provider for VaultUnlocked. */
 public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvider {
     private final Homestead plugin;
     private Economy economy;
     private PermissionUnlocked permissions;
 
+    /* Creates the vault unlocked provider. */
     public VaultUnlockedProvider(Homestead plugin) {
         this.plugin = plugin;
     }
 
+    /* Sets up the economy provider. */
     public boolean setupEconomy() {
         RegisteredServiceProvider<Economy> rsp = this.plugin.getServer().getServicesManager().getRegistration(Economy.class);
 
@@ -32,6 +35,7 @@ public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvid
         return economy != null;
     }
 
+    /* Sets up the permissions provider. */
     public boolean setupPermissions() {
         RegisteredServiceProvider<PermissionUnlocked> rsp = this.plugin.getServer().getServicesManager().getRegistration(PermissionUnlocked.class);
 
@@ -44,11 +48,13 @@ public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvid
         return permissions != null;
     }
 
+    /* Returns the name. */
     @Override
     public String getName() {
         return economy != null ? economy.getName() : "None";
     }
 
+    /* Returns the balance. */
     @Override
     public double getBalance(OfflinePlayer player) {
         if (economy == null) {
@@ -58,6 +64,7 @@ public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvid
         return economy.getBalance(plugin.getName(), player.getUniqueId()).doubleValue();
     }
 
+    /* Checks whether the player has the amount. */
     @Override
     public boolean has(OfflinePlayer player, double amount) {
         if (economy == null) {
@@ -67,6 +74,7 @@ public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvid
         return economy.has(plugin.getName(), player.getUniqueId(), BigDecimal.valueOf(amount));
     }
 
+    /* Withdraws money from a player. */
     @Override
     public boolean withdraw(OfflinePlayer player, double amount) {
         if (economy == null) {
@@ -77,6 +85,7 @@ public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvid
         return response.transactionSuccess();
     }
 
+    /* Deposits money to a player. */
     @Override
     public boolean deposit(OfflinePlayer player, double amount) {
         if (economy == null) {
@@ -87,39 +96,46 @@ public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvid
         return response.transactionSuccess();
     }
 
+    /* Returns the permissions name. */
     @Override
     public String getPermissionsName() {
         return permissions != null ? permissions.getName() : "None";
     }
 
+    /* Checks whether the player has the permission. */
     @Override
     public boolean has(OfflinePlayer player, String permission) {
         if (permissions == null) return false;
         return permissions.has(Context.GLOBAL, Subject.player(player.getUniqueId(), player.getName()), permission).asBool();
     }
 
+    /* Returns the primary group of the player. */
     @Override
     public String getPrimaryGroup(OfflinePlayer player) {
         if (permissions == null) return null;
         return permissions.primaryGroup(Context.GLOBAL, Subject.player(player.getUniqueId(), player.getName()));
     }
 
+    /* Returns the groups of the player. */
     @Override
     public String[] getGroups(OfflinePlayer player) {
         if (permissions == null) return new String[0];
         return permissions.getGroups(Context.GLOBAL, Subject.player(player.getUniqueId(), player.getName()));
     }
 
+    /* Checks whether the player is in a group. */
     @Override
     public boolean inGroup(OfflinePlayer player, String group) {
         if (permissions == null) return false;
         return permissions.inGroup(Context.GLOBAL, Subject.player(player.getUniqueId(), player.getName()), group);
     }
 
+    /* Returns the economy. */
     public EconomyProvider getEconomy() {
         return this;
     }
 
+    /* Returns the permissions. */
     public PermissionsProvider getPermissions() {
         return this;
     }

@@ -37,6 +37,7 @@ import java.util.function.BiConsumer;
 public final class SelectedRegionMainMenu {
     private static final String MENU_KEY = "region_menu";
 
+    /* Creates the selected region main menu. */
     public SelectedRegionMainMenu(Player player, Region region) {
         boolean isEconomyEnabled = Homestead.VAULT.isEconomyReady();
         boolean isUpkeepEnabled = isEconomyEnabled && Resources.<RegionsFile>get(ResourceType.Regions).isUpkeepEnabled();
@@ -94,6 +95,7 @@ public final class SelectedRegionMainMenu {
                 .open(player);
     }
 
+    /* Handles the players management action. */
     private static BiConsumer<Player, InventoryClickEvent> handlePlayersManagement(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegionExists(player, region) && event.isLeftClick()) {
@@ -102,6 +104,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Handles the claimed chunks action. */
     private static BiConsumer<Player, InventoryClickEvent> handleClaimedChunks(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegionExists(player, region) && event.isLeftClick()) {
@@ -110,6 +113,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Handles the flags action. */
     private static BiConsumer<Player, InventoryClickEvent> handleFlags(Player player, Region region) {
         return (_player, event) -> {
             if (!checkRegionExists(player, region)) return;
@@ -122,6 +126,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Handles the misc settings action. */
     private static BiConsumer<Player, InventoryClickEvent> handleMiscSettings(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegionExists(player, region) && event.isLeftClick()) {
@@ -130,6 +135,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Handles the sub areas action. */
     private static BiConsumer<Player, InventoryClickEvent> handleSubAreas(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegionExists(player, region) && event.isLeftClick()) {
@@ -138,6 +144,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Handles the rewards action. */
     private static BiConsumer<Player, InventoryClickEvent> handleRewards(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegionExists(player, region) && event.isLeftClick()) {
@@ -146,6 +153,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Handles the open rent menu action. */
     private static BiConsumer<Player, InventoryClickEvent> handleOpenRentMenu(Player player, Region region) {
         return (_player, event) -> {
             if (!checkRegionExists(player, region) || !event.isLeftClick()) return;
@@ -160,6 +168,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Handles the levels action. */
     private static BiConsumer<Player, InventoryClickEvent> handleLevels(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegionExists(player, region) && event.isLeftClick()) {
@@ -168,6 +177,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Handles the logs action. */
     private static BiConsumer<Player, InventoryClickEvent> handleLogs(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegionExists(player, region) && event.isLeftClick()) {
@@ -176,6 +186,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Handles the weather time action. */
     private static BiConsumer<Player, InventoryClickEvent> handleWeatherTime(Player player, Region region) {
         return (_player, event) -> {
             if (!checkRegionExists(player, region)) return;
@@ -216,6 +227,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Returns to the previous menu. */
     private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region) {
         return (_player, event) -> {
             if (checkRegionExists(player, region) && event.isLeftClick()) {
@@ -224,6 +236,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Handles the leave region action. */
     private static BiConsumer<Player, InventoryClickEvent> handleLeaveRegion(Player player, Region region) {
         return (_player, event) -> {
             if (!checkRegionExists(player, region) || !event.isLeftClick()) return;
@@ -242,6 +255,7 @@ public final class SelectedRegionMainMenu {
         };
     }
 
+    /* Checks the region exists. */
     private static boolean checkRegionExists(Player player, Region region) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();

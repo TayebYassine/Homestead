@@ -9,12 +9,15 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 
+/* Checks for new plugin versions. */
 public final class UpdateChecker {
     private UpdateChecker() {
         throw new AssertionError("Uninstantiable class");
     }
 
-    /** Fetches the latest version available from the GitHub repository. */
+    /**
+     * Fetches the latest version available from the GitHub repository.
+     */
     public static FetchedUpdateData fetch() {
         try {
             URI uri = URI.create("https://raw.githubusercontent.com/TayebYassine/Homestead/main/version.yml");
@@ -34,7 +37,9 @@ public final class UpdateChecker {
         }
     }
 
-    /** Holds the result of an update check against the remote repository. */
+    /**
+     * Holds the result of an update check against the remote repository.
+     */
     public record FetchedUpdateData(String current, String latest, boolean errored) {
     }
 }

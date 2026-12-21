@@ -346,6 +346,7 @@ public final class WarManager {
         handleTimeoutLater(war.getUniqueId(), (int) Math.max(1, delayTicks / 20));
     }
 
+    /* Ends the war when the timeout is over. */
     private static void handleTimeoutLater(long warId, int seconds) {
         Homestead.getInstance().runSyncTaskLater(() -> {
             War war = findWar(warId);
@@ -665,6 +666,7 @@ public final class WarManager {
         }
     }
 
+    /* Sends the broadcast message. */
     private static void sendBroadcastMessage(Player player, War war, Region regionA, Region regionB) {
         List<String> listString = Resources.<LanguageFile>get(ResourceType.Language).getWarDeclarationMessages(war.getWagerType());
 

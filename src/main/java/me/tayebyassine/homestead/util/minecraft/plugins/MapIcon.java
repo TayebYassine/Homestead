@@ -14,18 +14,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/* Loads and caches map icons. */
 public final class MapIcon {
     private static final Map<String, BufferedImage> ICONS = new ConcurrentHashMap<>();
     private static volatile BufferedImage DEFAULT_ICON;
 
+    /* Returns all icons. */
     public static List<String> getAllIcons() {
         return Resources.<ConfigFile>get(ResourceType.Config).getDynamicMapsIconKeys();
     }
 
+    /* Checks whether the icon is valid. */
     public static boolean isValidIcon(String icon) {
         return getAllIcons().contains(icon);
     }
 
+    /* Returns the buffered image for the icon. */
     public static BufferedImage getIconBufferedImage(String icon) {
         if (icon == null) {
             return DEFAULT_ICON;
@@ -34,6 +38,7 @@ public final class MapIcon {
         return ICONS.getOrDefault(icon, DEFAULT_ICON);
     }
 
+    /* Downloads all map icons. */
     public static void downloadAllIcons() {
         List<String> allIcons = getAllIcons();
         int totalIcons = allIcons.size();
@@ -63,6 +68,7 @@ public final class MapIcon {
         }
     }
 
+    /* Downloads the icon. */
     public static BufferedImage downloadIcon(String imageUrl) {
         try {
             URL url = new URI(imageUrl).toURL();

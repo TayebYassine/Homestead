@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.database.entities;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+/* Database entity for levels. */
 @DatabaseTable(tableName = "levels")
 public final class LevelEntity {
 
@@ -24,6 +25,7 @@ public final class LevelEntity {
     @DatabaseField(columnName = "createdAt")
     public long createdAt;
 
+    /* Creates the level entity. */
     public LevelEntity() {
     }
 }

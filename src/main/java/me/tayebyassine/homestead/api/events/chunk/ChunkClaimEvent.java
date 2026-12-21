@@ -17,33 +17,40 @@ public class ChunkClaimEvent extends APIEvent implements Cancellable {
     private final Chunk chunk;
     private boolean cancelled = false;
 
+    /* Creates the chunk claim event. */
     public ChunkClaimEvent(@NotNull Region region, @NotNull Chunk chunk) {
         this.region = region;
         this.chunk = chunk;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the chunk. */
     public @NotNull Chunk getChunk() {
         return chunk;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Checks whether the event is cancelled. */
     @Override
     public boolean isCancelled() {
         return cancelled;
     }
 
+    /* Sets whether the event is cancelled. */
     @Override
     public void setCancelled(boolean cancel) {
         this.cancelled = cancel;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

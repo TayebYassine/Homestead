@@ -7,6 +7,7 @@ import java.util.List;
  * I used DeepSeek for this.
  */
 public final class StringSimilarity {
+    /* Finds the closest string in the list. */
     public static List<String> find(List<String> list, String comparison) {
         if (list == null || comparison == null) {
             throw new IllegalArgumentException("Input list and comparison string cannot be null");
@@ -32,6 +33,7 @@ public final class StringSimilarity {
         return result;
     }
 
+    /* Returns the similarity score. */
     private static double similarity(String s1, String s2) {
         if (s1 == null || s2 == null) {
             return 0;
@@ -48,6 +50,7 @@ public final class StringSimilarity {
         return 1.0 - (distance / longer.length());
     }
 
+    /* Calculates the Levenshtein distance between two strings. */
     private static int levenshteinDistance(String s1, String s2) {
         s1 = s1.toLowerCase();
         s2 = s2.toLowerCase();
@@ -76,10 +79,12 @@ public final class StringSimilarity {
         return costs[s2.length()];
     }
 
+    /* String with its match score. */
     private static class StringScore {
         String str;
         double score;
 
+        /* Creates a new StringScore instance. */
         StringScore(String str, double score) {
             this.str = str;
             this.score = score;

@@ -7,7 +7,9 @@ import org.dynmap.DynmapCommonAPIListener;
 import org.dynmap.markers.MarkerAPI;
 import org.dynmap.markers.MarkerSet;
 
+/* Listener for Dynmap events. */
 public class DynmapListener extends DynmapCommonAPIListener {
+    /* Checks whether the Dynmap API is available. */
     @Override
     public void apiEnabled(DynmapCommonAPI api) {
         MarkerAPI markerAPI = api.getMarkerAPI();

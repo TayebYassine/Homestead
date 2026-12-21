@@ -32,6 +32,7 @@ import java.util.List;
  */
 public final class TrustPlayerSubCmd extends SubCommandBuilder {
 
+    /* Creates the trust player subcommand. */
     public TrustPlayerSubCmd() {
         super("trust");
         setRegionPermission("homestead.actions.regions.players.trust");
@@ -39,6 +40,7 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -128,6 +130,7 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

@@ -25,6 +25,7 @@ import java.util.Objects;
  * Resolves active wars when a region owner dies.
  */
 public final class PlayerDeathListener implements Listener {
+    /* Handles the player death event. */
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
         Player victim = event.getEntity();
@@ -49,6 +50,7 @@ public final class PlayerDeathListener implements Listener {
         }
     }
 
+    /* Handles the ownership war death action. */
     private void handleOwnershipWarDeath(War war, Player victim, Player killer, PlayerDeathEvent event) {
         if (killer == null) return;
 
@@ -86,6 +88,7 @@ public final class PlayerDeathListener implements Listener {
         }
     }
 
+    /* Handles the money war death action. */
     private void handleMoneyWarDeath(War war, Region region, Player victim, PlayerDeathEvent event) {
         // The war goes on, and its rule for the inventory stays.
         if (!Database.refusesChanges(victim) && !endMoneyWar(war, region, victim)) {
@@ -145,6 +148,7 @@ public final class PlayerDeathListener implements Listener {
         return true;
     }
 
+    /* Distributes the prize. */
     private void distributePrize(War war, Region loser, Region winner) {
         if (war.getPrize() <= 0) {
             return;
@@ -160,6 +164,7 @@ public final class PlayerDeathListener implements Listener {
         }
     }
 
+    /* Gives the player head to the winner. */
     private void giveHeadToWinner(Region winner, Player victim) {
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isWarGiveHead()) {
             return;

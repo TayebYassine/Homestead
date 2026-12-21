@@ -18,6 +18,7 @@ import org.bukkit.entity.Player;
  */
 public final class CreateRegionSubCmd extends SubCommandBuilder {
 
+    /* Creates the create region subcommand. */
     public CreateRegionSubCmd() {
         super("create");
         setRegionPermission("homestead.actions.regions.create");
@@ -25,6 +26,7 @@ public final class CreateRegionSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

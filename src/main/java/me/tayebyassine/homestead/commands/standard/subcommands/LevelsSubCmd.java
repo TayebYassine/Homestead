@@ -18,6 +18,7 @@ import org.bukkit.entity.Player;
  */
 public final class LevelsSubCmd extends SubCommandBuilder {
 
+    /* Creates the levels subcommand. */
     public LevelsSubCmd() {
         super("levels");
         setRegionPermission();
@@ -25,6 +26,7 @@ public final class LevelsSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

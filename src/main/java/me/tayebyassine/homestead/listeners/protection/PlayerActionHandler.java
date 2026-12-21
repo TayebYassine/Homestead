@@ -1,31 +1,20 @@
 package me.tayebyassine.homestead.listeners.protection;
 
+import io.papermc.paper.entity.TeleportFlag;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.util.Explosives;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.sessions.ClaimFlySession;
-import io.papermc.paper.entity.TeleportFlag;
-import org.bukkit.Chunk;
-import org.bukkit.FluidCollisionMode;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Tag;
+import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.*;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.damage.DamageSource;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Boat;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Item;
-import org.bukkit.entity.ItemFrame;
-import org.bukkit.entity.Minecart;
-import org.bukkit.entity.Player;
-import org.bukkit.entity.Vehicle;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.*;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -33,19 +22,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.EntityBlockFormEvent;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.*;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
-import org.bukkit.event.entity.EntityInteractEvent;
-import org.bukkit.event.entity.EntityPickupItemEvent;
-import org.bukkit.event.entity.EntityPlaceEvent;
-import org.bukkit.event.entity.PlayerLeashEntityEvent;
 import org.bukkit.event.player.*;
-import org.bukkit.event.vehicle.VehicleDamageEvent;
-import org.bukkit.event.vehicle.VehicleDestroyEvent;
-import org.bukkit.event.vehicle.VehicleEnterEvent;
-import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
-import org.bukkit.event.vehicle.VehicleMoveEvent;
+import org.bukkit.event.vehicle.*;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -63,10 +43,32 @@ import java.util.function.Supplier;
  */
 public final class PlayerActionHandler extends ProtectionHandler implements Listener {
 
-    /** Blocks that react to a click, but hold nothing of the land. */
+    /**
+     * Blocks that react to a click, but hold nothing of the land.
+     */
     private static final Set<Material> HARMLESS_BLOCKS = EnumSet.of(Material.CRAFTING_TABLE, Material.FLETCHING_TABLE,
             Material.ENDER_CHEST, Material.ENCHANTING_TABLE, Material.STONECUTTER, Material.GRINDSTONE,
             Material.LOOM, Material.SMITHING_TABLE, Material.CARTOGRAPHY_TABLE);
+
+    /* Checks whether the damage comes from an explosion. */
+    private static boolean isExplosion(Supplier<DamageSource> source) {
+        try {
+            String type = source.get().getDamageType().getKey().getKey();
+            return type.contains("explosion") || type.equals("bad_respawn_point");
+        } catch (NoSuchMethodError e) {
+            // Not every server names the source.
+            return true;
+        }
+    }
+
+    /* Stores the back. */
+    private static void putBack(Entity vehicle, Location from) {
+        try {
+            vehicle.teleport(from, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        } catch (UnsupportedOperationException | LinkageError e) {
+            // Folia and servers without the flag: it stays where it was stopped.
+        }
+    }
 
     /**
      * Handles most player interactions with blocks and placeable items in (claimed) chunks.
@@ -213,6 +215,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /* Handles the projectile presses block event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onProjectilePressesBlock(EntityInteractEvent event) {
         // A mob that walks here by itself still presses what it steps on: the farms of the land need that.
@@ -227,12 +230,14 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /* Handles the entity place event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityPlace(EntityPlaceEvent event) {
         checkClaimedPlayerFlag(event.getPlayer(), event.getEntity().getLocation(),
                 PlayerFlag.PLACE_BLOCKS, () -> event.setCancelled(true));
     }
 
+    /* Handles the player bucket empty event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerBucketEmpty(PlayerBucketEmptyEvent event) {
         // The block that changes: the clicked one when it can hold the liquid itself, else the one next to it.
@@ -243,6 +248,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 PlayerFlag.PLACE_BLOCKS, cancel);
     }
 
+    /* Handles the player bucket fill event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerBucketFill(PlayerBucketFillEvent event) {
         Location location = event.getBlock().getLocation();
@@ -252,6 +258,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 PlayerFlag.BREAK_BLOCKS, cancel);
     }
 
+    /* Handles the player extinguish fire event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerExtinguishFire(PlayerInteractEvent event) {
         if (event.getAction() != Action.LEFT_CLICK_BLOCK) {
@@ -270,6 +277,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 PlayerFlag.IGNITE, cancel);
     }
 
+    /* Handles the player trample block event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerTrampleBlock(PlayerInteractEvent event) {
         Block blockClicked = event.getClickedBlock();
@@ -287,6 +295,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /* Handles the player harvest crop event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerHarvestCrop(PlayerInteractEvent event) {
         Block blockClicked = event.getClickedBlock();
@@ -338,6 +347,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /* Handles the player throw event. */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerInteractThrowThrowable(PlayerInteractEvent event) {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.useItemInHand() == Event.Result.DENY) {
@@ -367,6 +377,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         checkPlayerFlag(player, location.getChunk(), location, flag, cancel);
     }
 
+    /* Handles the player eat chorus fruit event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerEatChorusFruit(PlayerItemConsumeEvent event) {
         if (!event.getItem().getType().equals(Material.CHORUS_FRUIT)) {
@@ -381,6 +392,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 PlayerFlag.TELEPORT, cancel);
     }
 
+    /* Handles the player teleport into claim event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerTeleportIntoClaim(PlayerTeleportEvent event) {
         boolean thrown = event.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL
@@ -392,6 +404,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /* Handles the player drop item event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerDropItem(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
@@ -402,6 +415,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 PlayerFlag.PICKUP_ITEMS, cancel);
     }
 
+    /* Handles the player pickup item event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerPickupItem(EntityPickupItemEvent event) {
         if (!(event.getEntity() instanceof Player player)) {
@@ -415,6 +429,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 PlayerFlag.PICKUP_ITEMS, cancel);
     }
 
+    /* Handles the vehicle enter event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVehicleEnter(VehicleEnterEvent event) {
         if (event.getEntered() instanceof Player player) {
@@ -439,6 +454,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /* Handles the vehicle collision event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVehicleCollision(VehicleEntityCollisionEvent event) {
         Entity pusher = event.getEntity();
@@ -450,6 +466,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /* Handles the vehicle destroy event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVehicleDestroy(VehicleDestroyEvent event) {
         checkVehicleDamage(event.getVehicle(), event.getAttacker(), () -> event.getDamageSource(),
@@ -473,16 +490,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
-    private static boolean isExplosion(Supplier<DamageSource> source) {
-        try {
-            String type = source.get().getDamageType().getKey().getKey();
-            return type.contains("explosion") || type.equals("bad_respawn_point");
-        } catch (NoSuchMethodError e) {
-            // Not every server names the source.
-            return true;
-        }
-    }
-
+    /* Handles the vehicle damage event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVehicleDamage(VehicleDamageEvent event) {
         if (event.getAttacker() instanceof Player player) {
@@ -497,6 +505,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /* Handles the vehicle move event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVehicleMove(VehicleMoveEvent event) {
         if (!(event.getVehicle() instanceof Minecart)) {
@@ -524,14 +533,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
-    private static void putBack(Entity vehicle, Location from) {
-        try {
-            vehicle.teleport(from, TeleportFlag.EntityState.RETAIN_PASSENGERS);
-        } catch (UnsupportedOperationException | LinkageError e) {
-            // Folia and servers without the flag: it stays where it was stopped.
-        }
-    }
-
+    /* Handles the player catch entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerCatchEntity(PlayerFishEvent event) {
         Entity caught = event.getCaught();
@@ -549,6 +551,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         checkClaimedPlayerFlag(event.getPlayer(), caught.getLocation(), flag, () -> event.setCancelled(true));
     }
 
+    /* Handles the leash event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onLeashEvent(PlayerLeashEntityEvent event) {
         Entity entity = event.getEntity();
@@ -559,6 +562,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 PlayerFlag.INTERACT_ENTITIES, cancel);
     }
 
+    /* Handles the player unleash entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerUnleashEntity(PlayerUnleashEntityEvent event) {
         Location location = event.getEntity().getLocation();
@@ -573,6 +577,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 PlayerFlag.INTERACT_ENTITIES, cancel);
     }
 
+    /* Handles the player frost walker enchanted boots usage event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerFrostWalkerEnchantedBootsUsage(EntityBlockFormEvent event) {
         Entity entity = event.getEntity();
@@ -595,6 +600,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /* Handles the player fall damage event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerFallDamage(EntityDamageEvent event) {
         DamageCause cause = event.getCause();
@@ -616,6 +622,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /* Handles the player brush block event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerBrushBlock(BlockDropItemEvent event) {
         Material type = event.getBlockState().getType();
@@ -629,6 +636,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         }
     }
 
+    /* Handles the player punch frame event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerPunchFrame(EntityDamageByEntityEvent event) {
         Entity entity = event.getEntity();

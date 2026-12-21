@@ -82,6 +82,7 @@ public abstract class SubCommandBuilder {
         return setPermission(buildPermissionSet("homestead.commands.homesteadadmin", extraPermissions));
     }
 
+    /* Builds the permission set. */
     private List<String> buildPermissionSet(String base, String... extraPermissions) {
         List<String> permissions = new ArrayList<>(List.of(base, base + "." + name));
         permissions.addAll(Arrays.asList(extraPermissions));

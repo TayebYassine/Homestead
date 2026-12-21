@@ -4,6 +4,7 @@ import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+/* Database entity for sub areas. */
 @DatabaseTable(tableName = "subareas")
 public final class SubAreaEntity {
 
@@ -34,6 +35,7 @@ public final class SubAreaEntity {
     @DatabaseField(columnName = "createdAt")
     public long createdAt;
 
+    /* Creates the sub area entity. */
     public SubAreaEntity() {
     }
 }

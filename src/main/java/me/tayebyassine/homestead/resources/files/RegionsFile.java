@@ -13,6 +13,7 @@ import java.util.Map;
  */
 public final class RegionsFile extends ResourceFile {
 
+    /* Creates a new RegionsFile instance. */
     public RegionsFile(File file) throws FileNotFoundException {
         super(file);
     }
@@ -549,6 +550,7 @@ public final class RegionsFile extends ResourceFile {
         return getStringList("disabled-worlds-pattern");
     }
 
+    /* Particle colors for region borders. */
     public enum DustColorType {
         OWNER("owner"),
         MEMBER("member"),
@@ -557,10 +559,12 @@ public final class RegionsFile extends ResourceFile {
 
         public final String name;
 
+        /* Creates a new DustColorType instance. */
         DustColorType(String name) {
             this.name = name;
         }
 
+        /* Returns the name. */
         public String getName() {
             return name;
         }

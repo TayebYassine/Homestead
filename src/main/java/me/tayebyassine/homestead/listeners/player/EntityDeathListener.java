@@ -31,9 +31,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * (or an Ender Dragon anywhere), subject to a configurable cooldown.
  */
 public final class EntityDeathListener implements Listener {
-    /** Every entry leaves with its time, not with its player: joining again must not end a cooldown. */
+    /**
+     * Every entry leaves with its time, not with its player: joining again must not end a cooldown.
+     */
     private static final Set<UUID> COOLDOWN = ConcurrentHashMap.newKeySet();
 
+    /* Returns the display name of the entity. */
     private static String getBeautifulName(Entity entity) {
         String rawName = entity.getType().name();
         String[] words = rawName.split("_");
@@ -48,6 +51,7 @@ public final class EntityDeathListener implements Listener {
         return nameBuilder.toString().trim();
     }
 
+    /* Handles the entity death event. */
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onEntityDeath(EntityDeathEvent event) {
         boolean levelsEnabled = Resources.<LevelsFile>get(ResourceType.Levels).isEnabled();

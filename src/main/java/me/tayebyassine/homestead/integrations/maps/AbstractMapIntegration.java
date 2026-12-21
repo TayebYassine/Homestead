@@ -18,6 +18,7 @@ import org.bukkit.World;
 import java.util.List;
 import java.util.UUID;
 
+/* Base class for map plugin integrations. */
 public abstract class AbstractMapIntegration {
 
     protected static final String LAYER_LABEL = "Homestead Regions";
@@ -25,14 +26,18 @@ public abstract class AbstractMapIntegration {
 
     protected final Homestead plugin;
 
+    /* Creates a new AbstractMapIntegration instance. */
     protected AbstractMapIntegration(Homestead plugin) {
         this.plugin = plugin;
     }
 
+    /* Clears all map markers. */
     public abstract void clearAllMarkers();
 
+    /* Redraws the map markers. */
     public abstract void update();
 
+    /* Resolves the region world. */
     protected World resolveRegionWorld(Region region) {
         if (region.getLocation() != null && region.getLocation().getWorld() != null) {
             return region.getLocation().getWorld();
@@ -50,6 +55,7 @@ public abstract class AbstractMapIntegration {
         return null;
     }
 
+    /* Resolves the hover text. */
     protected String resolveHoverText(Region region, boolean isOperator) {
         List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(region);
 
@@ -71,6 +77,7 @@ public abstract class AbstractMapIntegration {
         return Formatter.applyPlaceholders(String.join("<br>", getConfigStringList(path)), placeholder);
     }
 
+    /* Resolves the plain label. */
     protected String resolvePlainLabel(Region region) {
         String label = region.getName() + " (#" + RegionManager.getGlobalRank(region.getUniqueId()) + ")";
         return ColorTranslator.preserve(label)
@@ -79,6 +86,7 @@ public abstract class AbstractMapIntegration {
                 .trim();
     }
 
+    /* Resolves the chunk color. */
     protected int resolveChunkColor(Region region, boolean isOperator) {
         if (region.getMapColor() != 0) {
             return region.getMapColor();
@@ -87,6 +95,7 @@ public abstract class AbstractMapIntegration {
         return getConfigInt(path);
     }
 
+    /* Checks whether the neighbor is claimed. */
     protected boolean isNeighborClaimed(Region region, RegionChunk chunk, GeoDirection direction) {
         int x = chunk.getX();
         int z = chunk.getZ();
@@ -107,30 +116,37 @@ public abstract class AbstractMapIntegration {
                 .anyMatch(c -> c.getWorldId().equals(worldId) && c.getX() == nx && c.getZ() == nz);
     }
 
+    /* Returns a text value from the map config. */
     protected String getConfigString(String path) {
         return Resources.<ConfigFile>get(ResourceType.Config).getString(CONFIG_PATH + "." + path);
     }
 
+    /* Returns a text list from the map config. */
     protected List<String> getConfigStringList(String path) {
         return Resources.<ConfigFile>get(ResourceType.Config).getStringList(CONFIG_PATH + "." + path);
     }
 
+    /* Returns an integer from the map config. */
     protected int getConfigInt(String path) {
         return Resources.<ConfigFile>get(ResourceType.Config).getInt(CONFIG_PATH + "." + path);
     }
 
+    /* Returns a boolean from the map config. */
     protected boolean getConfigBoolean(String path) {
         return Resources.<ConfigFile>get(ResourceType.Config).getBoolean(CONFIG_PATH + "." + path);
     }
 
+    /* Returns the transparency fill. */
     protected int getTransparencyFill() {
         return getConfigInt("chunks.transparency-fill");
     }
 
+    /* Returns the transparency outline. */
     protected int getTransparencyOutline() {
         return getConfigInt("chunks.transparency-outline");
     }
 
+    /* Compass directions for map shapes. */
     protected enum GeoDirection {
         NORTH, EAST, SOUTH, WEST
     }

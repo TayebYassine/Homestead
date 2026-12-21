@@ -8,12 +8,14 @@ import me.tayebyassine.homestead.integrations.maps.SquaremapAPI;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.util.minecraft.plugins.IntegrationUtility;
 
+/* Integration with dynamic map plugins. */
 public final class DynamicMaps {
     public static DynmapAPI DYNMAP_INSTANCE;
     public static Pl3xMapAPI PL3XMAP_INSTANCE;
     public static SquaremapAPI SQUAREMAP_INSTANCE;
     public static BlueMapAPI BLUEMAP_INSTANCE;
 
+    /* Creates a new DynamicMaps instance. */
     private DynamicMaps() {
     }
 
@@ -94,6 +96,7 @@ public final class DynamicMaps {
         Logger.debug("Updated dynamic map plugin markers.");
     }
 
+    /* Checks whether Dynmap is installed. */
     public static boolean isDynmapInstalled() {
         try {
             Class.forName("org.dynmap.markers.MarkerSet");
@@ -104,6 +107,7 @@ public final class DynamicMaps {
         }
     }
 
+    /* Checks whether the Pl3xMap is installed. */
     public static boolean isPl3xMapInstalled() {
         try {
             Class.forName("net.pl3x.map.core.Pl3xMap");
@@ -114,6 +118,7 @@ public final class DynamicMaps {
         }
     }
 
+    /* Checks whether squaremap is installed. */
     public static boolean isSquaremapInstalled() {
         try {
             Class.forName("xyz.jpenilla.squaremap.api.Point");
@@ -124,6 +129,7 @@ public final class DynamicMaps {
         }
     }
 
+    /* Checks whether BlueMap is installed. */
     public static boolean isBlueMapInstalled() {
         try {
             Class.forName("de.bluecolored.bluemap.api.BlueMapAPI");

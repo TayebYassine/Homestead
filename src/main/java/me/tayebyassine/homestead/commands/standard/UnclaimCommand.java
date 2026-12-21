@@ -29,6 +29,7 @@ import java.util.List;
  */
 public final class UnclaimCommand extends CommandBuilder {
 
+    /* Creates a new UnclaimCommand instance. */
     public UnclaimCommand() {
         super("unclaim");
         setPermission(List.of(
@@ -39,6 +40,7 @@ public final class UnclaimCommand extends CommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the default command logic. */
     @Override
     public boolean onDefaultExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

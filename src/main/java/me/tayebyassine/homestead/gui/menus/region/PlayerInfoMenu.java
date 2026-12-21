@@ -15,6 +15,7 @@ import org.bukkit.entity.Player;
 public final class PlayerInfoMenu {
     private static final String MENU_KEY = "player_info";
 
+    /* Creates the player info menu. */
     public PlayerInfoMenu(Player player, OfflinePlayer target, Runnable backButton) {
         Placeholder placeholder = new Placeholder()
                 .add("{regions-count}", RegionManager.getRegionsOwnedByPlayer(target).size()

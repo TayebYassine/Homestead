@@ -27,6 +27,7 @@ public final class RegionLevels {
     private static final String MENU_KEY = "region_levels";
     private static final int MAX_LEVEL = 50;
 
+    /* Creates a new RegionLevels instance. */
     public RegionLevels(Player player, Region region, Runnable backButton) {
         Level lvl = LevelManager.getLevelByRegion(region.getUniqueId());
 
@@ -55,6 +56,7 @@ public final class RegionLevels {
         gui.open(player);
     }
 
+    /* Builds the XP bar. */
     private void buildXpBar(Inventory inv, Level lvl) {
         ItemStack empty = MenuButtons.getEmptySlot();
         for (int i = 18; i < 27; i++) inv.setItem(i, empty);
@@ -82,6 +84,7 @@ public final class RegionLevels {
         for (int i = 0; i < gray; i++) inv.setItem(27 + blue + i, grayPane);
     }
 
+    /* Builds the level buttons. */
     private List<ItemStack> buildLevelButtons(Region region) {
         Level lvl = LevelManager.getLevelByRegion(region.getUniqueId());
         int unlocked = lvl == null ? 0 : lvl.getLevel();
@@ -102,6 +105,7 @@ public final class RegionLevels {
         return list;
     }
 
+    /* Returns the level reward info. */
     private String getLevelRewardInfo(int lvl) {
         List<String> rewards = Resources.<MenusFile>get(ResourceType.Menus).getStringList("button-levels." + lvl);
 

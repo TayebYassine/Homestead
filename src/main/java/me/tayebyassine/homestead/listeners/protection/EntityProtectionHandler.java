@@ -1,8 +1,8 @@
 package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
-import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.flags.WildernessFlags;
+import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
 import me.tayebyassine.homestead.listeners.util.Explosives;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
@@ -103,6 +103,53 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /**
+     * Returns whether everything a hanging entity of a claim hangs on is the same land, and, when something
+     * took its place, the place as well. Blocks of other land must not decide about it.
+     */
+    private static boolean holdsInItsLand(Hanging hanging, HangingBreakEvent.RemoveCause cause) {
+        RegionChunk land = land(hanging.getLocation());
+        if (land == null) return true;
+
+        BlockFace face = hanging.getAttachedFace();
+        // A little less than the box: it ends exactly where the next block begins.
+        BoundingBox box = hanging.getBoundingBox().expand(-0.01);
+
+        for (int x = (int) Math.floor(box.getMinX()); x <= (int) Math.floor(box.getMaxX()); x++) {
+            for (int z = (int) Math.floor(box.getMinZ()); z <= (int) Math.floor(box.getMaxZ()); z++) {
+                RegionChunk behind = land(hanging.getWorld(), x + face.getModX(), z + face.getModZ());
+                RegionChunk place = cause == HangingBreakEvent.RemoveCause.OBSTRUCTION
+                        ? land(hanging.getWorld(), x, z) : land;
+
+                if (behind != land && !sameLand(behind, land) || place != land && !sameLand(place, land)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Returns the flag a player needs to hit a block that needs no tool, or {@code null} when nothing happens to it.
+     */
+    private static PlayerFlag flagToHit(Entity projectile, Block block) {
+        String type = block.getType().name();
+
+        return switch (type) {
+            case "TARGET" -> PlayerFlag.REDSTONE;
+            case "DECORATED_POT", "CHORUS_FLOWER", "POINTED_DRIPSTONE" -> PlayerFlag.BREAK_BLOCKS;
+            default -> projectile.getFireTicks() > 0 && (type.equals("TNT") || type.endsWith("CAMPFIRE")
+                    || type.endsWith("CANDLE") || type.endsWith("CANDLE_CAKE")) ? PlayerFlag.IGNITE : null;
+        };
+    }
+
+    /* Checks whether the potion effects are harmful. */
+    private static boolean isHarmful(Collection<PotionEffect> effects) {
+        return effects.stream().anyMatch(effect -> effect.getType().getCategory() == PotionEffectTypeCategory.HARMFUL);
+    }
+
+    /* Handles the entity spawn event. */
     @EventHandler
     public void onEntitySpawn(EntitySpawnEvent event) {
         if (event.getEntity() instanceof CopperGolem golem) {
@@ -110,6 +157,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the entity death event. */
     @EventHandler
     public void onEntityDeath(EntityDeathEvent event) {
         Entity entity = event.getEntity();
@@ -120,6 +168,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the entity damage by entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
         Entity entity = event.getEntity();
@@ -157,6 +206,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the explosion damage without entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onExplosionDamageWithoutEntity(EntityDamageEvent event) {
         if (event.getCause() == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION
@@ -166,6 +216,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the entity change block event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityChangeBlock(EntityChangeBlockEvent event) {
         Entity entity = event.getEntity();
@@ -203,6 +254,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the entity explode event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent event) {
         Entity entity = event.getEntity();
@@ -236,6 +288,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the hanging entity break by entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onHangingEntityBreakByEntity(HangingBreakByEntityEvent event) {
         Entity entity = event.getEntity();
@@ -261,6 +314,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the hanging break without entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onHangingBreakWithoutEntity(HangingBreakEvent event) {
         if (event.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION
@@ -275,33 +329,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
-    /**
-     * Returns whether everything a hanging entity of a claim hangs on is the same land, and, when something
-     * took its place, the place as well. Blocks of other land must not decide about it.
-     */
-    private static boolean holdsInItsLand(Hanging hanging, HangingBreakEvent.RemoveCause cause) {
-        RegionChunk land = land(hanging.getLocation());
-        if (land == null) return true;
-
-        BlockFace face = hanging.getAttachedFace();
-        // A little less than the box: it ends exactly where the next block begins.
-        BoundingBox box = hanging.getBoundingBox().expand(-0.01);
-
-        for (int x = (int) Math.floor(box.getMinX()); x <= (int) Math.floor(box.getMaxX()); x++) {
-            for (int z = (int) Math.floor(box.getMinZ()); z <= (int) Math.floor(box.getMaxZ()); z++) {
-                RegionChunk behind = land(hanging.getWorld(), x + face.getModX(), z + face.getModZ());
-                RegionChunk place = cause == HangingBreakEvent.RemoveCause.OBSTRUCTION
-                        ? land(hanging.getWorld(), x, z) : land;
-
-                if (behind != land && !sameLand(behind, land) || place != land && !sameLand(place, land)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
+    /* Handles the hanging place event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onHangingPlace(HangingPlaceEvent event) {
         if (event.getPlayer() == null) {
@@ -316,6 +344,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         checkClaimedPlayerFlag(event.getPlayer(), location, flag, () -> event.setCancelled(true));
     }
 
+    /* Handles the projectile hit breakable block event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onProjectileHitBreakableBlock(ProjectileHitEvent event) {
         Block hit = event.getHitBlock();
@@ -355,20 +384,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
-    /**
-     * Returns the flag a player needs to hit a block that needs no tool, or {@code null} when nothing happens to it.
-     */
-    private static PlayerFlag flagToHit(Entity projectile, Block block) {
-        String type = block.getType().name();
-
-        return switch (type) {
-            case "TARGET" -> PlayerFlag.REDSTONE;
-            case "DECORATED_POT", "CHORUS_FLOWER", "POINTED_DRIPSTONE" -> PlayerFlag.BREAK_BLOCKS;
-            default -> projectile.getFireTicks() > 0 && (type.equals("TNT") || type.endsWith("CAMPFIRE")
-                    || type.endsWith("CANDLE") || type.endsWith("CANDLE_CAKE")) ? PlayerFlag.IGNITE : null;
-        };
-    }
-
+    /* Handles the projectile hit entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onProjectileHitEntity(ProjectileHitEvent event) {
         Entity entityHit = event.getHitEntity();
@@ -394,6 +410,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the egg projectile hit event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEggProjectileHit(ProjectileHitEvent event) {
         Entity entity = event.getEntity();
@@ -428,6 +445,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         checkPlayerFlag(player, chunk, location, PlayerFlag.THROW_EGGS, cancel);
     }
 
+    /* Handles the potion splash event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPotionSplash(PotionSplashEvent event) {
         applyProjectileWorldOrPlayerFlag(event.getEntity(), PlayerFlag.THROW_POTIONS, () -> event.setCancelled(true));
@@ -441,6 +459,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the cloud apply event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCloudApply(AreaEffectCloudApplyEvent event) {
         AreaEffectCloud cloud = event.getEntity();
@@ -449,10 +468,6 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         if (isHarmful(cloud.getCustomEffects()) || base != null && isHarmful(base.getPotionEffects())) {
             event.getAffectedEntities().removeIf(victim -> !mayAffect(cloud.getSource(), cloud.getLocation(), victim));
         }
-    }
-
-    private static boolean isHarmful(Collection<PotionEffect> effects) {
-        return effects.stream().anyMatch(effect -> effect.getType().getCategory() == PotionEffectTypeCategory.HARMFUL);
     }
 
     /**
@@ -465,11 +480,13 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
                 : mayReach(land(burst), land(victim.getLocation()), WorldFlag.PROJECTILES);
     }
 
+    /* Handles the lingering potion splash event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onLingeringPotionSplash(LingeringPotionSplashEvent event) {
         applyProjectileWorldOrPlayerFlag(event.getEntity(), PlayerFlag.THROW_POTIONS, () -> event.setCancelled(true));
     }
 
+    /* Applies the projectile world or player flag. */
     private void applyProjectileWorldOrPlayerFlag(Projectile entity, PlayerFlag flag, Runnable cancel) {
         Location location = entity.getLocation();
         Chunk chunk = location.getChunk();
@@ -481,6 +498,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the player shear entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerShearEntity(PlayerShearEntityEvent event) {
         Entity entity = event.getEntity();
@@ -491,6 +509,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
                 PlayerFlag.INTERACT_ENTITIES, cancel);
     }
 
+    /* Handles the entity break door event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityBreakDoor(EntityBreakDoorEvent event) {
         Chunk chunk = event.getEntity().getLocation().getChunk();
@@ -508,6 +527,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the creature spawn event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCreatureSpawn(CreatureSpawnEvent event) {
         Location location = event.getLocation();
@@ -530,6 +550,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
     }
 
+    /* Handles the raid trigger event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onRaidTrigger(RaidTriggerEvent event) {
         Player player = event.getPlayer();
@@ -554,16 +575,19 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         checkPlayerFlag(player, chunk, location, PlayerFlag.TRIGGER_RAID, cancel);
     }
 
+    /* Handles the player interact entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
         applyEntityInteraction(event.getPlayer(), event.getRightClicked(), () -> event.setCancelled(true));
     }
 
+    /* Handles the player interact at entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteractAtEntity(PlayerInteractAtEntityEvent event) {
         applyEntityInteraction(event.getPlayer(), event.getRightClicked(), () -> event.setCancelled(true));
     }
 
+    /* Handles the entity toggle glide event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityToggleGlide(EntityToggleGlideEvent event) {
         if (event.getEntity() instanceof Player player

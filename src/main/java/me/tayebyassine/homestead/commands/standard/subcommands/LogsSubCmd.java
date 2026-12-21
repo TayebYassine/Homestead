@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
  */
 public final class LogsSubCmd extends SubCommandBuilder {
 
+    /* Creates the logs subcommand. */
     public LogsSubCmd() {
         super("logs");
         setRegionPermission();
@@ -21,6 +22,7 @@ public final class LogsSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

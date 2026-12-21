@@ -9,13 +9,17 @@ import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.inventory.ItemStack;
 
-/** Resolves {@link ButtonData} into concrete {@link ItemStack} instances. */
+/**
+ * Resolves {@link ButtonData} into concrete {@link ItemStack} instances.
+ */
 public final class MenuItems {
     private MenuItems() {
         throw new AssertionError("Uninstantiable class");
     }
 
-    /** Resolves a {@link ButtonData} into an {@link ItemStack}. */
+    /**
+     * Resolves a {@link ButtonData} into an {@link ItemStack}.
+     */
     public static ItemStack resolveItem(ButtonData data, String typeOverride,
                                         Placeholder placeholder, OfflinePlayer player) {
         String type = typeOverride != null ? typeOverride : data.getOriginalType();

@@ -1,11 +1,11 @@
 package me.tayebyassine.homestead.gui;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.api.events.menu.MenuButtonRenderEvent;
 import me.tayebyassine.homestead.api.events.menu.MenuClickEvent;
 import me.tayebyassine.homestead.api.events.menu.MenuCloseEvent;
 import me.tayebyassine.homestead.api.events.menu.MenuOpenEvent;
+import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.gui.helpers.MenuTitles;
 import me.tayebyassine.homestead.util.java.Placeholder;
@@ -39,6 +39,7 @@ public class Menu implements Listener {
     protected final String menuKey;
     protected boolean passthrough;
 
+    /* Creates the  menu. */
     protected Menu(Builder<?> builder) {
         this.plugin = Homestead.getInstance();
         this.inventory = Bukkit.createInventory(null, builder.size, ColorTranslator.translate(builder.title));
@@ -243,6 +244,7 @@ public class Menu implements Listener {
         return slot >= 0 && slot < inventory.getSize();
     }
 
+    /* Builder for menu instances. */
     public static class Builder<T extends Builder<T>> {
         protected final int size;
         protected final Map<Integer, ItemStack> items = new HashMap<>();
@@ -253,18 +255,22 @@ public class Menu implements Listener {
         protected BooleanSupplier requirement = () -> true;
         protected String menuKey;
 
+        /* Creates a new builder for Builder. */
         protected Builder(String menuKey, int size) {
             this(menuKey, size, false);
         }
 
+        /* Creates a new builder for Builder. */
         protected Builder(String menuKey, Placeholder placeholder, int size) {
             this(menuKey, placeholder, size, false);
         }
 
+        /* Creates a new builder for Builder. */
         protected Builder(String menuKey, int size, boolean passthrough) {
             this(menuKey, null, size, passthrough);
         }
 
+        /* Creates a new builder for Builder. */
         protected Builder(String menuKey, Placeholder placeholder, int size, boolean passthrough) {
             if (size % 9 != 0 || size < 9 || size > 54) {
                 throw new IllegalArgumentException("Inventory size must be a multiple of 9 between 9 and 54.");
@@ -275,6 +281,7 @@ public class Menu implements Listener {
             this.passthrough = passthrough;
         }
 
+        /* Returns this builder. */
         @SuppressWarnings("unchecked")
         protected T self() {
             return (T) this;

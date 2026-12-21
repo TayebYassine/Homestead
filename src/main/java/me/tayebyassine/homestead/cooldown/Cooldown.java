@@ -13,10 +13,12 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/* Manages per player cooldowns. */
 public final class Cooldown {
     private static final Homestead INSTANCE = Homestead.getInstance();
     private static final Map<UUID, CooldownData> COOLDOWNS = new ConcurrentHashMap<>();
 
+    /* Starts the cooldown. */
     public static void startCooldown(Player player, Type type) {
         int cooldown = type.getCooldown();
         if (cooldown <= 1) return;
@@ -24,6 +26,7 @@ public final class Cooldown {
         startCooldownSync(player.getUniqueId(), addCooldown(player.getUniqueId(), type), cooldown);
     }
 
+    /* Adds the cooldown. */
     private static CooldownData addCooldown(UUID id, Type type) {
         long endTime = System.currentTimeMillis() + (type.getCooldown() * 1000L);
         CooldownData data = new CooldownData(type, endTime);
@@ -31,10 +34,12 @@ public final class Cooldown {
         return data;
     }
 
+    /* Removes the player cooldown. */
     public static void removePlayerCooldown(UUID id) {
         COOLDOWNS.remove(id);
     }
 
+    /* Checks whether the player has a cooldown. */
     public static boolean hasCooldown(Player player) {
         CooldownData data = COOLDOWNS.get(player.getUniqueId());
 
@@ -45,6 +50,7 @@ public final class Cooldown {
         return false;
     }
 
+    /* Checks whether the player has a cooldown. */
     public static boolean hasCooldown(Player player, Type type) {
         CooldownData data = COOLDOWNS.get(player.getUniqueId());
 
@@ -58,6 +64,7 @@ public final class Cooldown {
         return false;
     }
 
+    /* Returns the remaining time. */
     public static long getRemainingTime(Player player) {
         CooldownData data = COOLDOWNS.get(player.getUniqueId());
         if (data == null) {
@@ -67,6 +74,7 @@ public final class Cooldown {
         return Math.max(0, data.endTime() - System.currentTimeMillis());
     }
 
+    /* Starts the cooldown sync. */
     private static void startCooldownSync(UUID id, CooldownData data, int duration) {
         if (duration <= 0) {
             return;
@@ -78,12 +86,14 @@ public final class Cooldown {
         }, duration);
     }
 
+    /* Sends the cooldown message. */
     public static void sendCooldownMessage(Player player) {
         long remaining = getRemainingTime(player);
 
         Messages.send(player, "common.cooldown", Formatter.getDuration(remaining));
     }
 
+    /* Cooldown actions and their configuration keys. */
     public enum Type {
         FLAG_CHANGE_STATE("flag-change-state"),
         REGION_SPAWN_CHANGE("region-spawn-change"),
@@ -99,19 +109,23 @@ public final class Cooldown {
 
         private final String key;
 
+        /* Creates a new Type instance. */
         Type(String key) {
             this.key = key;
         }
 
+        /* Checks whether operators ignore this cooldown. */
         public boolean ignoreOperators() {
             return Resources.<RegionsFile>get(ResourceType.Regions).isCooldownIgnoreOperators(key);
         }
 
+        /* Returns the cooldown. */
         public int getCooldown() {
             return Resources.<RegionsFile>get(ResourceType.Regions).getCooldownValue(key);
         }
     }
 
+    /* Stores a player's active cooldown. */
     private record CooldownData(Type type, long endTime) {
     }
 }

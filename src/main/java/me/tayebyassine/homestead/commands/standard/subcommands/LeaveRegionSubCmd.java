@@ -20,6 +20,7 @@ import java.util.List;
  */
 public final class LeaveRegionSubCmd extends SubCommandBuilder {
 
+    /* Creates the leave region subcommand. */
     public LeaveRegionSubCmd() {
         super("leave");
         setRegionPermission();
@@ -27,6 +28,7 @@ public final class LeaveRegionSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -74,6 +76,7 @@ public final class LeaveRegionSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

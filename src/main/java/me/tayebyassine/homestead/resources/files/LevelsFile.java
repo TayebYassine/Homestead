@@ -10,6 +10,7 @@ import java.io.FileNotFoundException;
  */
 public final class LevelsFile extends ResourceFile {
 
+    /* Creates a new LevelsFile instance. */
     public LevelsFile(File file) throws FileNotFoundException {
         super(file);
     }

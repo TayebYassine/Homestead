@@ -4,6 +4,7 @@ import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+/* Database entity for wars. */
 @DatabaseTable(tableName = "wars")
 public final class WarEntity {
 
@@ -40,6 +41,7 @@ public final class WarEntity {
     @DatabaseField(columnName = "timeout", defaultValue = "0")
     public long timeout;
 
+    /* Creates the war entity. */
     public WarEntity() {
     }
 }

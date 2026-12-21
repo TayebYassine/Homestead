@@ -51,6 +51,7 @@ public final class PlayerInputSession implements Listener {
     private final String inputType;
     private boolean titleSent = false;
 
+    /* Creates a new PlayerInputSession instance. */
     private PlayerInputSession(Builder builder) {
         this.plugin = builder.plugin;
         this.player = builder.player;
@@ -114,6 +115,7 @@ public final class PlayerInputSession implements Listener {
         return new Builder(plugin, player);
     }
 
+    /* Cleans up the input session. */
     private void internalDestroy() {
         SESSIONS.remove(player.getUniqueId(), this);
         HandlerList.unregisterAll(this);
@@ -125,10 +127,12 @@ public final class PlayerInputSession implements Listener {
         }
     }
 
+    /* Returns the input type. */
     private String getInputType() {
         return Resources.<ConfigFile>get(ResourceType.Config).getPlayerInputType();
     }
 
+    /* Handles chat input for the session. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onChat(AsyncPlayerChatEvent e) {
         if (!e.getPlayer().equals(player)) return;
@@ -153,6 +157,7 @@ public final class PlayerInputSession implements Listener {
         }
     }
 
+    /* Handles the command. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onCommand(PlayerCommandPreprocessEvent e) {
         if (e.getPlayer().equals(player) && SESSIONS.containsKey(player.getUniqueId())) {
@@ -160,6 +165,7 @@ public final class PlayerInputSession implements Listener {
         }
     }
 
+    /* Ends the session when the player quits. */
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         if (e.getPlayer().equals(player)) {
@@ -182,6 +188,7 @@ public final class PlayerInputSession implements Listener {
         private Placeholder promptPlaceholder;
         private int timeoutSeconds = 60;
 
+        /* Creates a new builder for Builder. */
         private Builder(Homestead plugin, Player player) {
             this.plugin = plugin;
             this.player = player;

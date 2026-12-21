@@ -21,6 +21,7 @@ import java.util.Arrays;
  */
 public final class ChatSubCmd extends SubCommandBuilder {
 
+    /* Creates the chat subcommand. */
     public ChatSubCmd() {
         super("chat");
         setRegionPermission("homestead.actions.regions.chat");
@@ -28,6 +29,7 @@ public final class ChatSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

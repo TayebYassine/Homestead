@@ -18,6 +18,7 @@ public class RentNoticeEvent extends APIEvent {
     private final SeRent rent;
     private final boolean retracted;
 
+    /* Creates the rent notice event. */
     public RentNoticeEvent(@NotNull Region region, @Nullable SubArea subArea, @NotNull SeRent rent, boolean retracted) {
         this.region = region;
         this.subArea = subArea;
@@ -25,26 +26,32 @@ public class RentNoticeEvent extends APIEvent {
         this.retracted = retracted;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the sub area. */
     public @Nullable SubArea getSubArea() {
         return subArea;
     }
 
+    /* Returns the rent. */
     public @NotNull SeRent getRent() {
         return rent;
     }
 
+    /* Checks whether it is retracted. */
     public boolean isRetracted() {
         return retracted;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

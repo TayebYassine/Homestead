@@ -17,13 +17,17 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-/** Renders region borders using particles, fake blocks, or glowing entities. */
+/**
+ * Renders region borders using particles, fake blocks, or glowing entities.
+ */
 public final class ChunkBorder {
     private ChunkBorder() {
         throw new AssertionError("Uninstantiable class");
     }
 
-    /** Returns the configured border type, or {@code null} if borders are disabled. */
+    /**
+     * Returns the configured border type, or {@code null} if borders are disabled.
+     */
     public static BorderType getBorderType() {
         RegionsFile config = Resources.get(ResourceType.Regions);
 
@@ -41,14 +45,18 @@ public final class ChunkBorder {
         };
     }
 
-    /** Returns the configured border block, defaulting to gold blocks. */
+    /**
+     * Returns the configured border block, defaulting to gold blocks.
+     */
     public static Material getBlockType() {
         String blockType = Resources.<RegionsFile>get(ResourceType.Regions).getBordersBlockType();
         Material material = Material.getMaterial(blockType);
         return material != null ? material : Material.GOLD_BLOCK;
     }
 
-    /** Stops all border visualizations owned by a player. */
+    /**
+     * Stops all border visualizations owned by a player.
+     */
     public static void stop(Player player) {
         if (player == null) return;
         BorderBlockRenderer.removeAll(player);
@@ -59,14 +67,18 @@ public final class ChunkBorder {
         GlowEntityCleanup.removeOwnedBy(player.getUniqueId());
     }
 
-    /** Stops border visualizations for every online player, usually after a config reload. */
+    /**
+     * Stops border visualizations for every online player, usually after a config reload.
+     */
     public static void stopAll() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             stop(player);
         }
     }
 
-    /** Shows the border for the player's current region or sub-area. */
+    /**
+     * Shows the border for the player's current region or sub-area.
+     */
     public static void show(Player player) {
         if (player == null) return;
 
@@ -88,6 +100,7 @@ public final class ChunkBorder {
         }
     }
 
+    /* Shows the particles. */
     private static void showParticles(Player player, Region region, SubArea subArea) {
         if (region == null) {
             new ChunkParticlesSpawner(player);
@@ -98,6 +111,7 @@ public final class ChunkBorder {
         }
     }
 
+    /* Shows the blocks. */
     private static void showBlocks(Player player, Region region, SubArea subArea) {
         BorderBlockRenderer.removeAll(player);
 
@@ -110,6 +124,7 @@ public final class ChunkBorder {
         }
     }
 
+    /* Shows the glow. */
     private static void showGlow(Player player, Region region, SubArea subArea) {
         if (region == null) {
             new ChunkGlowSpawner(player);
@@ -120,15 +135,23 @@ public final class ChunkBorder {
         }
     }
 
-    /** Available border visualization types. */
+    /**
+     * Available border visualization types.
+     */
     public enum BorderType {
-        /** Dust particles along chunk edges. */
+        /**
+         * Dust particles along chunk edges.
+         */
         PARTICLES,
 
-        /** Client-side fake blocks. */
+        /**
+         * Client-side fake blocks.
+         */
         BLOCKS,
 
-        /** Invisible glowing entities at border positions. */
+        /**
+         * Invisible glowing entities at border positions.
+         */
         GLOW
     }
 }

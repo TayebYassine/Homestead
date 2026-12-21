@@ -48,6 +48,7 @@ public final class SelectionToolListener implements Listener {
         cancelTask(player);
     }
 
+    /* Cancels the task. */
     public static void cancelTask(TaskHandle task, Player player) {
         if (task != null) {
             TASKS.remove(player.getUniqueId());
@@ -55,6 +56,7 @@ public final class SelectionToolListener implements Listener {
         }
     }
 
+    /* Cancels the task. */
     public static void cancelTask(Player player) {
         TaskHandle task = TASKS.get(player.getUniqueId());
         if (task != null) {
@@ -74,6 +76,7 @@ public final class SelectionToolListener implements Listener {
         return selection;
     }
 
+    /* Returns the selection tool item. */
     public static ItemStack getSelectionToolItem() {
         String itemName = Resources.<RegionsFile>get(ResourceType.Regions).getSelectionToolItemName();
         List<String> itemLore = Resources.<RegionsFile>get(ResourceType.Regions).getSelectionToolItemLore();
@@ -90,6 +93,7 @@ public final class SelectionToolListener implements Listener {
         return ItemUtility.getItem(itemName, itemLore, material != null ? material : Material.BARRIER);
     }
 
+    /* Handles the player interact event. */
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
@@ -149,6 +153,7 @@ public final class SelectionToolListener implements Listener {
         }
     }
 
+    /* Handles the player item held event. */
     @EventHandler
     public void onPlayerItemHeld(PlayerItemHeldEvent event) {
         Player player = event.getPlayer();
@@ -163,12 +168,14 @@ public final class SelectionToolListener implements Listener {
         }
     }
 
+    /* Handles the player quit event. */
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         cancelPlayerSession(event.getPlayer());
         COOLDOWN.remove(event.getPlayer().getUniqueId());
     }
 
+    /* Sends the action bar message. */
     private void sendActionBarMessage(Player player, String path) {
         cancelTask(player);
 
@@ -178,6 +185,7 @@ public final class SelectionToolListener implements Listener {
         TASKS.put(player.getUniqueId(), task);
     }
 
+    /* Checks whether both locations are in the same world. */
     private boolean sameWorld(Block loc1, Block loc2) {
         if (loc1.getWorld() == null || loc2.getWorld() == null) return false;
         return loc1.getWorld().getUID().equals(loc2.getWorld().getUID());
@@ -190,18 +198,22 @@ public final class SelectionToolListener implements Listener {
         private Block firstPosition;
         private Block secondPosition;
 
+        /* Returns the first position. */
         public Block getFirstPosition() {
             return firstPosition;
         }
 
+        /* Sets the first position. */
         public void setFirstPosition(Block firstPosition) {
             this.firstPosition = firstPosition;
         }
 
+        /* Returns the second position. */
         public Block getSecondPosition() {
             return secondPosition;
         }
 
+        /* Sets the second position. */
         public void setSecondPosition(Block secondPosition) {
             this.secondPosition = secondPosition;
         }

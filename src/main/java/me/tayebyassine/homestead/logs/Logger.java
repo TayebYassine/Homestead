@@ -228,10 +228,12 @@ public class Logger {
 
         private final String[] strings;
 
+        /* Creates a new PredefinedMessage instance. */
         PredefinedMessage(String[] strings) {
             this.strings = strings;
         }
 
+        /* Creates a new PredefinedMessage instance. */
         PredefinedMessage(String string) {
             this.strings = new String[]{string};
         }

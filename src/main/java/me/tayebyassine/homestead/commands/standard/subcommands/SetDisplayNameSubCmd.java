@@ -19,9 +19,12 @@ import org.bukkit.entity.Player;
 
 import java.util.Arrays;
 
-/** Sub-command ({@code /hs setdisplayname}) that sets the display name of the current region. */
+/**
+ * Sub-command ({@code /hs setdisplayname}) that sets the display name of the current region.
+ */
 public final class SetDisplayNameSubCmd extends SubCommandBuilder {
 
+    /* Creates the set display name subcommand. */
     public SetDisplayNameSubCmd() {
         super("setdisplayname");
         setRegionPermission("homestead.actions.regions.update.displayname");
@@ -29,6 +32,7 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

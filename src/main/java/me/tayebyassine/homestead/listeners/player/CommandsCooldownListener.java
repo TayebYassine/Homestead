@@ -18,9 +18,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code COMMANDS_COOLDOWN} limit.
  */
 public final class CommandsCooldownListener implements Listener {
-    /** Every entry leaves with its time, not with its player: joining again must not end a cooldown. */
+    /**
+     * Every entry leaves with its time, not with its player: joining again must not end a cooldown.
+     */
     private static final Set<UUID> COOLDOWN = ConcurrentHashMap.newKeySet();
 
+    /* Handles the player command event. */
     @EventHandler
     public void onPlayerCommand(PlayerCommandPreprocessEvent event) {
         String command = event.getMessage().substring(1).split(" ")[0].toLowerCase();

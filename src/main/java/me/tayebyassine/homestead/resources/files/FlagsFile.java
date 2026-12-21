@@ -11,24 +11,33 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.List;
 
-/** Typed accessor for {@code flags.yml}. */
+/**
+ * Typed accessor for {@code flags.yml}.
+ */
 public final class FlagsFile extends ResourceFile {
 
+    /* Creates a new FlagsFile instance. */
     public FlagsFile(File file) throws FileNotFoundException {
         super(file);
     }
 
-    /** Returns whether a flag is disabled by the server admin. */
+    /**
+     * Returns whether a flag is disabled by the server admin.
+     */
     public boolean isFlagDisabled(String flag) {
         return getStringList("disabled-flags").contains(flag);
     }
 
-    /** Returns whether disabled flags are hidden from flag menus. */
+    /**
+     * Returns whether disabled flags are hidden from flag menus.
+     */
     public boolean hideDisabledFlags() {
         return getBoolean("flags-configuration.hide-disabled-flags", false);
     }
 
-    /** Removes disabled flags from a menu list when hiding is enabled. */
+    /**
+     * Removes disabled flags from a menu list when hiding is enabled.
+     */
     public List<String> getMenuFlags(List<String> flags) {
         if (!hideDisabledFlags()) return flags;
 
@@ -36,17 +45,23 @@ public final class FlagsFile extends ResourceFile {
         return flags.stream().filter(flag -> !disabled.contains(flag)).toList();
     }
 
-    /** Returns whether spawners ignore the spawn-limit flag. */
+    /**
+     * Returns whether spawners ignore the spawn-limit flag.
+     */
     public boolean doSpawnersIgnoreSpawnFlags() {
         return getBoolean("flags-configuration.exclude-spawners", true);
     }
 
-    /** Returns whether trusted members are automatically granted all flags. */
+    /**
+     * Returns whether trusted members are automatically granted all flags.
+     */
     public boolean allowFlagsOnPlayerTrust() {
         return getBoolean("flags-configuration.allow-all-flags-for-trusted-players", true);
     }
 
-    /** Returns the bitmask of default player flags. */
+    /**
+     * Returns the bitmask of default player flags.
+     */
     public long getDefaultPlayerFlags() {
         List<String> keys = getKeysUnderPath("default-players-flags");
         long flags = 0L;
@@ -63,7 +78,9 @@ public final class FlagsFile extends ResourceFile {
         return flags;
     }
 
-    /** Computes the bitmask of every player flag that is not disabled. */
+    /**
+     * Computes the bitmask of every player flag that is not disabled.
+     */
     public long getAllAllowedPlayerFlagsExcludeDisabledOnes() {
         List<String> keys = PlayerFlag.getFlags();
         long flags = 0L;
@@ -77,7 +94,9 @@ public final class FlagsFile extends ResourceFile {
         return flags;
     }
 
-    /** Computes the bitmask of default world flags defined in the config. */
+    /**
+     * Computes the bitmask of default world flags defined in the config.
+     */
     public long getDefaultWorldFlags() {
         List<String> keys = getKeysUnderPath("default-world-flags");
         long flags = 0L;
@@ -94,7 +113,9 @@ public final class FlagsFile extends ResourceFile {
         return flags;
     }
 
-    /** Computes the bitmask of every world flag that is not disabled. */
+    /**
+     * Computes the bitmask of every world flag that is not disabled.
+     */
     public long getAllAllowedWorldFlagsExcludeDisabledOnes() {
         List<String> keys = WorldFlag.getFlags();
         long flags = 0L;
@@ -108,7 +129,9 @@ public final class FlagsFile extends ResourceFile {
         return flags;
     }
 
-    /** Whether the wilderness-flags override system is enabled. */
+    /**
+     * Whether the wilderness-flags override system is enabled.
+     */
     public boolean isWildernessFlagsEnabled() {
         return getBoolean("wilderness-flags.enabled");
     }

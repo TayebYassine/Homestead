@@ -33,6 +33,7 @@ public final class MapIconMenu {
 
     private final List<String> icons;
 
+    /* Creates the map icon menu. */
     public MapIconMenu(Player player, Region region) {
         this.icons = MapIcon.getAllIcons();
 
@@ -48,6 +49,7 @@ public final class MapIconMenu {
                 .open(player);
     }
 
+    /* Handles the map icon click action. */
     private void handleMapIconClick(Player player, Region region, PaginationMenu.ClickContext context) {
         if (context.index() >= icons.size()) return;
 
@@ -83,6 +85,7 @@ public final class MapIconMenu {
         Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, region));
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Region region) {
         List<ItemStack> items = new ArrayList<>();
         String currentIcon = region.getMapIcon();
@@ -94,6 +97,7 @@ public final class MapIconMenu {
         return items;
     }
 
+    /* Creates the icon item. */
     private ItemStack createIconItem(String icon, boolean isSelected) {
         ItemStack item = new ItemStack(Material.SUNFLOWER);
         ItemMeta meta = item.getItemMeta();

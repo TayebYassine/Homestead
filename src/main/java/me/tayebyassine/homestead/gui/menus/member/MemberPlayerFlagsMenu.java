@@ -33,6 +33,7 @@ public final class MemberPlayerFlagsMenu {
     private static final String MENU_KEY = "region_member_flags";
     private static final int BULK_INDEX = 0;
 
+    /* Creates the member player flags menu. */
     public MemberPlayerFlagsMenu(Player player, Region region, RegionMember member) {
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{playername}", member.getPlayerName()), 9 * 5)
                 .requires(() -> PlayerUtility.belongsToRegion(region, player)
@@ -47,6 +48,7 @@ public final class MemberPlayerFlagsMenu {
                 .open(player);
     }
 
+    /* Handles the flag click action. */
     private void handleFlagClick(Player player, Region region, RegionMember member, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
@@ -87,6 +89,7 @@ public final class MemberPlayerFlagsMenu {
         handleSingleToggle(player, region, member, context, index);
     }
 
+    /* Handles the bulk toggle action. */
     private void handleBulkToggle(Player player, Region region, RegionMember member, PaginationMenu.ClickContext context) {
         boolean enableAll = context.event().isLeftClick();
         boolean disableAll = context.event().isRightClick();
@@ -121,6 +124,7 @@ public final class MemberPlayerFlagsMenu {
         Cooldown.startCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE);
     }
 
+    /* Handles the single toggle action. */
     private void handleSingleToggle(Player player, Region region, RegionMember member, PaginationMenu.ClickContext context, int index) {
         List<String> menuFlags = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags());
 
@@ -153,6 +157,7 @@ public final class MemberPlayerFlagsMenu {
         context.instance().replaceSlot(index, MenuButtons.getFlagButton(MENU_KEY, 1, flagString, !isSet));
     }
 
+    /* Builds the flag item list. */
     private List<ItemStack> buildItemsList(RegionMember member) {
         List<ItemStack> items = new ArrayList<>();
         items.add(MenuButtons.getButton(MENU_KEY, 0));

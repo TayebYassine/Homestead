@@ -2,6 +2,7 @@ package me.tayebyassine.homestead.util.minecraft.threads;
 
 import org.bukkit.scheduler.BukkitTask;
 
+/* Handle for a scheduled task. */
 public final class TaskHandle {
 
     private final Object task;
@@ -13,6 +14,7 @@ public final class TaskHandle {
         this.task = task;
     }
 
+    /* Cancels the task. */
     public void cancel() {
         if (task instanceof BukkitTask) {
             ((BukkitTask) task).cancel();
@@ -21,6 +23,7 @@ public final class TaskHandle {
         }
     }
 
+    /* Checks whether the event is cancelled. */
     public boolean isCancelled() {
         if (task instanceof BukkitTask) {
             return ((BukkitTask) task).isCancelled();
@@ -30,6 +33,7 @@ public final class TaskHandle {
         return false;
     }
 
+    /* Returns the underlying task. */
     public Object getRaw() {
         return task;
     }

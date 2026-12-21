@@ -142,6 +142,7 @@ public enum WorldFlag {
     private final long bitmask;
     private final String name;
 
+    /* Creates a new WorldFlag instance. */
     WorldFlag(long bitmask, String name) {
         this.bitmask = bitmask;
         this.name = name;

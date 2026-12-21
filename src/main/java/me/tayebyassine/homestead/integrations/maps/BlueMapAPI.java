@@ -27,17 +27,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 
+/* Integration with BlueMap. */
 public final class BlueMapAPI extends AbstractMapIntegration {
     private static final String MARKER_SET_ID = "homestead:regions";
     private final de.bluecolored.bluemap.api.BlueMapAPI api;
     private final Map<World, MarkerSet> markerSets = new HashMap<>();
 
+    /* Creates a new BlueMapAPI instance. */
     public BlueMapAPI(Homestead plugin, de.bluecolored.bluemap.api.BlueMapAPI api) {
         super(plugin);
         this.api = api;
         update();
     }
 
+    /* Clears all map markers. */
     @Override
     public void clearAllMarkers() {
         for (BlueMapMap map : api.getMaps()) {
@@ -49,6 +52,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Redraws the map markers. */
     @Override
     public void update() {
         clearAllMarkers();
@@ -57,6 +61,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Adds the region marker. */
     public void addRegionMarker(Region region) {
         if (region == null || region.getOwner() == null) return;
 
@@ -80,6 +85,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
         addHomeMarker(world, markerSet, region, hoverText);
     }
 
+    /* Returns the marker set, or creates it when missing. */
     public MarkerSet getOrCreateMarkerSet(World world) {
         if (world == null) return null;
 
@@ -98,6 +104,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
         return set;
     }
 
+    /* Adds the area markers. */
     private void addAreaMarkers(MarkerSet markerSet, Region region, List<RegionChunk> chunks,
                                 World world, String label, String hoverText, int chunkColor) {
 
@@ -161,6 +168,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
         }
     }
 
+    /* Adds the home marker. */
     private void addHomeMarker(World world, MarkerSet markerSet, Region region, String hoverText) {
         if (region.getLocation() == null) return;
 

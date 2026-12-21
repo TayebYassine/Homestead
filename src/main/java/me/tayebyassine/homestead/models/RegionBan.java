@@ -165,6 +165,7 @@ public final class RegionBan {
         update();
     }
 
+    /* Saves the changes to the cache. */
     private void update() {
         Homestead.BAN_CACHE.update(this);
     }

@@ -14,11 +14,13 @@ import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
+/* Shared checks for region protection. */
 public final class RegionProtection {
     private RegionProtection() {
         throw new AssertionError("Uninstantiable class");
     }
 
+    /* Checks whether the player has the permission flag. */
     public static boolean hasPermission(Player player,
                                         Chunk chunk,
                                         Location location,
@@ -46,6 +48,7 @@ public final class RegionProtection {
                 : PlayerUtility.hasPermissionFlag(region, player, flag, true);
     }
 
+    /* Checks whether the player has the permission flag. */
     public static void hasPermission(Player player,
                                      Chunk chunk,
                                      Location location,

@@ -5,10 +5,13 @@ import me.tayebyassine.homestead.util.java.ListUtils;
 import java.util.ArrayList;
 import java.util.List;
 
+/* Filters command tab completions. */
 public final class AutoCompleteFilter {
+    /* Creates a new AutoCompleteFilter instance. */
     private AutoCompleteFilter() {
     }
 
+    /* Filters the tab completion suggestions. */
     public static List<String> filter(List<String> suggestions, String[] args) {
         suggestions = ListUtils.removeDuplications(suggestions);
 

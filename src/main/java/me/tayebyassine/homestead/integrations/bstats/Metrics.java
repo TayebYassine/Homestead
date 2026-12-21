@@ -411,6 +411,7 @@ public class Metrics {
             this.chartId = chartId;
         }
 
+        /* Returns the request JSON object. */
         private JsonObject getRequestJsonObject() {
             JsonObject chart = new JsonObject();
             chart.addProperty("chartId", chartId);
@@ -430,6 +431,7 @@ public class Metrics {
             return chart;
         }
 
+        /* Returns the chart data. */
         protected abstract JsonObject getChartData() throws Exception;
 
     }
@@ -452,6 +454,7 @@ public class Metrics {
             this.callable = callable;
         }
 
+        /* Returns the chart data. */
         @Override
         protected JsonObject getChartData() throws Exception {
             JsonObject data = new JsonObject();
@@ -483,6 +486,7 @@ public class Metrics {
             this.callable = callable;
         }
 
+        /* Returns the chart data. */
         @Override
         protected JsonObject getChartData() throws Exception {
             JsonObject data = new JsonObject();
@@ -527,6 +531,7 @@ public class Metrics {
             this.callable = callable;
         }
 
+        /* Returns the chart data. */
         @Override
         public JsonObject getChartData() throws Exception {
             JsonObject data = new JsonObject();
@@ -576,6 +581,7 @@ public class Metrics {
             this.callable = callable;
         }
 
+        /* Returns the chart data. */
         @Override
         protected JsonObject getChartData() throws Exception {
             JsonObject data = new JsonObject();
@@ -608,6 +614,7 @@ public class Metrics {
             this.callable = callable;
         }
 
+        /* Returns the chart data. */
         @Override
         protected JsonObject getChartData() throws Exception {
             JsonObject data = new JsonObject();
@@ -653,6 +660,7 @@ public class Metrics {
             this.callable = callable;
         }
 
+        /* Returns the chart data. */
         @Override
         protected JsonObject getChartData() throws Exception {
             JsonObject data = new JsonObject();
@@ -691,6 +699,7 @@ public class Metrics {
             this.callable = callable;
         }
 
+        /* Returns the chart data. */
         @Override
         protected JsonObject getChartData() throws Exception {
             JsonObject data = new JsonObject();

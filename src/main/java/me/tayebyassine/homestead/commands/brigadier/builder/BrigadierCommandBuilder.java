@@ -18,6 +18,7 @@ public final class BrigadierCommandBuilder {
     private final LiteralArgumentBuilder<Object> rootBuilder;
     private final List<BrigadierSubCommandBuilder> subCommands = new ArrayList<>();
 
+    /* Creates a new BrigadierCommandBuilder instance. */
     private BrigadierCommandBuilder(String commandName) {
         this.commandName = commandName;
         this.rootBuilder = LiteralArgumentBuilder.literal(commandName);

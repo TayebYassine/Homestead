@@ -142,6 +142,7 @@ public final class RegionInvite {
         update();
     }
 
+    /* Saves the changes to the cache. */
     private void update() {
         Homestead.INVITE_CACHE.update(this);
     }

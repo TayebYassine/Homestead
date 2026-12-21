@@ -388,6 +388,7 @@ public final class LogManager {
         return toRemove.size();
     }
 
+    /* Built in region log actions. */
     public enum PredefinedLog {
         UPDATE_REGION_NAME(0, 1),
         UPDATE_REGION_DISPLAYNAME(1, 1),
@@ -413,6 +414,7 @@ public final class LogManager {
         public final int id;
         public final int args;
 
+        /* Creates a new PredefinedLog instance. */
         PredefinedLog(int id, int args) {
             this.id = id;
             this.args = args;

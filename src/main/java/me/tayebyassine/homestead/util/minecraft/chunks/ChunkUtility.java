@@ -15,10 +15,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/* Helpers for chunks. */
 public final class ChunkUtility {
+    /* Creates a new ChunkUtility instance. */
     private ChunkUtility() {
     }
 
+    /* Returns the chunks in area. */
     public static List<Chunk> getChunksInArea(SeBlock corner1, SeBlock corner2) {
         if (corner1 == null || corner2 == null) return new ArrayList<>();
         return getChunksInArea(corner1.toBukkit(), corner2.toBukkit());
@@ -39,11 +42,13 @@ public final class ChunkUtility {
         int size = (int) Math.min(Integer.MAX_VALUE, countChunksInArea(corner1, corner2));
 
         return new AbstractList<>() {
+            /* Returns the value. */
             @Override
             public Chunk get(int index) {
                 return world.getChunkAt(minChunkX + index / depth, minChunkZ + index % depth, false);
             }
 
+            /* Returns the number of chunks. */
             @Override
             public int size() {
                 return size;
@@ -61,6 +66,7 @@ public final class ChunkUtility {
         return width * depth;
     }
 
+    /* Finds the nearby unclaimed chunk. */
     public static Chunk findNearbyUnclaimedChunk(Location location, int maxRadius) {
         World world = location.getWorld();
         if (world == null) return null;
@@ -84,26 +90,34 @@ public final class ChunkUtility {
         return null;
     }
 
+    /* Returns the identifier string. */
     public static String getIdentifierString(Chunk chunk) {
         return String.format("%s,%s,%s", chunk.getWorld().getUID(), chunk.getX(), chunk.getZ());
     }
 
+    /* Checks whether two chunks are the same. */
     public static boolean areEqual(Chunk chunk1, Chunk chunk2) {
         return getIdentifierString(chunk1).equals(getIdentifierString(chunk2));
     }
 
-    /** Returns a safe teleport location inside the given chunk. */
+    /**
+     * Returns a safe teleport location inside the given chunk.
+     */
     public static Location getLocation(Player player, RegionChunk chunk) {
         if (chunk == null) return null;
         return getLocation(player, chunk.toBukkit());
     }
 
-    /** Returns a safe teleport location inside the given chunk without yaw and pitch angles. */
+    /**
+     * Returns a safe teleport location inside the given chunk without yaw and pitch angles.
+     */
     public static Location getLocationWithoutYawPitch(RegionChunk chunk) {
         return getLocationWithoutYawPitch(chunk.toBukkit());
     }
 
-    /** Returns a safe teleport location inside the given chunk without yaw and pitch angles. */
+    /**
+     * Returns a safe teleport location inside the given chunk without yaw and pitch angles.
+     */
     public static Location getLocationWithoutYawPitch(Chunk chunk) {
         if (chunk == null) return null;
 
@@ -125,7 +139,9 @@ public final class ChunkUtility {
         return loc;
     }
 
-    /** Returns a safe teleport location inside the given chunk. */
+    /**
+     * Returns a safe teleport location inside the given chunk.
+     */
     public static Location getLocation(Player player, Chunk chunk) {
         if (chunk == null) return null;
 
@@ -151,7 +167,9 @@ public final class ChunkUtility {
         return loc;
     }
 
-    /** Finds a safe standable location in the Nether near (x, z). */
+    /**
+     * Finds a safe standable location in the Nether near (x, z).
+     */
     public static Location findSafeNetherLocation(World world, int x, int z) {
         int minY = 32;
         int maxY = 124;

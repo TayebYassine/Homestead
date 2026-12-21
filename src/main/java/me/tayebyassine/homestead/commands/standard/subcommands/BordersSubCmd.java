@@ -18,6 +18,7 @@ import java.util.List;
  */
 public final class BordersSubCmd extends SubCommandBuilder {
 
+    /* Creates the borders subcommand. */
     public BordersSubCmd() {
         super("borders");
         setRegionPermission();
@@ -25,6 +26,7 @@ public final class BordersSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -52,6 +54,7 @@ public final class BordersSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

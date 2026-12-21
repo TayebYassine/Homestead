@@ -6,11 +6,14 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 
+/* Helpers for lists. */
 public final class ListUtils {
+    /* Removes the duplications. */
     public static <T> List<T> removeDuplications(List<T> list) {
         return new ArrayList<>(new LinkedHashSet<>(list));
     }
 
+    /* Removes the null elements. */
     public static <T> List<T> removeNullElements(List<T> list) {
         List<T> newList = new ArrayList<>();
 
@@ -23,6 +26,7 @@ public final class ListUtils {
         return newList;
     }
 
+    /* Prints a table to the console. */
     public static void printTable(String[] headers, Object[][] data) {
         int[] widths = new int[headers.length];
         for (int i = 0; i < headers.length; i++) {

@@ -119,6 +119,7 @@ public final class ChunkManager {
         return unclaimChunkInternal(regionId, chunk, true);
     }
 
+    /* Unclaims a chunk without extra checks. */
     private static Error unclaimChunkInternal(long regionId, Chunk chunk, boolean force) {
         Region region = RegionManager.findRegion(regionId);
 
@@ -153,6 +154,7 @@ public final class ChunkManager {
         return row != null && undoClaim(regionId, row);
     }
 
+    /* Undoes a chunk claim. */
     private static boolean undoClaim(long regionId, RegionChunk row) {
         synchronized (Homestead.CHUNK_CACHE) {
             return row.getRegionId() == regionId && deleteChunk(row);
@@ -214,7 +216,9 @@ public final class ChunkManager {
         }
     }
 
-    /** Runs a task on the thread of the chunk, now if it is this one. */
+    /**
+     * Runs a task on the thread of the chunk, now if it is this one.
+     */
     private static void onServerThread(World world, int x, int z, Runnable task) {
         if (Homestead.isFolia() ? Bukkit.isOwnedByCurrentRegion(world, x, z) : Bukkit.isPrimaryThread()) {
             task.run();
@@ -853,6 +857,7 @@ public final class ChunkManager {
         return toRemove.size();
     }
 
+    /* Reasons why a chunk claim can fail. */
     public enum Error {
         REGION_NOT_FOUND,
         CHUNK_NOT_FOUND,

@@ -46,6 +46,7 @@ import java.util.Map;
  */
 public final class SubAreasSubCmd extends SubCommandBuilder {
 
+    /* Creates the sub areas subcommand. */
     public SubAreasSubCmd() {
         super("subareas");
         setRegionPermission();
@@ -53,6 +54,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -87,6 +89,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         };
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -130,6 +133,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 
+    /* Runs the sub area create command. */
     private boolean executeCreate(Player player, Region region, String[] args) {
         if (args.length < 2) {
             Messages.send(player, "commands.subareas.1", "/hs subareas create [name]");
@@ -200,6 +204,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Runs the sub area tool command. */
     private boolean executeTool(Player player) {
         if (Cooldown.hasCooldown(player, Cooldown.Type.SELECTION_TOOL)) {
             Cooldown.sendCooldownMessage(player);
@@ -219,6 +224,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Runs the sub area config command. */
     private boolean executeConfig(Player player, Region region, String[] args) {
         if (args.length < 3) {
             Messages.send(player, "commands.subareas.1", "/hs subareas conf [subarea name] [action] (params)");
@@ -248,6 +254,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         };
     }
 
+    /* Runs the sub area delete command. */
     private boolean configDelete(Player player, Region region, SubArea subArea) {
         if (!player.hasPermission("homestead.actions.regions.subareas.delete")) {
             Messages.send(player, "common.no_permission");
@@ -263,6 +270,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Runs the sub area rename command. */
     private boolean configRename(Player player, Region region, SubArea subArea, String[] args) {
         if (!player.hasPermission("homestead.actions.regions.subareas.update.name")) {
             Messages.send(player, "common.no_permission");
@@ -305,6 +313,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Runs the sub area resize command. */
     private boolean configResize(Player player, Region region, SubArea subArea) {
         if (!player.hasPermission("homestead.actions.regions.subareas.resize")) {
             Messages.send(player, "common.no_permission");
@@ -345,6 +354,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Runs the sub area flags command. */
     private boolean configFlags(Player player, Region region, SubArea subArea, String[] args) {
         if (!player.hasPermission("homestead.actions.regions.subareas.update.flags.global")) {
             Messages.send(player, "common.no_permission");
@@ -380,6 +390,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Runs the sub area players command. */
     private boolean configPlayers(Player player, Region region, SubArea subArea, String[] args) {
         if (args.length < 4) {
             Messages.send(player, "commands.subareas.1",
@@ -399,6 +410,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         };
     }
 
+    /* Adds a player to the sub area. */
     private boolean playersAdd(Player player, Region region, SubArea subArea, String[] args) {
         if (args.length < 5) {
             Messages.send(player, "commands.subareas.1", "/hs subareas conf [subarea name] players add [player]");
@@ -444,6 +456,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Removes a player from the sub area. */
     private boolean playersRemove(Player player, Region region, SubArea subArea, String[] args) {
         if (args.length < 5) {
             Messages.send(player, "commands.subareas.1", "/hs subareas conf [subarea name] players remove [player]");
@@ -479,6 +492,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Runs the sub area player flags command. */
     private boolean playersFlags(Player player, Region region, SubArea subArea, String[] args) {
         if (args.length < 6) {
             Messages.send(player, "commands.subareas.1",
@@ -530,6 +544,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Resolves the deny state. */
     private boolean resolveDenyState(boolean currentDenyState, String stateInput) {
         if (stateInput == null) {
             return currentDenyState;
@@ -542,6 +557,7 @@ public final class SubAreasSubCmd extends SubCommandBuilder {
         };
     }
 
+    /* Returns the member names. */
     private List<String> getMemberNames(Player player) {
         Region region = TargetRegionSession.getRegion(player);
 

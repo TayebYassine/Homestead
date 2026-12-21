@@ -16,11 +16,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** Sub-command ({@code /hs mail}) that sends a mail message to a region. */
+/**
+ * Sub-command ({@code /hs mail}) that sends a mail message to a region.
+ */
 public final class MailSubCmd extends SubCommandBuilder {
 
     private static final int MAX_MAILS_PER_PLAYER = 10;
 
+    /* Creates the mail subcommand. */
     public MailSubCmd() {
         super("mail");
         setRegionPermission("homestead.actions.regions.mail");
@@ -28,6 +31,7 @@ public final class MailSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -72,6 +76,7 @@ public final class MailSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

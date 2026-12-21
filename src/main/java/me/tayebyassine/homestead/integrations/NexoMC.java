@@ -10,7 +10,9 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
+/* Integration with Nexo. */
 public final class NexoMC {
+    /* Returns the nexo item. */
     public static ItemStack getNexoItem(String itemId) {
         if (isAvailable()) {
             ItemBuilder builder = NexoItems.itemFromId(itemId);
@@ -21,6 +23,7 @@ public final class NexoMC {
         return new ItemStack(Material.BARRIER);
     }
 
+    /* Returns the nexo item. */
     public static ItemStack getNexoItem(String itemId, String displayname, List<String> lore) {
         if (isAvailable()) {
             ItemBuilder builder = NexoItems.itemFromId(itemId);
@@ -33,6 +36,7 @@ public final class NexoMC {
         return new ItemStack(Material.BARRIER);
     }
 
+    /* Returns the nexo item. */
     public static ItemStack getNexoItem(String itemId, String displayname, List<String> lore, Placeholder placeholder) {
         if (isAvailable()) {
             ItemBuilder builder = NexoItems.itemFromId(itemId);
@@ -45,6 +49,7 @@ public final class NexoMC {
         return ItemUtility.applyMetadata(new ItemStack(Material.BARRIER), displayname, lore, placeholder);
     }
 
+    /* Checks whether it is available. */
     public static boolean isAvailable() {
         try {
             Class.forName("com.nexomc.nexo.items.ItemBuilder");

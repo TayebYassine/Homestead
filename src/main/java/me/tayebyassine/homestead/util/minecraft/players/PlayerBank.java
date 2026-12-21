@@ -4,10 +4,13 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.logs.Logger;
 import org.bukkit.OfflinePlayer;
 
+/* Reads player bank balances. */
 public final class PlayerBank {
+    /* Creates a new PlayerBank instance. */
     private PlayerBank() {
     }
 
+    /* Returns the balance of the player. */
     public static double get(OfflinePlayer player) {
         if (!Homestead.VAULT.isEconomyReady()) {
             return 0.0;
@@ -16,6 +19,7 @@ public final class PlayerBank {
         return Homestead.VAULT.getEconomy().getBalance(player);
     }
 
+    /* Checks whether the player has the amount. */
     public static boolean has(OfflinePlayer player, double amount) {
         return get(player) >= amount;
     }

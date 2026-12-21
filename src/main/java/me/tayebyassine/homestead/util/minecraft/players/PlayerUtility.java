@@ -164,6 +164,7 @@ public final class PlayerUtility {
         return hasPermissionFlag(region.getUniqueId(), subArea.getUniqueId(), player, flag, notify);
     }
 
+    /* Checks whether the player has the permission flag. */
     public static boolean hasPermissionFlag(long regionId, long subAreaId,
                                             Player player, PlayerFlag flag, boolean notify) {
         Region region = RegionManager.findRegion(regionId);
@@ -190,6 +191,7 @@ public final class PlayerUtility {
         return hasPermissionFlag(regionId, player, flag, notify);
     }
 
+    /* Sends the denial message. */
     private static void sendDenialMessage(Player player, Region region, PlayerFlag flag) {
         Messages.send(player, "common.no_flag_permission", new Placeholder()
                 .add("{flag}", flag.getName())
@@ -262,6 +264,7 @@ public final class PlayerUtility {
         return false;
     }
 
+    /* Sends the denial message. */
     private static void sendDenialMessage(Player player, Region region, ControlFlag flag) {
         Messages.send(player, "common.no_flag_permission", new Placeholder()
                 .add("{flag}", flag.getName())
@@ -302,6 +305,7 @@ public final class PlayerUtility {
         return p1.getUniqueId().equals(p2.getUniqueId());
     }
 
+    /* Checks whether the flag is overridden during a war. */
     private static boolean isFlagOverriddenDuringWar(PlayerFlag flag) {
         return Resources.<RegionsFile>get(ResourceType.Regions).getOverriddenFlagsDuringWar().contains(flag.name());
     }

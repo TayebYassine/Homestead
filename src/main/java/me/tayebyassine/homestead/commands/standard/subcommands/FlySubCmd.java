@@ -17,6 +17,7 @@ import org.bukkit.entity.Player;
  */
 public final class FlySubCmd extends SubCommandBuilder {
 
+    /* Creates the fly subcommand. */
     public FlySubCmd() {
         super("fly");
         setRegionPermission("homestead.actions.regions.fly");
@@ -24,6 +25,7 @@ public final class FlySubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

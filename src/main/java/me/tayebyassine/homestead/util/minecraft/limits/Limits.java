@@ -19,10 +19,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/* Calculates limits for players and regions. */
 public final class Limits {
+    /* Creates a new Limits instance. */
     private Limits() {
     }
 
+    /* Returns the player limit. */
     public static int getPlayerLimit(OfflinePlayer player, LimitType limit) {
         return switch (limit) {
             case REGIONS, MAX_SUBAREA_VOLUME, MAX_FORCE_LOADED_CHUNKS, COMMANDS_COOLDOWN ->
@@ -31,6 +34,7 @@ public final class Limits {
         };
     }
 
+    /* Returns the region limit. */
     public static int getRegionLimit(Region region, LimitType limit) {
         if (region == null) {
             return 0;
@@ -58,6 +62,7 @@ public final class Limits {
         };
     }
 
+    /* Checks whether the player has reached the limit. */
     public static boolean hasReachedLimit(OfflinePlayer player, Region region, LimitType limit) {
         return switch (limit) {
             case REGIONS -> hasReachedRegionsLimit(player);
@@ -68,6 +73,7 @@ public final class Limits {
         };
     }
 
+    /* Returns the base limit value. */
     private static int getBaseLimitValue(OfflinePlayer player, LimitType limit) {
         String limitKey = getLimitConfigKey(limit);
 
@@ -103,6 +109,7 @@ public final class Limits {
         return 0;
     }
 
+    /* Returns the permission based limit. */
     private static int getPermissionBasedLimit(OfflinePlayer player, LimitType limit) {
         String limitKey = getLimitConfigKey(limit);
 
@@ -140,6 +147,7 @@ public final class Limits {
         return 0;
     }
 
+    /* Checks whether the player has reached the regions limit. */
     private static boolean hasReachedRegionsLimit(OfflinePlayer player) {
         if (player == null) {
             return false;
@@ -151,6 +159,7 @@ public final class Limits {
         return current >= max;
     }
 
+    /* Checks whether the region has reached the chunks limit. */
     private static boolean hasReachedChunksLimit(Region region) {
         if (region == null) {
             return false;
@@ -161,6 +170,7 @@ public final class Limits {
         return current >= max;
     }
 
+    /* Checks whether the region has reached the members limit. */
     private static boolean hasReachedMembersLimit(Region region) {
         if (region == null) {
             return false;
@@ -171,6 +181,7 @@ public final class Limits {
         return current >= max;
     }
 
+    /* Checks whether the region has reached the sub areas limit. */
     private static boolean hasReachedSubAreasLimit(Region region) {
         if (region == null) {
             return false;
@@ -181,6 +192,7 @@ public final class Limits {
         return current >= max;
     }
 
+    /* Returns the limit config key. */
     private static String getLimitConfigKey(LimitType limit) {
         return switch (limit) {
             case REGIONS -> "regions";
@@ -194,6 +206,7 @@ public final class Limits {
         };
     }
 
+    /* Returns the limits method. */
     public static LimitMethod getLimitsMethod() {
         String method = Resources.<LimitsFile>get(ResourceType.Limits).getLimitsMethod();
         return switch (method) {
@@ -204,6 +217,7 @@ public final class Limits {
         };
     }
 
+    /* Kinds of limits. */
     public enum LimitType {
         REGIONS,
         CHUNKS_PER_REGION,
@@ -215,6 +229,7 @@ public final class Limits {
         COMMANDS_COOLDOWN
     }
 
+    /* Sources of limit values. */
     public enum LimitMethod {
         GROUPS,
         STATIC,

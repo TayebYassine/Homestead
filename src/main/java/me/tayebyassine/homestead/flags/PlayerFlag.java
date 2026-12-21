@@ -213,6 +213,7 @@ public enum PlayerFlag {
     private final long bitmask;
     private final String name;
 
+    /* Creates a new PlayerFlag instance. */
     PlayerFlag(long bitmask, String name) {
         this.bitmask = bitmask;
         this.name = name;

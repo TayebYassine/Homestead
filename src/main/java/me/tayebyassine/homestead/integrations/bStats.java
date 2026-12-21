@@ -15,13 +15,16 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Callable;
 
+/* Integration with bStats metrics. */
 public final class bStats {
+    /* Creates a new bStats instance. */
     public bStats(Homestead plugin) {
         try {
             Metrics metrics = new Metrics(plugin, 25286);
 
             // Regions
             metrics.addCustomChart(new Metrics.SingleLineChart("regions", new Callable<Integer>() {
+                /* Returns the number of regions. */
                 @Override
                 public Integer call() {
                     return RegionManager.getAll().size();
@@ -30,6 +33,7 @@ public final class bStats {
 
             // Sub-Areas
             metrics.addCustomChart(new Metrics.SingleLineChart("subareas", new Callable<Integer>() {
+                /* Returns the number of sub areas. */
                 @Override
                 public Integer call() {
                     return SubAreaManager.getAll().size();
@@ -38,6 +42,7 @@ public final class bStats {
 
             // Trusted Players
             metrics.addCustomChart(new Metrics.SingleLineChart("trusted_players", new Callable<Integer>() {
+                /* Returns the number of trusted players. */
                 @Override
                 public Integer call() {
                     int players = 0;
@@ -52,6 +57,7 @@ public final class bStats {
 
             // Chunks
             metrics.addCustomChart(new Metrics.SingleLineChart("chunks", new Callable<Integer>() {
+                /* Returns the number of claimed chunks. */
                 @Override
                 public Integer call() {
                     int chunks = 0;
@@ -66,6 +72,7 @@ public final class bStats {
 
             // Database
             metrics.addCustomChart(new Metrics.AdvancedPie("database_provider", new Callable<Map<String, Integer>>() {
+                /* Returns the database provider counts. */
                 @Override
                 public Map<String, Integer> call() {
                     Map<String, Integer> map = new HashMap<>();
@@ -82,6 +89,7 @@ public final class bStats {
 
             // Dynamic Maps
             metrics.addCustomChart(new Metrics.AdvancedPie("dynamic_maps", new Callable<Map<String, Integer>>() {
+                /* Returns the enabled map plugin counts. */
                 @Override
                 public Map<String, Integer> call() {
                     Map<String, Integer> map = new HashMap<>();
@@ -97,6 +105,7 @@ public final class bStats {
 
             // Wars
             metrics.addCustomChart(new Metrics.SingleLineChart("wars", new Callable<Integer>() {
+                /* Returns the number of wars. */
                 @Override
                 public Integer call() {
                     return WarManager.getAll().size();

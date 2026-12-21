@@ -13,6 +13,7 @@ import java.util.Arrays;
  */
 public final class DataStats {
 
+    /* Creates a new DataStats instance. */
     private DataStats() {
     }
 
@@ -71,6 +72,7 @@ public final class DataStats {
         return combined;
     }
 
+    /* Returns the latency status. */
     private static String getLatencyStatus(long latencyMs) {
         if (latencyMs < 50) {
             return "Excellent";

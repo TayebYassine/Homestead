@@ -33,6 +33,7 @@ import java.util.List;
  */
 public final class WarSubCmd extends SubCommandBuilder {
 
+    /* Creates the war subcommand. */
     public WarSubCmd() {
         super("war");
         setRegionPermission("homestead.actions.regions.war");
@@ -40,6 +41,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -74,6 +76,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         };
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -90,6 +93,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 
+    /* Declares the war. */
     private boolean declareWar(Player player, String[] args) {
         Region region = TargetRegionSession.getRegion(player);
 
@@ -176,6 +180,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Declares the ownership war. */
     private boolean declareOwnershipWar(Player player, String[] args) {
         Region region = TargetRegionSession.getRegion(player);
 
@@ -254,6 +259,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Surrenders the war. */
     private boolean surrender(Player player) {
         Region region = TargetRegionSession.getRegion(player);
 
@@ -309,6 +315,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Shows information about a war. */
     private boolean warInfo(Player player) {
         Region region = TargetRegionSession.getRegion(player);
 
@@ -329,6 +336,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns the online owner. */
     private Player getOnlineOwner(Region region) {
         OfflinePlayer offlineOwner = region.getOwner();
 

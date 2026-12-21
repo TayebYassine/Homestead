@@ -16,6 +16,7 @@ public final class RegionMemberCache extends AbstractCache<RegionMember> {
 
     private final ConcurrentHashMap<Long, Map<Long, RegionMember>> regions = new ConcurrentHashMap<>();
 
+    /* Returns the ID. */
     @Override
     protected long getId(RegionMember model) {
         return model.getUniqueId();
@@ -56,6 +57,7 @@ public final class RegionMemberCache extends AbstractCache<RegionMember> {
         return false;
     }
 
+    /* Checks whether the member is in the region. */
     private boolean isIn(RegionMember member, long regionId) {
         return member.getRegionId() == regionId && get(member.getUniqueId()) == member;
     }
@@ -72,6 +74,7 @@ public final class RegionMemberCache extends AbstractCache<RegionMember> {
         }
     }
 
+    /* Adds the member to the index. */
     private void addToIndex(RegionMember member, long regionId) {
         regions.compute(regionId, (id, members) -> {
             if (members == null) {
@@ -97,6 +100,7 @@ public final class RegionMemberCache extends AbstractCache<RegionMember> {
         });
     }
 
+    /* Stores the member. */
     @Override
     public RegionMember put(Long id, RegionMember member) {
         // Before, so that it is never missing; after, in case it was moved meanwhile.
@@ -111,6 +115,7 @@ public final class RegionMemberCache extends AbstractCache<RegionMember> {
         return old;
     }
 
+    /* Stores the member if absent. */
     @Override
     public RegionMember putIfAbsent(Long id, RegionMember member) {
         addToIndex(member, member.getRegionId());
@@ -124,6 +129,7 @@ public final class RegionMemberCache extends AbstractCache<RegionMember> {
         return old;
     }
 
+    /* Removes the member. */
     @Override
     public RegionMember remove(Object id) {
         RegionMember old = super.remove(id);
@@ -135,6 +141,7 @@ public final class RegionMemberCache extends AbstractCache<RegionMember> {
         return old;
     }
 
+    /* Clears all entries. */
     @Override
     public void clear() {
         // The index first: an entry too many is ignored, a missing one would hide a member added meanwhile.

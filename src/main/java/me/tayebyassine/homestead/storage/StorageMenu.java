@@ -10,11 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.ClickType;
-import org.bukkit.event.inventory.InventoryAction;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -138,6 +134,7 @@ public final class StorageMenu implements Listener {
         if (callback != null) callbacks.put(slot, callback);
     }
 
+    /* Handles the inventory click event. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player)) return;
@@ -174,6 +171,7 @@ public final class StorageMenu implements Listener {
         plugin.runPlayerTask(player, player::updateInventory);
     }
 
+    /* Handles the inventory drag event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInventoryDrag(InventoryDragEvent event) {
         if (!(event.getWhoClicked() instanceof Player p) || !p.equals(player)) return;
@@ -214,6 +212,7 @@ public final class StorageMenu implements Listener {
         });
     }
 
+    /* Handles the inventory close event. */
     @EventHandler(priority = EventPriority.NORMAL)
     public void onInventoryClose(InventoryCloseEvent event) {
         if (!(event.getPlayer() instanceof Player)) return;
@@ -222,6 +221,7 @@ public final class StorageMenu implements Listener {
         cleanup();
     }
 
+    /* Handles the player quit event. */
     @EventHandler(priority = EventPriority.NORMAL)
     public void onPlayerQuit(PlayerQuitEvent event) {
         if (!event.getPlayer().equals(player)) return;
@@ -310,7 +310,9 @@ public final class StorageMenu implements Listener {
         StorageManager.saveStorage(regionId);
     }
 
-    /** What the storage took is no longer on the cursor. */
+    /**
+     * What the storage took is no longer on the cursor.
+     */
     private void takeFromCursor(ItemStack cursor, int amount) {
         if (amount <= 0) return;
 

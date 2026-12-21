@@ -17,11 +17,14 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Paginated list of sub-areas within a region. */
+/**
+ * Paginated list of sub-areas within a region.
+ */
 public final class SubAreasMenu {
     private static final String MENU_KEY = "sub_areas";
     private final List<SubArea> subAreas;
 
+    /* Creates the sub areas menu. */
     public SubAreasMenu(Player player, Region region) {
         this.subAreas = SubAreaManager.getSubAreasOfRegion(region.getUniqueId());
 
@@ -39,6 +42,7 @@ public final class SubAreasMenu {
                 .open(player);
     }
 
+    /* Handles the sub area click action. */
     private void handleSubAreaClick(Player player, Region region, PaginationMenu.ClickContext context) {
         if (context.index() >= subAreas.size()) return;
 
@@ -54,6 +58,7 @@ public final class SubAreasMenu {
         }
     }
 
+    /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Region region) {
         List<ItemStack> items = new ArrayList<>();
 

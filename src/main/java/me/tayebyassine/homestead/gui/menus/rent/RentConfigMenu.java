@@ -38,6 +38,7 @@ import java.util.function.BiConsumer;
 public final class RentConfigMenu {
     private static final String MENU_KEY = "rent_config";
 
+    /* Creates the rent config menu. */
     public RentConfigMenu(Player player, Region region, SubArea subArea) {
         RegionsFile regionsConfig = Resources.get(ResourceType.Regions);
         boolean isRentEnabled = Homestead.VAULT.isEconomyReady() && regionsConfig.isRentingEnabled();
@@ -81,6 +82,7 @@ public final class RentConfigMenu {
                 .open(player);
     }
 
+    /* Handles the price action. */
     private static BiConsumer<Player, InventoryClickEvent> handlePrice(Player player, Region region, SubArea subArea, Placeholder placeholder) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
@@ -116,6 +118,7 @@ public final class RentConfigMenu {
         };
     }
 
+    /* Handles the duration action. */
     private static BiConsumer<Player, InventoryClickEvent> handleDuration(Player player, Region region, SubArea subArea, Placeholder placeholder) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
@@ -166,6 +169,7 @@ public final class RentConfigMenu {
         };
     }
 
+    /* Handles the security deposit action. */
     private static BiConsumer<Player, InventoryClickEvent> handleSecurityDeposit(Player player, Region region, SubArea subArea, Placeholder placeholder) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
@@ -201,6 +205,7 @@ public final class RentConfigMenu {
         };
     }
 
+    /* Handles the notice to vacate action. */
     private static BiConsumer<Player, InventoryClickEvent> handleNoticeToVacate(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
@@ -266,6 +271,7 @@ public final class RentConfigMenu {
         };
     }
 
+    /* Handles the cancel rent action. */
     private static BiConsumer<Player, InventoryClickEvent> handleCancelRent(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
@@ -299,6 +305,7 @@ public final class RentConfigMenu {
         };
     }
 
+    /* Handles the end rent action. */
     private static BiConsumer<Player, InventoryClickEvent> handleEndRent(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
@@ -332,6 +339,7 @@ public final class RentConfigMenu {
         };
     }
 
+    /* Handles the set permanent action. */
     private static BiConsumer<Player, InventoryClickEvent> handleSetPermanent(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
@@ -363,6 +371,7 @@ public final class RentConfigMenu {
         };
     }
 
+    /* Returns to the previous menu. */
     private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (checkValid(player, region, subArea) && event.isLeftClick()) {
@@ -375,6 +384,7 @@ public final class RentConfigMenu {
         };
     }
 
+    /* Validates the price. */
     private static boolean validatePrice(Player player, String input, double min, double max) {
         try {
             double value = Double.parseDouble(input);
@@ -389,6 +399,7 @@ public final class RentConfigMenu {
         }
     }
 
+    /* Validates the duration. */
     private static boolean validateDuration(Player player, String input, int minDays, int maxDays) {
         try {
             long days = Long.parseLong(input);
@@ -403,6 +414,7 @@ public final class RentConfigMenu {
         }
     }
 
+    /* Validates the notice days. */
     private static boolean validateNoticeDays(Player player, String input, int min, int max) {
         if (input.isEmpty()) return true;
         try {
@@ -418,6 +430,7 @@ public final class RentConfigMenu {
         }
     }
 
+    /* Checks whether the price is valid. */
     private static boolean checkValid(Player player, Region region, SubArea subArea) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();

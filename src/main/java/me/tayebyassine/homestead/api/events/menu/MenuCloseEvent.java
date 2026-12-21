@@ -13,23 +13,28 @@ public class MenuCloseEvent extends APIEvent {
     private final Player player;
     private final String menuKey;
 
+    /* Creates the menu close event. */
     public MenuCloseEvent(@NotNull Player player, @NotNull String menuKey) {
         this.player = player;
         this.menuKey = menuKey;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the player. */
     public @NotNull Player getPlayer() {
         return player;
     }
 
+    /* Returns the menu key. */
     public @NotNull String getMenuKey() {
         return menuKey;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

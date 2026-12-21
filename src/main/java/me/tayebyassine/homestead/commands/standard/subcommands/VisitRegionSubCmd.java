@@ -28,6 +28,7 @@ import java.util.List;
  */
 public final class VisitRegionSubCmd extends SubCommandBuilder {
 
+    /* Creates the visit region subcommand. */
     public VisitRegionSubCmd() {
         super("visit");
         setRegionPermission("homestead.actions.regions.teleport");
@@ -35,6 +36,7 @@ public final class VisitRegionSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -49,6 +51,7 @@ public final class VisitRegionSubCmd extends SubCommandBuilder {
         return visitBySpawn(player, args);
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -76,6 +79,7 @@ public final class VisitRegionSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 
+    /* Visits the region by its welcome sign. */
     private boolean visitByWelcomeSigns(Player player, String[] args) {
         if (args.length < 1) {
             new RegionsWithWelcomeSignsMenu(player);
@@ -126,6 +130,7 @@ public final class VisitRegionSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Teleports the player to the region spawn. */
     private boolean visitBySpawn(Player player, String[] args) {
         if (args.length < 1) {
             Messages.send(player, "commands.visit.4");

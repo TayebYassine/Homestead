@@ -11,6 +11,7 @@ import java.util.List;
  */
 public final class ConfigFile extends ResourceFile {
 
+    /* Creates a new ConfigFile instance. */
     public ConfigFile(File file) throws FileNotFoundException {
         super(file);
     }

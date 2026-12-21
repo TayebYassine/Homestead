@@ -16,6 +16,7 @@ public class MenuOpenEvent extends APIEvent {
     private final Inventory inventory;
     private final boolean paginated;
 
+    /* Creates the menu open event. */
     public MenuOpenEvent(@NotNull Player player, @NotNull String menuKey, @NotNull Inventory inventory, boolean paginated) {
         this.player = player;
         this.menuKey = menuKey;
@@ -23,26 +24,32 @@ public class MenuOpenEvent extends APIEvent {
         this.paginated = paginated;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the player. */
     public @NotNull Player getPlayer() {
         return player;
     }
 
+    /* Returns the menu key. */
     public @NotNull String getMenuKey() {
         return menuKey;
     }
 
+    /* Returns the inventory. */
     public @NotNull Inventory getInventory() {
         return inventory;
     }
 
+    /* Checks whether it is paginated. */
     public boolean isPaginated() {
         return paginated;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

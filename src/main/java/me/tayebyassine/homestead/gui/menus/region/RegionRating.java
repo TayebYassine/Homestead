@@ -22,6 +22,7 @@ public final class RegionRating {
     private static final int[] RATING_SLOTS = {11, 12, 13, 14, 15};
     private static final int[] RATING_BUTTON_IDS = {0, 1, 2, 3, 4};
 
+    /* Creates a new RegionRating instance. */
     public RegionRating(Player player, Region region, Runnable backButton) {
         Placeholder placeholder = new Placeholder()
                 .add("{region}", region.getName())
@@ -46,6 +47,7 @@ public final class RegionRating {
                 .open(player);
     }
 
+    /* Handles the rate action. */
     private static BiConsumer<Player, InventoryClickEvent> handleRate(Player player, Region region, int rating, Runnable backButton) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
@@ -69,6 +71,7 @@ public final class RegionRating {
         };
     }
 
+    /* Returns to the previous menu. */
     private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region, Runnable backButton) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {

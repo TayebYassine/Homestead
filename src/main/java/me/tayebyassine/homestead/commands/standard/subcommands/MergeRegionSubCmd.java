@@ -21,6 +21,7 @@ import java.util.List;
  */
 public final class MergeRegionSubCmd extends SubCommandBuilder {
 
+    /* Creates the merge region subcommand. */
     public MergeRegionSubCmd() {
         super("merge");
         setRegionPermission("homestead.actions.regions.merge");
@@ -28,6 +29,7 @@ public final class MergeRegionSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);
@@ -92,6 +94,7 @@ public final class MergeRegionSubCmd extends SubCommandBuilder {
         return true;
     }
 
+    /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
  * and fires a {@link me.tayebyassine.homestead.api.events.communication.RegionChatEvent}.
  */
 public final class PrivateRegionChatListener implements Listener {
+    /* Sends the message. */
     private static void sendMessage(Player player, String path) {
         Object obj = Resources.<LanguageFile>get(ResourceType.Language).getRaw("commands." + path);
 
@@ -39,6 +40,7 @@ public final class PrivateRegionChatListener implements Listener {
         }
     }
 
+    /* Handles the chat event. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();

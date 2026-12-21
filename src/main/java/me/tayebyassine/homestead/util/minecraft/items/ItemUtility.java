@@ -21,10 +21,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/* Helpers for items. */
 public final class ItemUtility {
+    /* Creates a new ItemUtility instance. */
     private ItemUtility() {
     }
 
+    /* Builds the lore. */
     private static List<String> buildLore(List<String> lore) {
         if (lore == null) return null;
         List<String> result = new ArrayList<>();
@@ -37,6 +40,7 @@ public final class ItemUtility {
         return result;
     }
 
+    /* Applies the item meta. */
     private static void applyMeta(ItemStack item, String displayName, List<String> lore) {
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
@@ -46,6 +50,7 @@ public final class ItemUtility {
         item.setItemMeta(meta);
     }
 
+    /* Applies the placeholders. */
     private static List<String> applyPlaceholders(List<String> lore, Placeholder placeholder) {
         if (lore == null) return null;
         List<String> copy = new ArrayList<>(lore);
@@ -53,11 +58,13 @@ public final class ItemUtility {
         return copy;
     }
 
+    /* Applies metadata to the item. */
     public static ItemStack applyMetadata(ItemStack item, String displayName, List<String> lore) {
         applyMeta(item, displayName, lore);
         return item;
     }
 
+    /* Applies metadata to the item. */
     public static ItemStack applyMetadata(ItemStack item, String displayName, List<String> lore,
                                           Placeholder placeholder) {
         return applyMetadata(
@@ -67,14 +74,17 @@ public final class ItemUtility {
         );
     }
 
+    /* Returns the item. */
     public static ItemStack getItem(ButtonData data) {
         return getItem(data.getName(), data.getLore(), data.getType());
     }
 
+    /* Returns the item. */
     public static ItemStack getItem(ButtonData data, Placeholder placeholder) {
         return getItem(data.getName(), data.getLore(), data.getType(), placeholder);
     }
 
+    /* Returns the item. */
     public static ItemStack getItem(String displayName, List<String> lore, Material material) {
         if (material == null) material = Material.BARRIER;
         ItemStack item = new ItemStack(material);
@@ -82,12 +92,14 @@ public final class ItemUtility {
         return item;
     }
 
+    /* Returns the item. */
     public static ItemStack getItem(String displayName, List<String> lore, CustomStack stack) {
         ItemStack item = stack.getItemStack().clone();
         applyMeta(item, displayName, lore);
         return item;
     }
 
+    /* Returns the item. */
     public static ItemStack getItem(String displayName, List<String> lore, Material material,
                                     Placeholder placeholder) {
         return getItem(
@@ -97,6 +109,7 @@ public final class ItemUtility {
         );
     }
 
+    /* Returns the player head. */
     public static ItemStack getPlayerHead(OfflinePlayer player) {
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();
@@ -108,6 +121,7 @@ public final class ItemUtility {
         return head;
     }
 
+    /* Returns the player head. */
     public static ItemStack getPlayerHead(String displayName, List<String> lore, String texture) {
         ItemStack item;
 
@@ -124,6 +138,7 @@ public final class ItemUtility {
         return item;
     }
 
+    /* Returns the player head. */
     public static ItemStack getPlayerHead(String displayName, List<String> lore, String texture,
                                           Placeholder placeholder) {
         return getPlayerHead(
@@ -133,6 +148,7 @@ public final class ItemUtility {
         );
     }
 
+    /* Returns the player head. */
     public static ItemStack getPlayerHead(String displayName, List<String> lore, UUID playerId) {
         ItemStack item = getPlayerHeadById(playerId);
         if (item.getType() != Material.PLAYER_HEAD) {
@@ -142,6 +158,7 @@ public final class ItemUtility {
         return item;
     }
 
+    /* Returns the player head. */
     public static ItemStack getPlayerHead(String displayName, List<String> lore, UUID playerId,
                                           Placeholder placeholder) {
         return getPlayerHead(
@@ -151,6 +168,7 @@ public final class ItemUtility {
         );
     }
 
+    /* Returns the custom head texture. */
     private static ItemStack getCustomHeadTexture(String texture) {
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();
@@ -161,6 +179,7 @@ public final class ItemUtility {
         return head;
     }
 
+    /* Returns the custom head texture legacy. */
     private static ItemStack getCustomHeadTextureLegacy(String texture) {
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();
@@ -171,6 +190,7 @@ public final class ItemUtility {
         return head;
     }
 
+    /* Creates a player profile with the texture URL. */
     private static com.destroystokyo.paper.profile.PlayerProfile getProfile(String url) {
         com.destroystokyo.paper.profile.PlayerProfile profile =
                 Bukkit.createProfile(UUID.randomUUID());
@@ -185,6 +205,7 @@ public final class ItemUtility {
         return profile;
     }
 
+    /* Creates a legacy player profile with the texture URL. */
     private static PlayerProfile getProfileLegacy(String url) {
         PlayerProfile profile = Bukkit.createPlayerProfile(UUID.randomUUID());
         PlayerTextures textures = profile.getTextures();
@@ -197,6 +218,7 @@ public final class ItemUtility {
         return profile;
     }
 
+    /* Returns the player head by ID. */
     private static ItemStack getPlayerHeadById(UUID playerId) {
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();

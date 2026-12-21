@@ -1,8 +1,8 @@
 package me.tayebyassine.homestead.listeners.entities;
 
 import io.papermc.paper.event.entity.ItemTransportingEntityValidateTargetEvent;
-import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.flags.WildernessFlags;
+import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
@@ -33,6 +33,7 @@ public final class ItemTransportingEntityValidateTargetListener implements Liste
         }
     }
 
+    /* Handles the item transport validate event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onItemTransportValidate(ItemTransportingEntityValidateTargetEvent event) {
         Entity entity = event.getEntity();

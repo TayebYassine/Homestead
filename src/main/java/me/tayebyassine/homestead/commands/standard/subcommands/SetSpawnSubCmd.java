@@ -22,6 +22,7 @@ import org.bukkit.entity.Player;
  */
 public final class SetSpawnSubCmd extends SubCommandBuilder {
 
+    /* Creates the set spawn subcommand. */
     public SetSpawnSubCmd() {
         super("setspawn");
         setRegionPermission("homestead.actions.regions.update.spawn");
@@ -29,6 +30,7 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

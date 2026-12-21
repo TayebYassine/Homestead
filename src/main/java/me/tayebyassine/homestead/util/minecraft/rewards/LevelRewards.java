@@ -13,27 +13,34 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/* Rewards for region levels. */
 public final class LevelRewards {
+    /* Creates a new LevelRewards instance. */
     private LevelRewards() {
     }
 
+    /* Returns the chunks by level. */
     public static int getChunksByLevel(Region region) {
         return getHighestLevelReward(region, "chunks");
     }
 
+    /* Returns the members by level. */
     public static int getMembersByLevel(Region region) {
         return getHighestLevelReward(region, "members");
     }
 
+    /* Returns the sub areas by level. */
     public static int getSubAreasByLevel(Region region) {
         return getHighestLevelReward(region, "subareas");
     }
 
+    /* Returns the upkeep reduction for the level. */
     public static int getUpkeepReductionByLevel(Region region) {
         int reduction = getHighestLevelReward(region, "upkeep-reduction");
         return Math.min(reduction, 100);
     }
 
+    /* Returns the rewards for the level. */
     public static Map<String, Integer> getRewardsAtLevel(int targetLevel) {
         Map<String, Integer> result = new HashMap<>();
         result.put("chunks", 0);
@@ -65,6 +72,7 @@ public final class LevelRewards {
         return result;
     }
 
+    /* Returns the highest level reward. */
     private static int getHighestLevelReward(Region region, String rewardKey) {
         if (!Resources.<LevelsFile>get(ResourceType.Levels).isEnabled()) {
             return 0;
@@ -104,6 +112,7 @@ public final class LevelRewards {
         return maxReward;
     }
 
+    /* Checks whether the entity type has an entity kill reward. */
     public static boolean hasEntityKillReward(EntityType entityType) {
         if (!Resources.<LevelsFile>get(ResourceType.Levels).isEnabled()) {
             return false;
@@ -126,6 +135,7 @@ public final class LevelRewards {
         return values != null && values.size() == 2;
     }
 
+    /* Returns the entity kill reward. */
     public static int[] getEntityKillReward(EntityType entityType) {
         if (!hasEntityKillReward(entityType)) {
             return null;
@@ -154,6 +164,7 @@ public final class LevelRewards {
         }
     }
 
+    /* Parses the int. */
     private static int parseInt(String s) {
         try {
             return Integer.parseInt(s);

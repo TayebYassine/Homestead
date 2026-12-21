@@ -16,6 +16,7 @@ import org.bukkit.entity.Player;
  */
 public final class ForceUnclaimCommand extends CommandBuilder {
 
+    /* Creates a new ForceUnclaimCommand instance. */
     public ForceUnclaimCommand() {
         super("forceunclaim");
         setPermission("homestead.admin.forceunclaim");
@@ -23,6 +24,7 @@ public final class ForceUnclaimCommand extends CommandBuilder {
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
+    /* Runs the default command logic. */
     @Override
     public boolean onDefaultExecution(CommandSender sender, String[] args) {
         Player player = asPlayer(sender);

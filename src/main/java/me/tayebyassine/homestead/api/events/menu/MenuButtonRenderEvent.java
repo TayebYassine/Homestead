@@ -19,6 +19,7 @@ public class MenuButtonRenderEvent extends APIEvent implements Cancellable {
     private ItemStack item;
     private boolean cancelled = false;
 
+    /* Creates the menu button render event. */
     public MenuButtonRenderEvent(@NotNull Player player, @NotNull String menuKey, int slot, @NotNull ItemStack item) {
         this.player = player;
         this.menuKey = menuKey;
@@ -26,40 +27,49 @@ public class MenuButtonRenderEvent extends APIEvent implements Cancellable {
         this.item = item;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the player. */
     public @NotNull Player getPlayer() {
         return player;
     }
 
+    /* Returns the menu key. */
     public @NotNull String getMenuKey() {
         return menuKey;
     }
 
+    /* Returns the slot. */
     public int getSlot() {
         return slot;
     }
 
+    /* Returns the item. */
     public @NotNull ItemStack getItem() {
         return item;
     }
 
+    /* Sets the item. */
     public void setItem(@NotNull ItemStack item) {
         this.item = item;
     }
 
+    /* Checks whether the event is cancelled. */
     @Override
     public boolean isCancelled() {
         return cancelled;
     }
 
+    /* Sets whether the event is cancelled. */
     @Override
     public void setCancelled(boolean cancel) {
         this.cancelled = cancel;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

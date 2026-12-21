@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/* Map colors and their names. */
 public final class MapColor {
     // Most used colors
     public static final int RED = 0xFF0000;
@@ -128,9 +129,11 @@ public final class MapColor {
         COLOR_MAP.forEach((name, code) -> COLOR_CODE_TO_NAME.put(code, name));
     }
 
+    /* Creates a new MapColor instance. */
     private MapColor() {
     }
 
+    /* Returns all entries. */
     public static List<String> getAll() {
         List<String> colors = new ArrayList<String>();
 
@@ -141,10 +144,12 @@ public final class MapColor {
         return colors;
     }
 
+    /* Returns a text form of this object. */
     public static String toString(int color) {
         return "&#" + String.format("%06X", color & 0x00FFFFFF) + fromInt(color);
     }
 
+    /* Returns the color name for a color value. */
     public static String fromInt(int color) {
         String name = COLOR_CODE_TO_NAME.get(color);
 
@@ -155,6 +160,7 @@ public final class MapColor {
         return formatColorName(name);
     }
 
+    /* Formats the color name. */
     private static String formatColorName(String name) {
         String[] words = name.split("_");
         StringBuilder formatted = new StringBuilder();
@@ -170,6 +176,7 @@ public final class MapColor {
         return formatted.toString().trim();
     }
 
+    /* Parses a color from its name. */
     public static int parseFromString(String colorString) {
         colorString = colorString.toUpperCase().replace("-", "_");
 

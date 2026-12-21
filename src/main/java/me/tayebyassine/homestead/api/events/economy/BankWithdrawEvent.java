@@ -13,23 +13,28 @@ public class BankWithdrawEvent extends me.tayebyassine.homestead.api.events.APIE
     private final Region region;
     private final double amount;
 
+    /* Creates the bank withdraw event. */
     public BankWithdrawEvent(@NotNull Region region, double amount) {
         this.region = region;
         this.amount = amount;
     }
 
+    /* Returns the handler list of this event. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
 
+    /* Returns the region. */
     public @NotNull Region getRegion() {
         return region;
     }
 
+    /* Returns the amount. */
     public double getAmount() {
         return amount;
     }
 
+    /* Returns the event handlers. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

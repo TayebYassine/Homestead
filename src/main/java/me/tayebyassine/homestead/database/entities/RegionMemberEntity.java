@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.database.entities;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+/* Database entity for region members. */
 @DatabaseTable(tableName = "region_members")
 public final class RegionMemberEntity {
 
@@ -33,6 +34,7 @@ public final class RegionMemberEntity {
     @DatabaseField(columnName = "taxesAt")
     public long taxesAt;
 
+    /* Creates the region member entity. */
     public RegionMemberEntity() {
     }
 }

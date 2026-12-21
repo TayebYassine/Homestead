@@ -526,12 +526,14 @@ public final class ChunkGlowSpawner {
      * Key representing a corner position in world coordinates.
      */
     private record CornerKey(int x, int z) {
+        /* Checks whether this object equals another one. */
         @Override
         public boolean equals(Object o) {
             if (!(o instanceof CornerKey(int x1, int z1))) return false;
             return x == x1 && z == z1;
         }
 
+        /* Returns the hash code of this object. */
         @Override
         public int hashCode() {
             return Objects.hash(x, z);
@@ -543,12 +545,14 @@ public final class ChunkGlowSpawner {
      * coordinates and direction.
      */
     private record Edge(int minX, int minZ, Direction direction) {
+        /* Checks whether this object equals another one. */
         @Override
         public boolean equals(Object o) {
             if (!(o instanceof Edge(int x, int z, Direction direction1))) return false;
             return minX == x && minZ == z && direction == direction1;
         }
 
+        /* Returns the hash code of this object. */
         @Override
         public int hashCode() {
             return Objects.hash(minX, minZ, direction);

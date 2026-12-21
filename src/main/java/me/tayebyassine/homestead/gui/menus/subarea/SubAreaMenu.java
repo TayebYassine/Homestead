@@ -34,6 +34,7 @@ import java.util.function.BiConsumer;
 public final class SubAreaMenu {
     private static final String MENU_KEY = "sub_area";
 
+    /* Creates the sub area menu. */
     public SubAreaMenu(Player player, Region region, SubArea subArea) {
         boolean isEconomyEnabled = Homestead.VAULT.isEconomyReady();
         boolean isRentEnabled = isEconomyEnabled && Resources.<RegionsFile>get(ResourceType.Regions).isRentingEnabled();
@@ -58,6 +59,7 @@ public final class SubAreaMenu {
                 .open(player);
     }
 
+    /* Handles the rename action. */
     private static BiConsumer<Player, InventoryClickEvent> handleRename(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
@@ -90,6 +92,7 @@ public final class SubAreaMenu {
         };
     }
 
+    /* Handles the flags action. */
     private static BiConsumer<Player, InventoryClickEvent> handleFlags(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (checkValid(player, region, subArea) && event.isLeftClick()) {
@@ -98,6 +101,7 @@ public final class SubAreaMenu {
         };
     }
 
+    /* Handles the members action. */
     private static BiConsumer<Player, InventoryClickEvent> handleMembers(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (checkValid(player, region, subArea) && event.isLeftClick()) {
@@ -106,6 +110,7 @@ public final class SubAreaMenu {
         };
     }
 
+    /* Handles the open rent menu action. */
     private static BiConsumer<Player, InventoryClickEvent> handleOpenRentMenu(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
@@ -120,6 +125,7 @@ public final class SubAreaMenu {
         };
     }
 
+    /* Handles the delete action. */
     private static BiConsumer<Player, InventoryClickEvent> handleDelete(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
@@ -143,6 +149,7 @@ public final class SubAreaMenu {
         };
     }
 
+    /* Returns to the previous menu. */
     private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region, SubArea subArea) {
         return (_player, event) -> {
             if (checkValid(player, region, subArea) && event.isLeftClick()) {
@@ -151,6 +158,7 @@ public final class SubAreaMenu {
         };
     }
 
+    /* Validates the new name. */
     private static boolean validateRename(Player player, Region region, SubArea subArea, String message) {
         if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.MANAGE_SUBAREAS, true)) {
             return false;
@@ -174,6 +182,7 @@ public final class SubAreaMenu {
         return true;
     }
 
+    /* Checks whether the input is valid. */
     private static boolean checkValid(Player player, Region region, SubArea subArea) {
         if (RegionManager.findRegion(region.getUniqueId()) == null || SubAreaManager.findSubArea(subArea.getUniqueId()) == null) {
             player.closeInventory();

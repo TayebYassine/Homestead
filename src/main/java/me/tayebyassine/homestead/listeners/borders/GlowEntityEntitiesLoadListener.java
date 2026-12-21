@@ -13,7 +13,9 @@ import org.bukkit.event.world.EntitiesLoadEvent;
  */
 public final class GlowEntityEntitiesLoadListener implements Listener {
 
-    /** Returns {@code true} if the {@code EntitiesLoadEvent} class is available on the server. */
+    /**
+     * Returns {@code true} if the {@code EntitiesLoadEvent} class is available on the server.
+     */
     public static boolean isClassFound() {
         try {
             Class.forName("org.bukkit.event.world.EntitiesLoadEvent");
@@ -23,6 +25,7 @@ public final class GlowEntityEntitiesLoadListener implements Listener {
         }
     }
 
+    /* Handles the entities load event. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onEntitiesLoad(EntitiesLoadEvent e) {
         GlowEntityCleanup.removeTagged(e.getEntities());
