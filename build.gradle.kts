@@ -90,7 +90,7 @@ dependencies {
     implementation("com.technicjelle:BMUtils:5.0.1") {
         exclude(group = "com.flowpowered", module = "flow-math")
     }
-    implementation("me.lucko:commodore:2.2")
+    implementation("me.lucko:commodore:2.3")
     implementation("dev.faststats.metrics:bukkit:0.29.0")
 }
 
