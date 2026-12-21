@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "me.tayebyassine.homestead"
-version = "6.1.0.0"
+version = "6.2.0.0"
 description = "A chunk-based land claiming plugin"
 
 repositories {
