@@ -28,9 +28,9 @@ repositories {
 
 configurations.all {
     resolutionStrategy {
-        force("com.google.guava:guava:33.5.0-jre")
-        force("com.google.code.gson:gson:2.13.2")
-        force("it.unimi.dsi:fastutil:8.5.18")
+        force("com.google.guava:guava:33.8.0-jre")
+        force("com.google.code.gson:gson:2.15.0")
+        force("it.unimi.dsi:fastutil:8.5.19")
     }
 }
 
@@ -47,51 +47,51 @@ val testLibraries: Configuration = configurations.testImplementation.get()
 testLibraries.extendsFrom(configurations.compileOnly.get())
 
 dependencies {
-    testImplementation("org.junit.jupiter:junit-jupiter:6.1.0")
-    testImplementation("org.mockito:mockito-core:5.23.0")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.0")
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
+    testImplementation("org.mockito:mockito-core:5.25.0")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
 
     compileOnly("io.papermc.paper:paper-api:26.1.2.build.74-stable")
-    compileOnly("com.github.MilkBowl:VaultAPI:1.7") {
+    compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {
         exclude(group = "org.bukkit", module = "bukkit")
     }
-    compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.20")
-    compileOnly("de.bluecolored:bluemap-api:2.7.6")
+    compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.21")
+    compileOnly("de.bluecolored:bluemap-api:2.8.4")
     compileOnly("com.flowpowered:flow-math:1.0.3")
-    compileOnly("us.dynmap:DynmapCoreAPI:3.7-beta-6")
-    compileOnly("maven.modrinth:pl3xmap:1.21.10-538")
-    compileOnly("xyz.jpenilla:squaremap-api:1.3.15")
-    compileOnly("com.github.GriefPrevention:GriefPrevention:16.18.2")
+    compileOnly("us.dynmap:DynmapCoreAPI:3.8")
+    compileOnly("maven.modrinth:pl3xmap:26.3-558")
+    compileOnly("xyz.jpenilla:squaremap-api:1.4.4")
+    compileOnly("com.github.GriefPrevention:GriefPrevention:18.0.0")
     compileOnly("biz.princeps:landlord-api:4.365")
-    compileOnly("com.cjburkey.claimchunk:claimchunk:0.0.25-FIX3")
+    compileOnly("com.cjburkey.claimchunk:claimchunk:0.1.0")
     compileOnly("me.clip:placeholderapi:2.12.3")
-    compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.4.0")
-    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.14")
-    compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Core:2.15.0")
-    compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.15.0") {
+    compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.4.6")
+    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.22")
+    compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Core:2.16.3")
+    compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.16.3") {
         exclude(group = "com.fastasyncworldedit", module = "FastAsyncWorldEdit-Core")
     }
     compileOnly("com.github.angeschossen:LandsAPI:7.25.4")
     compileOnly("net.william278.huskclaims:huskclaims-bukkit:1.5.10")
-    compileOnly("com.nexomc:nexo:1.21.0") {
+    compileOnly("com.nexomc:nexo:1.31.0") {
         exclude(group = "dev.triumphteam", module = "triumph-gui")
     }
     compileOnly("beer.devs:itemsadder-api:4.0.18-beta-10")
-    compileOnly("net.momirealms:craft-engine-core:26.7")
-    compileOnly("net.momirealms:craft-engine-bukkit:26.7")
+    compileOnly("net.momirealms:craft-engine-core:26.11")
+    compileOnly("net.momirealms:craft-engine-bukkit:26.11")
 
-    compileOnly("org.xerial:sqlite-jdbc:3.53.2.1")
-    compileOnly("com.mysql:mysql-connector-j:26.7.0")
-    compileOnly("org.mariadb.jdbc:mariadb-java-client:3.5.10")
-    compileOnly("org.postgresql:postgresql:42.7.13")
+    compileOnly("org.xerial:sqlite-jdbc:3.55.0.0")
+    compileOnly("com.mysql:mysql-connector-j:26.10.0")
+    compileOnly("org.mariadb.jdbc:mariadb-java-client:4.0.0")
+    compileOnly("org.postgresql:postgresql:42.7.15")
 
     implementation("commons-io:commons-io:2.22.0")
     implementation("com.j256.ormlite:ormlite-jdbc:6.1")
-    implementation("com.technicjelle:BMUtils:5.0.1") {
+    implementation("com.technicjelle:BMUtils:5.1.0") {
         exclude(group = "com.flowpowered", module = "flow-math")
     }
     implementation("me.lucko:commodore:2.3")
-    implementation("dev.faststats.metrics:bukkit:0.29.0")
+    implementation("dev.faststats.metrics:bukkit:0.33.1")
 }
 
 tasks.shadowJar {
