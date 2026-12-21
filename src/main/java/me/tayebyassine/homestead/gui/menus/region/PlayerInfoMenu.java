@@ -28,9 +28,9 @@ public final class PlayerInfoMenu {
                 .add("{player-trusted-regions}", Formatter.getPlayerTrustedRegions(target));
 
         Menu.builder(MENU_KEY, 9 * 3)
-                .item(11, MenuButtons.getButton(MENU_KEY, 21, placeholder, target))
-                .item(13, MenuButtons.getButton(MENU_KEY, 22, placeholder))
-                .item(15, MenuButtons.getButton(MENU_KEY, 23, placeholder))
+                .item(11, MenuButtons.getButton(MENU_KEY, 0, placeholder, target))
+                .item(13, MenuButtons.getButton(MENU_KEY, 1, placeholder))
+                .item(15, MenuButtons.getButton(MENU_KEY, 2, placeholder))
                 .button(18, MenuButtons.getBackButton(), (_player, event) -> {
                     if (!event.isLeftClick()) return;
                     backButton.run();
