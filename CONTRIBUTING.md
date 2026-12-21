@@ -1,49 +1,54 @@
 # Contribution Guidelines
 
-Thank you for your interest in contributing to Homestead! Whether you are fixing a bug, improving the documentation, or adding a feature, your help keeps the project moving. To keep the codebase consistent and reviews smooth, please follow these guidelines when contributing.
+Thank you for your interest in contributing to Homestead! Whether you are fixing a bug, improving the documentation, or adding a feature, your help keeps the project moving. Please follow these guidelines to keep the codebase consistent and reviews smooth.
 
----
+## Using AI
 
-## Code Style & Conventions
+AI tools are allowed only under the conditions in our [AI Policy](./AI_POLICY.md). Read it before you start.
 
-Homestead follows a small, consistent coding style. Matching it keeps diffs readable and lets reviewers focus on behavior instead of formatting.
+## Code Style
 
-### Java Coding Standards
+Matching the project style keeps diffs readable and lets reviewers focus on behavior instead of formatting.
 
 - Indent with **4 spaces** per level.
-- Use the **[K&R (Kernighan & Ritchie)](https://en.wikipedia.org/wiki/Indentation_style#K&R) brace style**: open the brace on the same line as the statement, and close it on its own line.
-
-### Spacing & Formatting
-
+- Use the **[K&R brace style](https://en.wikipedia.org/wiki/Indentation_style#K&R)**: opening braces go on the same line as the statement, closing braces on their own line.
 - Put spaces around operators (`a = b + c`, not `a=b+c`).
-- Put a space after keywords such as `if`, `for`, and `while` (`if (condition)`).
-- Keep one blank line between methods and between logical blocks of code.
+- Put a space after keywords such as `if`, `for`, and `while`.
+- Leave one blank line between methods and between logical blocks of code.
 
----
+```java
+if (player != null) {
+    int total = base + bonus;
+}
+```
 
-## Pull Request (PR) Guidelines
+## Pull Requests
 
-Every pull request goes through the same process: prepare a branch, check your work, then describe it clearly.
+### 1. Prepare your branch
 
-### Before Submitting a PR
+1. Fork the repository and sync your fork.
+2. Base your work on the active development branch if one exists (for example, `dev-5.1.0.0`). Otherwise, use `main`.
 
-1. **Fork & Sync**
-   - Fork the repository and sync your fork with the latest `main` branch. If a development branch exists (for example, `dev-5.1.0.0` or `dev-4.3.0`), fork that branch instead of `main` and base your changes on it.
+### 2. Make your changes
 
-2. **Code Quality Checks**
-   - Ensure your code follows the style guide above.
-   - Run your changes on a Minecraft testing server to confirm they behave as expected.
+- Follow the code style above.
+- Keep commits **small and logical**.
+- Write commit messages using **[Conventional Commits](https://www.conventionalcommits.org/)**, such as `fix: prevent duplicate region names`. Avoid vague messages like "fixed stuff".
 
-3. **Commit Messages**
-   - Follow **[Conventional Commits](https://www.conventionalcommits.org/)** so the history stays readable.
-   - Keep commits **small and logical** (avoid vague messages such as "fixed stuff").
+### 3. Test
 
-### PR Submission
+Build the plugin, run it on a Minecraft test server, and confirm your changes behave as expected. Check the console for errors and warnings.
 
-- Provide a **clear title** that summarizes the change.
-- Add a **detailed description** covering:
-  - What changes were made.
-  - Why they were needed.
-  - Related issues (optional links).
+### 4. Submit
 
-Questions about the process? Ask on the [Discord server](https://discord.gg/uh7gqDY6sz) or open a [GitHub issue](https://github.com/TayebYassine/Homestead/issues).
+Open your pull request against the branch you started from, with a **clear title** and a description covering:
+
+- What changed.
+- Why it was needed.
+- How you tested it.
+- Related issues, if any.
+- AI usage, if any ([AI Policy](AI_POLICY.md#pull-request-disclosure)).
+
+## Questions?
+
+Ask on our [Discord server](https://discord.gg/uh7gqDY6sz) or open a [GitHub issue](https://github.com/TayebYassine/Homestead/issues).
