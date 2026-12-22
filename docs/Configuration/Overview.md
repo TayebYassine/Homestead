@@ -22,7 +22,7 @@ After editing a configuration file, apply the changes without restarting the ser
 
 !!! warning "Restart Required"
 
-    Changes to `upkeep`, `taxes`, `renting`, and certain database settings require a **full server restart** to take effect.
+    Reloading restarts all periodic tasks, including taxes, upkeep, and renting, with the new settings. Some changes, including certain database settings, still require a **full server restart** to take effect.
 
     Reloading a setting that actually needs a restart can leave the plugin running with mismatched state, which may eventually cause data corruption. When a restart is required, restart the server instead of reloading.
 

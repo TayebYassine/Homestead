@@ -37,6 +37,8 @@ public final class ReloadSubCmd extends SubCommandBuilder {
 
             ChunkBorder.stopAll();
 
+            instance.restartPeriodicTasks();
+
             Messages.send(sender, "commands.op_reload.1");
         } catch (Exception e) {
             Messages.send(sender, "commands.op_reload.2");

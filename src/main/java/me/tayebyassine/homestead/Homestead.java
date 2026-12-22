@@ -98,6 +98,7 @@ public class Homestead extends JavaPlugin {
     private static boolean IS_PAPER = false;
     private static long STARTED_AT;
     private static TaskHandle MOVE_CHECK_TASK;
+    private final List<TaskHandle> periodicTasks = new ArrayList<>();
     private int failedExports = 0;
 
     /**
@@ -385,12 +386,6 @@ public class Homestead extends JavaPlugin {
             Logger.info("Discord webhook instance is ready.");
         }
 
-        int cacheInterval = Resources.<ConfigFile>get(ResourceType.Config).getCacheInterval();
-
-        runAsyncTimerTask(this::storeData, 10, cacheInterval);
-        runAsyncTimerTask(Database::lookForUnsavedFiles, 60);
-        runAsyncTimerTask(() -> RegionPass.run(OwedMoney::payAll), 60);
-
         if (Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsEnabled() && Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsIconsEnabled()) {
             if (DynamicMaps.isPl3xMapInstalled() || DynamicMaps.isSquaremapInstalled()) {
                 runAsyncTask(() -> {
@@ -402,42 +397,7 @@ public class Homestead extends JavaPlugin {
             }
         }
 
-        if (Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsEnabled()) {
-            runAsyncTimerTask(() -> {
-                Logger.debug("Updating web-rendering plugin markers...");
-
-                DynamicMaps.trigger(this);
-
-                Logger.debug("Updated " + RegionManager.getAll().size() + " region markers.");
-            }, Resources.<ConfigFile>get(ResourceType.Config).getDynamicMapsUpdateInterval());
-        }
-
-        if (Homestead.VAULT.isEconomyReady() && Resources.<RegionsFile>get(ResourceType.Regions).isTaxesEnabled()) {
-            runAsyncTimerTask(MemberTaxes::trigger, 10);
-        }
-
-        if (Homestead.VAULT.isEconomyReady() && Resources.<RegionsFile>get(ResourceType.Regions).isUpkeepEnabled()) {
-            runAsyncTimerTask(RegionUpkeep::trigger, 10);
-        }
-
-        if (Homestead.VAULT.isEconomyReady() && Resources.<RegionsFile>get(ResourceType.Regions).isRentingEnabled()) {
-            runAsyncTimerTask(RegionRent::trigger, 10);
-        }
-
-        runAsyncTimerTask(() -> {
-            UpdateChecker.FetchedUpdateData data = UpdateChecker.fetch();
-
-            if (data.errored()) {
-                Logger.error(Logger.PredefinedMessage.UPDATE_FETCH_FAILURE);
-                return;
-            }
-
-            if (data.current().equals(data.latest())) {
-                Logger.info(Logger.PredefinedMessage.UPDATE_LATEST);
-            } else {
-                Logger.warning(Logger.PredefinedMessage.UPDATE_FOUND);
-            }
-        }, 86400);
+        startPeriodicTasks();
 
         registerExternalPlugins();
 
@@ -466,6 +426,8 @@ public class Homestead extends JavaPlugin {
      */
     public void onDisable() {
         Homestead.landReady = false;
+
+        stopPeriodicTasks();
 
         ChunkGlowSpawner.shutdownAll();
         SelectedAreaGlowSpawner.shutdownAll();
@@ -500,6 +462,74 @@ public class Homestead extends JavaPlugin {
         DelayedTeleport.cleanup();
 
         Logger.info("Homestead has been disabled.");
+    }
+
+    /* Stops all periodic tasks that are running. */
+    private void stopPeriodicTasks() {
+        for (TaskHandle task : periodicTasks) {
+            task.cancel();
+        }
+
+        periodicTasks.clear();
+    }
+
+    /**
+     * Restarts all periodic tasks with the current resource settings after a reload.
+     */
+    public void restartPeriodicTasks() {
+        Logger.debug("Restarting periodic tasks...");
+
+        startPeriodicTasks();
+
+        Logger.debug("Periodic tasks restarted.");
+    }
+
+    /* Starts all periodic tasks using the current resource settings. */
+    private void startPeriodicTasks() {
+        stopPeriodicTasks();
+
+        int cacheInterval = Resources.<ConfigFile>get(ResourceType.Config).getCacheInterval();
+
+        periodicTasks.add(runAsyncTimerTask(this::storeData, 10, cacheInterval));
+        periodicTasks.add(runAsyncTimerTask(Database::lookForUnsavedFiles, 60));
+        periodicTasks.add(runAsyncTimerTask(() -> RegionPass.run(OwedMoney::payAll), 60));
+
+        if (Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsEnabled()) {
+            periodicTasks.add(runAsyncTimerTask(() -> {
+                Logger.debug("Updating web-rendering plugin markers...");
+
+                DynamicMaps.trigger(this);
+
+                Logger.debug("Updated " + RegionManager.getAll().size() + " region markers.");
+            }, Resources.<ConfigFile>get(ResourceType.Config).getDynamicMapsUpdateInterval()));
+        }
+
+        if (Homestead.VAULT.isEconomyReady() && Resources.<RegionsFile>get(ResourceType.Regions).isTaxesEnabled()) {
+            periodicTasks.add(runAsyncTimerTask(MemberTaxes::trigger, 10));
+        }
+
+        if (Homestead.VAULT.isEconomyReady() && Resources.<RegionsFile>get(ResourceType.Regions).isUpkeepEnabled()) {
+            periodicTasks.add(runAsyncTimerTask(RegionUpkeep::trigger, 10));
+        }
+
+        if (Homestead.VAULT.isEconomyReady() && Resources.<RegionsFile>get(ResourceType.Regions).isRentingEnabled()) {
+            periodicTasks.add(runAsyncTimerTask(RegionRent::trigger, 10));
+        }
+
+        periodicTasks.add(runAsyncTimerTask(() -> {
+            UpdateChecker.FetchedUpdateData data = UpdateChecker.fetch();
+
+            if (data.errored()) {
+                Logger.error(Logger.PredefinedMessage.UPDATE_FETCH_FAILURE);
+                return;
+            }
+
+            if (data.current().equals(data.latest())) {
+                Logger.info(Logger.PredefinedMessage.UPDATE_LATEST);
+            } else {
+                Logger.warning(Logger.PredefinedMessage.UPDATE_FOUND);
+            }
+        }, 86400));
     }
 
     /**

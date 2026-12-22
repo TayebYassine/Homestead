@@ -47,7 +47,7 @@ This page collects the questions Homestead users ask most often. Each answer is 
     /hsadmin reload
     ```
 
-    Note that some changes may require a full server restart instead, including upkeep, taxes, and renting settings. Reloading when a restart is required can cause problems, so when in doubt, restart.
+    Reloading restarts all periodic tasks, including taxes, upkeep, and renting, with the new settings. Some changes may still require a full server restart instead. Reloading when a restart is required can cause problems, so when in doubt, restart.
 
 ??? question "Can I migrate from another claiming plugin?"
 
