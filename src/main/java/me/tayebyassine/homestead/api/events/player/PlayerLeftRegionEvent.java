@@ -16,6 +16,14 @@ public class PlayerLeftRegionEvent extends me.tayebyassine.homestead.api.events.
 
     /* Creates the player left region event. */
     public PlayerLeftRegionEvent(@NotNull Region region, @NotNull OfflinePlayer player) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (player == null) {
+            throw new IllegalArgumentException("Parameter 'player' must not be null.");
+        }
+
         this.region = region;
         this.player = player;
     }

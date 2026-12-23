@@ -39,6 +39,8 @@ public final class SelectionToolListener implements Listener {
 
     /**
      * Cancels the active selection session for the given player and stops the particle outline.
+     *
+     * @param player the player
      */
     public static void cancelPlayerSession(Player player) {
         if (SESSIONS.containsKey(player.getUniqueId())) {
@@ -67,6 +69,9 @@ public final class SelectionToolListener implements Listener {
 
     /**
      * Returns the player's selection if both corners have been set, otherwise {@code null}.
+     *
+     * @param player the player
+     * @return the player session
      */
     public static Selection getPlayerSession(Player player) {
         Selection selection = SESSIONS.get(player.getUniqueId());

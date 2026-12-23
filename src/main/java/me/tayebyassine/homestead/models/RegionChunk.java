@@ -28,22 +28,52 @@ public final class RegionChunk {
 
     /**
      * Creates a chunk claim from a Bukkit chunk.
+     *
+     * @param regionId the region id
+     * @param chunk the chunk
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionChunk(long regionId, Chunk chunk) {
-        this(regionId, chunk.getWorld().getUID(), chunk.getX(), chunk.getZ(), System.currentTimeMillis(), false);
+    public RegionChunk(long regionId, @NotNull Chunk chunk) {
+        this(regionId, checkParam(chunk, "chunk").getWorld().getUID(), chunk.getX(), chunk.getZ(), System.currentTimeMillis(), false);
+    }
+
+    /* Checks that a value is not null and returns it. */
+    private static <T> T checkParam(T value, String name) {
+        if (value == null) {
+            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
+        }
+        return value;
     }
 
     /**
      * Creates a chunk claim from a world and chunk coordinates.
+     *
+     * @param regionId the region id
+     * @param world the world
+     * @param x the x
+     * @param z the z
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionChunk(long regionId, World world, int x, int z) {
-        this(regionId, world.getUID(), x, z, System.currentTimeMillis(), false);
+    public RegionChunk(long regionId, @NotNull World world, int x, int z) {
+        this(regionId, checkParam(world, "world").getUID(), x, z, System.currentTimeMillis(), false);
     }
 
     /**
      * Creates a chunk claim with a generated snowflake ID.
+     *
+     * @param regionId the region id
+     * @param worldId the world id
+     * @param x the x
+     * @param z the z
+     * @param claimedAt the claimed at
+     * @param forceLoaded the force loaded
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionChunk(long regionId, UUID worldId, int x, int z, long claimedAt, boolean forceLoaded) {
+    public RegionChunk(long regionId, @NotNull UUID worldId, int x, int z, long claimedAt, boolean forceLoaded) {
+        if (worldId == null) {
+            throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
+        }
+
         this.id = Homestead.getSnowflake().nextId();
         this.regionId = regionId;
         this.worldId = worldId;
@@ -55,8 +85,21 @@ public final class RegionChunk {
 
     /**
      * Creates a chunk claim from stored data, keeping its existing ID.
+     *
+     * @param id the id
+     * @param regionId the region id
+     * @param worldId the world id
+     * @param x the x
+     * @param z the z
+     * @param claimedAt the claimed at
+     * @param forceLoaded the force loaded
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionChunk(long id, long regionId, UUID worldId, int x, int z, long claimedAt, boolean forceLoaded) {
+    public RegionChunk(long id, long regionId, @NotNull UUID worldId, int x, int z, long claimedAt, boolean forceLoaded) {
+        if (worldId == null) {
+            throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
+        }
+
         this.id = id;
         this.regionId = regionId;
         this.worldId = worldId;
@@ -68,6 +111,8 @@ public final class RegionChunk {
 
     /**
      * Returns the chunk's snowflake ID.
+     *
+     * @return the unique id
      */
     public long getUniqueId() {
         return id;
@@ -75,6 +120,8 @@ public final class RegionChunk {
 
     /**
      * Returns the owning region ID.
+     *
+     * @return the region id
      */
     public long getRegionId() {
         return regionId;
@@ -83,6 +130,8 @@ public final class RegionChunk {
     /**
      * Sets the owning region ID and updates the region and position indexed caches. Nothing happens if the
      * region is being deleted.
+     *
+     * @param regionId the region id
      */
     public void setRegionId(long regionId) {
         synchronized (Homestead.CHUNK_CACHE) {
@@ -111,6 +160,8 @@ public final class RegionChunk {
 
     /**
      * Returns the parent region, or {@code null} if not found.
+     *
+     * @return the region
      */
     public @Nullable Region getRegion() {
         return RegionManager.findRegion(regionId);
@@ -118,6 +169,8 @@ public final class RegionChunk {
 
     /**
      * Returns the parent region's name, or {@code "?"} if not found.
+     *
+     * @return the region name
      */
     public @NotNull String getRegionName() {
         Region region = getRegion();
@@ -127,6 +180,8 @@ public final class RegionChunk {
 
     /**
      * Returns the world UUID.
+     *
+     * @return the world id
      */
     public @NotNull UUID getWorldId() {
         return worldId;
@@ -134,6 +189,8 @@ public final class RegionChunk {
 
     /**
      * Returns the Bukkit world, or {@code null} if it is not loaded.
+     *
+     * @return the world
      */
     public @Nullable World getWorld() {
         return Bukkit.getWorld(worldId);
@@ -141,6 +198,8 @@ public final class RegionChunk {
 
     /**
      * Returns the chunk x coordinate.
+     *
+     * @return the x
      */
     public int getX() {
         return x;
@@ -148,6 +207,8 @@ public final class RegionChunk {
 
     /**
      * Returns the chunk z coordinate.
+     *
+     * @return the z
      */
     public int getZ() {
         return z;
@@ -155,6 +216,8 @@ public final class RegionChunk {
 
     /**
      * Returns the claim timestamp in epoch millis.
+     *
+     * @return the claimed at
      */
     public long getClaimedAt() {
         return claimedAt;
@@ -162,6 +225,8 @@ public final class RegionChunk {
 
     /**
      * Sets the claim timestamp.
+     *
+     * @param claimedAt the claimed at
      */
     public void setClaimedAt(long claimedAt) {
         this.claimedAt = claimedAt;
@@ -170,6 +235,8 @@ public final class RegionChunk {
 
     /**
      * Returns whether the chunk is force-loaded.
+     *
+     * @return the result
      */
     public boolean isForceLoaded() {
         return forceLoaded;
@@ -177,6 +244,8 @@ public final class RegionChunk {
 
     /**
      * Sets whether the chunk is force-loaded.
+     *
+     * @param forceLoaded the force loaded
      */
     public void setForceLoaded(boolean forceLoaded) {
         this.forceLoaded = forceLoaded;
@@ -185,6 +254,8 @@ public final class RegionChunk {
 
     /**
      * Returns the Bukkit chunk, or {@code null} if the world is not loaded.
+     *
+     * @return the result
      */
     public @Nullable Chunk toBukkit() {
         World world = getWorld();
@@ -194,6 +265,8 @@ public final class RegionChunk {
 
     /**
      * Returns a location at the center of the chunk surface, or {@code null} if the world is not loaded.
+     *
+     * @return the result
      */
     public @Nullable Location toBukkitLocation() {
         World world = getWorld();
@@ -210,6 +283,8 @@ public final class RegionChunk {
     /**
      * Returns a display location without the highest-block-Y adjustment, or {@code null} if the world is
      * not loaded.
+     *
+     * @return the result
      */
     public @Nullable Location toBukkitDisplayLocation() {
         World world = getWorld();

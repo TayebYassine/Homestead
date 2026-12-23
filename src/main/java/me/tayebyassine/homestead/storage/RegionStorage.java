@@ -20,6 +20,9 @@ public final class RegionStorage {
 
     /**
      * Checks whether the given region has a storage.
+     *
+     * @param region the region
+     * @return the result
      */
     public static boolean hasStorage(Region region) {
         return StorageManager.hasStorage(region.getUniqueId());
@@ -27,6 +30,9 @@ public final class RegionStorage {
 
     /**
      * Returns the storage for the given region, loading it from disk if necessary.
+     *
+     * @param region the region
+     * @return the storage
      */
     public static SharedStorage getStorage(Region region) {
         return StorageManager.getStorage(region.getUniqueId());
@@ -34,6 +40,9 @@ public final class RegionStorage {
 
     /**
      * Returns the current storage size (slot count) for the given region.
+     *
+     * @param region the region
+     * @return the storage size
      */
     public static int getStorageSize(Region region) {
         SharedStorage storage = StorageManager.getExistingStorage(region.getUniqueId());
@@ -42,6 +51,10 @@ public final class RegionStorage {
 
     /**
      * Creates a new storage for the given region.
+     *
+     * @param region the region
+     * @param size the size
+     * @return the result
      */
     public static SharedStorage createStorage(Region region, int size) {
         return StorageManager.createStorage(region.getUniqueId(), size);
@@ -49,6 +62,8 @@ public final class RegionStorage {
 
     /**
      * Deletes the storage for the given region.
+     *
+     * @param region the region
      */
     public static void deleteStorage(Region region) {
         StorageManager.deleteStorage(region.getUniqueId());
@@ -56,6 +71,10 @@ public final class RegionStorage {
 
     /**
      * Upgrade the storage for the given region to a larger size.
+     *
+     * @param region the region
+     * @param newSize the new size
+     * @return the result
      */
     public static boolean upgradeStorage(Region region, int newSize) {
         long regionId = region.getUniqueId();
@@ -76,6 +95,10 @@ public final class RegionStorage {
 
     /**
      * Checks whether the given player can access the region's storage.
+     *
+     * @param region the region
+     * @param player the player
+     * @return the result
      */
     public static boolean canAccess(Region region, Player player) {
         if (PlayerUtility.isOperator(player)) return true;
@@ -87,6 +110,9 @@ public final class RegionStorage {
 
     /**
      * Open the region's storage for the given player.
+     *
+     * @param region the region
+     * @param player the player
      */
     public static void openStorage(Region region, Player player) {
         if (!canAccess(region, player)) {

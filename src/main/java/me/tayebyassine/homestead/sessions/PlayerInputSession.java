@@ -103,6 +103,9 @@ public final class PlayerInputSession implements Listener {
 
     /**
      * Checks whether the given player is currently waiting for input.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean isWaitingForInput(Player player) {
         return SESSIONS.containsKey(player.getUniqueId());
@@ -110,6 +113,10 @@ public final class PlayerInputSession implements Listener {
 
     /**
      * Creates a new builder for a player input session.
+     *
+     * @param plugin the plugin
+     * @param player the player
+     * @return the result
      */
     public static Builder builder(Homestead plugin, Player player) {
         return new Builder(plugin, player);
@@ -196,6 +203,9 @@ public final class PlayerInputSession implements Listener {
 
         /**
          * Sets the callback invoked with the player's input.
+         *
+         * @param callback the callback
+         * @return the result
          */
         public Builder callback(BiConsumer<Player, String> callback) {
             this.callback = callback;
@@ -204,6 +214,9 @@ public final class PlayerInputSession implements Listener {
 
         /**
          * Sets a validator that filters acceptable input.
+         *
+         * @param validator the validator
+         * @return the result
          */
         public Builder validator(Function<String, Boolean> validator) {
             this.validator = validator;
@@ -212,6 +225,9 @@ public final class PlayerInputSession implements Listener {
 
         /**
          * Sets a condition that is checked again when the player answers.
+         *
+         * @param requirement the requirement
+         * @return the result
          */
         public Builder requires(BooleanSupplier requirement) {
             this.requirement = requirement;
@@ -220,6 +236,9 @@ public final class PlayerInputSession implements Listener {
 
         /**
          * Sets a callback invoked when the player types "cancel".
+         *
+         * @param onCancel the on cancel
+         * @return the result
          */
         public Builder onCancel(Consumer<Player> onCancel) {
             this.onCancel = onCancel;
@@ -228,6 +247,9 @@ public final class PlayerInputSession implements Listener {
 
         /**
          * Sets the prompt ID used to look up the display message.
+         *
+         * @param promptId the prompt id
+         * @return the result
          */
         public Builder prompt(int promptId) {
             this.promptId = promptId;
@@ -236,6 +258,10 @@ public final class PlayerInputSession implements Listener {
 
         /**
          * Sets the prompt ID and placeholder values for the display message.
+         *
+         * @param promptId the prompt id
+         * @param promptPlaceholder the prompt placeholder
+         * @return the result
          */
         public Builder prompt(int promptId, Placeholder promptPlaceholder) {
             this.promptId = promptId;
@@ -245,6 +271,9 @@ public final class PlayerInputSession implements Listener {
 
         /**
          * Sets the timeout in seconds before the session is automatically destroyed.
+         *
+         * @param seconds the seconds
+         * @return the result
          */
         public Builder timeout(int seconds) {
             this.timeoutSeconds = seconds;
@@ -253,6 +282,8 @@ public final class PlayerInputSession implements Listener {
 
         /**
          * Builds the session.
+         *
+         * @return the result
          */
         public PlayerInputSession build() {
             if (callback == null) {

@@ -19,6 +19,14 @@ public class RegionOwnerUpdateEvent extends APIEvent {
 
     /* Creates the region owner update event. */
     public RegionOwnerUpdateEvent(@NotNull Region region, @Nullable OfflinePlayer oldOwner, @NotNull OfflinePlayer newOwner) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (newOwner == null) {
+            throw new IllegalArgumentException("Parameter 'newOwner' must not be null.");
+        }
+
         this.region = region;
         this.oldOwner = oldOwner;
         this.newOwner = newOwner;

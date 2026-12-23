@@ -16,6 +16,14 @@ public class InvitePlayerEvent extends me.tayebyassine.homestead.api.events.APIE
 
     /* Creates the invite player event. */
     public InvitePlayerEvent(@NotNull Region region, @NotNull OfflinePlayer target) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (target == null) {
+            throw new IllegalArgumentException("Parameter 'target' must not be null.");
+        }
+
         this.region = region;
         this.target = target;
     }

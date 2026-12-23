@@ -18,6 +18,10 @@ public class RegionDisplaynameUpdateEvent extends APIEvent {
 
     /* Creates the region display name update event. */
     public RegionDisplaynameUpdateEvent(@NotNull Region region, @Nullable String oldDisplayname, @Nullable String newDisplayname) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         this.region = region;
         this.oldDisplayname = oldDisplayname;
         this.newDisplayname = newDisplayname;

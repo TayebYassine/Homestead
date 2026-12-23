@@ -18,6 +18,14 @@ public class UnbanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEv
 
     /* Creates the unban player event. */
     public UnbanPlayerEvent(@NotNull Region region, @NotNull OfflinePlayer target) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (target == null) {
+            throw new IllegalArgumentException("Parameter 'target' must not be null.");
+        }
+
         this.region = region;
         this.target = target;
     }

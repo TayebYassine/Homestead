@@ -21,6 +21,26 @@ public class WarKillEvent extends APIEvent {
     /* Creates the war kill event. */
     public WarKillEvent(@NotNull War war, @NotNull Region killerRegion, @NotNull Region victimRegion,
                         @NotNull OfflinePlayer killer, @NotNull OfflinePlayer victim) {
+                            if (war == null) {
+                                throw new IllegalArgumentException("Parameter 'war' must not be null.");
+                            }
+
+                            if (killerRegion == null) {
+                                throw new IllegalArgumentException("Parameter 'killerRegion' must not be null.");
+                            }
+
+                            if (victimRegion == null) {
+                                throw new IllegalArgumentException("Parameter 'victimRegion' must not be null.");
+                            }
+
+                            if (killer == null) {
+                                throw new IllegalArgumentException("Parameter 'killer' must not be null.");
+                            }
+
+                            if (victim == null) {
+                                throw new IllegalArgumentException("Parameter 'victim' must not be null.");
+                            }
+
         this.war = war;
         this.killerRegion = killerRegion;
         this.victimRegion = victimRegion;

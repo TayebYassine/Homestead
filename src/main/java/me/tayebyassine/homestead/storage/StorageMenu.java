@@ -38,6 +38,11 @@ public final class StorageMenu implements Listener {
 
     /**
      * Creates and open a new storage menu for the given player.
+     *
+     * @param player the player
+     * @param regionId the region id
+     * @param title the title
+     * @param size the size
      */
     public StorageMenu(Player player, long regionId, String title, int size) {
         this.plugin = Homestead.getInstance();
@@ -56,6 +61,8 @@ public final class StorageMenu implements Listener {
 
     /**
      * Returns the player viewing this menu.
+     *
+     * @return the player
      */
     public Player getPlayer() {
         return player;
@@ -63,6 +70,8 @@ public final class StorageMenu implements Listener {
 
     /**
      * Returns the unique region ID this menu is associated with.
+     *
+     * @return the region id
      */
     public long getRegionId() {
         return regionId;
@@ -70,6 +79,8 @@ public final class StorageMenu implements Listener {
 
     /**
      * Whether this menu is still open and valid for interaction.
+     *
+     * @return the result
      */
     public boolean isValid() {
         return valid && player.isOnline() && player.getOpenInventory().getTopInventory().equals(inventory);
@@ -88,6 +99,9 @@ public final class StorageMenu implements Listener {
 
     /**
      * Updates a single slot in the display.
+     *
+     * @param slot the slot
+     * @param item the item
      */
     public void updateSlot(int slot, ItemStack item) {
         if (!valid) return;
@@ -96,6 +110,8 @@ public final class StorageMenu implements Listener {
 
     /**
      * Shows what is in a slot of the storage.
+     *
+     * @param slot the slot
      */
     void refreshSlot(int slot) {
         updateSlot(slot, storage.getItem(slot));
@@ -127,6 +143,10 @@ public final class StorageMenu implements Listener {
 
     /**
      * Adds a static item with an optional click callback to the inventory.
+     *
+     * @param slot the slot
+     * @param itemStack the item stack
+     * @param callback the callback
      */
     public void addItem(int slot, ItemStack itemStack, BiConsumer<Player, InventoryClickEvent> callback) {
         if (slot < 0 || slot >= inventory.getSize()) return;
@@ -230,6 +250,9 @@ public final class StorageMenu implements Listener {
 
     /**
      * Process a click inside the storage region of the inventory.
+     *
+     * @param event the event
+     * @param slot the slot
      */
     private void handleStorageClick(InventoryClickEvent event, int slot) {
         ClickType clickType = event.getClick();
@@ -312,6 +335,9 @@ public final class StorageMenu implements Listener {
 
     /**
      * What the storage took is no longer on the cursor.
+     *
+     * @param cursor the cursor
+     * @param amount the amount
      */
     private void takeFromCursor(ItemStack cursor, int amount) {
         if (amount <= 0) return;
@@ -323,6 +349,8 @@ public final class StorageMenu implements Listener {
 
     /**
      * Handles a shift-click from the player's inventory into the storage.
+     *
+     * @param event the event
      */
     private void handleShiftClickFromInventory(InventoryClickEvent event) {
         ItemStack item = event.getCurrentItem();

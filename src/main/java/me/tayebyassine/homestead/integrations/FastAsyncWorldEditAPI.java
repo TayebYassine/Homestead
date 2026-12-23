@@ -13,6 +13,9 @@ import org.bukkit.World;
 public final class FastAsyncWorldEditAPI {
     /**
      * Regenerate chunks with FastAsyncWorldEdit API.
+     *
+     * @param world the world
+     * @param chunk the chunk
      */
     public static void regenerateChunk(World world, Chunk chunk) {
         regenerateChunk(world, chunk.getX(), chunk.getZ());
@@ -20,6 +23,10 @@ public final class FastAsyncWorldEditAPI {
 
     /**
      * Regenerate chunks with FastAsyncWorldEdit API.
+     *
+     * @param world the world
+     * @param chunkX the chunk x
+     * @param chunkZ the chunk z
      */
     public static void regenerateChunk(World world, int chunkX, int chunkZ) {
         if (!isAvailable()) {

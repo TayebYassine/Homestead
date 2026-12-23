@@ -39,6 +39,8 @@ public final class ClaimFlySession {
 
     /**
      * Enable claim-fly mode for the given player.
+     *
+     * @param player the player
      */
     public static void newSession(Player player) {
         SESSIONS.add(player.getUniqueId());
@@ -46,6 +48,9 @@ public final class ClaimFlySession {
 
     /**
      * Checks whether the given player is in claim-fly mode.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean hasSession(Player player) {
         return SESSIONS.contains(player.getUniqueId());
@@ -53,6 +58,8 @@ public final class ClaimFlySession {
 
     /**
      * Disable claim-fly mode for the given player and revoke their flight ability.
+     *
+     * @param player the player
      */
     public static void removeSession(Player player) {
         SESSIONS.remove(player.getUniqueId());
@@ -131,6 +138,8 @@ public final class ClaimFlySession {
 
     /**
      * Flight that comes with the game mode is not the session's to take.
+     *
+     * @param player the player
      */
     private static void revokeFlight(Player player) {
         if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {

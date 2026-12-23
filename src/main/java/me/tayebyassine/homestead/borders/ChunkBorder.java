@@ -27,6 +27,8 @@ public final class ChunkBorder {
 
     /**
      * Returns the configured border type, or {@code null} if borders are disabled.
+     *
+     * @return the border type
      */
     public static BorderType getBorderType() {
         RegionsFile config = Resources.get(ResourceType.Regions);
@@ -47,6 +49,8 @@ public final class ChunkBorder {
 
     /**
      * Returns the configured border block, defaulting to gold blocks.
+     *
+     * @return the block type
      */
     public static Material getBlockType() {
         String blockType = Resources.<RegionsFile>get(ResourceType.Regions).getBordersBlockType();
@@ -56,6 +60,8 @@ public final class ChunkBorder {
 
     /**
      * Stops all border visualizations owned by a player.
+     *
+     * @param player the player
      */
     public static void stop(Player player) {
         if (player == null) return;
@@ -78,6 +84,8 @@ public final class ChunkBorder {
 
     /**
      * Shows the border for the player's current region or sub-area.
+     *
+     * @param player the player
      */
     public static void show(Player player) {
         if (player == null) return;

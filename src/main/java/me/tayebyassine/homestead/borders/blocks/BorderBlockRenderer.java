@@ -27,6 +27,9 @@ public final class BorderBlockRenderer {
 
     /**
      * Shows region borders to a player by sending fake block changes.
+     *
+     * @param player the player
+     * @param region the region
      */
     public static void show(Player player, Region region) {
         if (player == null || region == null) {
@@ -64,6 +67,8 @@ public final class BorderBlockRenderer {
 
     /**
      * Removes all fake border blocks shown to a specific player.
+     *
+     * @param player the player
      */
     public static void removeAll(Player player) {
         if (player == null) return;
@@ -78,6 +83,8 @@ public final class BorderBlockRenderer {
 
     /**
      * Removes all fake border blocks for a specific region.
+     *
+     * @param region the region
      */
     public static void removeRegion(Region region) {
         removeRegion(region.getUniqueId());
@@ -85,6 +92,8 @@ public final class BorderBlockRenderer {
 
     /**
      * Removes all fake border blocks for a specific region.
+     *
+     * @param regionId the region id
      */
     public static void removeRegion(long regionId) {
         Set<FakeBorderRegistry.FakeBorderBlock> blocks = FakeBorderRegistry.removeRegion(regionId);
@@ -98,6 +107,12 @@ public final class BorderBlockRenderer {
 
     /**
      * Checks if a chunk at the given coordinates is NOT claimed by the specified region.
+     *
+     * @param region the region
+     * @param world the world
+     * @param cx the cx
+     * @param cz the cz
+     * @return the result
      */
     private static boolean isChunkNotInRegion(Region region, World world, int cx, int cz) {
         return !ChunkManager.isChunkClaimedByRegion(
@@ -108,6 +123,15 @@ public final class BorderBlockRenderer {
 
     /**
      * Adds a vertical column of border blocks along a chunk edge.
+     *
+     * @param batch the batch
+     * @param player the player
+     * @param region the region
+     * @param world the world
+     * @param cx the cx
+     * @param cz the cz
+     * @param dir the dir
+     * @param borderMat the border mat
      */
     private static void addBorderColumn(
             Set<FakeBorderRegistry.FakeBorderBlock> batch,

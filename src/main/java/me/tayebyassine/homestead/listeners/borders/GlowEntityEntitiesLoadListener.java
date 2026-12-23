@@ -15,6 +15,8 @@ public final class GlowEntityEntitiesLoadListener implements Listener {
 
     /**
      * Returns {@code true} if the {@code EntitiesLoadEvent} class is available on the server.
+     *
+     * @return the result
      */
     public static boolean isClassFound() {
         try {

@@ -22,6 +22,7 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -36,6 +37,8 @@ public final class WarManager {
 
     /**
      * Returns the total number of active wars.
+     *
+     * @return the war count
      */
     public static int getWarCount() {
         return getAll().size();
@@ -43,6 +46,8 @@ public final class WarManager {
 
     /**
      * Returns all active wars.
+     *
+     * @return the all
      */
     public static List<War> getAll() {
         return Homestead.WAR_CACHE.getAll();
@@ -50,6 +55,8 @@ public final class WarManager {
 
     /**
      * Returns all active wars (alias for semantic clarity).
+     *
+     * @return the active wars
      */
     public static List<War> getActiveWars() {
         return getAll();
@@ -57,6 +64,9 @@ public final class WarManager {
 
     /**
      * Retrieves the war with the exact ID.
+     *
+     * @param warId the war id
+     * @return the result
      */
     public static War findWar(long warId) {
         return Homestead.WAR_CACHE.get(warId);
@@ -64,8 +74,16 @@ public final class WarManager {
 
     /**
      * Retrieves the war with the exact name (case-sensitive).
+     *
+     * @param name the name
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static War findWar(String name) {
+    public static War findWar(@NotNull String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
         return getAll().stream()
                 .filter(w -> w.getName().equals(name))
                 .findFirst()
@@ -74,8 +92,16 @@ public final class WarManager {
 
     /**
      * Finds a war by name (case-insensitive).
+     *
+     * @param name the name
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static War findWarIgnoreCase(String name) {
+    public static War findWarIgnoreCase(@NotNull String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
         return getAll().stream()
                 .filter(w -> w.getName().equalsIgnoreCase(name))
                 .findFirst()
@@ -84,6 +110,8 @@ public final class WarManager {
 
     /**
      * Returns all war names for tab-completion.
+     *
+     * @return the war names
      */
     public static List<String> getWarNames() {
         return getAll().stream()
@@ -93,6 +121,9 @@ public final class WarManager {
 
     /**
      * Returns the war the given region is participating in.
+     *
+     * @param regionId the region id
+     * @return the result
      */
     public static War findWarByRegion(long regionId) {
         return getAll().stream()
@@ -103,13 +134,24 @@ public final class WarManager {
 
     /**
      * Returns all wars a region is participating in.
+     *
+     * @param region the region
+     * @return the wars by region
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<War> getWarsByRegion(Region region) {
+    public static List<War> getWarsByRegion(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return getWarsByRegion(region.getUniqueId());
     }
 
     /**
      * Returns all wars a region is participating in.
+     *
+     * @param regionId the region id
+     * @return the wars by region
      */
     public static List<War> getWarsByRegion(long regionId) {
         return getAll().stream()
@@ -119,8 +161,27 @@ public final class WarManager {
 
     /**
      * Declares a new war between exactly two regions.
+     *
+     * @param name the name
+     * @param prize the prize
+     * @param regionA the region a
+     * @param regionB the region b
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static War declareWar(String name, double prize, Region regionA, Region regionB) {
+    public static War declareWar(@NotNull String name, double prize, @NotNull Region regionA, @NotNull Region regionB) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
+        if (regionA == null) {
+            throw new IllegalArgumentException("Parameter 'regionA' must not be null.");
+        }
+
+        if (regionB == null) {
+            throw new IllegalArgumentException("Parameter 'regionB' must not be null.");
+        }
+
         if (regionA.getUniqueId() == regionB.getUniqueId()) {
             throw new IllegalArgumentException("A war must involve two distinct regions.");
         }
@@ -143,8 +204,28 @@ public final class WarManager {
 
     /**
      * Declares an ownership wager war between two regions.
+     *
+     * @param name the name
+     * @param regionA the region a
+     * @param regionB the region b
+     * @param killsToWin the kills to win
+     * @param timeout the timeout
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static War declareOwnershipWar(String name, Region regionA, Region regionB, int killsToWin, int timeout) {
+    public static War declareOwnershipWar(@NotNull String name, @NotNull Region regionA, @NotNull Region regionB, int killsToWin, int timeout) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
+        if (regionA == null) {
+            throw new IllegalArgumentException("Parameter 'regionA' must not be null.");
+        }
+
+        if (regionB == null) {
+            throw new IllegalArgumentException("Parameter 'regionB' must not be null.");
+        }
+
         if (regionA.getUniqueId() == regionB.getUniqueId()) {
             throw new IllegalArgumentException("A war must involve two distinct regions.");
         }
@@ -176,16 +257,51 @@ public final class WarManager {
 
     /**
      * Checks if a war is an ownership wager war.
+     *
+     * @param war the war
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isOwnershipWar(War war) {
+    public static boolean isOwnershipWar(@NotNull War war) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
         return war != null && war.getWagerType() == War.WagerType.OWNERSHIP;
     }
 
     /**
      * Records a kill for the given region in an ownership war.
+     *
+     * @param war the war
+     * @param killerRegion the killer region
+     * @param victimRegion the victim region
+     * @param killer the killer
+     * @param victim the victim
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void recordKill(War war, Region killerRegion, Region victimRegion,
-                                  OfflinePlayer killer, OfflinePlayer victim) {
+    public static void recordKill(@NotNull War war, @NotNull Region killerRegion, @NotNull Region victimRegion,
+                                  @NotNull OfflinePlayer killer, @NotNull OfflinePlayer victim) {
+                                      if (war == null) {
+                                          throw new IllegalArgumentException("Parameter 'war' must not be null.");
+                                      }
+
+                                      if (killerRegion == null) {
+                                          throw new IllegalArgumentException("Parameter 'killerRegion' must not be null.");
+                                      }
+
+                                      if (victimRegion == null) {
+                                          throw new IllegalArgumentException("Parameter 'victimRegion' must not be null.");
+                                      }
+
+                                      if (killer == null) {
+                                          throw new IllegalArgumentException("Parameter 'killer' must not be null.");
+                                      }
+
+                                      if (victim == null) {
+                                          throw new IllegalArgumentException("Parameter 'victim' must not be null.");
+                                      }
+
         if (!isOwnershipWar(war)) return;
 
         List<Long> regionIds = war.getRegionIds();
@@ -210,8 +326,16 @@ public final class WarManager {
 
     /**
      * Determines the winner of an ownership war based on kill counts.
+     *
+     * @param war the war
+     * @return the ownership winner
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static @Nullable Region getOwnershipWinner(War war) {
+    public static @Nullable Region getOwnershipWinner(@NotNull War war) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
         if (!isOwnershipWar(war)) return null;
 
         int attackerKills = war.getAttackerKills();
@@ -235,8 +359,16 @@ public final class WarManager {
 
     /**
      * Checks if an ownership war has timed out and declares a winner based on kills.
+     *
+     * @param war the war
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static @Nullable Region handleTimeout(War war) {
+    public static @Nullable Region handleTimeout(@NotNull War war) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
         if (!isOwnershipWar(war) || !war.hasTimedOut()) return null;
 
         Region winner = getHighestKillsWinner(war);
@@ -250,6 +382,9 @@ public final class WarManager {
 
     /**
      * When time runs out, the region with more kills wins.
+     *
+     * @param war the war
+     * @return the highest kills winner
      */
     private static @Nullable Region getHighestKillsWinner(War war) {
         List<Long> regionIds = war.getRegionIds();
@@ -269,8 +404,20 @@ public final class WarManager {
 
     /**
      * Ends an ownership war and transfers the loser's region ownership.
+     *
+     * @param war the war
+     * @param winner the winner
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void endOwnershipWar(War war, Region winner) {
+    public static void endOwnershipWar(@NotNull War war, @NotNull Region winner) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
+        if (winner == null) {
+            throw new IllegalArgumentException("Parameter 'winner' must not be null.");
+        }
+
         List<Long> regionIds = war.getRegionIds();
         if (regionIds.size() != 2) {
             endWar(war.getUniqueId());
@@ -292,8 +439,25 @@ public final class WarManager {
 
     /**
      * Transfers ownership of a region from its current owner to a member of the winning region.
+     *
+     * @param war the war
+     * @param loser the loser
+     * @param winner the winner
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void transferOwnership(War war, Region loser, Region winner) {
+    public static void transferOwnership(@NotNull War war, @NotNull Region loser, @NotNull Region winner) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
+        if (loser == null) {
+            throw new IllegalArgumentException("Parameter 'loser' must not be null.");
+        }
+
+        if (winner == null) {
+            throw new IllegalArgumentException("Parameter 'winner' must not be null.");
+        }
+
         OfflinePlayer oldOwner = loser.getOwner();
         if (oldOwner == null) return;
 
@@ -308,6 +472,9 @@ public final class WarManager {
 
     /**
      * Finds a member of the winning region who can receive ownership.
+     *
+     * @param winner the winner
+     * @return the result
      */
     private static @Nullable OfflinePlayer findEligibleRecipient(Region winner) {
         List<RegionMember> members = MemberManager.getMembersOfRegion(winner);
@@ -331,8 +498,15 @@ public final class WarManager {
 
     /**
      * Schedules a timeout task for an ownership war.
+     *
+     * @param war the war
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void scheduleTimeout(War war) {
+    public static void scheduleTimeout(@NotNull War war) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
         if (!isOwnershipWar(war) || war.getTimeout() <= 0) return;
 
         long delayMillis = war.getTimeout() - System.currentTimeMillis();
@@ -364,16 +538,38 @@ public final class WarManager {
 
     /**
      * Checks if two regions can declare war (pre-flight validation).
+     *
+     * @param regionA the region a
+     * @param regionB the region b
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean canDeclareWar(Region regionA, Region regionB) {
+    public static boolean canDeclareWar(@NotNull Region regionA, @NotNull Region regionB) {
+        if (regionA == null) {
+            throw new IllegalArgumentException("Parameter 'regionA' must not be null.");
+        }
+
+        if (regionB == null) {
+            throw new IllegalArgumentException("Parameter 'regionB' must not be null.");
+        }
+
         if (regionA.getUniqueId() == regionB.getUniqueId()) return false;
         return !isRegionInWar(regionA.getUniqueId()) && !isRegionInWar(regionB.getUniqueId());
     }
 
     /**
      * Adds a region to an existing war.
+     *
+     * @param war the war
+     * @param region the region
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean addRegionToWar(War war, Region region) {
+    public static boolean addRegionToWar(War war, @NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         if (war == null || isRegionInWar(region.getUniqueId())) return false;
         war.addRegionId(region.getUniqueId());
         return true;
@@ -381,6 +577,8 @@ public final class WarManager {
 
     /**
      * Ends and removes the war with the given ID.
+     *
+     * @param warId the war id
      */
     public static void endWar(long warId) {
         Homestead.WAR_CACHE.remove(warId);
@@ -388,8 +586,16 @@ public final class WarManager {
 
     /**
      * Ends a war and declares a specific winner.
+     *
+     * @param war the war
+     * @param winner the winner
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void forceEndWar(War war, Region winner) {
+    public static void forceEndWar(War war, @NotNull Region winner) {
+        if (winner == null) {
+            throw new IllegalArgumentException("Parameter 'winner' must not be null.");
+        }
+
         if (war == null || !war.getRegionIds().contains(winner.getUniqueId())) return;
 
         List<OfflinePlayer> members = getMembersOfWar(war);
@@ -399,6 +605,8 @@ public final class WarManager {
 
     /**
      * Ends all active wars immediately.
+     *
+     * @return the result
      */
     public static int endAllWars() {
         List<Long> toEnd = getAll().stream()
@@ -413,13 +621,23 @@ public final class WarManager {
 
     /**
      * Returns how long a war has been running in milliseconds.
+     *
+     * @param war the war
+     * @return the war duration
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static long getWarDuration(War war) {
+    public static long getWarDuration(@NotNull War war) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
         return System.currentTimeMillis() - war.getStartedAt();
     }
 
     /**
      * Returns the war with the longest duration.
+     *
+     * @return the longest war
      */
     public static War getLongestWar() {
         return getAll().stream()
@@ -429,6 +647,8 @@ public final class WarManager {
 
     /**
      * Returns the war with the highest prize.
+     *
+     * @return the richest war
      */
     public static War getRichestWar() {
         return getAll().stream()
@@ -438,6 +658,9 @@ public final class WarManager {
 
     /**
      * Returns wars sorted by prize descending.
+     *
+     * @param limit the limit
+     * @return the war leaderboard
      */
     public static List<War> getWarLeaderboard(int limit) {
         return getAll().stream()
@@ -448,6 +671,9 @@ public final class WarManager {
 
     /**
      * Returns the most recently declared wars.
+     *
+     * @param limit the limit
+     * @return the recent wars
      */
     public static List<War> getRecentWars(int limit) {
         return getAll().stream()
@@ -458,29 +684,61 @@ public final class WarManager {
 
     /**
      * Returns all regions participating in a war.
+     *
+     * @param war the war
+     * @return the war participants
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> getWarParticipants(War war) {
+    public static List<Region> getWarParticipants(@NotNull War war) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
         return war != null ? war.getRegions() : Collections.emptyList();
     }
 
     /**
      * Returns the number of regions in a war.
+     *
+     * @param war the war
+     * @return the war participant count
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getWarParticipantCount(War war) {
+    public static int getWarParticipantCount(@NotNull War war) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
         return war != null ? war.getRegionIds().size() : 0;
     }
 
     /**
      * Returns the total number of unique players involved in a war.
+     *
+     * @param war the war
+     * @return the war member count
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getWarMemberCount(War war) {
+    public static int getWarMemberCount(@NotNull War war) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
         return getMembersOfWar(war).size();
     }
 
     /**
      * Returns only online players participating in a war.
+     *
+     * @param war the war
+     * @return the online war members
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Player> getOnlineWarMembers(War war) {
+    public static List<Player> getOnlineWarMembers(@NotNull War war) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
         List<Player> online = new ArrayList<>();
         for (OfflinePlayer p : getMembersOfWar(war)) {
             if (p.isOnline()) {
@@ -492,6 +750,9 @@ public final class WarManager {
 
     /**
      * Collects all members and owners from every region in the war.
+     *
+     * @param warId the war id
+     * @return the members of war
      */
     public static List<OfflinePlayer> getMembersOfWar(long warId) {
         War war = findWar(warId);
@@ -500,6 +761,9 @@ public final class WarManager {
 
     /**
      * Collects all members and owners from every region in the war.
+     *
+     * @param war the war
+     * @return the members of war
      */
     public static List<OfflinePlayer> getMembersOfWar(War war) {
         if (war == null || war.getRegionIds().size() < 2) {
@@ -521,8 +785,16 @@ public final class WarManager {
 
     /**
      * Returns {@code true} if the given player is a member or owner of any active war.
+     *
+     * @param player the player
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isPlayerInWar(OfflinePlayer player) {
+    public static boolean isPlayerInWar(@NotNull OfflinePlayer player) {
+        if (player == null) {
+            throw new IllegalArgumentException("Parameter 'player' must not be null.");
+        }
+
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) return false;
 
         UUID pid = player.getUniqueId();
@@ -537,8 +809,17 @@ public final class WarManager {
 
     /**
      * Returns {@code true} if the given player is a member or owner of the specified war.
+     *
+     * @param player the player
+     * @param war the war
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isPlayerInWar(OfflinePlayer player, War war) {
+    public static boolean isPlayerInWar(@NotNull OfflinePlayer player, War war) {
+        if (player == null) {
+            throw new IllegalArgumentException("Parameter 'player' must not be null.");
+        }
+
         if (war == null || !Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) return false;
 
         UUID pid = player.getUniqueId();
@@ -552,13 +833,24 @@ public final class WarManager {
 
     /**
      * Returns {@code true} if the given region is currently participating in any war.
+     *
+     * @param region the region
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isRegionInWar(Region region) {
+    public static boolean isRegionInWar(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return isRegionInWar(region.getUniqueId());
     }
 
     /**
      * Returns {@code true} if the given region is currently participating in any war.
+     *
+     * @param regionId the region id
+     * @return the result
      */
     public static boolean isRegionInWar(long regionId) {
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) {
@@ -570,6 +862,9 @@ public final class WarManager {
 
     /**
      * Removes the given region from whichever war it belongs to, without ending the war.
+     *
+     * @param regionId the region id
+     * @return the result
      */
     public static War removeRegionFromWar(long regionId) {
         for (War war : getAll()) {
@@ -586,8 +881,21 @@ public final class WarManager {
      * @param war    the war
      * @param loser  the region that pays
      * @param winner the region that is paid
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void payPrize(War war, Region loser, Region winner) {
+    public static void payPrize(@NotNull War war, @NotNull Region loser, @NotNull Region winner) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
+        if (loser == null) {
+            throw new IllegalArgumentException("Parameter 'loser' must not be null.");
+        }
+
+        if (winner == null) {
+            throw new IllegalArgumentException("Parameter 'winner' must not be null.");
+        }
+
         double prize = loser.takeFromBank(war.getPrize());
 
         // The winner is being deleted, perhaps the loser too.
@@ -599,6 +907,9 @@ public final class WarManager {
 
     /**
      * Updates the prize for a war.
+     *
+     * @param war the war
+     * @param newPrize the new prize
      */
     public static void updateWarPrize(War war, double newPrize) {
         if (war == null) return;
@@ -607,8 +918,20 @@ public final class WarManager {
 
     /**
      * Sends a message to all online participants of a war.
+     *
+     * @param war the war
+     * @param message the message
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void sendWarMessage(War war, String message) {
+    public static void sendWarMessage(@NotNull War war, @NotNull String message) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
+        if (message == null) {
+            throw new IllegalArgumentException("Parameter 'message' must not be null.");
+        }
+
         for (Player player : getOnlineWarMembers(war)) {
             player.sendMessage(message);
         }
@@ -616,8 +939,20 @@ public final class WarManager {
 
     /**
      * Plays a sound to all online participants of a war.
+     *
+     * @param war the war
+     * @param sound the sound
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void playWarSound(War war, Sound sound) {
+    public static void playWarSound(@NotNull War war, @NotNull Sound sound) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
+        if (sound == null) {
+            throw new IllegalArgumentException("Parameter 'sound' must not be null.");
+        }
+
         for (Player player : getOnlineWarMembers(war)) {
             player.playSound(player.getLocation(), sound, SoundCategory.PLAYERS, 1f, 1f);
         }
@@ -625,8 +960,20 @@ public final class WarManager {
 
     /**
      * Notifies all war participants that the war has ended.
+     *
+     * @param receivers the receivers
+     * @param winner the winner
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void tellPlayersWarEnded(List<OfflinePlayer> receivers, Region winner) {
+    public static void tellPlayersWarEnded(@NotNull List<OfflinePlayer> receivers, @NotNull Region winner) {
+        if (receivers == null) {
+            throw new IllegalArgumentException("Parameter 'receivers' must not be null.");
+        }
+
+        if (winner == null) {
+            throw new IllegalArgumentException("Parameter 'winner' must not be null.");
+        }
+
         for (OfflinePlayer warPlayer : receivers) {
             if (warPlayer.isOnline()) {
                 Player player = (Player) warPlayer;
@@ -638,8 +985,15 @@ public final class WarManager {
 
     /**
      * Broadcasts the declaration of war to participants or the entire server.
+     *
+     * @param war the war
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void broadcastDeclarationOfWar(War war) {
+    public static void broadcastDeclarationOfWar(@NotNull War war) {
+        if (war == null) {
+            throw new IllegalArgumentException("Parameter 'war' must not be null.");
+        }
+
         String type = Resources.<RegionsFile>get(ResourceType.Regions).getWarBroadcastType();
 
         switch (type.toLowerCase()) {
@@ -689,16 +1043,32 @@ public final class WarManager {
 
     /**
      * Checks whether any active war already carries the supplied name (case-insensitive).
+     *
+     * @param name the name
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isNameUsed(String name) {
+    public static boolean isNameUsed(@NotNull String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
         return getAll().stream()
                 .anyMatch(w -> w.getName().equalsIgnoreCase(name));
     }
 
     /**
      * Checks whether any active war already carries the supplied name (case-sensitive).
+     *
+     * @param name the name
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isWarNameUsed(String name) {
+    public static boolean isWarNameUsed(@NotNull String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
         return getAll().stream()
                 .anyMatch(w -> w.getName().equals(name));
     }
@@ -706,6 +1076,8 @@ public final class WarManager {
     /**
      * Removes all wars with invalid references: - Regions that no longer exist - Wars with fewer than 2
      * valid regions.
+     *
+     * @return the result
      */
     public static int cleanupInvalidWars() {
         List<Long> toRemove = new ArrayList<>();

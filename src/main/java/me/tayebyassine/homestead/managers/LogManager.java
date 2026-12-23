@@ -10,6 +10,7 @@ import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -27,30 +28,92 @@ public final class LogManager {
 
     /**
      * Adds a new log to a region.
+     *
+     * @param region the region
+     * @param author the author
+     * @param message the message
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void addLog(Region region, String author, String message) {
+    public static void addLog(@NotNull Region region, @NotNull String author, @NotNull String message) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (author == null) {
+            throw new IllegalArgumentException("Parameter 'author' must not be null.");
+        }
+
+        if (message == null) {
+            throw new IllegalArgumentException("Parameter 'message' must not be null.");
+        }
+
         addLog(region.getUniqueId(), author, message);
     }
 
     /**
      * Adds a new log to a region.
+     *
+     * @param regionId the region id
+     * @param author the author
+     * @param message the message
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void addLog(long regionId, String author, String message) {
+    public static void addLog(long regionId, @NotNull String author, @NotNull String message) {
+        if (author == null) {
+            throw new IllegalArgumentException("Parameter 'author' must not be null.");
+        }
+
+        if (message == null) {
+            throw new IllegalArgumentException("Parameter 'message' must not be null.");
+        }
+
         RegionLog log = new RegionLog(regionId, author, message);
         Homestead.LOG_CACHE.putOrUpdate(log);
     }
 
     /**
      * Adds a new log to a region using a predefined log template.
+     *
+     * @param region the region
+     * @param player the player
+     * @param log the log
+     * @param data the data
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void addLog(Region region, @Nullable OfflinePlayer player, PredefinedLog log, Object... data) {
+    public static void addLog(@NotNull Region region, @Nullable OfflinePlayer player, @NotNull PredefinedLog log, @NotNull Object... data) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (log == null) {
+            throw new IllegalArgumentException("Parameter 'log' must not be null.");
+        }
+
+        if (data == null) {
+            throw new IllegalArgumentException("Parameter 'data' must not be null.");
+        }
+
         addLog(region.getUniqueId(), player, log, data);
     }
 
     /**
      * Adds a new log to a region using a predefined log template.
+     *
+     * @param regionId the region id
+     * @param player the player
+     * @param log the log
+     * @param data the data
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void addLog(long regionId, @Nullable OfflinePlayer player, PredefinedLog log, Object... data) {
+    public static void addLog(long regionId, @Nullable OfflinePlayer player, @NotNull PredefinedLog log, @NotNull Object... data) {
+        if (log == null) {
+            throw new IllegalArgumentException("Parameter 'log' must not be null.");
+        }
+
+        if (data == null) {
+            throw new IllegalArgumentException("Parameter 'data' must not be null.");
+        }
+
         String message = Resources.<LanguageFile>get(ResourceType.Language).getLogMessage(String.valueOf(log.id));
 
         if (log.args == data.length) {
@@ -68,6 +131,9 @@ public final class LogManager {
 
     /**
      * Retrieves a specific log by its unique ID.
+     *
+     * @param logId the log id
+     * @return the log
      */
     public static RegionLog getLog(long logId) {
         return Homestead.LOG_CACHE.get(logId);
@@ -75,13 +141,24 @@ public final class LogManager {
 
     /**
      * Returns a list of logs from a region, sorted newest first.
+     *
+     * @param region the region
+     * @return the logs
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionLog> getLogs(Region region) {
+    public static List<RegionLog> getLogs(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return getLogs(region.getUniqueId());
     }
 
     /**
      * Returns a list of logs from a region, sorted newest first.
+     *
+     * @param regionId the region id
+     * @return the logs
      */
     public static List<RegionLog> getLogs(long regionId) {
         return Homestead.LOG_CACHE.getAll().stream()
@@ -92,6 +169,8 @@ public final class LogManager {
 
     /**
      * Returns the total number of logs in the server.
+     *
+     * @return the log count
      */
     public static int getLogCount() {
         return Homestead.LOG_CACHE.getAll().size();
@@ -99,13 +178,24 @@ public final class LogManager {
 
     /**
      * Returns the total number of logs in a region.
+     *
+     * @param region the region
+     * @return the log count
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getLogCount(Region region) {
+    public static int getLogCount(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return getLogCount(region.getUniqueId());
     }
 
     /**
      * Returns the total number of logs in a region.
+     *
+     * @param regionId the region id
+     * @return the log count
      */
     public static int getLogCount(long regionId) {
         return (int) Homestead.LOG_CACHE.getAll().stream()
@@ -115,13 +205,24 @@ public final class LogManager {
 
     /**
      * Returns the oldest log in a region.
+     *
+     * @param region the region
+     * @return the oldest log
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionLog getOldestLog(Region region) {
+    public static RegionLog getOldestLog(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return getOldestLog(region.getUniqueId());
     }
 
     /**
      * Returns the oldest log in a region.
+     *
+     * @param regionId the region id
+     * @return the oldest log
      */
     public static RegionLog getOldestLog(long regionId) {
         return getLogs(regionId).stream()
@@ -131,13 +232,24 @@ public final class LogManager {
 
     /**
      * Returns the most recent log in a region.
+     *
+     * @param region the region
+     * @return the latest log
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionLog getLatestLog(Region region) {
+    public static RegionLog getLatestLog(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return getLatestLog(region.getUniqueId());
     }
 
     /**
      * Returns the most recent log in a region.
+     *
+     * @param regionId the region id
+     * @return the latest log
      */
     public static RegionLog getLatestLog(long regionId) {
         return getLogs(regionId).stream()
@@ -147,15 +259,37 @@ public final class LogManager {
 
     /**
      * Returns logs from a specific author in a region.
+     *
+     * @param region the region
+     * @param author the author
+     * @return the logs by author
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionLog> getLogsByAuthor(Region region, String author) {
+    public static List<RegionLog> getLogsByAuthor(@NotNull Region region, @NotNull String author) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (author == null) {
+            throw new IllegalArgumentException("Parameter 'author' must not be null.");
+        }
+
         return getLogsByAuthor(region.getUniqueId(), author);
     }
 
     /**
      * Returns logs from a specific author in a region.
+     *
+     * @param regionId the region id
+     * @param author the author
+     * @return the logs by author
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionLog> getLogsByAuthor(long regionId, String author) {
+    public static List<RegionLog> getLogsByAuthor(long regionId, @NotNull String author) {
+        if (author == null) {
+            throw new IllegalArgumentException("Parameter 'author' must not be null.");
+        }
+
         return getLogs(regionId).stream()
                 .filter(l -> l.getAuthor().equalsIgnoreCase(author))
                 .collect(Collectors.toList());
@@ -163,13 +297,26 @@ public final class LogManager {
 
     /**
      * Returns logs sent before a specific timestamp.
+     *
+     * @param region the region
+     * @param timestamp the timestamp
+     * @return the logs before
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionLog> getLogsBefore(Region region, long timestamp) {
+    public static List<RegionLog> getLogsBefore(@NotNull Region region, long timestamp) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return getLogsBefore(region.getUniqueId(), timestamp);
     }
 
     /**
      * Returns logs sent before a specific timestamp.
+     *
+     * @param regionId the region id
+     * @param timestamp the timestamp
+     * @return the logs before
      */
     public static List<RegionLog> getLogsBefore(long regionId, long timestamp) {
         return getLogs(regionId).stream()
@@ -179,13 +326,26 @@ public final class LogManager {
 
     /**
      * Returns logs sent after a specific timestamp.
+     *
+     * @param region the region
+     * @param timestamp the timestamp
+     * @return the logs after
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionLog> getLogsAfter(Region region, long timestamp) {
+    public static List<RegionLog> getLogsAfter(@NotNull Region region, long timestamp) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return getLogsAfter(region.getUniqueId(), timestamp);
     }
 
     /**
      * Returns logs sent after a specific timestamp.
+     *
+     * @param regionId the region id
+     * @param timestamp the timestamp
+     * @return the logs after
      */
     public static List<RegionLog> getLogsAfter(long regionId, long timestamp) {
         return getLogs(regionId).stream()
@@ -195,13 +355,24 @@ public final class LogManager {
 
     /**
      * Returns only unread logs from a region.
+     *
+     * @param region the region
+     * @return the unread logs
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionLog> getUnreadLogs(Region region) {
+    public static List<RegionLog> getUnreadLogs(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return getUnreadLogs(region.getUniqueId());
     }
 
     /**
      * Returns only unread logs from a region.
+     *
+     * @param regionId the region id
+     * @return the unread logs
      */
     public static List<RegionLog> getUnreadLogs(long regionId) {
         return getLogs(regionId).stream()
@@ -211,13 +382,24 @@ public final class LogManager {
 
     /**
      * Returns the number of unread logs in a region.
+     *
+     * @param region the region
+     * @return the unread count
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getUnreadCount(Region region) {
+    public static int getUnreadCount(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return getUnreadCount(region.getUniqueId());
     }
 
     /**
      * Returns the number of unread logs in a region.
+     *
+     * @param regionId the region id
+     * @return the unread count
      */
     public static int getUnreadCount(long regionId) {
         return (int) getLogs(regionId).stream()
@@ -227,13 +409,24 @@ public final class LogManager {
 
     /**
      * Checks if a region has any unread logs.
+     *
+     * @param region the region
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean hasUnreadLogs(Region region) {
+    public static boolean hasUnreadLogs(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return hasUnreadLogs(region.getUniqueId());
     }
 
     /**
      * Checks if a region has any unread logs.
+     *
+     * @param regionId the region id
+     * @return the result
      */
     public static boolean hasUnreadLogs(long regionId) {
         return getUnreadCount(regionId) > 0;
@@ -241,6 +434,9 @@ public final class LogManager {
 
     /**
      * Marks a specific log as read.
+     *
+     * @param logId the log id
+     * @return the result
      */
     public static boolean markAsRead(long logId) {
         RegionLog log = getLog(logId);
@@ -251,6 +447,9 @@ public final class LogManager {
 
     /**
      * Marks a specific log as unread.
+     *
+     * @param logId the log id
+     * @return the result
      */
     public static boolean markAsUnread(long logId) {
         RegionLog log = getLog(logId);
@@ -261,13 +460,22 @@ public final class LogManager {
 
     /**
      * Mark all logs as read.
+     *
+     * @param region the region
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void markAllAsRead(Region region) {
+    public static void markAllAsRead(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         markAllAsRead(region.getUniqueId());
     }
 
     /**
      * Mark all logs as read.
+     *
+     * @param regionId the region id
      */
     public static void markAllAsRead(long regionId) {
         getLogs(regionId).forEach(l -> l.setRead(true));
@@ -275,13 +483,22 @@ public final class LogManager {
 
     /**
      * Mark all logs as unread.
+     *
+     * @param region the region
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void markAllAsUnread(Region region) {
+    public static void markAllAsUnread(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         markAllAsUnread(region.getUniqueId());
     }
 
     /**
      * Mark all logs as unread.
+     *
+     * @param regionId the region id
      */
     public static void markAllAsUnread(long regionId) {
         getLogs(regionId).forEach(l -> l.setRead(false));
@@ -289,13 +506,22 @@ public final class LogManager {
 
     /**
      * Deletes a log.
+     *
+     * @param log the log
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void deleteLog(RegionLog log) {
+    public static void deleteLog(@NotNull RegionLog log) {
+        if (log == null) {
+            throw new IllegalArgumentException("Parameter 'log' must not be null.");
+        }
+
         deleteLog(log.getUniqueId());
     }
 
     /**
      * Deletes a log.
+     *
+     * @param logId the log id
      */
     public static void deleteLog(long logId) {
         Homestead.LOG_CACHE.remove(logId);
@@ -303,13 +529,22 @@ public final class LogManager {
 
     /**
      * Deletes all logs from a region.
+     *
+     * @param region the region
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static void deleteLogsOfRegion(Region region) {
+    public static void deleteLogsOfRegion(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         deleteLogsOfRegion(region.getUniqueId());
     }
 
     /**
      * Deletes all logs from a region.
+     *
+     * @param regionId the region id
      */
     public static void deleteLogsOfRegion(long regionId) {
         for (RegionLog log : getLogs(regionId)) {
@@ -319,13 +554,24 @@ public final class LogManager {
 
     /**
      * Deletes all read logs from a region.
+     *
+     * @param region the region
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static int deleteReadLogs(Region region) {
+    public static int deleteReadLogs(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         return deleteReadLogs(region.getUniqueId());
     }
 
     /**
      * Deletes all read logs from a region.
+     *
+     * @param regionId the region id
+     * @return the result
      */
     public static int deleteReadLogs(long regionId) {
         List<Long> toRemove = getLogs(regionId).stream()
@@ -341,6 +587,9 @@ public final class LogManager {
 
     /**
      * Deletes all logs older than the specified timestamp.
+     *
+     * @param timestamp the timestamp
+     * @return the result
      */
     public static int deleteLogsOlderThan(long timestamp) {
         List<Long> toRemove = Homestead.LOG_CACHE.getAll().stream()
@@ -356,6 +605,8 @@ public final class LogManager {
 
     /**
      * Deletes every log in the cache.
+     *
+     * @return the result
      */
     public static int deleteAllLogs() {
         List<Long> ids = Homestead.LOG_CACHE.getAll().stream()
@@ -370,6 +621,8 @@ public final class LogManager {
 
     /**
      * Removes all logs with invalid references: - Regions that no longer exist.
+     *
+     * @return the result
      */
     public static int cleanupInvalidLogs() {
         List<Long> toRemove = new ArrayList<>();

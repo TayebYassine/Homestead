@@ -33,6 +33,10 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Creates or updates the particle spawner for the given player using raw {@link Block} corners.
+     *
+     * @param player the player
+     * @param firstBlock the first block
+     * @param secondBlock the second block
      */
     public SelectedAreaParticlesSpawner(Player player, Block firstBlock, Block secondBlock) {
         this(player, new SeBlock(firstBlock), new SeBlock(secondBlock));
@@ -41,6 +45,10 @@ public final class SelectedAreaParticlesSpawner {
     /**
      * Creates or updates the particle spawner for the given player using {@link SeBlock} corners
      * (serializable block positions).
+     *
+     * @param player the player
+     * @param firstBlock the first block
+     * @param secondBlock the second block
      */
     public SelectedAreaParticlesSpawner(Player player, SeBlock firstBlock, SeBlock secondBlock) {
         if (player == null) {
@@ -65,6 +73,8 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Cancels the particle task for the given player.
+     *
+     * @param player the player
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
@@ -76,6 +86,9 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Checks if a particle task is currently running for the given player.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean isTaskRunning(Player player) {
         return player != null && ACTIVE_SPAWNERS.containsKey(player.getUniqueId());
@@ -83,6 +96,9 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Returns the current spawner instance for a player, if any.
+     *
+     * @param player the player
+     * @return the spawner
      */
     public static SelectedAreaParticlesSpawner getSpawner(Player player) {
         return player != null ? ACTIVE_SPAWNERS.get(player.getUniqueId()) : null;
@@ -90,6 +106,10 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Updates the selection corners for an existing spawner.
+     *
+     * @param player the player
+     * @param firstBlock the first block
+     * @param secondBlock the second block
      */
     public static void updateSelection(Player player, SeBlock firstBlock, SeBlock secondBlock) {
         SelectedAreaParticlesSpawner spawner = getSpawner(player);
@@ -148,6 +168,11 @@ public final class SelectedAreaParticlesSpawner {
 
     /**
      * Spawns a single dust particle at the given block coordinates.
+     *
+     * @param x the x
+     * @param y the y
+     * @param z the z
+     * @param dustOptions the dust options
      */
     private void spawnDustParticle(int x, int y, int z, DustOptions dustOptions) {
         Location location = new Location(player.getWorld(), x + 0.5, y + 0.5, z + 0.5);

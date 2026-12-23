@@ -23,15 +23,36 @@ public final class RegionInvite {
 
     /**
      * Creates an invite from a Bukkit player.
+     *
+     * @param regionId the region id
+     * @param player the player
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionInvite(long regionId, OfflinePlayer player) {
-        this(regionId, player.getUniqueId(), System.currentTimeMillis());
+    public RegionInvite(long regionId, @NotNull OfflinePlayer player) {
+        this(regionId, checkParam(player, "player").getUniqueId(), System.currentTimeMillis());
+    }
+
+    /* Checks that a value is not null and returns it. */
+    private static <T> T checkParam(T value, String name) {
+        if (value == null) {
+            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
+        }
+        return value;
     }
 
     /**
      * Creates an invite with a generated snowflake ID.
+     *
+     * @param regionId the region id
+     * @param playerId the player id
+     * @param invitedAt the invited at
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionInvite(long regionId, UUID playerId, long invitedAt) {
+    public RegionInvite(long regionId, @NotNull UUID playerId, long invitedAt) {
+        if (playerId == null) {
+            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
+        }
+
         this.id = Homestead.getSnowflake().nextId();
         this.regionId = regionId;
         this.playerId = playerId;
@@ -40,8 +61,18 @@ public final class RegionInvite {
 
     /**
      * Creates an invitation from pre-existing data (deserialization).
+     *
+     * @param id the id
+     * @param regionId the region id
+     * @param playerId the player id
+     * @param invitedAt the invited at
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionInvite(long id, long regionId, UUID playerId, long invitedAt) {
+    public RegionInvite(long id, long regionId, @NotNull UUID playerId, long invitedAt) {
+        if (playerId == null) {
+            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
+        }
+
         this.id = id;
         this.regionId = regionId;
         this.playerId = playerId;
@@ -50,6 +81,8 @@ public final class RegionInvite {
 
     /**
      * Returns the unique snowflake ID.
+     *
+     * @return the unique id
      */
     public long getUniqueId() {
         return id;
@@ -57,6 +90,8 @@ public final class RegionInvite {
 
     /**
      * Returns the region ID.
+     *
+     * @return the region id
      */
     public long getRegionId() {
         return regionId;
@@ -64,6 +99,8 @@ public final class RegionInvite {
 
     /**
      * Sets the region ID.
+     *
+     * @param regionId the region id
      */
     public void setRegionId(long regionId) {
         this.regionId = regionId;
@@ -72,6 +109,8 @@ public final class RegionInvite {
 
     /**
      * Returns the parent region from the cache.
+     *
+     * @return the region
      */
     public @Nullable Region getRegion() {
         return RegionManager.findRegion(regionId);
@@ -79,6 +118,8 @@ public final class RegionInvite {
 
     /**
      * Returns the parent region's name safely.
+     *
+     * @return the region name
      */
     public @NotNull String getRegionName() {
         Region region = getRegion();
@@ -88,6 +129,8 @@ public final class RegionInvite {
 
     /**
      * Returns the invited player's UUID.
+     *
+     * @return the player id
      */
     public @NotNull UUID getPlayerId() {
         return playerId;
@@ -95,14 +138,23 @@ public final class RegionInvite {
 
     /**
      * Sets the invited player's UUID.
+     *
+     * @param playerId the player id
+     * @throws IllegalArgumentException if a parameter is null
      */
     public void setPlayerId(@NotNull UUID playerId) {
+        if (playerId == null) {
+            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
+        }
+
         this.playerId = playerId;
         update();
     }
 
     /**
      * Returns the invited player as an offline player.
+     *
+     * @return the player
      */
     public @Nullable OfflinePlayer getPlayer() {
         if (INSTANCE == null) return null;
@@ -112,14 +164,23 @@ public final class RegionInvite {
 
     /**
      * Sets the invited player.
+     *
+     * @param player the player
+     * @throws IllegalArgumentException if a parameter is null
      */
     public void setPlayer(@NotNull OfflinePlayer player) {
+        if (player == null) {
+            throw new IllegalArgumentException("Parameter 'player' must not be null.");
+        }
+
         this.playerId = player.getUniqueId();
         update();
     }
 
     /**
      * Returns the invited player's name safely.
+     *
+     * @return the player name
      */
     public @NotNull String getPlayerName() {
         OfflinePlayer player = getPlayer();
@@ -129,6 +190,8 @@ public final class RegionInvite {
 
     /**
      * Returns the invite timestamp.
+     *
+     * @return the invited at
      */
     public long getInvitedAt() {
         return invitedAt;
@@ -136,6 +199,8 @@ public final class RegionInvite {
 
     /**
      * Sets the invite timestamp.
+     *
+     * @param invitedAt the invited at
      */
     public void setInvitedAt(long invitedAt) {
         this.invitedAt = invitedAt;

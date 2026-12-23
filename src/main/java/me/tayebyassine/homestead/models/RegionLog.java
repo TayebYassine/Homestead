@@ -19,15 +19,43 @@ public final class RegionLog {
 
     /**
      * Creates a new log entry with a generated snowflake ID.
+     *
+     * @param regionId the region id
+     * @param author the author
+     * @param message the message
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionLog(long regionId, String author, String message) {
-        this(regionId, author, message, System.currentTimeMillis(), false);
+    public RegionLog(long regionId, @NotNull String author, @NotNull String message) {
+        this(regionId, checkParam(author, "author"), checkParam(message, "message"), System.currentTimeMillis(), false);
+    }
+
+    /* Checks that a value is not null and returns it. */
+    private static <T> T checkParam(T value, String name) {
+        if (value == null) {
+            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
+        }
+        return value;
     }
 
     /**
      * Creates a log entry with a generated snowflake ID.
+     *
+     * @param regionId the region id
+     * @param author the author
+     * @param message the message
+     * @param sentAt the sent at
+     * @param read the read
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionLog(long regionId, String author, String message, long sentAt, boolean read) {
+    public RegionLog(long regionId, @NotNull String author, @NotNull String message, long sentAt, boolean read) {
+        if (author == null) {
+            throw new IllegalArgumentException("Parameter 'author' must not be null.");
+        }
+
+        if (message == null) {
+            throw new IllegalArgumentException("Parameter 'message' must not be null.");
+        }
+
         this.id = Homestead.getSnowflake().nextId();
         this.regionId = regionId;
         this.author = author;
@@ -38,8 +66,24 @@ public final class RegionLog {
 
     /**
      * Creates a log entry from pre-existing data (deserialization).
+     *
+     * @param id the id
+     * @param regionId the region id
+     * @param author the author
+     * @param message the message
+     * @param sentAt the sent at
+     * @param read the read
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionLog(long id, long regionId, String author, String message, long sentAt, boolean read) {
+    public RegionLog(long id, long regionId, @NotNull String author, @NotNull String message, long sentAt, boolean read) {
+        if (author == null) {
+            throw new IllegalArgumentException("Parameter 'author' must not be null.");
+        }
+
+        if (message == null) {
+            throw new IllegalArgumentException("Parameter 'message' must not be null.");
+        }
+
         this.id = id;
         this.regionId = regionId;
         this.author = author;
@@ -50,6 +94,8 @@ public final class RegionLog {
 
     /**
      * Returns the unique snowflake ID.
+     *
+     * @return the unique id
      */
     public long getUniqueId() {
         return id;
@@ -57,6 +103,8 @@ public final class RegionLog {
 
     /**
      * Returns the region ID.
+     *
+     * @return the region id
      */
     public long getRegionId() {
         return regionId;
@@ -64,6 +112,8 @@ public final class RegionLog {
 
     /**
      * Sets the region ID.
+     *
+     * @param regionId the region id
      */
     public void setRegionId(long regionId) {
         this.regionId = regionId;
@@ -72,6 +122,8 @@ public final class RegionLog {
 
     /**
      * Returns the parent region from the cache.
+     *
+     * @return the region
      */
     public @Nullable Region getRegion() {
         return RegionManager.findRegion(regionId);
@@ -79,6 +131,8 @@ public final class RegionLog {
 
     /**
      * Returns the parent region's name safely.
+     *
+     * @return the region name
      */
     public @NotNull String getRegionName() {
         Region region = getRegion();
@@ -88,6 +142,8 @@ public final class RegionLog {
 
     /**
      * Returns the author name.
+     *
+     * @return the author
      */
     public @NotNull String getAuthor() {
         return author;
@@ -95,14 +151,23 @@ public final class RegionLog {
 
     /**
      * Sets the author name.
+     *
+     * @param author the author
+     * @throws IllegalArgumentException if a parameter is null
      */
     public void setAuthor(@NotNull String author) {
+        if (author == null) {
+            throw new IllegalArgumentException("Parameter 'author' must not be null.");
+        }
+
         this.author = author;
         update();
     }
 
     /**
      * Returns the log message.
+     *
+     * @return the message
      */
     public @NotNull String getMessage() {
         return message;
@@ -110,14 +175,23 @@ public final class RegionLog {
 
     /**
      * Sets the log message.
+     *
+     * @param message the message
+     * @throws IllegalArgumentException if a parameter is null
      */
     public void setMessage(@NotNull String message) {
+        if (message == null) {
+            throw new IllegalArgumentException("Parameter 'message' must not be null.");
+        }
+
         this.message = message.length() > 256 ? message.substring(0, 256) : message;
         update();
     }
 
     /**
      * Returns the send timestamp.
+     *
+     * @return the sent at
      */
     public long getSentAt() {
         return sentAt;
@@ -125,6 +199,8 @@ public final class RegionLog {
 
     /**
      * Sets the send timestamp.
+     *
+     * @param sentAt the sent at
      */
     public void setSentAt(long sentAt) {
         this.sentAt = sentAt;
@@ -133,6 +209,8 @@ public final class RegionLog {
 
     /**
      * Whether this entry has been read.
+     *
+     * @return the result
      */
     public boolean isRead() {
         return read;
@@ -140,6 +218,8 @@ public final class RegionLog {
 
     /**
      * Sets whether this entry has been read.
+     *
+     * @param read the read
      */
     public void setRead(boolean read) {
         this.read = read;

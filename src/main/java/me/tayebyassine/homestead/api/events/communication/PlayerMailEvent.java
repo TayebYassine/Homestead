@@ -17,6 +17,18 @@ public class PlayerMailEvent extends me.tayebyassine.homestead.api.events.APIEve
 
     /* Creates the player mail event. */
     public PlayerMailEvent(@NotNull Region region, @NotNull OfflinePlayer player, @NotNull String message) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (player == null) {
+            throw new IllegalArgumentException("Parameter 'player' must not be null.");
+        }
+
+        if (message == null) {
+            throw new IllegalArgumentException("Parameter 'message' must not be null.");
+        }
+
         this.region = region;
         this.player = player;
         this.message = message;

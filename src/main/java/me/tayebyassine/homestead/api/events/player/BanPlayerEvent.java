@@ -19,7 +19,19 @@ public class BanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEven
     private boolean cancelled = false;
 
     /* Creates the ban player event. */
-    public BanPlayerEvent(@NotNull Region region, @NotNull OfflinePlayer target, String reason) {
+    public BanPlayerEvent(@NotNull Region region, @NotNull OfflinePlayer target, @NotNull String reason) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (target == null) {
+            throw new IllegalArgumentException("Parameter 'target' must not be null.");
+        }
+
+        if (reason == null) {
+            throw new IllegalArgumentException("Parameter 'reason' must not be null.");
+        }
+
         this.region = region;
         this.target = target;
         this.reason = reason;

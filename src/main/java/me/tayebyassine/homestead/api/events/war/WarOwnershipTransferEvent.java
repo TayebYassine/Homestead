@@ -20,6 +20,22 @@ public class WarOwnershipTransferEvent extends APIEvent {
     /* Creates the war ownership transfer event. */
     public WarOwnershipTransferEvent(@NotNull War war, @NotNull Region region,
                                      @NotNull OfflinePlayer oldOwner, @NotNull OfflinePlayer newOwner) {
+                                         if (war == null) {
+                                             throw new IllegalArgumentException("Parameter 'war' must not be null.");
+                                         }
+
+                                         if (region == null) {
+                                             throw new IllegalArgumentException("Parameter 'region' must not be null.");
+                                         }
+
+                                         if (oldOwner == null) {
+                                             throw new IllegalArgumentException("Parameter 'oldOwner' must not be null.");
+                                         }
+
+                                         if (newOwner == null) {
+                                             throw new IllegalArgumentException("Parameter 'newOwner' must not be null.");
+                                         }
+
         this.war = war;
         this.region = region;
         this.oldOwner = oldOwner;

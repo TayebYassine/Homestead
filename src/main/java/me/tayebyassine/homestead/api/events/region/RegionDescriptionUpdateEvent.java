@@ -18,6 +18,10 @@ public class RegionDescriptionUpdateEvent extends APIEvent {
 
     /* Creates the region description update event. */
     public RegionDescriptionUpdateEvent(@NotNull Region region, @Nullable String oldDescription, @Nullable String newDescription) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         this.region = region;
         this.oldDescription = oldDescription;
         this.newDescription = newDescription;

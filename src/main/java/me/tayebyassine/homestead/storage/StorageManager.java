@@ -83,6 +83,9 @@ public final class StorageManager {
     /**
      * Returns the storage for the given region, creating it from the persisted file if it is not yet
      * cached.
+     *
+     * @param regionId the region id
+     * @return the storage
      */
     public static SharedStorage getStorage(long regionId) {
         synchronized (SAVE_LOCK) {
@@ -127,6 +130,9 @@ public final class StorageManager {
 
     /**
      * Returns the cached storage for the given region without loading from disk.
+     *
+     * @param regionId the region id
+     * @return the existing storage
      */
     public static SharedStorage getExistingStorage(long regionId) {
         return STORAGES.get(regionId);
@@ -134,6 +140,9 @@ public final class StorageManager {
 
     /**
      * Checks whether a storage exists for the given region, either in the in-memory cache or on disk.
+     *
+     * @param regionId the region id
+     * @return the result
      */
     public static boolean hasStorage(long regionId) {
         synchronized (SAVE_LOCK) {
@@ -143,6 +152,10 @@ public final class StorageManager {
 
     /**
      * Creates a new empty storage for the given region and persists it, unless there is one.
+     *
+     * @param regionId the region id
+     * @param size the size
+     * @return the result
      */
     public static SharedStorage createStorage(long regionId, int size) {
         SharedStorage storage;
@@ -160,6 +173,9 @@ public final class StorageManager {
 
     /**
      * Replace the storage for the given region with a new instance and close all open menus.
+     *
+     * @param regionId the region id
+     * @param newStorage the new storage
      */
     public static void replaceStorage(long regionId, SharedStorage newStorage) {
         synchronized (SAVE_LOCK) {
@@ -173,6 +189,8 @@ public final class StorageManager {
     /**
      * Deletes the storage for the given region from both the cache and the persisted file, and close all
      * open menus.
+     *
+     * @param regionId the region id
      */
     public static void deleteStorage(long regionId) {
         if (storageConfig == null) {
@@ -207,6 +225,8 @@ public final class StorageManager {
 
     /**
      * Persist the storage for the given region to disk asynchronously.
+     *
+     * @param regionId the region id
      */
     public static void saveStorage(long regionId) {
         if (storageConfig == null) {
@@ -260,6 +280,9 @@ public final class StorageManager {
 
     /**
      * Brings what was written to the disk, and not only into the system's memory.
+     *
+     * @param file the file
+     * @throws IOException if the operation fails
      */
     static void sync(FileDescriptor file) throws IOException {
         file.sync();
@@ -306,6 +329,9 @@ public final class StorageManager {
 
     /**
      * Registers an open {@link StorageMenu} so it receives updates when the underlying storage changes.
+     *
+     * @param regionId the region id
+     * @param menu the menu
      */
     public static void registerMenu(long regionId, StorageMenu menu) {
         ACTIVE_MENUS.computeIfAbsent(regionId, k -> ConcurrentHashMap.newKeySet()).add(menu);
@@ -313,6 +339,9 @@ public final class StorageManager {
 
     /**
      * Unregisters a {@link StorageMenu} so it no longer receives updates.
+     *
+     * @param regionId the region id
+     * @param menu the menu
      */
     public static void unregisterMenu(long regionId, StorageMenu menu) {
         Set<StorageMenu> menus = ACTIVE_MENUS.get(regionId);
@@ -324,6 +353,8 @@ public final class StorageManager {
 
     /**
      * Refresh the full display of all open menus for the given region.
+     *
+     * @param regionId the region id
      */
     public static void updateAllMenus(long regionId) {
         Set<StorageMenu> menus = ACTIVE_MENUS.get(regionId);
@@ -338,6 +369,9 @@ public final class StorageManager {
 
     /**
      * Updates a single slot across all open menus for the given region.
+     *
+     * @param regionId the region id
+     * @param slot the slot
      */
     public static void updateSlot(long regionId, int slot) {
         Set<StorageMenu> menus = ACTIVE_MENUS.get(regionId);
@@ -352,6 +386,8 @@ public final class StorageManager {
 
     /**
      * Force-close all open menus for the given region.
+     *
+     * @param regionId the region id
      */
     public static void closeAllMenus(long regionId) {
         Set<StorageMenu> menus = ACTIVE_MENUS.remove(regionId);
@@ -364,6 +400,8 @@ public final class StorageManager {
 
     /**
      * Force-close all menus owned by the given player.
+     *
+     * @param player the player
      */
     public static void closePlayerMenus(Player player) {
         for (Iterator<Map.Entry<Long, Set<StorageMenu>>> it = ACTIVE_MENUS.entrySet().iterator(); it.hasNext(); ) {

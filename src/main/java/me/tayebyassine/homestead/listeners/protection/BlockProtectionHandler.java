@@ -36,6 +36,9 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
     /**
      * Takes every block out of a list that stands in a claim of another land than the source.
+     *
+     * @param blocks the blocks
+     * @param source the source
      */
     private static void keepInSameLand(List<BlockState> blocks, RegionChunk source) {
         blocks.removeIf(state -> {
@@ -46,6 +49,9 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
     /**
      * Where an entity came into the world, or {@code null} before that and on servers that do not remember it.
+     *
+     * @param entity the entity
+     * @return the result
      */
     private static Location origin(Entity entity) {
         try {
@@ -273,6 +279,11 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
     /**
      * Every block a piston moves or breaks is judged by its place and by its destination.
+     *
+     * @param piston the piston
+     * @param blocks the blocks
+     * @param direction the direction
+     * @return the result
      */
     private boolean canPistonMoveBlocks(Block piston, List<Block> blocks, BlockFace direction) {
         RegionChunk source = land(piston);

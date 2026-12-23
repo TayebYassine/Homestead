@@ -20,6 +20,14 @@ public class RentNoticeEvent extends APIEvent {
 
     /* Creates the rent notice event. */
     public RentNoticeEvent(@NotNull Region region, @Nullable SubArea subArea, @NotNull SeRent rent, boolean retracted) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (rent == null) {
+            throw new IllegalArgumentException("Parameter 'rent' must not be null.");
+        }
+
         this.region = region;
         this.subArea = subArea;
         this.rent = rent;

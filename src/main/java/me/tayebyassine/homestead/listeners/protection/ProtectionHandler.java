@@ -28,6 +28,7 @@ public abstract class ProtectionHandler {
      * Returns the claim a block stands in, by coordinates, without loading the chunk.
      *
      * @return the claim, or {@code null} for unclaimed land
+     * @param block the block
      */
     protected static RegionChunk land(Block block) {
         return ChunkManager.findChunk(block.getWorld().getUID(), block.getX() >> 4, block.getZ() >> 4);
@@ -47,6 +48,10 @@ public abstract class ProtectionHandler {
     /**
      * Two places are the same land when both are unclaimed, or when both belong to the same region
      * or to regions of the same owner. A claim without a region is nobody's: never the same as anything.
+     *
+     * @param a the a
+     * @param b the b
+     * @return the result
      */
     protected static boolean sameLand(RegionChunk a, RegionChunk b) {
         if (a == null || b == null) return a == b;
@@ -62,6 +67,11 @@ public abstract class ProtectionHandler {
 
     /**
      * Returns whether something that starts in one land may change a block or an entity of another.
+     *
+     * @param from the from
+     * @param to the to
+     * @param flag the flag
+     * @return the result
      */
     protected static boolean mayReach(RegionChunk from, RegionChunk to, WorldFlag flag) {
         if (to == null) return true;
@@ -74,6 +84,10 @@ public abstract class ProtectionHandler {
 
     /**
      * Takes every claimed block out of an explosion that started in another land, or whose region refuses it.
+     *
+     * @param blocks the blocks
+     * @param source the source
+     * @param flag the flag
      */
     protected static void keepClaimedBlocks(List<Block> blocks, RegionChunk source, WorldFlag flag) {
         blocks.removeIf(block -> {
@@ -87,6 +101,9 @@ public abstract class ProtectionHandler {
 
     /**
      * Returns the player who shot a projectile, or {@code null}.
+     *
+     * @param entity the entity
+     * @return the result
      */
     protected static Player shooter(Entity entity) {
         return entity instanceof Projectile projectile && projectile.getShooter() instanceof Player player
@@ -95,6 +112,9 @@ public abstract class ProtectionHandler {
 
     /**
      * Returns the player who rides an entity, also on top of another passenger, or {@code null}.
+     *
+     * @param vehicle the vehicle
+     * @return the result
      */
     protected static Player rider(Entity vehicle) {
         for (Entity passenger : vehicle.getPassengers()) {
@@ -108,6 +128,9 @@ public abstract class ProtectionHandler {
 
     /**
      * Returns the player who holds the lead of an entity, or {@code null}.
+     *
+     * @param entity the entity
+     * @return the result
      */
     protected static Player leashHolder(Entity entity) {
         Entity holder = null;
@@ -124,6 +147,9 @@ public abstract class ProtectionHandler {
 
     /**
      * Returns the player who made an entity be where it is: who shot, rides, leads or threw it, or {@code null}.
+     *
+     * @param entity the entity
+     * @return the result
      */
     protected static Player playerBehind(Entity entity) {
         Player player = shooter(entity);
@@ -163,6 +189,11 @@ public abstract class ProtectionHandler {
 
     /**
      * Like {@link #checkPlayerFlag}, but leaves unclaimed land alone.
+     *
+     * @param player the player
+     * @param location the location
+     * @param flag the flag
+     * @param deny the deny
      */
     protected void checkClaimedPlayerFlag(Player player, Location location, PlayerFlag flag, Runnable deny) {
         if (land(location) != null) {
@@ -172,6 +203,10 @@ public abstract class ProtectionHandler {
 
     /**
      * Like {@link #checkWorldFlag}, but leaves unclaimed land alone.
+     *
+     * @param location the location
+     * @param flag the flag
+     * @param deny the deny
      */
     protected void checkClaimedWorldFlag(Location location, WorldFlag flag, Runnable deny) {
         RegionChunk land = land(location);
@@ -183,6 +218,10 @@ public abstract class ProtectionHandler {
 
     /**
      * Checks a double chest also by its other half, which may stand in another land.
+     *
+     * @param player the player
+     * @param block the block
+     * @param deny the deny
      */
     protected void checkOtherHalf(Player player, Block block, Runnable deny) {
         if (block.getBlockData() instanceof Chest chest && chest.getType() != Chest.Type.SINGLE) {
@@ -198,6 +237,10 @@ public abstract class ProtectionHandler {
     /**
      * Checks in claims whether a player may damage an entity of any kind. Hanging entities and vehicles have
      * their own events; projectiles and interaction entities have nothing to lose.
+     *
+     * @param player the player
+     * @param entity the entity
+     * @param cancel the cancel
      */
     protected void checkClaimedDamage(Player player, Entity entity, Runnable cancel) {
         PlayerFlag flag = flagToHurt(entity);
@@ -207,6 +250,9 @@ public abstract class ProtectionHandler {
 
     /**
      * Entities that are also judged in unclaimed land.
+     *
+     * @param entity the entity
+     * @return the result
      */
     protected boolean isCommonVictim(Entity entity) {
         return entity instanceof Player || entity instanceof Mob || entity instanceof ArmorStand || isCushion(entity);
@@ -226,6 +272,10 @@ public abstract class ProtectionHandler {
 
     /**
      * Returns whether a player may hurt an entity where it stands. In claims only.
+     *
+     * @param player the player
+     * @param entity the entity
+     * @return the result
      */
     protected boolean mayHurt(Player player, Entity entity) {
         boolean[] may = {true};

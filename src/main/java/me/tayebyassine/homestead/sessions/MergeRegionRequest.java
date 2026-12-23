@@ -25,6 +25,9 @@ public final class MergeRegionRequest {
 
     /**
      * Creates a new merge request from one region to another.
+     *
+     * @param from the from
+     * @param to the to
      */
     public static void newMergeRequest(Region from, Region to) {
         long fromId = from.getUniqueId();
@@ -41,6 +44,9 @@ public final class MergeRegionRequest {
 
     /**
      * Checks whether the given region has a pending merge request as the source.
+     *
+     * @param from the from
+     * @return the result
      */
     public static boolean isFromHaveRequest(Region from) {
         return REQUESTS.containsKey(from.getUniqueId());
@@ -48,6 +54,9 @@ public final class MergeRegionRequest {
 
     /**
      * Checks whether the given region has a pending merge request as the target.
+     *
+     * @param to the to
+     * @return the result
      */
     public static boolean isToHaveRequest(Region to) {
         return REQUESTS.containsValue(to.getUniqueId());
@@ -55,6 +64,9 @@ public final class MergeRegionRequest {
 
     /**
      * Checks whether the region still has the owner it had when the merge was requested.
+     *
+     * @param from the from
+     * @return the result
      */
     public static boolean isOwnerUnchanged(Region from) {
         return from.getOwnerId().equals(OWNERS.get(from.getUniqueId()));
@@ -62,6 +74,9 @@ public final class MergeRegionRequest {
 
     /**
      * Returns the source region ID for a merge request targeting the given region.
+     *
+     * @param to the to
+     * @return the from
      */
     public static long getFrom(Region to) {
         for (Map.Entry<Long, Long> e : REQUESTS.entrySet()) {
@@ -74,6 +89,9 @@ public final class MergeRegionRequest {
 
     /**
      * Returns the target region ID for a merge request originating from the given region.
+     *
+     * @param from the from
+     * @return the to
      */
     public static long getTo(Region from) {
         return REQUESTS.get(from.getUniqueId());

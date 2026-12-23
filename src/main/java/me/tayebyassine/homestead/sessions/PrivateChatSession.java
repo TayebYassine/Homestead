@@ -20,6 +20,8 @@ public final class PrivateChatSession {
 
     /**
      * Enable private chat mode for the given player.
+     *
+     * @param player the player
      */
     public static void newSession(Player player) {
         SESSIONS.add(player.getUniqueId());
@@ -27,6 +29,9 @@ public final class PrivateChatSession {
 
     /**
      * Checks whether the given player is in private chat mode.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean hasSession(Player player) {
         return SESSIONS.contains(player.getUniqueId());
@@ -34,6 +39,8 @@ public final class PrivateChatSession {
 
     /**
      * Disable private chat mode for the given player.
+     *
+     * @param player the player
      */
     public static void removeSession(Player player) {
         SESSIONS.remove(player.getUniqueId());

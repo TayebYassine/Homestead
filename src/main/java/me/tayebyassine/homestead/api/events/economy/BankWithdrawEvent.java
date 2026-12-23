@@ -15,6 +15,10 @@ public class BankWithdrawEvent extends me.tayebyassine.homestead.api.events.APIE
 
     /* Creates the bank withdraw event. */
     public BankWithdrawEvent(@NotNull Region region, double amount) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         this.region = region;
         this.amount = amount;
     }

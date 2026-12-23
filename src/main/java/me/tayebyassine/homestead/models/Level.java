@@ -35,6 +35,8 @@ public final class Level {
 
     /**
      * Creates a new level tracker with a generated snowflake ID.
+     *
+     * @param regionId the region id
      */
     public Level(long regionId) {
         this.id = Homestead.getSnowflake().nextId();
@@ -44,6 +46,13 @@ public final class Level {
 
     /**
      * Creates a level tracker from pre-existing data (deserialization).
+     *
+     * @param id the id
+     * @param regionId the region id
+     * @param level the level
+     * @param experience the experience
+     * @param totalExperience the total experience
+     * @param createdAt the created at
      */
     public Level(long id, long regionId, int level, long experience, long totalExperience, long createdAt) {
         this.id = id;
@@ -56,6 +65,9 @@ public final class Level {
 
     /**
      * Calculates the XP required to reach a given level.
+     *
+     * @param level the level
+     * @return the xp for level
      */
     public static long getXpForLevel(int level) {
         if (level < 0) return 0;
@@ -65,6 +77,8 @@ public final class Level {
 
     /**
      * Returns the unique snowflake ID.
+     *
+     * @return the unique id
      */
     public long getUniqueId() {
         return id;
@@ -72,6 +86,8 @@ public final class Level {
 
     /**
      * Returns the creation timestamp.
+     *
+     * @return the created at
      */
     public long getCreatedAt() {
         return createdAt;
@@ -79,6 +95,8 @@ public final class Level {
 
     /**
      * Returns the owning region ID.
+     *
+     * @return the region id
      */
     public long getRegionId() {
         return regionId;
@@ -86,6 +104,8 @@ public final class Level {
 
     /**
      * Sets the owning region ID.
+     *
+     * @param regionId the region id
      */
     public void setRegionId(long regionId) {
         this.regionId = regionId;
@@ -94,6 +114,8 @@ public final class Level {
 
     /**
      * Returns the parent region from the cache.
+     *
+     * @return the region
      */
     public @Nullable Region getRegion() {
         return RegionManager.findRegion(regionId);
@@ -101,6 +123,8 @@ public final class Level {
 
     /**
      * Returns the parent region's name safely.
+     *
+     * @return the region name
      */
     public String getRegionName() {
         Region region = getRegion();
@@ -110,6 +134,8 @@ public final class Level {
 
     /**
      * Returns the current level.
+     *
+     * @return the level
      */
     public int getLevel() {
         return level;
@@ -117,6 +143,8 @@ public final class Level {
 
     /**
      * Sets the level directly.
+     *
+     * @param level the level
      */
     public void setLevel(int level) {
         this.level = Math.max(0, level);
@@ -126,6 +154,8 @@ public final class Level {
 
     /**
      * Returns the current experience within the level.
+     *
+     * @return the experience
      */
     public long getExperience() {
         return experience;
@@ -133,6 +163,8 @@ public final class Level {
 
     /**
      * Returns the lifetime experience earned.
+     *
+     * @return the total experience
      */
     public long getTotalExperience() {
         return totalExperience;
@@ -140,6 +172,8 @@ public final class Level {
 
     /**
      * Returns the total XP required to reach the current level from level 0.
+     *
+     * @return the total xp for current level
      */
     public long getTotalXpForCurrentLevel() {
         long total = 0;
@@ -151,6 +185,8 @@ public final class Level {
 
     /**
      * Returns the XP required for the next level-up.
+     *
+     * @return the xp for next level
      */
     public long getXpForNextLevel() {
         return getXpForLevel(this.level);
@@ -158,6 +194,8 @@ public final class Level {
 
     /**
      * Returns the XP progress toward the next level.
+     *
+     * @return the xp progress
      */
     public long getXpProgress() {
         return this.experience;
@@ -165,6 +203,8 @@ public final class Level {
 
     /**
      * Returns the XP remaining until the next level.
+     *
+     * @return the xp remaining
      */
     public long getXpRemaining() {
         long needed = getXpForNextLevel();
@@ -173,6 +213,8 @@ public final class Level {
 
     /**
      * Returns the progress percentage toward the next level.
+     *
+     * @return the progress percentage
      */
     public double getProgressPercentage() {
         long needed = getXpForNextLevel();
@@ -182,6 +224,8 @@ public final class Level {
 
     /**
      * Adds experience.
+     *
+     * @param amount the amount
      */
     public void addXp(long amount) {
         if (amount <= 0) return;
@@ -195,6 +239,8 @@ public final class Level {
 
     /**
      * Sets the experience directly.
+     *
+     * @param experience the experience
      */
     public void setXp(long experience) {
         this.experience = Math.max(0, experience);
@@ -204,6 +250,8 @@ public final class Level {
 
     /**
      * Removes experience.
+     *
+     * @param amount the amount
      */
     public void removeXp(long amount) {
         if (amount <= 0) return;

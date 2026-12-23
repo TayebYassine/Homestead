@@ -147,6 +147,9 @@ public final class ColorTranslator {
 
     /**
      * Returns the length of the input, ignoring legacy color codes.
+     *
+     * @param input the input
+     * @return the result
      */
     public static int lengthWithoutColorCodes(String input) {
         if (input == null) return 0;
@@ -174,6 +177,9 @@ public final class ColorTranslator {
     /**
      * Converts section-sign colour codes ({@code §c}, {@code §x§r§r§g§g§b§b}, {@code §#rrggbb}) into the
      * {@code &} form understood by {@link #translate(String)} and {@link #legacyToMiniMessage(String)}.
+     *
+     * @param input the input
+     * @return the result
      */
     public static String sectionToAmpersand(String input) {
         if (input == null || input.indexOf('§') == -1) return input;
@@ -195,6 +201,9 @@ public final class ColorTranslator {
 
     /**
      * Checks if the input string contains any MiniMessage tag.
+     *
+     * @param input the input
+     * @return the result
      */
     public static boolean containsMiniMessageTag(String input) {
         if (input == null || input.isEmpty()) {

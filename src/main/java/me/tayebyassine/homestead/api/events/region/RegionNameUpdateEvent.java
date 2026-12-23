@@ -17,6 +17,18 @@ public class RegionNameUpdateEvent extends APIEvent {
 
     /* Creates the region name update event. */
     public RegionNameUpdateEvent(@NotNull Region region, @NotNull String oldName, @NotNull String newName) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (oldName == null) {
+            throw new IllegalArgumentException("Parameter 'oldName' must not be null.");
+        }
+
+        if (newName == null) {
+            throw new IllegalArgumentException("Parameter 'newName' must not be null.");
+        }
+
         this.region = region;
         this.oldName = oldName;
         this.newName = newName;

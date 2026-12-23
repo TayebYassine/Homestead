@@ -66,6 +66,10 @@ public class Menu implements Listener {
 
     /**
      * Creates a new builder for a menu with the given title key and size.
+     *
+     * @param menuKey the menu key
+     * @param size the size
+     * @return the result
      */
     public static Builder<?> builder(String menuKey, int size) {
         return new Builder<>(menuKey, size);
@@ -73,6 +77,11 @@ public class Menu implements Listener {
 
     /**
      * Creates a new builder with a placeholder applied to the menu title.
+     *
+     * @param menuKey the menu key
+     * @param placeholder the placeholder
+     * @param size the size
+     * @return the result
      */
     public static Builder<?> builder(String menuKey, Placeholder placeholder, int size) {
         return new Builder<>(menuKey, placeholder, size);
@@ -80,6 +89,11 @@ public class Menu implements Listener {
 
     /**
      * Creates a new builder with passthrough mode enabled or disabled.
+     *
+     * @param menuKey the menu key
+     * @param size the size
+     * @param passthrough the passthrough
+     * @return the result
      */
     public static Builder<?> builder(String menuKey, int size, boolean passthrough) {
         return new Builder<>(menuKey, null, size, passthrough);
@@ -87,6 +101,12 @@ public class Menu implements Listener {
 
     /**
      * Creates a new builder with a placeholder and passthrough mode.
+     *
+     * @param menuKey the menu key
+     * @param placeholder the placeholder
+     * @param size the size
+     * @param passthrough the passthrough
+     * @return the result
      */
     public static Builder<?> builder(String menuKey, Placeholder placeholder, int size, boolean passthrough) {
         return new Builder<>(menuKey, placeholder, size, passthrough);
@@ -94,6 +114,9 @@ public class Menu implements Listener {
 
     /**
      * Sets whether clicks in this menu pass through to the player's inventory.
+     *
+     * @param passthrough the passthrough
+     * @return the result
      */
     public Menu setPassthrough(boolean passthrough) {
         this.passthrough = passthrough;
@@ -102,6 +125,10 @@ public class Menu implements Listener {
 
     /**
      * Places an item in the specified slot of this menu.
+     *
+     * @param slot the slot
+     * @param item the item
+     * @return the result
      */
     public Menu setItem(int slot, ItemStack item) {
         if (isValidSlot(slot)) {
@@ -112,6 +139,11 @@ public class Menu implements Listener {
 
     /**
      * Places a clickable button in the specified slot with an associated callback.
+     *
+     * @param slot the slot
+     * @param item the item
+     * @param callback the callback
+     * @return the result
      */
     public Menu setButton(int slot, ItemStack item, BiConsumer<Player, InventoryClickEvent> callback) {
         if (!isValidSlot(slot)) return this;
@@ -125,6 +157,9 @@ public class Menu implements Listener {
 
     /**
      * Fills all empty slots in the inventory with the given filler item.
+     *
+     * @param filler the filler
+     * @return the result
      */
     public Menu fillEmptySlots(ItemStack filler) {
         for (int i = 0; i < inventory.getSize(); i++) {
@@ -137,6 +172,8 @@ public class Menu implements Listener {
 
     /**
      * Fills all empty slots with the default empty slot item from {@link MenuButtons}.
+     *
+     * @return the result
      */
     public Menu fillEmptySlots() {
         return fillEmptySlots(MenuButtons.getEmptySlot());
@@ -144,6 +181,8 @@ public class Menu implements Listener {
 
     /**
      * Opens this menu for the specified player and registers the player with {@link InventoryManager}.
+     *
+     * @param player the player
      */
     public void open(Player player) {
         if (!requirement.getAsBoolean()) {
@@ -177,6 +216,8 @@ public class Menu implements Listener {
 
     /**
      * Handles inventory click events, delegating registered button callbacks.
+     *
+     * @param event the event
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
@@ -226,6 +267,8 @@ public class Menu implements Listener {
 
     /**
      * Handles inventory close events, unregistering the player and destroying this menu.
+     *
+     * @param event the event
      */
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onInventoryClose(InventoryCloseEvent event) {
@@ -239,6 +282,9 @@ public class Menu implements Listener {
 
     /**
      * Checks whether the given slot index is within the valid range for this inventory.
+     *
+     * @param slot the slot
+     * @return the result
      */
     protected boolean isValidSlot(int slot) {
         return slot >= 0 && slot < inventory.getSize();
@@ -289,6 +335,9 @@ public class Menu implements Listener {
 
         /**
          * Set a condition that is checked when the menu opens and again on every click.
+         *
+         * @param requirement the requirement
+         * @return the result
          */
         public T requires(BooleanSupplier requirement) {
             this.requirement = requirement;
@@ -297,6 +346,9 @@ public class Menu implements Listener {
 
         /**
          * Sets whether clicks in this menu pass through to the player's inventory.
+         *
+         * @param passthrough the passthrough
+         * @return the result
          */
         public T passthrough(boolean passthrough) {
             this.passthrough = passthrough;
@@ -305,6 +357,10 @@ public class Menu implements Listener {
 
         /**
          * Places an item in the specified slot.
+         *
+         * @param slot the slot
+         * @param item the item
+         * @return the result
          */
         public T item(int slot, ItemStack item) {
             if (slot >= 0 && slot < size) {
@@ -315,6 +371,11 @@ public class Menu implements Listener {
 
         /**
          * Places a clickable button in the specified slot with an associated callback.
+         *
+         * @param slot the slot
+         * @param item the item
+         * @param callback the callback
+         * @return the result
          */
         public T button(int slot, ItemStack item, BiConsumer<Player, InventoryClickEvent> callback) {
             if (slot >= 0 && slot < size) {
@@ -328,6 +389,9 @@ public class Menu implements Listener {
 
         /**
          * Configures the menu to fill all empty slots with the given filler item on build.
+         *
+         * @param filler the filler
+         * @return the result
          */
         public T fillEmptySlots(ItemStack filler) {
             this.filler = filler;
@@ -336,6 +400,8 @@ public class Menu implements Listener {
 
         /**
          * Configures the menu to fill all empty slots with the default empty slot item on build.
+         *
+         * @return the result
          */
         public T fillEmptySlots() {
             return fillEmptySlots(MenuButtons.getEmptySlot());
@@ -343,6 +409,8 @@ public class Menu implements Listener {
 
         /**
          * Builds and returns a new {@link Menu} instance from this builder's configuration.
+         *
+         * @return the result
          */
         public Menu build() {
             return new Menu(this);

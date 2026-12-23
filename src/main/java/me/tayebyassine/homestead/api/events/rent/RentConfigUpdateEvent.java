@@ -24,6 +24,18 @@ public class RentConfigUpdateEvent extends APIEvent {
     /* Creates the rent config update event. */
     public RentConfigUpdateEvent(@NotNull Region region, @Nullable SubArea subArea, @NotNull SeRent rent,
                                  @NotNull String field, @Nullable Object oldValue, @Nullable Object newValue) {
+                                     if (region == null) {
+                                         throw new IllegalArgumentException("Parameter 'region' must not be null.");
+                                     }
+
+                                     if (rent == null) {
+                                         throw new IllegalArgumentException("Parameter 'rent' must not be null.");
+                                     }
+
+                                     if (field == null) {
+                                         throw new IllegalArgumentException("Parameter 'field' must not be null.");
+                                     }
+
         this.region = region;
         this.subArea = subArea;
         this.rent = rent;

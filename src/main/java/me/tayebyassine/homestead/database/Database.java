@@ -290,6 +290,8 @@ public final class Database {
 
     /**
      * Store the caches in a new SQLite file in the plugin folder, for the next start.
+     *
+     * @param refusing the refusing
      */
     private static void storeInNewFile(Database refusing) {
         try {
@@ -320,6 +322,9 @@ public final class Database {
 
     /**
      * @return how to put the data of a new file back
+     * @param provider the provider
+     * @param jdbcUrl the jdbc url
+     * @param file the file
      */
     private static String recipe(Driver provider, String jdbcUrl, File file) {
         if (provider != Driver.SQLITE) {
@@ -442,6 +447,7 @@ public final class Database {
      * Like {@link #acceptsChanges()}, and tells the sender when they are not accepted.
      *
      * @return {@code true} if the change must not be made
+     * @param sender the sender
      */
     public static boolean refusesChanges(CommandSender sender) {
         if (acceptsChanges()) {
@@ -523,6 +529,10 @@ public final class Database {
     /**
      * Add the time a connection may take (10 s) and an answer may take (60 s), unless the URL names them. Without them, a
      * connection that died is waited for without end.
+     *
+     * @param provider the provider
+     * @param url the url
+     * @return the result
      */
     static String withTimeouts(Driver provider, String url) {
         if (provider == Driver.SQLITE) {
@@ -640,6 +650,9 @@ public final class Database {
 
     /**
      * @return the text of a rent, or the stored text as long as a rent that could not be read (completely) is unchanged
+     * @param rent the rent
+     * @param id the id
+     * @param unresolved the unresolved
      */
     private static String serializeRent(SeRent rent, long id, Map<Long, UnresolvedRent> unresolved) {
         String text = rent.serialize();
@@ -660,6 +673,13 @@ public final class Database {
 
     /**
      * A 64-bit FNV-1a hash of every column of a row.
+     *
+     * @param <T> the type parameter
+     * @param dao the dao
+     * @param entity the entity
+     * @param regionIds the region ids
+     * @return the result
+     * @throws SQLException if the operation fails
      */
     private static <T> long fingerprint(Dao<T, Long> dao, T entity, List<Long> regionIds) throws SQLException {
         long hash = 0xcbf29ce484222325L;
@@ -1049,6 +1069,8 @@ public final class Database {
      *
      * @param refusedRows {@code null} to fail with the first row that is refused, otherwise
      *                    the refused rows are left out and added to it
+     * @param tables the tables
+     * @throws SQLException if the operation fails
      */
     private void exportAll(List<Rows<?>> tables, Map<String, Map<Long, SQLException>> refusedRows) throws SQLException {
         TransactionManager.callInTransaction(connectionSource, () -> {
@@ -1131,6 +1153,10 @@ public final class Database {
 
     /**
      * @return the error of the step, or {@code null} if it succeeded; without a savepoint it is thrown
+     * @param connection the connection
+     * @param savepoint the savepoint
+     * @param step the step
+     * @throws SQLException if the operation fails
      */
     private SQLException attempt(DatabaseConnection connection, boolean savepoint, Step step) throws SQLException {
         if (!savepoint) {
@@ -1159,6 +1185,12 @@ public final class Database {
 
     /**
      * Check whether a table takes any row, with one that is taken back.
+     *
+     * @param <T> the type parameter
+     * @param dao the dao
+     * @param connection the connection
+     * @return the result
+     * @throws SQLException if the operation fails
      */
     private <T> boolean canWrite(Dao<T, Long> dao, DatabaseConnection connection) throws SQLException {
         T entity = dao.createObjectInstance();
@@ -1584,6 +1616,7 @@ public final class Database {
      *
      * @param text   the stored text
      * @param parsed the text of the rent that was read
+     * @return the result
      */
     private record UnresolvedRent(String text, String parsed) {
     }

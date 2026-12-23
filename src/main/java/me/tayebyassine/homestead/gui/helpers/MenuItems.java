@@ -19,6 +19,12 @@ public final class MenuItems {
 
     /**
      * Resolves a {@link ButtonData} into an {@link ItemStack}.
+     *
+     * @param data the data
+     * @param typeOverride the type override
+     * @param placeholder the placeholder
+     * @param player the player
+     * @return the result
      */
     public static ItemStack resolveItem(ButtonData data, String typeOverride,
                                         Placeholder placeholder, OfflinePlayer player) {

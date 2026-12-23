@@ -1,5 +1,6 @@
 package me.tayebyassine.homestead.flags;
 
+import org.jetbrains.annotations.NotNull;
 import java.util.*;
 
 /**
@@ -221,6 +222,8 @@ public enum PlayerFlag {
 
     /**
      * Returns a sorted list of all player flag config names.
+     *
+     * @return the flags
      */
     public static List<String> getFlags() {
         List<String> flags = new ArrayList<>(BY_NAME.keySet());
@@ -230,14 +233,25 @@ public enum PlayerFlag {
 
     /**
      * Parses a flag name and returns its bitmask value.
+     *
+     * @param name the name
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public static long parse(String name) {
+    public static long parse(@NotNull String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
         PlayerFlag flag = BY_NAME.get(name.toLowerCase());
         return flag != null ? flag.bitmask : 0;
     }
 
     /**
      * Returns the config name of a flag given its bitmask value.
+     *
+     * @param flag the flag
+     * @return the result
      */
     public static String from(long flag) {
         for (PlayerFlag f : values()) {
@@ -248,6 +262,9 @@ public enum PlayerFlag {
 
     /**
      * Returns a list of flag names that are set (enabled) in the given bitmask.
+     *
+     * @param flags the flags
+     * @return the set
      */
     public static List<String> getSet(long flags) {
         List<String> enabled = new ArrayList<>();
@@ -261,6 +278,9 @@ public enum PlayerFlag {
 
     /**
      * Returns a list of flag names that are not set (disabled) in the given bitmask.
+     *
+     * @param flags the flags
+     * @return the unset
      */
     public static List<String> getUnset(long flags) {
         List<String> disabled = new ArrayList<>();
@@ -274,6 +294,8 @@ public enum PlayerFlag {
 
     /**
      * Returns the bitmask value of this flag.
+     *
+     * @return the bitmask
      */
     public long getBitmask() {
         return bitmask;
@@ -281,6 +303,8 @@ public enum PlayerFlag {
 
     /**
      * Returns the configuration name of this flag (lowercase with hyphens).
+     *
+     * @return the name
      */
     public String getName() {
         return name;

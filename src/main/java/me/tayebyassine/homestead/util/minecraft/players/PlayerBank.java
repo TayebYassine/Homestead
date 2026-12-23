@@ -28,6 +28,8 @@ public final class PlayerBank {
      * Gives money to a player.
      *
      * @return {@code true} if the player got the amount
+     * @param player the player
+     * @param amount the amount
      */
     public static boolean deposit(OfflinePlayer player, double amount) {
         if (amount <= 0) {
@@ -47,6 +49,8 @@ public final class PlayerBank {
      * Takes money from a player.
      *
      * @return {@code true} if the player paid the amount
+     * @param player the player
+     * @param amount the amount
      */
     public static boolean withdraw(OfflinePlayer player, double amount) {
         if (amount <= 0) {

@@ -19,6 +19,14 @@ public class ChunkUnclaimEvent extends APIEvent implements Cancellable {
 
     /* Creates the chunk unclaim event. */
     public ChunkUnclaimEvent(@NotNull Region region, @NotNull Chunk chunk) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (chunk == null) {
+            throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
+        }
+
         this.region = region;
         this.chunk = chunk;
     }

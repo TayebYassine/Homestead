@@ -21,6 +21,18 @@ public class RentExpireEvent extends APIEvent {
 
     /* Creates the rent expire event. */
     public RentExpireEvent(@NotNull Region region, @Nullable SubArea subArea, @NotNull OfflinePlayer renter, @NotNull SeRent rent) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (renter == null) {
+            throw new IllegalArgumentException("Parameter 'renter' must not be null.");
+        }
+
+        if (rent == null) {
+            throw new IllegalArgumentException("Parameter 'rent' must not be null.");
+        }
+
         this.region = region;
         this.subArea = subArea;
         this.renter = renter;

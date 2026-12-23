@@ -30,6 +30,10 @@ public final class ChunkUtility {
     /**
      * Returns the chunks between two blocks, row by row. The list holds no chunks and loads none:
      * each one is named when it is asked for.
+     *
+     * @param corner1 the corner1
+     * @param corner2 the corner2
+     * @return the chunks in area
      */
     public static List<Chunk> getChunksInArea(Block corner1, Block corner2) {
         if (corner1 == null || corner2 == null) return new ArrayList<>();
@@ -58,6 +62,10 @@ public final class ChunkUtility {
 
     /**
      * Returns how many chunks the area between two blocks touches.
+     *
+     * @param corner1 the corner1
+     * @param corner2 the corner2
+     * @return the result
      */
     public static long countChunksInArea(Block corner1, Block corner2) {
         long width = Math.abs((long) (corner1.getX() >> 4) - (corner2.getX() >> 4)) + 1;
@@ -102,6 +110,10 @@ public final class ChunkUtility {
 
     /**
      * Returns a safe teleport location inside the given chunk.
+     *
+     * @param player the player
+     * @param chunk the chunk
+     * @return the location
      */
     public static Location getLocation(Player player, RegionChunk chunk) {
         if (chunk == null) return null;
@@ -110,6 +122,9 @@ public final class ChunkUtility {
 
     /**
      * Returns a safe teleport location inside the given chunk without yaw and pitch angles.
+     *
+     * @param chunk the chunk
+     * @return the location without yaw pitch
      */
     public static Location getLocationWithoutYawPitch(RegionChunk chunk) {
         return getLocationWithoutYawPitch(chunk.toBukkit());
@@ -117,6 +132,9 @@ public final class ChunkUtility {
 
     /**
      * Returns a safe teleport location inside the given chunk without yaw and pitch angles.
+     *
+     * @param chunk the chunk
+     * @return the location without yaw pitch
      */
     public static Location getLocationWithoutYawPitch(Chunk chunk) {
         if (chunk == null) return null;
@@ -141,6 +159,10 @@ public final class ChunkUtility {
 
     /**
      * Returns a safe teleport location inside the given chunk.
+     *
+     * @param player the player
+     * @param chunk the chunk
+     * @return the location
      */
     public static Location getLocation(Player player, Chunk chunk) {
         if (chunk == null) return null;
@@ -169,6 +191,11 @@ public final class ChunkUtility {
 
     /**
      * Finds a safe standable location in the Nether near (x, z).
+     *
+     * @param world the world
+     * @param x the x
+     * @param z the z
+     * @return the result
      */
     public static Location findSafeNetherLocation(World world, int x, int z) {
         int minY = 32;

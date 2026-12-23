@@ -22,6 +22,10 @@ import java.util.stream.Collectors;
 public final class Formatter {
     /**
      * Applys placeholders to a string.
+     *
+     * @param string the string
+     * @param placeholder the placeholder
+     * @return the result
      */
     public static String applyPlaceholders(String string, Placeholder placeholder) {
         if (placeholder == null) placeholder = new Placeholder();
@@ -46,6 +50,9 @@ public final class Formatter {
 
     /**
      * Returns a readable {@link Location} string.
+     *
+     * @param location the location
+     * @return the location
      */
     public static String getLocation(Location location) {
         World world = location.getWorld();
@@ -62,6 +69,9 @@ public final class Formatter {
 
     /**
      * Returns a readable {@link Chunk} string.
+     *
+     * @param chunk the chunk
+     * @return the location chunk
      */
     public static String getLocationChunk(Chunk chunk) {
         World world = chunk.getWorld();
@@ -77,6 +87,9 @@ public final class Formatter {
 
     /**
      * Returns a readable balance string.
+     *
+     * @param amount the amount
+     * @return the balance
      */
     public static String getBalance(double amount) {
         String balance = NumberUtils.convertToBalance(amount);
@@ -87,6 +100,9 @@ public final class Formatter {
 
     /**
      * Returns a readable date/timestamp string.
+     *
+     * @param date the date
+     * @return the date
      */
     public static String getDate(long date) {
         String pattern = Resources.<LanguageFile>get(ResourceType.Language).getFormatterDateFormat();
@@ -104,6 +120,9 @@ public final class Formatter {
 
     /**
      * Returns a readable rate string.
+     *
+     * @param rate the rate
+     * @return the rating
      */
     public static String getRating(double rate) {
         return getRating(Math.round((float) rate));
@@ -111,6 +130,9 @@ public final class Formatter {
 
     /**
      * Returns a readable rate string.
+     *
+     * @param rate the rate
+     * @return the rating
      */
     public static String getRating(int rate) {
         if (rate == 0 || rate > 5) {
@@ -129,6 +151,9 @@ public final class Formatter {
 
     /**
      * Returns a readable remaining time string.
+     *
+     * @param time the time
+     * @return the remaining time
      */
     public static String getRemainingTime(long time) {
         long currentTime = System.currentTimeMillis();
@@ -157,6 +182,9 @@ public final class Formatter {
 
     /**
      * Returns a readable duration string from milliseconds.
+     *
+     * @param millis the millis
+     * @return the duration
      */
     public static String getDuration(long millis) {
         if (millis <= 0) {
@@ -186,6 +214,9 @@ public final class Formatter {
 
     /**
      * Returns a readable {@link OfflinePlayer}'s playtime string.
+     *
+     * @param player the player
+     * @return the player playtime
      */
     public static String getPlayerPlaytime(OfflinePlayer player) {
         long totalMinutes = getPlayerMinutes(player);
@@ -228,6 +259,11 @@ public final class Formatter {
 
     /**
      * Format a private region chat message.
+     *
+     * @param region the region
+     * @param sender the sender
+     * @param message the message
+     * @return the result
      */
     public static String formatPrivateChat(Region region, Player sender, String message) {
         String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPrivateChat();
@@ -251,6 +287,9 @@ public final class Formatter {
 
     /**
      * Returns a readable list of regions that a player owns.
+     *
+     * @param player the player
+     * @return the player owned regions
      */
     public static String getPlayerOwnedRegions(OfflinePlayer player) {
         List<Region> regions = RegionManager.getRegionsOwnedByPlayer(player);
@@ -268,6 +307,9 @@ public final class Formatter {
 
     /**
      * Returns a readable list of regions trusting a player.
+     *
+     * @param player the player
+     * @return the player trusted regions
      */
     public static String getPlayerTrustedRegions(OfflinePlayer player) {
         List<Region> regions = RegionManager.getRegionsHasPlayerAsMember(player);
@@ -285,6 +327,9 @@ public final class Formatter {
 
     /**
      * Returns a readable list of members of a region.
+     *
+     * @param region the region
+     * @return the members of region
      */
     public static String getMembersOfRegion(Region region) {
         List<RegionMember> members = MemberManager.getMembersOfRegion(region);
@@ -305,6 +350,9 @@ public final class Formatter {
 
     /**
      * Returns a readable list of regions in a war.
+     *
+     * @param war the war
+     * @return the regions of war
      */
     public static String getRegionsOfWar(War war) {
         List<Region> regions = war.getRegions();
@@ -357,6 +405,9 @@ public final class Formatter {
 
     /**
      * Returns the player status; Online , Offline , or server Banned .
+     *
+     * @param player the player
+     * @return the player status
      */
     public static String getPlayerStatus(OfflinePlayer player) {
         return Bukkit.getBannedPlayers().contains(player) ? Resources.<LanguageFile>get(ResourceType.Language).getVariableBanned()
@@ -366,6 +417,9 @@ public final class Formatter {
 
     /**
      * Returns a readable duration "ago" string.
+     *
+     * @param time the time
+     * @return the ago
      */
     public static String getAgo(long time) {
         long currentTime = System.currentTimeMillis();

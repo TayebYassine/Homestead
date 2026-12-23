@@ -15,6 +15,10 @@ public class BankDepositEvent extends me.tayebyassine.homestead.api.events.APIEv
 
     /* Creates the bank deposit event. */
     public BankDepositEvent(@NotNull Region region, double amount) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         this.region = region;
         this.amount = amount;
     }

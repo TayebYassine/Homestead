@@ -157,6 +157,9 @@ public final class CustomSignsListener implements Listener {
     /**
      * Returns the region a rent or sell sign speaks for: the one it stands in, if the sign names it and
      * was written for its owner.
+     *
+     * @param sign the sign
+     * @return the result
      */
     private static Region findRegionOfSign(Sign sign) {
         Region region = ChunkManager.getRegionOwnsTheChunk(sign.getBlock().getChunk());

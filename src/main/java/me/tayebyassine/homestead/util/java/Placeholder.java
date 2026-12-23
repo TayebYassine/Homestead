@@ -11,6 +11,10 @@ public final class Placeholder {
 
     /**
      * Adds a replacement string to the list of placeholders.
+     *
+     * @param key the key
+     * @param value the value
+     * @return the result
      */
     public Placeholder add(String key, Object value) {
         placeholders.put(key, value);
@@ -20,6 +24,8 @@ public final class Placeholder {
 
     /**
      * Convert the placeholder class to a {@code Map<String, String>}.
+     *
+     * @return the result
      */
     public Map<String, String> build() {
         Map<String, String> result = new HashMap<>();

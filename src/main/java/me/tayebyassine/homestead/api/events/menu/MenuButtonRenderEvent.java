@@ -21,6 +21,18 @@ public class MenuButtonRenderEvent extends APIEvent implements Cancellable {
 
     /* Creates the menu button render event. */
     public MenuButtonRenderEvent(@NotNull Player player, @NotNull String menuKey, int slot, @NotNull ItemStack item) {
+        if (player == null) {
+            throw new IllegalArgumentException("Parameter 'player' must not be null.");
+        }
+
+        if (menuKey == null) {
+            throw new IllegalArgumentException("Parameter 'menuKey' must not be null.");
+        }
+
+        if (item == null) {
+            throw new IllegalArgumentException("Parameter 'item' must not be null.");
+        }
+
         this.player = player;
         this.menuKey = menuKey;
         this.slot = slot;
@@ -54,6 +66,10 @@ public class MenuButtonRenderEvent extends APIEvent implements Cancellable {
 
     /* Sets the item. */
     public void setItem(@NotNull ItemStack item) {
+        if (item == null) {
+            throw new IllegalArgumentException("Parameter 'item' must not be null.");
+        }
+
         this.item = item;
     }
 

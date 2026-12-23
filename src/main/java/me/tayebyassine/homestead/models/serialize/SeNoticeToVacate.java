@@ -14,6 +14,9 @@ public final class SeNoticeToVacate {
 
     /**
      * Creates a new notice to vacate.
+     *
+     * @param noticeAt the notice at
+     * @param daysToVacate the days to vacate
      */
     public SeNoticeToVacate(long noticeAt, int daysToVacate) {
         this.noticeAt = noticeAt;
@@ -23,8 +26,16 @@ public final class SeNoticeToVacate {
 
     /**
      * Deserialize a notice from its semicolon-separated string form.
+     *
+     * @param serialized the serialized
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
     public static SeNoticeToVacate deserialize(@NotNull String serialized) {
+        if (serialized == null) {
+            throw new IllegalArgumentException("Parameter 'serialized' must not be null.");
+        }
+
         String[] split = serialized.split(";");
 
         try {
@@ -42,6 +53,8 @@ public final class SeNoticeToVacate {
 
     /**
      * Returns the timestamp when the notice was issued.
+     *
+     * @return the notice at
      */
     public long getNoticeAt() {
         return noticeAt;
@@ -49,6 +62,8 @@ public final class SeNoticeToVacate {
 
     /**
      * Sets the timestamp when the notice was issued.
+     *
+     * @param noticeAt the notice at
      */
     public void setNoticeAt(long noticeAt) {
         this.noticeAt = noticeAt;
@@ -56,6 +71,8 @@ public final class SeNoticeToVacate {
 
     /**
      * Returns the number of days the renter has to vacate.
+     *
+     * @return the days to vacate
      */
     public int getDaysToVacate() {
         return daysToVacate;
@@ -63,6 +80,8 @@ public final class SeNoticeToVacate {
 
     /**
      * Sets the number of days the renter has to vacate.
+     *
+     * @param daysToVacate the days to vacate
      */
     public void setDaysToVacate(int daysToVacate) {
         this.daysToVacate = daysToVacate;
@@ -70,6 +89,8 @@ public final class SeNoticeToVacate {
 
     /**
      * Calculates the absolute timestamp by which the renter must vacate.
+     *
+     * @return the vacate at
      */
     public long getVacateAt() {
         return noticeAt + (daysToVacate * 24L * 60 * 60 * 1000);
@@ -77,6 +98,8 @@ public final class SeNoticeToVacate {
 
     /**
      * Whether the renter has acknowledged the notice.
+     *
+     * @return the result
      */
     public boolean isAcknowledged() {
         return acknowledged;
@@ -84,6 +107,8 @@ public final class SeNoticeToVacate {
 
     /**
      * Sets whether the renter has acknowledged the notice.
+     *
+     * @param acknowledged the acknowledged
      */
     public void setAcknowledged(boolean acknowledged) {
         this.acknowledged = acknowledged;
@@ -91,6 +116,8 @@ public final class SeNoticeToVacate {
 
     /**
      * Serialise the notice to a semicolon-separated string.
+     *
+     * @return the result
      */
     public String serialize() {
         return String.format("%s;%s;%s", noticeAt, daysToVacate, acknowledged);

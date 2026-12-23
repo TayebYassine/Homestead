@@ -17,6 +17,8 @@ public final class LevelsFile extends ResourceFile {
 
     /**
      * Whether the region leveling system is enabled.
+     *
+     * @return the result
      */
     public boolean isEnabled() {
         return getBoolean("levels.enabled");
@@ -24,6 +26,8 @@ public final class LevelsFile extends ResourceFile {
 
     /**
      * Returns the timeout (in minutes) between level-up reward notifications.
+     *
+     * @return the timeout
      */
     public int getTimeout() {
         return getInt("levels.timeout", 0);
@@ -31,6 +35,9 @@ public final class LevelsFile extends ResourceFile {
 
     /**
      * Returns the minimum XP awarded for killing a specific entity type.
+     *
+     * @param entityType the entity type
+     * @return the kill xp min
      */
     public int getKillXpMin(String entityType) {
         return getIntegerList("levels.on-kill-entity." + entityType)
@@ -39,6 +46,9 @@ public final class LevelsFile extends ResourceFile {
 
     /**
      * Returns the maximum XP awarded for killing a specific entity type.
+     *
+     * @param entityType the entity type
+     * @return the kill xp max
      */
     public int getKillXpMax(String entityType) {
         java.util.List<Integer> range = getIntegerList("levels.on-kill-entity." + entityType);
@@ -47,6 +57,9 @@ public final class LevelsFile extends ResourceFile {
 
     /**
      * Returns the chunk-reward bonus for reaching a specific level.
+     *
+     * @param level the level
+     * @return the reward chunks
      */
     public int getRewardChunks(int level) {
         return getInt("levels.rewards." + level + ".chunks", 0);
@@ -54,6 +67,9 @@ public final class LevelsFile extends ResourceFile {
 
     /**
      * Returns the member-reward bonus for reaching a specific level.
+     *
+     * @param level the level
+     * @return the reward members
      */
     public int getRewardMembers(int level) {
         return getInt("levels.rewards." + level + ".members", 0);
@@ -61,6 +77,9 @@ public final class LevelsFile extends ResourceFile {
 
     /**
      * Returns the sub-area-reward bonus for reaching a specific level.
+     *
+     * @param level the level
+     * @return the reward sub areas
      */
     public int getRewardSubAreas(int level) {
         return getInt("levels.rewards." + level + ".subareas", 0);
@@ -68,6 +87,9 @@ public final class LevelsFile extends ResourceFile {
 
     /**
      * Returns the upkeep-reduction percentage for reaching a specific level.
+     *
+     * @param level the level
+     * @return the reward upkeep reduction
      */
     public int getRewardUpkeepReduction(int level) {
         return getInt("levels.rewards." + level + ".upkeep-reduction", 0);

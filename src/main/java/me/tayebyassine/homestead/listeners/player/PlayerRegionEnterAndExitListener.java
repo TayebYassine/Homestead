@@ -57,6 +57,10 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
 
     /**
      * Returns the ban that keeps a player out of a region, or {@code null}.
+     *
+     * @param region the region
+     * @param player the player
+     * @return the result
      */
     private static RegionBan findBan(Region region, Player player) {
         RegionBan ban = BanManager.getBannedPlayer(region, player);
@@ -80,6 +84,9 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
     /**
      * Forgets that a player was let into a region, so that his next step there is judged again.
      * The entry itself stays: what the region gave him is still taken back when he leaves.
+     *
+     * @param playerId the player id
+     * @param regionId the region id
      */
     public static void forget(UUID playerId, long regionId) {
         REGION_ENTRY_MAP.replace(playerId, regionId, JUDGE_AGAIN);
@@ -103,6 +110,9 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
     /**
      * Teleports a player out of a region: to the nearest unclaimed chunk with a place to stand, else to a spawn.
      * Nothing is loaded while he waits, and until he is gone he does not get any further.
+     *
+     * @param player the player
+     * @param region the region
      */
     private static void sendOut(Player player, Region region) {
         if (!LEAVING.add(player.getUniqueId())) {
@@ -177,6 +187,8 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
 
     /**
      * Passengers do not move by themselves.
+     *
+     * @param event the event
      */
     @EventHandler
     public void onVehicleMove(VehicleMoveEvent event) {
@@ -210,6 +222,8 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
      * Judges a player by the place where he is now.
      *
      * @return {@code false} when he is sent out of it
+     * @param player the player
+     * @param location the location
      */
     private boolean judge(Player player, Location location) {
         boolean isRegionInfoMessagesEnabled = Resources.<RegionsFile>get(ResourceType.Regions).isEnterExitRegionMessageEnabled();

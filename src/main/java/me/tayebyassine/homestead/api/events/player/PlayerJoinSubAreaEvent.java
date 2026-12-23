@@ -16,6 +16,14 @@ public class PlayerJoinSubAreaEvent extends me.tayebyassine.homestead.api.events
 
     /* Creates the player join sub area event. */
     public PlayerJoinSubAreaEvent(@NotNull SubArea subArea, @NotNull OfflinePlayer player) {
+        if (subArea == null) {
+            throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
+        }
+
+        if (player == null) {
+            throw new IllegalArgumentException("Parameter 'player' must not be null.");
+        }
+
         this.subArea = subArea;
         this.player = player;
     }

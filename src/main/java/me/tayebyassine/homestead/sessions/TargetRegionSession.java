@@ -37,6 +37,9 @@ public final class TargetRegionSession {
 
     /**
      * Creates a new session for the given player targeting a specific region.
+     *
+     * @param player the player
+     * @param region the region
      */
     public static void newSession(Player player, Region region) {
         putSession(player, region.getUniqueId());
@@ -44,6 +47,8 @@ public final class TargetRegionSession {
 
     /**
      * Creates a new session for the given player, automatically selecting the first region they own.
+     *
+     * @param player the player
      */
     public static void newSession(Player player) {
         List<Region> regions = RegionManager.getRegionsOwnedByPlayer(player);
@@ -57,6 +62,9 @@ public final class TargetRegionSession {
 
     /**
      * Returns the target region for the given player.
+     *
+     * @param player the player
+     * @return the region
      */
     public static Region getRegion(OfflinePlayer player) {
         Long session = SESSIONS.get(player.getUniqueId());
@@ -91,6 +99,9 @@ public final class TargetRegionSession {
 
     /**
      * Checks whether the given player has an active target-region session that resolves to a valid region.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean hasSession(Player player) {
         return SESSIONS.containsKey(player.getUniqueId()) && getRegion(player) != null;
@@ -98,6 +109,9 @@ public final class TargetRegionSession {
 
     /**
      * Sets the target region for the given player.
+     *
+     * @param player the player
+     * @param region the region
      */
     public static void setRegion(OfflinePlayer player, Region region) {
         putSession(player, region.getUniqueId());
@@ -105,6 +119,9 @@ public final class TargetRegionSession {
 
     /**
      * Sets the target region for the given player by region name.
+     *
+     * @param player the player
+     * @param regionName the region name
      */
     public static void setRegion(OfflinePlayer player, String regionName) {
         Region region = RegionManager.findRegion(regionName);
@@ -116,6 +133,8 @@ public final class TargetRegionSession {
 
     /**
      * Randomly select one of the regions owned by the given player and set it as the target.
+     *
+     * @param player the player
      */
     public static void randomizeRegion(Player player) {
         List<Region> regions = RegionManager.getRegionsOwnedByPlayer(player);
@@ -131,6 +150,8 @@ public final class TargetRegionSession {
 
     /**
      * Removes the target-region session for the given player.
+     *
+     * @param player the player
      */
     public static void removeSession(Player player) {
         SESSIONS.remove(player.getUniqueId());

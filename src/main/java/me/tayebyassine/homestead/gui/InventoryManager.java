@@ -27,6 +27,9 @@ public final class InventoryManager {
 
     /**
      * Registers a menu as the player's currently open menu.
+     *
+     * @param player the player
+     * @param menu the menu
      */
     public static void register(Player player, Menu menu) {
         PLAYER_MENUS.put(player, menu);
@@ -34,6 +37,9 @@ public final class InventoryManager {
 
     /**
      * Registers a pagination menu as the player's currently open menu.
+     *
+     * @param player the player
+     * @param menu the menu
      */
     public static void register(Player player, PaginationMenu menu) {
         PLAYER_MENUS.put(player, menu);
@@ -41,6 +47,8 @@ public final class InventoryManager {
 
     /**
      * Unregisters the player's open menu and clears their click cooldown.
+     *
+     * @param player the player
      */
     public static void unregister(Player player) {
         PLAYER_MENUS.remove(player);
@@ -49,6 +57,9 @@ public final class InventoryManager {
 
     /**
      * Returns the player's open menu, or {@code null} if none is registered.
+     *
+     * @param player the player
+     * @return the menu
      */
     public static Object getMenu(Player player) {
         return PLAYER_MENUS.get(player);
@@ -56,6 +67,9 @@ public final class InventoryManager {
 
     /**
      * Checks whether the player has an open menu registered.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean hasMenu(Player player) {
         return PLAYER_MENUS.containsKey(player);
@@ -63,6 +77,9 @@ public final class InventoryManager {
 
     /**
      * Checks whether the player is still within the per-click cooldown.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean isOnCooldown(Player player) {
         Long last = CLICK_COOLDOWNS.get(player);
@@ -71,6 +88,8 @@ public final class InventoryManager {
 
     /**
      * Resets the player's click cooldown to the current time.
+     *
+     * @param player the player
      */
     public static void updateCooldown(Player player) {
         CLICK_COOLDOWNS.put(player, System.currentTimeMillis());
@@ -78,6 +97,9 @@ public final class InventoryManager {
 
     /**
      * Records a click and kicks and bans the player if they exceed the click threshold.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean recordAndCheckClick(Player player) {
         long now = System.currentTimeMillis();
@@ -100,6 +122,9 @@ public final class InventoryManager {
 
     /**
      * Checks whether the player is banned by the anti-autoclicker system, clearing expired bans.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean isBanned(Player player) {
         Long expiry = BAN_EXPIRY.get(player);
@@ -113,6 +138,8 @@ public final class InventoryManager {
 
     /**
      * Forgets a player who left. A ban lasts until it expires, whether or not the player comes back.
+     *
+     * @param player the player
      */
     public static void forget(Player player) {
         unregister(player);
@@ -122,6 +149,8 @@ public final class InventoryManager {
 
     /**
      * Kicks and temporarily bans a player for suspected autoclicker usage; this cannot be turned off.
+     *
+     * @param player the player
      */
     private static void banPlayer(Player player) {
         long expiry = System.currentTimeMillis() + BAN_DURATION_MS;

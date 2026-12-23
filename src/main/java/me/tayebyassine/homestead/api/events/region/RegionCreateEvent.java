@@ -19,6 +19,14 @@ public class RegionCreateEvent extends APIEvent implements Cancellable {
 
     /* Creates the region create event. */
     public RegionCreateEvent(@NotNull Region region, @NotNull OfflinePlayer player) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (player == null) {
+            throw new IllegalArgumentException("Parameter 'player' must not be null.");
+        }
+
         this.region = region;
         this.player = player;
     }

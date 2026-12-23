@@ -50,15 +50,39 @@ public final class Region {
 
     /**
      * Creates a new region owned by the given player, with a generated snowflake ID.
+     *
+     * @param name the name
+     * @param player the player
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public Region(String name, OfflinePlayer player) {
-        this(name, player.getUniqueId());
+    public Region(@NotNull String name, @NotNull OfflinePlayer player) {
+        this(name, checkParam(player, "player").getUniqueId());
+    }
+
+    /* Checks that a value is not null and returns it. */
+    private static <T> T checkParam(T value, String name) {
+        if (value == null) {
+            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
+        }
+        return value;
     }
 
     /**
      * Creates a new region for the given owner UUID, with a generated snowflake ID.
+     *
+     * @param name the name
+     * @param ownerId the owner id
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public Region(String name, UUID ownerId) {
+    public Region(@NotNull String name, @NotNull UUID ownerId) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
+        if (ownerId == null) {
+            throw new IllegalArgumentException("Parameter 'ownerId' must not be null.");
+        }
+
         this.id = Homestead.getSnowflake().nextId();
         this.name = name;
         this.ownerId = ownerId;
@@ -67,8 +91,22 @@ public final class Region {
 
     /**
      * Restores a region from persisted data.
+     *
+     * @param id the id
+     * @param name the name
+     * @param ownerId the owner id
+     * @param createdAt the created at
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public Region(long id, String name, UUID ownerId, long createdAt) {
+    public Region(long id, @NotNull String name, @NotNull UUID ownerId, long createdAt) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
+        if (ownerId == null) {
+            throw new IllegalArgumentException("Parameter 'ownerId' must not be null.");
+        }
+
         this.id = id;
         this.name = name;
         this.ownerId = ownerId;
@@ -77,6 +115,8 @@ public final class Region {
 
     /**
      * Returns the region's snowflake ID.
+     *
+     * @return the unique id
      */
     public long getUniqueId() {
         return id;
@@ -84,6 +124,8 @@ public final class Region {
 
     /**
      * Returns the creation timestamp in epoch millis.
+     *
+     * @return the created at
      */
     public long getCreatedAt() {
         return createdAt;
@@ -91,6 +133,8 @@ public final class Region {
 
     /**
      * Returns the region name.
+     *
+     * @return the name
      */
     public @NotNull String getName() {
         return name;
@@ -98,14 +142,23 @@ public final class Region {
 
     /**
      * Sets the region name.
+     *
+     * @param name the name
+     * @throws IllegalArgumentException if a parameter is null
      */
     public void setName(@NotNull String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
         this.name = name;
         update();
     }
 
     /**
      * Returns the optional display name.
+     *
+     * @return the display name
      */
     public @Nullable String getDisplayName() {
         return displayName;
@@ -113,6 +166,8 @@ public final class Region {
 
     /**
      * Sets the optional display name.
+     *
+     * @param displayName the display name
      */
     public void setDisplayName(@Nullable String displayName) {
         this.displayName = displayName;
@@ -121,6 +176,8 @@ public final class Region {
 
     /**
      * Returns the optional description.
+     *
+     * @return the description
      */
     public @Nullable String getDescription() {
         return description;
@@ -128,6 +185,8 @@ public final class Region {
 
     /**
      * Sets the optional description.
+     *
+     * @param description the description
      */
     public void setDescription(@Nullable String description) {
         this.description = description;
@@ -136,6 +195,8 @@ public final class Region {
 
     /**
      * Returns the owner UUID.
+     *
+     * @return the owner id
      */
     public @NotNull UUID getOwnerId() {
         return ownerId;
@@ -143,8 +204,15 @@ public final class Region {
 
     /**
      * Sets the owner UUID.
+     *
+     * @param ownerId the owner id
+     * @throws IllegalArgumentException if a parameter is null
      */
     public void setOwnerId(@NotNull UUID ownerId) {
+        if (ownerId == null) {
+            throw new IllegalArgumentException("Parameter 'ownerId' must not be null.");
+        }
+
         UUID previous = this.ownerId;
 
         this.ownerId = ownerId;
@@ -154,6 +222,8 @@ public final class Region {
 
     /**
      * Returns the owner as an offline player.
+     *
+     * @return the owner
      */
     public @Nullable OfflinePlayer getOwner() {
         if (INSTANCE == null) return null;
@@ -163,13 +233,22 @@ public final class Region {
 
     /**
      * Sets the owner.
+     *
+     * @param owner the owner
+     * @throws IllegalArgumentException if a parameter is null
      */
     public void setOwner(@NotNull OfflinePlayer owner) {
+        if (owner == null) {
+            throw new IllegalArgumentException("Parameter 'owner' must not be null.");
+        }
+
         setOwnerId(owner.getUniqueId());
     }
 
     /**
      * Returns the owner's name safely.
+     *
+     * @return the owner name
      */
     public @NotNull String getOwnerName() {
         OfflinePlayer player = getOwner();
@@ -179,20 +258,38 @@ public final class Region {
 
     /**
      * Checks whether the given player is the owner.
+     *
+     * @param player the player
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public boolean isOwner(OfflinePlayer player) {
+    public boolean isOwner(@NotNull OfflinePlayer player) {
+        if (player == null) {
+            throw new IllegalArgumentException("Parameter 'player' must not be null.");
+        }
+
         return isOwner(player.getUniqueId());
     }
 
     /**
      * Checks whether the given UUID is the owner.
+     *
+     * @param id the id
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public boolean isOwner(UUID id) {
+    public boolean isOwner(@NotNull UUID id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Parameter 'id' must not be null.");
+        }
+
         return this.ownerId.equals(id);
     }
 
     /**
      * Returns the region's set location (spawn/home point), or {@code null} if not set or its world is not loaded.
+     *
+     * @return the location
      */
     public @Nullable SeLocation getLocation() {
         SeLocation location = this.location;
@@ -201,6 +298,8 @@ public final class Region {
 
     /**
      * Sets the region's location from a Bukkit location.
+     *
+     * @param location the location
      */
     public void setLocation(@Nullable Location location) {
         this.location = location == null ? null : new SeLocation(location);
@@ -209,6 +308,8 @@ public final class Region {
 
     /**
      * Sets the region's location from a serialisable location.
+     *
+     * @param location the location
      */
     public void setLocation(@Nullable SeLocation location) {
         this.location = location;
@@ -234,6 +335,8 @@ public final class Region {
 
     /**
      * Returns the player flags bitmask.
+     *
+     * @return the player flags
      */
     public long getPlayerFlags() {
         return playerFlags;
@@ -241,6 +344,8 @@ public final class Region {
 
     /**
      * Sets the player flags bitmask.
+     *
+     * @param playerFlags the player flags
      */
     public void setPlayerFlags(long playerFlags) {
         this.playerFlags = playerFlags;
@@ -249,6 +354,9 @@ public final class Region {
 
     /**
      * Checks whether a specific player flag is set.
+     *
+     * @param flag the flag
+     * @return the result
      */
     public boolean isPlayerFlagSet(long flag) {
         if (ProtectionMode.isEnabled()) return false;
@@ -258,13 +366,23 @@ public final class Region {
 
     /**
      * Checks whether a specific player flag is set.
+     *
+     * @param flag the flag
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public boolean isPlayerFlagSet(PlayerFlag flag) {
+    public boolean isPlayerFlagSet(@NotNull PlayerFlag flag) {
+        if (flag == null) {
+            throw new IllegalArgumentException("Parameter 'flag' must not be null.");
+        }
+
         return isPlayerFlagSet(flag.getBitmask());
     }
 
     /**
      * Returns the world flags' bitmask.
+     *
+     * @return the world flags
      */
     public long getWorldFlags() {
         return worldFlags;
@@ -272,6 +390,8 @@ public final class Region {
 
     /**
      * Sets the world flags' bitmask.
+     *
+     * @param worldFlags the world flags
      */
     public void setWorldFlags(long worldFlags) {
         this.worldFlags = worldFlags;
@@ -280,6 +400,9 @@ public final class Region {
 
     /**
      * Checks whether a specific world flag is set.
+     *
+     * @param flag the flag
+     * @return the result
      */
     public boolean isWorldFlagSet(long flag) {
         if (ProtectionMode.isEnabled()) return false;
@@ -289,13 +412,23 @@ public final class Region {
 
     /**
      * Checks whether a specific world flag is set.
+     *
+     * @param flag the flag
+     * @return the result
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public boolean isWorldFlagSet(WorldFlag flag) {
+    public boolean isWorldFlagSet(@NotNull WorldFlag flag) {
+        if (flag == null) {
+            throw new IllegalArgumentException("Parameter 'flag' must not be null.");
+        }
+
         return isWorldFlagSet(flag.getBitmask());
     }
 
     /**
      * Returns the accumulated taxes.
+     *
+     * @return the taxes
      */
     public double getTaxes() {
         return taxes;
@@ -303,6 +436,8 @@ public final class Region {
 
     /**
      * Sets the accumulated taxes.
+     *
+     * @param taxes the taxes
      */
     public void setTaxes(double taxes) {
         this.taxes = taxes;
@@ -311,6 +446,8 @@ public final class Region {
 
     /**
      * Returns the bank balance.
+     *
+     * @return the bank
      */
     public double getBank() {
         return bank;
@@ -318,6 +455,8 @@ public final class Region {
 
     /**
      * Sets the bank balance.
+     *
+     * @param bank the bank
      */
     public synchronized void setBank(double bank) {
         this.bank = bank;
@@ -326,6 +465,8 @@ public final class Region {
 
     /**
      * Deposit an amount into the bank.
+     *
+     * @param amount the amount
      */
     public void depositBank(double amount) {
         addToBank(amount, Double.POSITIVE_INFINITY);
@@ -349,6 +490,8 @@ public final class Region {
 
     /**
      * Withdraw an amount from the bank.
+     *
+     * @param amount the amount
      */
     public synchronized void withdrawBank(double amount) {
         if (amount <= 0 || !Double.isFinite(amount)) return;
@@ -418,6 +561,8 @@ public final class Region {
 
     /**
      * Returns the map colour index.
+     *
+     * @return the map color
      */
     public int getMapColor() {
         return mapColor;
@@ -425,6 +570,8 @@ public final class Region {
 
     /**
      * Sets the map colour index.
+     *
+     * @param mapColor the map color
      */
     public void setMapColor(int mapColor) {
         this.mapColor = mapColor;
@@ -433,6 +580,8 @@ public final class Region {
 
     /**
      * Returns the map icon code.
+     *
+     * @return the map icon
      */
     public @Nullable String getMapIcon() {
         return mapIcon;
@@ -440,6 +589,8 @@ public final class Region {
 
     /**
      * Sets the map icon code.
+     *
+     * @param mapIcon the map icon
      */
     public void setMapIcon(@Nullable String mapIcon) {
         this.mapIcon = mapIcon;
@@ -448,6 +599,8 @@ public final class Region {
 
     /**
      * Returns the rent configuration.
+     *
+     * @return the rent
      */
     public @NotNull SeRent getRent() {
         if (rent == null) {
@@ -458,6 +611,8 @@ public final class Region {
 
     /**
      * Sets the rent configuration.
+     *
+     * @param rent the rent
      */
     public void setRent(@Nullable SeRent rent) {
         UUID previous = getRent().getRenterId();
@@ -472,8 +627,14 @@ public final class Region {
      * Starts a rent, unless there is one.
      *
      * @return {@code false} if there is a renter already
+     * @param rent the rent
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public synchronized boolean startRent(SeRent rent) {
+    public synchronized boolean startRent(@NotNull SeRent rent) {
+        if (rent == null) {
+            throw new IllegalArgumentException("Parameter 'rent' must not be null.");
+        }
+
         if (getRent().hasRenter()) return false;
 
         setRent(rent);
@@ -507,6 +668,8 @@ public final class Region {
 
     /**
      * The next step of the player here is judged again.
+     *
+     * @param playerId the player id
      */
     private void forgetEntry(@Nullable UUID playerId) {
         if (playerId != null) PlayerRegionEnterAndExitListener.forget(playerId, id);
@@ -514,6 +677,8 @@ public final class Region {
 
     /**
      * Returns the weather override.
+     *
+     * @return the weather
      */
     public int getWeather() {
         return weather;
@@ -521,6 +686,8 @@ public final class Region {
 
     /**
      * Sets the weather override.
+     *
+     * @param weather the weather
      */
     public void setWeather(int weather) {
         this.weather = weather;
@@ -529,6 +696,8 @@ public final class Region {
 
     /**
      * Returns the time override.
+     *
+     * @return the time
      */
     public int getTime() {
         return time;
@@ -536,6 +705,8 @@ public final class Region {
 
     /**
      * Sets the time override.
+     *
+     * @param time the time
      */
     public void setTime(int time) {
         this.time = time;
@@ -544,6 +715,8 @@ public final class Region {
 
     /**
      * Returns the welcome sign location, or {@code null} if not set or its world is not loaded.
+     *
+     * @return the welcome sign
      */
     public @Nullable SeLocation getWelcomeSign() {
         SeLocation sign = this.welcomeSign;
@@ -552,6 +725,8 @@ public final class Region {
 
     /**
      * Sets the welcome sign location.
+     *
+     * @param welcomeSign the welcome sign
      */
     public void setWelcomeSign(@Nullable SeLocation welcomeSign) {
         this.welcomeSign = welcomeSign;
@@ -569,6 +744,8 @@ public final class Region {
 
     /**
      * Returns the last upkeep timestamp.
+     *
+     * @return the upkeep at
      */
     public long getUpkeepAt() {
         return upkeepAt;
@@ -576,6 +753,8 @@ public final class Region {
 
     /**
      * Sets the last upkeep timestamp.
+     *
+     * @param upkeepAt the upkeep at
      */
     public void setUpkeepAt(long upkeepAt) {
         this.upkeepAt = upkeepAt;
@@ -584,6 +763,8 @@ public final class Region {
 
     /**
      * Checks if the region is public.
+     *
+     * @return the result
      */
     public boolean isPublic() {
         return FlagCalculator.isFlagSet(playerFlags, PlayerFlag.PASSTHROUGH.getBitmask()) && FlagCalculator.isFlagSet(playerFlags, PlayerFlag.TELEPORT_SPAWN.getBitmask());

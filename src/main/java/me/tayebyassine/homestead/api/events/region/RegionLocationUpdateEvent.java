@@ -19,6 +19,10 @@ public class RegionLocationUpdateEvent extends APIEvent {
 
     /* Creates the region location update event. */
     public RegionLocationUpdateEvent(@NotNull Region region, @Nullable Location oldLocation, @Nullable Location newLocation) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         this.region = region;
         this.oldLocation = oldLocation;
         this.newLocation = newLocation;

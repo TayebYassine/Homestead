@@ -17,6 +17,10 @@ public class RegionDeleteEvent extends APIEvent implements Cancellable {
 
     /* Creates the region delete event. */
     public RegionDeleteEvent(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         this.region = region;
     }
 

@@ -30,8 +30,15 @@ public final class War {
 
     /**
      * Creates a new war with a generated snowflake ID.
+     *
+     * @param name the name
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public War(String name) {
+    public War(@NotNull String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
         this.id = Homestead.getSnowflake().nextId();
         this.name = name;
         this.displayName = name;
@@ -48,18 +55,52 @@ public final class War {
 
     /**
      * Creates a new war with initial participating regions.
+     *
+     * @param name the name
+     * @param regionIds the region ids
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public War(String name, List<Long> regionIds) {
+    public War(@NotNull String name, @NotNull List<Long> regionIds) {
         this(name);
-        this.regionIds.addAll(regionIds);
+        this.regionIds.addAll(checkParam(regionIds, "regionIds"));
+    }
+
+    /* Checks that a value is not null and returns it. */
+    private static <T> T checkParam(T value, String name) {
+        if (value == null) {
+            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
+        }
+        return value;
     }
 
     /**
      * Creates a war from pre-existing data (deserialisation).
+     *
+     * @param id the id
+     * @param name the name
+     * @param displayName the display name
+     * @param description the description
+     * @param regionIds the region ids
+     * @param prize the prize
+     * @param startedAt the started at
+     * @param wagerType the wager type
+     * @param killsToWin the kills to win
+     * @param attackerKills the attacker kills
+     * @param defenderKills the defender kills
+     * @param timeout the timeout
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public War(long id, String name, String displayName, String description, List<Long> regionIds,
+    public War(long id, @NotNull String name, String displayName, String description, @NotNull List<Long> regionIds,
                double prize, long startedAt, WagerType wagerType, int killsToWin,
                int attackerKills, int defenderKills, long timeout) {
+                   if (name == null) {
+                       throw new IllegalArgumentException("Parameter 'name' must not be null.");
+                   }
+
+                   if (regionIds == null) {
+                       throw new IllegalArgumentException("Parameter 'regionIds' must not be null.");
+                   }
+
         this.id = id;
         this.name = name;
         this.displayName = displayName;
@@ -76,6 +117,8 @@ public final class War {
 
     /**
      * Returns the unique snowflake ID.
+     *
+     * @return the unique id
      */
     public long getUniqueId() {
         return id;
@@ -83,6 +126,8 @@ public final class War {
 
     /**
      * Returns the war name.
+     *
+     * @return the name
      */
     public @NotNull String getName() {
         return name;
@@ -90,14 +135,23 @@ public final class War {
 
     /**
      * Sets the war name.
+     *
+     * @param name the name
+     * @throws IllegalArgumentException if a parameter is null
      */
     public void setName(@NotNull String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("Parameter 'name' must not be null.");
+        }
+
         this.name = name;
         update();
     }
 
     /**
      * Returns the display name.
+     *
+     * @return the display name
      */
     public @NotNull String getDisplayName() {
         return displayName == null ? name : displayName;
@@ -105,6 +159,8 @@ public final class War {
 
     /**
      * Sets the display name.
+     *
+     * @param displayName the display name
      */
     public void setDisplayName(@Nullable String displayName) {
         this.displayName = displayName;
@@ -113,6 +169,8 @@ public final class War {
 
     /**
      * Returns the description.
+     *
+     * @return the description
      */
     public @Nullable String getDescription() {
         return description;
@@ -120,6 +178,8 @@ public final class War {
 
     /**
      * Sets the description.
+     *
+     * @param description the description
      */
     public void setDescription(@Nullable String description) {
         this.description = description;
@@ -128,6 +188,8 @@ public final class War {
 
     /**
      * Returns a copy of the participating region IDs.
+     *
+     * @return the region ids
      */
     public List<Long> getRegionIds() {
         return new ArrayList<>(regionIds);
@@ -135,14 +197,23 @@ public final class War {
 
     /**
      * Replace all participating region IDs.
+     *
+     * @param regionIds the region ids
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public void setRegionIds(List<Long> regionIds) {
+    public void setRegionIds(@NotNull List<Long> regionIds) {
+        if (regionIds == null) {
+            throw new IllegalArgumentException("Parameter 'regionIds' must not be null.");
+        }
+
         this.regionIds = new CopyOnWriteArrayList<>(regionIds);
         update();
     }
 
     /**
      * Returns all participating regions from the cache.
+     *
+     * @return the regions
      */
     public List<Region> getRegions() {
         List<Region> regions = new ArrayList<>();
@@ -158,6 +229,8 @@ public final class War {
 
     /**
      * Adds a region to the war.
+     *
+     * @param regionId the region id
      */
     public void addRegionId(long regionId) {
         if (this.regionIds.addIfAbsent(regionId)) {
@@ -167,6 +240,9 @@ public final class War {
 
     /**
      * Removes a region from the war; returns {@code true} if it was in the war.
+     *
+     * @param regionId the region id
+     * @return the result
      */
     public boolean removeRegionId(long regionId) {
         if (!this.regionIds.remove(regionId)) {
@@ -180,6 +256,8 @@ public final class War {
 
     /**
      * Returns the prize pool.
+     *
+     * @return the prize
      */
     public double getPrize() {
         return prize;
@@ -187,6 +265,8 @@ public final class War {
 
     /**
      * Sets the prize pool.
+     *
+     * @param prize the prize
      */
     public void setPrize(double prize) {
         this.prize = prize;
@@ -195,6 +275,8 @@ public final class War {
 
     /**
      * Returns the start timestamp.
+     *
+     * @return the started at
      */
     public long getStartedAt() {
         return startedAt;
@@ -202,6 +284,8 @@ public final class War {
 
     /**
      * Sets the start timestamp.
+     *
+     * @param startedAt the started at
      */
     public void setStartedAt(long startedAt) {
         this.startedAt = startedAt;
@@ -210,6 +294,8 @@ public final class War {
 
     /**
      * Returns the wager type.
+     *
+     * @return the wager type
      */
     public @NotNull WagerType getWagerType() {
         return wagerType;
@@ -217,14 +303,23 @@ public final class War {
 
     /**
      * Sets the wager type.
+     *
+     * @param wagerType the wager type
+     * @throws IllegalArgumentException if a parameter is null
      */
     public void setWagerType(@NotNull WagerType wagerType) {
+        if (wagerType == null) {
+            throw new IllegalArgumentException("Parameter 'wagerType' must not be null.");
+        }
+
         this.wagerType = wagerType;
         update();
     }
 
     /**
      * Returns the number of kills needed to win an ownership war.
+     *
+     * @return the kills to win
      */
     public int getKillsToWin() {
         return killsToWin;
@@ -232,6 +327,8 @@ public final class War {
 
     /**
      * Sets the number of kills needed to win.
+     *
+     * @param killsToWin the kills to win
      */
     public void setKillsToWin(int killsToWin) {
         this.killsToWin = killsToWin;
@@ -240,6 +337,8 @@ public final class War {
 
     /**
      * Returns the attacker's current kill count.
+     *
+     * @return the attacker kills
      */
     public int getAttackerKills() {
         return attackerKills;
@@ -247,6 +346,8 @@ public final class War {
 
     /**
      * Sets the attacker's kill count.
+     *
+     * @param attackerKills the attacker kills
      */
     public void setAttackerKills(int attackerKills) {
         this.attackerKills = attackerKills;
@@ -255,6 +356,8 @@ public final class War {
 
     /**
      * Returns the defender's current kill count.
+     *
+     * @return the defender kills
      */
     public int getDefenderKills() {
         return defenderKills;
@@ -262,6 +365,8 @@ public final class War {
 
     /**
      * Sets the defender's kill count.
+     *
+     * @param defenderKills the defender kills
      */
     public void setDefenderKills(int defenderKills) {
         this.defenderKills = defenderKills;
@@ -270,6 +375,8 @@ public final class War {
 
     /**
      * Returns the timeout timestamp for ownership wars.
+     *
+     * @return the timeout
      */
     public long getTimeout() {
         return timeout;
@@ -277,6 +384,8 @@ public final class War {
 
     /**
      * Sets the timeout timestamp.
+     *
+     * @param timeout the timeout
      */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
@@ -285,6 +394,8 @@ public final class War {
 
     /**
      * Checks if this war has timed out.
+     *
+     * @return the result
      */
     public boolean hasTimedOut() {
         return timeout > 0 && System.currentTimeMillis() >= timeout;
@@ -292,6 +403,8 @@ public final class War {
 
     /**
      * Returns the winning region.
+     *
+     * @return the winner
      */
     public @Nullable Region getWinner() {
         List<Long> ids = getRegionIds();

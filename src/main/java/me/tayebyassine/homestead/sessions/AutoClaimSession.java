@@ -20,6 +20,8 @@ public final class AutoClaimSession {
 
     /**
      * Enable auto-claim mode for the given player.
+     *
+     * @param player the player
      */
     public static void newSession(Player player) {
         SESSIONS.add(player.getUniqueId());
@@ -27,6 +29,9 @@ public final class AutoClaimSession {
 
     /**
      * Checks whether the given player is in auto-claim mode.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean hasSession(Player player) {
         return SESSIONS.contains(player.getUniqueId());
@@ -34,6 +39,8 @@ public final class AutoClaimSession {
 
     /**
      * Disable auto-claim mode for the given player.
+     *
+     * @param player the player
      */
     public static void removeSession(Player player) {
         SESSIONS.remove(player.getUniqueId());

@@ -114,6 +114,9 @@ public final class PlayerDeathListener implements Listener {
      * Ends the war of a region whose owner died.
      *
      * @return {@code false} if another death ended it
+     * @param war the war
+     * @param region the region
+     * @param victim the victim
      */
     private boolean endMoneyWar(War war, Region region, Player victim) {
         final List<OfflinePlayer> warMembers = List.copyOf(WarManager.getMembersOfWar(war.getUniqueId()));

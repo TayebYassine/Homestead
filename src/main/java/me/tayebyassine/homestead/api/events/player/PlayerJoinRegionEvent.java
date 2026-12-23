@@ -16,6 +16,14 @@ public class PlayerJoinRegionEvent extends me.tayebyassine.homestead.api.events.
 
     /* Creates the player join region event. */
     public PlayerJoinRegionEvent(@NotNull Region region, @NotNull OfflinePlayer player) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (player == null) {
+            throw new IllegalArgumentException("Parameter 'player' must not be null.");
+        }
+
         this.region = region;
         this.player = player;
     }

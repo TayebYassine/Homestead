@@ -55,6 +55,8 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     /**
      * Called from a per-tick task on non-Paper servers to detect when an entity crosses a region border
      * and apply {@link WorldFlag#ENTITY_GRIEFING} rules for Copper Golems.
+     *
+     * @param entity the entity
      */
     public static void onEntityMove(Entity entity) {
         try {
@@ -106,6 +108,10 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     /**
      * Returns whether everything a hanging entity of a claim hangs on is the same land, and, when something
      * took its place, the place as well. Blocks of other land must not decide about it.
+     *
+     * @param hanging the hanging
+     * @param cause the cause
+     * @return the result
      */
     private static boolean holdsInItsLand(Hanging hanging, HangingBreakEvent.RemoveCause cause) {
         RegionChunk land = land(hanging.getLocation());
@@ -132,6 +138,10 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
 
     /**
      * Returns the flag a player needs to hit a block that needs no tool, or {@code null} when nothing happens to it.
+     *
+     * @param projectile the projectile
+     * @param block the block
+     * @return the result
      */
     private static PlayerFlag flagToHit(Entity projectile, Block block) {
         String type = block.getType().name();
@@ -473,6 +483,11 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     /**
      * Returns whether a harmful potion may reach an entity: a player's as if he hit it by hand,
      * any other in its own land, or where the claim allows projectiles.
+     *
+     * @param source the source
+     * @param burst the burst
+     * @param victim the victim
+     * @return the result
      */
     private boolean mayAffect(ProjectileSource source, Location burst, Entity victim) {
         return source instanceof Player player
@@ -603,6 +618,10 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     /**
      * Shared entity-interaction permission logic for villagers, armor stands, item frames, and other
      * entities.
+     *
+     * @param player the player
+     * @param entity the entity
+     * @param cancel the cancel
      */
     void applyEntityInteraction(Player player, Entity entity, Runnable cancel) {
         Location location = entity.getLocation();

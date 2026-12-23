@@ -13,6 +13,10 @@ public class BulkDeleteInvitesEvent extends me.tayebyassine.homestead.api.events
 
     /* Creates the bulk delete invites event. */
     public BulkDeleteInvitesEvent(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         this.region = region;
     }
 

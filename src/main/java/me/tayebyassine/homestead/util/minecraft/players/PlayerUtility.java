@@ -47,6 +47,10 @@ public final class PlayerUtility {
 
     /**
      * Teleport a player to a chunk safely, thread-safe for Folia.
+     *
+     * @param player the player
+     * @param chunk the chunk
+     * @param after the after
      */
     public static void teleportPlayerToChunkSafely(Player player, RegionChunk chunk, @Nullable Runnable after) {
         if (chunk == null) return;
@@ -74,6 +78,9 @@ public final class PlayerUtility {
 
     /**
      * Teleports the player to the center of the given chunk.
+     *
+     * @param player the player
+     * @param chunk the chunk
      */
     public static void teleportPlayerToChunk(Player player, Chunk chunk) {
         Location location = ChunkUtility.getLocation(player, chunk);
@@ -84,6 +91,9 @@ public final class PlayerUtility {
     /**
      * Teleports the player to the given location, using the async API on Folia and the synchronous API on
      * Spigot/PaperMC.
+     *
+     * @param player the player
+     * @param location the location
      */
     public static void teleportPlayer(Player player, Location location) {
         if (location == null) return;
@@ -98,6 +108,9 @@ public final class PlayerUtility {
     /**
      * Returns whether the player is considered a Homestead operator
      * (OP or holding the {@code homestead.operator} permission).
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean isOperator(Player player) {
         if (player.isOp()) return true;
@@ -106,6 +119,9 @@ public final class PlayerUtility {
 
     /**
      * Returns {@code true} if the offline player is an OP.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean isOperator(OfflinePlayer player) {
         return player.isOp();
@@ -114,6 +130,12 @@ public final class PlayerUtility {
     /**
      * Resolves a player flag for a region by delegating to
      * {@link #hasPermissionFlag(long, Player, PlayerFlag, boolean)}.
+     *
+     * @param region the region
+     * @param player the player
+     * @param flag the flag
+     * @param notify the notify
+     * @return the result
      */
     public static boolean hasPermissionFlag(Region region, Player player, PlayerFlag flag, boolean notify) {
         return hasPermissionFlag(region.getUniqueId(), player, flag, notify);
@@ -121,6 +143,12 @@ public final class PlayerUtility {
 
     /**
      * Checks whether the given player has the specified player flag in the target region.
+     *
+     * @param regionId the region id
+     * @param player the player
+     * @param flag the flag
+     * @param notify the notify
+     * @return the result
      */
     public static boolean hasPermissionFlag(long regionId, Player player, PlayerFlag flag, boolean notify) {
         Region region = RegionManager.findRegion(regionId);
@@ -158,6 +186,13 @@ public final class PlayerUtility {
     /**
      * Resolves a player flag inside a sub-area, falling back to the parent region when the sub-area does
      * not exist.
+     *
+     * @param region the region
+     * @param subArea the sub area
+     * @param player the player
+     * @param flag the flag
+     * @param notify the notify
+     * @return the result
      */
     public static boolean hasPermissionFlag(Region region, SubArea subArea,
                                             Player player, PlayerFlag flag, boolean notify) {
@@ -221,6 +256,12 @@ public final class PlayerUtility {
     /**
      * Resolves a control flag for a region by delegating to
      * {@link #hasControlPermissionFlag(long, Player, ControlFlag, boolean)}.
+     *
+     * @param region the region
+     * @param player the player
+     * @param flag the flag
+     * @param notify the notify
+     * @return the result
      */
     public static boolean hasControlPermissionFlag(Region region, Player player, ControlFlag flag, boolean notify) {
         return hasControlPermissionFlag(region.getUniqueId(), player, flag, notify);
@@ -228,6 +269,12 @@ public final class PlayerUtility {
 
     /**
      * Checks whether the player has the given {@link ControlFlag} in the region.
+     *
+     * @param regionId the region id
+     * @param player the player
+     * @param flag the flag
+     * @param notify the notify
+     * @return the result
      */
     public static boolean hasControlPermissionFlag(long regionId, Player player, ControlFlag flag, boolean notify) {
         Region region = RegionManager.findRegion(regionId);
@@ -279,6 +326,9 @@ public final class PlayerUtility {
     /**
      * Returns the player's primary permission group, or {@code null} when the limits method is not
      * {@link LimitMethod#GROUPS} or no permissions provider is available.
+     *
+     * @param player the player
+     * @return the player group
      */
     public static String getPlayerGroup(OfflinePlayer player) {
         if (Limits.getLimitsMethod() != LimitMethod.GROUPS) return null;
@@ -300,6 +350,10 @@ public final class PlayerUtility {
 
     /**
      * Returns {@code true} if both players share the same {@link UUID}.
+     *
+     * @param p1 the p1
+     * @param p2 the p2
+     * @return the result
      */
     public static boolean equals(OfflinePlayer p1, OfflinePlayer p2) {
         return p1.getUniqueId().equals(p2.getUniqueId());

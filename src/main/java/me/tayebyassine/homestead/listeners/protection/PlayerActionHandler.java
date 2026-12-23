@@ -72,6 +72,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
     /**
      * Handles most player interactions with blocks and placeable items in (claimed) chunks.
+     *
+     * @param event the event
      */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteract(PlayerInteractEvent event) {
@@ -164,6 +166,11 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /**
      * Returns whether a block without a check of its own reacts to this click. Where it does not, the item in
      * hand is used on it, and that has its own events.
+     *
+     * @param block the block
+     * @param item the item
+     * @param player the player
+     * @return the result
      */
     private boolean reactsToClick(Block block, ItemStack item, Player player) {
         Material type = block.getType();
@@ -195,6 +202,9 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
 
     /**
      * Checks a click on a block that has no check of its own, in claims only.
+     *
+     * @param event the event
+     * @param block the block
      */
     private void checkOtherBlock(PlayerInteractEvent event, Block block) {
         Player player = event.getPlayer();
@@ -476,6 +486,11 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /**
      * Checks in claims who or what may damage a vehicle. Without an attacker only explosions are checked:
      * cactus and lava are part of the land the vehicle is in.
+     *
+     * @param vehicle the vehicle
+     * @param attacker the attacker
+     * @param source the source
+     * @param cancel the cancel
      */
     private void checkVehicleDamage(Vehicle vehicle, Entity attacker, Supplier<DamageSource> source, Runnable cancel) {
         Location location = vehicle.getLocation();

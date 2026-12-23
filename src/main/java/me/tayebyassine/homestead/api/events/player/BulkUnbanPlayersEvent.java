@@ -13,6 +13,10 @@ public class BulkUnbanPlayersEvent extends me.tayebyassine.homestead.api.events.
 
     /* Creates the bulk unban players event. */
     public BulkUnbanPlayersEvent(@NotNull Region region) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
         this.region = region;
     }
 

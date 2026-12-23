@@ -23,6 +23,8 @@ public final class ItemTransportingEntityValidateTargetListener implements Liste
     /**
      * Returns {@code true} if the Paper {@code ItemTransportingEntityValidateTargetEvent} is available on
      * the server.
+     *
+     * @return the result
      */
     public static boolean isClassFound() {
         try {

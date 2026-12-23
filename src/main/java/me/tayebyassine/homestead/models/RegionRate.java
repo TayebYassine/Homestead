@@ -24,15 +24,38 @@ public final class RegionRate {
 
     /**
      * Creates a rating from a Bukkit player.
+     *
+     * @param regionId the region id
+     * @param player the player
+     * @param rate the rate
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionRate(long regionId, OfflinePlayer player, int rate) {
-        this(regionId, player.getUniqueId(), rate, System.currentTimeMillis());
+    public RegionRate(long regionId, @NotNull OfflinePlayer player, int rate) {
+        this(regionId, checkParam(player, "player").getUniqueId(), rate, System.currentTimeMillis());
+    }
+
+    /* Checks that a value is not null and returns it. */
+    private static <T> T checkParam(T value, String name) {
+        if (value == null) {
+            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
+        }
+        return value;
     }
 
     /**
      * Creates a rating with a generated snowflake ID.
+     *
+     * @param regionId the region id
+     * @param playerId the player id
+     * @param rate the rate
+     * @param ratedAt the rated at
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionRate(long regionId, UUID playerId, int rate, long ratedAt) {
+    public RegionRate(long regionId, @NotNull UUID playerId, int rate, long ratedAt) {
+        if (playerId == null) {
+            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
+        }
+
         this.id = Homestead.getSnowflake().nextId();
         this.regionId = regionId;
         this.playerId = playerId;
@@ -42,8 +65,19 @@ public final class RegionRate {
 
     /**
      * Creates a rating from pre-existing data (deserialization).
+     *
+     * @param id the id
+     * @param regionId the region id
+     * @param playerId the player id
+     * @param rate the rate
+     * @param ratedAt the rated at
+     * @throws IllegalArgumentException if a parameter is null
      */
-    public RegionRate(long id, long regionId, UUID playerId, int rate, long ratedAt) {
+    public RegionRate(long id, long regionId, @NotNull UUID playerId, int rate, long ratedAt) {
+        if (playerId == null) {
+            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
+        }
+
         this.id = id;
         this.regionId = regionId;
         this.playerId = playerId;
@@ -53,6 +87,8 @@ public final class RegionRate {
 
     /**
      * Returns the unique snowflake ID.
+     *
+     * @return the unique id
      */
     public long getUniqueId() {
         return id;
@@ -60,6 +96,8 @@ public final class RegionRate {
 
     /**
      * Returns the region ID.
+     *
+     * @return the region id
      */
     public long getRegionId() {
         return regionId;
@@ -67,6 +105,8 @@ public final class RegionRate {
 
     /**
      * Sets the region ID.
+     *
+     * @param regionId the region id
      */
     public void setRegionId(long regionId) {
         this.regionId = regionId;
@@ -75,6 +115,8 @@ public final class RegionRate {
 
     /**
      * Returns the parent region from the cache.
+     *
+     * @return the region
      */
     public @Nullable Region getRegion() {
         return RegionManager.findRegion(regionId);
@@ -82,6 +124,8 @@ public final class RegionRate {
 
     /**
      * Returns the parent region's name safely.
+     *
+     * @return the region name
      */
     public @NotNull String getRegionName() {
         Region region = getRegion();
@@ -91,6 +135,8 @@ public final class RegionRate {
 
     /**
      * Returns the rating player's UUID.
+     *
+     * @return the player id
      */
     public @NotNull UUID getPlayerId() {
         return playerId;
@@ -98,14 +144,23 @@ public final class RegionRate {
 
     /**
      * Sets the rating player's UUID.
+     *
+     * @param playerId the player id
+     * @throws IllegalArgumentException if a parameter is null
      */
     public void setPlayerId(@NotNull UUID playerId) {
+        if (playerId == null) {
+            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
+        }
+
         this.playerId = playerId;
         update();
     }
 
     /**
      * Returns the rating player as an offline player.
+     *
+     * @return the player
      */
     public @Nullable OfflinePlayer getPlayer() {
         if (INSTANCE == null) return null;
@@ -115,14 +170,23 @@ public final class RegionRate {
 
     /**
      * Sets the rating player.
+     *
+     * @param player the player
+     * @throws IllegalArgumentException if a parameter is null
      */
     public void setPlayer(@NotNull OfflinePlayer player) {
+        if (player == null) {
+            throw new IllegalArgumentException("Parameter 'player' must not be null.");
+        }
+
         this.playerId = player.getUniqueId();
         update();
     }
 
     /**
      * Returns the rating player's name safely.
+     *
+     * @return the player name
      */
     public @NotNull String getPlayerName() {
         OfflinePlayer player = getPlayer();
@@ -132,6 +196,8 @@ public final class RegionRate {
 
     /**
      * Returns the rating value.
+     *
+     * @return the rate
      */
     public int getRate() {
         return rate;
@@ -139,6 +205,8 @@ public final class RegionRate {
 
     /**
      * Sets the rating value.
+     *
+     * @param rate the rate
      */
     public void setRate(int rate) {
         this.rate = rate;
@@ -147,6 +215,8 @@ public final class RegionRate {
 
     /**
      * Returns the rating timestamp.
+     *
+     * @return the rated at
      */
     public long getRatedAt() {
         return ratedAt;
@@ -154,6 +224,8 @@ public final class RegionRate {
 
     /**
      * Sets the rating timestamp.
+     *
+     * @param ratedAt the rated at
      */
     public void setRatedAt(long ratedAt) {
         this.ratedAt = ratedAt;

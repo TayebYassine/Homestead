@@ -9,6 +9,8 @@ public final class TaskHandle {
 
     /**
      * Wraps a {@link BukkitTask} or a Folia {@link io.papermc.paper.threadedregions.scheduler.ScheduledTask}.
+     *
+     * @param task the task
      */
     public TaskHandle(Object task) {
         this.task = task;

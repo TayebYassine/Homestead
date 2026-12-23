@@ -103,6 +103,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Returns the snowflake ID generator used for unique region, chunk, and sub-area identifiers.
+     *
+     * @return the snowflake
      */
     public static SnowflakeGenerator getSnowflake() {
         return SnowflakeHolder.INSTANCE;
@@ -110,6 +112,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Returns the current plugin version string.
+     *
+     * @return the version
      */
     public static String getVersion() {
         return VERSION;
@@ -117,6 +121,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Whether this build is a snapshot (pre-release) version.
+     *
+     * @return the result
      */
     public static boolean isSnapshot() {
         return SNAPSHOT;
@@ -124,6 +130,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Returns the singleton plugin instance.
+     *
+     * @return the instance
      */
     public static Homestead getInstance() {
         return INSTANCE;
@@ -132,6 +140,8 @@ public class Homestead extends JavaPlugin {
     /**
      * Detect whether the server software is Folia by checking for the {@code RegionizedServer} class at
      * runtime.
+     *
+     * @return the result
      */
     public static boolean checkSoftwareIfFolia() {
         try {
@@ -144,6 +154,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Whether the server is running on Folia.
+     *
+     * @return the result
      */
     public static boolean isFolia() {
         return IS_FOLIA;
@@ -152,6 +164,8 @@ public class Homestead extends JavaPlugin {
     /**
      * Detect whether the server software is Paper by checking for the {@code Configuration} class at
      * runtime.
+     *
+     * @return the result
      */
     public static boolean checkSoftwareIfPaper() {
         try {
@@ -164,6 +178,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Whether the server is running on Paper.
+     *
+     * @return the result
      */
     public static boolean isPaper() {
         return IS_PAPER;
@@ -171,6 +187,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Fire an {@link APIEvent} synchronously and forward it to the Discord webhook if configured.
+     *
+     * @param event the event
      */
     public static void callEvent(APIEvent event) {
         Homestead.getInstance().runSyncTask(() -> Bukkit.getPluginManager().callEvent(event));
@@ -572,6 +590,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Registers a single Bukkit event listener.
+     *
+     * @param listener the listener
      */
     private void registerEvent(Listener listener) {
         try {
@@ -613,6 +633,10 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a task on the region thread that owns the given player.
+     *
+     * @param player the player
+     * @param callable the callable
+     * @return the result
      */
     public TaskHandle runPlayerTask(Player player, Runnable callable) {
         if (isFolia()) {
@@ -624,6 +648,11 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a task on the region thread that owns the given player after a delay.
+     *
+     * @param player the player
+     * @param callable the callable
+     * @param delay the delay
+     * @return the result
      */
     public TaskHandle runPlayerTaskLater(Player player, Runnable callable, int delay) {
         if (isFolia()) {
@@ -637,6 +666,12 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a repeating task on the region thread that owns the given player.
+     *
+     * @param player the player
+     * @param callable the callable
+     * @param delay the delay
+     * @param period the period
+     * @return the result
      */
     public TaskHandle runPlayerTaskTimer(Player player, Runnable callable, long delay, long period) {
         if (isFolia()) {
@@ -648,6 +683,9 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a task synchronously on the main thread.
+     *
+     * @param callable the callable
+     * @return the result
      */
     public TaskHandle runSyncTask(Runnable callable) {
         if (isFolia()) {
@@ -659,6 +697,10 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a task synchronously after a delay.
+     *
+     * @param callable the callable
+     * @param delay the delay
+     * @return the result
      */
     public TaskHandle runSyncTaskLater(Runnable callable, int delay) {
         if (isFolia()) {
@@ -673,6 +715,10 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a repeating task synchronously with interval in ticks.
+     *
+     * @param callable the callable
+     * @param ticks the ticks
+     * @return the result
      */
     public TaskHandle runSyncTimerTask(Runnable callable, long ticks) {
         if (isFolia()) {
@@ -685,6 +731,9 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a task asynchronously.
+     *
+     * @param callable the callable
+     * @return the result
      */
     public TaskHandle runAsyncTask(Runnable callable) {
         if (isFolia()) {
@@ -696,6 +745,10 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a task asynchronously after a delay.
+     *
+     * @param callable the callable
+     * @param delay the delay
+     * @return the result
      */
     public TaskHandle runAsyncTaskLater(Runnable callable, int delay) {
         if (isFolia()) {
@@ -709,6 +762,10 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a repeating task asynchronously with interval in seconds.
+     *
+     * @param callable the callable
+     * @param interval the interval
+     * @return the result
      */
     public TaskHandle runAsyncTimerTask(Runnable callable, int interval) {
         if (isFolia()) {
@@ -722,6 +779,11 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a repeating task asynchronously with a delay and interval in seconds.
+     *
+     * @param callable the callable
+     * @param delay the delay
+     * @param interval the interval
+     * @return the result
      */
     public TaskHandle runAsyncTimerTask(Runnable callable, int delay, int interval) {
         if (isFolia()) {
@@ -736,6 +798,10 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a task on the region thread that owns the given location.
+     *
+     * @param location the location
+     * @param callable the callable
+     * @return the result
      */
     public TaskHandle runLocationTask(Location location, Runnable callable) {
         if (isFolia()) {
@@ -747,6 +813,12 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Runs a repeating task on the region thread that owns the given location.
+     *
+     * @param location the location
+     * @param callable the callable
+     * @param delay the delay
+     * @param period the period
+     * @return the result
      */
     public TaskHandle runLocationTaskTimer(Location location, Runnable callable, long delay, long period) {
         if (isFolia()) {
@@ -758,6 +830,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Returns a list of all offline players (including those who have never logged in).
+     *
+     * @return the offline players sync
      */
     public List<OfflinePlayer> getOfflinePlayersSync() {
         OfflinePlayer[] offlinePlayers = Bukkit.getOfflinePlayers();
@@ -767,6 +841,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Returns a list of all currently online players.
+     *
+     * @return the online players sync
      */
     public List<Player> getOnlinePlayersSync() {
         return new ArrayList<>(Bukkit.getOnlinePlayers());
@@ -774,6 +850,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Returns the names of all offline players synchronously.
+     *
+     * @return the offline player names sync
      */
     public List<String> getOfflinePlayerNamesSync() {
         return Homestead.getInstance().getOfflinePlayersSync().stream()
@@ -783,6 +861,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Returns the names of all currently online players synchronously.
+     *
+     * @return the online player names sync
      */
     public List<String> getOnlinePlayerNamesSync() {
         return Homestead.getInstance().getOnlinePlayersSync().stream()
@@ -793,6 +873,9 @@ public class Homestead extends JavaPlugin {
     /**
      * Look up an offline player by UUID, using a safe method that checks online players first, then the
      * offline cache.
+     *
+     * @param playerId the player id
+     * @return the offline player sync
      */
     public @Nullable OfflinePlayer getOfflinePlayerSync(UUID playerId) {
         Player onlinePlayer = Bukkit.getPlayer(playerId);
@@ -809,6 +892,9 @@ public class Homestead extends JavaPlugin {
     /**
      * Look up an offline player by name, using a safe method that checks online players, the cached player
      * list, and a full scan.
+     *
+     * @param playerName the player name
+     * @return the offline player sync
      */
     public @Nullable OfflinePlayer getOfflinePlayerSync(String playerName) {
         Player onlinePlayer = Bukkit.getPlayer(playerName);
@@ -840,6 +926,8 @@ public class Homestead extends JavaPlugin {
 
     /**
      * Log the given throwable and then disable the plugin instance.
+     *
+     * @param e the e
      */
     public void endInstance(Throwable e) {
         Logger.error(e);

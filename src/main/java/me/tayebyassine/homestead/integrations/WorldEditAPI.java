@@ -16,6 +16,8 @@ public final class WorldEditAPI {
      * Regenerate chunks with WorldEdit API.
      *
      * @deprecated Use {@link FastAsyncWorldEditAPI} instead.
+     * @param world the world
+     * @param chunk the chunk
      */
     @Deprecated
     public static void regenerateChunk(World world, Chunk chunk) {
@@ -26,6 +28,9 @@ public final class WorldEditAPI {
      * Regenerate chunks with WorldEdit API.
      *
      * @deprecated Use {@link FastAsyncWorldEditAPI} instead.
+     * @param world the world
+     * @param chunkX the chunk x
+     * @param chunkZ the chunk z
      */
     @Deprecated
     public static void regenerateChunk(World world, int chunkX, int chunkZ) {

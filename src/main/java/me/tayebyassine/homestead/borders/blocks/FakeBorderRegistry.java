@@ -29,6 +29,8 @@ public final class FakeBorderRegistry {
 
     /**
      * Registers a fake border block for a specific viewer and region.
+     *
+     * @param block the block
      */
     public static void add(FakeBorderBlock block) {
         REGION_MAP.computeIfAbsent(block.regionId(), k -> ConcurrentHashMap.newKeySet())
@@ -38,6 +40,9 @@ public final class FakeBorderRegistry {
 
     /**
      * Retrieves all fake border blocks for a given region.
+     *
+     * @param region the region
+     * @return the region blocks
      */
     public static Set<FakeBorderBlock> getRegionBlocks(Region region) {
         return getRegionBlocks(region.getUniqueId());
@@ -45,6 +50,9 @@ public final class FakeBorderRegistry {
 
     /**
      * Retrieves all fake border blocks for a given region.
+     *
+     * @param regionId the region id
+     * @return the region blocks
      */
     public static Set<FakeBorderBlock> getRegionBlocks(long regionId) {
         Set<FakeBorderBlock> blocks = REGION_MAP.get(regionId);
@@ -53,6 +61,9 @@ public final class FakeBorderRegistry {
 
     /**
      * Retrieves the fake border block at a specific location.
+     *
+     * @param loc the loc
+     * @return the by location
      */
     public static FakeBorderBlock getByLocation(Location loc) {
         return LOCATION_MAP.get(loc);
@@ -61,6 +72,9 @@ public final class FakeBorderRegistry {
     /**
      * Removes all fake border blocks for a region and sends block restoration packets to the associated
      * viewers.
+     *
+     * @param region the region
+     * @return the result
      */
     public static Set<FakeBorderBlock> removeRegion(Region region) {
         return removeRegion(region.getUniqueId());
@@ -69,6 +83,9 @@ public final class FakeBorderRegistry {
     /**
      * Removes all fake border blocks for a region and sends block restoration packets to the associated
      * viewers.
+     *
+     * @param regionId the region id
+     * @return the result
      */
     public static Set<FakeBorderBlock> removeRegion(long regionId) {
         Set<FakeBorderBlock> set = REGION_MAP.remove(regionId);
@@ -80,6 +97,9 @@ public final class FakeBorderRegistry {
 
     /**
      * Removes a specific fake border block for a viewer.
+     *
+     * @param block the block
+     * @return the result
      */
     public static boolean remove(FakeBorderBlock block) {
         boolean removed = LOCATION_MAP.remove(block.loc(), block);
@@ -105,6 +125,9 @@ public final class FakeBorderRegistry {
 
     /**
      * Retrieves all fake border blocks for a specific viewer across all regions.
+     *
+     * @param viewerId the viewer id
+     * @return the viewer blocks
      */
     public static List<FakeBorderBlock> getViewerBlocks(UUID viewerId) {
         List<FakeBorderBlock> result = new ArrayList<>();
@@ -116,6 +139,12 @@ public final class FakeBorderRegistry {
 
     /**
      * Record representing a fake border block shown to a specific viewer.
+     *
+     * @param loc the loc
+     * @param originalData the original data
+     * @param regionId the region id
+     * @param viewerId the viewer id
+     * @return the result
      */
     public record FakeBorderBlock(
             Location loc,
@@ -125,6 +154,8 @@ public final class FakeBorderRegistry {
     ) {
         /**
          * Creates a location copy to prevent external modification.
+         *
+         * @return the result
          */
         public Location loc() {
             return loc.clone();

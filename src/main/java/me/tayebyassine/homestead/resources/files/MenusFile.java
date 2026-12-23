@@ -25,6 +25,9 @@ public final class MenusFile extends ResourceFile {
 
     /**
      * Returns the title for the given menu key.
+     *
+     * @param menuKey the menu key
+     * @return the menu title
      */
     public String getMenuTitle(String menuKey) {
         return getString("menus." + menuKey + ".title", menuKey);
@@ -32,6 +35,10 @@ public final class MenusFile extends ResourceFile {
 
     /**
      * Returns the display name for a per-menu button.
+     *
+     * @param menuKey the menu key
+     * @param buttonId the button id
+     * @return the menu button name
      */
     public String getMenuButtonName(String menuKey, int buttonId) {
         return getString("menus." + menuKey + ".buttons." + buttonId + ".name", "UNDEFINED");
@@ -39,6 +46,10 @@ public final class MenusFile extends ResourceFile {
 
     /**
      * Returns the lore lines for a per-menu button.
+     *
+     * @param menuKey the menu key
+     * @param buttonId the button id
+     * @return the menu button lore
      */
     public List<String> getMenuButtonLore(String menuKey, int buttonId) {
         return getStringList("menus." + menuKey + ".buttons." + buttonId + ".lore");
@@ -46,6 +57,10 @@ public final class MenusFile extends ResourceFile {
 
     /**
      * Returns the material type string for a per-menu button.
+     *
+     * @param menuKey the menu key
+     * @param buttonId the button id
+     * @return the menu button type
      */
     public String getMenuButtonType(String menuKey, int buttonId) {
         return getString("menus." + menuKey + ".buttons." + buttonId + ".type", "BARRIER");
@@ -53,6 +68,9 @@ public final class MenusFile extends ResourceFile {
 
     /**
      * Returns the display name for a named default button (e.g.
+     *
+     * @param name the name
+     * @return the default button name
      */
     public String getDefaultButtonName(String name) {
         return getString("defaults." + name + ".name", "UNDEFINED");
@@ -60,6 +78,9 @@ public final class MenusFile extends ResourceFile {
 
     /**
      * Returns the lore lines for a named default button.
+     *
+     * @param name the name
+     * @return the default button lore
      */
     public List<String> getDefaultButtonLore(String name) {
         return getStringList("defaults." + name + ".lore");
@@ -67,6 +88,9 @@ public final class MenusFile extends ResourceFile {
 
     /**
      * Returns the material type string for a named default button.
+     *
+     * @param name the name
+     * @return the default button type
      */
     public String getDefaultButtonType(String name) {
         return getString("defaults." + name + ".type", "BARRIER");
@@ -74,6 +98,9 @@ public final class MenusFile extends ResourceFile {
 
     /**
      * Checks whether a menu section exists for the given key.
+     *
+     * @param menuKey the menu key
+     * @return the result
      */
     public boolean hasMenu(String menuKey) {
         return getConfig().isConfigurationSection("menus." + menuKey);
@@ -81,6 +108,8 @@ public final class MenusFile extends ResourceFile {
 
     /**
      * Returns all menu keys defined in the {@code menus} section.
+     *
+     * @return the menu keys
      */
     public List<String> getMenuKeys() {
         if (!getConfig().isConfigurationSection("menus")) {

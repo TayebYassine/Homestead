@@ -66,6 +66,9 @@ public final class PlayerAutoClaimListener implements Listener {
 
     /**
      * Attempts to claim a chunk for the player's region.
+     *
+     * @param player the player
+     * @param chunk the chunk
      */
     private void tryToClaim(Player player, Chunk chunk) {
         long now = System.currentTimeMillis();

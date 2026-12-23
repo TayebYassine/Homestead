@@ -20,6 +20,8 @@ public final class LimitsFile extends ResourceFile {
 
     /**
      * Returns the limit resolution method used by the plugin.
+     *
+     * @return the limits method
      */
     public String getLimitsMethod() {
         return getString("limits.method", "static");
@@ -27,6 +29,10 @@ public final class LimitsFile extends ResourceFile {
 
     /**
      * A player-specific limit override, or {@code null} if the player has no override for this limit.
+     *
+     * @param playerName the player name
+     * @param limitKey the limit key
+     * @return the player limit
      */
     public Object getPlayerLimit(String playerName, String limitKey) {
         return getRaw("player-limits." + playerName + "." + limitKey);
@@ -34,6 +40,10 @@ public final class LimitsFile extends ResourceFile {
 
     /**
      * A static limit value for op or non-op players.
+     *
+     * @param isOp the is op
+     * @param limitKey the limit key
+     * @return the static limit
      */
     public Object getStaticLimit(boolean isOp, String limitKey) {
         String opKey = isOp ? "op" : "non-op";
@@ -42,6 +52,10 @@ public final class LimitsFile extends ResourceFile {
 
     /**
      * A group-based limit value.
+     *
+     * @param group the group
+     * @param limitKey the limit key
+     * @return the group limit
      */
     public Object getGroupLimit(String group, String limitKey) {
         return getRaw("limits.groups." + group + "." + limitKey);
@@ -49,6 +63,8 @@ public final class LimitsFile extends ResourceFile {
 
     /**
      * Returns the ordered list of permission-group priority keys.
+     *
+     * @return the permissions priority
      */
     public List<String> getPermissionsPriority() {
         return getStringList("limits.permissions-priority");
@@ -56,6 +72,8 @@ public final class LimitsFile extends ResourceFile {
 
     /**
      * Returns the set of permission group keys defined in the config.
+     *
+     * @return the permission group keys
      */
     public Set<String> getPermissionGroupKeys() {
         if (getConfig().isConfigurationSection("limits.permissions")) {
@@ -67,6 +85,10 @@ public final class LimitsFile extends ResourceFile {
 
     /**
      * A permission-based limit value for a specific group.
+     *
+     * @param group the group
+     * @param limitKey the limit key
+     * @return the permission limit
      */
     public Object getPermissionLimit(String group, String limitKey) {
         return getRaw("limits.permissions." + group + "." + limitKey);

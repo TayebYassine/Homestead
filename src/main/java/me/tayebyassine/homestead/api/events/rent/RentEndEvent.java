@@ -24,6 +24,18 @@ public class RentEndEvent extends APIEvent implements Cancellable {
 
     /* Creates the rent end event. */
     public RentEndEvent(@NotNull Region region, @Nullable SubArea subArea, @NotNull OfflinePlayer renter, @NotNull SeRent rent) {
+        if (region == null) {
+            throw new IllegalArgumentException("Parameter 'region' must not be null.");
+        }
+
+        if (renter == null) {
+            throw new IllegalArgumentException("Parameter 'renter' must not be null.");
+        }
+
+        if (rent == null) {
+            throw new IllegalArgumentException("Parameter 'rent' must not be null.");
+        }
+
         this.region = region;
         this.subArea = subArea;
         this.renter = renter;

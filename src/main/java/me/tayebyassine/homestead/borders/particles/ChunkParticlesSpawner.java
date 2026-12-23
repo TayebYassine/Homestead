@@ -34,6 +34,8 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Creates a new chunk particles spawner for the given player.
+     *
+     * @param player the player
      */
     public ChunkParticlesSpawner(Player player) {
         if (player == null) {
@@ -48,6 +50,8 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Cancels the active particle task for the given player.
+     *
+     * @param player the player
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
@@ -57,6 +61,9 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Checks if a particle task is currently running for the given player.
+     *
+     * @param player the player
+     * @return the result
      */
     public static boolean isTaskRunning(Player player) {
         return player != null && ACTIVE_TASKS.containsKey(player.getUniqueId());
@@ -64,6 +71,9 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Returns the current task handle for a player, if any.
+     *
+     * @param player the player
+     * @return the task
      */
     public static TaskHandle getTask(Player player) {
         return player != null ? ACTIVE_TASKS.get(player.getUniqueId()) : null;
@@ -86,6 +96,9 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Checks if a region has chunks in the player's current world.
+     *
+     * @param region the region
+     * @return the result
      */
     private boolean isRegionInPlayerWorld(Region region) {
         List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(region);
@@ -95,6 +108,8 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Spawns particles for a specific region asynchronously.
+     *
+     * @param region the region
      */
     private void spawnParticlesForRegionAsync(Region region) {
         region = RegionManager.findRegion(region.getUniqueId());
@@ -131,6 +146,9 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Determines the dust color based on player's relationship to the region.
+     *
+     * @param region the region
+     * @return the result
      */
     private DustOptions resolveDustOptions(Region region) {
         RegionsFile config = Resources.get(ResourceType.Regions);
@@ -147,6 +165,13 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Spawns particles for all four edges of a chunk.
+     *
+     * @param world the world
+     * @param region the region
+     * @param chunkX the chunk x
+     * @param chunkZ the chunk z
+     * @param yOffset the y offset
+     * @param dustOptions the dust options
      */
     private void spawnParticlesForChunk(
             World world, Region region,
@@ -164,6 +189,16 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Checks if a neighboring chunk border should have particles and spawns them.
+     *
+     * @param world the world
+     * @param region the region
+     * @param neighborChunkX the neighbor chunk x
+     * @param neighborChunkZ the neighbor chunk z
+     * @param minX the min x
+     * @param minZ the min z
+     * @param yOffset the y offset
+     * @param dustOptions the dust options
+     * @param direction the direction
      */
     private void checkAndSpawn(
             World world, Region region,
@@ -195,6 +230,12 @@ public final class ChunkParticlesSpawner {
 
     /**
      * Spawns dust particles along a chunk edge.
+     *
+     * @param minX the min x
+     * @param minZ the min z
+     * @param yOffset the y offset
+     * @param dustOptions the dust options
+     * @param direction the direction
      */
     private void spawnEdgeParticles(int minX, int minZ, double yOffset, DustOptions dustOptions, Direction direction) {
         if (direction == Direction.NORTH || direction == Direction.SOUTH) {
