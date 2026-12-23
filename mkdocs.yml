@@ -13,21 +13,15 @@ theme:
   name: material
   favicon: assets/favicon.ico
   logo: assets/logo.png
+  font:
+    text: Inter
+    code: JetBrains Mono
   icon:
     repo: fontawesome/brands/github
   palette:
-    - scheme: default
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
     - scheme: slate
       primary: black
-      accent: indigo
-      toggle:
-        icon: material/brightness-4
-        name: Switch to light mode
+      accent: white
   features:
     - navigation.instant.progress
     - navigation.tracking
