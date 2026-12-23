@@ -578,7 +578,6 @@ public class PaginationMenu implements Listener {
      * @param index the index
      * @param items the items
      * @param instance the instance
-     * @return the result
      */
     public record ClickContext(InventoryClickEvent event, int index, List<ItemStack> items, PaginationMenu instance) {
     }

@@ -486,7 +486,6 @@ public final class SelectedAreaGlowSpawner {
      * @param z the z
      * @param color the color
      * @param blockData the block data
-     * @return the result
      */
     private record MarkerData(double x, double y, double z, Color color, BlockData blockData) {
     }

@@ -1616,7 +1616,6 @@ public final class Database {
      *
      * @param text   the stored text
      * @param parsed the text of the rent that was read
-     * @return the result
      */
     private record UnresolvedRent(String text, String parsed) {
     }

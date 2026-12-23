@@ -45,7 +45,6 @@ public final class UpdateChecker {
      * @param current the current
      * @param latest the latest
      * @param errored the errored
-     * @return the result
      */
     public record FetchedUpdateData(String current, String latest, boolean errored) {
     }

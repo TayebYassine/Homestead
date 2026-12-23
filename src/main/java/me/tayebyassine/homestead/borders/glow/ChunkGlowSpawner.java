@@ -591,7 +591,6 @@ public final class ChunkGlowSpawner {
      *
      * @param x the x
      * @param z the z
-     * @return the result
      */
     private record CornerKey(int x, int z) {
         /* Checks whether this object equals another one. */
@@ -615,7 +614,6 @@ public final class ChunkGlowSpawner {
      * @param minX the min x
      * @param minZ the min z
      * @param direction the direction
-     * @return the result
      */
     private record Edge(int minX, int minZ, Direction direction) {
         /* Checks whether this object equals another one. */
@@ -637,7 +635,6 @@ public final class ChunkGlowSpawner {
      *
      * @param x the x
      * @param z the z
-     * @return the result
      */
     private record Corner(int x, int z) {
     }
@@ -651,7 +648,6 @@ public final class ChunkGlowSpawner {
      * @param z the z
      * @param color the color
      * @param blockData the block data
-     * @return the result
      */
     private record MarkerData(double x, double y, double z, Color color, BlockData blockData) {
     }

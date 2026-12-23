@@ -144,7 +144,6 @@ public final class FakeBorderRegistry {
      * @param originalData the original data
      * @param regionId the region id
      * @param viewerId the viewer id
-     * @return the result
      */
     public record FakeBorderBlock(
             Location loc,
