@@ -2,7 +2,7 @@
 
 **Homestead** is an open-source land-claiming plugin for Minecraft, designed to give players full control over their land with multiple configurations and customizations.
 
-The plugin offers more than 75 flags, allowing players to set specific permissions per player action or manipulate the environment of the land. Homestead provides the tools for a secure and customized experience for everyone.
+The plugin offers more than 75 flags, letting players set specific permissions for each player action or manipulate the land's environment. Homestead provides the tools for a secure and customized experience for everyone.
 
 ---
 
