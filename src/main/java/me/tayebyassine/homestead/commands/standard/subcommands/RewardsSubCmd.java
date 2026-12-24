@@ -3,7 +3,7 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.region.Rewards;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -38,7 +38,7 @@ public final class RewardsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.rewards.1");

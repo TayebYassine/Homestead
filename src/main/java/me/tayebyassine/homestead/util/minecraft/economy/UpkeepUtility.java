@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.util.minecraft.economy;
 
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -23,7 +23,7 @@ public final class UpkeepUtility {
     }
 
     /* Returns the amount to pay. */
-    public static double getAmountToPay(Region region) {
+    public static double getAmountToPay(Land region) {
         double amountPerChunk = Resources.<RegionsFile>get(ResourceType.Regions).getUpkeepPerChunk();
 
         double price = amountPerChunk * ChunkManager.getChunksOfRegion(region).size();
@@ -33,7 +33,7 @@ public final class UpkeepUtility {
     }
 
     /* Returns the chunks to remove. */
-    public static int getChunksToRemove(Region region) {
+    public static int getChunksToRemove(Land region) {
         if (region.getBank() >= getAmountToPay(region)) {
             return 0;
         }

@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.ListUtils;
@@ -26,11 +26,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * Paginated list of all regions visible to the player.
  */
 public final class AllRegionsMenu {
-    private static final String MENU_KEY = "regions";
+    private static final String MENU_KEY = "lands";
     private static final Set<UUID> ADMIN_SHOW_ALL = ConcurrentHashMap.newKeySet();
 
-    private final List<Region> REGIONS_ADMIN;
-    private List<Region> regions = new ArrayList<>();
+    private final List<Land> REGIONS_ADMIN;
+    private List<Land> regions = new ArrayList<>();
 
     /* Creates the menu that lists all regions. */
     public AllRegionsMenu(Player player) {
@@ -78,7 +78,7 @@ public final class AllRegionsMenu {
 
         if (index < 0 || index >= regions.size()) return;
 
-        Region region = regions.get(index);
+        Land region = regions.get(index);
 
         if (context.event().isShiftClick() && context.event().isRightClick()) {
             handleInfo(clicker, menuPlayer, region);
@@ -92,7 +92,7 @@ public final class AllRegionsMenu {
     }
 
     /* Handles the info action. */
-    private void handleInfo(Player clicker, Player menuPlayer, Region region) {
+    private void handleInfo(Player clicker, Player menuPlayer, Land region) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             menuPlayer.closeInventory();
             return;
@@ -101,7 +101,7 @@ public final class AllRegionsMenu {
     }
 
     /* Handles the teleport action. */
-    private void handleTeleport(Player clicker, Player menuPlayer, Region region, PaginationMenu.ClickContext context) {
+    private void handleTeleport(Player clicker, Player menuPlayer, Land region, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             menuPlayer.closeInventory();
             return;
@@ -135,7 +135,7 @@ public final class AllRegionsMenu {
     }
 
     /* Handles the select target action. */
-    private void handleSelectTarget(Player clicker, Player menuPlayer, Region region, PaginationMenu.ClickContext context) {
+    private void handleSelectTarget(Player clicker, Player menuPlayer, Land region, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             menuPlayer.closeInventory();
             return;
@@ -146,7 +146,7 @@ public final class AllRegionsMenu {
             return;
         }
 
-        Region current = TargetRegionSession.getRegion(clicker);
+        Land current = TargetRegionSession.getLand(clicker);
         if (current != null && current.getUniqueId() == region.getUniqueId()) return;
 
         TargetRegionSession.newSession(clicker, region);
@@ -158,7 +158,7 @@ public final class AllRegionsMenu {
     }
 
     /* Handles the open menu action. */
-    private void handleOpenMenu(Player clicker, Player menuPlayer, Region region) {
+    private void handleOpenMenu(Player clicker, Player menuPlayer, Land region) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             menuPlayer.closeInventory();
             return;
@@ -173,10 +173,10 @@ public final class AllRegionsMenu {
     }
 
     /* Computes the region list. */
-    private List<Region> computeRegionList(Player player) {
+    private List<Land> computeRegionList(Player player) {
         if (isShowAllEnabled(player)) return REGIONS_ADMIN;
 
-        List<Region> list = new ArrayList<>();
+        List<Land> list = new ArrayList<>();
         list.addAll(RegionManager.getRegionsOwnedByPlayer(player));
         list.addAll(RegionManager.getRegionsHasPlayerAsMember(player));
         return ListUtils.removeDuplications(list);
@@ -190,9 +190,9 @@ public final class AllRegionsMenu {
             items.add(isShowAllEnabled(player) ? MenuButtons.getButton(MENU_KEY, 2) : MenuButtons.getButton(MENU_KEY, 3));
         }
 
-        Region targetRegion = TargetRegionSession.getRegion(player);
+        Land targetRegion = TargetRegionSession.getLand(player);
 
-        for (Region region : regions) {
+        for (Land region : regions) {
             Placeholder placeholder = new Placeholder()
                     .add("{region}", region.getName())
                     .add("{region-displayname}", region.getDisplayName())

@@ -14,7 +14,7 @@ import me.tayebyassine.homestead.listeners.selection.SelectionToolListener.Selec
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -78,7 +78,7 @@ public final class ClaimCommand extends CommandBuilder {
 
     /* Claims the chunks inside the current selection. */
     private boolean claimWithSelection(Player player, Selection session) {
-        Region region = getOrCreateRegion(player);
+        Land region = getOrCreateRegion(player);
         if (region == null) {
             return true;
         }
@@ -190,7 +190,7 @@ public final class ClaimCommand extends CommandBuilder {
             }
         }
 
-        Region region = getOrCreateRegion(player);
+        Land region = getOrCreateRegion(player);
         if (region == null) {
             return true;
         }
@@ -209,7 +209,7 @@ public final class ClaimCommand extends CommandBuilder {
     }
 
     /* Checks whether the claim fits the limit. */
-    private boolean fitsInLimit(Player player, Region region, long count) {
+    private boolean fitsInLimit(Player player, Land region, long count) {
         int maxChunks = Limits.getRegionLimit(region, Limits.LimitType.CHUNKS_PER_REGION);
 
         if (ChunkManager.getChunkCount(region) + count > maxChunks) {
@@ -221,7 +221,7 @@ public final class ClaimCommand extends CommandBuilder {
     }
 
     /* Validates the claim and claims the chunks. */
-    private boolean validateAndClaim(Player player, Region region, List<Chunk> chunksToClaim) {
+    private boolean validateAndClaim(Player player, Land region, List<Chunk> chunksToClaim) {
         ChunkClaimEvent claimEvent = new ChunkClaimEvent(region, chunksToClaim.getFirst());
         Homestead.callEvent(claimEvent);
         if (claimEvent.isCancelled()) return false;
@@ -291,20 +291,20 @@ public final class ClaimCommand extends CommandBuilder {
     }
 
     /* Undoes the chunks claimed so far. */
-    private void rollbackClaimedChunks(Region region, List<Chunk> chunksToClaim, int claimedCount) {
+    private void rollbackClaimedChunks(Land region, List<Chunk> chunksToClaim, int claimedCount) {
         for (int i = 0; i < claimedCount; i++) {
             ChunkManager.undoClaim(region.getUniqueId(), chunksToClaim.get(i));
         }
     }
 
     /* Returns the region, or creates it when missing. */
-    private Region getOrCreateRegion(Player player) {
-        Region region = TargetRegionSession.getRegion(player);
+    private Land getOrCreateRegion(Player player) {
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             if (!RegionManager.getRegionsOwnedByPlayer(player).isEmpty()) {
                 TargetRegionSession.randomizeRegion(player);
-                region = TargetRegionSession.getRegion(player);
+                region = TargetRegionSession.getLand(player);
             } else {
                 if (!player.hasPermission("homestead.actions.regions.create")) {
                     return null;

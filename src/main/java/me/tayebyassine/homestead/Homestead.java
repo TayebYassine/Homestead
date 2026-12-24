@@ -74,18 +74,21 @@ public class Homestead extends JavaPlugin {
     private static final ReentrantLock STORING = new ReentrantLock();
     // After how many seconds a failed export is tried again, then at the interval. Guarded by STORING.
     private static final int[] RETRY_SECONDS = {10, 30};
-    public static RegionCache REGION_CACHE;
-    public static RegionMemberCache MEMBER_CACHE;
-    public static RegionBanCache BAN_CACHE;
-    public static RegionChunkCache CHUNK_CACHE;
-    public static RegionIndexedChunkCache REGION_INDEXED_CHUNK_CACHE;
+    public static LandCache LAND_CACHE;
+    public static LandMemberCache LAND_MEMBER_CACHE;
+    public static LandBanCache LAND_BAN_CACHE;
+    public static LandChunkCache LAND_CHUNK_CACHE;
+    public static LandIndexedChunkCache LAND_INDEXED_CHUNK_CACHE;
     public static PositionIndexedChunkCache POSITION_INDEXED_CHUNK_CACHE;
-    public static RegionInviteCache INVITE_CACHE;
-    public static RegionLogCache LOG_CACHE;
-    public static RegionRateCache RATE_CACHE;
+    public static LandInviteCache LAND_INVITE_CACHE;
+    public static AuditLogsCache AUDIT_LOGS_CACHE;
+    public static LandRateCache LAND_RATE_CACHE;
     public static WarsCache WAR_CACHE;
-    public static SubAreasCache SUBAREA_CACHE;
+    public static SubsetAreasCache SUBSET_AREA_CACHE;
     public static LevelsCache LEVEL_CACHE;
+    public static GroupCache GROUP_CACHE;
+    public static MailsCache MAILS_CACHE;
+    public static LandAreaCache LAND_AREA_CACHE;
     public static volatile Database DATABASE;
     public static Vault VAULT;
     /**
@@ -238,18 +241,21 @@ public class Homestead extends JavaPlugin {
 
         Logger.debug("Debug mode is enabled.");
 
-        Homestead.REGION_CACHE = new RegionCache();
-        Homestead.MEMBER_CACHE = new RegionMemberCache();
-        Homestead.BAN_CACHE = new RegionBanCache();
-        Homestead.CHUNK_CACHE = new RegionChunkCache();
-        Homestead.REGION_INDEXED_CHUNK_CACHE = new RegionIndexedChunkCache();
+        Homestead.LAND_CACHE = new LandCache();
+        Homestead.LAND_MEMBER_CACHE = new LandMemberCache();
+        Homestead.LAND_BAN_CACHE = new LandBanCache();
+        Homestead.LAND_CHUNK_CACHE = new LandChunkCache();
+        Homestead.LAND_INDEXED_CHUNK_CACHE = new LandIndexedChunkCache();
         Homestead.POSITION_INDEXED_CHUNK_CACHE = new PositionIndexedChunkCache();
-        Homestead.INVITE_CACHE = new RegionInviteCache();
-        Homestead.LOG_CACHE = new RegionLogCache();
-        Homestead.RATE_CACHE = new RegionRateCache();
+        Homestead.LAND_INVITE_CACHE = new LandInviteCache();
+        Homestead.AUDIT_LOGS_CACHE = new AuditLogsCache();
+        Homestead.LAND_RATE_CACHE = new LandRateCache();
         Homestead.WAR_CACHE = new WarsCache();
-        Homestead.SUBAREA_CACHE = new SubAreasCache();
+        Homestead.SUBSET_AREA_CACHE = new SubsetAreasCache();
         Homestead.LEVEL_CACHE = new LevelsCache();
+        Homestead.GROUP_CACHE = new GroupCache();
+        Homestead.MAILS_CACHE = new MailsCache();
+        Homestead.LAND_AREA_CACHE = new LandAreaCache();
 
         try {
             Driver provider = Driver.parse(Resources.<ConfigFile>get(ResourceType.Config).getDatabaseProvider());

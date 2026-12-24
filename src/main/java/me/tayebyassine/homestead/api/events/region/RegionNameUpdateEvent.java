@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.api.events.region;
 
 import me.tayebyassine.homestead.api.events.APIEvent;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
@@ -11,12 +11,12 @@ import org.jetbrains.annotations.NotNull;
  */
 public class RegionNameUpdateEvent extends APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Region region;
+    private final Land region;
     private final String oldName;
     private final String newName;
 
     /* Creates the region name update event. */
-    public RegionNameUpdateEvent(@NotNull Region region, @NotNull String oldName, @NotNull String newName) {
+    public RegionNameUpdateEvent(@NotNull Land region, @NotNull String oldName, @NotNull String newName) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -40,7 +40,7 @@ public class RegionNameUpdateEvent extends APIEvent {
     }
 
     /* Returns the region. */
-    public @NotNull Region getRegion() {
+    public @NotNull Land getLand() {
         return region;
     }
 

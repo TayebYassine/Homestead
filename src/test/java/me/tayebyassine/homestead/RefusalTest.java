@@ -3,6 +3,7 @@ package me.tayebyassine.homestead;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.database.Database;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.menus.region.ClaimedChunksMenu;
 import me.tayebyassine.homestead.listeners.player.EntityDeathListener;
@@ -11,8 +12,8 @@ import me.tayebyassine.homestead.listeners.player.PlayerDeathListener;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LevelManager;
 import me.tayebyassine.homestead.managers.WarManager;
-import me.tayebyassine.homestead.models.RegionChunk;
-import me.tayebyassine.homestead.models.War;
+import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LevelsFile;
@@ -119,7 +120,7 @@ class RefusalTest extends LandFixture {
         region.setBank(300);
         PlayerDeathEvent event = die(null);
         told(owner);
-        assertEquals(List.of(10L, 12L), war.getRegionIds());
+        assertEquals(List.of(10L, 12L), war.getLandIds());
         assertNotNull(WarManager.findWar(50));
         assertEquals(300, region.getBank());
         Mockito.verify(event).setKeepInventory(true);
@@ -135,7 +136,7 @@ class RefusalTest extends LandFixture {
 
     @Test
     void aDeathIsNoKill() {
-        Homestead.REGION_CACHE.remove(11L);
+        Homestead.LAND_CACHE.remove(11L);
         War war = new War(50, "w", "w", "", List.of(10L, 12L), 0, 1, War.WagerType.OWNERSHIP, 5, 0, 0, 0);
         Homestead.WAR_CACHE.putOrUpdate(war);
         PlayerDeathEvent event = die(stranger);
@@ -230,7 +231,7 @@ class RefusalTest extends LandFixture {
     }
 
     /** Clicks in the menu of claimed chunks; the change is made later, in a task of the chunk. */
-    private void click(String handler, RegionChunk row, boolean failingLater) throws Exception {
+    private void click(String handler, LandChunk row, boolean failingLater) throws Exception {
         Mockito.doReturn(null).when(Homestead.getInstance()).runPlayerTask(Mockito.any(), Mockito.any());
         Mockito.doAnswer(call -> {
             Database.setExportFailing(failingLater);
@@ -238,7 +239,7 @@ class RefusalTest extends LandFixture {
             return null;
         }).when(Homestead.getInstance()).runLocationTask(Mockito.any(), Mockito.any());
         Method method = ClaimedChunksMenu.class.getDeclaredMethod(handler, Player.class,
-                me.tayebyassine.homestead.models.Region.class, RegionChunk.class, PaginationMenu.ClickContext.class);
+                Land.class, LandChunk.class, PaginationMenu.ClickContext.class);
         method.setAccessible(true);
         method.invoke(Mockito.mock(ClaimedChunksMenu.class, Mockito.CALLS_REAL_METHODS), owner, region, row, Mockito.mock(PaginationMenu.ClickContext.class));
     }
@@ -248,7 +249,7 @@ class RefusalTest extends LandFixture {
         fake(PersistentChunkTicket.class);
         MockedStatic<Limits> limits = fake(Limits.class);
         limits.when(() -> Limits.getRegionLimit(Mockito.any(), Mockito.any())).thenReturn(5);
-        RegionChunk row = ChunkManager.findChunk(WORLD, OWN, 0);
+        LandChunk row = ChunkManager.findChunk(WORLD, OWN, 0);
 
         click("handleToggleForceLoad", row, true);
         told(owner);

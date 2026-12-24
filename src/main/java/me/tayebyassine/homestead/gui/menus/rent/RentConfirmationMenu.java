@@ -6,9 +6,9 @@ import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.SubArea;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.SubsetArea;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -27,7 +27,7 @@ public final class RentConfirmationMenu {
     private static final String MENU_KEY = "rent_confirmation";
 
     /* Creates the rent confirmation menu. */
-    public RentConfirmationMenu(Player player, Region region, SubArea subArea, SeRent rentOffer) {
+    public RentConfirmationMenu(Player player, Land region, SubsetArea subArea, SeRent rentOffer) {
         Placeholder placeholder = new Placeholder()
                 .add("{region}", region.getName())
                 .add("{subarea}", subArea != null ? subArea.getName() : Formatter.getNA())
@@ -47,7 +47,7 @@ public final class RentConfirmationMenu {
     }
 
     /* Handles the accept action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleAccept(Player player, Region region, SubArea subArea, SeRent rentOffer) {
+    private static BiConsumer<Player, InventoryClickEvent> handleAccept(Player player, Land region, SubsetArea subArea, SeRent rentOffer) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 
@@ -131,7 +131,7 @@ public final class RentConfirmationMenu {
     }
 
     /* Handles the deny action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleDeny(Player player, Region region, SubArea subArea) {
+    private static BiConsumer<Player, InventoryClickEvent> handleDeny(Player player, Land region, SubsetArea subArea) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 

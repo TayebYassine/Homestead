@@ -5,8 +5,8 @@ import me.tayebyassine.homestead.api.events.player.PlayerJoinRegionEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.*;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionInvite;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandInvite;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
 import org.bukkit.command.CommandSender;
@@ -41,7 +41,7 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region region = RegionManager.findRegion(args[0]);
+        Land region = RegionManager.findRegion(args[0]);
 
         if (region == null) {
             Messages.send(player, "commands.accept.1", args[0]);
@@ -90,7 +90,7 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
 
         if (args.length == 1) {
             suggestions.addAll(InviteManager.getInvitesOfPlayer(player).stream()
-                    .map(RegionInvite::getRegionName)
+                    .map(LandInvite::getLandName)
                     .toList());
         }
 

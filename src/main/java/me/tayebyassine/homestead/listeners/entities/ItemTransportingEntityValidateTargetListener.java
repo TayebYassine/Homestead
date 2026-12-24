@@ -5,7 +5,7 @@ import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.Chunk;
 import org.bukkit.block.Block;
 import org.bukkit.entity.CopperGolem;
@@ -47,7 +47,7 @@ public final class ItemTransportingEntityValidateTargetListener implements Liste
         Block targetBlock = event.getBlock();
         Chunk targetChunk = targetBlock.getLocation().getChunk();
 
-        Region targetRegion = ChunkManager.getRegionOwnsTheChunk(targetChunk);
+        Land targetRegion = ChunkManager.getRegionOwnsTheChunk(targetChunk);
 
         Long spawnRegionId = CopperGolemTracker.getSpawnRegionId(golem);
 

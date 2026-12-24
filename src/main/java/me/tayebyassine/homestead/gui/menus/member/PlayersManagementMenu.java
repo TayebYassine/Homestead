@@ -7,7 +7,7 @@ import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.InviteManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
@@ -23,7 +23,7 @@ public final class PlayersManagementMenu {
     private static final String MENU_KEY = "region_players_management";
 
     /* Creates the players management menu. */
-    public PlayersManagementMenu(Player player, Region region) {
+    public PlayersManagementMenu(Player player, Land region) {
         Placeholder placeholder = new Placeholder()
                 .add("{region-members}", MemberManager.getMembersOfRegion(region).size())
                 .add("{region-members-max}", Limits.getRegionLimit(region, Limits.LimitType.MEMBERS_PER_REGION))
@@ -42,7 +42,7 @@ public final class PlayersManagementMenu {
     }
 
     /* Handles the members action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleMembers(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleMembers(Player player, Land region) {
         return (_player, event) -> {
             if (checkRegion(player, region) && event.isLeftClick()) {
                 new TrustedPlayersMenu(player, region);
@@ -51,7 +51,7 @@ public final class PlayersManagementMenu {
     }
 
     /* Handles the banned action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleBanned(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleBanned(Player player, Land region) {
         return (_player, event) -> {
             if (checkRegion(player, region) && event.isLeftClick()) {
                 new BannedPlayersMenu(player, region);
@@ -60,7 +60,7 @@ public final class PlayersManagementMenu {
     }
 
     /* Handles the invited action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleInvited(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleInvited(Player player, Land region) {
         return (_player, event) -> {
             if (checkRegion(player, region) && event.isLeftClick()) {
                 new InvitedPlayersMenu(player, region);
@@ -69,7 +69,7 @@ public final class PlayersManagementMenu {
     }
 
     /* Returns to the previous menu. */
-    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Land region) {
         return (_player, event) -> {
             if (checkRegion(player, region) && event.isLeftClick()) {
                 new SelectedRegionMainMenu(player, region);
@@ -78,7 +78,7 @@ public final class PlayersManagementMenu {
     }
 
     /* Checks the region. */
-    private static boolean checkRegion(Player player, Region region) {
+    private static boolean checkRegion(Player player, Land region) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
             return false;

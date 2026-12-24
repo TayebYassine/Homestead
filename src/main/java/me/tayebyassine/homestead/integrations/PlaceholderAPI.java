@@ -6,9 +6,9 @@ import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.WarManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
-import me.tayebyassine.homestead.models.War;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -65,10 +65,10 @@ public final class PlaceholderAPI extends PlaceholderExpansion {
             return "";
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
         Location location = player.getLocation();
         Chunk chunk = location.getChunk();
-        Region currentRegion = ChunkManager.getRegionOwnsTheChunk(chunk);
+        Land currentRegion = ChunkManager.getRegionOwnsTheChunk(chunk);
 
         return switch (params.toLowerCase()) {
             case "region_bank" -> {
@@ -167,7 +167,7 @@ public final class PlaceholderAPI extends PlaceholderExpansion {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("tax_at_date");
                 }
 
-                RegionMember member = MemberManager.getMemberOfRegion(region, player);
+                LandMember member = MemberManager.getMemberOfRegion(region, player);
 
                 if (member == null) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("tax_at_date");

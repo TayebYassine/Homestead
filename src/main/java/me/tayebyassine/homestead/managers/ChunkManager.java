@@ -3,10 +3,10 @@ package me.tayebyassine.homestead.managers;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.cache.ChunkPositionKey;
 import me.tayebyassine.homestead.integrations.FastAsyncWorldEditAPI;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
-import me.tayebyassine.homestead.models.SubArea;
-import me.tayebyassine.homestead.models.serialize.SeLocation;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.SubsetArea;
+import me.tayebyassine.homestead.database.models.serialize.SeLocation;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -33,13 +33,13 @@ public final class ChunkManager {
      * Creates a new chunk entry for a region, unless the chunk is claimed or the region is gone. One position never has
      * two entries, whichever threads claim it. Returns {@code null} if it was created, the reason otherwise.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param chunk the chunk
      * @return the result
      */
-    private static Error createChunk(long regionId, Chunk chunk) {
-        synchronized (Homestead.CHUNK_CACHE) {
-            Region region = RegionManager.findRegion(regionId);
+    private static Error createChunk(long landId, Chunk chunk) {
+        synchronized (Homestead.LAND_CHUNK_CACHE) {
+            Land region = RegionManager.findRegion(landId);
 
             // A closed bank: it is being deleted.
             if (region == null || region.isBankClosed()) {
@@ -50,17 +50,17 @@ public final class ChunkManager {
                 return Error.CHUNK_ALREADY_CLAIMED;
             }
 
-            RegionChunk regionChunk = new RegionChunk(
+            LandChunk regionChunk = new LandChunk(
                     Homestead.getSnowflake().nextId(),
-                    regionId,
+                    landId,
                     chunk.getWorld().getUID(),
                     chunk.getX(),
                     chunk.getZ(),
                     System.currentTimeMillis(),
                     false
             );
-            Homestead.CHUNK_CACHE.putOrUpdate(regionChunk);
-            Homestead.REGION_INDEXED_CHUNK_CACHE.add(regionChunk);
+            Homestead.LAND_CHUNK_CACHE.putOrUpdate(regionChunk);
+            Homestead.LAND_INDEXED_CHUNK_CACHE.add(regionChunk);
             Homestead.POSITION_INDEXED_CHUNK_CACHE.add(regionChunk);
             return null;
         }
@@ -74,7 +74,7 @@ public final class ChunkManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Error claimChunk(@NotNull Region region, @NotNull Chunk chunk) {
+    public static Error claimChunk(@NotNull Land region, @NotNull Chunk chunk) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -89,17 +89,17 @@ public final class ChunkManager {
     /**
      * Claims a chunk after checking the world, adjacency, and ownership rules.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param chunk the chunk
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Error claimChunk(long regionId, @NotNull Chunk chunk) {
+    public static Error claimChunk(long landId, @NotNull Chunk chunk) {
         if (chunk == null) {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
 
-        Region region = RegionManager.findRegion(regionId);
+        Land region = RegionManager.findRegion(landId);
 
         if (region == null) {
             return Error.REGION_NOT_FOUND;
@@ -110,12 +110,12 @@ public final class ChunkManager {
         }
 
         if (Resources.<RegionsFile>get(ResourceType.Regions).isAdjacentChunksRuleEnabled()
-                && !getChunksOfRegion(regionId).isEmpty()
-                && !hasAdjacentOwnedChunk(regionId, chunk)) {
+                && !getChunksOfRegion(landId).isEmpty()
+                && !hasAdjacentOwnedChunk(landId, chunk)) {
             return Error.CHUNK_NOT_ADJACENT_TO_REGION;
         }
 
-        return createChunk(regionId, chunk);
+        return createChunk(landId, chunk);
     }
 
     /**
@@ -126,7 +126,7 @@ public final class ChunkManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Error unclaimChunk(@NotNull Region region, @NotNull Chunk chunk) {
+    public static Error unclaimChunk(@NotNull Land region, @NotNull Chunk chunk) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -141,17 +141,17 @@ public final class ChunkManager {
     /**
      * Unclaims a chunk after protection and split checks.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param chunk the chunk
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Error unclaimChunk(long regionId, @NotNull Chunk chunk) {
+    public static Error unclaimChunk(long landId, @NotNull Chunk chunk) {
         if (chunk == null) {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
 
-        return unclaimChunkInternal(regionId, chunk, false);
+        return unclaimChunkInternal(landId, chunk, false);
     }
 
     /**
@@ -162,7 +162,7 @@ public final class ChunkManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Error forceUnclaimChunk(@NotNull Region region, @NotNull Chunk chunk) {
+    public static Error forceUnclaimChunk(@NotNull Land region, @NotNull Chunk chunk) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -177,33 +177,33 @@ public final class ChunkManager {
     /**
      * Unclaims a chunk, bypassing split protection and ownership checks.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param chunk the chunk
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Error forceUnclaimChunk(long regionId, @NotNull Chunk chunk) {
+    public static Error forceUnclaimChunk(long landId, @NotNull Chunk chunk) {
         if (chunk == null) {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
 
-        return unclaimChunkInternal(regionId, chunk, true);
+        return unclaimChunkInternal(landId, chunk, true);
     }
 
     /* Unclaims a chunk without extra checks. */
-    private static Error unclaimChunkInternal(long regionId, Chunk chunk, boolean force) {
-        Region region = RegionManager.findRegion(regionId);
+    private static Error unclaimChunkInternal(long landId, Chunk chunk, boolean force) {
+        Land region = RegionManager.findRegion(landId);
 
         if (region == null) {
             return Error.REGION_NOT_FOUND;
         }
 
         if (Resources.<RegionsFile>get(ResourceType.Regions).isAdjacentChunksRuleEnabled()
-                && !force && wouldSplitRegion(regionId, chunk)) {
+                && !force && wouldSplitRegion(landId, chunk)) {
             return Error.CHUNK_WOULD_SPLIT_REGION;
         }
 
-        if (!undoClaim(regionId, chunk)) {
+        if (!undoClaim(landId, chunk)) {
             return Error.CHUNK_NOT_FOUND;
         }
 
@@ -215,25 +215,25 @@ public final class ChunkManager {
     /**
      * Deletes the claim of a chunk and nothing else: what stands in it stays as it is.
      *
-     * @param regionId the region ID
+     * @param landId the region ID
      * @param chunk    the chunk
      * @return {@code false} if the region has no claim on the chunk, or another thread deleted it
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean undoClaim(long regionId, @NotNull Chunk chunk) {
+    public static boolean undoClaim(long landId, @NotNull Chunk chunk) {
         if (chunk == null) {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
 
-        RegionChunk row = findChunk(chunk);
+        LandChunk row = findChunk(chunk);
 
-        return row != null && undoClaim(regionId, row);
+        return row != null && undoClaim(landId, row);
     }
 
     /* Undoes a chunk claim. */
-    private static boolean undoClaim(long regionId, RegionChunk row) {
-        synchronized (Homestead.CHUNK_CACHE) {
-            return row.getRegionId() == regionId && deleteChunk(row);
+    private static boolean undoClaim(long landId, LandChunk row) {
+        synchronized (Homestead.LAND_CHUNK_CACHE) {
+            return row.getLandId() == landId && deleteChunk(row);
         }
     }
 
@@ -243,7 +243,7 @@ public final class ChunkManager {
      * @param region the region
      * @param row    the chunk
      */
-    static void forceUnclaimChunk(Region region, RegionChunk row) {
+    static void forceUnclaimChunk(Land region, LandChunk row) {
         if (undoClaim(region.getUniqueId(), row)) {
             releaseChunk(region, row.getWorld(), row.getWorldId(), row.getX(), row.getZ());
         }
@@ -258,7 +258,7 @@ public final class ChunkManager {
      * @param x       the X position of the chunk
      * @param z       the Z position of the chunk
      */
-    private static void releaseChunk(Region region, World world, UUID worldId, int x, int z) {
+    private static void releaseChunk(Land region, World world, UUID worldId, int x, int z) {
         if (world != null) {
             onServerThread(world, x, z, () -> {
                 // Unless somebody claimed it again.
@@ -268,7 +268,7 @@ public final class ChunkManager {
             });
         }
 
-        for (SubArea subArea : SubAreaManager.getSubAreasOfRegion(region.getUniqueId())) {
+        for (SubsetArea subArea : SubAreaManager.getSubAreasOfRegion(region.getUniqueId())) {
             if (subArea.getWorldId().equals(worldId)
                     && subArea.getMinX() >> 4 <= x && x <= subArea.getMaxX() >> 4
                     && subArea.getMinZ() >> 4 <= z && z <= subArea.getMaxZ() >> 4) {
@@ -314,7 +314,7 @@ public final class ChunkManager {
      * @param chunk the chunk
      * @return the result
      */
-    private static boolean deleteChunk(RegionChunk chunk) {
+    private static boolean deleteChunk(LandChunk chunk) {
         return deleteChunk(chunk.getUniqueId());
     }
 
@@ -326,10 +326,10 @@ public final class ChunkManager {
      * @return the result
      */
     private static boolean deleteChunk(long id) {
-        synchronized (Homestead.CHUNK_CACHE) {
-            RegionChunk r = Homestead.CHUNK_CACHE.remove(id);
+        synchronized (Homestead.LAND_CHUNK_CACHE) {
+            LandChunk r = Homestead.LAND_CHUNK_CACHE.remove(id);
             if (r != null) {
-                Homestead.REGION_INDEXED_CHUNK_CACHE.remove(r);
+                Homestead.LAND_INDEXED_CHUNK_CACHE.remove(r);
                 Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(r);
             }
 
@@ -344,7 +344,7 @@ public final class ChunkManager {
      * @return the chunks of region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionChunk> getChunksOfRegion(@NotNull Region region) {
+    public static List<LandChunk> getChunksOfRegion(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -355,11 +355,11 @@ public final class ChunkManager {
     /**
      * Returns all chunks belonging to a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the chunks of region
      */
-    public static List<RegionChunk> getChunksOfRegion(long regionId) {
-        return Homestead.REGION_INDEXED_CHUNK_CACHE.get(regionId);
+    public static List<LandChunk> getChunksOfRegion(long landId) {
+        return Homestead.LAND_INDEXED_CHUNK_CACHE.get(landId);
     }
 
     /**
@@ -378,7 +378,7 @@ public final class ChunkManager {
      * @return the chunk count
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getChunkCount(@NotNull Region region) {
+    public static int getChunkCount(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -389,11 +389,11 @@ public final class ChunkManager {
     /**
      * Returns the number of chunks owned by a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the chunk count
      */
-    public static int getChunkCount(long regionId) {
-        return getChunksOfRegion(regionId).size();
+    public static int getChunkCount(long landId) {
+        return getChunksOfRegion(landId).size();
     }
 
     /**
@@ -403,7 +403,7 @@ public final class ChunkManager {
      * @return the chunks in world
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionChunk> getChunksInWorld(@NotNull World world) {
+    public static List<LandChunk> getChunksInWorld(@NotNull World world) {
         if (world == null) {
             throw new IllegalArgumentException("Parameter 'world' must not be null.");
         }
@@ -418,13 +418,13 @@ public final class ChunkManager {
      * @return the chunks in world
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionChunk> getChunksInWorld(@NotNull UUID worldId) {
+    public static List<LandChunk> getChunksInWorld(@NotNull UUID worldId) {
         if (worldId == null) {
             throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
         }
 
-        List<RegionChunk> result = new ArrayList<>();
-        for (RegionChunk chunk : getAll()) {
+        List<LandChunk> result = new ArrayList<>();
+        for (LandChunk chunk : getAll()) {
             if (chunk.getWorldId().equals(worldId)) {
                 result.add(chunk);
             }
@@ -439,7 +439,7 @@ public final class ChunkManager {
      * @return the force loaded chunks
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionChunk> getForceLoadedChunks(@NotNull Region region) {
+    public static List<LandChunk> getForceLoadedChunks(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -450,12 +450,12 @@ public final class ChunkManager {
     /**
      * Returns all force-loaded chunks belonging to a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the force loaded chunks
      */
-    public static List<RegionChunk> getForceLoadedChunks(long regionId) {
-        List<RegionChunk> result = new ArrayList<>();
-        for (RegionChunk chunk : getChunksOfRegion(regionId)) {
+    public static List<LandChunk> getForceLoadedChunks(long landId) {
+        List<LandChunk> result = new ArrayList<>();
+        for (LandChunk chunk : getChunksOfRegion(landId)) {
             if (chunk.isForceLoaded()) {
                 result.add(chunk);
             }
@@ -485,14 +485,14 @@ public final class ChunkManager {
      * @return the region owns the chunk
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Region getRegionOwnsTheChunk(@NotNull Chunk chunk) {
+    public static Land getRegionOwnsTheChunk(@NotNull Chunk chunk) {
         if (chunk == null) {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
 
-        RegionChunk rc = findChunk(chunk);
+        LandChunk rc = findChunk(chunk);
         if (rc == null) return null;
-        return RegionManager.findRegion(rc.getRegionId());
+        return RegionManager.findRegion(rc.getLandId());
     }
 
     /**
@@ -503,7 +503,7 @@ public final class ChunkManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isChunkClaimedByRegion(@NotNull Region region, @NotNull Chunk chunk) {
+    public static boolean isChunkClaimedByRegion(@NotNull Land region, @NotNull Chunk chunk) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -518,29 +518,29 @@ public final class ChunkManager {
     /**
      * Returns {@code true} if the region owns a given chunk, {@code false} otherwise.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param chunk the chunk
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isChunkClaimedByRegion(long regionId, @NotNull Chunk chunk) {
+    public static boolean isChunkClaimedByRegion(long landId, @NotNull Chunk chunk) {
         if (chunk == null) {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
 
-        RegionChunk rc = findChunk(chunk);
-        return rc != null && rc.getRegionId() == regionId;
+        LandChunk rc = findChunk(chunk);
+        return rc != null && rc.getLandId() == landId;
     }
 
     /**
      * Returns true if the provided chunk is adjacent to any chunk owned by the same region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param chunk the chunk
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean hasAdjacentOwnedChunk(long regionId, @NotNull Chunk chunk) {
+    public static boolean hasAdjacentOwnedChunk(long landId, @NotNull Chunk chunk) {
         if (chunk == null) {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
@@ -551,8 +551,8 @@ public final class ChunkManager {
 
         int[][] dirs = {{x + 1, z}, {x - 1, z}, {x, z + 1}, {x, z - 1}};
         for (int[] dir : dirs) {
-            RegionChunk neighbor = findChunk(worldId, dir[0], dir[1]);
-            if (neighbor != null && neighbor.getRegionId() == regionId) {
+            LandChunk neighbor = findChunk(worldId, dir[0], dir[1]);
+            if (neighbor != null && neighbor.getLandId() == landId) {
                 return true;
             }
         }
@@ -600,8 +600,8 @@ public final class ChunkManager {
      * @param id the id
      * @return the result
      */
-    public static RegionChunk findChunk(long id) {
-        return Homestead.CHUNK_CACHE.get(id);
+    public static LandChunk findChunk(long id) {
+        return Homestead.LAND_CHUNK_CACHE.get(id);
     }
 
     /**
@@ -613,7 +613,7 @@ public final class ChunkManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionChunk findChunk(@NotNull UUID worldId, int x, int z) {
+    public static LandChunk findChunk(@NotNull UUID worldId, int x, int z) {
         if (worldId == null) {
             throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
         }
@@ -627,7 +627,7 @@ public final class ChunkManager {
      * @param chunk the chunk
      * @return the result
      */
-    public static RegionChunk findChunk(Chunk chunk) {
+    public static LandChunk findChunk(Chunk chunk) {
         if (chunk == null) return null;
 
         return findChunk(chunk.getWorld().getUID(), chunk.getX(), chunk.getZ());
@@ -638,8 +638,8 @@ public final class ChunkManager {
      *
      * @return the all
      */
-    public static List<RegionChunk> getAll() {
-        return Homestead.CHUNK_CACHE.getAll();
+    public static List<LandChunk> getAll() {
+        return Homestead.LAND_CHUNK_CACHE.getAll();
     }
 
     /**
@@ -649,7 +649,7 @@ public final class ChunkManager {
      * @return the chunk centroid
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int[] getChunkCentroid(@NotNull Region region) {
+    public static int[] getChunkCentroid(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -660,15 +660,15 @@ public final class ChunkManager {
     /**
      * Calculates the centroid (average center) of all chunks in a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the chunk centroid
      */
-    public static int[] getChunkCentroid(long regionId) {
-        List<RegionChunk> chunks = getChunksOfRegion(regionId);
+    public static int[] getChunkCentroid(long landId) {
+        List<LandChunk> chunks = getChunksOfRegion(landId);
         if (chunks.isEmpty()) return null;
 
         long sumX = 0, sumZ = 0;
-        for (RegionChunk chunk : chunks) {
+        for (LandChunk chunk : chunks) {
             sumX += chunk.getX();
             sumZ += chunk.getZ();
         }
@@ -682,7 +682,7 @@ public final class ChunkManager {
      * @return the bounding chunks
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int[] getBoundingChunks(@NotNull Region region) {
+    public static int[] getBoundingChunks(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -693,17 +693,17 @@ public final class ChunkManager {
     /**
      * Returns the bounding box of a region's chunks in chunk coordinates.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the bounding chunks
      */
-    public static int[] getBoundingChunks(long regionId) {
-        List<RegionChunk> chunks = getChunksOfRegion(regionId);
+    public static int[] getBoundingChunks(long landId) {
+        List<LandChunk> chunks = getChunksOfRegion(landId);
         if (chunks.isEmpty()) return null;
 
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
 
-        for (RegionChunk chunk : chunks) {
+        for (LandChunk chunk : chunks) {
             minX = Math.min(minX, chunk.getX());
             minZ = Math.min(minZ, chunk.getZ());
             maxX = Math.max(maxX, chunk.getX());
@@ -719,7 +719,7 @@ public final class ChunkManager {
      * @return the region chunk area
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getRegionChunkArea(@NotNull Region region) {
+    public static int getRegionChunkArea(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -730,11 +730,11 @@ public final class ChunkManager {
     /**
      * Returns the total chunk area (width * depth) of a region's bounding box.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the region chunk area
      */
-    public static int getRegionChunkArea(long regionId) {
-        int[] bounds = getBoundingChunks(regionId);
+    public static int getRegionChunkArea(long landId) {
+        int[] bounds = getBoundingChunks(landId);
         if (bounds == null) return 0;
         return (bounds[2] - bounds[0] + 1) * (bounds[3] - bounds[1] + 1);
     }
@@ -742,24 +742,24 @@ public final class ChunkManager {
     /**
      * Checks if a chunk is on the border (edge) of a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param chunk the chunk
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isChunkOnBorder(long regionId, @NotNull RegionChunk chunk) {
+    public static boolean isChunkOnBorder(long landId, @NotNull LandChunk chunk) {
         if (chunk == null) {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
 
         int x = chunk.getX(), z = chunk.getZ();
-        RegionChunk rc = findChunk(chunk.getWorldId(), x, z);
-        if (rc == null || rc.getRegionId() != regionId) return false;
+        LandChunk rc = findChunk(chunk.getWorldId(), x, z);
+        if (rc == null || rc.getLandId() != landId) return false;
 
         int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] dir : dirs) {
-            RegionChunk neighbor = findChunk(chunk.getWorldId(), x + dir[0], z + dir[1]);
-            if (neighbor == null || neighbor.getRegionId() != regionId) return true;
+            LandChunk neighbor = findChunk(chunk.getWorldId(), x + dir[0], z + dir[1]);
+            if (neighbor == null || neighbor.getLandId() != landId) return true;
         }
         return false;
     }
@@ -771,7 +771,7 @@ public final class ChunkManager {
      * @return the border chunks
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionChunk> getBorderChunks(@NotNull Region region) {
+    public static List<LandChunk> getBorderChunks(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -782,13 +782,13 @@ public final class ChunkManager {
     /**
      * Returns all chunks on the border of a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the border chunks
      */
-    public static List<RegionChunk> getBorderChunks(long regionId) {
-        List<RegionChunk> border = new ArrayList<>();
-        for (RegionChunk chunk : getChunksOfRegion(regionId)) {
-            if (isChunkOnBorder(regionId, chunk)) {
+    public static List<LandChunk> getBorderChunks(long landId) {
+        List<LandChunk> border = new ArrayList<>();
+        for (LandChunk chunk : getChunksOfRegion(landId)) {
+            if (isChunkOnBorder(landId, chunk)) {
                 border.add(chunk);
             }
         }
@@ -802,7 +802,7 @@ public final class ChunkManager {
      * @return the neighbors of region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> getNeighborsOfRegion(@NotNull Region region) {
+    public static List<Land> getNeighborsOfRegion(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -813,14 +813,14 @@ public final class ChunkManager {
     /**
      * Returns all unique regions that are adjacent (share a chunk border) to the given region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the neighbors of region
      */
-    public static List<Region> getNeighborsOfRegion(long regionId) {
+    public static List<Land> getNeighborsOfRegion(long landId) {
         Set<Long> neighborIds = new HashSet<>();
-        List<RegionChunk> chunks = getChunksOfRegion(regionId);
+        List<LandChunk> chunks = getChunksOfRegion(landId);
 
-        for (RegionChunk chunk : chunks) {
+        for (LandChunk chunk : chunks) {
             World world = chunk.getWorld();
             if (world == null) continue;
 
@@ -828,16 +828,16 @@ public final class ChunkManager {
             int[][] dirs = {{x + 1, z}, {x - 1, z}, {x, z + 1}, {x, z - 1}};
 
             for (int[] dir : dirs) {
-                RegionChunk neighbor = findChunk(world.getUID(), dir[0], dir[1]);
-                if (neighbor != null && neighbor.getRegionId() != regionId) {
-                    neighborIds.add(neighbor.getRegionId());
+                LandChunk neighbor = findChunk(world.getUID(), dir[0], dir[1]);
+                if (neighbor != null && neighbor.getLandId() != landId) {
+                    neighborIds.add(neighbor.getLandId());
                 }
             }
         }
 
-        List<Region> neighbors = new ArrayList<>();
+        List<Land> neighbors = new ArrayList<>();
         for (Long id : neighborIds) {
-            Region r = RegionManager.findRegion(id);
+            Land r = RegionManager.findRegion(id);
             if (r != null) neighbors.add(r);
         }
         return neighbors;
@@ -847,46 +847,46 @@ public final class ChunkManager {
      * Determines whether removing the specified chunk would split the region into multiple disconnected
      * areas.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param chunkToRemove the chunk to remove
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean wouldSplitRegion(long regionId, @NotNull Chunk chunkToRemove) {
+    public static boolean wouldSplitRegion(long landId, @NotNull Chunk chunkToRemove) {
         if (chunkToRemove == null) {
             throw new IllegalArgumentException("Parameter 'chunkToRemove' must not be null.");
         }
 
-        List<RegionChunk> chunks = getChunksOfRegion(regionId);
+        List<LandChunk> chunks = getChunksOfRegion(landId);
         if (chunks.isEmpty()) return false;
 
         UUID removeWorldId = chunkToRemove.getWorld().getUID();
         int rx = chunkToRemove.getX(), rz = chunkToRemove.getZ();
 
-        List<RegionChunk> remaining = new ArrayList<>(chunks);
+        List<LandChunk> remaining = new ArrayList<>(chunks);
         remaining.removeIf(c -> c.getWorldId().equals(removeWorldId) && c.getX() == rx && c.getZ() == rz);
         if (remaining.isEmpty()) return false;
 
         Set<Long> globalVisited = new HashSet<>();
-        Map<UUID, List<RegionChunk>> byWorld = remaining.stream()
-                .collect(Collectors.groupingBy(RegionChunk::getWorldId));
+        Map<UUID, List<LandChunk>> byWorld = remaining.stream()
+                .collect(Collectors.groupingBy(LandChunk::getWorldId));
 
-        for (Map.Entry<UUID, List<RegionChunk>> entry : byWorld.entrySet()) {
-            List<RegionChunk> worldChunks = entry.getValue();
+        for (Map.Entry<UUID, List<LandChunk>> entry : byWorld.entrySet()) {
+            List<LandChunk> worldChunks = entry.getValue();
             Set<Long> worldVisited = new HashSet<>();
-            Queue<RegionChunk> queue = new LinkedList<>();
+            Queue<LandChunk> queue = new LinkedList<>();
 
             queue.add(worldChunks.getFirst());
             worldVisited.add(worldChunks.getFirst().getUniqueId());
 
             while (!queue.isEmpty()) {
-                RegionChunk current = queue.poll();
+                LandChunk current = queue.poll();
                 int cx = current.getX(), cz = current.getZ();
                 int[][] dirs = {{cx + 1, cz}, {cx - 1, cz}, {cx, cz + 1}, {cx, cz - 1}};
 
                 for (int[] dir : dirs) {
-                    RegionChunk neighbor = findChunk(entry.getKey(), dir[0], dir[1]);
-                    if (neighbor == null || neighbor.getRegionId() != regionId) continue;
+                    LandChunk neighbor = findChunk(entry.getKey(), dir[0], dir[1]);
+                    if (neighbor == null || neighbor.getLandId() != landId) continue;
                     if (neighbor.getX() == rx && neighbor.getZ() == rz) continue;
                     if (worldVisited.add(neighbor.getUniqueId())) {
                         queue.add(neighbor);
@@ -908,7 +908,7 @@ public final class ChunkManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isRegionSurrounded(@NotNull Region region) {
+    public static boolean isRegionSurrounded(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -919,11 +919,11 @@ public final class ChunkManager {
     /**
      * Checks if a region is completely surrounded by other regions (no unclaimed neighbors).
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      */
-    public static boolean isRegionSurrounded(long regionId) {
-        for (RegionChunk borderChunk : getBorderChunks(regionId)) {
+    public static boolean isRegionSurrounded(long landId) {
+        for (LandChunk borderChunk : getBorderChunks(landId)) {
             World world = borderChunk.getWorld();
             if (world == null) continue;
 
@@ -931,8 +931,8 @@ public final class ChunkManager {
             int[][] dirs = {{x + 1, z}, {x - 1, z}, {x, z + 1}, {x, z - 1}};
 
             for (int[] dir : dirs) {
-                RegionChunk neighbor = findChunk(world.getUID(), dir[0], dir[1]);
-                if (neighbor == null || neighbor.getRegionId() == regionId) {
+                LandChunk neighbor = findChunk(world.getUID(), dir[0], dir[1]);
+                if (neighbor == null || neighbor.getLandId() == landId) {
                     return false;
                 }
             }
@@ -954,11 +954,11 @@ public final class ChunkManager {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
 
-        RegionChunk rc = findChunk(chunk);
-        if (rc == null || rc.getRegionId() != fromRegionId) return false;
+        LandChunk rc = findChunk(chunk);
+        if (rc == null || rc.getLandId() != fromRegionId) return false;
         if (RegionManager.findRegion(toRegionId) == null) return false;
-        rc.setRegionId(toRegionId);
-        return rc.getRegionId() == toRegionId;
+        rc.setLandId(toRegionId);
+        return rc.getLandId() == toRegionId;
     }
 
     /**
@@ -973,11 +973,11 @@ public final class ChunkManager {
             return 0;
         }
 
-        List<RegionChunk> toTransfer = new ArrayList<>(getChunksOfRegion(fromRegionId));
+        List<LandChunk> toTransfer = new ArrayList<>(getChunksOfRegion(fromRegionId));
 
         toTransfer.removeIf(chunk -> {
-            chunk.setRegionId(toRegionId);
-            return chunk.getRegionId() != toRegionId;
+            chunk.setLandId(toRegionId);
+            return chunk.getLandId() != toRegionId;
         });
 
         return toTransfer.size();
@@ -991,7 +991,7 @@ public final class ChunkManager {
      * @return the chunk distance to region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getChunkDistanceToRegion(@NotNull Chunk chunk, @NotNull Region region) {
+    public static int getChunkDistanceToRegion(@NotNull Chunk chunk, @NotNull Land region) {
         if (chunk == null) {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
@@ -1007,20 +1007,20 @@ public final class ChunkManager {
      * Calculates the Manhattan distance from a chunk to the nearest chunk owned by a region.
      *
      * @param chunk the chunk
-     * @param regionId the region id
+     * @param landId the region id
      * @return the chunk distance to region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getChunkDistanceToRegion(@NotNull Chunk chunk, long regionId) {
+    public static int getChunkDistanceToRegion(@NotNull Chunk chunk, long landId) {
         if (chunk == null) {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
 
-        List<RegionChunk> regionChunks = getChunksOfRegion(regionId);
+        List<LandChunk> regionChunks = getChunksOfRegion(landId);
         if (regionChunks.isEmpty()) return -1;
 
         int minDist = Integer.MAX_VALUE;
-        for (RegionChunk rc : regionChunks) {
+        for (LandChunk rc : regionChunks) {
             if (!rc.getWorldId().equals(chunk.getWorld().getUID())) continue;
             int dist = Math.abs(rc.getX() - chunk.getX()) + Math.abs(rc.getZ() - chunk.getZ());
             minDist = Math.min(minDist, dist);
@@ -1107,9 +1107,9 @@ public final class ChunkManager {
 
         int[][] dirs = {{x, z - 1}, {x, z + 1}, {x - 1, z}, {x + 1, z}};
         for (int[] dir : dirs) {
-            RegionChunk rc = findChunk(worldId, dir[0], dir[1]);
+            LandChunk rc = findChunk(worldId, dir[0], dir[1]);
             if (rc != null) {
-                Region r = RegionManager.findRegion(rc.getRegionId());
+                Land r = RegionManager.findRegion(rc.getLandId());
                 if (r != null && !r.isOwner(player)) {
                     return true;
                 }
@@ -1140,7 +1140,7 @@ public final class ChunkManager {
      * Re-registers force-loaded chunks after a server restart.
      */
     public static void reregisterForceLoadedChunks() {
-        for (RegionChunk chunk : getAll()) {
+        for (LandChunk chunk : getAll()) {
             if (chunk.isForceLoaded()) {
                 World world = Bukkit.getWorld(chunk.getWorldId());
                 if (world != null) {
@@ -1153,12 +1153,12 @@ public final class ChunkManager {
     /**
      * Deletes the rows of every chunk of a region.
      *
-     * @param regionId the region ID
+     * @param landId the region ID
      */
-    static void deleteChunksOfRegion(long regionId) {
-        synchronized (Homestead.CHUNK_CACHE) {
-            for (RegionChunk chunk : getAll()) {
-                if (chunk.getRegionId() == regionId) {
+    static void deleteChunksOfRegion(long landId) {
+        synchronized (Homestead.LAND_CHUNK_CACHE) {
+            for (LandChunk chunk : getAll()) {
+                if (chunk.getLandId() == landId) {
                     deleteChunk(chunk);
                 }
             }
@@ -1171,7 +1171,7 @@ public final class ChunkManager {
      * @param region the region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void removeRandomChunk(@NotNull Region region) {
+    public static void removeRandomChunk(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -1182,14 +1182,14 @@ public final class ChunkManager {
     /**
      * Removes a random chunk from the region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      */
-    public static void removeRandomChunk(long regionId) {
-        List<RegionChunk> chunks = getChunksOfRegion(regionId);
+    public static void removeRandomChunk(long landId) {
+        List<LandChunk> chunks = getChunksOfRegion(landId);
         if (chunks.isEmpty()) return;
 
         int index = RANDOM.nextInt(chunks.size());
-        Region region = RegionManager.findRegion(regionId);
+        Land region = RegionManager.findRegion(landId);
 
         if (region != null) {
             forceUnclaimChunk(region, chunks.get(index));
@@ -1221,8 +1221,8 @@ public final class ChunkManager {
     public static int cleanupInvalidChunks() {
         List<Long> toRemove = new ArrayList<>();
 
-        for (RegionChunk chunk : getAll()) {
-            if (chunk.getRegion() == null) {
+        for (LandChunk chunk : getAll()) {
+            if (chunk.getLand() == null) {
                 World world = chunk.getWorld();
                 if (world != null) {
                     PersistentChunkTicket.removePersistent(Homestead.getInstance(), world, chunk.getX(), chunk.getZ());

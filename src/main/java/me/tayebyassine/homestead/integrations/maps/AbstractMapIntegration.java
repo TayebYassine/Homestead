@@ -4,9 +4,9 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
-import me.tayebyassine.homestead.models.RegionMember;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.LandMember;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -38,12 +38,12 @@ public abstract class AbstractMapIntegration {
     public abstract void update();
 
     /* Resolves the region world. */
-    protected World resolveRegionWorld(Region region) {
+    protected World resolveRegionWorld(Land region) {
         if (region.getLocation() != null && region.getLocation().getWorld() != null) {
             return region.getLocation().getWorld();
         }
 
-        for (RegionChunk chunk : ChunkManager.getChunksOfRegion(region)) {
+        for (LandChunk chunk : ChunkManager.getChunksOfRegion(region)) {
             if (chunk == null) continue;
 
             World world = chunk.getWorld();
@@ -56,11 +56,11 @@ public abstract class AbstractMapIntegration {
     }
 
     /* Resolves the hover text. */
-    protected String resolveHoverText(Region region, boolean isOperator) {
-        List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(region);
+    protected String resolveHoverText(Land region, boolean isOperator) {
+        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
 
-        List<RegionMember> members = MemberManager.getMembersOfRegion(region);
-        List<String> regionMembers = members.stream().map(RegionMember::getPlayerName).toList();
+        List<LandMember> members = MemberManager.getMembersOfRegion(region);
+        List<String> regionMembers = members.stream().map(LandMember::getPlayerName).toList();
 
         Placeholder placeholder = new Placeholder()
                 .add("{region}", region.getName())
@@ -78,7 +78,7 @@ public abstract class AbstractMapIntegration {
     }
 
     /* Resolves the plain label. */
-    protected String resolvePlainLabel(Region region) {
+    protected String resolvePlainLabel(Land region) {
         String label = region.getName() + " (#" + RegionManager.getGlobalRank(region.getUniqueId()) + ")";
         return ColorTranslator.preserve(label)
                 .replaceAll("<[^>]*>", "")
@@ -87,7 +87,7 @@ public abstract class AbstractMapIntegration {
     }
 
     /* Resolves the chunk color. */
-    protected int resolveChunkColor(Region region, boolean isOperator) {
+    protected int resolveChunkColor(Land region, boolean isOperator) {
         if (region.getMapColor() != 0) {
             return region.getMapColor();
         }
@@ -96,7 +96,7 @@ public abstract class AbstractMapIntegration {
     }
 
     /* Checks whether the neighbor is claimed. */
-    protected boolean isNeighborClaimed(Region region, RegionChunk chunk, GeoDirection direction) {
+    protected boolean isNeighborClaimed(Land region, LandChunk chunk, GeoDirection direction) {
         int x = chunk.getX();
         int z = chunk.getZ();
         UUID worldId = chunk.getWorldId();

@@ -45,7 +45,7 @@ public final class BorderBreakListener implements Listener {
         FakeBorderRegistry.FakeBorderBlock fbb = FakeBorderRegistry.getByLocation(e.getBlock().getLocation());
         if (fbb == null) return;
 
-        BorderBlockRenderer.removeRegion(fbb.regionId());
+        BorderBlockRenderer.removeRegion(fbb.landId());
     }
 
     /* Handles the player quit event. */

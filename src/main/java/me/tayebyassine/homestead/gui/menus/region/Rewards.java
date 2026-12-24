@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import org.bukkit.entity.Player;
@@ -13,13 +13,13 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import java.util.function.BiConsumer;
 
 /**
- * Region rewards/bank information menu.
+ * Land rewards/bank information menu.
  */
 public final class Rewards {
     private static final String MENU_KEY = "rewards";
 
     /* Creates a new Rewards instance. */
-    public Rewards(Player player, Region region, Runnable backButton) {
+    public Rewards(Player player, Land region, Runnable backButton) {
         Menu.builder(MENU_KEY, new Placeholder().add("{region}", region.getName()), 9 * 3)
                 .item(12, MenuButtons.getButton(MENU_KEY, 0, new Placeholder()
                         .add("{region}", region.getName())
@@ -39,7 +39,7 @@ public final class Rewards {
     }
 
     /* Returns to the previous menu. */
-    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region, Runnable backButton) {
+    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Land region, Runnable backButton) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();

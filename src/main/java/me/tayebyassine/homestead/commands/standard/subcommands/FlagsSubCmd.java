@@ -12,8 +12,8 @@ import me.tayebyassine.homestead.gui.menus.flag.GlobalPlayerFlagsMenu;
 import me.tayebyassine.homestead.gui.menus.flag.RegionWorldFlagsMenu;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -59,7 +59,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.flags.1");
@@ -114,7 +114,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     }
 
     /* Handles the member flags action. */
-    private void handleMemberFlags(Player player, Region region, String[] args) {
+    private void handleMemberFlags(Player player, Land region, String[] args) {
         if (!checkPermission(player, region, "homestead.actions.regions.update.flags.members", ControlFlag.SET_MEMBER_FLAGS)) {
             return;
         }
@@ -130,7 +130,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
             return;
         }
 
-        RegionMember member = MemberManager.getMemberOfRegion(region, target);
+        LandMember member = MemberManager.getMemberOfRegion(region, target);
 
         if (member == null) {
             Messages.send(player, "commands.flags.6");
@@ -161,7 +161,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     }
 
     /* Handles the global flags action. */
-    private void handleGlobalFlags(Player player, Region region, String[] args) {
+    private void handleGlobalFlags(Player player, Land region, String[] args) {
         if (!checkPermission(player, region, "homestead.actions.regions.update.flags.global", ControlFlag.SET_GLOBAL_FLAGS)) {
             return;
         }
@@ -189,7 +189,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     }
 
     /* Handles the world flags action. */
-    private void handleWorldFlags(Player player, Region region, String[] args) {
+    private void handleWorldFlags(Player player, Land region, String[] args) {
         if (!checkPermission(player, region, "homestead.actions.regions.update.flags.world", ControlFlag.SET_WORLD_FLAGS)) {
             return;
         }
@@ -223,7 +223,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     }
 
     /* Checks the permission. */
-    private boolean checkPermission(Player player, Region region, String permission, ControlFlag flag) {
+    private boolean checkPermission(Player player, Land region, String permission, ControlFlag flag) {
         if (!player.hasPermission(permission)) {
             // TODO remove this in the future
             // Messages.send(player, "commands.flags.2");
@@ -245,7 +245,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     }
 
     /* Checks whether the player can modify member flags. */
-    private boolean canModifyMemberFlags(Player player, Region region, OfflinePlayer target) {
+    private boolean canModifyMemberFlags(Player player, Land region, OfflinePlayer target) {
         return PlayerUtility.isOperator(player) || region.isOwner(player) || !PlayerUtility.equals(player, target);
     }
 
@@ -307,13 +307,13 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     private List<String> getMemberNames(Player player) {
         List<String> names = new ArrayList<>();
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             return names;
         }
 
-        for (RegionMember member : MemberManager.getMembersOfRegion(region)) {
+        for (LandMember member : MemberManager.getMembersOfRegion(region)) {
             OfflinePlayer bukkitMember = member.getPlayer();
 
             if (bukkitMember != null) {

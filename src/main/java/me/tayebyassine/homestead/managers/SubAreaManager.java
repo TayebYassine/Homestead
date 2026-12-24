@@ -1,10 +1,10 @@
 package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
-import me.tayebyassine.homestead.models.RegionMember;
-import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -15,7 +15,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Manages {@link SubArea}.
+ * Manages {@link SubsetArea}.
  */
 public final class SubAreaManager {
     private SubAreaManager() {
@@ -33,7 +33,7 @@ public final class SubAreaManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static SubArea createSubArea(@NotNull Region region, @NotNull String name, @NotNull World world, @NotNull Block point1, @NotNull Block point2) {
+    public static SubsetArea createSubArea(@NotNull Land region, @NotNull String name, @NotNull World world, @NotNull Block point1, @NotNull Block point2) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -60,7 +60,7 @@ public final class SubAreaManager {
     /**
      * Creates a new sub-area.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param name the name
      * @param world the world
      * @param point1 the point1
@@ -69,7 +69,7 @@ public final class SubAreaManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static SubArea createSubArea(long regionId, @NotNull String name, @NotNull World world, @NotNull Block point1, @NotNull Block point2, long flags) {
+    public static SubsetArea createSubArea(long landId, @NotNull String name, @NotNull World world, @NotNull Block point1, @NotNull Block point2, long flags) {
         if (name == null) {
             throw new IllegalArgumentException("Parameter 'name' must not be null.");
         }
@@ -86,14 +86,14 @@ public final class SubAreaManager {
             throw new IllegalArgumentException("Parameter 'point2' must not be null.");
         }
 
-        SubArea subArea = new SubArea(
-                regionId,
+        SubsetArea subArea = new SubsetArea(
+                landId,
                 name,
                 world,
                 point1,
                 point2,
                 flags);
-        Homestead.SUBAREA_CACHE.putOrUpdate(subArea);
+        Homestead.SUBSET_AREA_CACHE.putOrUpdate(subArea);
         return subArea;
     }
 
@@ -102,8 +102,8 @@ public final class SubAreaManager {
      *
      * @return the all
      */
-    public static List<SubArea> getAll() {
-        return Homestead.SUBAREA_CACHE.getAll();
+    public static List<SubsetArea> getAll() {
+        return Homestead.SUBSET_AREA_CACHE.getAll();
     }
 
     /**
@@ -122,7 +122,7 @@ public final class SubAreaManager {
      * @return the sub area count
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getSubAreaCount(@NotNull Region region) {
+    public static int getSubAreaCount(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -133,11 +133,11 @@ public final class SubAreaManager {
     /**
      * Returns the number of sub-areas in a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the sub area count
      */
-    public static int getSubAreaCount(long regionId) {
-        return getSubAreasOfRegion(regionId).size();
+    public static int getSubAreaCount(long landId) {
+        return getSubAreasOfRegion(landId).size();
     }
 
     /**
@@ -147,7 +147,7 @@ public final class SubAreaManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean hasSubAreas(@NotNull Region region) {
+    public static boolean hasSubAreas(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -158,11 +158,11 @@ public final class SubAreaManager {
     /**
      * Checks if a region has any sub-areas.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      */
-    public static boolean hasSubAreas(long regionId) {
-        return !getSubAreasOfRegion(regionId).isEmpty();
+    public static boolean hasSubAreas(long landId) {
+        return !getSubAreasOfRegion(landId).isEmpty();
     }
 
     /**
@@ -172,7 +172,7 @@ public final class SubAreaManager {
      * @return the sub areas of region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<SubArea> getSubAreasOfRegion(@NotNull Region region) {
+    public static List<SubsetArea> getSubAreasOfRegion(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -183,13 +183,13 @@ public final class SubAreaManager {
     /**
      * Returns sub-areas of a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the sub areas of region
      */
-    public static List<SubArea> getSubAreasOfRegion(long regionId) {
-        List<SubArea> subAreas = new ArrayList<>();
-        for (SubArea area : getAll()) {
-            if (area.getRegionId() == regionId) {
+    public static List<SubsetArea> getSubAreasOfRegion(long landId) {
+        List<SubsetArea> subAreas = new ArrayList<>();
+        for (SubsetArea area : getAll()) {
+            if (area.getLandId() == landId) {
                 subAreas.add(area);
             }
         }
@@ -203,7 +203,7 @@ public final class SubAreaManager {
      * @return the sub areas in world
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<SubArea> getSubAreasInWorld(@NotNull World world) {
+    public static List<SubsetArea> getSubAreasInWorld(@NotNull World world) {
         if (world == null) {
             throw new IllegalArgumentException("Parameter 'world' must not be null.");
         }
@@ -218,13 +218,13 @@ public final class SubAreaManager {
      * @return the sub areas in world
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<SubArea> getSubAreasInWorld(@NotNull UUID worldId) {
+    public static List<SubsetArea> getSubAreasInWorld(@NotNull UUID worldId) {
         if (worldId == null) {
             throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
         }
 
-        List<SubArea> result = new ArrayList<>();
-        for (SubArea area : getAll()) {
+        List<SubsetArea> result = new ArrayList<>();
+        for (SubsetArea area : getAll()) {
             if (area.getWorldId().equals(worldId)) {
                 result.add(area);
             }
@@ -239,7 +239,7 @@ public final class SubAreaManager {
      * @return the sub area names
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<String> getSubAreaNames(@NotNull Region region) {
+    public static List<String> getSubAreaNames(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -250,12 +250,12 @@ public final class SubAreaManager {
     /**
      * Returns all sub-area names for a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the sub area names
      */
-    public static List<String> getSubAreaNames(long regionId) {
-        return getSubAreasOfRegion(regionId).stream()
-                .map(SubArea::getName)
+    public static List<String> getSubAreaNames(long landId) {
+        return getSubAreasOfRegion(landId).stream()
+                .map(SubsetArea::getName)
                 .collect(Collectors.toList());
     }
 
@@ -265,26 +265,26 @@ public final class SubAreaManager {
      * @param id the id
      * @return the result
      */
-    public static SubArea findSubArea(long id) {
-        return Homestead.SUBAREA_CACHE.get(id);
+    public static SubsetArea findSubArea(long id) {
+        return Homestead.SUBSET_AREA_CACHE.get(id);
     }
 
     /**
      * Retrieves the sub-area with the exact name (case-insensitive) within a region, or null if none
      * exists.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param name the name
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static SubArea findSubArea(long regionId, @NotNull String name) {
+    public static SubsetArea findSubArea(long landId, @NotNull String name) {
         if (name == null) {
             throw new IllegalArgumentException("Parameter 'name' must not be null.");
         }
 
-        for (SubArea area : getAll()) {
-            if (area.getRegionId() == regionId && area.getName().equalsIgnoreCase(name)) {
+        for (SubsetArea area : getAll()) {
+            if (area.getLandId() == landId && area.getName().equalsIgnoreCase(name)) {
                 return area;
             }
         }
@@ -298,7 +298,7 @@ public final class SubAreaManager {
      * @return the player sub areas
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<SubArea> getPlayerSubAreas(@NotNull Player player) {
+    public static List<SubsetArea> getPlayerSubAreas(@NotNull Player player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -313,20 +313,20 @@ public final class SubAreaManager {
      * @return the player sub areas
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<SubArea> getPlayerSubAreas(@NotNull UUID playerId) {
+    public static List<SubsetArea> getPlayerSubAreas(@NotNull UUID playerId) {
         if (playerId == null) {
             throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
         }
 
         List<Long> subAreaIds = MemberManager.getAllMembersOfPlayer(playerId).stream()
-                .map(RegionMember::getSubAreaId)
-                .filter(subAreaId -> subAreaId != -1L)
+                .map(LandMember::getSubsetAreaId)
+                .filter(subsetAreaId -> subsetAreaId != -1L)
                 .distinct()
                 .toList();
 
-        List<SubArea> result = new ArrayList<>();
+        List<SubsetArea> result = new ArrayList<>();
         for (Long id : subAreaIds) {
-            SubArea area = findSubArea(id);
+            SubsetArea area = findSubArea(id);
             if (area != null) result.add(area);
         }
         return result;
@@ -339,7 +339,7 @@ public final class SubAreaManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static SubArea findSubAreaHasBlockInside(@NotNull Block block) {
+    public static SubsetArea findSubAreaHasBlockInside(@NotNull Block block) {
         if (block == null) {
             throw new IllegalArgumentException("Parameter 'block' must not be null.");
         }
@@ -354,12 +354,12 @@ public final class SubAreaManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static SubArea findSubAreaHasLocationInside(@NotNull Location location) {
+    public static SubsetArea findSubAreaHasLocationInside(@NotNull Location location) {
         if (location == null) {
             throw new IllegalArgumentException("Parameter 'location' must not be null.");
         }
 
-        for (SubArea subArea : getAll()) {
+        for (SubsetArea subArea : getAll()) {
             if (subArea.isLocationInside(location)) {
                 return subArea;
             }
@@ -371,16 +371,16 @@ public final class SubAreaManager {
      * Finds the sub-area containing the given location, scoped to a specific region.
      *
      * @param location the location
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static SubArea findSubAreaByLocationInRegion(@NotNull Location location, long regionId) {
+    public static SubsetArea findSubAreaByLocationInRegion(@NotNull Location location, long landId) {
         if (location == null) {
             throw new IllegalArgumentException("Parameter 'location' must not be null.");
         }
 
-        for (SubArea subArea : getSubAreasOfRegion(regionId)) {
+        for (SubsetArea subArea : getSubAreasOfRegion(landId)) {
             if (subArea.isLocationInside(location)) {
                 return subArea;
             }
@@ -426,7 +426,7 @@ public final class SubAreaManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isPlayerInSubArea(@NotNull Player player, @NotNull SubArea subArea) {
+    public static boolean isPlayerInSubArea(@NotNull Player player, @NotNull SubsetArea subArea) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -445,13 +445,13 @@ public final class SubAreaManager {
      * @return the sub areas intersecting
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<SubArea> getSubAreasIntersecting(@NotNull SubArea subArea) {
+    public static List<SubsetArea> getSubAreasIntersecting(@NotNull SubsetArea subArea) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
 
-        List<SubArea> intersecting = new ArrayList<>();
-        for (SubArea other : getAll()) {
+        List<SubsetArea> intersecting = new ArrayList<>();
+        for (SubsetArea other : getAll()) {
             if (other.getUniqueId() == subArea.getUniqueId()) continue;
             if (other.isIntersecting(subArea)) {
                 intersecting.add(other);
@@ -467,7 +467,7 @@ public final class SubAreaManager {
      * @return the sub areas intersecting region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<SubArea> getSubAreasIntersectingRegion(@NotNull Region region) {
+    public static List<SubsetArea> getSubAreasIntersectingRegion(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -478,18 +478,18 @@ public final class SubAreaManager {
     /**
      * Returns all sub-areas in a region that intersect with region chunks.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the sub areas intersecting region
      */
-    public static List<SubArea> getSubAreasIntersectingRegion(long regionId) {
-        List<SubArea> result = new ArrayList<>();
-        List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(regionId);
+    public static List<SubsetArea> getSubAreasIntersectingRegion(long landId) {
+        List<SubsetArea> result = new ArrayList<>();
+        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(landId);
 
-        for (SubArea subArea : getSubAreasOfRegion(regionId)) {
+        for (SubsetArea subArea : getSubAreasOfRegion(landId)) {
             World world = subArea.getWorld();
             if (world == null) continue;
 
-            for (RegionChunk chunk : chunks) {
+            for (LandChunk chunk : chunks) {
                 if (!chunk.getWorldId().equals(subArea.getWorldId())) continue;
 
                 int minX = subArea.getMinX(), maxX = subArea.getMaxX();
@@ -513,7 +513,7 @@ public final class SubAreaManager {
      * @return the total volume
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getTotalVolume(@NotNull Region region) {
+    public static int getTotalVolume(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -524,12 +524,12 @@ public final class SubAreaManager {
     /**
      * Returns the total volume (in blocks) of all sub-areas in a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the total volume
      */
-    public static int getTotalVolume(long regionId) {
-        return getSubAreasOfRegion(regionId).stream()
-                .mapToInt(SubArea::getVolume)
+    public static int getTotalVolume(long landId) {
+        return getSubAreasOfRegion(landId).stream()
+                .mapToInt(SubsetArea::getVolume)
                 .sum();
     }
 
@@ -540,7 +540,7 @@ public final class SubAreaManager {
      * @return the largest sub area
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static SubArea getLargestSubArea(@NotNull Region region) {
+    public static SubsetArea getLargestSubArea(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -551,12 +551,12 @@ public final class SubAreaManager {
     /**
      * Returns the largest sub-area in a region by volume.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the largest sub area
      */
-    public static SubArea getLargestSubArea(long regionId) {
-        return getSubAreasOfRegion(regionId).stream()
-                .max(Comparator.comparingInt(SubArea::getVolume))
+    public static SubsetArea getLargestSubArea(long landId) {
+        return getSubAreasOfRegion(landId).stream()
+                .max(Comparator.comparingInt(SubsetArea::getVolume))
                 .orElse(null);
     }
 
@@ -569,7 +569,7 @@ public final class SubAreaManager {
      * @return the sub areas by volume range
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<SubArea> getSubAreasByVolumeRange(@NotNull Region region, int minVolume, int maxVolume) {
+    public static List<SubsetArea> getSubAreasByVolumeRange(@NotNull Land region, int minVolume, int maxVolume) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -580,13 +580,13 @@ public final class SubAreaManager {
     /**
      * Returns sub-areas filtered by volume range.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param minVolume the min volume
      * @param maxVolume the max volume
      * @return the sub areas by volume range
      */
-    public static List<SubArea> getSubAreasByVolumeRange(long regionId, int minVolume, int maxVolume) {
-        return getSubAreasOfRegion(regionId).stream()
+    public static List<SubsetArea> getSubAreasByVolumeRange(long landId, int minVolume, int maxVolume) {
+        return getSubAreasOfRegion(landId).stream()
                 .filter(a -> {
                     int vol = a.getVolume();
                     return vol >= minVolume && vol <= maxVolume;
@@ -601,7 +601,7 @@ public final class SubAreaManager {
      * @return the sub area center
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Location getSubAreaCenter(@NotNull SubArea subArea) {
+    public static Location getSubAreaCenter(@NotNull SubsetArea subArea) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -622,7 +622,7 @@ public final class SubAreaManager {
      * @return the sub area corners
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Location> getSubAreaCorners(@NotNull SubArea subArea) {
+    public static List<Location> getSubAreaCorners(@NotNull SubsetArea subArea) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -653,7 +653,7 @@ public final class SubAreaManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static String renameSubArea(@NotNull SubArea subArea, @NotNull String newName) {
+    public static String renameSubArea(@NotNull SubsetArea subArea, @NotNull String newName) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -665,7 +665,7 @@ public final class SubAreaManager {
         String actualName = newName;
         int counter = 1;
 
-        while (isNameUsed(subArea.getRegionId(), actualName) && !actualName.equalsIgnoreCase(subArea.getName())) {
+        while (isNameUsed(subArea.getLandId(), actualName) && !actualName.equalsIgnoreCase(subArea.getName())) {
             actualName = newName + counter;
             counter++;
         }
@@ -682,7 +682,7 @@ public final class SubAreaManager {
      * @param point2 the point2
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void resizeSubArea(@NotNull SubArea subArea, @NotNull Block point1, @NotNull Block point2) {
+    public static void resizeSubArea(@NotNull SubsetArea subArea, @NotNull Block point1, @NotNull Block point2) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -706,7 +706,7 @@ public final class SubAreaManager {
      * @param amount the amount
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void expandSubArea(@NotNull SubArea subArea, int amount) {
+    public static void expandSubArea(@NotNull SubsetArea subArea, int amount) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -729,7 +729,7 @@ public final class SubAreaManager {
      * @param id the id
      */
     public static void deleteSubArea(long id) {
-        SubArea subArea = Homestead.SUBAREA_CACHE.remove(id);
+        SubsetArea subArea = Homestead.SUBSET_AREA_CACHE.remove(id);
 
         // The renter gets the deposit back.
         if (subArea != null) {
@@ -744,7 +744,7 @@ public final class SubAreaManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int deleteSubAreasOfRegion(@NotNull Region region) {
+    public static int deleteSubAreasOfRegion(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -755,12 +755,12 @@ public final class SubAreaManager {
     /**
      * Deletes all sub-areas belonging to a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      */
-    public static int deleteSubAreasOfRegion(long regionId) {
-        List<Long> toRemove = getSubAreasOfRegion(regionId).stream()
-                .map(SubArea::getUniqueId)
+    public static int deleteSubAreasOfRegion(long landId) {
+        List<Long> toRemove = getSubAreasOfRegion(landId).stream()
+                .map(SubsetArea::getUniqueId)
                 .toList();
 
         for (Long id : toRemove) {
@@ -775,18 +775,18 @@ public final class SubAreaManager {
     /**
      * Checks whether any sub-area in the region already carries the supplied name, ignoring case.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param name the name
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isNameUsed(long regionId, @NotNull String name) {
+    public static boolean isNameUsed(long landId, @NotNull String name) {
         if (name == null) {
             throw new IllegalArgumentException("Parameter 'name' must not be null.");
         }
 
         return getAll().stream()
-                .anyMatch(a -> a.getRegionId() == regionId && a.getName().equalsIgnoreCase(name));
+                .anyMatch(a -> a.getLandId() == landId && a.getName().equalsIgnoreCase(name));
     }
 
     /**
@@ -798,8 +798,8 @@ public final class SubAreaManager {
     public static int cleanupInvalidSubAreas() {
         List<Long> toRemove = new ArrayList<>();
 
-        for (SubArea subArea : Homestead.SUBAREA_CACHE.getAll()) {
-            if (subArea.getRegion() == null) {
+        for (SubsetArea subArea : Homestead.SUBSET_AREA_CACHE.getAll()) {
+            if (subArea.getLand() == null) {
                 toRemove.add(subArea.getUniqueId());
             }
         }

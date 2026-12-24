@@ -5,8 +5,8 @@ import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.rent.RentConfigMenu;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -40,7 +40,7 @@ public final class RentSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.rent.0");
@@ -68,7 +68,7 @@ public final class RentSubCmd extends SubCommandBuilder {
         }
 
         String subAreaName = args[0];
-        SubArea subArea = SubAreaManager.findSubArea(region.getUniqueId(), subAreaName);
+        SubsetArea subArea = SubAreaManager.findSubArea(region.getUniqueId(), subAreaName);
 
         if (subArea == null) {
             Messages.send(player, "commands.rent.2", subAreaName);
@@ -90,9 +90,9 @@ public final class RentSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            Region region = TargetRegionSession.getRegion(player);
+            Land region = TargetRegionSession.getLand(player);
             if (region != null) {
-                suggestions.addAll(SubAreaManager.getSubAreasOfRegion(region).stream().map(SubArea::getName).toList());
+                suggestions.addAll(SubAreaManager.getSubAreasOfRegion(region).stream().map(SubsetArea::getName).toList());
             }
         }
 

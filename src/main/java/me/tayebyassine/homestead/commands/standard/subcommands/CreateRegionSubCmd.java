@@ -5,7 +5,7 @@ import me.tayebyassine.homestead.api.events.region.RegionCreateEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.java.StringUtils;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -56,7 +56,7 @@ public final class CreateRegionSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region region = RegionManager.createRegion(regionName, player);
+        Land region = RegionManager.createRegion(regionName, player);
 
         RegionCreateEvent createEvent = new RegionCreateEvent(region, player);
         Homestead.callEvent(createEvent);

@@ -8,9 +8,9 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionBan;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandBan;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
@@ -54,7 +54,7 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.ban.1");
@@ -78,7 +78,7 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        RegionBan ban = BanManager.getBannedPlayer(region, target);
+        LandBan ban = BanManager.getBannedPlayer(region, target);
 
         if (ban != null) {
             Messages.send(player, "commands.ban.5", targetName, ban.getReason());

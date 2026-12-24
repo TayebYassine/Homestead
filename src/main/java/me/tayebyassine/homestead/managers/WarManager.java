@@ -5,9 +5,9 @@ import me.tayebyassine.homestead.api.events.war.WarKillEvent;
 import me.tayebyassine.homestead.api.events.war.WarOwnershipTransferEvent;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.logs.Logger;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
-import me.tayebyassine.homestead.models.War;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
@@ -122,12 +122,12 @@ public final class WarManager {
     /**
      * Returns the war the given region is participating in.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      */
-    public static War findWarByRegion(long regionId) {
+    public static War findWarByRegion(long landId) {
         return getAll().stream()
-                .filter(w -> w.getRegionIds().contains(regionId))
+                .filter(w -> w.getLandIds().contains(landId))
                 .findFirst()
                 .orElse(null);
     }
@@ -139,7 +139,7 @@ public final class WarManager {
      * @return the wars by region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<War> getWarsByRegion(@NotNull Region region) {
+    public static List<War> getWarsByRegion(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -150,12 +150,12 @@ public final class WarManager {
     /**
      * Returns all wars a region is participating in.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the wars by region
      */
-    public static List<War> getWarsByRegion(long regionId) {
+    public static List<War> getWarsByRegion(long landId) {
         return getAll().stream()
-                .filter(w -> w.getRegionIds().contains(regionId))
+                .filter(w -> w.getLandIds().contains(landId))
                 .collect(Collectors.toList());
     }
 
@@ -169,7 +169,7 @@ public final class WarManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static War declareWar(@NotNull String name, double prize, @NotNull Region regionA, @NotNull Region regionB) {
+    public static War declareWar(@NotNull String name, double prize, @NotNull Land regionA, @NotNull Land regionB) {
         if (name == null) {
             throw new IllegalArgumentException("Parameter 'name' must not be null.");
         }
@@ -193,8 +193,8 @@ public final class WarManager {
         War war = new War(name);
 
         war.setDescription(Resources.<LanguageFile>get(ResourceType.Language).getDefaultWarDescription());
-        war.addRegionId(regionA.getUniqueId());
-        war.addRegionId(regionB.getUniqueId());
+        war.addLandId(regionA.getUniqueId());
+        war.addLandId(regionB.getUniqueId());
         war.setPrize(prize);
 
         Homestead.WAR_CACHE.putOrUpdate(war);
@@ -213,7 +213,7 @@ public final class WarManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static War declareOwnershipWar(@NotNull String name, @NotNull Region regionA, @NotNull Region regionB, int killsToWin, int timeout) {
+    public static War declareOwnershipWar(@NotNull String name, @NotNull Land regionA, @NotNull Land regionB, int killsToWin, int timeout) {
         if (name == null) {
             throw new IllegalArgumentException("Parameter 'name' must not be null.");
         }
@@ -237,8 +237,8 @@ public final class WarManager {
         War war = new War(name);
 
         war.setDescription(Resources.<LanguageFile>get(ResourceType.Language).getDefaultWarDescription());
-        war.addRegionId(regionA.getUniqueId());
-        war.addRegionId(regionB.getUniqueId());
+        war.addLandId(regionA.getUniqueId());
+        war.addLandId(regionB.getUniqueId());
         war.setWagerType(War.WagerType.OWNERSHIP);
         war.setKillsToWin(killsToWin);
         war.setAttackerKills(0);
@@ -280,7 +280,7 @@ public final class WarManager {
      * @param victim the victim
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void recordKill(@NotNull War war, @NotNull Region killerRegion, @NotNull Region victimRegion,
+    public static void recordKill(@NotNull War war, @NotNull Land killerRegion, @NotNull Land victimRegion,
                                   @NotNull OfflinePlayer killer, @NotNull OfflinePlayer victim) {
                                       if (war == null) {
                                           throw new IllegalArgumentException("Parameter 'war' must not be null.");
@@ -304,10 +304,10 @@ public final class WarManager {
 
         if (!isOwnershipWar(war)) return;
 
-        List<Long> regionIds = war.getRegionIds();
-        if (regionIds.size() != 2) return;
+        List<Long> landIds = war.getLandIds();
+        if (landIds.size() != 2) return;
 
-        boolean isAttacker = regionIds.get(0) == killerRegion.getUniqueId();
+        boolean isAttacker = landIds.get(0) == killerRegion.getUniqueId();
 
         if (isAttacker) {
             war.setAttackerKills(war.getAttackerKills() + 1);
@@ -318,7 +318,7 @@ public final class WarManager {
         WarKillEvent killEvent = new WarKillEvent(war, killerRegion, victimRegion, killer, victim);
         Bukkit.getPluginManager().callEvent(killEvent);
 
-        Region winner = getOwnershipWinner(war);
+        Land winner = getOwnershipWinner(war);
         if (winner != null) {
             endOwnershipWar(war, winner);
         }
@@ -331,7 +331,7 @@ public final class WarManager {
      * @return the ownership winner
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static @Nullable Region getOwnershipWinner(@NotNull War war) {
+    public static @Nullable Land getOwnershipWinner(@NotNull War war) {
         if (war == null) {
             throw new IllegalArgumentException("Parameter 'war' must not be null.");
         }
@@ -344,14 +344,14 @@ public final class WarManager {
 
         if (killsToWin <= 0) return null;
 
-        List<Long> regionIds = war.getRegionIds();
-        if (regionIds.size() != 2) return null;
+        List<Long> landIds = war.getLandIds();
+        if (landIds.size() != 2) return null;
 
         if (attackerKills >= killsToWin) {
-            return RegionManager.findRegion(regionIds.get(0));
+            return RegionManager.findRegion(landIds.get(0));
         }
         if (defenderKills >= killsToWin) {
-            return RegionManager.findRegion(regionIds.get(1));
+            return RegionManager.findRegion(landIds.get(1));
         }
 
         return null;
@@ -364,14 +364,14 @@ public final class WarManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static @Nullable Region handleTimeout(@NotNull War war) {
+    public static @Nullable Land handleTimeout(@NotNull War war) {
         if (war == null) {
             throw new IllegalArgumentException("Parameter 'war' must not be null.");
         }
 
         if (!isOwnershipWar(war) || !war.hasTimedOut()) return null;
 
-        Region winner = getHighestKillsWinner(war);
+        Land winner = getHighestKillsWinner(war);
         if (winner != null) {
             endOwnershipWar(war, winner);
         } else {
@@ -386,17 +386,17 @@ public final class WarManager {
      * @param war the war
      * @return the highest kills winner
      */
-    private static @Nullable Region getHighestKillsWinner(War war) {
-        List<Long> regionIds = war.getRegionIds();
-        if (regionIds.size() != 2) return null;
+    private static @Nullable Land getHighestKillsWinner(War war) {
+        List<Long> landIds = war.getLandIds();
+        if (landIds.size() != 2) return null;
 
         int attackerKills = war.getAttackerKills();
         int defenderKills = war.getDefenderKills();
 
         if (attackerKills > defenderKills) {
-            return RegionManager.findRegion(regionIds.get(0));
+            return RegionManager.findRegion(landIds.get(0));
         } else if (defenderKills > attackerKills) {
-            return RegionManager.findRegion(regionIds.get(1));
+            return RegionManager.findRegion(landIds.get(1));
         }
 
         return null;
@@ -409,7 +409,7 @@ public final class WarManager {
      * @param winner the winner
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void endOwnershipWar(@NotNull War war, @NotNull Region winner) {
+    public static void endOwnershipWar(@NotNull War war, @NotNull Land winner) {
         if (war == null) {
             throw new IllegalArgumentException("Parameter 'war' must not be null.");
         }
@@ -418,14 +418,14 @@ public final class WarManager {
             throw new IllegalArgumentException("Parameter 'winner' must not be null.");
         }
 
-        List<Long> regionIds = war.getRegionIds();
-        if (regionIds.size() != 2) {
+        List<Long> landIds = war.getLandIds();
+        if (landIds.size() != 2) {
             endWar(war.getUniqueId());
             return;
         }
 
-        long loserId = regionIds.get(0) == winner.getUniqueId() ? regionIds.get(1) : regionIds.get(0);
-        Region loser = RegionManager.findRegion(loserId);
+        long loserId = landIds.get(0) == winner.getUniqueId() ? landIds.get(1) : landIds.get(0);
+        Land loser = RegionManager.findRegion(loserId);
 
         final List<OfflinePlayer> warMembers = List.copyOf(getMembersOfWar(war.getUniqueId()));
 
@@ -445,7 +445,7 @@ public final class WarManager {
      * @param winner the winner
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void transferOwnership(@NotNull War war, @NotNull Region loser, @NotNull Region winner) {
+    public static void transferOwnership(@NotNull War war, @NotNull Land loser, @NotNull Land winner) {
         if (war == null) {
             throw new IllegalArgumentException("Parameter 'war' must not be null.");
         }
@@ -476,17 +476,17 @@ public final class WarManager {
      * @param winner the winner
      * @return the result
      */
-    private static @Nullable OfflinePlayer findEligibleRecipient(Region winner) {
-        List<RegionMember> members = MemberManager.getMembersOfRegion(winner);
+    private static @Nullable OfflinePlayer findEligibleRecipient(Land winner) {
+        List<LandMember> members = MemberManager.getMembersOfRegion(winner);
 
-        for (RegionMember member : members) {
+        for (LandMember member : members) {
             OfflinePlayer player = member.getPlayer();
             if (player != null && player.isOnline()) {
                 return player;
             }
         }
 
-        for (RegionMember member : members) {
+        for (LandMember member : members) {
             OfflinePlayer player = member.getPlayer();
             if (player != null) {
                 return player;
@@ -544,7 +544,7 @@ public final class WarManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean canDeclareWar(@NotNull Region regionA, @NotNull Region regionB) {
+    public static boolean canDeclareWar(@NotNull Land regionA, @NotNull Land regionB) {
         if (regionA == null) {
             throw new IllegalArgumentException("Parameter 'regionA' must not be null.");
         }
@@ -565,13 +565,13 @@ public final class WarManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean addRegionToWar(War war, @NotNull Region region) {
+    public static boolean addRegionToWar(War war, @NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
 
         if (war == null || isRegionInWar(region.getUniqueId())) return false;
-        war.addRegionId(region.getUniqueId());
+        war.addLandId(region.getUniqueId());
         return true;
     }
 
@@ -591,12 +591,12 @@ public final class WarManager {
      * @param winner the winner
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void forceEndWar(War war, @NotNull Region winner) {
+    public static void forceEndWar(War war, @NotNull Land winner) {
         if (winner == null) {
             throw new IllegalArgumentException("Parameter 'winner' must not be null.");
         }
 
-        if (war == null || !war.getRegionIds().contains(winner.getUniqueId())) return;
+        if (war == null || !war.getLandIds().contains(winner.getUniqueId())) return;
 
         List<OfflinePlayer> members = getMembersOfWar(war);
         tellPlayersWarEnded(members, winner);
@@ -689,12 +689,12 @@ public final class WarManager {
      * @return the war participants
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> getWarParticipants(@NotNull War war) {
+    public static List<Land> getWarParticipants(@NotNull War war) {
         if (war == null) {
             throw new IllegalArgumentException("Parameter 'war' must not be null.");
         }
 
-        return war != null ? war.getRegions() : Collections.emptyList();
+        return war != null ? war.getLands() : Collections.emptyList();
     }
 
     /**
@@ -709,7 +709,7 @@ public final class WarManager {
             throw new IllegalArgumentException("Parameter 'war' must not be null.");
         }
 
-        return war != null ? war.getRegionIds().size() : 0;
+        return war != null ? war.getLandIds().size() : 0;
     }
 
     /**
@@ -766,12 +766,12 @@ public final class WarManager {
      * @return the members of war
      */
     public static List<OfflinePlayer> getMembersOfWar(War war) {
-        if (war == null || war.getRegionIds().size() < 2) {
+        if (war == null || war.getLandIds().size() < 2) {
             return Collections.emptyList();
         }
 
         Set<OfflinePlayer> players = new HashSet<>();
-        for (Region region : war.getRegions()) {
+        for (Land region : war.getLands()) {
             MemberManager.getMembersOfRegion(region).forEach(m -> {
                 OfflinePlayer p = m.getPlayer();
                 if (p != null) players.add(p);
@@ -799,7 +799,7 @@ public final class WarManager {
 
         UUID pid = player.getUniqueId();
         return getAll().stream().anyMatch(war ->
-                war.getRegions().stream().anyMatch(r -> {
+                war.getLands().stream().anyMatch(r -> {
                     OfflinePlayer owner = r.getOwner();
                     return (owner != null && owner.getUniqueId().equals(pid)) ||
                             MemberManager.getMembersOfRegion(r).stream().anyMatch(m -> m.getPlayerId().equals(pid));
@@ -824,7 +824,7 @@ public final class WarManager {
 
         UUID pid = player.getUniqueId();
 
-        return war.getRegions().stream().anyMatch(r -> {
+        return war.getLands().stream().anyMatch(r -> {
             OfflinePlayer owner = r.getOwner();
             return (owner != null && owner.getUniqueId().equals(pid)) ||
                     MemberManager.getMembersOfRegion(r).stream().anyMatch(m -> m.getPlayerId().equals(pid));
@@ -838,7 +838,7 @@ public final class WarManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isRegionInWar(@NotNull Region region) {
+    public static boolean isRegionInWar(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -849,26 +849,26 @@ public final class WarManager {
     /**
      * Returns {@code true} if the given region is currently participating in any war.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      */
-    public static boolean isRegionInWar(long regionId) {
+    public static boolean isRegionInWar(long landId) {
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) {
             return false;
         }
 
-        return findWarByRegion(regionId) != null;
+        return findWarByRegion(landId) != null;
     }
 
     /**
      * Removes the given region from whichever war it belongs to, without ending the war.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      */
-    public static War removeRegionFromWar(long regionId) {
+    public static War removeRegionFromWar(long landId) {
         for (War war : getAll()) {
-            if (war.removeRegionId(regionId)) {
+            if (war.removeLandId(landId)) {
                 return war;
             }
         }
@@ -883,7 +883,7 @@ public final class WarManager {
      * @param winner the region that is paid
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void payPrize(@NotNull War war, @NotNull Region loser, @NotNull Region winner) {
+    public static void payPrize(@NotNull War war, @NotNull Land loser, @NotNull Land winner) {
         if (war == null) {
             throw new IllegalArgumentException("Parameter 'war' must not be null.");
         }
@@ -965,7 +965,7 @@ public final class WarManager {
      * @param winner the winner
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void tellPlayersWarEnded(@NotNull List<OfflinePlayer> receivers, @NotNull Region winner) {
+    public static void tellPlayersWarEnded(@NotNull List<OfflinePlayer> receivers, @NotNull Land winner) {
         if (receivers == null) {
             throw new IllegalArgumentException("Parameter 'receivers' must not be null.");
         }
@@ -997,12 +997,12 @@ public final class WarManager {
         String type = Resources.<RegionsFile>get(ResourceType.Regions).getWarBroadcastType();
 
         switch (type.toLowerCase()) {
-            case "regions": {
+            case "lands": {
                 List<OfflinePlayer> players = WarManager.getMembersOfWar(war.getUniqueId());
 
                 for (OfflinePlayer p : players) {
                     if (p.isOnline()) {
-                        sendBroadcastMessage((Player) p, war, war.getRegions().get(0), war.getRegions().get(1));
+                        sendBroadcastMessage((Player) p, war, war.getLands().get(0), war.getLands().get(1));
                     }
                 }
 
@@ -1010,10 +1010,10 @@ public final class WarManager {
             }
             case "server": {
                 for (Player p : Bukkit.getOnlinePlayers()) {
-                    sendBroadcastMessage(p, war, war.getRegions().get(0), war.getRegions().get(1));
+                    sendBroadcastMessage(p, war, war.getLands().get(0), war.getLands().get(1));
                 }
 
-                Logger.debug("[Broadcast - War] Declaration of War: Name = " + war.getName() + ", Regions = " + war.getRegions().get(0).getName() + " & " + war.getRegions().get(1).getName());
+                Logger.debug("[Broadcast - War] Declaration of War: Name = " + war.getName() + ", Regions = " + war.getLands().get(0).getName() + " & " + war.getLands().get(1).getName());
 
                 break;
             }
@@ -1021,7 +1021,7 @@ public final class WarManager {
     }
 
     /* Sends the broadcast message. */
-    private static void sendBroadcastMessage(Player player, War war, Region regionA, Region regionB) {
+    private static void sendBroadcastMessage(Player player, War war, Land regionA, Land regionB) {
         List<String> listString = Resources.<LanguageFile>get(ResourceType.Language).getWarDeclarationMessages(war.getWagerType());
 
         long timeout = war.getTimeout();
@@ -1084,16 +1084,16 @@ public final class WarManager {
 
         for (War war : Homestead.WAR_CACHE.getAll()) {
             List<Long> validRegions = new ArrayList<>();
-            for (Long regionId : war.getRegionIds()) {
-                if (RegionManager.findRegion(regionId) != null) {
-                    validRegions.add(regionId);
+            for (Long landId : war.getLandIds()) {
+                if (RegionManager.findRegion(landId) != null) {
+                    validRegions.add(landId);
                 }
             }
 
             if (validRegions.size() < 2) {
                 toRemove.add(war.getUniqueId());
-            } else if (validRegions.size() != war.getRegionIds().size()) {
-                war.setRegionIds(validRegions);
+            } else if (validRegions.size() != war.getLandIds().size()) {
+                war.setLandIds(validRegions);
             }
         }
 

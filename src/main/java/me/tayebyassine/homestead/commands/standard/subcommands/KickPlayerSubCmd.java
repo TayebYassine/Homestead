@@ -6,8 +6,8 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
@@ -46,7 +46,7 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.kick.1");

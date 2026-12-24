@@ -1,6 +1,6 @@
 package me.tayebyassine.homestead.borders.blocks;
 
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.Location;
 import org.bukkit.block.data.BlockData;
 
@@ -33,7 +33,7 @@ public final class FakeBorderRegistry {
      * @param block the block
      */
     public static void add(FakeBorderBlock block) {
-        REGION_MAP.computeIfAbsent(block.regionId(), k -> ConcurrentHashMap.newKeySet())
+        REGION_MAP.computeIfAbsent(block.landId(), k -> ConcurrentHashMap.newKeySet())
                 .add(block);
         LOCATION_MAP.put(block.loc(), block);
     }
@@ -44,18 +44,18 @@ public final class FakeBorderRegistry {
      * @param region the region
      * @return the region blocks
      */
-    public static Set<FakeBorderBlock> getRegionBlocks(Region region) {
+    public static Set<FakeBorderBlock> getRegionBlocks(Land region) {
         return getRegionBlocks(region.getUniqueId());
     }
 
     /**
      * Retrieves all fake border blocks for a given region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the region blocks
      */
-    public static Set<FakeBorderBlock> getRegionBlocks(long regionId) {
-        Set<FakeBorderBlock> blocks = REGION_MAP.get(regionId);
+    public static Set<FakeBorderBlock> getRegionBlocks(long landId) {
+        Set<FakeBorderBlock> blocks = REGION_MAP.get(landId);
         return blocks != null ? Collections.unmodifiableSet(blocks) : Collections.emptySet();
     }
 
@@ -76,7 +76,7 @@ public final class FakeBorderRegistry {
      * @param region the region
      * @return the result
      */
-    public static Set<FakeBorderBlock> removeRegion(Region region) {
+    public static Set<FakeBorderBlock> removeRegion(Land region) {
         return removeRegion(region.getUniqueId());
     }
 
@@ -84,11 +84,11 @@ public final class FakeBorderRegistry {
      * Removes all fake border blocks for a region and sends block restoration packets to the associated
      * viewers.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      */
-    public static Set<FakeBorderBlock> removeRegion(long regionId) {
-        Set<FakeBorderBlock> set = REGION_MAP.remove(regionId);
+    public static Set<FakeBorderBlock> removeRegion(long landId) {
+        Set<FakeBorderBlock> set = REGION_MAP.remove(landId);
         if (set != null) {
             set.forEach(b -> LOCATION_MAP.remove(b.loc()));
         }
@@ -104,11 +104,11 @@ public final class FakeBorderRegistry {
     public static boolean remove(FakeBorderBlock block) {
         boolean removed = LOCATION_MAP.remove(block.loc(), block);
         if (removed) {
-            Set<FakeBorderBlock> regionBlocks = REGION_MAP.get(block.regionId());
+            Set<FakeBorderBlock> regionBlocks = REGION_MAP.get(block.landId());
             if (regionBlocks != null) {
                 regionBlocks.remove(block);
                 if (regionBlocks.isEmpty()) {
-                    REGION_MAP.remove(block.regionId());
+                    REGION_MAP.remove(block.landId());
                 }
             }
         }
@@ -142,13 +142,13 @@ public final class FakeBorderRegistry {
      *
      * @param loc the loc
      * @param originalData the original data
-     * @param regionId the region id
+     * @param landId the region id
      * @param viewerId the viewer id
      */
     public record FakeBorderBlock(
             Location loc,
             BlockData originalData,
-            long regionId,
+            long landId,
             UUID viewerId
     ) {
         /**

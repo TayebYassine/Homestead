@@ -5,8 +5,8 @@ import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.gui.menus.region.SelectedRegionMainMenu;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
@@ -22,10 +22,10 @@ import java.util.List;
  */
 public final class SubAreasMenu {
     private static final String MENU_KEY = "sub_areas";
-    private final List<SubArea> subAreas;
+    private final List<SubsetArea> subAreas;
 
     /* Creates the sub areas menu. */
-    public SubAreasMenu(Player player, Region region) {
+    public SubAreasMenu(Player player, Land region) {
         this.subAreas = SubAreaManager.getSubAreasOfRegion(region.getUniqueId());
 
         PaginationMenu.builder(MENU_KEY, 9 * 4)
@@ -43,7 +43,7 @@ public final class SubAreasMenu {
     }
 
     /* Handles the sub area click action. */
-    private void handleSubAreaClick(Player player, Region region, PaginationMenu.ClickContext context) {
+    private void handleSubAreaClick(Player player, Land region, PaginationMenu.ClickContext context) {
         if (context.index() >= subAreas.size()) return;
 
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
@@ -51,7 +51,7 @@ public final class SubAreasMenu {
             return;
         }
 
-        SubArea subArea = subAreas.get(context.index());
+        SubsetArea subArea = subAreas.get(context.index());
 
         if (context.event().isLeftClick()) {
             new SubAreaMenu(player, region, subArea);
@@ -59,10 +59,10 @@ public final class SubAreasMenu {
     }
 
     /* Returns the menu items. */
-    private List<ItemStack> getItems(Player player, Region region) {
+    private List<ItemStack> getItems(Player player, Land region) {
         List<ItemStack> items = new ArrayList<>();
 
-        for (SubArea subArea : subAreas) {
+        for (SubsetArea subArea : subAreas) {
             items.add(MenuButtons.getButton(MENU_KEY, 0, new Placeholder()
                     .add("{region}", region.getName())
                     .add("{subarea}", subArea.getName())

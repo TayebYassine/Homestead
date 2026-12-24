@@ -9,9 +9,9 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.InviteManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionInvite;
-import me.tayebyassine.homestead.models.RegionMember;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandInvite;
+import me.tayebyassine.homestead.database.models.LandMember;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
@@ -49,7 +49,7 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.untrust.1");
@@ -101,15 +101,15 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            Region region = TargetRegionSession.getRegion(player);
+            Land region = TargetRegionSession.getLand(player);
 
             if (region != null) {
-                for (RegionMember member : MemberManager.getMembersOfRegion(region)) {
+                for (LandMember member : MemberManager.getMembersOfRegion(region)) {
                     suggestions.add(member.getPlayerName());
                 }
 
                 suggestions.addAll(InviteManager.getInvitesOfRegion(region).stream()
-                        .map(RegionInvite::getPlayerName).toList());
+                        .map(LandInvite::getPlayerName).toList());
             }
         }
 

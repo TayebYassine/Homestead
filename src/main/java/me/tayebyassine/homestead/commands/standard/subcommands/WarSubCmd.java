@@ -8,8 +8,8 @@ import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.WarManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.War;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -87,7 +87,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 2 && (args[0].equalsIgnoreCase("declare") || args[0].equalsIgnoreCase("declare-ownership"))) {
-            suggestions.addAll(RegionManager.getAll().stream().map(Region::getName).toList());
+            suggestions.addAll(RegionManager.getAll().stream().map(Land::getName).toList());
         }
 
         return suggestions;
@@ -95,7 +95,7 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Declares the war. */
     private boolean declareWar(Player player, String[] args) {
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.war.4");
@@ -112,7 +112,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region targetRegion = RegionManager.findRegion(args[1]);
+        Land targetRegion = RegionManager.findRegion(args[1]);
 
         if (targetRegion == null) {
             Messages.send(player, "commands.war.6");
@@ -182,7 +182,7 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Declares the ownership war. */
     private boolean declareOwnershipWar(Player player, String[] args) {
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.war.4");
@@ -199,7 +199,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region targetRegion = RegionManager.findRegion(args[1]);
+        Land targetRegion = RegionManager.findRegion(args[1]);
 
         if (targetRegion == null) {
             Messages.send(player, "commands.war.6");
@@ -261,7 +261,7 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Surrenders the war. */
     private boolean surrender(Player player) {
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.war.4");
@@ -285,7 +285,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         war = WarManager.removeRegionFromWar(region.getUniqueId());
 
         if (war != null) {
-            Region winner = war.getWinner();
+            Land winner = war.getWinner();
 
             if (winner != null) {
                 WarManager.payPrize(war, region, winner);
@@ -317,7 +317,7 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Shows information about a war. */
     private boolean warInfo(Player player) {
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.war.4");
@@ -337,7 +337,7 @@ public final class WarSubCmd extends SubCommandBuilder {
     }
 
     /* Returns the online owner. */
-    private Player getOnlineOwner(Region region) {
+    private Player getOnlineOwner(Land region) {
         OfflinePlayer offlineOwner = region.getOwner();
 
         return offlineOwner != null && offlineOwner.isOnline() ? offlineOwner.getPlayer() : null;

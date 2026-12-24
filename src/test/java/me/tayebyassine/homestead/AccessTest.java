@@ -2,6 +2,8 @@ package me.tayebyassine.homestead;
 
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.commands.standard.subcommands.*;
+import me.tayebyassine.homestead.database.models.*;
+import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.gui.InventoryManager;
@@ -9,9 +11,8 @@ import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.*;
-import me.tayebyassine.homestead.models.RegionMember.LinkageType;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.LandMember.LinkageType;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.*;
@@ -45,8 +46,8 @@ class AccessTest {
     private static final UUID WORLD = new UUID(0, 99);
     private MockedStatic<Messages> messages;
     private final Map<String, Player> players = new HashMap<>();
-    private Region region;
-    private Region other;
+    private Land region;
+    private Land other;
 
     private Player player(String name, int id, boolean op) {
         Player player = Mockito.mock(Player.class, Mockito.RETURNS_DEEP_STUBS);
@@ -62,9 +63,9 @@ class AccessTest {
         return player;
     }
 
-    private RegionMember member(Player player, long regionId, long controlFlags) {
-        RegionMember member = new RegionMember(Homestead.getSnowflake().nextId(), player.getUniqueId(), LinkageType.REGION, regionId, 0, controlFlags, 0, 1);
-        Homestead.MEMBER_CACHE.putOrUpdate(member);
+    private LandMember member(Player player, long landId, long controlFlags) {
+        LandMember member = new LandMember(Homestead.getSnowflake().nextId(), player.getUniqueId(), LinkageType.LAND, landId, 0, controlFlags, 0, 1);
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(member);
         return member;
     }
 
@@ -84,10 +85,10 @@ class AccessTest {
         player("former", 4, false);
         player("stranger", 5, false);
         player("op", 6, true);
-        region = new Region(10, "a", p("owner").getUniqueId(), 1);
-        other = new Region(20, "b", p("stranger").getUniqueId(), 1);
-        Homestead.REGION_CACHE.putOrUpdate(region);
-        Homestead.REGION_CACHE.putOrUpdate(other);
+        region = new Land(10, "a", p("owner").getUniqueId(), 1);
+        other = new Land(20, "b", p("stranger").getUniqueId(), 1);
+        Homestead.LAND_CACHE.putOrUpdate(region);
+        Homestead.LAND_CACHE.putOrUpdate(other);
         long all = 0;
         for (ControlFlag flag : ControlFlag.values()) all |= flag.getBitmask();
         member(p("with"), 10, all);
@@ -148,9 +149,9 @@ class AccessTest {
     void rentersAndMembersOfASubAreaKeepTheirRights() {
         PlayerFlag flag = PlayerFlag.BREAK_BLOCKS;
         Player renter = p("stranger");
-        SubArea area = new SubArea(12, 10, "s", WORLD, Mockito.mock(me.tayebyassine.homestead.models.serialize.SeBlock.class),
-                Mockito.mock(me.tayebyassine.homestead.models.serialize.SeBlock.class), 0, new SeRent(), 1);
-        Homestead.SUBAREA_CACHE.putOrUpdate(area);
+        SubsetArea area = new SubsetArea(12, 10, "s", WORLD, Mockito.mock(SeBlock.class),
+                Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
+        Homestead.SUBSET_AREA_CACHE.putOrUpdate(area);
         region.setPlayerFlags(0);
         assertFalse(PlayerUtility.hasPermissionFlag(region, renter, flag, false));
         assertFalse(PlayerUtility.hasPermissionFlag(region, area, renter, flag, false));
@@ -160,7 +161,7 @@ class AccessTest {
         region.setRent(new SeRent(renter.getUniqueId(), 1, 1, Long.MAX_VALUE, 0, 0));
         assertTrue(PlayerUtility.hasPermissionFlag(region, renter, flag, false));
         region.setRent(new SeRent());
-        Homestead.MEMBER_CACHE.putOrUpdate(new RegionMember(13, renter.getUniqueId(), LinkageType.SUBAREA, 12, flag.getBitmask(), 0, 0, 1));
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(new LandMember(13, renter.getUniqueId(), LinkageType.SUBSET_AREA, 12, flag.getBitmask(), 0, 0, 1));
         assertTrue(PlayerUtility.hasPermissionFlag(region, area, renter, flag, false));
         assertFalse(PlayerUtility.hasPermissionFlag(region, renter, flag, false));
         assertFalse(PlayerUtility.belongsToRegion(region, renter));
@@ -171,7 +172,7 @@ class AccessTest {
         for (String name : List.of("owner", "op", "with")) {
             assertTrue(PlayerUtility.belongsToRegion(region, p(name)), name);
         }
-        Homestead.REGION_CACHE.remove(10L);
+        Homestead.LAND_CACHE.remove(10L);
         for (String name : List.of("owner", "op", "with")) {
             assertFalse(PlayerUtility.belongsToRegion(region, p(name)), name);
         }
@@ -184,8 +185,8 @@ class AccessTest {
         Mockito.when(chunk.getWorld()).thenReturn(world);
         Location location = new Location(world, 0, 64, 0);
         assertTrue(RegionProtection.hasPermission(p("stranger"), chunk, location, PlayerFlag.BREAK_BLOCKS));
-        RegionChunk lost = new RegionChunk(30, 404, WORLD, 0, 0, 1, false);
-        Homestead.CHUNK_CACHE.putOrUpdate(lost);
+        LandChunk lost = new LandChunk(30, 404, WORLD, 0, 0, 1, false);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(lost);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(lost);
         assertFalse(RegionProtection.hasPermission(p("stranger"), chunk, location, PlayerFlag.BREAK_BLOCKS));
         assertTrue(RegionProtection.hasPermission(p("op"), chunk, location, PlayerFlag.BREAK_BLOCKS));
@@ -268,10 +269,10 @@ class AccessTest {
         Homestead.WAR_CACHE.putOrUpdate(war);
         for (String name : List.of("without", "with", "former")) {
             run(new WarSubCmd(), name, "surrender");
-            assertEquals(2, war.getRegionIds().size(), name);
+            assertEquals(2, war.getLandIds().size(), name);
         }
         run(new WarSubCmd(), "owner", "surrender");
-        assertTrue(war.getRegionIds().size() < 2 || Homestead.WAR_CACHE.isEmpty());
+        assertTrue(war.getLandIds().size() < 2 || Homestead.WAR_CACHE.isEmpty());
     }
 
     @Test
@@ -300,10 +301,10 @@ class AccessTest {
             TargetRegionSession.SESSIONS.put(player.getUniqueId(), 10L);
         }
         for (String name : List.of("owner", "with", "without", "op")) {
-            assertSame(region, TargetRegionSession.getRegion(p(name)), name);
+            assertSame(region, TargetRegionSession.getLand(p(name)), name);
         }
-        assertNull(TargetRegionSession.getRegion(p("former")));
-        assertNull(TargetRegionSession.getRegion(p("stranger")));
+        assertNull(TargetRegionSession.getLand(p("former")));
+        assertNull(TargetRegionSession.getLand(p("stranger")));
     }
 
     @Test
@@ -311,10 +312,10 @@ class AccessTest {
         Player player = p("with");
         TargetRegionSession.SESSIONS.put(player.getUniqueId(), 10L);
         MemberManager.removeMemberFromRegion(player, 10);
-        assertNull(TargetRegionSession.getRegion(player));
+        assertNull(TargetRegionSession.getLand(player));
         assertEquals(10L, TargetRegionSession.SESSIONS.get(player.getUniqueId()));
         member(player, 10, 0);
-        assertSame(region, TargetRegionSession.getRegion(player));
+        assertSame(region, TargetRegionSession.getLand(player));
     }
 
     @Test
@@ -322,7 +323,7 @@ class AccessTest {
         Player owner = p("owner");
         TargetRegionSession.SESSIONS.put(owner.getUniqueId(), 10L);
         region.setOwner(p("stranger"));
-        assertNull(TargetRegionSession.getRegion(owner));
+        assertNull(TargetRegionSession.getLand(owner));
     }
 
     @Test
@@ -330,7 +331,7 @@ class AccessTest {
         Player staff = p("former");
         Mockito.when(staff.hasPermission("homestead.operator")).thenReturn(true);
         TargetRegionSession.SESSIONS.put(staff.getUniqueId(), 10L);
-        assertSame(region, TargetRegionSession.getRegion(staff));
+        assertSame(region, TargetRegionSession.getLand(staff));
     }
 
     @Test
@@ -339,17 +340,17 @@ class AccessTest {
         Mockito.when(config.isAutoSetTargetRegion()).thenReturn(true);
         TargetRegionSession.SESSIONS.put(p("stranger").getUniqueId(), 30L);
         Fixture.imported(false);
-        assertNull(TargetRegionSession.getRegion(p("stranger")));
+        assertNull(TargetRegionSession.getLand(p("stranger")));
         assertEquals(30L, TargetRegionSession.SESSIONS.get(p("stranger").getUniqueId()));
         Fixture.imported(true);
-        assertSame(other, TargetRegionSession.getRegion(p("stranger")));
+        assertSame(other, TargetRegionSession.getLand(p("stranger")));
     }
 
     @Test
     void storedTargetNeedsAccess() {
         Player stranger = p("stranger");
         Mockito.when(stranger.getPersistentDataContainer().get(Mockito.any(), Mockito.any())).thenReturn(10L);
-        assertNull(TargetRegionSession.getRegion(stranger));
+        assertNull(TargetRegionSession.getLand(stranger));
     }
 
     @Test
@@ -357,7 +358,7 @@ class AccessTest {
         Player op = p("op");
         TargetRegionSession.SESSIONS.put(op.getUniqueId(), 10L);
         Mockito.when(op.isOp()).thenReturn(false);
-        assertNull(TargetRegionSession.getRegion(op));
+        assertNull(TargetRegionSession.getLand(op));
     }
 
     @Test
@@ -365,64 +366,64 @@ class AccessTest {
         RegionsFile config = Resources.get(ResourceType.Regions);
         Mockito.when(config.isAutoSetTargetRegion()).thenReturn(true);
         TargetRegionSession.SESSIONS.put(p("stranger").getUniqueId(), 10L);
-        assertSame(other, TargetRegionSession.getRegion(p("stranger")));
+        assertSame(other, TargetRegionSession.getLand(p("stranger")));
     }
 
     // ---- removed objects ----
 
     @Test
     void removedObjectsStayRemoved() {
-        RegionMember member = member(p("former"), 10, 0);
-        Homestead.MEMBER_CACHE.remove(member.getUniqueId());
+        LandMember member = member(p("former"), 10, 0);
+        Homestead.LAND_MEMBER_CACHE.remove(member.getUniqueId());
         member.setControlFlags(~0L);
-        assertFalse(Homestead.MEMBER_CACHE.containsKey(member.getUniqueId()));
-        Homestead.REGION_CACHE.remove(10L);
+        assertFalse(Homestead.LAND_MEMBER_CACHE.containsKey(member.getUniqueId()));
+        Homestead.LAND_CACHE.remove(10L);
         region.setName("back");
-        assertFalse(Homestead.REGION_CACHE.containsKey(10L));
+        assertFalse(Homestead.LAND_CACHE.containsKey(10L));
         War war = new War(50, "w", "w", "", List.of(10L, 20L), 0, 1, War.WagerType.MONEY, 0, 0, 0, 0);
         war.setPrize(1);
         assertTrue(Homestead.WAR_CACHE.isEmpty());
-        RegionInvite invite = new RegionInvite(51, 10, new UUID(1, 5), 1);
+        LandInvite invite = new LandInvite(51, 10, new UUID(1, 5), 1);
         invite.setPlayerId(new UUID(1, 6));
-        assertTrue(Homestead.INVITE_CACHE.isEmpty());
+        assertTrue(Homestead.LAND_INVITE_CACHE.isEmpty());
         Level level = new Level(52, 10, 0, 0, 0, 1);
         level.setLevel(3);
         assertTrue(Homestead.LEVEL_CACHE.isEmpty());
-        RegionBan ban = new RegionBan(53, 10, new UUID(1, 5), "reason", 1);
+        LandBan ban = new LandBan(53, 10, new UUID(1, 5), "reason", 1);
         ban.setReason("other");
-        assertTrue(Homestead.BAN_CACHE.isEmpty());
-        RegionLog log = new RegionLog(54, 10, "a", "m", 1, false);
+        assertTrue(Homestead.LAND_BAN_CACHE.isEmpty());
+        AuditLogs log = new AuditLogs(54, 10, "a", "m", 1, false);
         log.setRead(true);
-        assertTrue(Homestead.LOG_CACHE.isEmpty());
-        RegionRate rate = new RegionRate(55, 10, new UUID(1, 5), 1, 1);
+        assertTrue(Homestead.AUDIT_LOGS_CACHE.isEmpty());
+        LandRate rate = new LandRate(55, 10, new UUID(1, 5), 1, 1);
         rate.setRate(2);
-        assertTrue(Homestead.RATE_CACHE.isEmpty());
-        SubArea area = new SubArea(56, 10, "s", WORLD, Mockito.mock(me.tayebyassine.homestead.models.serialize.SeBlock.class),
-                Mockito.mock(me.tayebyassine.homestead.models.serialize.SeBlock.class), 0, new SeRent(), 1);
+        assertTrue(Homestead.LAND_RATE_CACHE.isEmpty());
+        SubsetArea area = new SubsetArea(56, 10, "s", WORLD, Mockito.mock(SeBlock.class),
+                Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
         area.setName("other");
-        assertTrue(Homestead.SUBAREA_CACHE.isEmpty());
+        assertTrue(Homestead.SUBSET_AREA_CACHE.isEmpty());
     }
 
     @Test
     void aReplacedObjectDoesNotOverwriteTheNewOne() {
-        Region copy = new Region(10, "copy", p("owner").getUniqueId(), 1);
-        Homestead.REGION_CACHE.putOrUpdate(copy);
+        Land copy = new Land(10, "copy", p("owner").getUniqueId(), 1);
+        Homestead.LAND_CACHE.putOrUpdate(copy);
         region.setName("old");
-        assertSame(copy, Homestead.REGION_CACHE.get(10L));
+        assertSame(copy, Homestead.LAND_CACHE.get(10L));
     }
 
     @Test
     void removedChunkDoesNotTakeThePlaceOfAnother() {
-        RegionChunk old = new RegionChunk(30, 10, WORLD, 0, 0, 1, false);
-        RegionChunk now = new RegionChunk(31, 20, WORLD, 0, 0, 1, false);
-        Homestead.CHUNK_CACHE.putOrUpdate(now);
-        Homestead.REGION_INDEXED_CHUNK_CACHE.add(now);
+        LandChunk old = new LandChunk(30, 10, WORLD, 0, 0, 1, false);
+        LandChunk now = new LandChunk(31, 20, WORLD, 0, 0, 1, false);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(now);
+        Homestead.LAND_INDEXED_CHUNK_CACHE.add(now);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(now);
         old.setForceLoaded(true);
-        assertFalse(Homestead.CHUNK_CACHE.containsKey(30L));
+        assertFalse(Homestead.LAND_CHUNK_CACHE.containsKey(30L));
         assertSame(now, me.tayebyassine.homestead.managers.ChunkManager.findChunk(WORLD, 0, 0));
-        now.setRegionId(10);
-        assertEquals(10, me.tayebyassine.homestead.managers.ChunkManager.findChunk(WORLD, 0, 0).getRegionId());
+        now.setLandId(10);
+        assertEquals(10, me.tayebyassine.homestead.managers.ChunkManager.findChunk(WORLD, 0, 0).getLandId());
         assertTrue(me.tayebyassine.homestead.managers.ChunkManager.getChunksOfRegion(20L).isEmpty());
         assertEquals(1, me.tayebyassine.homestead.managers.ChunkManager.getChunksOfRegion(10L).size());
     }
@@ -494,21 +495,21 @@ class AccessTest {
 
     @Test
     void mergeDoesNotDuplicateMembers() {
-        RegionMember double1;
-        RegionMember owner;
-        RegionMember fresh;
+        LandMember double1;
+        LandMember owner;
+        LandMember fresh;
         try (MockedStatic<RegionManager> regions = Mockito.mockStatic(RegionManager.class, Mockito.CALLS_REAL_METHODS)) {
             // Stubbing runs the real method once, so the region is filled afterwards.
             regions.when(() -> RegionManager.deleteRegion(20L)).thenAnswer(call -> null);
-            Homestead.REGION_CACHE.putOrUpdate(other);
+            Homestead.LAND_CACHE.putOrUpdate(other);
             other.reopenBank(0);
             double1 = member(p("with"), 20, ~0L);
             owner = member(p("owner"), 20, ~0L);
             fresh = member(p("former"), 20, 0);
             RegionManager.mergeRegions(other, region);
         }
-        assertEquals(20, double1.getRegionId());
-        assertEquals(20, owner.getRegionId());
-        assertEquals(10, fresh.getRegionId());
+        assertEquals(20, double1.getLandId());
+        assertEquals(20, owner.getLandId());
+        assertEquals(10, fresh.getLandId());
     }
 }

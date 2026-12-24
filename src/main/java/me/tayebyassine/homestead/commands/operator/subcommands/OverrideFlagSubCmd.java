@@ -8,8 +8,8 @@ import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.OfflinePlayer;
@@ -73,8 +73,8 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
 
         String stateInput = args.length > 3 ? args[3] : null;
 
-        for (Region region : RegionManager.getAll()) {
-            RegionMember member = MemberManager.getMemberOfRegion(region, target);
+        for (Land region : RegionManager.getAll()) {
+            LandMember member = MemberManager.getMemberOfRegion(region, target);
 
             if (member == null) {
                 continue;
@@ -108,7 +108,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
 
         String stateInput = args.length > 2 ? args[2] : null;
 
-        for (Region region : RegionManager.getAll()) {
+        for (Land region : RegionManager.getAll()) {
             long flags = region.getPlayerFlags();
             boolean targetState = resolveTargetState(FlagCalculator.isFlagSet(flags, flag), stateInput);
 
@@ -140,7 +140,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
         long flag = WorldFlag.parse(flagInput);
         String stateInput = args.length > 2 ? args[2] : null;
 
-        for (Region region : RegionManager.getAll()) {
+        for (Land region : RegionManager.getAll()) {
             long flags = region.getWorldFlags();
             boolean targetState = resolveTargetState(FlagCalculator.isFlagSet(flags, flag), stateInput);
 
@@ -209,8 +209,8 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
     private List<String> getAllMemberNames() {
         List<String> names = new ArrayList<>();
 
-        for (Region region : RegionManager.getAll()) {
-            for (RegionMember member : MemberManager.getMembersOfRegion(region)) {
+        for (Land region : RegionManager.getAll()) {
+            for (LandMember member : MemberManager.getMembersOfRegion(region)) {
                 OfflinePlayer bukkitMember = member.getPlayer();
                 if (bukkitMember != null) {
                     names.add(bukkitMember.getName());

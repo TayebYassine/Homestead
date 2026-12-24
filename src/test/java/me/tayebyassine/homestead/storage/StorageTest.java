@@ -6,10 +6,9 @@ import me.tayebyassine.homestead.gui.InventoryManager;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.gui.helpers.MenuTitles;
 import me.tayebyassine.homestead.logs.Logger;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
@@ -34,7 +33,6 @@ import java.io.DataOutputStream;
 import java.io.FileDescriptor;
 import java.io.IOException;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -53,7 +51,7 @@ class StorageTest {
     Path folder;
     private final List<MockedStatic<?>> statics = new ArrayList<>();
     private Server server;
-    private Region region;
+    private Land region;
 
     /** An item without a server: kind, amount, at most 64. */
     static final class Item extends ItemStack {
@@ -137,8 +135,8 @@ class StorageTest {
         }).when(Homestead.getInstance()).runAsyncTask(Mockito.any());
         storages().clear();
         StorageManager.init();
-        region = new Region(10, "r", new UUID(1, 1), 1);
-        Homestead.REGION_CACHE.putOrUpdate(region);
+        region = new Land(10, "r", new UUID(1, 1), 1);
+        Homestead.LAND_CACHE.putOrUpdate(region);
         fake(ColorTranslator.class);
         fake(InventoryManager.class);
         fake(MenuTitles.class).when(() -> MenuTitles.getTitle(Mockito.any())).thenReturn("t");
@@ -739,7 +737,7 @@ class StorageTest {
         Player player = new Viewer(1).player;
         Mockito.when(player.hasPermission(Mockito.anyString())).thenReturn(true);
         Mockito.when(player.isOp()).thenReturn(true);
-        Homestead.REGION_CACHE.remove(10L);
+        Homestead.LAND_CACHE.remove(10L);
         RegionStorage.openStorage(region, player);
         assertFalse(StorageManager.hasStorage(10));
     }

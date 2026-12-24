@@ -1,6 +1,6 @@
 package me.tayebyassine.homestead.api.events.player;
 
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
@@ -9,10 +9,10 @@ import org.jetbrains.annotations.NotNull;
  */
 public class BulkUnbanPlayersEvent extends me.tayebyassine.homestead.api.events.APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Region region;
+    private final Land region;
 
     /* Creates the bulk unban players event. */
-    public BulkUnbanPlayersEvent(@NotNull Region region) {
+    public BulkUnbanPlayersEvent(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -26,7 +26,7 @@ public class BulkUnbanPlayersEvent extends me.tayebyassine.homestead.api.events.
     }
 
     /* Returns the region. */
-    public @NotNull Region getRegion() {
+    public @NotNull Land getLand() {
         return region;
     }
 

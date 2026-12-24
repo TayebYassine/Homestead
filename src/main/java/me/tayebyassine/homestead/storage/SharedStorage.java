@@ -14,7 +14,7 @@ import java.util.Objects;
  */
 public final class SharedStorage {
 
-    private final long regionId;
+    private final long landId;
     private final int size;
     private final Map<Integer, ItemStack> items;
     private final Object lock;
@@ -26,11 +26,11 @@ public final class SharedStorage {
     /**
      * Creates a new storage with the given capacity.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param size the size
      */
-    public SharedStorage(long regionId, int size) {
-        this.regionId = regionId;
+    public SharedStorage(long landId, int size) {
+        this.landId = landId;
         this.size = size;
         this.items = new HashMap<>();
         this.lock = new Object();
@@ -40,12 +40,12 @@ public final class SharedStorage {
      * Deserialise a storage from its Base64-encoded representation.
      * Returns what could be read if the data is corrupt; see {@link #isComplete()}.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param data the data
      * @return the result
      */
-    public static SharedStorage deserialize(long regionId, String data) {
-        SharedStorage storage = createEmpty(regionId);
+    public static SharedStorage deserialize(long landId, String data) {
+        SharedStorage storage = createEmpty(landId);
         try {
             ByteArrayInputStream inputStream = new ByteArrayInputStream(Base64.getDecoder().decode(data));
             DataInputStream dataInput = new DataInputStream(inputStream);
@@ -54,7 +54,7 @@ public final class SharedStorage {
             if (size <= 0 || size > 1080 || itemCount < 0 || itemCount > 1080) {
                 throw new IllegalArgumentException("Invalid storage size or item count");
             }
-            storage = new SharedStorage(regionId, size);
+            storage = new SharedStorage(landId, size);
             for (int i = 0; i < itemCount; i++) {
                 int slot = dataInput.readInt();
                 int itemBytesLen = dataInput.readInt();
@@ -83,11 +83,11 @@ public final class SharedStorage {
     /**
      * Creates an empty storage with the default size of 54 slots.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      */
-    public static SharedStorage createEmpty(long regionId) {
-        return new SharedStorage(regionId, 54);
+    public static SharedStorage createEmpty(long landId) {
+        return new SharedStorage(landId, 54);
     }
 
     /**
@@ -240,8 +240,8 @@ public final class SharedStorage {
      *
      * @return the region id
      */
-    public long getRegionId() {
-        return regionId;
+    public long getLandId() {
+        return landId;
     }
 
     /**

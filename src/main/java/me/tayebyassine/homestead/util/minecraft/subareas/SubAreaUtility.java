@@ -2,9 +2,9 @@ package me.tayebyassine.homestead.util.minecraft.subareas;
 
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.SubArea;
-import me.tayebyassine.homestead.models.serialize.SeBlock;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.SubsetArea;
+import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import org.bukkit.block.Block;
 
 /* Helpers for sub areas. */
@@ -97,13 +97,13 @@ public final class SubAreaUtility {
     }
 
     /* Checks whether the sub area overlaps another sub area. */
-    public static boolean isIntersectingOtherSubArea(long regionId, SeBlock firstPoint, SeBlock secondPoint) {
-        return getIntersectedSubArea(regionId, firstPoint, secondPoint) != null;
+    public static boolean isIntersectingOtherSubArea(long landId, SeBlock firstPoint, SeBlock secondPoint) {
+        return getIntersectedSubArea(landId, firstPoint, secondPoint) != null;
     }
 
     /* Returns the intersected sub area. */
-    public static SubArea getIntersectedSubArea(long regionId, SeBlock firstPoint, SeBlock secondPoint) {
-        Region region = RegionManager.findRegion(regionId);
+    public static SubsetArea getIntersectedSubArea(long landId, SeBlock firstPoint, SeBlock secondPoint) {
+        Land region = RegionManager.findRegion(landId);
 
         if (region == null) {
             return null;
@@ -116,7 +116,7 @@ public final class SubAreaUtility {
         int maxY1 = Math.max(firstPoint.getY(), secondPoint.getY());
         int maxZ1 = Math.max(firstPoint.getZ(), secondPoint.getZ());
 
-        for (SubArea subArea : SubAreaManager.getSubAreasOfRegion(regionId)) {
+        for (SubsetArea subArea : SubAreaManager.getSubAreasOfRegion(landId)) {
             int minX2 = subArea.getMinX();
             int minY2 = subArea.getMinY();
             int minZ2 = subArea.getMinZ();

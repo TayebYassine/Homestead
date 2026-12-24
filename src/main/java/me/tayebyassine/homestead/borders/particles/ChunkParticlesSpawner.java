@@ -4,8 +4,8 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -84,7 +84,7 @@ public final class ChunkParticlesSpawner {
      */
     public void spawnParticles() {
         Homestead.getInstance().runAsyncTask(() -> {
-            for (Region region : RegionManager.getAll()) {
+            for (Land region : RegionManager.getAll()) {
                 if (!isRegionInPlayerWorld(region)) {
                     continue;
                 }
@@ -100,8 +100,8 @@ public final class ChunkParticlesSpawner {
      * @param region the region
      * @return the result
      */
-    private boolean isRegionInPlayerWorld(Region region) {
-        List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(region);
+    private boolean isRegionInPlayerWorld(Land region) {
+        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
         if (chunks.isEmpty()) return false;
         return player.getWorld().getUID().equals(chunks.getFirst().getWorldId());
     }
@@ -111,23 +111,23 @@ public final class ChunkParticlesSpawner {
      *
      * @param region the region
      */
-    private void spawnParticlesForRegionAsync(Region region) {
+    private void spawnParticlesForRegionAsync(Land region) {
         region = RegionManager.findRegion(region.getUniqueId());
         if (region == null) return;
 
-        List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(region);
+        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
         World world = player.getWorld();
         double yOffset = player.getLocation().getY() + 1;
         DustOptions dustOptions = resolveDustOptions(region);
 
-        for (RegionChunk chunk : chunks) {
+        for (LandChunk chunk : chunks) {
             if (!world.getUID().equals(chunk.getWorldId())) continue;
 
             int chunkX = chunk.getX();
             int chunkZ = chunk.getZ();
 
             if (IS_FOLIA) {
-                Region finalRegion = region;
+                Land finalRegion = region;
                 world.getChunkAtAsync(chunkX, chunkZ, false)
                         .thenAccept(loadedChunk -> {
                             if (loadedChunk == null) return;
@@ -150,7 +150,7 @@ public final class ChunkParticlesSpawner {
      * @param region the region
      * @return the result
      */
-    private DustOptions resolveDustOptions(Region region) {
+    private DustOptions resolveDustOptions(Land region) {
         RegionsFile config = Resources.get(ResourceType.Regions);
         float size = config.getDustSize();
 
@@ -174,7 +174,7 @@ public final class ChunkParticlesSpawner {
      * @param dustOptions the dust options
      */
     private void spawnParticlesForChunk(
-            World world, Region region,
+            World world, Land region,
             int chunkX, int chunkZ,
             double yOffset, DustOptions dustOptions
     ) {
@@ -201,7 +201,7 @@ public final class ChunkParticlesSpawner {
      * @param direction the direction
      */
     private void checkAndSpawn(
-            World world, Region region,
+            World world, Land region,
             int neighborChunkX, int neighborChunkZ,
             int minX, int minZ,
             double yOffset, DustOptions dustOptions,

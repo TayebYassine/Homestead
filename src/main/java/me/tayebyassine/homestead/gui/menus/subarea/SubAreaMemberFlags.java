@@ -11,9 +11,9 @@ import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
-import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -36,10 +36,10 @@ public final class SubAreaMemberFlags {
     private static final int BULK_INDEX = 0;
 
     /* Creates a new SubAreaMemberFlags instance. */
-    public SubAreaMemberFlags(Player player, Region region, SubArea subArea, RegionMember member) {
+    public SubAreaMemberFlags(Player player, Land region, SubsetArea subArea, LandMember member) {
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{playername}", member.getPlayerName()), 9 * 5)
                 .requires(() -> PlayerUtility.belongsToRegion(region, player)
-                        && Homestead.MEMBER_CACHE.get(member.getUniqueId()) == member)
+                        && Homestead.LAND_MEMBER_CACHE.get(member.getUniqueId()) == member)
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(buildItemsList(member))
@@ -51,7 +51,7 @@ public final class SubAreaMemberFlags {
     }
 
     /* Handles the flag click action. */
-    private void handleFlagClick(Player player, Region region, SubArea subArea, RegionMember member, PaginationMenu.ClickContext context) {
+    private void handleFlagClick(Player player, Land region, SubsetArea subArea, LandMember member, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null || SubAreaManager.findSubArea(subArea.getUniqueId()) == null) {
             player.closeInventory();
             return;
@@ -92,7 +92,7 @@ public final class SubAreaMemberFlags {
     }
 
     /* Handles the bulk toggle action. */
-    private void handleBulkToggle(Player player, RegionMember member, PaginationMenu.ClickContext context) {
+    private void handleBulkToggle(Player player, LandMember member, PaginationMenu.ClickContext context) {
         boolean enableAll = context.event().isLeftClick();
         boolean disableAll = context.event().isRightClick();
         if (!enableAll && !disableAll) return;
@@ -128,7 +128,7 @@ public final class SubAreaMemberFlags {
     }
 
     /* Handles the single toggle action. */
-    private void handleSingleToggle(Player player, Region region, SubArea subArea, RegionMember member, PaginationMenu.ClickContext context, int index) {
+    private void handleSingleToggle(Player player, Land region, SubsetArea subArea, LandMember member, PaginationMenu.ClickContext context, int index) {
         List<String> menuFlags = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags());
 
         int flagListIndex = index - 1;
@@ -161,7 +161,7 @@ public final class SubAreaMemberFlags {
     }
 
     /* Builds the items list. */
-    private List<ItemStack> buildItemsList(RegionMember member) {
+    private List<ItemStack> buildItemsList(LandMember member) {
         List<ItemStack> items = new ArrayList<>();
         items.add(MenuButtons.getButton(MENU_KEY, 0));
 

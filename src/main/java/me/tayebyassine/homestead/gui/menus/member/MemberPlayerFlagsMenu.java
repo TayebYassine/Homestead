@@ -10,8 +10,8 @@ import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -34,10 +34,10 @@ public final class MemberPlayerFlagsMenu {
     private static final int BULK_INDEX = 0;
 
     /* Creates the member player flags menu. */
-    public MemberPlayerFlagsMenu(Player player, Region region, RegionMember member) {
+    public MemberPlayerFlagsMenu(Player player, Land region, LandMember member) {
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{playername}", member.getPlayerName()), 9 * 5)
                 .requires(() -> PlayerUtility.belongsToRegion(region, player)
-                        && Homestead.MEMBER_CACHE.get(member.getUniqueId()) == member)
+                        && Homestead.LAND_MEMBER_CACHE.get(member.getUniqueId()) == member)
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(buildItemsList(member))
@@ -49,7 +49,7 @@ public final class MemberPlayerFlagsMenu {
     }
 
     /* Handles the flag click action. */
-    private void handleFlagClick(Player player, Region region, RegionMember member, PaginationMenu.ClickContext context) {
+    private void handleFlagClick(Player player, Land region, LandMember member, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
             return;
@@ -90,7 +90,7 @@ public final class MemberPlayerFlagsMenu {
     }
 
     /* Handles the bulk toggle action. */
-    private void handleBulkToggle(Player player, Region region, RegionMember member, PaginationMenu.ClickContext context) {
+    private void handleBulkToggle(Player player, Land region, LandMember member, PaginationMenu.ClickContext context) {
         boolean enableAll = context.event().isLeftClick();
         boolean disableAll = context.event().isRightClick();
         if (!enableAll && !disableAll) return;
@@ -125,7 +125,7 @@ public final class MemberPlayerFlagsMenu {
     }
 
     /* Handles the single toggle action. */
-    private void handleSingleToggle(Player player, Region region, RegionMember member, PaginationMenu.ClickContext context, int index) {
+    private void handleSingleToggle(Player player, Land region, LandMember member, PaginationMenu.ClickContext context, int index) {
         List<String> menuFlags = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags());
 
         int flagListIndex = index - 1;
@@ -158,7 +158,7 @@ public final class MemberPlayerFlagsMenu {
     }
 
     /* Builds the flag item list. */
-    private List<ItemStack> buildItemsList(RegionMember member) {
+    private List<ItemStack> buildItemsList(LandMember member) {
         List<ItemStack> items = new ArrayList<>();
         items.add(MenuButtons.getButton(MENU_KEY, 0));
 

@@ -4,8 +4,8 @@ import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.LevelManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Level;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Level;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.MenusFile;
@@ -28,7 +28,7 @@ public final class RegionLevels {
     private static final int MAX_LEVEL = 50;
 
     /* Creates a new RegionLevels instance. */
-    public RegionLevels(Player player, Region region, Runnable backButton) {
+    public RegionLevels(Player player, Land region, Runnable backButton) {
         Level lvl = LevelManager.getLevelByRegion(region.getUniqueId());
 
         PaginationMenu gui = PaginationMenu.builder(MENU_KEY, new Placeholder().add("{region}", region.getName()), 9 * 5)
@@ -85,7 +85,7 @@ public final class RegionLevels {
     }
 
     /* Builds the level buttons. */
-    private List<ItemStack> buildLevelButtons(Region region) {
+    private List<ItemStack> buildLevelButtons(Land region) {
         Level lvl = LevelManager.getLevelByRegion(region.getUniqueId());
         int unlocked = lvl == null ? 0 : lvl.getLevel();
         long currentXp = lvl == null ? 0 : lvl.getExperience();

@@ -3,7 +3,7 @@ package me.tayebyassine.homestead.sessions;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -41,7 +41,7 @@ public final class TargetRegionSession {
      * @param player the player
      * @param region the region
      */
-    public static void newSession(Player player, Region region) {
+    public static void newSession(Player player, Land region) {
         putSession(player, region.getUniqueId());
     }
 
@@ -51,7 +51,7 @@ public final class TargetRegionSession {
      * @param player the player
      */
     public static void newSession(Player player) {
-        List<Region> regions = RegionManager.getRegionsOwnedByPlayer(player);
+        List<Land> regions = RegionManager.getRegionsOwnedByPlayer(player);
 
         if (!regions.isEmpty()) {
             putSessionIfAbsent(player, regions.getFirst().getUniqueId());
@@ -66,7 +66,7 @@ public final class TargetRegionSession {
      * @param player the player
      * @return the region
      */
-    public static Region getRegion(OfflinePlayer player) {
+    public static Land getLand(OfflinePlayer player) {
         Long session = SESSIONS.get(player.getUniqueId());
 
         if (session == null) {
@@ -78,9 +78,9 @@ public final class TargetRegionSession {
             }
         }
 
-        long regionId = session == null ? -1L : session;
+        long landId = session == null ? -1L : session;
 
-        Region region = RegionManager.findRegion(regionId);
+        Land region = RegionManager.findRegion(landId);
 
         // Access may have ended since the target was set.
         if (region != null && !PlayerUtility.belongsToRegion(region, player)) {
@@ -91,7 +91,7 @@ public final class TargetRegionSession {
         if (region == null && Database.isImported() && Resources.<RegionsFile>get(ResourceType.Regions).isAutoSetTargetRegion() && player.isOnline() && !RegionManager.getRegionsOwnedByPlayer(player).isEmpty()) {
             randomizeRegion((Player) player);
 
-            return getRegion(player);
+            return getLand(player);
         }
 
         return region;
@@ -104,7 +104,7 @@ public final class TargetRegionSession {
      * @return the result
      */
     public static boolean hasSession(Player player) {
-        return SESSIONS.containsKey(player.getUniqueId()) && getRegion(player) != null;
+        return SESSIONS.containsKey(player.getUniqueId()) && getLand(player) != null;
     }
 
     /**
@@ -113,7 +113,7 @@ public final class TargetRegionSession {
      * @param player the player
      * @param region the region
      */
-    public static void setRegion(OfflinePlayer player, Region region) {
+    public static void setLand(OfflinePlayer player, Land region) {
         putSession(player, region.getUniqueId());
     }
 
@@ -123,8 +123,8 @@ public final class TargetRegionSession {
      * @param player the player
      * @param regionName the region name
      */
-    public static void setRegion(OfflinePlayer player, String regionName) {
-        Region region = RegionManager.findRegion(regionName);
+    public static void setLand(OfflinePlayer player, String regionName) {
+        Land region = RegionManager.findRegion(regionName);
 
         if (region == null) return;
 
@@ -137,14 +137,14 @@ public final class TargetRegionSession {
      * @param player the player
      */
     public static void randomizeRegion(Player player) {
-        List<Region> regions = RegionManager.getRegionsOwnedByPlayer(player);
+        List<Land> regions = RegionManager.getRegionsOwnedByPlayer(player);
 
         if (regions.isEmpty()) {
             putSession(player, null);
         } else {
             int randomIndex = random.nextInt(regions.size());
 
-            setRegion(player, regions.get(randomIndex));
+            setLand(player, regions.get(randomIndex));
         }
     }
 
@@ -159,33 +159,33 @@ public final class TargetRegionSession {
     }
 
     /* Stores the session. */
-    private static void putSession(OfflinePlayer player, Long regionId) {
-        if (regionId == null) {
+    private static void putSession(OfflinePlayer player, Long landId) {
+        if (landId == null) {
             SESSIONS.remove(player.getUniqueId());
         } else {
-            SESSIONS.put(player.getUniqueId(), regionId);
+            SESSIONS.put(player.getUniqueId(), landId);
         }
-        saveToPersistentData(player, regionId);
+        saveToPersistentData(player, landId);
     }
 
     /* Stores the session if absent. */
-    private static void putSessionIfAbsent(OfflinePlayer player, long regionId) {
-        if (SESSIONS.putIfAbsent(player.getUniqueId(), regionId) == null) {
-            saveToPersistentData(player, regionId);
+    private static void putSessionIfAbsent(OfflinePlayer player, long landId) {
+        if (SESSIONS.putIfAbsent(player.getUniqueId(), landId) == null) {
+            saveToPersistentData(player, landId);
         }
     }
 
     /* Saves the session to persistent data. */
-    private static void saveToPersistentData(OfflinePlayer player, Long regionId) {
+    private static void saveToPersistentData(OfflinePlayer player, Long landId) {
         Player online = player.getPlayer();
         if (online == null) return;
 
         PersistentDataContainer pdc = online.getPersistentDataContainer();
 
-        if (regionId == null || regionId <= 0) {
+        if (landId == null || landId <= 0) {
             pdc.remove(PDC_KEY);
         } else {
-            pdc.set(PDC_KEY, PersistentDataType.LONG, regionId);
+            pdc.set(PDC_KEY, PersistentDataType.LONG, landId);
         }
     }
 

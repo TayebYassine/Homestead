@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.api.events.region;
 
 import me.tayebyassine.homestead.api.events.APIEvent;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
@@ -13,12 +13,12 @@ import org.jetbrains.annotations.NotNull;
  */
 public class RegionCreateEvent extends APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Region region;
+    private final Land region;
     private final OfflinePlayer player;
     private boolean cancelled = false;
 
     /* Creates the region create event. */
-    public RegionCreateEvent(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public RegionCreateEvent(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -37,7 +37,7 @@ public class RegionCreateEvent extends APIEvent implements Cancellable {
     }
 
     /* Returns the region. */
-    public @NotNull Region getRegion() {
+    public @NotNull Land getLand() {
         return region;
     }
 

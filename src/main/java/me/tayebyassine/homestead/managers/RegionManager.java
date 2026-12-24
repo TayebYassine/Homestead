@@ -2,8 +2,8 @@ package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.Database;
+import me.tayebyassine.homestead.database.models.*;
 import me.tayebyassine.homestead.logs.Logger;
-import me.tayebyassine.homestead.models.*;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -24,7 +24,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Manages {@link Region} instances stored in the region cache.
+ * Manages {@link Land} instances stored in the region cache.
  */
 public final class RegionManager {
     private RegionManager() {
@@ -39,7 +39,7 @@ public final class RegionManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Region createRegion(@NotNull String name, @NotNull OfflinePlayer player) {
+    public static Land createRegion(@NotNull String name, @NotNull OfflinePlayer player) {
         if (name == null) {
             throw new IllegalArgumentException("Parameter 'name' must not be null.");
         }
@@ -60,7 +60,7 @@ public final class RegionManager {
             counter++;
         }
 
-        Region region = new Region(newName, player);
+        Land region = new Land(newName, player);
         region.setDisplayName(newName);
         region.setDescription(Resources.<LanguageFile>get(ResourceType.Language).getDefaultRegionDescription());
         region.setPlayerFlags(Resources.<FlagsFile>get(ResourceType.Flags).getDefaultPlayerFlags());
@@ -71,7 +71,7 @@ public final class RegionManager {
             region.setUpkeepAt(UpkeepUtility.getNewUpkeepAt() + (delay != 0 ? delay * 1000L : 0));
         }
 
-        Homestead.REGION_CACHE.putOrUpdate(region);
+        Homestead.LAND_CACHE.putOrUpdate(region);
 
         return region;
     }
@@ -90,8 +90,8 @@ public final class RegionManager {
      *
      * @return the all
      */
-    public static List<Region> getAll() {
-        return Homestead.REGION_CACHE.getAll();
+    public static List<Land> getAll() {
+        return Homestead.LAND_CACHE.getAll();
     }
 
     /**
@@ -100,8 +100,8 @@ public final class RegionManager {
      * @param id the id
      * @return the result
      */
-    public static Region findRegion(long id) {
-        return Homestead.REGION_CACHE.get(id);
+    public static Land findRegion(long id) {
+        return Homestead.LAND_CACHE.get(id);
     }
 
     /**
@@ -111,12 +111,12 @@ public final class RegionManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Region findRegion(@NotNull String name) {
+    public static Land findRegion(@NotNull String name) {
         if (name == null) {
             throw new IllegalArgumentException("Parameter 'name' must not be null.");
         }
 
-        for (Region region : getAll()) {
+        for (Land region : getAll()) {
             if (region.getName().equalsIgnoreCase(name)) {
                 return region;
             }
@@ -131,7 +131,7 @@ public final class RegionManager {
      */
     public static List<String> getRegionNames() {
         return getAll().stream()
-                .map(Region::getName)
+                .map(Land::getName)
                 .collect(Collectors.toList());
     }
 
@@ -140,8 +140,8 @@ public final class RegionManager {
      *
      * @return the random region
      */
-    public static Region getRandomRegion() {
-        List<Region> all = getAll();
+    public static Land getRandomRegion() {
+        List<Land> all = getAll();
         if (all.isEmpty()) return null;
         return all.get(new Random().nextInt(all.size()));
     }
@@ -153,7 +153,7 @@ public final class RegionManager {
      */
     public static List<OfflinePlayer> getAllOwners() {
         return getAll().stream()
-                .map(Region::getOwner)
+                .map(Land::getOwner)
                 .distinct()
                 .collect(Collectors.toList());
     }
@@ -166,7 +166,7 @@ public final class RegionManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> searchRegions(@NotNull String query) {
+    public static List<Land> searchRegions(@NotNull String query) {
         if (query == null) {
             throw new IllegalArgumentException("Parameter 'query' must not be null.");
         }
@@ -182,9 +182,9 @@ public final class RegionManager {
      *
      * @return the result
      */
-    public static List<Region> sortRegionsAlpha() {
-        List<Region> regions = getAll();
-        regions.sort(Comparator.comparing(Region::getName, String.CASE_INSENSITIVE_ORDER));
+    public static List<Land> sortRegionsAlpha() {
+        List<Land> regions = getAll();
+        regions.sort(Comparator.comparing(Land::getName, String.CASE_INSENSITIVE_ORDER));
         return regions;
     }
 
@@ -193,7 +193,7 @@ public final class RegionManager {
      *
      * @return the regions sorted by name
      */
-    public static List<Region> getRegionsSortedByName() {
+    public static List<Land> getRegionsSortedByName() {
         return sortRegionsAlpha();
     }
 
@@ -204,26 +204,26 @@ public final class RegionManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> sortRegions(@NotNull RegionSorting type) {
+    public static List<Land> sortRegions(@NotNull RegionSorting type) {
         if (type == null) {
             throw new IllegalArgumentException("Parameter 'type' must not be null.");
         }
 
         return switch (type) {
             case BANK -> getAll().stream()
-                    .sorted(Comparator.comparingDouble(Region::getBank).reversed())
+                    .sorted(Comparator.comparingDouble(Land::getBank).reversed())
                     .collect(Collectors.toList());
             case CHUNKS_COUNT -> getAll().stream()
-                    .sorted(Comparator.<Region>comparingInt(region -> ChunkManager.getChunksOfRegion(region.getUniqueId()).size()).reversed())
+                    .sorted(Comparator.<Land>comparingInt(region -> ChunkManager.getChunksOfRegion(region.getUniqueId()).size()).reversed())
                     .collect(Collectors.toList());
             case MEMBERS_COUNT -> getAll().stream()
-                    .sorted(Comparator.<Region>comparingInt(region -> MemberManager.getMembersOfRegion(region.getUniqueId()).size()).reversed())
+                    .sorted(Comparator.<Land>comparingInt(region -> MemberManager.getMembersOfRegion(region.getUniqueId()).size()).reversed())
                     .collect(Collectors.toList());
             case RATING -> getAll().stream()
-                    .sorted(Comparator.<Region>comparingDouble(RateManager::getAverageRating).reversed())
+                    .sorted(Comparator.<Land>comparingDouble(RateManager::getAverageRating).reversed())
                     .collect(Collectors.toList());
             case CREATION_DATE -> getAll().stream()
-                    .sorted(Comparator.comparingLong(Region::getCreatedAt).reversed())
+                    .sorted(Comparator.comparingLong(Land::getCreatedAt).reversed())
                     .collect(Collectors.toList());
             default -> new ArrayList<>();
         };
@@ -239,7 +239,7 @@ public final class RegionManager {
      * money and it is still in the bank
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean payBankToOwner(@NotNull Region region, @NotNull UUID ownerId) {
+    public static boolean payBankToOwner(@NotNull Land region, @NotNull UUID ownerId) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -282,7 +282,7 @@ public final class RegionManager {
      * @param id the id
      */
     public static void deleteRegion(long id) {
-        Region region = findRegion(id);
+        Land region = findRegion(id);
 
         if (region == null) {
             return;
@@ -298,7 +298,7 @@ public final class RegionManager {
         SubAreaManager.deleteSubAreasOfRegion(id);
 
         // Delete related chunks
-        for (RegionChunk chunk : new ArrayList<>(ChunkManager.getChunksOfRegion(id))) {
+        for (LandChunk chunk : new ArrayList<>(ChunkManager.getChunksOfRegion(id))) {
             ChunkManager.forceUnclaimChunk(region, chunk);
         }
 
@@ -325,14 +325,14 @@ public final class RegionManager {
 
         // Clear player sessions
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            Region target = TargetRegionSession.hasSession(onlinePlayer) ? TargetRegionSession.getRegion(onlinePlayer) : null;
+            Land target = TargetRegionSession.hasSession(onlinePlayer) ? TargetRegionSession.getLand(onlinePlayer) : null;
 
             if (target != null && target.getUniqueId() == id) {
                 TargetRegionSession.randomizeRegion(onlinePlayer);
             }
         }
 
-        Homestead.REGION_CACHE.remove(id);
+        Homestead.LAND_CACHE.remove(id);
 
         // What was added while the rest was deleted.
         ChunkManager.deleteChunksOfRegion(id);
@@ -346,7 +346,7 @@ public final class RegionManager {
      * @param to the to
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void mergeRegions(@NotNull Region from, @NotNull Region to) {
+    public static void mergeRegions(@NotNull Land from, @NotNull Land to) {
         if (from == null) {
             throw new IllegalArgumentException("Parameter 'from' must not be null.");
         }
@@ -367,7 +367,7 @@ public final class RegionManager {
      * @return {@code null} if they were merged, otherwise the path of the message that says why not
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static String tryToMerge(@NotNull Region from, @NotNull Region to, @NotNull UUID ownerId) {
+    public static String tryToMerge(@NotNull Land from, @NotNull Land to, @NotNull UUID ownerId) {
         if (from == null) {
             throw new IllegalArgumentException("Parameter 'from' must not be null.");
         }
@@ -383,7 +383,7 @@ public final class RegionManager {
         final double bank;
 
         // No chunk is claimed or moved, and no region is deleted, until all of it is moved.
-        synchronized (Homestead.CHUNK_CACHE) {
+        synchronized (Homestead.LAND_CHUNK_CACHE) {
             synchronized (from) {
                 if (from.getUniqueId() == to.getUniqueId()
                         || findRegion(from.getUniqueId()) != from || findRegion(to.getUniqueId()) != to
@@ -416,26 +416,26 @@ public final class RegionManager {
     }
 
     /* Moves the chunks, sub areas and members to the target region. */
-    private static void moveRows(Region from, Region to) {
-        final List<RegionChunk> chunks = new ArrayList<>(ChunkManager.getChunksOfRegion(from.getUniqueId()));
-        final List<SubArea> subAreas = SubAreaManager.getSubAreasOfRegion(from.getUniqueId());
-        final List<RegionMember> members = MemberManager.getMembersOfRegion(from.getUniqueId());
+    private static void moveRows(Land from, Land to) {
+        final List<LandChunk> chunks = new ArrayList<>(ChunkManager.getChunksOfRegion(from.getUniqueId()));
+        final List<SubsetArea> subAreas = SubAreaManager.getSubAreasOfRegion(from.getUniqueId());
+        final List<LandMember> members = MemberManager.getMembersOfRegion(from.getUniqueId());
 
-        for (RegionChunk chunk : chunks) {
-            chunk.setRegionId(to.getUniqueId());
+        for (LandChunk chunk : chunks) {
+            chunk.setLandId(to.getUniqueId());
         }
 
-        for (SubArea subArea : subAreas) {
-            subArea.setRegionId(to.getUniqueId());
+        for (SubsetArea subArea : subAreas) {
+            subArea.setLandId(to.getUniqueId());
         }
 
-        for (RegionMember member : members) {
+        for (LandMember member : members) {
             // The owner and the members of the other region keep their own role.
             if (to.isOwner(member.getPlayerId()) || MemberManager.isMemberOfRegion(to.getUniqueId(), member.getPlayerId())) {
                 continue;
             }
 
-            member.setRegionId(to.getUniqueId());
+            member.setLandId(to.getUniqueId());
         }
     }
 
@@ -447,7 +447,7 @@ public final class RegionManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static String renameRegion(@NotNull Region region, @NotNull String newName) {
+    public static String renameRegion(@NotNull Land region, @NotNull String newName) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -476,7 +476,7 @@ public final class RegionManager {
      * @param message the message
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void sendPrivateChat(@NotNull Region region, @NotNull Player author, @NotNull String message) {
+    public static void sendPrivateChat(@NotNull Land region, @NotNull Player author, @NotNull String message) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -513,7 +513,7 @@ public final class RegionManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isRegionEmpty(@NotNull Region region) {
+    public static boolean isRegionEmpty(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -529,7 +529,7 @@ public final class RegionManager {
      * @return the region age
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static long getRegionAge(@NotNull Region region) {
+    public static long getRegionAge(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -545,7 +545,7 @@ public final class RegionManager {
      * @return the regions owned by player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> getRegionsOwnedByPlayer(@NotNull OfflinePlayer player) {
+    public static List<Land> getRegionsOwnedByPlayer(@NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -560,7 +560,7 @@ public final class RegionManager {
      * @return the regions owned by player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> getRegionsOwnedByPlayer(@NotNull UUID ownerId) {
+    public static List<Land> getRegionsOwnedByPlayer(@NotNull UUID ownerId) {
         if (ownerId == null) {
             throw new IllegalArgumentException("Parameter 'ownerId' must not be null.");
         }
@@ -577,7 +577,7 @@ public final class RegionManager {
      * @return the regions has player as member
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> getRegionsHasPlayerAsMember(@NotNull OfflinePlayer player) {
+    public static List<Land> getRegionsHasPlayerAsMember(@NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -592,13 +592,13 @@ public final class RegionManager {
      * @return the regions has player as member
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> getRegionsHasPlayerAsMember(@NotNull UUID playerId) {
+    public static List<Land> getRegionsHasPlayerAsMember(@NotNull UUID playerId) {
         if (playerId == null) {
             throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
         }
 
-        List<Region> regions = new ArrayList<>();
-        for (Region region : getAll()) {
+        List<Land> regions = new ArrayList<>();
+        for (Land region : getAll()) {
             if (MemberManager.isMemberOfRegion(region.getUniqueId(), playerId)) {
                 regions.add(region);
             }
@@ -611,9 +611,9 @@ public final class RegionManager {
      *
      * @return the public regions
      */
-    public static List<Region> getPublicRegions() {
-        List<Region> regions = new ArrayList<>();
-        for (Region region : getAll()) {
+    public static List<Land> getPublicRegions() {
+        List<Land> regions = new ArrayList<>();
+        for (Land region : getAll()) {
             if (region.isPublic()) {
                 regions.add(region);
             }
@@ -629,7 +629,7 @@ public final class RegionManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isPlayerInsideRegion(@NotNull Player player, @NotNull Region region) {
+    public static boolean isPlayerInsideRegion(@NotNull Player player, @NotNull Land region) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -639,8 +639,8 @@ public final class RegionManager {
         }
 
         Chunk location = player.getLocation().getChunk();
-        RegionChunk rc = ChunkManager.findChunk(location);
-        return rc != null && rc.getRegionId() == region.getUniqueId();
+        LandChunk rc = ChunkManager.findChunk(location);
+        return rc != null && rc.getLandId() == region.getUniqueId();
     }
 
 
@@ -651,7 +651,7 @@ public final class RegionManager {
      * @return the regions in world
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> getRegionsInWorld(@NotNull World world) {
+    public static List<Land> getRegionsInWorld(@NotNull World world) {
         if (world == null) {
             throw new IllegalArgumentException("Parameter 'world' must not be null.");
         }
@@ -666,18 +666,18 @@ public final class RegionManager {
      * @return the regions in world
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> getRegionsInWorld(@NotNull UUID worldId) {
+    public static List<Land> getRegionsInWorld(@NotNull UUID worldId) {
         if (worldId == null) {
             throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
         }
 
-        Set<Long> regionIds = ChunkManager.getChunksInWorld(worldId).stream()
-                .map(RegionChunk::getRegionId)
+        Set<Long> landIds = ChunkManager.getChunksInWorld(worldId).stream()
+                .map(LandChunk::getLandId)
                 .collect(Collectors.toSet());
 
-        List<Region> regions = new ArrayList<>();
-        for (Long id : regionIds) {
-            Region region = findRegion(id);
+        List<Land> regions = new ArrayList<>();
+        for (Long id : landIds) {
+            Land region = findRegion(id);
             if (region != null) regions.add(region);
         }
         return regions;
@@ -691,7 +691,7 @@ public final class RegionManager {
      * @return the regions near location
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Region> getRegionsNearLocation(@NotNull Location location, int chunkRadius) {
+    public static List<Land> getRegionsNearLocation(@NotNull Location location, int chunkRadius) {
         if (location == null) {
             throw new IllegalArgumentException("Parameter 'location' must not be null.");
         }
@@ -705,16 +705,16 @@ public final class RegionManager {
 
         for (int x = -chunkRadius; x <= chunkRadius; x++) {
             for (int z = -chunkRadius; z <= chunkRadius; z++) {
-                RegionChunk rc = ChunkManager.findChunk(worldId, cx + x, cz + z);
+                LandChunk rc = ChunkManager.findChunk(worldId, cx + x, cz + z);
                 if (rc != null) {
-                    nearbyRegions.add(rc.getRegionId());
+                    nearbyRegions.add(rc.getLandId());
                 }
             }
         }
 
-        List<Region> result = new ArrayList<>();
+        List<Land> result = new ArrayList<>();
         for (Long id : nearbyRegions) {
-            Region region = findRegion(id);
+            Land region = findRegion(id);
             if (region != null) result.add(region);
         }
         return result;
@@ -727,7 +727,7 @@ public final class RegionManager {
      * @return the region at location
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Region getRegionAtLocation(@NotNull Location location) {
+    public static Land getRegionAtLocation(@NotNull Location location) {
         if (location == null) {
             throw new IllegalArgumentException("Parameter 'location' must not be null.");
         }
@@ -743,14 +743,14 @@ public final class RegionManager {
      * @return the region at chunk
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static Region getRegionAtChunk(@NotNull Chunk chunk) {
+    public static Land getRegionAtChunk(@NotNull Chunk chunk) {
         if (chunk == null) {
             throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
         }
 
-        RegionChunk rc = ChunkManager.findChunk(chunk);
+        LandChunk rc = ChunkManager.findChunk(chunk);
         if (rc == null) return null;
-        return findRegion(rc.getRegionId());
+        return findRegion(rc.getLandId());
     }
 
     /**
@@ -760,7 +760,7 @@ public final class RegionManager {
      * @param max the max
      * @return the regions by bank range
      */
-    public static List<Region> getRegionsByBankRange(double min, double max) {
+    public static List<Land> getRegionsByBankRange(double min, double max) {
         return getAll().stream()
                 .filter(r -> r.getBank() >= min && r.getBank() <= max)
                 .collect(Collectors.toList());
@@ -773,7 +773,7 @@ public final class RegionManager {
      */
     public static double getTotalServerBank() {
         return getAll().stream()
-                .mapToDouble(Region::getBank)
+                .mapToDouble(Land::getBank)
                 .sum();
     }
 
@@ -783,7 +783,7 @@ public final class RegionManager {
      * @return the average bank
      */
     public static double getAverageBank() {
-        List<Region> all = getAll();
+        List<Land> all = getAll();
         if (all.isEmpty()) return 0.0;
         return getTotalServerBank() / all.size();
     }
@@ -793,9 +793,9 @@ public final class RegionManager {
      *
      * @return the richest region
      */
-    public static Region getRichestRegion() {
+    public static Land getRichestRegion() {
         return getAll().stream()
-                .max(Comparator.comparingDouble(Region::getBank))
+                .max(Comparator.comparingDouble(Land::getBank))
                 .orElse(null);
     }
 
@@ -804,9 +804,9 @@ public final class RegionManager {
      *
      * @return the poorest region
      */
-    public static Region getPoorestRegion() {
+    public static Land getPoorestRegion() {
         return getAll().stream()
-                .min(Comparator.comparingDouble(Region::getBank))
+                .min(Comparator.comparingDouble(Land::getBank))
                 .orElse(null);
     }
 
@@ -815,9 +815,9 @@ public final class RegionManager {
      *
      * @return the regions with welcome signs
      */
-    public static List<Region> getRegionsWithWelcomeSigns() {
-        List<Region> filtered = new ArrayList<>();
-        for (Region region : getAll()) {
+    public static List<Land> getRegionsWithWelcomeSigns() {
+        List<Land> filtered = new ArrayList<>();
+        for (Land region : getAll()) {
             if (region.getWelcomeSign() != null) {
                 filtered.add(region);
             }
@@ -832,7 +832,7 @@ public final class RegionManager {
      */
     public static List<OfflinePlayer> getPlayersWithRegionsHasWelcomeSigns() {
         List<OfflinePlayer> filtered = new ArrayList<>();
-        for (Region region : getAll()) {
+        for (Land region : getAll()) {
             if (region.getWelcomeSign() != null) {
                 filtered.add(region.getOwner());
             }
@@ -845,14 +845,14 @@ public final class RegionManager {
      *
      * @return the regions with sub areas
      */
-    public static List<Region> getRegionsWithSubAreas() {
-        Set<Long> regionIds = SubAreaManager.getAll().stream()
-                .map(SubArea::getRegionId)
+    public static List<Land> getRegionsWithSubAreas() {
+        Set<Long> landIds = SubAreaManager.getAll().stream()
+                .map(SubsetArea::getLandId)
                 .collect(Collectors.toSet());
 
-        List<Region> result = new ArrayList<>();
-        for (Long id : regionIds) {
-            Region region = findRegion(id);
+        List<Land> result = new ArrayList<>();
+        for (Long id : landIds) {
+            Land region = findRegion(id);
             if (region != null) result.add(region);
         }
         return result;
@@ -863,7 +863,7 @@ public final class RegionManager {
      *
      * @return the regions with members
      */
-    public static List<Region> getRegionsWithMembers() {
+    public static List<Land> getRegionsWithMembers() {
         return getAll().stream()
                 .filter(r -> MemberManager.getMemberCount(r) > 0)
                 .collect(Collectors.toList());
@@ -874,7 +874,7 @@ public final class RegionManager {
      *
      * @return the regions with bans
      */
-    public static List<Region> getRegionsWithBans() {
+    public static List<Land> getRegionsWithBans() {
         return getAll().stream()
                 .filter(BanManager::hasActiveBans)
                 .collect(Collectors.toList());
@@ -885,7 +885,7 @@ public final class RegionManager {
      *
      * @return the regions with invites
      */
-    public static List<Region> getRegionsWithInvites() {
+    public static List<Land> getRegionsWithInvites() {
         return getAll().stream()
                 .filter(r -> InviteManager.getInviteCount(r) > 0)
                 .collect(Collectors.toList());
@@ -897,10 +897,10 @@ public final class RegionManager {
      * @param since the since
      * @return the inactive regions
      */
-    public static List<Region> getInactiveRegions(long since) {
+    public static List<Land> getInactiveRegions(long since) {
         return getAll().stream()
                 .filter(r -> {
-                    RegionLog latest = LogManager.getLatestLog(r);
+                    AuditLogs latest = LogManager.getLatestLog(r);
                     return latest == null || latest.getSentAt() < since;
                 })
                 .collect(Collectors.toList());
@@ -912,7 +912,7 @@ public final class RegionManager {
      * @param bufferMillis the buffer millis
      * @return the regions needing upkeep
      */
-    public static List<Region> getRegionsNeedingUpkeep(long bufferMillis) {
+    public static List<Land> getRegionsNeedingUpkeep(long bufferMillis) {
         long threshold = System.currentTimeMillis() + bufferMillis;
         return getAll().stream()
                 .filter(r -> r.getUpkeepAt() <= threshold)
@@ -927,7 +927,7 @@ public final class RegionManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean canAffordUpkeep(@NotNull Region region, double upkeepCost) {
+    public static boolean canAffordUpkeep(@NotNull Land region, double upkeepCost) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -948,7 +948,7 @@ public final class RegionManager {
             throw new IllegalArgumentException("Parameter 'type' must not be null.");
         }
 
-        List<Region> regions = sortRegions(type);
+        List<Land> regions = sortRegions(type);
         for (int i = 0; i < regions.size(); i++) {
             if (regions.get(i).getUniqueId() == id) {
                 return i + 1;
@@ -964,13 +964,13 @@ public final class RegionManager {
      * @return the global rank
      */
     public static int getGlobalRank(long id) {
-        Region target = findRegion(id);
+        Land target = findRegion(id);
         if (target == null) return 0;
 
         int sum = 0;
         int categories = 0;
         for (RegionSorting type : RegionSorting.values()) {
-            List<Region> sorted = sortRegions(type);
+            List<Land> sorted = sortRegions(type);
             int rank = sorted.size();
             for (int i = 0; i < sorted.size(); i++) {
                 if (sorted.get(i).getUniqueId() == id) {
@@ -1010,7 +1010,7 @@ public final class RegionManager {
         int names = 0;
         int places = 0;
 
-        for (Region region : getAll()) {
+        for (Land region : getAll()) {
             if (region.getOwnerId() == null) {
                 toRemove.add(region.getUniqueId());
                 continue;
@@ -1023,13 +1023,13 @@ public final class RegionManager {
             if (region.getWelcomeSign() != region.getStoredWelcomeSign()) places++;
         }
 
-        for (RegionMember member : Homestead.MEMBER_CACHE.getAll()) {
+        for (LandMember member : Homestead.LAND_MEMBER_CACHE.getAll()) {
             OfflinePlayer player = member.getPlayer();
 
             if (player == null || player.getName() == null) names++;
         }
 
-        for (RegionChunk chunk : ChunkManager.getAll()) {
+        for (LandChunk chunk : ChunkManager.getAll()) {
             if (chunk.getWorld() == null) places++;
         }
 

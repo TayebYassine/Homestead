@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.sessions.ClaimFlySession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
@@ -34,7 +34,7 @@ public final class FlySubCmd extends SubCommandBuilder {
         }
 
         Chunk chunk = player.getLocation().getChunk();
-        Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
+        Land region = ChunkManager.getRegionOwnsTheChunk(chunk);
 
         if (region == null
                 || (!PlayerUtility.isOperator(player)

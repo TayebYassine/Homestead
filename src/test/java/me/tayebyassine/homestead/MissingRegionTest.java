@@ -7,8 +7,8 @@ import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListen
 import me.tayebyassine.homestead.listeners.protection.BlockProtectionHandler;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -109,8 +109,8 @@ class MissingRegionTest extends LandFixture {
         store();
         first.exportFromCache();
         Path file = folder.resolve("a.db");
-        assertEquals(1, count(file, "region_chunks WHERE regionId = 13"));
-        assertEquals(0, count(file, "regions WHERE id = 13"));
+        assertEquals(1, count(file, "land_chunks WHERE landId = 13"));
+        assertEquals(0, count(file, "lands WHERE id = 13"));
         first.closeConnection();
 
         // The next start.
@@ -122,17 +122,17 @@ class MissingRegionTest extends LandFixture {
         closed();
 
         // Whatever is stored later.
-        Homestead.REGION_CACHE.get(10L).setBank(5);
+        Homestead.LAND_CACHE.get(10L).setBank(5);
         Homestead.DATABASE.exportFromCache();
-        assertEquals(1, count(file, "region_chunks WHERE regionId = 13"));
+        assertEquals(1, count(file, "land_chunks WHERE landId = 13"));
         assertTrue(ChunkManager.isChunkClaimed(chunk(LOST)));
     }
 
     private void store() {
-        Homestead.REGION_CACHE.putOrUpdate(new Region(10, "land10", owner.getUniqueId(), 1));
-        RegionChunk lost = new RegionChunk(113, 13, WORLD, LOST, 0, 1, false);
-        Homestead.CHUNK_CACHE.putOrUpdate(lost);
+        Homestead.LAND_CACHE.putOrUpdate(new Land(10, "land10", owner.getUniqueId(), 1));
+        LandChunk lost = new LandChunk(113, 13, WORLD, LOST, 0, 1, false);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(lost);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(lost);
-        Homestead.REGION_INDEXED_CHUNK_CACHE.add(lost);
+        Homestead.LAND_INDEXED_CHUNK_CACHE.add(lost);
     }
 }

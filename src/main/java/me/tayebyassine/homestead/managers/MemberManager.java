@@ -2,10 +2,10 @@ package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
-import me.tayebyassine.homestead.models.RegionMember.LinkageType;
-import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.LandMember.LinkageType;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -20,7 +20,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Manages {@link RegionMember}.
+ * Manages {@link LandMember}.
  */
 public final class MemberManager {
     private MemberManager() {
@@ -33,8 +33,8 @@ public final class MemberManager {
      * @param id the id
      * @return the member
      */
-    public static RegionMember getMember(long id) {
-        return Homestead.MEMBER_CACHE.get(id);
+    public static LandMember getMember(long id) {
+        return Homestead.LAND_MEMBER_CACHE.get(id);
     }
 
     /**
@@ -42,8 +42,8 @@ public final class MemberManager {
      *
      * @return the all members
      */
-    public static List<RegionMember> getAllMembers() {
-        return Homestead.MEMBER_CACHE.getAll();
+    public static List<LandMember> getAllMembers() {
+        return Homestead.LAND_MEMBER_CACHE.getAll();
     }
 
     /**
@@ -55,7 +55,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionMember addMember(@NotNull OfflinePlayer player, @NotNull LinkageType type, long linkageId) {
+    public static LandMember addMember(@NotNull OfflinePlayer player, @NotNull LinkageType type, long linkageId) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -64,32 +64,32 @@ public final class MemberManager {
             throw new IllegalArgumentException("Parameter 'type' must not be null.");
         }
 
-        RegionMember member = new RegionMember(player, type, linkageId);
+        LandMember member = new LandMember(player, type, linkageId);
 
         switch (type) {
-            case REGION -> {
+            case LAND -> {
                 InviteManager.deleteInvitesOfPlayer(linkageId, player);
 
                 if (getFlagsConfig().allowFlagsOnPlayerTrust()) {
                     member.setPlayerFlags(getFlagsConfig().getAllAllowedPlayerFlagsExcludeDisabledOnes());
                 } else {
-                    Region region = RegionManager.findRegion(linkageId);
+                    Land region = RegionManager.findRegion(linkageId);
 
                     if (region != null) member.setPlayerFlags(region.getPlayerFlags());
                 }
             }
-            case SUBAREA -> {
+            case SUBSET_AREA -> {
                 if (getFlagsConfig().allowFlagsOnPlayerTrust()) {
                     member.setPlayerFlags(getFlagsConfig().getAllAllowedPlayerFlagsExcludeDisabledOnes());
                 } else {
-                    SubArea subArea = SubAreaManager.findSubArea(linkageId);
+                    SubsetArea subArea = SubAreaManager.findSubArea(linkageId);
 
                     if (subArea != null) member.setPlayerFlags(subArea.getPlayerFlags());
                 }
             }
         }
 
-        Homestead.MEMBER_CACHE.putOrUpdate(member);
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(member);
 
         return member;
     }
@@ -111,7 +111,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionMember addMemberToRegion(@NotNull OfflinePlayer player, @NotNull Region region) {
+    public static LandMember addMemberToRegion(@NotNull OfflinePlayer player, @NotNull Land region) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -127,16 +127,16 @@ public final class MemberManager {
      * Adds a player as a member of a region.
      *
      * @param player the player
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionMember addMemberToRegion(@NotNull OfflinePlayer player, long regionId) {
+    public static LandMember addMemberToRegion(@NotNull OfflinePlayer player, long landId) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        return addMember(player, LinkageType.REGION, regionId);
+        return addMember(player, LinkageType.LAND, landId);
     }
 
     /**
@@ -146,7 +146,7 @@ public final class MemberManager {
      * @return the members of region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionMember> getMembersOfRegion(@NotNull Region region) {
+    public static List<LandMember> getMembersOfRegion(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -157,11 +157,11 @@ public final class MemberManager {
     /**
      * Returns the list of members of a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the members of region
      */
-    public static List<RegionMember> getMembersOfRegion(long regionId) {
-        return Homestead.MEMBER_CACHE.getByRegion(regionId);
+    public static List<LandMember> getMembersOfRegion(long landId) {
+        return Homestead.LAND_MEMBER_CACHE.getByLand(landId);
     }
 
     /**
@@ -180,7 +180,7 @@ public final class MemberManager {
      * @return the member count
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getMemberCount(@NotNull Region region) {
+    public static int getMemberCount(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -191,11 +191,11 @@ public final class MemberManager {
     /**
      * Returns the number of members in a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the member count
      */
-    public static int getMemberCount(long regionId) {
-        return getMembersOfRegion(regionId).size();
+    public static int getMemberCount(long landId) {
+        return getMembersOfRegion(landId).size();
     }
 
     /**
@@ -206,7 +206,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionMember addMemberToSubArea(@NotNull OfflinePlayer player, @NotNull SubArea subArea) {
+    public static LandMember addMemberToSubArea(@NotNull OfflinePlayer player, @NotNull SubsetArea subArea) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -222,16 +222,16 @@ public final class MemberManager {
      * Adds a player as a member of a sub-area.
      *
      * @param player the player
-     * @param subAreaId the sub area id
+     * @param subsetAreaId the sub area id
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionMember addMemberToSubArea(@NotNull OfflinePlayer player, long subAreaId) {
+    public static LandMember addMemberToSubArea(@NotNull OfflinePlayer player, long subsetAreaId) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        return addMember(player, LinkageType.SUBAREA, subAreaId);
+        return addMember(player, LinkageType.SUBSET_AREA, subsetAreaId);
     }
 
     /**
@@ -241,7 +241,7 @@ public final class MemberManager {
      * @return the members of sub area
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionMember> getMembersOfSubArea(@NotNull SubArea subArea) {
+    public static List<LandMember> getMembersOfSubArea(@NotNull SubsetArea subArea) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -252,12 +252,12 @@ public final class MemberManager {
     /**
      * Returns the list of members of a sub-area.
      *
-     * @param subAreaId the sub area id
+     * @param subsetAreaId the sub area id
      * @return the members of sub area
      */
-    public static List<RegionMember> getMembersOfSubArea(long subAreaId) {
-        return Homestead.MEMBER_CACHE.getAll().stream()
-                .filter(m -> m.getSubAreaId() == subAreaId)
+    public static List<LandMember> getMembersOfSubArea(long subsetAreaId) {
+        return Homestead.LAND_MEMBER_CACHE.getAll().stream()
+                .filter(m -> m.getSubsetAreaId() == subsetAreaId)
                 .collect(Collectors.toList());
     }
 
@@ -268,7 +268,7 @@ public final class MemberManager {
      * @return the sub area member count
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getSubAreaMemberCount(@NotNull SubArea subArea) {
+    public static int getSubAreaMemberCount(@NotNull SubsetArea subArea) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -279,11 +279,11 @@ public final class MemberManager {
     /**
      * Returns the number of members in a sub-area.
      *
-     * @param subAreaId the sub area id
+     * @param subsetAreaId the sub area id
      * @return the sub area member count
      */
-    public static int getSubAreaMemberCount(long subAreaId) {
-        return getMembersOfSubArea(subAreaId).size();
+    public static int getSubAreaMemberCount(long subsetAreaId) {
+        return getMembersOfSubArea(subsetAreaId).size();
     }
 
     /**
@@ -293,7 +293,7 @@ public final class MemberManager {
      * @return the all members of player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionMember> getAllMembersOfPlayer(@NotNull OfflinePlayer player) {
+    public static List<LandMember> getAllMembersOfPlayer(@NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -308,12 +308,12 @@ public final class MemberManager {
      * @return the all members of player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionMember> getAllMembersOfPlayer(@NotNull UUID playerId) {
+    public static List<LandMember> getAllMembersOfPlayer(@NotNull UUID playerId) {
         if (playerId == null) {
             throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
         }
 
-        return Homestead.MEMBER_CACHE.getAll().stream()
+        return Homestead.LAND_MEMBER_CACHE.getAll().stream()
                 .filter(m -> m.getPlayerId().equals(playerId))
                 .collect(Collectors.toList());
     }
@@ -331,8 +331,8 @@ public final class MemberManager {
         }
 
         return getAllMembersOfPlayer(player).stream()
-                .filter(m -> m.getLinkageType() == LinkageType.REGION)
-                .map(RegionMember::getRegionId)
+                .filter(m -> m.getLinkageType() == LinkageType.LAND)
+                .map(LandMember::getLandId)
                 .distinct()
                 .collect(Collectors.toList());
     }
@@ -350,8 +350,8 @@ public final class MemberManager {
         }
 
         return getAllMembersOfPlayer(player).stream()
-                .filter(m -> m.getLinkageType() == LinkageType.SUBAREA)
-                .map(RegionMember::getSubAreaId)
+                .filter(m -> m.getLinkageType() == LinkageType.SUBSET_AREA)
+                .map(LandMember::getSubsetAreaId)
                 .distinct()
                 .collect(Collectors.toList());
     }
@@ -363,7 +363,7 @@ public final class MemberManager {
      * @return the online members
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<Player> getOnlineMembers(@NotNull Region region) {
+    public static List<Player> getOnlineMembers(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -374,12 +374,12 @@ public final class MemberManager {
     /**
      * Returns only online members of a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the online members
      */
-    public static List<Player> getOnlineMembers(long regionId) {
+    public static List<Player> getOnlineMembers(long landId) {
         List<Player> online = new ArrayList<>();
-        for (RegionMember member : getMembersOfRegion(regionId)) {
+        for (LandMember member : getMembersOfRegion(landId)) {
             Player player = Bukkit.getPlayer(member.getPlayerId());
             if (player != null && player.isOnline()) {
                 online.add(player);
@@ -395,7 +395,7 @@ public final class MemberManager {
      * @return the member names
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<String> getMemberNames(@NotNull Region region) {
+    public static List<String> getMemberNames(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -406,11 +406,11 @@ public final class MemberManager {
     /**
      * Returns the display names of all members in a region for GUI usage.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the member names
      */
-    public static List<String> getMemberNames(long regionId) {
-        return getMembersOfRegion(regionId).stream()
+    public static List<String> getMemberNames(long landId) {
+        return getMembersOfRegion(landId).stream()
                 .map(m -> {
                     OfflinePlayer p = m.getPlayer();
                     return p != null ? p.getName() : m.getPlayerId().toString();
@@ -424,16 +424,16 @@ public final class MemberManager {
      * @param id the id
      */
     public static void removeMember(long id) {
-        RegionMember member = Homestead.MEMBER_CACHE.get(id);
+        LandMember member = Homestead.LAND_MEMBER_CACHE.get(id);
 
-        Homestead.MEMBER_CACHE.remove(id);
+        Homestead.LAND_MEMBER_CACHE.remove(id);
 
         // What he was let into is judged again.
         if (member != null) {
-            SubArea subArea = member.getSubArea();
+            SubsetArea subArea = member.getSubsetArea();
 
             PlayerRegionEnterAndExitListener.forget(member.getPlayerId(),
-                    subArea != null ? subArea.getRegionId() : member.getRegionId());
+                    subArea != null ? subArea.getLandId() : member.getLandId());
         }
     }
 
@@ -444,7 +444,7 @@ public final class MemberManager {
      * @param region the region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void removeMemberFromRegion(@NotNull OfflinePlayer player, @NotNull Region region) {
+    public static void removeMemberFromRegion(@NotNull OfflinePlayer player, @NotNull Land region) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -460,25 +460,25 @@ public final class MemberManager {
      * Removes a member from a region.
      *
      * @param player the player
-     * @param regionId the region id
+     * @param landId the region id
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void removeMemberFromRegion(@NotNull OfflinePlayer player, long regionId) {
+    public static void removeMemberFromRegion(@NotNull OfflinePlayer player, long landId) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        for (RegionMember member : getMembersOfRegion(regionId)) {
+        for (LandMember member : getMembersOfRegion(landId)) {
             if (member.getPlayerId().equals(player.getUniqueId())) {
                 removeMember(member.getUniqueId());
             }
         }
 
-        for (SubArea subArea : SubAreaManager.getSubAreasOfRegion(regionId)) {
+        for (SubsetArea subArea : SubAreaManager.getSubAreasOfRegion(landId)) {
             removeMemberFromSubArea(player, subArea.getUniqueId());
         }
 
-        PlayerRegionEnterAndExitListener.forget(player.getUniqueId(), regionId);
+        PlayerRegionEnterAndExitListener.forget(player.getUniqueId(), landId);
     }
 
     /**
@@ -488,7 +488,7 @@ public final class MemberManager {
      * @param subArea the sub area
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void removeMemberFromSubArea(@NotNull OfflinePlayer player, @NotNull SubArea subArea) {
+    public static void removeMemberFromSubArea(@NotNull OfflinePlayer player, @NotNull SubsetArea subArea) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -504,15 +504,15 @@ public final class MemberManager {
      * Removes a member from a sub-area.
      *
      * @param player the player
-     * @param subAreaId the sub area id
+     * @param subsetAreaId the sub area id
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void removeMemberFromSubArea(@NotNull OfflinePlayer player, long subAreaId) {
+    public static void removeMemberFromSubArea(@NotNull OfflinePlayer player, long subsetAreaId) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        for (RegionMember member : getMembersOfSubArea(subAreaId)) {
+        for (LandMember member : getMembersOfSubArea(subsetAreaId)) {
             if (member.getPlayerId().equals(player.getUniqueId())) {
                 removeMember(member.getUniqueId());
             }
@@ -526,7 +526,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int removeAllMembersOfRegion(@NotNull Region region) {
+    public static int removeAllMembersOfRegion(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -537,12 +537,12 @@ public final class MemberManager {
     /**
      * Removes all members from a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      */
-    public static int removeAllMembersOfRegion(long regionId) {
-        List<Long> toRemove = getMembersOfRegion(regionId).stream()
-                .map(RegionMember::getUniqueId)
+    public static int removeAllMembersOfRegion(long landId) {
+        List<Long> toRemove = getMembersOfRegion(landId).stream()
+                .map(LandMember::getUniqueId)
                 .toList();
 
         for (Long id : toRemove) {
@@ -558,7 +558,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int removeAllMembersOfSubArea(@NotNull SubArea subArea) {
+    public static int removeAllMembersOfSubArea(@NotNull SubsetArea subArea) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -569,12 +569,12 @@ public final class MemberManager {
     /**
      * Removes all members from a sub-area.
      *
-     * @param subAreaId the sub area id
+     * @param subsetAreaId the sub area id
      * @return the result
      */
-    public static int removeAllMembersOfSubArea(long subAreaId) {
-        List<Long> toRemove = getMembersOfSubArea(subAreaId).stream()
-                .map(RegionMember::getUniqueId)
+    public static int removeAllMembersOfSubArea(long subsetAreaId) {
+        List<Long> toRemove = getMembersOfSubArea(subsetAreaId).stream()
+                .map(LandMember::getUniqueId)
                 .toList();
 
         for (Long id : toRemove) {
@@ -596,7 +596,7 @@ public final class MemberManager {
         }
 
         List<Long> toRemove = getAllMembersOfPlayer(player).stream()
-                .map(RegionMember::getUniqueId)
+                .map(LandMember::getUniqueId)
                 .toList();
 
         for (Long id : toRemove) {
@@ -613,7 +613,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isMemberOfRegion(@NotNull Region region, @NotNull RegionMember player) {
+    public static boolean isMemberOfRegion(@NotNull Land region, @NotNull LandMember player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -637,7 +637,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isMemberOfRegion(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static boolean isMemberOfRegion(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -652,33 +652,33 @@ public final class MemberManager {
     /**
      * Checks if a player is a member of a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isMemberOfRegion(long regionId, @NotNull OfflinePlayer player) {
+    public static boolean isMemberOfRegion(long landId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        return isMemberOfRegion(regionId, player.getUniqueId());
+        return isMemberOfRegion(landId, player.getUniqueId());
     }
 
     /**
      * Checks if a player is a member of a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param playerId the player id
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isMemberOfRegion(long regionId, @NotNull UUID playerId) {
+    public static boolean isMemberOfRegion(long landId, @NotNull UUID playerId) {
         if (playerId == null) {
             throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
         }
 
-        return Homestead.MEMBER_CACHE.isMember(regionId, playerId);
+        return Homestead.LAND_MEMBER_CACHE.isMember(landId, playerId);
     }
 
     /**
@@ -704,7 +704,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isMemberOfSubArea(@NotNull SubArea subArea, @NotNull RegionMember player) {
+    public static boolean isMemberOfSubArea(@NotNull SubsetArea subArea, @NotNull LandMember player) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -728,7 +728,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isMemberOfSubArea(@NotNull SubArea subArea, @NotNull OfflinePlayer player) {
+    public static boolean isMemberOfSubArea(@NotNull SubsetArea subArea, @NotNull OfflinePlayer player) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -743,17 +743,17 @@ public final class MemberManager {
     /**
      * Checks if a player is a member of a sub-area.
      *
-     * @param subAreaId the sub area id
+     * @param subsetAreaId the sub area id
      * @param player the player
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isMemberOfSubArea(long subAreaId, @NotNull OfflinePlayer player) {
+    public static boolean isMemberOfSubArea(long subsetAreaId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        return getMembersOfSubArea(subAreaId).stream()
+        return getMembersOfSubArea(subsetAreaId).stream()
                 .anyMatch(b -> b.getPlayerId().equals(player.getUniqueId()));
     }
 
@@ -781,7 +781,7 @@ public final class MemberManager {
      * @return the member of region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionMember getMemberOfRegion(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static LandMember getMemberOfRegion(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -796,17 +796,17 @@ public final class MemberManager {
     /**
      * Retrieves the member entry for a specific player in a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @return the member of region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionMember getMemberOfRegion(long regionId, @NotNull OfflinePlayer player) {
+    public static LandMember getMemberOfRegion(long landId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        return getMembersOfRegion(regionId).stream()
+        return getMembersOfRegion(landId).stream()
                 .filter(b -> b.getPlayerId().equals(player.getUniqueId()))
                 .findFirst()
                 .orElse(null);
@@ -820,7 +820,7 @@ public final class MemberManager {
      * @return the member of sub area
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionMember getMemberOfSubArea(@NotNull SubArea subArea, @NotNull OfflinePlayer player) {
+    public static LandMember getMemberOfSubArea(@NotNull SubsetArea subArea, @NotNull OfflinePlayer player) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -835,17 +835,17 @@ public final class MemberManager {
     /**
      * Retrieves the member entry for a specific player in a sub-area.
      *
-     * @param subAreaId the sub area id
+     * @param subsetAreaId the sub area id
      * @param player the player
      * @return the member of sub area
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionMember getMemberOfSubArea(long subAreaId, @NotNull OfflinePlayer player) {
+    public static LandMember getMemberOfSubArea(long subsetAreaId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        return getMembersOfSubArea(subAreaId).stream()
+        return getMembersOfSubArea(subsetAreaId).stream()
                 .filter(b -> b.getPlayerId().equals(player.getUniqueId()))
                 .findFirst()
                 .orElse(null);
@@ -861,7 +861,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean setPlayerFlags(@NotNull Region region, @NotNull OfflinePlayer player, long flags) {
+    public static boolean setPlayerFlags(@NotNull Land region, @NotNull OfflinePlayer player, long flags) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -876,18 +876,18 @@ public final class MemberManager {
     /**
      * Sets the player flags for a member in a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @param flags the flags
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean setPlayerFlags(long regionId, @NotNull OfflinePlayer player, long flags) {
+    public static boolean setPlayerFlags(long landId, @NotNull OfflinePlayer player, long flags) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        RegionMember member = getMemberOfRegion(regionId, player);
+        LandMember member = getMemberOfRegion(landId, player);
         if (member == null) return false;
         member.setPlayerFlags(flags);
         return true;
@@ -902,7 +902,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean setControlFlags(@NotNull Region region, @NotNull OfflinePlayer player, long flags) {
+    public static boolean setControlFlags(@NotNull Land region, @NotNull OfflinePlayer player, long flags) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -917,18 +917,18 @@ public final class MemberManager {
     /**
      * Sets the control flags for a member in a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @param flags the flags
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean setControlFlags(long regionId, @NotNull OfflinePlayer player, long flags) {
+    public static boolean setControlFlags(long landId, @NotNull OfflinePlayer player, long flags) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        RegionMember member = getMemberOfRegion(regionId, player);
+        LandMember member = getMemberOfRegion(landId, player);
         if (member == null) return false;
         member.setControlFlags(flags);
         return true;
@@ -943,7 +943,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean hasPlayerFlag(@NotNull Region region, @NotNull OfflinePlayer player, long flag) {
+    public static boolean hasPlayerFlag(@NotNull Land region, @NotNull OfflinePlayer player, long flag) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -958,18 +958,18 @@ public final class MemberManager {
     /**
      * Checks if a member in a region has a specific player flag set.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @param flag the flag
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean hasPlayerFlag(long regionId, @NotNull OfflinePlayer player, long flag) {
+    public static boolean hasPlayerFlag(long landId, @NotNull OfflinePlayer player, long flag) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        RegionMember member = getMemberOfRegion(regionId, player);
+        LandMember member = getMemberOfRegion(landId, player);
         return member != null && (member.getPlayerFlags() & flag) != 0;
     }
 
@@ -982,7 +982,7 @@ public final class MemberManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean hasControlFlag(@NotNull Region region, @NotNull OfflinePlayer player, long flag) {
+    public static boolean hasControlFlag(@NotNull Land region, @NotNull OfflinePlayer player, long flag) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -997,18 +997,18 @@ public final class MemberManager {
     /**
      * Checks if a member in a region has a specific control flag set.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @param flag the flag
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean hasControlFlag(long regionId, @NotNull OfflinePlayer player, long flag) {
+    public static boolean hasControlFlag(long landId, @NotNull OfflinePlayer player, long flag) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        RegionMember member = getMemberOfRegion(regionId, player);
+        LandMember member = getMemberOfRegion(landId, player);
         return member != null && (member.getControlFlags() & flag) != 0;
     }
 
@@ -1023,12 +1023,12 @@ public final class MemberManager {
     public static int cleanupInvalidMembers() {
         List<Long> toRemove = new ArrayList<>();
 
-        for (RegionMember member : Homestead.MEMBER_CACHE.getAll()) {
+        for (LandMember member : Homestead.LAND_MEMBER_CACHE.getAll()) {
             boolean invalidLinkage = false;
-            if (member.getLinkageType() == RegionMember.LinkageType.REGION) {
-                invalidLinkage = member.getRegion() == null;
-            } else if (member.getLinkageType() == RegionMember.LinkageType.SUBAREA) {
-                invalidLinkage = member.getSubArea() == null;
+            if (member.getLinkageType() == LandMember.LinkageType.LAND) {
+                invalidLinkage = member.getLand() == null;
+            } else if (member.getLinkageType() == LandMember.LinkageType.SUBSET_AREA) {
+                invalidLinkage = member.getSubsetArea() == null;
             }
 
             if (invalidLinkage) {
@@ -1037,7 +1037,7 @@ public final class MemberManager {
         }
 
         for (Long id : toRemove) {
-            Homestead.MEMBER_CACHE.remove(id);
+            Homestead.LAND_MEMBER_CACHE.remove(id);
         }
         return toRemove.size();
     }

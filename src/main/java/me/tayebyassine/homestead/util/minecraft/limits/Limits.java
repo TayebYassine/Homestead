@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LimitsFile;
@@ -35,7 +35,7 @@ public final class Limits {
     }
 
     /* Returns the region limit. */
-    public static int getRegionLimit(Region region, LimitType limit) {
+    public static int getRegionLimit(Land region, LimitType limit) {
         if (region == null) {
             return 0;
         }
@@ -63,7 +63,7 @@ public final class Limits {
     }
 
     /* Checks whether the player has reached the limit. */
-    public static boolean hasReachedLimit(OfflinePlayer player, Region region, LimitType limit) {
+    public static boolean hasReachedLimit(OfflinePlayer player, Land region, LimitType limit) {
         return switch (limit) {
             case REGIONS -> hasReachedRegionsLimit(player);
             case CHUNKS_PER_REGION -> hasReachedChunksLimit(region);
@@ -160,7 +160,7 @@ public final class Limits {
     }
 
     /* Checks whether the region has reached the chunks limit. */
-    private static boolean hasReachedChunksLimit(Region region) {
+    private static boolean hasReachedChunksLimit(Land region) {
         if (region == null) {
             return false;
         }
@@ -171,7 +171,7 @@ public final class Limits {
     }
 
     /* Checks whether the region has reached the members limit. */
-    private static boolean hasReachedMembersLimit(Region region) {
+    private static boolean hasReachedMembersLimit(Land region) {
         if (region == null) {
             return false;
         }
@@ -182,7 +182,7 @@ public final class Limits {
     }
 
     /* Checks whether the region has reached the sub areas limit. */
-    private static boolean hasReachedSubAreasLimit(Region region) {
+    private static boolean hasReachedSubAreasLimit(Land region) {
         if (region == null) {
             return false;
         }
@@ -195,7 +195,7 @@ public final class Limits {
     /* Returns the limit config key. */
     private static String getLimitConfigKey(LimitType limit) {
         return switch (limit) {
-            case REGIONS -> "regions";
+            case REGIONS -> "lands";
             case CHUNKS_PER_REGION -> "chunks-per-region";
             case MEMBERS_PER_REGION -> "members-per-region";
             case SUBAREAS_PER_REGION -> "subareas-per-region";

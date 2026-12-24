@@ -6,8 +6,8 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.gui.menus.region.RegionsWithWelcomeSignsMenu;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.serialize.SeLocation;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.serialize.SeLocation;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -68,7 +68,7 @@ public final class VisitRegionSubCmd extends SubCommandBuilder {
             } else if (PlayerUtility.isOperator(player)) {
                 suggestions.addAll(RegionManager.getRegionNames());
             } else {
-                suggestions.addAll(RegionManager.getPublicRegions().stream().map(Region::getName).toList());
+                suggestions.addAll(RegionManager.getPublicRegions().stream().map(Land::getName).toList());
             }
         } else if (args.length == 2 && Resources.<RegionsFile>get(ResourceType.Regions).isWelcomeSignEnabled()) {
             for (int i = 0; i < RegionManager.getPlayersWithRegionsHasWelcomeSigns().size(); i++) {
@@ -105,7 +105,7 @@ public final class VisitRegionSubCmd extends SubCommandBuilder {
 
         int index = Integer.parseInt(indexInput);
 
-        List<Region> filteredRegions = RegionManager.getRegionsOwnedByPlayer(target).stream()
+        List<Land> filteredRegions = RegionManager.getRegionsOwnedByPlayer(target).stream()
                 .filter(region -> region.getWelcomeSign() != null)
                 .toList();
 
@@ -139,7 +139,7 @@ public final class VisitRegionSubCmd extends SubCommandBuilder {
 
         String regionName = args[0];
 
-        Region region = RegionManager.findRegion(regionName);
+        Land region = RegionManager.findRegion(regionName);
 
         if (region == null) {
             Messages.send(player, "commands.visit.5", regionName);

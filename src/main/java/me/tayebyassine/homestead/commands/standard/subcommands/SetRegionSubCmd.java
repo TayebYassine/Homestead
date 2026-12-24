@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
@@ -42,7 +42,7 @@ public final class SetRegionSubCmd extends SubCommandBuilder {
 
         String regionName = args[0];
 
-        Region region = RegionManager.findRegion(regionName);
+        Land region = RegionManager.findRegion(regionName);
 
         if (region == null) {
             Messages.send(player, "commands.set.1", regionName);
@@ -56,7 +56,7 @@ public final class SetRegionSubCmd extends SubCommandBuilder {
         }
 
         if (TargetRegionSession.hasSession(player)
-                && TargetRegionSession.getRegion(player).getUniqueId() == region.getUniqueId()) {
+                && TargetRegionSession.getLand(player).getUniqueId() == region.getUniqueId()) {
             Messages.send(player, "commands.set.3");
             return true;
         }
@@ -83,9 +83,9 @@ public final class SetRegionSubCmd extends SubCommandBuilder {
                 suggestions.addAll(RegionManager.getRegionNames());
             } else {
                 suggestions.addAll(
-                        RegionManager.getRegionsOwnedByPlayer(player).stream().map(Region::getName).toList());
+                        RegionManager.getRegionsOwnedByPlayer(player).stream().map(Land::getName).toList());
                 suggestions.addAll(
-                        RegionManager.getRegionsHasPlayerAsMember(player).stream().map(Region::getName).toList());
+                        RegionManager.getRegionsHasPlayerAsMember(player).stream().map(Land::getName).toList());
             }
         }
 

@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.api.events.region;
 
 import me.tayebyassine.homestead.api.events.APIEvent;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.Location;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
@@ -13,12 +13,12 @@ import org.jetbrains.annotations.Nullable;
  */
 public class RegionLocationUpdateEvent extends APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Region region;
+    private final Land region;
     private final Location oldLocation;
     private final Location newLocation;
 
     /* Creates the region location update event. */
-    public RegionLocationUpdateEvent(@NotNull Region region, @Nullable Location oldLocation, @Nullable Location newLocation) {
+    public RegionLocationUpdateEvent(@NotNull Land region, @Nullable Location oldLocation, @Nullable Location newLocation) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -34,7 +34,7 @@ public class RegionLocationUpdateEvent extends APIEvent {
     }
 
     /* Returns the region. */
-    public @NotNull Region getRegion() {
+    public @NotNull Land getLand() {
         return region;
     }
 

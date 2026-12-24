@@ -3,7 +3,7 @@ package me.tayebyassine.homestead;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.gui.menus.rent.RentConfirmationMenu;
 import me.tayebyassine.homestead.listeners.signs.CustomSignsListener;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;

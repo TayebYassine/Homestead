@@ -164,7 +164,7 @@ public final class BrigadierCommands {
                 .endNested()
                 .end()
 
-                .literalSub("subareas")
+                .literalSub("subset_areas")
                 .literalSub("create")
                 .stringArg("name")
                 .endNested()

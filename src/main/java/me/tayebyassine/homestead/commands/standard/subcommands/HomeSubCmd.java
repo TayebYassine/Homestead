@@ -3,8 +3,8 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.PlayerFlag;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.serialize.SeLocation;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.serialize.SeLocation;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.DelayedTeleport;
@@ -33,7 +33,7 @@ public final class HomeSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.home.0");

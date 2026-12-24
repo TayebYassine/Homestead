@@ -3,7 +3,7 @@ package me.tayebyassine.homestead;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.protection.*;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -75,7 +75,7 @@ class ExplosionTest extends LandFixture {
         for (Class<? extends Entity> type : types) tests.add(DynamicTest.dynamicTest(type.getSimpleName(), () -> {
             WorldFlag flag = flag(type);
             boolean wither = flag == WorldFlag.WITHER_DAMAGE;
-            for (Region land : List.of(region, second, neighbour)) allow(land);
+            for (Land land : List.of(region, second, neighbour)) allow(land);
             assertEquals(List.of(FREE), explode(entity(type, FREE), FREE), "flags off, from unclaimed land");
             for (int from : new int[]{OWN, NEIGHBOUR, LOST}) {
                 assertEquals(wither ? List.of(FREE) : null, explode(entity(type, from), from), "flags off, from " + from);

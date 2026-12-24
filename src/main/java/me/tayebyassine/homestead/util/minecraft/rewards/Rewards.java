@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.util.minecraft.rewards;
 
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -18,7 +18,7 @@ public final class Rewards {
     }
 
     /* Returns the chunks by each member. */
-    public static int getChunksByEachMember(Region region) {
+    public static int getChunksByEachMember(Land region) {
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isRewardsEnabled()) {
             return 0;
         }
@@ -28,7 +28,7 @@ public final class Rewards {
     }
 
     /* Returns the sub areas by each member. */
-    public static int getSubAreasByEachMember(Region region) {
+    public static int getSubAreasByEachMember(Land region) {
         if (!Resources.<RegionsFile>get(ResourceType.Regions).isRewardsEnabled()) {
             return 0;
         }
@@ -66,7 +66,7 @@ public final class Rewards {
         long playerMinutes = getPlayerMinutes(player);
         List<Map<?, ?>> rewards = Resources.<RegionsFile>get(ResourceType.Regions).getConfig().getMapList("rewards.by-playtime");
 
-        return getHighestRewardValue(rewards, playerMinutes, "subareas");
+        return getHighestRewardValue(rewards, playerMinutes, "subset_areas");
     }
 
     /* Returns the player minutes. */

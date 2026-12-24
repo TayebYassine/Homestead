@@ -11,9 +11,9 @@ import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
-import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.sessions.PlayerInputSession;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -33,10 +33,10 @@ import java.util.function.BiConsumer;
  */
 public final class SubAreaMembers {
     private static final String MENU_KEY = "sub_area_members";
-    private List<RegionMember> members;
+    private List<LandMember> members;
 
     /* Creates a new SubAreaMembers instance. */
-    public SubAreaMembers(Player player, Region region, SubArea subArea) {
+    public SubAreaMembers(Player player, Land region, SubsetArea subArea) {
         this.members = MemberManager.getMembersOfSubArea(subArea);
 
         PaginationMenu.builder(MENU_KEY, 9 * 4)
@@ -53,7 +53,7 @@ public final class SubAreaMembers {
     }
 
     /* Handles the add member action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleAddMember(Player player, Region region, SubArea subArea) {
+    private static BiConsumer<Player, InventoryClickEvent> handleAddMember(Player player, Land region, SubsetArea subArea) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 
@@ -94,7 +94,7 @@ public final class SubAreaMembers {
     }
 
     /* Validates the member to add. */
-    private static boolean validateAddMember(Player player, Region region, SubArea subArea, String message) {
+    private static boolean validateAddMember(Player player, Land region, SubsetArea subArea, String message) {
         OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
         if (target == null) {
@@ -120,7 +120,7 @@ public final class SubAreaMembers {
     }
 
     /* Handles the member click action. */
-    private void handleMemberClick(Player player, Region region, SubArea subArea, PaginationMenu.ClickContext context) {
+    private void handleMemberClick(Player player, Land region, SubsetArea subArea, PaginationMenu.ClickContext context) {
         if (context.index() >= members.size()) return;
 
         if (RegionManager.findRegion(region.getUniqueId()) == null || SubAreaManager.findSubArea(subArea.getUniqueId()) == null) {
@@ -128,7 +128,7 @@ public final class SubAreaMembers {
             return;
         }
 
-        RegionMember member = members.get(context.index());
+        LandMember member = members.get(context.index());
 
         if (context.event().isShiftClick() && context.event().isRightClick()) {
             new PlayerInfoMenu(player, member.getPlayer(), () -> new SubAreaMembers(player, region, subArea));
@@ -142,7 +142,7 @@ public final class SubAreaMembers {
     }
 
     /* Handles the remove member action. */
-    private void handleRemoveMember(Player player, Region region, SubArea subArea, RegionMember member, PaginationMenu.ClickContext context) {
+    private void handleRemoveMember(Player player, Land region, SubsetArea subArea, LandMember member, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
             return;
@@ -176,10 +176,10 @@ public final class SubAreaMembers {
     }
 
     /* Returns the menu items. */
-    private List<ItemStack> getItems(Player player, Region region, SubArea subArea) {
+    private List<ItemStack> getItems(Player player, Land region, SubsetArea subArea) {
         List<ItemStack> items = new ArrayList<>();
 
-        for (RegionMember member : members) {
+        for (LandMember member : members) {
             items.add(MenuButtons.getButton(MENU_KEY, 1, new Placeholder()
                             .add("{region}", region.getName())
                             .add("{subarea}", subArea.getName())

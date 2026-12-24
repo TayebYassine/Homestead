@@ -9,8 +9,8 @@ import me.tayebyassine.homestead.gui.menus.region.PlayerInfoMenu;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -32,10 +32,10 @@ import java.util.List;
 public final class TrustedPlayersMenu {
     private static final String MENU_KEY = "region_trusted_players";
 
-    private List<RegionMember> members;
+    private List<LandMember> members;
 
     /* Creates the trusted players menu. */
-    public TrustedPlayersMenu(Player player, Region region) {
+    public TrustedPlayersMenu(Player player, Land region) {
         this.members = MemberManager.getMembersOfRegion(region);
 
         PaginationMenu.builder(MENU_KEY, 9 * 4)
@@ -53,7 +53,7 @@ public final class TrustedPlayersMenu {
     }
 
     /* Handles the member click action. */
-    private void handleMemberClick(Player player, Region region, PaginationMenu.ClickContext context) {
+    private void handleMemberClick(Player player, Land region, PaginationMenu.ClickContext context) {
         if (context.index() >= members.size()) return;
 
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
@@ -61,7 +61,7 @@ public final class TrustedPlayersMenu {
             return;
         }
 
-        RegionMember member = members.get(context.index());
+        LandMember member = members.get(context.index());
 
         if (member.getPlayer() == null || !MemberManager.isMemberOfRegion(region.getUniqueId(), member.getPlayerId())) {
             player.closeInventory();
@@ -83,7 +83,7 @@ public final class TrustedPlayersMenu {
     }
 
     /* Handles the untrust action. */
-    private void handleUntrust(Player player, Region region, RegionMember member, PaginationMenu.ClickContext context) {
+    private void handleUntrust(Player player, Land region, LandMember member, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
             return;
@@ -118,12 +118,12 @@ public final class TrustedPlayersMenu {
     }
 
     /* Returns the menu items. */
-    private List<ItemStack> getItems(Player player, Region region) {
+    private List<ItemStack> getItems(Player player, Land region) {
         List<ItemStack> items = new ArrayList<>();
         boolean taxesEnabled = Homestead.VAULT.isEconomyReady()
                 && Resources.<RegionsFile>get(ResourceType.Regions).isTaxesEnabled();
 
-        for (RegionMember member : members) {
+        for (LandMember member : members) {
             Placeholder placeholder = new Placeholder()
                     .add("{region}", region.getName())
                     .add("{playername}", member.getPlayerName())

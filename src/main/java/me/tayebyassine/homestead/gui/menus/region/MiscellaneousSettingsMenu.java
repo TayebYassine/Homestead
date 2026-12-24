@@ -7,7 +7,7 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.*;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
 /**
- * Region miscellaneous settings menu.
+ * Land miscellaneous settings menu.
  */
 public final class MiscellaneousSettingsMenu {
     private static final String MENU_KEY = "miscellaneous_settings";
@@ -42,7 +42,7 @@ public final class MiscellaneousSettingsMenu {
     private static final long DELETE_CONFIRM_WINDOW_MS = 6000L;
 
     /* Creates the miscellaneous settings menu. */
-    public MiscellaneousSettingsMenu(Player player, Region region) {
+    public MiscellaneousSettingsMenu(Player player, Land region) {
         Placeholder placeholder = new Placeholder()
                 .add("{region}", region.getName())
                 .add("{region-displayname}", region.getDisplayName() == null ? Formatter.getNone() : region.getDisplayName())
@@ -64,7 +64,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Handles the rename action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleRename(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleRename(Player player, Land region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();
@@ -108,7 +108,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Handles the display name action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleDisplayName(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleDisplayName(Player player, Land region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();
@@ -152,7 +152,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Handles the description action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleDescription(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleDescription(Player player, Land region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();
@@ -196,7 +196,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Handles the set spawn action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleSetSpawn(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleSetSpawn(Player player, Land region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();
@@ -240,7 +240,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Handles the transfer ownership action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleTransferOwnership(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleTransferOwnership(Player player, Land region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();
@@ -299,7 +299,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Handles the dynamic map config action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleDynamicMapConfig(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleDynamicMapConfig(Player player, Land region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();
@@ -342,7 +342,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Handles the delete region action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleDeleteRegion(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleDeleteRegion(Player player, Land region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();
@@ -400,7 +400,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Returns to the previous menu. */
-    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Land region) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
             new SelectedRegionMainMenu(player, region);
@@ -408,7 +408,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Validates the new region name. */
-    private static boolean validateRename(Player player, Region region, String message) {
+    private static boolean validateRename(Player player, Land region, String message) {
         if (!StringUtils.isValidRegionName(message)) {
             Messages.send(player, "commands.rename.3");
             return false;
@@ -429,7 +429,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Validates the display name. */
-    private static boolean validateDisplayName(Player player, Region region, String message) {
+    private static boolean validateDisplayName(Player player, Land region, String message) {
         if (!StringUtils.isValidRegionDisplayName(message)) {
             Messages.send(player, "commands.setdisplayname.3");
             return false;
@@ -446,7 +446,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Validates the description. */
-    private static boolean validateDescription(Player player, Region region, String message) {
+    private static boolean validateDescription(Player player, Land region, String message) {
         if (!StringUtils.isValidRegionDescription(message)) {
             Messages.send(player, "commands.setdescription.3");
             return false;
@@ -463,7 +463,7 @@ public final class MiscellaneousSettingsMenu {
     }
 
     /* Validates the new owner. */
-    private static boolean validateTransferOwnership(Player player, Region region, String message) {
+    private static boolean validateTransferOwnership(Player player, Land region, String message) {
         OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
         if (target == null) {
             Messages.send(player, "commands.player.0", message);

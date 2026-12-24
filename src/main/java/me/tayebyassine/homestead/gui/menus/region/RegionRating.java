@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.RateManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -15,7 +15,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import java.util.function.BiConsumer;
 
 /**
- * Region rating menu allowing players to rate a region from 1 to 5 stars.
+ * Land rating menu allowing players to rate a region from 1 to 5 stars.
  */
 public final class RegionRating {
     private static final String MENU_KEY = "region_rating";
@@ -23,7 +23,7 @@ public final class RegionRating {
     private static final int[] RATING_BUTTON_IDS = {0, 1, 2, 3, 4};
 
     /* Creates a new RegionRating instance. */
-    public RegionRating(Player player, Region region, Runnable backButton) {
+    public RegionRating(Player player, Land region, Runnable backButton) {
         Placeholder placeholder = new Placeholder()
                 .add("{region}", region.getName())
                 .add("{player-rate}", RateManager.hasRatedRegion(player, region)
@@ -48,7 +48,7 @@ public final class RegionRating {
     }
 
     /* Handles the rate action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleRate(Player player, Region region, int rating, Runnable backButton) {
+    private static BiConsumer<Player, InventoryClickEvent> handleRate(Player player, Land region, int rating, Runnable backButton) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();
@@ -72,7 +72,7 @@ public final class RegionRating {
     }
 
     /* Returns to the previous menu. */
-    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region, Runnable backButton) {
+    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Land region, Runnable backButton) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();

@@ -9,7 +9,7 @@ import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.gui.menus.region.SelectedRegionMainMenu;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -31,7 +31,7 @@ public final class RegionWorldFlagsMenu {
     private static final String MENU_KEY = "region_world_flags";
 
     /* Creates the region world flags menu. */
-    public RegionWorldFlagsMenu(Player player, Region region) {
+    public RegionWorldFlagsMenu(Player player, Land region) {
         List<ItemStack> items = new ArrayList<>();
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(WorldFlag.getFlags())) {
@@ -52,7 +52,7 @@ public final class RegionWorldFlagsMenu {
     }
 
     /* Handles the flag click action. */
-    private void handleFlagClick(Player player, Region region, PaginationMenu.ClickContext context) {
+    private void handleFlagClick(Player player, Land region, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
             return;

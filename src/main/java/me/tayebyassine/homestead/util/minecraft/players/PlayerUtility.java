@@ -1,6 +1,7 @@
 package me.tayebyassine.homestead.util.minecraft.players;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.models.*;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.flags.FlagCalculator;
 import me.tayebyassine.homestead.flags.PlayerFlag;
@@ -9,8 +10,7 @@ import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
 import me.tayebyassine.homestead.managers.WarManager;
-import me.tayebyassine.homestead.models.*;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -52,7 +52,7 @@ public final class PlayerUtility {
      * @param chunk the chunk
      * @param after the after
      */
-    public static void teleportPlayerToChunkSafely(Player player, RegionChunk chunk, @Nullable Runnable after) {
+    public static void teleportPlayerToChunkSafely(Player player, LandChunk chunk, @Nullable Runnable after) {
         if (chunk == null) return;
 
         Location chunkLoc = chunk.toBukkitDisplayLocation();
@@ -137,27 +137,27 @@ public final class PlayerUtility {
      * @param notify the notify
      * @return the result
      */
-    public static boolean hasPermissionFlag(Region region, Player player, PlayerFlag flag, boolean notify) {
+    public static boolean hasPermissionFlag(Land region, Player player, PlayerFlag flag, boolean notify) {
         return hasPermissionFlag(region.getUniqueId(), player, flag, notify);
     }
 
     /**
      * Checks whether the given player has the specified player flag in the target region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @param flag the flag
      * @param notify the notify
      * @return the result
      */
-    public static boolean hasPermissionFlag(long regionId, Player player, PlayerFlag flag, boolean notify) {
-        Region region = RegionManager.findRegion(regionId);
+    public static boolean hasPermissionFlag(long landId, Player player, PlayerFlag flag, boolean notify) {
+        Land region = RegionManager.findRegion(landId);
         if (region == null) return isOperator(player);
 
         boolean response;
 
         SeRent rent = region.getRent();
-        War war = WarManager.findWarByRegion(regionId);
+        War war = WarManager.findWarByRegion(landId);
 
         if (rent.hasRenter()
                 && rent.isRenterer(player)
@@ -166,8 +166,8 @@ public final class PlayerUtility {
         } else if (WarManager.isPlayerInWar(player, war)
                 && isFlagOverriddenDuringWar(flag)) {
             response = true;
-        } else if (MemberManager.isMemberOfRegion(regionId, player)) {
-            RegionMember member = MemberManager.getMemberOfRegion(regionId, player);
+        } else if (MemberManager.isMemberOfRegion(landId, player)) {
+            LandMember member = MemberManager.getMemberOfRegion(landId, player);
             response = FlagCalculator.isFlagSet(member.getPlayerFlags(), flag);
         } else {
             response = FlagCalculator.isFlagSet(region.getPlayerFlags(), flag);
@@ -194,18 +194,18 @@ public final class PlayerUtility {
      * @param notify the notify
      * @return the result
      */
-    public static boolean hasPermissionFlag(Region region, SubArea subArea,
+    public static boolean hasPermissionFlag(Land region, SubsetArea subArea,
                                             Player player, PlayerFlag flag, boolean notify) {
         return hasPermissionFlag(region.getUniqueId(), subArea.getUniqueId(), player, flag, notify);
     }
 
     /* Checks whether the player has the permission flag. */
-    public static boolean hasPermissionFlag(long regionId, long subAreaId,
+    public static boolean hasPermissionFlag(long landId, long subsetAreaId,
                                             Player player, PlayerFlag flag, boolean notify) {
-        Region region = RegionManager.findRegion(regionId);
+        Land region = RegionManager.findRegion(landId);
         if (region == null) return isOperator(player);
 
-        SubArea subArea = SubAreaManager.findSubArea(subAreaId);
+        SubsetArea subArea = SubAreaManager.findSubArea(subsetAreaId);
 
         if (subArea != null) {
             SeRent subRent = subArea.getRent();
@@ -215,19 +215,19 @@ public final class PlayerUtility {
                 return true;
             }
 
-            if (MemberManager.isMemberOfSubArea(subAreaId, player)) {
-                RegionMember member = MemberManager.getMemberOfSubArea(subAreaId, player);
+            if (MemberManager.isMemberOfSubArea(subsetAreaId, player)) {
+                LandMember member = MemberManager.getMemberOfSubArea(subsetAreaId, player);
                 return FlagCalculator.isFlagSet(member.getPlayerFlags(), flag);
             }
 
             return FlagCalculator.isFlagSet(subArea.getPlayerFlags(), flag);
         }
 
-        return hasPermissionFlag(regionId, player, flag, notify);
+        return hasPermissionFlag(landId, player, flag, notify);
     }
 
     /* Sends the denial message. */
-    private static void sendDenialMessage(Player player, Region region, PlayerFlag flag) {
+    private static void sendDenialMessage(Player player, Land region, PlayerFlag flag) {
         Messages.send(player, "common.no_flag_permission", new Placeholder()
                 .add("{flag}", flag.getName())
                 .add("{region}", region.getName())
@@ -245,7 +245,7 @@ public final class PlayerUtility {
      * @param player the player to check
      * @return {@code true} if the region still exists and the player may act in it
      */
-    public static boolean belongsToRegion(Region region, OfflinePlayer player) {
+    public static boolean belongsToRegion(Land region, OfflinePlayer player) {
         // An online player can also be an operator by permission.
         boolean operator = player instanceof Player online ? isOperator(online) : isOperator(player);
 
@@ -263,21 +263,21 @@ public final class PlayerUtility {
      * @param notify the notify
      * @return the result
      */
-    public static boolean hasControlPermissionFlag(Region region, Player player, ControlFlag flag, boolean notify) {
+    public static boolean hasControlPermissionFlag(Land region, Player player, ControlFlag flag, boolean notify) {
         return hasControlPermissionFlag(region.getUniqueId(), player, flag, notify);
     }
 
     /**
      * Checks whether the player has the given {@link ControlFlag} in the region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @param flag the flag
      * @param notify the notify
      * @return the result
      */
-    public static boolean hasControlPermissionFlag(long regionId, Player player, ControlFlag flag, boolean notify) {
-        Region region = RegionManager.findRegion(regionId);
+    public static boolean hasControlPermissionFlag(long landId, Player player, ControlFlag flag, boolean notify) {
+        Land region = RegionManager.findRegion(landId);
 
         if (region != null) {
             if (PlayerUtility.isOperator(player) || region.isOwner(player)) return true;
@@ -285,7 +285,7 @@ public final class PlayerUtility {
             boolean response = false;
 
             if (MemberManager.isMemberOfRegion(region, player)) {
-                RegionMember member = MemberManager.getMemberOfRegion(region, player);
+                LandMember member = MemberManager.getMemberOfRegion(region, player);
                 response = FlagCalculator.isFlagSet(member.getControlFlags(), flag);
             }
 
@@ -312,7 +312,7 @@ public final class PlayerUtility {
     }
 
     /* Sends the denial message. */
-    private static void sendDenialMessage(Player player, Region region, ControlFlag flag) {
+    private static void sendDenialMessage(Player player, Land region, ControlFlag flag) {
         Messages.send(player, "common.no_flag_permission", new Placeholder()
                 .add("{flag}", flag.getName())
                 .add("{region}", region.getName())

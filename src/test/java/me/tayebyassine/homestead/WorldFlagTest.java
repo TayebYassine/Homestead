@@ -2,8 +2,8 @@ package me.tayebyassine.homestead;
 
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.protection.*;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -81,8 +81,8 @@ class WorldFlagTest {
         free = chunk(1);
         blocks = new BlockProtectionHandler();
         entities = new EntityProtectionHandler();
-        RegionChunk data = new RegionChunk(30, 10, WORLD, 0, 0, 1, false);
-        Homestead.CHUNK_CACHE.putOrUpdate(data);
+        LandChunk data = new LandChunk(30, 10, WORLD, 0, 0, 1, false);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(data);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
     }
 
@@ -173,12 +173,12 @@ class WorldFlagTest {
         actions.put("door", this::door);
         List<DynamicTest> tests = new ArrayList<>();
         actions.forEach((name, action) -> tests.add(DynamicTest.dynamicTest(name, () -> {
-            Homestead.REGION_CACHE.remove(10L);
+            Homestead.LAND_CACHE.remove(10L);
             assertFalse(action.getAsBoolean(), "region missing");
             long all = 0;
             for (WorldFlag flag : WorldFlag.values()) all |= flag.getBitmask();
-            Region region = new Region(10, "a", new UUID(1, 1), 1);
-            Homestead.REGION_CACHE.putOrUpdate(region);
+            Land region = new Land(10, "a", new UUID(1, 1), 1);
+            Homestead.LAND_CACHE.putOrUpdate(region);
             region.setWorldFlags(all);
             assertTrue(action.getAsBoolean(), "flag on");
             region.setWorldFlags(0);

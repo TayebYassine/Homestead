@@ -2,11 +2,13 @@ package me.tayebyassine.homestead;
 
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.database.Driver;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.LandMember;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.*;
-import me.tayebyassine.homestead.models.RegionMember.LinkageType;
+import me.tayebyassine.homestead.database.models.LandMember.LinkageType;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -46,8 +48,8 @@ class LandTest {
         Database.clearCaches();
     }
 
-    private static RegionMember member(long id, int player, long region) {
-        return new RegionMember(id, new UUID(1, player), LinkageType.REGION, region, 0, 0, 0, 1);
+    private static LandMember member(long id, int player, long region) {
+        return new LandMember(id, new UUID(1, player), LinkageType.LAND, region, 0, 0, 0, 1);
     }
 
     private static Set<Long> ids(long region) {
@@ -58,7 +60,7 @@ class LandTest {
 
     private static Set<Long> scan(long region) {
         Set<Long> ids = new TreeSet<>();
-        Homestead.MEMBER_CACHE.getAll().stream().filter(m -> m.getRegionId() == region).forEach(m -> ids.add(m.getUniqueId()));
+        Homestead.LAND_MEMBER_CACHE.getAll().stream().filter(m -> m.getLandId() == region).forEach(m -> ids.add(m.getUniqueId()));
         return ids;
     }
 
@@ -69,29 +71,29 @@ class LandTest {
         assertFalse(Homestead.landReady);
         Database database = Database.open(Driver.SQLITE, null);
         assertTrue(Homestead.landReady);
-        Homestead.REGION_CACHE.putOrUpdate(new Region(10, "a", new UUID(1, 1), 1));
-        RegionChunk chunk = new RegionChunk(11, 10, WORLD, 0, 0, 1, false);
-        Homestead.CHUNK_CACHE.putOrUpdate(chunk);
+        Homestead.LAND_CACHE.putOrUpdate(new Land(10, "a", new UUID(1, 1), 1));
+        LandChunk chunk = new LandChunk(11, 10, WORLD, 0, 0, 1, false);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(chunk);
         database.exportFromCache();
 
         AtomicReference<Boolean> during = new AtomicReference<>();
-        Homestead.REGION_CACHE = Mockito.spy(Homestead.REGION_CACHE);
+        Homestead.LAND_CACHE = Mockito.spy(Homestead.LAND_CACHE);
         Mockito.doAnswer(call -> {
             during.set(Homestead.landReady);
             return call.callRealMethod();
-        }).when(Homestead.REGION_CACHE).putAll(Mockito.anyList());
+        }).when(Homestead.LAND_CACHE).putAll(Mockito.anyList());
         AtomicReference<Boolean> clearing = new AtomicReference<>();
         Mockito.doAnswer(call -> {
             clearing.compareAndSet(null, Homestead.landReady);
             return call.callRealMethod();
-        }).when(Homestead.REGION_CACHE).clear();
+        }).when(Homestead.LAND_CACHE).clear();
         database.importToCache();
         assertEquals(false, clearing.get(), "while the caches are cleared");
         assertEquals(false, during.get(), "while they are filled");
         assertTrue(Homestead.landReady);
 
         try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + folder.resolve("a.db")); Statement s = c.createStatement()) {
-            s.executeUpdate("UPDATE region_chunks SET worldId = 'broken'");
+            s.executeUpdate("UPDATE land_chunks SET worldId = 'broken'");
         }
         assertThrows(Exception.class, database::importToCache);
         assertFalse(Homestead.landReady);
@@ -124,21 +126,21 @@ class LandTest {
     @Test
     void fieldsReadByOtherThreadsAreVolatile() throws Exception {
         assertTrue(Modifier.isVolatile(Homestead.class.getField("landReady").getModifiers()));
-        assertTrue(Modifier.isVolatile(Region.class.getDeclaredField("ownerId").getModifiers()));
-        assertTrue(Modifier.isVolatile(RegionChunk.class.getDeclaredField("regionId").getModifiers()));
-        assertTrue(Modifier.isVolatile(RegionMember.class.getDeclaredField("regionId").getModifiers()));
-        assertTrue(Modifier.isVolatile(RegionMember.class.getDeclaredField("playerId").getModifiers()));
+        assertTrue(Modifier.isVolatile(Land.class.getDeclaredField("ownerId").getModifiers()));
+        assertTrue(Modifier.isVolatile(LandChunk.class.getDeclaredField("landId").getModifiers()));
+        assertTrue(Modifier.isVolatile(LandMember.class.getDeclaredField("landId").getModifiers()));
+        assertTrue(Modifier.isVolatile(LandMember.class.getDeclaredField("playerId").getModifiers()));
     }
 
     @Test
     void lookupsWorkOnAnotherThreadWithoutEvents() throws Exception {
-        Homestead.REGION_CACHE.putOrUpdate(new Region(10, "a", new UUID(1, 1), 1));
-        RegionChunk chunk = new RegionChunk(11, 10, WORLD, 4, 5, 1, false);
-        Homestead.CHUNK_CACHE.putOrUpdate(chunk);
+        Homestead.LAND_CACHE.putOrUpdate(new Land(10, "a", new UUID(1, 1), 1));
+        LandChunk chunk = new LandChunk(11, 10, WORLD, 4, 5, 1, false);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(chunk);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(chunk);
         Mockito.clearInvocations(Homestead.getInstance());
         AtomicReference<Object> owner = new AtomicReference<>();
-        Thread thread = new Thread(() -> owner.set(ChunkManager.findChunk(WORLD, 4, 5).getRegion().getOwnerId()));
+        Thread thread = new Thread(() -> owner.set(ChunkManager.findChunk(WORLD, 4, 5).getLand().getOwnerId()));
         thread.start();
         thread.join();
         assertEquals(new UUID(1, 1), owner.get());
@@ -150,11 +152,11 @@ class LandTest {
 
     @Test
     void otherRegionsAreNotScanned() {
-        RegionMember other = Mockito.mock(RegionMember.class);
+        LandMember other = Mockito.mock(LandMember.class);
         Mockito.when(other.getUniqueId()).thenReturn(5L);
-        Mockito.when(other.getRegionId()).thenReturn(20L);
-        Homestead.MEMBER_CACHE.putOrUpdate(other);
-        Homestead.MEMBER_CACHE.putOrUpdate(member(1, 1, 10));
+        Mockito.when(other.getLandId()).thenReturn(20L);
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(other);
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(member(1, 1, 10));
         Mockito.clearInvocations(other);
         assertEquals(Set.of(1L), ids(10));
         assertTrue(MemberManager.isMemberOfRegion(10, new UUID(1, 1)));
@@ -164,14 +166,14 @@ class LandTest {
 
     @Test
     void indexFollowsEveryChange() {
-        RegionMember a = member(1, 1, 10);
-        Homestead.MEMBER_CACHE.putOrUpdate(a);
-        Homestead.MEMBER_CACHE.putAll(List.of(member(2, 2, 10), member(3, 3, 20)));
-        Homestead.MEMBER_CACHE.putOrUpdate(new RegionMember(4, new UUID(1, 4), LinkageType.SUBAREA, 12, 0, 0, 0, 1));
+        LandMember a = member(1, 1, 10);
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(a);
+        Homestead.LAND_MEMBER_CACHE.putAll(List.of(member(2, 2, 10), member(3, 3, 20)));
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(new LandMember(4, new UUID(1, 4), LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1));
         assertEquals(Set.of(1L, 2L), ids(10));
         assertEquals(Set.of(4L), ids(-1));
 
-        a.setRegionId(20);
+        a.setLandId(20);
         assertEquals(Set.of(2L), ids(10));
         assertEquals(Set.of(1L, 3L), ids(20));
         assertFalse(MemberManager.isMemberOfRegion(10, new UUID(1, 1)));
@@ -181,52 +183,52 @@ class LandTest {
         assertTrue(MemberManager.isMemberOfRegion(20, new UUID(1, 9)));
         assertFalse(MemberManager.isMemberOfRegion(20, new UUID(1, 1)));
 
-        RegionMember replaced = member(1, 7, 10);
-        Homestead.MEMBER_CACHE.putOrUpdate(replaced);
+        LandMember replaced = member(1, 7, 10);
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(replaced);
         assertEquals(Set.of(1L, 2L), ids(10));
         assertEquals(Set.of(3L), ids(20));
 
         // The old object was replaced, so it no longer counts anywhere.
-        a.setRegionId(30);
+        a.setLandId(30);
         assertEquals(Set.of(), ids(30));
         assertEquals(Set.of(1L, 2L), ids(10));
 
-        Homestead.MEMBER_CACHE.remove(1L);
+        Homestead.LAND_MEMBER_CACHE.remove(1L);
         assertEquals(Set.of(2L), ids(10));
-        Homestead.MEMBER_CACHE.remove(2L, Homestead.MEMBER_CACHE.get(2L));
+        Homestead.LAND_MEMBER_CACHE.remove(2L, Homestead.LAND_MEMBER_CACHE.get(2L));
         assertEquals(Set.of(), ids(10));
-        Homestead.MEMBER_CACHE.putIfAbsent(6L, member(6, 6, 10));
-        Homestead.MEMBER_CACHE.putIfAbsent(6L, member(6, 8, 30));
+        Homestead.LAND_MEMBER_CACHE.putIfAbsent(6L, member(6, 6, 10));
+        Homestead.LAND_MEMBER_CACHE.putIfAbsent(6L, member(6, 8, 30));
         assertEquals(Set.of(6L), ids(10));
         assertEquals(Set.of(), ids(30));
-        Homestead.MEMBER_CACHE.clear();
+        Homestead.LAND_MEMBER_CACHE.clear();
         assertEquals(Set.of(), ids(20));
     }
 
     @Test
     void nothingStaysBehindInTheIndex() throws Exception {
-        java.lang.reflect.Field field = Homestead.MEMBER_CACHE.getClass().getDeclaredField("regions");
+        java.lang.reflect.Field field = Homestead.LAND_MEMBER_CACHE.getClass().getDeclaredField("lands");
         field.setAccessible(true);
-        java.util.Map<?, ?> index = (java.util.Map<?, ?>) field.get(Homestead.MEMBER_CACHE);
-        RegionMember a = member(1, 1, 10);
-        Homestead.MEMBER_CACHE.putOrUpdate(a);
-        a.setRegionId(20);
+        java.util.Map<?, ?> index = (java.util.Map<?, ?>) field.get(Homestead.LAND_MEMBER_CACHE);
+        LandMember a = member(1, 1, 10);
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(a);
+        a.setLandId(20);
         assertEquals(Set.of(20L), index.keySet(), "moved");
-        Homestead.MEMBER_CACHE.putOrUpdate(member(1, 1, 30));
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(member(1, 1, 30));
         assertEquals(Set.of(30L), index.keySet(), "replaced");
-        Homestead.MEMBER_CACHE.putIfAbsent(1L, member(1, 1, 40));
+        Homestead.LAND_MEMBER_CACHE.putIfAbsent(1L, member(1, 1, 40));
         assertEquals(Set.of(30L), index.keySet(), "not stored");
-        Homestead.MEMBER_CACHE.remove(1L);
+        Homestead.LAND_MEMBER_CACHE.remove(1L);
         assertEquals(Set.of(), index.keySet(), "removed");
-        Homestead.MEMBER_CACHE.putOrUpdate(a);
-        Homestead.MEMBER_CACHE.clear();
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(a);
+        Homestead.LAND_MEMBER_CACHE.clear();
         assertEquals(Set.of(), index.keySet(), "cleared");
     }
 
     @Test
     void theListIsACopy() {
-        Homestead.MEMBER_CACHE.putOrUpdate(member(1, 1, 10));
-        List<RegionMember> list = MemberManager.getMembersOfRegion(10);
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(member(1, 1, 10));
+        List<LandMember> list = MemberManager.getMembersOfRegion(10);
         list.clear();
         assertEquals(Set.of(1L), ids(10));
     }
@@ -236,12 +238,12 @@ class LandTest {
         Random random = new Random(7);
         for (int i = 0; i < 20_000; i++) {
             long id = random.nextInt(60);
-            RegionMember now = Homestead.MEMBER_CACHE.get(id);
+            LandMember now = Homestead.LAND_MEMBER_CACHE.get(id);
             switch (random.nextInt(4)) {
-                case 0, 1 -> Homestead.MEMBER_CACHE.putOrUpdate(member(id, (int) id, random.nextInt(5)));
-                case 2 -> Homestead.MEMBER_CACHE.remove(id);
+                case 0, 1 -> Homestead.LAND_MEMBER_CACHE.putOrUpdate(member(id, (int) id, random.nextInt(5)));
+                case 2 -> Homestead.LAND_MEMBER_CACHE.remove(id);
                 default -> {
-                    if (now != null) now.setRegionId(random.nextInt(5));
+                    if (now != null) now.setLandId(random.nextInt(5));
                 }
             }
             long region = random.nextInt(5);
@@ -251,9 +253,9 @@ class LandTest {
 
     @Test
     void aMovingMemberIsAlwaysInExactlyOneRegion() throws Exception {
-        RegionMember member = member(1, 1, 10);
+        LandMember member = member(1, 1, 10);
         UUID player = new UUID(1, 1);
-        Homestead.MEMBER_CACHE.putOrUpdate(member);
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(member);
         AtomicInteger moves = new AtomicInteger();
         AtomicBoolean stop = new AtomicBoolean();
         AtomicReference<String> error = new AtomicReference<>();
@@ -277,7 +279,7 @@ class LandTest {
         Thread[] readers = {new Thread(read), new Thread(read)};
         for (Thread reader : readers) reader.start();
         for (int i = 0; i < 400_000; i++) {
-            member.setRegionId(i % 2 == 0 ? 20 : 10);
+            member.setLandId(i % 2 == 0 ? 20 : 10);
             moves.incrementAndGet();
         }
         stop.set(true);
@@ -294,15 +296,15 @@ class LandTest {
         Thread reader = new Thread(() -> {
             while (!stop.get()) {
                 // Only a member that is in the cache before and after the lookup counts.
-                RegionMember before = Homestead.MEMBER_CACHE.get(1L);
+                LandMember before = Homestead.LAND_MEMBER_CACHE.get(1L);
                 boolean listed = MemberManager.isMemberOfRegion(10, player);
-                if (before != null && !listed && Homestead.MEMBER_CACHE.get(1L) == before) error.set("cached but not listed");
+                if (before != null && !listed && Homestead.LAND_MEMBER_CACHE.get(1L) == before) error.set("cached but not listed");
             }
         });
         reader.start();
         for (int i = 0; i < 400_000; i++) {
-            Homestead.MEMBER_CACHE.putOrUpdate(member(1, 1, 10));
-            Homestead.MEMBER_CACHE.remove(1L);
+            Homestead.LAND_MEMBER_CACHE.putOrUpdate(member(1, 1, 10));
+            Homestead.LAND_MEMBER_CACHE.remove(1L);
             stored.incrementAndGet();
         }
         stop.set(true);

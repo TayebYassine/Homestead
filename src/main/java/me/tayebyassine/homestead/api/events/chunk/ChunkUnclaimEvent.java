@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.api.events.chunk;
 
 import me.tayebyassine.homestead.api.events.APIEvent;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.Chunk;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
@@ -13,12 +13,12 @@ import org.jetbrains.annotations.NotNull;
  */
 public class ChunkUnclaimEvent extends APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Region region;
+    private final Land region;
     private final Chunk chunk;
     private boolean cancelled = false;
 
     /* Creates the chunk unclaim event. */
-    public ChunkUnclaimEvent(@NotNull Region region, @NotNull Chunk chunk) {
+    public ChunkUnclaimEvent(@NotNull Land region, @NotNull Chunk chunk) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -42,7 +42,7 @@ public class ChunkUnclaimEvent extends APIEvent implements Cancellable {
     }
 
     /* Returns the region. */
-    public @NotNull Region getRegion() {
+    public @NotNull Land getLand() {
         return region;
     }
 

@@ -5,9 +5,9 @@ import me.tayebyassine.homestead.api.events.rent.RentExpireEvent;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.SubArea;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.SubsetArea;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -19,7 +19,7 @@ public final class RegionRent {
     }
 
     /**
-     * Trigger event for: Region Rent.
+     * Trigger event for: Land Rent.
      */
     public static void trigger() {
         RegionPass.run(RegionRent::pass);
@@ -27,7 +27,7 @@ public final class RegionRent {
 
     /* Runs one pass over all rents. */
     private static void pass() {
-        for (Region region : RegionManager.getAll()) {
+        for (Land region : RegionManager.getAll()) {
             if (!Database.acceptsChanges()) {
                 return;
             }
@@ -62,13 +62,13 @@ public final class RegionRent {
             }
         }
 
-        for (SubArea subArea : SubAreaManager.getAll()) {
+        for (SubsetArea subArea : SubAreaManager.getAll()) {
             if (!Database.acceptsChanges()) {
                 return;
             }
 
             SeRent rent = subArea.getRent();
-            Region region = subArea.getRegion();
+            Land region = subArea.getLand();
 
             if (region != null && rent.hasRenter() && rent.isExpired()) {
                 OfflinePlayer renter = rent.getRenter();
@@ -83,15 +83,15 @@ public final class RegionRent {
                     if (renter.isOnline()) {
                         Player player = renter.getPlayer();
                         if (player != null) {
-                            Messages.send(player, "common.rent_subarea_end", subArea.getName(), subArea.getRegionName());
+                            Messages.send(player, "common.rent_subarea_end", subArea.getName(), subArea.getLandName());
                         }
                     }
 
-                    OfflinePlayer owner = subArea.getRegion().getOwner();
+                    OfflinePlayer owner = subArea.getLand().getOwner();
                     if (owner != null && owner.isOnline()) {
                         Player ownerPlayer = owner.getPlayer();
                         if (ownerPlayer != null) {
-                            Messages.send(ownerPlayer, "common.rent_subarea_end", subArea.getName(), subArea.getRegionName());
+                            Messages.send(ownerPlayer, "common.rent_subarea_end", subArea.getName(), subArea.getLandName());
                         }
                     }
                 }

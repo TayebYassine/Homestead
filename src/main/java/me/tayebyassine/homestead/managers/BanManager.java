@@ -1,9 +1,9 @@
 package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionBan;
-import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandBan;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.NotNull;
@@ -15,7 +15,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Manages {@link RegionBan}.
+ * Manages {@link LandBan}.
  */
 public final class BanManager {
     private BanManager() {
@@ -30,7 +30,7 @@ public final class BanManager {
      * @param reason the reason
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void banPlayer(@NotNull Region region, @NotNull OfflinePlayer player, @Nullable String reason) {
+    public static void banPlayer(@NotNull Land region, @NotNull OfflinePlayer player, @Nullable String reason) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -45,23 +45,23 @@ public final class BanManager {
     /**
      * Ban a player from accessing to a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @param reason the reason
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void banPlayer(long regionId, @NotNull OfflinePlayer player, @Nullable String reason) {
+    public static void banPlayer(long landId, @NotNull OfflinePlayer player, @Nullable String reason) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        RegionBan ban = new RegionBan(regionId, player, reason);
-        Homestead.BAN_CACHE.putOrUpdate(ban);
+        LandBan ban = new LandBan(landId, player, reason);
+        Homestead.LAND_BAN_CACHE.putOrUpdate(ban);
 
-        InviteManager.deleteInvitesOfPlayer(regionId, player);
-        MemberManager.removeMemberFromRegion(player, regionId);
+        InviteManager.deleteInvitesOfPlayer(landId, player);
+        MemberManager.removeMemberFromRegion(player, landId);
 
-        for (SubArea subArea : SubAreaManager.getSubAreasOfRegion(regionId)) {
+        for (SubsetArea subArea : SubAreaManager.getSubAreasOfRegion(landId)) {
             MemberManager.removeMemberFromSubArea(player, subArea);
         }
     }
@@ -73,7 +73,7 @@ public final class BanManager {
      * @param player the player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void unbanPlayer(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static void unbanPlayer(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -88,38 +88,38 @@ public final class BanManager {
     /**
      * Unban a player.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void unbanPlayer(long regionId, @NotNull OfflinePlayer player) {
+    public static void unbanPlayer(long landId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        Homestead.BAN_CACHE.getAll().stream()
-                .filter(b -> b.getRegionId() == regionId && b.getPlayerId().equals(player.getUniqueId()))
+        Homestead.LAND_BAN_CACHE.getAll().stream()
+                .filter(b -> b.getLandId() == landId && b.getPlayerId().equals(player.getUniqueId()))
                 .findFirst()
-                .ifPresent(b -> Homestead.BAN_CACHE.remove(b.getUniqueId()));
+                .ifPresent(b -> Homestead.LAND_BAN_CACHE.remove(b.getUniqueId()));
     }
 
     /**
      * Unban a player using raw UUIDs
      * (useful when the player is completely offline and no OfflinePlayer exists).
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param playerId the player id
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void unbanPlayer(long regionId, @NotNull UUID playerId) {
+    public static void unbanPlayer(long landId, @NotNull UUID playerId) {
         if (playerId == null) {
             throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
         }
 
-        Homestead.BAN_CACHE.getAll().stream()
-                .filter(b -> b.getRegionId() == regionId && b.getPlayerId().equals(playerId))
+        Homestead.LAND_BAN_CACHE.getAll().stream()
+                .filter(b -> b.getLandId() == landId && b.getPlayerId().equals(playerId))
                 .findFirst()
-                .ifPresent(b -> Homestead.BAN_CACHE.remove(b.getUniqueId()));
+                .ifPresent(b -> Homestead.LAND_BAN_CACHE.remove(b.getUniqueId()));
     }
 
     /**
@@ -130,7 +130,7 @@ public final class BanManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isBanned(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static boolean isBanned(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -145,33 +145,33 @@ public final class BanManager {
     /**
      * Checks if a player is currently being banned by a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isBanned(long regionId, @NotNull OfflinePlayer player) {
+    public static boolean isBanned(long landId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        return isBanned(regionId, player.getUniqueId());
+        return isBanned(landId, player.getUniqueId());
     }
 
     /**
      * Checks if a player is banned from a region using UUIDs only.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param playerId the player id
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isBanned(long regionId, @NotNull UUID playerId) {
+    public static boolean isBanned(long landId, @NotNull UUID playerId) {
         if (playerId == null) {
             throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
         }
 
-        return getBansOfRegion(regionId).stream()
+        return getBansOfRegion(landId).stream()
                 .anyMatch(b -> b.getPlayerId().equals(playerId));
     }
 
@@ -182,7 +182,7 @@ public final class BanManager {
      * @return the bans of region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionBan> getBansOfRegion(@NotNull Region region) {
+    public static List<LandBan> getBansOfRegion(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -193,12 +193,12 @@ public final class BanManager {
     /**
      * Returns a list of banned players from a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the bans of region
      */
-    public static List<RegionBan> getBansOfRegion(long regionId) {
-        return Homestead.BAN_CACHE.getAll().stream()
-                .filter(b -> b.getRegionId() == regionId)
+    public static List<LandBan> getBansOfRegion(long landId) {
+        return Homestead.LAND_BAN_CACHE.getAll().stream()
+                .filter(b -> b.getLandId() == landId)
                 .collect(Collectors.toList());
     }
 
@@ -208,7 +208,7 @@ public final class BanManager {
      * @return the ban count
      */
     public static int getBanCount() {
-        return Homestead.BAN_CACHE.getAll().size();
+        return Homestead.LAND_BAN_CACHE.getAll().size();
     }
 
     /**
@@ -218,7 +218,7 @@ public final class BanManager {
      * @return the ban count
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getBanCount(@NotNull Region region) {
+    public static int getBanCount(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -229,12 +229,12 @@ public final class BanManager {
     /**
      * Returns the number of active bans in a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the ban count
      */
-    public static int getBanCount(long regionId) {
-        return (int) Homestead.BAN_CACHE.getAll().stream()
-                .filter(b -> b.getRegionId() == regionId)
+    public static int getBanCount(long landId) {
+        return (int) Homestead.LAND_BAN_CACHE.getAll().stream()
+                .filter(b -> b.getLandId() == landId)
                 .count();
     }
 
@@ -265,9 +265,9 @@ public final class BanManager {
             throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
         }
 
-        return Homestead.BAN_CACHE.getAll().stream()
+        return Homestead.LAND_BAN_CACHE.getAll().stream()
                 .filter(b -> b.getPlayerId().equals(playerId))
-                .map(RegionBan::getRegionId)
+                .map(LandBan::getLandId)
                 .distinct()
                 .collect(Collectors.toList());
     }
@@ -279,7 +279,7 @@ public final class BanManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean hasActiveBans(@NotNull Region region) {
+    public static boolean hasActiveBans(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -290,12 +290,12 @@ public final class BanManager {
     /**
      * Checks if a region has any active bans.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the result
      */
-    public static boolean hasActiveBans(long regionId) {
-        return Homestead.BAN_CACHE.getAll().stream()
-                .anyMatch(b -> b.getRegionId() == regionId);
+    public static boolean hasActiveBans(long landId) {
+        return Homestead.LAND_BAN_CACHE.getAll().stream()
+                .anyMatch(b -> b.getLandId() == landId);
     }
 
     /**
@@ -303,19 +303,19 @@ public final class BanManager {
      *
      * @return the all bans
      */
-    public static List<RegionBan> getAllBans() {
-        return List.copyOf(Homestead.BAN_CACHE.getAll());
+    public static List<LandBan> getAllBans() {
+        return List.copyOf(Homestead.LAND_BAN_CACHE.getAll());
     }
 
     /**
-     * Returns an instance of {@link RegionBan} of a banned player from a region.
+     * Returns an instance of {@link LandBan} of a banned player from a region.
      *
      * @param region the region
      * @param player the player
      * @return the banned player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionBan getBannedPlayer(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static LandBan getBannedPlayer(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -328,35 +328,35 @@ public final class BanManager {
     }
 
     /**
-     * Returns an instance of {@link RegionBan} of a banned player from a region.
+     * Returns an instance of {@link LandBan} of a banned player from a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @return the banned player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionBan getBannedPlayer(long regionId, @NotNull OfflinePlayer player) {
+    public static LandBan getBannedPlayer(long landId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        return getBannedPlayer(regionId, player.getUniqueId());
+        return getBannedPlayer(landId, player.getUniqueId());
     }
 
     /**
-     * Returns an instance of {@link RegionBan} of a banned player from a region using UUIDs only.
+     * Returns an instance of {@link LandBan} of a banned player from a region using UUIDs only.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param playerId the player id
      * @return the banned player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionBan getBannedPlayer(long regionId, @NotNull UUID playerId) {
+    public static LandBan getBannedPlayer(long landId, @NotNull UUID playerId) {
         if (playerId == null) {
             throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
         }
 
-        return getBansOfRegion(regionId).stream()
+        return getBansOfRegion(landId).stream()
                 .filter(b -> b.getPlayerId().equals(playerId))
                 .findFirst()
                 .orElse(null);
@@ -370,7 +370,7 @@ public final class BanManager {
      * @return the ban reason
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static String getBanReason(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static String getBanReason(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -385,17 +385,17 @@ public final class BanManager {
     /**
      * Returns the ban reason for a player in a region, or {@code null} if not banned.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @return the ban reason
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static String getBanReason(long regionId, @NotNull OfflinePlayer player) {
+    public static String getBanReason(long landId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        RegionBan ban = getBannedPlayer(regionId, player);
+        LandBan ban = getBannedPlayer(landId, player);
         return ban != null ? ban.getReason() : null;
     }
 
@@ -407,7 +407,7 @@ public final class BanManager {
      * @return the ban time
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static long getBanTime(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static long getBanTime(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -422,17 +422,17 @@ public final class BanManager {
     /**
      * Returns the timestamp when a player was banned from a region, or {@code 0} if not banned.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @return the ban time
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static long getBanTime(long regionId, @NotNull OfflinePlayer player) {
+    public static long getBanTime(long landId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        RegionBan ban = getBannedPlayer(regionId, player);
+        LandBan ban = getBannedPlayer(landId, player);
         return ban != null ? ban.getBannedAt() : 0L;
     }
 
@@ -445,7 +445,7 @@ public final class BanManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean updateBanReason(@NotNull Region region, @NotNull OfflinePlayer player, @Nullable String reason) {
+    public static boolean updateBanReason(@NotNull Land region, @NotNull OfflinePlayer player, @Nullable String reason) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -460,18 +460,18 @@ public final class BanManager {
     /**
      * Updates the ban reason for a player without recreating the ban entry.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @param reason the reason
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean updateBanReason(long regionId, @NotNull OfflinePlayer player, @Nullable String reason) {
+    public static boolean updateBanReason(long landId, @NotNull OfflinePlayer player, @Nullable String reason) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        RegionBan ban = getBannedPlayer(regionId, player);
+        LandBan ban = getBannedPlayer(landId, player);
         if (ban == null) return false;
         ban.setReason(reason);
         return true;
@@ -485,7 +485,7 @@ public final class BanManager {
      * @return the recent bans
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionBan> getRecentBans(@NotNull Region region, int limit) {
+    public static List<LandBan> getRecentBans(@NotNull Land region, int limit) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -496,13 +496,13 @@ public final class BanManager {
     /**
      * Returns the most recent bans for a region, sorted newest first.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param limit the limit
      * @return the recent bans
      */
-    public static List<RegionBan> getRecentBans(long regionId, int limit) {
-        return getBansOfRegion(regionId).stream()
-                .sorted(Comparator.comparingLong(RegionBan::getBannedAt).reversed())
+    public static List<LandBan> getRecentBans(long landId, int limit) {
+        return getBansOfRegion(landId).stream()
+                .sorted(Comparator.comparingLong(LandBan::getBannedAt).reversed())
                 .limit(limit)
                 .collect(Collectors.toList());
     }
@@ -513,7 +513,7 @@ public final class BanManager {
      * @param region the region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void unbanAllPlayers(@NotNull Region region) {
+    public static void unbanAllPlayers(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -524,16 +524,16 @@ public final class BanManager {
     /**
      * Unban all players from a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      */
-    public static void unbanAllPlayers(long regionId) {
-        List<Long> toRemove = Homestead.BAN_CACHE.getAll().stream()
-                .filter(b -> b.getRegionId() == regionId)
-                .map(RegionBan::getUniqueId)
+    public static void unbanAllPlayers(long landId) {
+        List<Long> toRemove = Homestead.LAND_BAN_CACHE.getAll().stream()
+                .filter(b -> b.getLandId() == landId)
+                .map(LandBan::getUniqueId)
                 .toList();
 
         for (Long id : toRemove) {
-            Homestead.BAN_CACHE.remove(id);
+            Homestead.LAND_BAN_CACHE.remove(id);
         }
     }
 
@@ -546,15 +546,15 @@ public final class BanManager {
     public static int cleanupInvalidBans() {
         List<Long> toRemove = new ArrayList<>();
 
-        for (RegionBan ban : Homestead.BAN_CACHE.getAll()) {
-            boolean invalidRegion = ban.getRegion() == null;
+        for (LandBan ban : Homestead.LAND_BAN_CACHE.getAll()) {
+            boolean invalidRegion = ban.getLand() == null;
             if (invalidRegion) {
                 toRemove.add(ban.getUniqueId());
             }
         }
 
         for (Long id : toRemove) {
-            Homestead.BAN_CACHE.remove(id);
+            Homestead.LAND_BAN_CACHE.remove(id);
         }
         return toRemove.size();
     }

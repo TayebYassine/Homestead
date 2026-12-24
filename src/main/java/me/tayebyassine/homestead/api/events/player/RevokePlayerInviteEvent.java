@@ -1,6 +1,6 @@
 package me.tayebyassine.homestead.api.events.player;
 
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
@@ -11,11 +11,11 @@ import org.jetbrains.annotations.NotNull;
  */
 public class RevokePlayerInviteEvent extends me.tayebyassine.homestead.api.events.APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Region region;
+    private final Land region;
     private final OfflinePlayer target;
 
     /* Creates the revoke player invite event. */
-    public RevokePlayerInviteEvent(@NotNull Region region, @NotNull OfflinePlayer target) {
+    public RevokePlayerInviteEvent(@NotNull Land region, @NotNull OfflinePlayer target) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -34,7 +34,7 @@ public class RevokePlayerInviteEvent extends me.tayebyassine.homestead.api.event
     }
 
     /* Returns the region. */
-    public @NotNull Region getRegion() {
+    public @NotNull Land getLand() {
         return region;
     }
 

@@ -1,8 +1,8 @@
 package me.tayebyassine.homestead.api.events.war;
 
 import me.tayebyassine.homestead.api.events.APIEvent;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.War;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.War;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
@@ -13,13 +13,13 @@ import org.jetbrains.annotations.NotNull;
 public class WarKillEvent extends APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
     private final War war;
-    private final Region killerRegion;
-    private final Region victimRegion;
+    private final Land killerRegion;
+    private final Land victimRegion;
     private final OfflinePlayer killer;
     private final OfflinePlayer victim;
 
     /* Creates the war kill event. */
-    public WarKillEvent(@NotNull War war, @NotNull Region killerRegion, @NotNull Region victimRegion,
+    public WarKillEvent(@NotNull War war, @NotNull Land killerRegion, @NotNull Land victimRegion,
                         @NotNull OfflinePlayer killer, @NotNull OfflinePlayer victim) {
                             if (war == null) {
                                 throw new IllegalArgumentException("Parameter 'war' must not be null.");
@@ -59,12 +59,12 @@ public class WarKillEvent extends APIEvent {
     }
 
     /* Returns the killer region. */
-    public @NotNull Region getKillerRegion() {
+    public @NotNull Land getKillerRegion() {
         return killerRegion;
     }
 
     /* Returns the victim region. */
-    public @NotNull Region getVictimRegion() {
+    public @NotNull Land getVictimRegion() {
         return victimRegion;
     }
 

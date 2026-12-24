@@ -1,6 +1,6 @@
 package me.tayebyassine.homestead.api.events.player;
 
-import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
@@ -11,11 +11,11 @@ import org.jetbrains.annotations.NotNull;
  */
 public class PlayerJoinSubAreaEvent extends me.tayebyassine.homestead.api.events.APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final SubArea subArea;
+    private final SubsetArea subArea;
     private final OfflinePlayer player;
 
     /* Creates the player join sub area event. */
-    public PlayerJoinSubAreaEvent(@NotNull SubArea subArea, @NotNull OfflinePlayer player) {
+    public PlayerJoinSubAreaEvent(@NotNull SubsetArea subArea, @NotNull OfflinePlayer player) {
         if (subArea == null) {
             throw new IllegalArgumentException("Parameter 'subArea' must not be null.");
         }
@@ -34,7 +34,7 @@ public class PlayerJoinSubAreaEvent extends me.tayebyassine.homestead.api.events
     }
 
     /* Returns the sub area. */
-    public @NotNull SubArea getSubArea() {
+    public @NotNull SubsetArea getSubsetArea() {
         return subArea;
     }
 

@@ -1,6 +1,6 @@
 package me.tayebyassine.homestead.api.events.economy;
 
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
@@ -10,11 +10,11 @@ import org.jetbrains.annotations.NotNull;
  */
 public class BankDepositEvent extends me.tayebyassine.homestead.api.events.APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Region region;
+    private final Land region;
     private final double amount;
 
     /* Creates the bank deposit event. */
-    public BankDepositEvent(@NotNull Region region, double amount) {
+    public BankDepositEvent(@NotNull Land region, double amount) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -29,7 +29,7 @@ public class BankDepositEvent extends me.tayebyassine.homestead.api.events.APIEv
     }
 
     /* Returns the region. */
-    public @NotNull Region getRegion() {
+    public @NotNull Land getLand() {
         return region;
     }
 

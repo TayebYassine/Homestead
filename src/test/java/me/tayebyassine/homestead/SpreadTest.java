@@ -2,8 +2,8 @@ package me.tayebyassine.homestead;
 
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.protection.BlockProtectionHandler;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -25,7 +25,7 @@ class SpreadTest {
 
     private static final UUID WORLD = new UUID(0, 98);
 
-    private Region region;
+    private Land region;
     private Block block;
     private Block source;
 
@@ -42,11 +42,11 @@ class SpreadTest {
         source = Mockito.mock(Block.class);
         Mockito.when(source.getWorld()).thenReturn(world);
         Mockito.when(block.getWorld()).thenReturn(world);
-        RegionChunk data = new RegionChunk(30, 10, WORLD, 0, 0, 1, false);
-        Homestead.CHUNK_CACHE.putOrUpdate(data);
+        LandChunk data = new LandChunk(30, 10, WORLD, 0, 0, 1, false);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(data);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
-        region = new Region(10, "a", new UUID(1, 1), 1);
-        Homestead.REGION_CACHE.putOrUpdate(region);
+        region = new Land(10, "a", new UUID(1, 1), 1);
+        Homestead.LAND_CACHE.putOrUpdate(region);
     }
 
     private boolean spreads(Material type) {
@@ -76,13 +76,13 @@ class SpreadTest {
     void theSourceMustStandInTheSameLand() {
         long all = 0;
         for (WorldFlag flag : WorldFlag.values()) all |= flag.getBitmask();
-        Region other = new Region(11, "b", new UUID(1, 2), 1);
-        Homestead.REGION_CACHE.putOrUpdate(other);
+        Land other = new Land(11, "b", new UUID(1, 2), 1);
+        Homestead.LAND_CACHE.putOrUpdate(other);
         region.setWorldFlags(all);
         other.setWorldFlags(all);
         for (Material type : List.of(Material.SCULK, Material.MYCELIUM, Material.VINE, Material.FIRE)) {
             for (int from : new int[]{1, 2}) {
-                RegionChunk data = new RegionChunk(31, 11, WORLD, 1, 0, 1, false);
+                LandChunk data = new LandChunk(31, 11, WORLD, 1, 0, 1, false);
                 Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
                 Mockito.when(source.getX()).thenReturn(from * 16);
                 assertFalse(spreads(type), type + " from outside");

@@ -7,8 +7,8 @@ import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
 import me.tayebyassine.homestead.listeners.util.Explosives;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -80,7 +80,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
                 Long spawnRegionId = CopperGolemTracker.getSpawnRegionId(golem);
 
                 if (ChunkManager.isChunkClaimed(toChunk)) {
-                    Region toRegion = ChunkManager.getRegionOwnsTheChunk(toChunk);
+                    Land toRegion = ChunkManager.getRegionOwnsTheChunk(toChunk);
 
                     if (toRegion == null) {
                         return;
@@ -114,7 +114,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
      * @return the result
      */
     private static boolean holdsInItsLand(Hanging hanging, HangingBreakEvent.RemoveCause cause) {
-        RegionChunk land = land(hanging.getLocation());
+        LandChunk land = land(hanging.getLocation());
         if (land == null) return true;
 
         BlockFace face = hanging.getAttachedFace();
@@ -123,8 +123,8 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
 
         for (int x = (int) Math.floor(box.getMinX()); x <= (int) Math.floor(box.getMaxX()); x++) {
             for (int z = (int) Math.floor(box.getMinZ()); z <= (int) Math.floor(box.getMaxZ()); z++) {
-                RegionChunk behind = land(hanging.getWorld(), x + face.getModX(), z + face.getModZ());
-                RegionChunk place = cause == HangingBreakEvent.RemoveCause.OBSTRUCTION
+                LandChunk behind = land(hanging.getWorld(), x + face.getModX(), z + face.getModZ());
+                LandChunk place = cause == HangingBreakEvent.RemoveCause.OBSTRUCTION
                         ? land(hanging.getWorld(), x, z) : land;
 
                 if (behind != land && !sameLand(behind, land) || place != land && !sameLand(place, land)) {
@@ -269,7 +269,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     public void onEntityExplode(EntityExplodeEvent event) {
         Entity entity = event.getEntity();
 
-        RegionChunk source = land(event.getLocation());
+        LandChunk source = land(event.getLocation());
 
         if (entity instanceof AbstractWindCharge) {
             Runnable deny = () -> {
@@ -530,7 +530,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         Chunk chunk = event.getEntity().getLocation().getChunk();
 
         if (ChunkManager.isChunkClaimed(chunk)) {
-            Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
+            Land region = ChunkManager.getRegionOwnsTheChunk(chunk);
 
             if (!(event.getEntity() instanceof Player) && (region == null || !region.isWorldFlagSet(WorldFlag.ENTITY_GRIEFING))) {
                 event.setCancelled(true);

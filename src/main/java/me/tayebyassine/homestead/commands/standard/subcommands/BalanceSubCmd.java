@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -40,7 +40,7 @@ public final class BalanceSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region region;
+        Land region;
 
         if (args.length >= 1) {
             region = RegionManager.findRegion(args[0]);
@@ -50,7 +50,7 @@ public final class BalanceSubCmd extends SubCommandBuilder {
                 return true;
             }
         } else {
-            region = TargetRegionSession.getRegion(player);
+            region = TargetRegionSession.getLand(player);
 
             if (region == null) {
                 Messages.send(player, "commands.balance.2");

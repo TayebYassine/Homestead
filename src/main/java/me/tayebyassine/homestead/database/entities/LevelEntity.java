@@ -10,8 +10,8 @@ public final class LevelEntity {
     @DatabaseField(id = true, columnName = "id")
     public long id;
 
-    @DatabaseField(columnName = "regionId")
-    public long regionId;
+    @DatabaseField(columnName = "landId")
+    public long landId;
 
     @DatabaseField(columnName = "level")
     public int level;

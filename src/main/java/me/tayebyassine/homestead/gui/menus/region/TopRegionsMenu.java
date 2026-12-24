@@ -6,7 +6,7 @@ import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RateManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.ListUtils;
@@ -27,7 +27,7 @@ public final class TopRegionsMenu {
     private static final String MENU_KEY = "top_regions";
 
     private final boolean isPublicRegionsOnly;
-    private List<Region> regions;
+    private List<Land> regions;
 
     /* Creates the top regions menu. */
     public TopRegionsMenu(Player player, boolean isPublic) {
@@ -52,7 +52,7 @@ public final class TopRegionsMenu {
                 .actionButton(2, MenuButtons.getButton(MENU_KEY, 6, new Placeholder()
                         .add("{is-public-regions}", Formatter.getToggle(this.isPublicRegionsOnly))), handleTogglePublic(player, sortMode));
 
-        Region selected = TargetRegionSession.getRegion(player);
+        Land selected = TargetRegionSession.getLand(player);
 
         if (selected != null) {
             builder.actionButton(1, MenuButtons.getButton(MENU_KEY, 7, new Placeholder()
@@ -69,7 +69,7 @@ public final class TopRegionsMenu {
     private void handleRegionClick(Player player, PaginationMenu.ClickContext context, SortMode sortMode) {
         if (context.index() >= regions.size()) return;
 
-        Region region = regions.get(context.index());
+        Land region = regions.get(context.index());
 
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
@@ -107,7 +107,7 @@ public final class TopRegionsMenu {
         List<ItemStack> items = new ArrayList<>();
 
         for (int i = 0; i < regions.size(); i++) {
-            Region region = regions.get(i);
+            Land region = regions.get(i);
 
             if (this.isPublicRegionsOnly && !region.isPublic()) continue;
 

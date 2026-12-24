@@ -2,9 +2,9 @@ package me.tayebyassine.homestead.util.java;
 
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
-import me.tayebyassine.homestead.models.War;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
@@ -265,7 +265,7 @@ public final class Formatter {
      * @param message the message
      * @return the result
      */
-    public static String formatPrivateChat(Region region, Player sender, String message) {
+    public static String formatPrivateChat(Land region, Player sender, String message) {
         String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPrivateChat();
 
         if (format != null && IntegrationUtility.isEnabled(IntegrationUtility.Integration.PAPI)) {
@@ -292,7 +292,7 @@ public final class Formatter {
      * @return the player owned regions
      */
     public static String getPlayerOwnedRegions(OfflinePlayer player) {
-        List<Region> regions = RegionManager.getRegionsOwnedByPlayer(player);
+        List<Land> regions = RegionManager.getRegionsOwnedByPlayer(player);
 
         if (regions.isEmpty()) {
             return getNone();
@@ -312,7 +312,7 @@ public final class Formatter {
      * @return the player trusted regions
      */
     public static String getPlayerTrustedRegions(OfflinePlayer player) {
-        List<Region> regions = RegionManager.getRegionsHasPlayerAsMember(player);
+        List<Land> regions = RegionManager.getRegionsHasPlayerAsMember(player);
 
         if (regions.isEmpty()) {
             return getNone();
@@ -331,8 +331,8 @@ public final class Formatter {
      * @param region the region
      * @return the members of region
      */
-    public static String getMembersOfRegion(Region region) {
-        List<RegionMember> members = MemberManager.getMembersOfRegion(region);
+    public static String getMembersOfRegion(Land region) {
+        List<LandMember> members = MemberManager.getMembersOfRegion(region);
 
         if (members.isEmpty()) {
             return getNone();
@@ -355,7 +355,7 @@ public final class Formatter {
      * @return the regions of war
      */
     public static String getRegionsOfWar(War war) {
-        List<Region> regions = war.getRegions();
+        List<Land> regions = war.getLands();
 
         if (regions.isEmpty()) {
             return getNone();

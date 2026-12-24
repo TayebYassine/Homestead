@@ -1,8 +1,8 @@
 package me.tayebyassine.homestead.api.events.war;
 
 import me.tayebyassine.homestead.api.events.APIEvent;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.War;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.War;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
@@ -13,12 +13,12 @@ import org.jetbrains.annotations.NotNull;
 public class WarOwnershipTransferEvent extends APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
     private final War war;
-    private final Region region;
+    private final Land region;
     private final OfflinePlayer oldOwner;
     private final OfflinePlayer newOwner;
 
     /* Creates the war ownership transfer event. */
-    public WarOwnershipTransferEvent(@NotNull War war, @NotNull Region region,
+    public WarOwnershipTransferEvent(@NotNull War war, @NotNull Land region,
                                      @NotNull OfflinePlayer oldOwner, @NotNull OfflinePlayer newOwner) {
                                          if (war == null) {
                                              throw new IllegalArgumentException("Parameter 'war' must not be null.");
@@ -53,7 +53,7 @@ public class WarOwnershipTransferEvent extends APIEvent {
     }
 
     /* Returns the region. */
-    public @NotNull Region getRegion() {
+    public @NotNull Land getLand() {
         return region;
     }
 

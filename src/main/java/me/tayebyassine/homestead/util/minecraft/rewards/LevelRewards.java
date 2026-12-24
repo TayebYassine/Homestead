@@ -1,8 +1,8 @@
 package me.tayebyassine.homestead.util.minecraft.rewards;
 
 import me.tayebyassine.homestead.managers.LevelManager;
-import me.tayebyassine.homestead.models.Level;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Level;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LevelsFile;
@@ -20,22 +20,22 @@ public final class LevelRewards {
     }
 
     /* Returns the chunks by level. */
-    public static int getChunksByLevel(Region region) {
+    public static int getChunksByLevel(Land region) {
         return getHighestLevelReward(region, "chunks");
     }
 
     /* Returns the members by level. */
-    public static int getMembersByLevel(Region region) {
+    public static int getMembersByLevel(Land region) {
         return getHighestLevelReward(region, "members");
     }
 
     /* Returns the sub areas by level. */
-    public static int getSubAreasByLevel(Region region) {
-        return getHighestLevelReward(region, "subareas");
+    public static int getSubAreasByLevel(Land region) {
+        return getHighestLevelReward(region, "subset_areas");
     }
 
     /* Returns the upkeep reduction for the level. */
-    public static int getUpkeepReductionByLevel(Region region) {
+    public static int getUpkeepReductionByLevel(Land region) {
         int reduction = getHighestLevelReward(region, "upkeep-reduction");
         return Math.min(reduction, 100);
     }
@@ -45,7 +45,7 @@ public final class LevelRewards {
         Map<String, Integer> result = new HashMap<>();
         result.put("chunks", 0);
         result.put("members", 0);
-        result.put("subareas", 0);
+        result.put("subset_areas", 0);
         result.put("upkeep-reduction", 0);
 
         if (!Resources.<LevelsFile>get(ResourceType.Levels).isEnabled()) {
@@ -65,7 +65,7 @@ public final class LevelRewards {
         if (levelReward != null) {
             result.put("chunks", levelReward.getInt("chunks", 0));
             result.put("members", levelReward.getInt("members", 0));
-            result.put("subareas", levelReward.getInt("subareas", 0));
+            result.put("subset_areas", levelReward.getInt("subset_areas", 0));
             result.put("upkeep-reduction", levelReward.getInt("upkeep-reduction", 0));
         }
 
@@ -73,7 +73,7 @@ public final class LevelRewards {
     }
 
     /* Returns the highest level reward. */
-    private static int getHighestLevelReward(Region region, String rewardKey) {
+    private static int getHighestLevelReward(Land region, String rewardKey) {
         if (!Resources.<LevelsFile>get(ResourceType.Levels).isEnabled()) {
             return 0;
         }

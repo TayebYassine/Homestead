@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead;
 
+import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
@@ -8,9 +10,8 @@ import me.tayebyassine.homestead.gui.menus.subarea.SubAreaMembers;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.models.*;
-import me.tayebyassine.homestead.models.serialize.SeBlock;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.serialize.SeBlock;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.*;
@@ -26,7 +27,7 @@ class MenuRightsTest extends LandFixture {
 
     private MockedStatic<PlayerSound> sounds;
     private MockedStatic<LogManager> logs;
-    private SubArea area;
+    private SubsetArea area;
 
     @BeforeEach
     void start() {
@@ -38,8 +39,8 @@ class MenuRightsTest extends LandFixture {
             java.util.UUID id = player.getUniqueId();
             Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(player);
         }
-        area = new SubArea(12, 10, "s", WORLD, Mockito.mock(SeBlock.class), Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
-        Homestead.SUBAREA_CACHE.putOrUpdate(area);
+        area = new SubsetArea(12, 10, "s", WORLD, Mockito.mock(SeBlock.class), Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
+        Homestead.SUBSET_AREA_CACHE.putOrUpdate(area);
     }
 
     @AfterEach
@@ -80,14 +81,14 @@ class MenuRightsTest extends LandFixture {
         assertFalse(teleports(owner), "the permission is still needed");
     }
 
-    private RegionMember inArea(Player player) {
-        RegionMember row = new RegionMember(900 + player.getUniqueId().getLeastSignificantBits(), player.getUniqueId(),
-                RegionMember.LinkageType.SUBAREA, 12, 0, 0, 0, 1);
-        Homestead.MEMBER_CACHE.putOrUpdate(row);
+    private LandMember inArea(Player player) {
+        LandMember row = new LandMember(900 + player.getUniqueId().getLeastSignificantBits(), player.getUniqueId(),
+                LandMember.LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1);
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(row);
         return row;
     }
 
-    private boolean removes(Player clicker, RegionMember row) throws Exception {
+    private boolean removes(Player clicker, LandMember row) throws Exception {
         PaginationMenu.ClickContext context = Mockito.mock(PaginationMenu.ClickContext.class);
         Mockito.when(context.instance()).thenReturn(Mockito.mock(PaginationMenu.class));
         call(SubAreaMembers.class, "handleRemoveMember", clicker, region, area, row, context);
@@ -96,7 +97,7 @@ class MenuRightsTest extends LandFixture {
 
     @Test
     void removeFromASubArea() throws Exception {
-        RegionMember row = inArea(visitor);
+        LandMember row = inArea(visitor);
         assertTrue(removes(owner, row), "the owner is no member of the sub-area himself");
         Mockito.clearInvocations(owner);
         logs.clearInvocations();
@@ -111,7 +112,7 @@ class MenuRightsTest extends LandFixture {
         row = inArea(visitor);
         assertFalse(removes(stranger, row));
         inArea(owner);
-        Homestead.MEMBER_CACHE.remove(row.getUniqueId());
+        Homestead.LAND_MEMBER_CACHE.remove(row.getUniqueId());
         logs.clearInvocations();
         removes(owner, row);
         logs.verifyNoInteractions();

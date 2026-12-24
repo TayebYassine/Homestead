@@ -1,9 +1,11 @@
 package me.tayebyassine.homestead;
 
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.LandMember;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.models.*;
-import me.tayebyassine.homestead.models.RegionMember.LinkageType;
+import me.tayebyassine.homestead.database.models.LandMember.LinkageType;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -30,9 +32,9 @@ abstract class LandFixture {
     static final int Y = 70;
 
     World world;
-    Region region;
-    Region second;
-    Region neighbour;
+    Land region;
+    Land second;
+    Land neighbour;
     Player owner;
     Player friend;
     Player visitor;
@@ -83,24 +85,24 @@ abstract class LandFixture {
         messages.close();
     }
 
-    private Region region(long id, Player owner, int chunk) {
-        Region region = new Region(id, "land" + id, owner.getUniqueId(), 1);
+    private Land region(long id, Player owner, int chunk) {
+        Land region = new Land(id, "land" + id, owner.getUniqueId(), 1);
         region.setPlayerFlags(0);
-        Homestead.REGION_CACHE.putOrUpdate(region);
+        Homestead.LAND_CACHE.putOrUpdate(region);
         claim(id, chunk);
         return region;
     }
 
     private void claim(long id, int chunk) {
-        RegionChunk data = new RegionChunk(id + 100, id, WORLD, chunk, 0, 1, false);
-        Homestead.CHUNK_CACHE.putOrUpdate(data);
+        LandChunk data = new LandChunk(id + 100, id, WORLD, chunk, 0, 1, false);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(data);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
     }
 
-    RegionMember member(Player player, long regionId) {
-        RegionMember member = new RegionMember(regionId * 1000 + player.getUniqueId().getLeastSignificantBits(),
-                player.getUniqueId(), LinkageType.REGION, regionId, 0, 0, 0, 1);
-        Homestead.MEMBER_CACHE.putOrUpdate(member);
+    LandMember member(Player player, long landId) {
+        LandMember member = new LandMember(landId * 1000 + player.getUniqueId().getLeastSignificantBits(),
+                player.getUniqueId(), LinkageType.LAND, landId, 0, 0, 0, 1);
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(member);
         return member;
     }
 
@@ -112,7 +114,7 @@ abstract class LandFixture {
     }
 
     /** The world flags of a region, and nothing else. */
-    static void allow(Region region, WorldFlag... flags) {
+    static void allow(Land region, WorldFlag... flags) {
         long mask = 0;
         for (WorldFlag flag : flags) mask |= flag.getBitmask();
         region.setWorldFlags(mask);

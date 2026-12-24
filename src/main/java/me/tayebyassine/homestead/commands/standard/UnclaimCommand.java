@@ -9,7 +9,7 @@ import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -60,7 +60,7 @@ public final class UnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.unclaim.1");
@@ -71,7 +71,7 @@ public final class UnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        Region regionOwnsThisChunk = ChunkManager.getRegionOwnsTheChunk(chunk);
+        Land regionOwnsThisChunk = ChunkManager.getRegionOwnsTheChunk(chunk);
 
         if (regionOwnsThisChunk == null) {
             Messages.send(player, "commands.unclaim.3");

@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.sessions;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 
 import java.util.Map;
 import java.util.UUID;
@@ -29,7 +29,7 @@ public final class MergeRegionRequest {
      * @param from the from
      * @param to the to
      */
-    public static void newMergeRequest(Region from, Region to) {
+    public static void newMergeRequest(Land from, Land to) {
         long fromId = from.getUniqueId();
         long toId = to.getUniqueId();
 
@@ -48,7 +48,7 @@ public final class MergeRegionRequest {
      * @param from the from
      * @return the result
      */
-    public static boolean isFromHaveRequest(Region from) {
+    public static boolean isFromHaveRequest(Land from) {
         return REQUESTS.containsKey(from.getUniqueId());
     }
 
@@ -58,7 +58,7 @@ public final class MergeRegionRequest {
      * @param to the to
      * @return the result
      */
-    public static boolean isToHaveRequest(Region to) {
+    public static boolean isToHaveRequest(Land to) {
         return REQUESTS.containsValue(to.getUniqueId());
     }
 
@@ -68,7 +68,7 @@ public final class MergeRegionRequest {
      * @param from the from
      * @return the result
      */
-    public static boolean isOwnerUnchanged(Region from) {
+    public static boolean isOwnerUnchanged(Land from) {
         return from.getOwnerId().equals(OWNERS.get(from.getUniqueId()));
     }
 
@@ -78,7 +78,7 @@ public final class MergeRegionRequest {
      * @param to the to
      * @return the from
      */
-    public static long getFrom(Region to) {
+    public static long getFrom(Land to) {
         for (Map.Entry<Long, Long> e : REQUESTS.entrySet()) {
             if (e.getValue() == to.getUniqueId()) {
                 return e.getKey();
@@ -93,12 +93,12 @@ public final class MergeRegionRequest {
      * @param from the from
      * @return the to
      */
-    public static long getTo(Region from) {
+    public static long getTo(Land from) {
         return REQUESTS.get(from.getUniqueId());
     }
 
     /* Starts the timer. */
-    private static void startTimer(Region fromRegion) {
+    private static void startTimer(Land fromRegion) {
         final long id = fromRegion.getUniqueId();
 
         Homestead.getInstance().runAsyncTaskLater(() -> {

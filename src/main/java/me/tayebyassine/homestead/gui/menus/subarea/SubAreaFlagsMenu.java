@@ -9,8 +9,8 @@ import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -31,7 +31,7 @@ public final class SubAreaFlagsMenu {
     private static final String MENU_KEY = "sub_area_flags";
 
     /* Creates the sub area flags menu. */
-    public SubAreaFlagsMenu(Player player, Region region, SubArea subArea) {
+    public SubAreaFlagsMenu(Player player, Land region, SubsetArea subArea) {
         List<ItemStack> items = new ArrayList<>();
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags())) {
@@ -52,7 +52,7 @@ public final class SubAreaFlagsMenu {
     }
 
     /* Handles the flag click action. */
-    private void handleFlagClick(Player player, Region region, SubArea subArea, PaginationMenu.ClickContext context) {
+    private void handleFlagClick(Player player, Land region, SubsetArea subArea, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null || SubAreaManager.findSubArea(subArea.getUniqueId()) == null) {
             player.closeInventory();
             return;

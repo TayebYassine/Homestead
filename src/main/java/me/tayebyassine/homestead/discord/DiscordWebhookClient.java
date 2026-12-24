@@ -7,7 +7,7 @@ import me.tayebyassine.homestead.api.events.player.PlayerJoinRegionEvent;
 import me.tayebyassine.homestead.api.events.player.PlayerLeftRegionEvent;
 import me.tayebyassine.homestead.api.events.region.*;
 import me.tayebyassine.homestead.logs.Logger;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -92,14 +92,14 @@ public class DiscordWebhookClient {
             switch (event) {
                 case RegionCreateEvent e -> {
                     if (getEventEnabled("region_create")) {
-                        Region region = e.getRegion();
+                        Land region = e.getLand();
 
                         sendContent(getEventMessage("region_create"), region.getName());
                     }
                 }
                 case RegionDeleteEvent e -> {
                     if (getEventEnabled("region_delete")) {
-                        Region region = e.getRegion();
+                        Land region = e.getLand();
 
                         sendContent(getEventMessage("region_delete"), region.getName());
                     }
@@ -121,7 +121,7 @@ public class DiscordWebhookClient {
                 }
                 case RegionChatEvent e -> {
                     if (getEventEnabled("region_private_chat")) {
-                        Region region = e.getRegion();
+                        Land region = e.getLand();
                         OfflinePlayer player = e.getPlayer();
 
                         sendContent(getEventMessage("region_private_chat"), player.getName(), player.getUniqueId(), region.getName(), e.getMessage());
@@ -129,7 +129,7 @@ public class DiscordWebhookClient {
                 }
                 case RegionOwnerUpdateEvent e -> {
                     if (getEventEnabled("region_owner_transfer")) {
-                        Region region = e.getRegion();
+                        Land region = e.getLand();
                         OfflinePlayer oldOwner = e.getOldOwner();
                         OfflinePlayer newOwner = e.getNewOwner();
 
@@ -138,7 +138,7 @@ public class DiscordWebhookClient {
                 }
                 case PlayerMailEvent e -> {
                     if (getEventEnabled("player_send_mail")) {
-                        Region region = e.getRegion();
+                        Land region = e.getLand();
                         OfflinePlayer player = e.getPlayer();
 
                         sendContent(getEventMessage("player_send_mail"), player.getName(), player.getUniqueId(), region.getName(), e.getMessage());
@@ -146,7 +146,7 @@ public class DiscordWebhookClient {
                 }
                 case PlayerJoinRegionEvent e -> {
                     if (getEventEnabled("player_join_region")) {
-                        Region region = e.getRegion();
+                        Land region = e.getLand();
                         OfflinePlayer player = e.getPlayer();
 
                         sendContent(getEventMessage("player_join_region"), player.getName(), player.getUniqueId(), region.getName());
@@ -154,7 +154,7 @@ public class DiscordWebhookClient {
                 }
                 case PlayerLeftRegionEvent e -> {
                     if (getEventEnabled("player_left_region")) {
-                        Region region = e.getRegion();
+                        Land region = e.getLand();
                         OfflinePlayer player = e.getPlayer();
 
                         sendContent(getEventMessage("player_left_region"), player.getName(), player.getUniqueId(), region.getName());

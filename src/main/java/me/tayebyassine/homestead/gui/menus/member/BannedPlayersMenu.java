@@ -8,9 +8,9 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.*;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionBan;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandBan;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.sessions.PlayerInputSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
@@ -30,11 +30,11 @@ import java.util.function.BiConsumer;
  * Paginated banned players list for a region.
  */
 public final class BannedPlayersMenu {
-    private static final String MENU_KEY = "region_banned_players";
-    private List<RegionBan> bannedPlayers;
+    private static final String MENU_KEY = "land_bans";
+    private List<LandBan> bannedPlayers;
 
     /* Creates the banned players menu. */
-    public BannedPlayersMenu(Player player, Region region) {
+    public BannedPlayersMenu(Player player, Land region) {
         this.bannedPlayers = BanManager.getBansOfRegion(region);
 
         PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 4)
@@ -54,7 +54,7 @@ public final class BannedPlayersMenu {
     }
 
     /* Handles the ban player action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleBanPlayer(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleBanPlayer(Player player, Land region) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 
@@ -101,7 +101,7 @@ public final class BannedPlayersMenu {
     }
 
     /* Handles the unban all action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleUnbanAll(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleUnbanAll(Player player, Land region) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 
@@ -141,7 +141,7 @@ public final class BannedPlayersMenu {
     }
 
     /* Validates the ban. */
-    private static boolean validateBan(Player player, Region region, String message) {
+    private static boolean validateBan(Player player, Land region, String message) {
         OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
         if (target == null) {
@@ -169,7 +169,7 @@ public final class BannedPlayersMenu {
     }
 
     /* Handles the unban action. */
-    private void handleUnban(Player player, Region region, PaginationMenu.ClickContext context) {
+    private void handleUnban(Player player, Land region, PaginationMenu.ClickContext context) {
         if (context.index() >= bannedPlayers.size()) return;
 
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
@@ -183,7 +183,7 @@ public final class BannedPlayersMenu {
             return;
         }
 
-        RegionBan bannedPlayer = bannedPlayers.get(context.index());
+        LandBan bannedPlayer = bannedPlayers.get(context.index());
         if (!context.event().isLeftClick()) return;
         if (!BanManager.isBanned(region, bannedPlayer.getPlayer())) return;
 
@@ -206,10 +206,10 @@ public final class BannedPlayersMenu {
     }
 
     /* Returns the menu items. */
-    private List<ItemStack> getItems(Player player, Region region) {
+    private List<ItemStack> getItems(Player player, Land region) {
         List<ItemStack> items = new ArrayList<>();
 
-        for (RegionBan bannedPlayer : bannedPlayers) {
+        for (LandBan bannedPlayer : bannedPlayers) {
             Placeholder placeholder = new Placeholder()
                     .add("{region}", region.getName())
                     .add("{playername}", bannedPlayer.getPlayerName())

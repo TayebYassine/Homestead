@@ -6,8 +6,8 @@ import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.InviteManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionInvite;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandInvite;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -41,7 +41,7 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region region = RegionManager.findRegion(args[0]);
+        Land region = RegionManager.findRegion(args[0]);
 
         if (region == null) {
             Messages.send(player, "commands.deny.1");
@@ -74,7 +74,7 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
 
         if (args.length == 1) {
             suggestions.addAll(InviteManager.getInvitesOfPlayer(player).stream()
-                    .map(RegionInvite::getRegionName)
+                    .map(LandInvite::getLandName)
                     .toList());
         }
 

@@ -3,8 +3,8 @@ package me.tayebyassine.homestead.integrations.maps;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapIcon;
 import org.bukkit.Location;
@@ -49,15 +49,15 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     @Override
     public void update() {
         clearAllMarkers();
-        for (Region region : RegionManager.getAll()) {
-            for (RegionChunk chunk : ChunkManager.getChunksOfRegion(region)) {
+        for (Land region : RegionManager.getAll()) {
+            for (LandChunk chunk : ChunkManager.getChunksOfRegion(region)) {
                 addChunkMarker(region, chunk);
             }
         }
     }
 
     /* Adds the chunk marker. */
-    public void addChunkMarker(Region region, RegionChunk chunk) {
+    public void addChunkMarker(Land region, LandChunk chunk) {
         if (region.getOwner() == null) return;
 
         World world = chunk.getWorld();
@@ -101,8 +101,8 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     }
 
     /* Adds the chunk visuals. */
-    private void addChunkVisuals(SimpleLayerProvider layer, RegionChunk chunk, String hoverText,
-                                 int chunkColor, Region region) {
+    private void addChunkVisuals(SimpleLayerProvider layer, LandChunk chunk, String hoverText,
+                                 int chunkColor, Land region) {
         boolean north = !isNeighborClaimed(region, chunk, GeoDirection.NORTH);
         boolean east = !isNeighborClaimed(region, chunk, GeoDirection.EAST);
         boolean south = !isNeighborClaimed(region, chunk, GeoDirection.SOUTH);
@@ -125,7 +125,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     }
 
     /* Adds the fill polygon. */
-    private void addFillPolygon(SimpleLayerProvider layer, RegionChunk chunk, Key chunkKey,
+    private void addFillPolygon(SimpleLayerProvider layer, LandChunk chunk, Key chunkKey,
                                 String hoverText, int chunkColor) {
         double minX = chunk.getX() * 16.0;
         double minZ = chunk.getZ() * 16.0;
@@ -153,7 +153,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     }
 
     /* Builds the points. */
-    private List<Point> buildPoints(RegionChunk chunk, GeoDirection side) {
+    private List<Point> buildPoints(LandChunk chunk, GeoDirection side) {
         double minX = chunk.getX() * 16.0;
         double minZ = chunk.getZ() * 16.0;
         double maxX = minX + 16.0;
@@ -176,7 +176,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     }
 
     /* Adds the region icon. */
-    private void addRegionIcon(SimpleLayerProvider layer, Region region, String hoverText) {
+    private void addRegionIcon(SimpleLayerProvider layer, Land region, String hoverText) {
         if (region.getLocation() == null) return;
 
         BufferedImage icon = MapIcon.getIconBufferedImage(region.getMapIcon());
@@ -205,7 +205,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     }
 
     /* Checks whether the chunk holds the region home. */
-    private boolean isHomeChunk(Region region, RegionChunk chunk) {
+    private boolean isHomeChunk(Land region, LandChunk chunk) {
         if (region.getLocation() == null) return false;
 
         double locX = region.getLocation().getX();

@@ -1,6 +1,6 @@
 package me.tayebyassine.homestead.api.events.player;
 
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
@@ -12,12 +12,12 @@ import org.jetbrains.annotations.NotNull;
  */
 public class UnbanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Region region;
+    private final Land region;
     private final OfflinePlayer target;
     private boolean cancelled = false;
 
     /* Creates the unban player event. */
-    public UnbanPlayerEvent(@NotNull Region region, @NotNull OfflinePlayer target) {
+    public UnbanPlayerEvent(@NotNull Land region, @NotNull OfflinePlayer target) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -36,7 +36,7 @@ public class UnbanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEv
     }
 
     /* Returns the region. */
-    public @NotNull Region getRegion() {
+    public @NotNull Land getLand() {
         return region;
     }
 

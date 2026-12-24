@@ -4,8 +4,8 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -219,7 +219,7 @@ public final class ChunkGlowSpawner {
             if (lastHash == null || lastHash != regionHash) {
                 LAST_REGION_HASH.put(player.getUniqueId(), regionHash);
 
-                for (Region region : RegionManager.getAll()) {
+                for (Land region : RegionManager.getAll()) {
                     if (!isRegionInPlayerWorld(region)) continue;
                     collectMarkersForRegion(region, markersToSpawn);
                 }
@@ -241,7 +241,7 @@ public final class ChunkGlowSpawner {
      */
     private long computeRegionHash() {
         long hash = 0;
-        for (Region region : RegionManager.getAll()) {
+        for (Land region : RegionManager.getAll()) {
             if (isRegionInPlayerWorld(region)) {
                 hash ^= region.getUniqueId() * 31L + region.getWorldFlags() * 17L;
             }
@@ -285,8 +285,8 @@ public final class ChunkGlowSpawner {
      * @param region the region
      * @return the result
      */
-    private boolean isRegionInPlayerWorld(Region region) {
-        List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(region);
+    private boolean isRegionInPlayerWorld(Land region) {
+        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
         if (chunks.isEmpty()) return false;
         return player.getWorld().getUID().equals(chunks.getFirst().getWorldId());
     }
@@ -297,25 +297,25 @@ public final class ChunkGlowSpawner {
      * @param region the region
      * @param markers the markers
      */
-    private void collectMarkersForRegion(Region region, List<MarkerData> markers) {
+    private void collectMarkersForRegion(Land region, List<MarkerData> markers) {
         region = RegionManager.findRegion(region.getUniqueId());
         if (region == null) return;
 
-        List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(region);
+        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
         World world = player.getWorld();
         Color regionColor = resolveGlowColor(region);
 
         int yOffset = (int) Math.floor(player.getLocation().getY()) + 1;
 
         Set<Long> regionChunkKeys = new HashSet<>();
-        for (RegionChunk rc : chunks) {
+        for (LandChunk rc : chunks) {
             regionChunkKeys.add(chunkKey(rc.getX(), rc.getZ()));
         }
 
         Set<Edge> exteriorEdges = ConcurrentHashMap.newKeySet();
         List<CompletableFuture<Void>> futures = new ArrayList<>();
 
-        for (RegionChunk chunk : chunks) {
+        for (LandChunk chunk : chunks) {
             if (!world.getUID().equals(chunk.getWorldId())) continue;
 
             int cx = chunk.getX();
@@ -394,7 +394,7 @@ public final class ChunkGlowSpawner {
      * @param futures the futures
      */
     private void checkAndCollectEdge(
-            World world, Region region,
+            World world, Land region,
             int neighborChunkX, int neighborChunkZ,
             int minX, int minZ, Direction direction,
             Set<Long> regionChunkKeys,
@@ -408,7 +408,7 @@ public final class ChunkGlowSpawner {
         if (exteriorEdges.contains(edge)) return;
 
         if (IS_FOLIA) {
-            final Region finalRegion = region;
+            final Land finalRegion = region;
             final Direction finalDir = direction;
             final int finalMinX = minX;
             final int finalMinZ = minZ;
@@ -482,7 +482,7 @@ public final class ChunkGlowSpawner {
      * @param region the region
      * @return the result
      */
-    private Color resolveGlowColor(Region region) {
+    private Color resolveGlowColor(Land region) {
         RegionsFile config = Resources.get(ResourceType.Regions);
 
         if (region != null) {

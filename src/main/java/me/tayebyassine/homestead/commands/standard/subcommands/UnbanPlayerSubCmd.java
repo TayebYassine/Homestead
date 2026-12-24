@@ -7,8 +7,8 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.LogManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionBan;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandBan;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
@@ -45,7 +45,7 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.unban.1");
@@ -94,10 +94,10 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            Region region = TargetRegionSession.getRegion(player);
+            Land region = TargetRegionSession.getLand(player);
 
             if (region != null) {
-                for (RegionBan ban : BanManager.getBansOfRegion(region)) {
+                for (LandBan ban : BanManager.getBansOfRegion(region)) {
                     suggestions.add(ban.getPlayerName());
                 }
             }

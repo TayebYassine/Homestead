@@ -1,6 +1,6 @@
 package me.tayebyassine.homestead.database.cache;
 
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.LandChunk;
 
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -8,21 +8,21 @@ import java.util.concurrent.ConcurrentHashMap;
 /* Chunk cache indexed by chunk position. */
 public final class PositionIndexedChunkCache {
 
-    private final ConcurrentHashMap<ChunkPositionKey, RegionChunk> cache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<ChunkPositionKey, LandChunk> cache = new ConcurrentHashMap<>();
 
     /* Adds a chunk to the index. */
-    public void add(RegionChunk chunk) {
+    public void add(LandChunk chunk) {
         cache.put(new ChunkPositionKey(chunk.getWorldId(), chunk.getX(), chunk.getZ()), chunk);
     }
 
     /* Removes a chunk from the index. */
-    public void remove(RegionChunk chunk) {
+    public void remove(LandChunk chunk) {
         cache.computeIfPresent(new ChunkPositionKey(chunk.getWorldId(), chunk.getX(), chunk.getZ()),
                 (key, current) -> current == chunk ? null : current);
     }
 
     /* Returns the chunk for the position. */
-    public RegionChunk get(ChunkPositionKey key) {
+    public LandChunk get(ChunkPositionKey key) {
         return cache.get(key);
     }
 
@@ -32,8 +32,8 @@ public final class PositionIndexedChunkCache {
     }
 
     /* Stores all chunks. */
-    public void putAll(List<RegionChunk> items) {
-        for (RegionChunk item : items) {
+    public void putAll(List<LandChunk> items) {
+        for (LandChunk item : items) {
             add(item);
         }
     }

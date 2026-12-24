@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.gui.helpers.MenuTitles;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.entity.Player;
@@ -24,7 +24,7 @@ public final class RegionStorage {
      * @param region the region
      * @return the result
      */
-    public static boolean hasStorage(Region region) {
+    public static boolean hasStorage(Land region) {
         return StorageManager.hasStorage(region.getUniqueId());
     }
 
@@ -34,7 +34,7 @@ public final class RegionStorage {
      * @param region the region
      * @return the storage
      */
-    public static SharedStorage getStorage(Region region) {
+    public static SharedStorage getStorage(Land region) {
         return StorageManager.getStorage(region.getUniqueId());
     }
 
@@ -44,7 +44,7 @@ public final class RegionStorage {
      * @param region the region
      * @return the storage size
      */
-    public static int getStorageSize(Region region) {
+    public static int getStorageSize(Land region) {
         SharedStorage storage = StorageManager.getExistingStorage(region.getUniqueId());
         return storage != null ? storage.getSize() : 0;
     }
@@ -56,7 +56,7 @@ public final class RegionStorage {
      * @param size the size
      * @return the result
      */
-    public static SharedStorage createStorage(Region region, int size) {
+    public static SharedStorage createStorage(Land region, int size) {
         return StorageManager.createStorage(region.getUniqueId(), size);
     }
 
@@ -65,7 +65,7 @@ public final class RegionStorage {
      *
      * @param region the region
      */
-    public static void deleteStorage(Region region) {
+    public static void deleteStorage(Land region) {
         StorageManager.deleteStorage(region.getUniqueId());
     }
 
@@ -76,20 +76,20 @@ public final class RegionStorage {
      * @param newSize the new size
      * @return the result
      */
-    public static boolean upgradeStorage(Region region, int newSize) {
-        long regionId = region.getUniqueId();
-        SharedStorage existing = StorageManager.getExistingStorage(regionId);
+    public static boolean upgradeStorage(Land region, int newSize) {
+        long landId = region.getUniqueId();
+        SharedStorage existing = StorageManager.getExistingStorage(landId);
 
         if (existing == null) {
-            StorageManager.createStorage(regionId, newSize);
+            StorageManager.createStorage(landId, newSize);
             return true;
         }
         if (newSize <= existing.getSize()) return false;
 
-        SharedStorage newStorage = new SharedStorage(regionId, newSize);
+        SharedStorage newStorage = new SharedStorage(landId, newSize);
         existing.close().forEach(newStorage::setItem);
 
-        StorageManager.replaceStorage(regionId, newStorage);
+        StorageManager.replaceStorage(landId, newStorage);
         return true;
     }
 
@@ -100,7 +100,7 @@ public final class RegionStorage {
      * @param player the player
      * @return the result
      */
-    public static boolean canAccess(Region region, Player player) {
+    public static boolean canAccess(Land region, Player player) {
         if (PlayerUtility.isOperator(player)) return true;
 
         if (region.isOwner(player)) return true;
@@ -114,7 +114,7 @@ public final class RegionStorage {
      * @param region the region
      * @param player the player
      */
-    public static void openStorage(Region region, Player player) {
+    public static void openStorage(Land region, Player player) {
         if (!canAccess(region, player)) {
             return;
         }

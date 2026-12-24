@@ -2,9 +2,10 @@ package me.tayebyassine.homestead.database;
 
 import me.tayebyassine.homestead.Fixture;
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.models.*;
-import me.tayebyassine.homestead.models.serialize.SeBlock;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.*;
+import me.tayebyassine.homestead.database.models.serialize.SeLocation;
+import me.tayebyassine.homestead.database.models.serialize.SeBlock;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.jdbc.DataSourceConnectionSource;
 import org.mockito.MockedConstruction;
@@ -34,7 +35,7 @@ class DatabaseImportTest {
     private static final UUID OWNER = new UUID(0, 1);
     private static final UUID MEMBER = new UUID(0, 2);
     private static final UUID WORLD = new UUID(0, 3);
-    private static final String[] TABLES = {"regions", "region_members", "region_chunks", "region_logs", "wars", "war_regions", "levels"};
+    private static final String[] TABLES = {"lands", "land_members", "land_chunks", "audit_logs", "wars", "war_lands", "levels", "land_groups", "mails", "land_areas"};
 
     @TempDir(cleanup = org.junit.jupiter.api.io.CleanupMode.NEVER)
     Path folder;
@@ -67,22 +68,25 @@ class DatabaseImportTest {
         }
     }
 
-    private static void fill(long regionId) {
-        Homestead.REGION_CACHE.putOrUpdate(new Region(regionId, "region" + regionId, OWNER, 1L));
-        Homestead.MEMBER_CACHE.putOrUpdate(new RegionMember(regionId + 1, MEMBER, RegionMember.LinkageType.REGION, regionId, 0, 0, 0, 1));
-        RegionChunk chunk = new RegionChunk(regionId + 2, regionId, WORLD, (int) regionId, 0, 1, false);
-        Homestead.CHUNK_CACHE.putOrUpdate(chunk);
-        Homestead.REGION_INDEXED_CHUNK_CACHE.add(chunk);
+    private static void fill(long landId) {
+        Homestead.LAND_CACHE.putOrUpdate(new Land(landId, "region" + landId, OWNER, 1L));
+        Homestead.GROUP_CACHE.putOrUpdate(new Group(landId + 6, landId, "group", 0, 0, 0, 1));
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(new LandMember(landId + 1, MEMBER, LandMember.LinkageType.LAND, landId, landId + 6, 0, 1));
+        LandChunk chunk = new LandChunk(landId + 2, landId, WORLD, (int) landId, 0, 1, false);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(chunk);
+        Homestead.LAND_INDEXED_CHUNK_CACHE.add(chunk);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(chunk);
-        Homestead.LOG_CACHE.putOrUpdate(new RegionLog(regionId + 3, regionId, "author", "message", 1, false));
-        Homestead.WAR_CACHE.putOrUpdate(new War(regionId + 4, "war", "war", "", List.of(regionId, regionId + 100),
+        Homestead.AUDIT_LOGS_CACHE.putOrUpdate(new AuditLogs(landId + 3, landId, "author", "message", 1, false));
+        Homestead.WAR_CACHE.putOrUpdate(new War(landId + 4, "war", "war", "", List.of(landId, landId + 100),
                 0, 1, War.WagerType.MONEY, 0, 0, 0, 0));
-        Homestead.LEVEL_CACHE.putOrUpdate(new Level(regionId + 5, regionId, 0, 0, 0, 1));
+        Homestead.LEVEL_CACHE.putOrUpdate(new Level(landId + 5, landId, 0, 0, 0, 1));
+        Homestead.MAILS_CACHE.putOrUpdate(new Mails(landId + 7, landId, "author", "message", 1, false));
+        Homestead.LAND_AREA_CACHE.putOrUpdate(new LandArea(landId + 8, landId, WORLD, 0, 0, 10, 10, 1));
     }
 
     private void assertRows(long expected) throws Exception {
         for (String table : TABLES) {
-            assertEquals(table.equals("war_regions") ? 2 * expected : expected, count(table), table);
+            assertEquals(table.equals("war_lands") ? 2 * expected : expected, count(table), table);
         }
     }
 
@@ -108,34 +112,34 @@ class DatabaseImportTest {
         Fixture.world(WORLD);
         for (String text : new String[]{"no rent", "null,1,2", new UUID(5, 5) + ",1,2,3,4.0,5.0,null", "null,1,2,3,4.0,5.0,notice"}) {
             Database.clearCaches();
-            sql("UPDATE regions SET rent = '" + text + "' WHERE id = 1000", "DELETE FROM subareas",
-                    "INSERT INTO subareas (id, regionId, name, worldId, point1, point2, playerFlags, rent, createdAt) VALUES (7, 1000, 'a', '"
+            sql("UPDATE lands SET rent = '" + text + "' WHERE id = 1000", "DELETE FROM subset_areas",
+                    "INSERT INTO subset_areas (id, landId, name, worldId, point1, point2, playerFlags, rent, createdAt) VALUES (7, 1000, 'a', '"
                             + WORLD + "', '" + new SeBlock(WORLD, 1, 2, 3).serialize() + "', '" + new SeBlock(WORLD, 1, 2, 3).serialize() + "', 0, '" + text + "', 1)");
             Database database = Database.open(this::database, null);
             // Something else of the rows changes.
-            Homestead.REGION_CACHE.get(1000L).setBank(Homestead.REGION_CACHE.get(1000L).getBank() + 1);
-            Homestead.SUBAREA_CACHE.get(7L).setPlayerFlags(9);
+            Homestead.LAND_CACHE.get(1000L).setBank(Homestead.LAND_CACHE.get(1000L).getBank() + 1);
+            Homestead.SUBSET_AREA_CACHE.get(7L).setPlayerFlags(9);
             database.exportFromCache();
-            assertEquals("9", text("SELECT playerFlags FROM subareas"));
-            assertEquals(text, text("SELECT rent FROM regions WHERE id = 1000"));
-            assertEquals(text, text("SELECT rent FROM subareas"));
+            assertEquals("9", text("SELECT playerFlags FROM subset_areas"));
+            assertEquals(text, text("SELECT rent FROM lands WHERE id = 1000"));
+            assertEquals(text, text("SELECT rent FROM subset_areas"));
             database.replaceContents();
-            assertEquals(text, text("SELECT rent FROM regions WHERE id = 1000"));
+            assertEquals(text, text("SELECT rent FROM lands WHERE id = 1000"));
 
             // Once it is changed, the old text is gone for good.
-            String before = Homestead.REGION_CACHE.get(1000L).getRent().serialize();
+            String before = Homestead.LAND_CACHE.get(1000L).getRent().serialize();
             SeRent rent = new SeRent((UUID) null, 1, 2, 3, 4, 77);
-            Homestead.REGION_CACHE.get(1000L).setRent(rent);
-            Homestead.SUBAREA_CACHE.get(7L).setRent(rent);
+            Homestead.LAND_CACHE.get(1000L).setRent(rent);
+            Homestead.SUBSET_AREA_CACHE.get(7L).setRent(rent);
             database.exportFromCache();
-            assertEquals(rent.serialize(), text("SELECT rent FROM regions WHERE id = 1000"));
-            assertEquals(rent.serialize(), text("SELECT rent FROM subareas"));
+            assertEquals(rent.serialize(), text("SELECT rent FROM lands WHERE id = 1000"));
+            assertEquals(rent.serialize(), text("SELECT rent FROM subset_areas"));
             if (before.equals(new SeRent().serialize())) {
-                Homestead.REGION_CACHE.get(1000L).setRent(null);
-                Homestead.SUBAREA_CACHE.get(7L).setRent(null);
+                Homestead.LAND_CACHE.get(1000L).setRent(null);
+                Homestead.SUBSET_AREA_CACHE.get(7L).setRent(null);
                 database.exportFromCache();
-                assertEquals(before, text("SELECT rent FROM regions WHERE id = 1000"));
-                assertEquals(before, text("SELECT rent FROM subareas"));
+                assertEquals(before, text("SELECT rent FROM lands WHERE id = 1000"));
+                assertEquals(before, text("SELECT rent FROM subset_areas"));
             }
             database.closeConnection();
         }
@@ -145,36 +149,36 @@ class DatabaseImportTest {
     void theTextsOfRentsEndWithTheCaches() throws Exception {
         Fixture.world(WORLD);
         String block = new SeBlock(WORLD, 1, 2, 3).serialize();
-        sql("UPDATE regions SET rent = 'no rent' WHERE id = 1000", "DELETE FROM subareas",
-                "INSERT INTO subareas (id, regionId, name, worldId, point1, point2, playerFlags, rent, createdAt) VALUES (1000, 1000, 'a', '"
+        sql("UPDATE lands SET rent = 'no rent' WHERE id = 1000", "DELETE FROM subset_areas",
+                "INSERT INTO subset_areas (id, landId, name, worldId, point1, point2, playerFlags, rent, createdAt) VALUES (1000, 1000, 'a', '"
                         + WORLD + "', '" + block + "', '" + block + "', 0, 'another text', 1)");
         Database database = Database.open(this::database, null);
         // A region and a sub-area with the same id.
-        Homestead.REGION_CACHE.get(1000L).setBank(4);
-        Homestead.SUBAREA_CACHE.get(1000L).setPlayerFlags(9);
+        Homestead.LAND_CACHE.get(1000L).setBank(4);
+        Homestead.SUBSET_AREA_CACHE.get(1000L).setPlayerFlags(9);
         database.exportFromCache();
-        assertEquals("no rent", text("SELECT rent FROM regions WHERE id = 1000"));
-        assertEquals("another text", text("SELECT rent FROM subareas"));
+        assertEquals("no rent", text("SELECT rent FROM lands WHERE id = 1000"));
+        assertEquals("another text", text("SELECT rent FROM subset_areas"));
 
         Database.clearCaches();
         Fixture.imported(true);
         fill(1000);
-        Homestead.SUBAREA_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.SubArea(1000, 1000, "a", WORLD, new SeBlock(WORLD, 1, 2, 3), new SeBlock(WORLD, 1, 2, 3), 0, new SeRent(), 1));
+        Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(1000, 1000, "a", WORLD, new SeBlock(WORLD, 1, 2, 3), new SeBlock(WORLD, 1, 2, 3), 0, new SeRent(), 1));
         database.exportFromCache();
-        assertEquals(new SeRent().serialize(), text("SELECT rent FROM regions WHERE id = 1000"));
-        assertEquals(new SeRent().serialize(), text("SELECT rent FROM subareas WHERE id = 1000"));
+        assertEquals(new SeRent().serialize(), text("SELECT rent FROM lands WHERE id = 1000"));
+        assertEquals(new SeRent().serialize(), text("SELECT rent FROM subset_areas WHERE id = 1000"));
     }
 
     @Test
     void aRowWithoutARentIsImported() throws Exception {
         for (String none : new String[]{"NULL", "''", "' '"}) {
             Database.clearCaches();
-            sql("UPDATE regions SET rent = " + none);
+            sql("UPDATE lands SET rent = " + none);
             Database database = Database.open(this::database, null);
-            assertEquals(new SeRent().serialize(), Homestead.REGION_CACHE.get(1000L).getRent().serialize());
-            Homestead.REGION_CACHE.get(1000L).setBank(Homestead.REGION_CACHE.get(1000L).getBank() + 1);
+            assertEquals(new SeRent().serialize(), Homestead.LAND_CACHE.get(1000L).getRent().serialize());
+            Homestead.LAND_CACHE.get(1000L).setBank(Homestead.LAND_CACHE.get(1000L).getBank() + 1);
             database.exportFromCache();
-            assertEquals(new SeRent().serialize(), text("SELECT rent FROM regions WHERE id = 1000"));
+            assertEquals(new SeRent().serialize(), text("SELECT rent FROM lands WHERE id = 1000"));
             database.closeConnection();
         }
     }
@@ -221,8 +225,8 @@ class DatabaseImportTest {
     @Test
     void importsEverything() throws Exception {
         Database.open(this::database, null).exportFromCache();
-        assertEquals(2, Homestead.REGION_CACHE.size());
-        assertEquals(2, Homestead.WAR_CACHE.get(1004L).getRegionIds().size());
+        assertEquals(2, Homestead.LAND_CACHE.size());
+        assertEquals(2, Homestead.WAR_CACHE.get(1004L).getLandIds().size());
         assertTrue(Database.isImported());
         assertRows(2);
     }
@@ -242,19 +246,19 @@ class DatabaseImportTest {
         assertFalse(Database.isImported());
 
         Database database = Database.open(this::database, null);
-        assertEquals(2, Homestead.REGION_CACHE.size());
+        assertEquals(2, Homestead.LAND_CACHE.size());
         database.exportFromCache();
         assertRows(2);
     }
 
     @Test
     void halfImportLeavesNothingAndExportsNothing() throws Exception {
-        sql("UPDATE region_chunks SET worldId = 'broken' WHERE id = 1002");
+        sql("UPDATE land_chunks SET worldId = 'broken' WHERE id = 1002");
         Database database = database();
         assertThrows(Exception.class, database::importToCache);
         assertFalse(Database.isImported());
-        assertTrue(Homestead.REGION_CACHE.isEmpty());
-        assertTrue(Homestead.MEMBER_CACHE.isEmpty());
+        assertTrue(Homestead.LAND_CACHE.isEmpty());
+        assertTrue(Homestead.LAND_MEMBER_CACHE.isEmpty());
         assertThrows(IllegalStateException.class, database::exportFromCache);
         assertRows(2);
     }
@@ -262,9 +266,9 @@ class DatabaseImportTest {
     @Test
     void failedImportAfterASuccessfulOneExportsNothing() throws Exception {
         Database database = Database.open(this::database, null);
-        sql("UPDATE region_chunks SET worldId = 'broken' WHERE id = 1002");
+        sql("UPDATE land_chunks SET worldId = 'broken' WHERE id = 1002");
         assertThrows(Exception.class, database::importToCache);
-        assertTrue(Homestead.REGION_CACHE.isEmpty());
+        assertTrue(Homestead.LAND_CACHE.isEmpty());
         assertThrows(IllegalStateException.class, database::exportFromCache);
         assertRows(2);
     }
@@ -280,35 +284,35 @@ class DatabaseImportTest {
     @Test
     void rowsThisRunNeverLoadedAreKept() throws Exception {
         Database database = Database.open(this::database, null);
-        sql("INSERT INTO regions SELECT 9, name, displayName, description, ownerId, location, playerFlags, worldFlags, taxes, bank, mapColor, mapIcon, rent, weather, time, welcomeSign, upkeepAt, createdAt FROM regions WHERE id = 1000",
-                "INSERT INTO war_regions VALUES (9, 9)");
+        sql("INSERT INTO lands (id, name, displayName, description, ownerId, location, playerFlags, worldFlags, taxes, bank, mapColor, mapIcon, rent, weather, time, welcomeSign, upkeepAt, createdAt, type) SELECT 9, name, displayName, description, ownerId, location, playerFlags, worldFlags, taxes, bank, mapColor, mapIcon, rent, weather, time, welcomeSign, upkeepAt, createdAt, type FROM lands WHERE id = 1000",
+                "INSERT INTO war_lands VALUES (9, 9)");
         database.exportFromCache();
-        assertEquals(3, count("regions"));
-        assertEquals(5, count("war_regions"));
+        assertEquals(3, count("lands"));
+        assertEquals(5, count("war_lands"));
     }
 
     @Test
     void emptyCachesOfAnInstanceThatLoadedNothingDeleteNothing() throws Exception {
         Database first = Database.open(this::database, null);
         Database second = database();
-        Homestead.REGION_CACHE.clear();
+        Homestead.LAND_CACHE.clear();
         second.exportFromCache();
-        assertEquals(2, count("regions"));
+        assertEquals(2, count("lands"));
         first.closeConnection();
     }
 
     @Test
     void removedRowsAreDeleted() throws Exception {
         Database database = Database.open(this::database, null);
-        Homestead.REGION_CACHE.remove(1000L);
-        Homestead.CHUNK_CACHE.remove(1002L);
+        Homestead.LAND_CACHE.remove(1000L);
+        Homestead.LAND_CHUNK_CACHE.remove(1002L);
         Homestead.WAR_CACHE.remove(1004L);
         database.exportFromCache();
-        assertEquals(1, count("regions"));
-        assertEquals(1, count("region_chunks"));
+        assertEquals(1, count("lands"));
+        assertEquals(1, count("land_chunks"));
         assertEquals(1, count("wars"));
-        assertEquals(2, count("war_regions"));
-        assertEquals(2, count("region_members"));
+        assertEquals(2, count("war_lands"));
+        assertEquals(2, count("land_members"));
     }
 
     @Test
@@ -317,9 +321,9 @@ class DatabaseImportTest {
         fill(3000);
         database.exportFromCache();
         assertRows(3);
-        Homestead.REGION_CACHE.remove(3000L);
+        Homestead.LAND_CACHE.remove(3000L);
         database.exportFromCache();
-        assertEquals(2, count("regions"));
+        assertEquals(2, count("lands"));
     }
 
     @Test
@@ -328,9 +332,9 @@ class DatabaseImportTest {
         Mockito.doThrow(new IllegalStateException("test")).when(Homestead.LEVEL_CACHE).putAll(Mockito.anyList());
         Database database = database();
         assertThrows(IllegalStateException.class, database::importToCache);
-        assertTrue(Homestead.REGION_CACHE.isEmpty());
-        assertTrue(Homestead.MEMBER_CACHE.isEmpty());
-        assertTrue(Homestead.CHUNK_CACHE.isEmpty());
+        assertTrue(Homestead.LAND_CACHE.isEmpty());
+        assertTrue(Homestead.LAND_MEMBER_CACHE.isEmpty());
+        assertTrue(Homestead.LAND_CHUNK_CACHE.isEmpty());
         assertRows(2);
     }
 
@@ -348,55 +352,55 @@ class DatabaseImportTest {
     @Test
     void reconnectKeepsChangesAndPendingDeletes() throws Exception {
         Database first = Database.open(this::database, null);
-        Homestead.REGION_CACHE.remove(1000L);
+        Homestead.LAND_CACHE.remove(1000L);
         fill(3000);
         Database second = Database.open(this::database, first);
-        assertEquals(2, Homestead.REGION_CACHE.size());
+        assertEquals(2, Homestead.LAND_CACHE.size());
         second.exportFromCache();
-        assertNull(text("SELECT name FROM regions WHERE id = 1000"));
-        assertEquals("region3000", text("SELECT name FROM regions WHERE id = 3000"));
+        assertNull(text("SELECT name FROM lands WHERE id = 1000"));
+        assertEquals("region3000", text("SELECT name FROM lands WHERE id = 3000"));
     }
 
     @Test
     void failedExportChangesNothing() throws Exception {
         Database database = Database.open(this::database, null);
-        Homestead.REGION_CACHE.remove(1000L);
+        Homestead.LAND_CACHE.remove(1000L);
         sql("CREATE TRIGGER fail BEFORE UPDATE ON levels BEGIN SELECT RAISE(ABORT, 'full'); END",
                 "CREATE TRIGGER fail2 BEFORE INSERT ON levels BEGIN SELECT RAISE(ABORT, 'full'); END");
         Homestead.LEVEL_CACHE.putOrUpdate(new Level(7L, 1000L, 0, 0, 0, 1));
         assertThrows(Exception.class, database::exportFromCache);
-        assertEquals(2, count("regions"));
+        assertEquals(2, count("lands"));
         sql("DROP TRIGGER fail", "DROP TRIGGER fail2");
         database.exportFromCache();
-        assertEquals(1, count("regions"));
+        assertEquals(1, count("lands"));
     }
 
     @Test
     void failedExportChangesNoWarRegions() throws Exception {
         Database database = Database.open(this::database, null);
         Homestead.WAR_CACHE.remove(1004L);
-        Homestead.WAR_CACHE.get(2004L).setRegionIds(List.of(2000L));
+        Homestead.WAR_CACHE.get(2004L).setLandIds(List.of(2000L));
         Homestead.LEVEL_CACHE.putOrUpdate(new Level(7L, 1000L, 0, 0, 0, 1));
         sql("CREATE TRIGGER fail BEFORE INSERT ON levels BEGIN SELECT RAISE(ABORT, 'full'); END");
         assertThrows(Exception.class, database::exportFromCache);
-        assertEquals(4, count("war_regions"));
+        assertEquals(4, count("war_lands"));
         sql("DROP TRIGGER fail");
         database.exportFromCache();
-        assertEquals(1, count("war_regions"));
+        assertEquals(1, count("war_lands"));
     }
 
     @Test
     void warWithTheSameRegionTwiceIsStored() throws Exception {
         Database database = Database.open(this::database, null);
-        Homestead.WAR_CACHE.get(1004L).setRegionIds(List.of(1000L, 1000L));
+        Homestead.WAR_CACHE.get(1004L).setLandIds(List.of(1000L, 1000L));
         database.exportFromCache();
-        assertEquals(3, count("war_regions"));
+        assertEquals(3, count("war_lands"));
     }
 
     @Test
     void everySnapshotIsTakenBeforeTheFirstRowIsWritten() throws Exception {
         Database database = Database.open(this::database, null);
-        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        Homestead.LAND_CACHE.get(1000L).setName("changed");
         Homestead.LEVEL_CACHE = Mockito.spy(Homestead.LEVEL_CACHE);
         Mockito.doAnswer(call -> {
             // Refused while the export has written a row.
@@ -405,7 +409,7 @@ class DatabaseImportTest {
         }).when(Homestead.LEVEL_CACHE).getAll();
         database.exportFromCache();
         Mockito.verify(Homestead.LEVEL_CACHE).getAll();
-        assertEquals("changed", text("SELECT name FROM regions WHERE id = 1000"));
+        assertEquals("changed", text("SELECT name FROM lands WHERE id = 1000"));
     }
 
     private void refuseWrites(String... tables) throws Exception {
@@ -431,29 +435,29 @@ class DatabaseImportTest {
         database.exportFromCache();
         allowWrites(TABLES);
 
-        Homestead.REGION_CACHE.get(1000L).setName("changed");
-        refuseWrites("region_members", "region_chunks", "region_logs", "wars", "war_regions", "levels");
+        Homestead.LAND_CACHE.get(1000L).setName("changed");
+        refuseWrites("land_members", "land_chunks", "audit_logs", "wars", "war_lands", "levels", "land_groups", "mails", "land_areas");
         database.exportFromCache();
         database.exportFromCache();
-        assertEquals("changed", text("SELECT name FROM regions WHERE id = 1000"));
-        assertEquals("region2000", text("SELECT name FROM regions WHERE id = 2000"));
+        assertEquals("changed", text("SELECT name FROM lands WHERE id = 1000"));
+        assertEquals("region2000", text("SELECT name FROM lands WHERE id = 2000"));
     }
 
     @Test
     void everyKindOfChangeIsWritten() throws Exception {
         Database database = Database.open(this::database, null);
         for (int round = 1; round <= 2; round++) {
-            Homestead.REGION_CACHE.get(1000L).setDescription(round == 1 ? "" : null);
-            Homestead.MEMBER_CACHE.get(1001L).setPlayerFlags(round);
-            Homestead.CHUNK_CACHE.get(1002L).setForceLoaded(round == 1);
-            Homestead.LOG_CACHE.get(1003L).setRead(round == 1);
+            Homestead.LAND_CACHE.get(1000L).setDescription(round == 1 ? "" : null);
+            Homestead.GROUP_CACHE.get(1006L).setPlayerFlags(round);
+            Homestead.LAND_CHUNK_CACHE.get(1002L).setForceLoaded(round == 1);
+            Homestead.AUDIT_LOGS_CACHE.get(1003L).setRead(round == 1);
             Homestead.WAR_CACHE.get(1004L).setPrize(round);
             Homestead.LEVEL_CACHE.get(1005L).setXp(round);
             database.exportFromCache();
-            assertEquals(round == 1 ? "" : null, text("SELECT description FROM regions WHERE id = 1000"));
-            assertEquals("" + round, text("SELECT playerFlags FROM region_members WHERE id = 1001"));
-            assertEquals(round == 1 ? "1" : "0", text("SELECT forceLoaded FROM region_chunks WHERE id = 1002"));
-            assertEquals(round == 1 ? "1" : "0", text("SELECT \"read\" FROM region_logs WHERE id = 1003"));
+            assertEquals(round == 1 ? "" : null, text("SELECT description FROM lands WHERE id = 1000"));
+            assertEquals("" + round, text("SELECT playerFlags FROM land_groups WHERE id = 1006"));
+            assertEquals(round == 1 ? "1" : "0", text("SELECT forceLoaded FROM land_chunks WHERE id = 1002"));
+            assertEquals(round == 1 ? "1" : "0", text("SELECT \"read\" FROM audit_logs WHERE id = 1003"));
             assertEquals(round + ".0", text("SELECT prize FROM wars WHERE id = 1004"));
             assertEquals("" + round, text("SELECT experience FROM levels WHERE id = 1005"));
         }
@@ -462,21 +466,21 @@ class DatabaseImportTest {
     @Test
     void newRegionsOfAWarAreWritten() throws Exception {
         Database database = Database.open(this::database, null);
-        Homestead.WAR_CACHE.get(1004L).addRegionId(5L);
+        Homestead.WAR_CACHE.get(1004L).addLandId(5L);
         database.exportFromCache();
-        assertEquals(5, count("war_regions"));
+        assertEquals(5, count("war_lands"));
     }
 
     @Test
     void changesOfAFailedExportAreWrittenLater() throws Exception {
         Database database = Database.open(this::database, null);
-        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        Homestead.LAND_CACHE.get(1000L).setName("changed");
         Homestead.LEVEL_CACHE.get(1005L).setXp(3);
         refuseWrites("levels");
         assertThrows(Exception.class, database::exportFromCache);
         allowWrites("levels");
         database.exportFromCache();
-        assertEquals("changed", text("SELECT name FROM regions WHERE id = 1000"));
+        assertEquals("changed", text("SELECT name FROM lands WHERE id = 1000"));
         assertEquals("3", text("SELECT experience FROM levels WHERE id = 1005"));
     }
 
@@ -488,9 +492,9 @@ class DatabaseImportTest {
                     .thenThrow(new StackOverflowError());
             assertThrows(StackOverflowError.class, database::exportFromCache);
         }
-        sql("DELETE FROM regions");
+        sql("DELETE FROM lands");
         database.exportFromCache();
-        assertEquals(2, count("regions"));
+        assertEquals(2, count("lands"));
     }
 
     @Test
@@ -498,7 +502,7 @@ class DatabaseImportTest {
         Homestead.LEVEL_CACHE = Mockito.spy(Homestead.LEVEL_CACHE);
         Mockito.doThrow(new NoClassDefFoundError("test")).when(Homestead.LEVEL_CACHE).putAll(Mockito.anyList());
         assertThrows(NoClassDefFoundError.class, () -> Database.open(this::database, null));
-        assertTrue(Homestead.REGION_CACHE.isEmpty());
+        assertTrue(Homestead.LAND_CACHE.isEmpty());
         assertFalse(Database.isImported());
         assertFalse(Homestead.landReady);
     }
@@ -510,25 +514,25 @@ class DatabaseImportTest {
         refuseWrites("levels");
         assertThrows(Exception.class, database::exportFromCache);
         allowWrites("levels");
-        sql("DELETE FROM regions");
+        sql("DELETE FROM lands");
         database.exportFromCache();
-        assertEquals(2, count("regions"));
+        assertEquals(2, count("lands"));
     }
 
     @Test
     void aChangedRowThatIsGoneIsCreatedAgain() throws Exception {
         Database database = Database.open(this::database, null);
-        Homestead.REGION_CACHE.get(1000L).setName("changed");
-        sql("DELETE FROM regions");
+        Homestead.LAND_CACHE.get(1000L).setName("changed");
+        sql("DELETE FROM lands");
         database.exportFromCache();
-        assertEquals("changed", text("SELECT name FROM regions WHERE id = 1000"));
+        assertEquals("changed", text("SELECT name FROM lands WHERE id = 1000"));
     }
 
     @Test
     void anotherConnectionWritesEverything() throws Exception {
         Database first = Database.open(this::database, null);
         first.exportFromCache();
-        sql("DELETE FROM regions", "DELETE FROM war_regions");
+        sql("DELETE FROM lands", "DELETE FROM war_lands");
         Database second = Database.open(this::database, first);
         second.exportFromCache();
         assertRows(2);
@@ -537,14 +541,14 @@ class DatabaseImportTest {
     @Test
     void manyRemovedRowsAreDeleted() throws Exception {
         for (long id = 10000; id < 11300; id++) {
-            Homestead.LOG_CACHE.putOrUpdate(new RegionLog(id, 1000L, "author", "message", 1, false));
+            Homestead.AUDIT_LOGS_CACHE.putOrUpdate(new AuditLogs(id, 1000L, "author", "message", 1, false));
         }
         Fixture.imported(true);
         Database database = database();
         database.exportFromCache();
-        Homestead.LOG_CACHE.clear();
+        Homestead.AUDIT_LOGS_CACHE.clear();
         database.exportFromCache();
-        assertEquals(2, count("region_logs"));
+        assertEquals(2, count("audit_logs"));
     }
 
     private static List<String> errors(Executable task) throws Throwable {
@@ -583,141 +587,141 @@ class DatabaseImportTest {
     @Test
     void oneRefusedRowIsLeftOutAndLoggedOnce() throws Throwable {
         Database database = Database.open(this::database, null);
-        refuseText("regions", "name");
+        refuseText("lands", "name");
         refuseText("wars", "name");
-        Homestead.REGION_CACHE.get(1000L).setName("refused");
-        Homestead.REGION_CACHE.get(2000L).setName("fine");
+        Homestead.LAND_CACHE.get(1000L).setName("refused");
+        Homestead.LAND_CACHE.get(2000L).setName("fine");
         Homestead.WAR_CACHE.get(1004L).setName("refused");
-        Homestead.WAR_CACHE.get(1004L).setRegionIds(List.of(5L));
-        Homestead.WAR_CACHE.get(2004L).setRegionIds(List.of(6L));
-        Homestead.LOG_CACHE.remove(1003L);
+        Homestead.WAR_CACHE.get(1004L).setLandIds(List.of(5L));
+        Homestead.WAR_CACHE.get(2004L).setLandIds(List.of(6L));
+        Homestead.AUDIT_LOGS_CACHE.remove(1003L);
         fill(3000);
 
         int[] count = new int[1];
         List<String> lines = errors(() -> count[0] = database.exportFromCache());
         assertEquals(2, count[0]);
         assertEquals(2, lines.size(), lines.toString());
-        assertTrue(lines.stream().anyMatch(line -> line.contains("regions 1000: ") && line.endsWith("(refused)")), lines.toString());
+        assertTrue(lines.stream().anyMatch(line -> line.contains("lands 1000: ") && line.endsWith("(refused)")), lines.toString());
         assertTrue(lines.stream().anyMatch(line -> line.contains("wars 1004: ") && line.endsWith("(refused)")), lines.toString());
         assertTrue(lines.stream().noneMatch(line -> line.contains("refused'")));
-        assertEquals("region1000", text("SELECT name FROM regions WHERE id = 1000"));
-        assertEquals("fine", text("SELECT name FROM regions WHERE id = 2000"));
-        assertEquals("region3000", text("SELECT name FROM regions WHERE id = 3000"));
-        assertNull(text("SELECT id FROM region_logs WHERE id = 1003"));
-        assertEquals(2 + 1 + 2, count("war_regions"));
+        assertEquals("region1000", text("SELECT name FROM lands WHERE id = 1000"));
+        assertEquals("fine", text("SELECT name FROM lands WHERE id = 2000"));
+        assertEquals("region3000", text("SELECT name FROM lands WHERE id = 3000"));
+        assertNull(text("SELECT id FROM audit_logs WHERE id = 1003"));
+        assertEquals(2 + 1 + 2, count("war_lands"));
         assertNull(text("SELECT id FROM levels WHERE id < 0"));
 
         assertTrue(errors(() -> count[0] = database.replaceContents()).isEmpty());
         assertEquals(2, count[0], "tried again");
 
-        Homestead.REGION_CACHE.get(1000L).setName("better");
+        Homestead.LAND_CACHE.get(1000L).setName("better");
         Homestead.WAR_CACHE.get(1004L).setName("better");
         assertTrue(errors(() -> count[0] = database.exportFromCache()).isEmpty());
         assertEquals(0, count[0]);
-        assertEquals("better", text("SELECT name FROM regions WHERE id = 1000"));
-        assertEquals(1 + 1 + 2, count("war_regions"));
+        assertEquals("better", text("SELECT name FROM lands WHERE id = 1000"));
+        assertEquals(1 + 1 + 2, count("war_lands"));
 
-        Homestead.REGION_CACHE.get(1000L).setName("refused");
+        Homestead.LAND_CACHE.get(1000L).setName("refused");
         assertEquals(1, errors(database::exportFromCache).size());
     }
 
     @Test
     void theOnlyChangedRowMayBeRefused() throws Throwable {
         Database database = Database.open(this::database, null);
-        refuseText("regions", "name");
-        Homestead.REGION_CACHE.get(1000L).setName("refused");
+        refuseText("lands", "name");
+        Homestead.LAND_CACHE.get(1000L).setName("refused");
         assertEquals(1, errors(database::exportFromCache).size());
-        assertEquals(2, count("regions"));
-        assertNull(text("SELECT id FROM regions WHERE id < 0"));
+        assertEquals(2, count("lands"));
+        assertNull(text("SELECT id FROM lands WHERE id < 0"));
 
         // Written as soon as the database takes it, also without another change.
-        sql("DROP TRIGGER refuse_regionsUPDATE");
+        sql("DROP TRIGGER refuse_landsUPDATE");
         assertTrue(errors(database::exportFromCache).isEmpty());
-        assertEquals("refused", text("SELECT name FROM regions WHERE id = 1000"));
+        assertEquals("refused", text("SELECT name FROM lands WHERE id = 1000"));
     }
 
     @Test
     void nothingOfARefusedRowIsWritten() throws Throwable {
         Database database = Database.open(this::database, null);
-        sql("CREATE TRIGGER refuse BEFORE INSERT ON war_regions WHEN NEW.regionId = 5 BEGIN SELECT RAISE(ABORT, 'refused'); END");
+        sql("CREATE TRIGGER refuse BEFORE INSERT ON war_lands WHEN NEW.landId = 5 BEGIN SELECT RAISE(ABORT, 'refused'); END");
         Homestead.WAR_CACHE.get(1004L).setName("changed");
-        Homestead.WAR_CACHE.get(1004L).setRegionIds(List.of(5L));
+        Homestead.WAR_CACHE.get(1004L).setLandIds(List.of(5L));
         Homestead.WAR_CACHE.get(2004L).setName("fine");
         List<String> lines = errors(database::exportFromCache);
         assertEquals(1, lines.size(), lines.toString());
         assertNotEquals("changed", text("SELECT name FROM wars WHERE id = 1004"));
         assertEquals("fine", text("SELECT name FROM wars WHERE id = 2004"));
-        assertEquals(4, count("war_regions"));
+        assertEquals(4, count("war_lands"));
     }
 
     @Test
     void aRefusedRowIsDeletedLater() throws Throwable {
         Database database = Database.open(this::database, null);
-        refuseText("regions", "name");
-        Homestead.REGION_CACHE.get(1000L).setName("refused");
+        refuseText("lands", "name");
+        Homestead.LAND_CACHE.get(1000L).setName("refused");
         errors(database::exportFromCache);
-        Homestead.REGION_CACHE.remove(1000L);
+        Homestead.LAND_CACHE.remove(1000L);
         database.exportFromCache();
-        assertEquals(1, count("regions"));
+        assertEquals(1, count("lands"));
     }
 
     @Test
     void aRefusedDeleteIsTriedAgain() throws Throwable {
         Database database = Database.open(this::database, null);
-        sql("CREATE TRIGGER keep BEFORE DELETE ON regions WHEN OLD.id = 1000 BEGIN SELECT RAISE(ABORT, 'kept'); END");
-        Homestead.REGION_CACHE.remove(1000L);
-        Homestead.REGION_CACHE.remove(2000L);
+        sql("CREATE TRIGGER keep BEFORE DELETE ON lands WHEN OLD.id = 1000 BEGIN SELECT RAISE(ABORT, 'kept'); END");
+        Homestead.LAND_CACHE.remove(1000L);
+        Homestead.LAND_CACHE.remove(2000L);
         int[] count = new int[1];
         assertEquals(1, errors(() -> count[0] = database.exportFromCache()).size());
         assertEquals(1, count[0]);
-        assertEquals("1000", text("SELECT id FROM regions"));
+        assertEquals("1000", text("SELECT id FROM lands"));
         sql("DROP TRIGGER keep");
         database.exportFromCache();
-        assertEquals(0, count("regions"));
+        assertEquals(0, count("lands"));
     }
 
     @Test
     void textsThatAreTooLongAreCut() throws Exception {
         String text = "\uD83D\uDE00".repeat(70000);
-        Homestead.REGION_CACHE.putOrUpdate(new Region(5000, text, OWNER, 1L));
-        Homestead.REGION_CACHE.get(5000L).setDisplayName(text);
-        Homestead.REGION_CACHE.get(5000L).setDescription(text);
-        Homestead.REGION_CACHE.get(5000L).setMapIcon(text);
-        Homestead.LOG_CACHE.putOrUpdate(new RegionLog(5000, 5000, text, "a" + text, 1, false));
-        Homestead.BAN_CACHE.putOrUpdate(new RegionBan(5000, 5000, MEMBER, "a" + text, 1));
+        Homestead.LAND_CACHE.putOrUpdate(new Land(5000, text, OWNER, 1L));
+        Homestead.LAND_CACHE.get(5000L).setDisplayName(text);
+        Homestead.LAND_CACHE.get(5000L).setDescription(text);
+        Homestead.LAND_CACHE.get(5000L).setMapIcon(text);
+        Homestead.AUDIT_LOGS_CACHE.putOrUpdate(new AuditLogs(5000, 5000, text, "a" + text, 1, false));
+        Homestead.LAND_BAN_CACHE.putOrUpdate(new LandBan(5000, 5000, MEMBER, "a" + text, 1));
         Homestead.WAR_CACHE.putOrUpdate(new War(5000, text, text, text, List.of(), 0, 1, War.WagerType.MONEY, 0, 0, 0, 0));
         SeBlock point = Mockito.mock(SeBlock.class);
         Mockito.when(point.serialize()).thenReturn("point");
-        Homestead.SUBAREA_CACHE.putOrUpdate(new SubArea(5000, 5000, text, WORLD, point, point, 0, null, 1));
+        Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(5000, 5000, text, WORLD, point, point, 0, null, 1));
         Fixture.imported(true);
         database().exportFromCache();
-        for (String column : new String[]{"name FROM regions", "displayName FROM regions", "mapIcon FROM regions", "author FROM region_logs",
-                "name FROM subareas", "name FROM wars", "displayName FROM wars"}) {
+        for (String column : new String[]{"name FROM lands", "displayName FROM lands", "mapIcon FROM lands", "author FROM audit_logs",
+                "name FROM subset_areas", "name FROM wars", "displayName FROM wars"}) {
             assertEquals(text.substring(0, 2 * 255), text("SELECT " + column + " WHERE id = 5000"), column);
         }
-        for (String column : new String[]{"description FROM regions", "description FROM wars"}) {
+        for (String column : new String[]{"description FROM lands", "description FROM wars"}) {
             assertEquals(text.substring(0, 2 * (65535 / 4)), text("SELECT " + column + " WHERE id = 5000"), column);
         }
         // These two models keep 256 chars, which splits the last character.
-        assertEquals("a" + text.substring(0, 254), text("SELECT message FROM region_logs WHERE id = 5000"));
-        assertEquals("a" + text.substring(0, 254), text("SELECT reason FROM region_banned_players WHERE id = 5000"));
+        assertEquals("a" + text.substring(0, 254), text("SELECT message FROM audit_logs WHERE id = 5000"));
+        assertEquals("a" + text.substring(0, 254), text("SELECT reason FROM land_bans WHERE id = 5000"));
     }
 
     @Test
     void exportToAnotherDatabaseRemovesTheRowsThatAreNotThere() throws Exception {
         sql("CREATE TRIGGER fail BEFORE INSERT ON levels BEGIN SELECT RAISE(ABORT, 'full'); END",
-                "INSERT INTO war_regions VALUES (9, 9)");
-        for (var cache : List.of(Homestead.REGION_CACHE, Homestead.LEVEL_CACHE)) cache.clear();
+                "INSERT INTO war_lands VALUES (9, 9)");
+        for (var cache : List.of(Homestead.LAND_CACHE, Homestead.LEVEL_CACHE)) cache.clear();
         Fixture.imported(true);
         fill(3000);
         Database other = database();
         assertThrows(Exception.class, other::replaceContents);
-        assertEquals(2, count("regions"));
-        assertEquals(5, count("war_regions"));
+        assertEquals(2, count("lands"));
+        assertEquals(5, count("war_lands"));
         sql("DROP TRIGGER fail");
         other.replaceContents();
         assertRows(1);
-        assertEquals("region3000", text("SELECT name FROM regions"));
+        assertEquals("region3000", text("SELECT name FROM lands"));
     }
 
     @Test
@@ -745,7 +749,7 @@ class DatabaseImportTest {
     @Test
     void anErrorTakesBackWhatTheExportWrote() throws Exception {
         Database database = Database.open(this::database, null);
-        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        Homestead.LAND_CACHE.get(1000L).setName("changed");
         fill(3000);
         java.lang.reflect.Field field = Database.class.getDeclaredField("levelDao");
         field.setAccessible(true);
@@ -757,18 +761,18 @@ class DatabaseImportTest {
         field.set(database, broken);
         assertThrows(SQLException.class, database::exportFromCache);
         assertRows(2);
-        assertEquals("region1000", text("SELECT name FROM regions WHERE id = 1000"));
+        assertEquals("region1000", text("SELECT name FROM lands WHERE id = 1000"));
         field.set(database, before);
         database.exportFromCache();
         assertRows(3);
-        assertEquals("changed", text("SELECT name FROM regions WHERE id = 1000"));
+        assertEquals("changed", text("SELECT name FROM lands WHERE id = 1000"));
     }
 
     @Test
     void anotherDatabaseLosesNothing() throws Exception {
         Database first = Database.open(this::database, null);
-        Homestead.REGION_CACHE.remove(1000L);
-        Homestead.LOG_CACHE.remove(2003L);
+        Homestead.LAND_CACHE.remove(1000L);
+        Homestead.AUDIT_LOGS_CACHE.remove(2003L);
         // The same rows in a database that this server did not read.
         Path other = folder.resolve("other.db");
         first.closeConnection();
@@ -777,8 +781,8 @@ class DatabaseImportTest {
         second.exportFromCache();
         second.closeConnection();
         java.nio.file.Files.copy(other, folder.resolve("test.db"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        assertEquals(2, count("regions"));
-        assertEquals(2, count("region_logs"));
+        assertEquals(2, count("lands"));
+        assertEquals(2, count("audit_logs"));
     }
 
     @Test
@@ -788,66 +792,66 @@ class DatabaseImportTest {
         Database prefixed = new Database(Driver.SQLITE, url, null, null, "x_");
         prefixed.exportFromCache();
         prefixed.closeConnection();
-        Homestead.REGION_CACHE.remove(1000L);
+        Homestead.LAND_CACHE.remove(1000L);
         Database second = Database.open(() -> new Database(Driver.SQLITE, url, null, null, "x_"), first);
         second.exportFromCache();
         second.closeConnection();
-        assertEquals(2, count("x_regions"), "rows that this server did not read there are kept");
+        assertEquals(2, count("x_lands"), "rows that this server did not read there are kept");
     }
 
     @Test
     void subAreaThatCannotBeLoadedIsKept() throws Exception {
-        sql("INSERT INTO subareas (id, regionId, name, worldId, point1, point2, playerFlags, createdAt) VALUES (5, 1000, 'a', '"
+        sql("INSERT INTO subset_areas (id, landId, name, worldId, point1, point2, playerFlags, createdAt) VALUES (5, 1000, 'a', '"
                 + WORLD + "', '" + WORLD + ",1,1,1', '" + WORLD + ",2,2,2', 0, 1)");
         Database database = Database.open(this::database, null);
-        assertTrue(Homestead.SUBAREA_CACHE.isEmpty());
+        assertTrue(Homestead.SUBSET_AREA_CACHE.isEmpty());
         database.exportFromCache();
-        assertEquals(1, count("subareas"));
+        assertEquals(1, count("subset_areas"));
     }
 
     @Test
     void locationOfAMissingWorldIsKept() throws Exception {
         String raw = WORLD + ",1.0,64.0,1.0,0.0,0.0";
-        assertNull(me.tayebyassine.homestead.models.serialize.SeLocation.deserialize(raw), "an addon still learns that the world is missing");
-        assertNotNull(me.tayebyassine.homestead.models.serialize.SeLocation.parse(raw));
-        sql("UPDATE regions SET location = '" + raw + "', welcomeSign = '" + raw + "' WHERE id = 1000");
+        assertNull(SeLocation.deserialize(raw), "an addon still learns that the world is missing");
+        assertNotNull(SeLocation.parse(raw));
+        sql("UPDATE lands SET location = '" + raw + "', welcomeSign = '" + raw + "' WHERE id = 1000");
         Database database = Database.open(this::database, null);
-        assertNull(Homestead.REGION_CACHE.get(1000L).getLocation());
+        assertNull(Homestead.LAND_CACHE.get(1000L).getLocation());
         database.exportFromCache();
-        assertEquals(raw, text("SELECT location FROM regions WHERE id = 1000"));
-        assertEquals(raw, text("SELECT welcomeSign FROM regions WHERE id = 1000"));
+        assertEquals(raw, text("SELECT location FROM lands WHERE id = 1000"));
+        assertEquals(raw, text("SELECT welcomeSign FROM lands WHERE id = 1000"));
 
         World world = Fixture.world(WORLD);
-        Homestead.REGION_CACHE.get(1000L).setLocation(new Location(world, 5, 6, 7));
+        Homestead.LAND_CACHE.get(1000L).setLocation(new Location(world, 5, 6, 7));
         database.exportFromCache();
-        assertTrue(text("SELECT location FROM regions WHERE id = 1000").contains(",5.0,6.0,7.0"));
+        assertTrue(text("SELECT location FROM lands WHERE id = 1000").contains(",5.0,6.0,7.0"));
 
         // Known as soon as the world is there, and gone when it is taken away.
-        assertEquals(raw, Homestead.REGION_CACHE.get(1000L).getWelcomeSign().serialize());
-        Homestead.REGION_CACHE.get(1000L).setWelcomeSign(null);
-        Homestead.REGION_CACHE.get(1000L).resetLocation();
+        assertEquals(raw, Homestead.LAND_CACHE.get(1000L).getWelcomeSign().serialize());
+        Homestead.LAND_CACHE.get(1000L).setWelcomeSign(null);
+        Homestead.LAND_CACHE.get(1000L).resetLocation();
         database.exportFromCache();
-        assertNull(text("SELECT location FROM regions WHERE id = 1000"));
-        assertNull(text("SELECT welcomeSign FROM regions WHERE id = 1000"));
+        assertNull(text("SELECT location FROM lands WHERE id = 1000"));
+        assertNull(text("SELECT welcomeSign FROM lands WHERE id = 1000"));
     }
 
     @Test
     void aHomeOfAnUnloadedWorldThatIsGivenUpDoesNotComeBack() throws Exception {
         String raw = WORLD + ",1.0,64.0,1.0,0.0,0.0";
-        sql("UPDATE regions SET location = '" + raw + "', welcomeSign = '" + raw + "' WHERE id = 1000");
+        sql("UPDATE lands SET location = '" + raw + "', welcomeSign = '" + raw + "' WHERE id = 1000");
         Database database = Database.open(this::database, null);
-        assertNull(Homestead.REGION_CACHE.get(1000L).getWelcomeSign());
-        Homestead.REGION_CACHE.get(1000L).setWelcomeSign(null);
-        for (RegionChunk chunk : List.copyOf(Homestead.CHUNK_CACHE.getAll())) Homestead.CHUNK_CACHE.remove(chunk.getUniqueId());
-        Homestead.REGION_INDEXED_CHUNK_CACHE.clear();
-        RegionChunk claim = new RegionChunk(9999, 1000, WORLD, 0, 0, 1, false);
-        Homestead.CHUNK_CACHE.putOrUpdate(claim);
-        Homestead.REGION_INDEXED_CHUNK_CACHE.add(claim);
+        assertNull(Homestead.LAND_CACHE.get(1000L).getWelcomeSign());
+        Homestead.LAND_CACHE.get(1000L).setWelcomeSign(null);
+        for (LandChunk chunk : List.copyOf(Homestead.LAND_CHUNK_CACHE.getAll())) Homestead.LAND_CHUNK_CACHE.remove(chunk.getUniqueId());
+        Homestead.LAND_INDEXED_CHUNK_CACHE.clear();
+        LandChunk claim = new LandChunk(9999, 1000, WORLD, 0, 0, 1, false);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(claim);
+        Homestead.LAND_INDEXED_CHUNK_CACHE.add(claim);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(claim);
         me.tayebyassine.homestead.managers.ChunkManager.removeRandomChunk(1000);
         database.exportFromCache();
-        assertNull(text("SELECT location FROM regions WHERE id = 1000"));
-        assertNull(text("SELECT welcomeSign FROM regions WHERE id = 1000"));
+        assertNull(text("SELECT location FROM lands WHERE id = 1000"));
+        assertNull(text("SELECT welcomeSign FROM lands WHERE id = 1000"));
     }
 
     @Test

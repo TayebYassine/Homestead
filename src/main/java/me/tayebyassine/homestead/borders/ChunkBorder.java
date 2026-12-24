@@ -8,8 +8,8 @@ import me.tayebyassine.homestead.borders.particles.ChunkParticlesSpawner;
 import me.tayebyassine.homestead.borders.particles.SelectedAreaParticlesSpawner;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -90,8 +90,8 @@ public final class ChunkBorder {
     public static void show(Player player) {
         if (player == null) return;
 
-        Region region = ChunkManager.getRegionOwnsTheChunk(player.getLocation().getChunk());
-        SubArea subArea = null;
+        Land region = ChunkManager.getRegionOwnsTheChunk(player.getLocation().getChunk());
+        SubsetArea subArea = null;
 
         if (region != null) {
             subArea = SubAreaManager.findSubAreaHasLocationInside(player.getLocation());
@@ -109,7 +109,7 @@ public final class ChunkBorder {
     }
 
     /* Shows the particles. */
-    private static void showParticles(Player player, Region region, SubArea subArea) {
+    private static void showParticles(Player player, Land region, SubsetArea subArea) {
         if (region == null) {
             new ChunkParticlesSpawner(player);
         } else if (subArea != null) {
@@ -120,7 +120,7 @@ public final class ChunkBorder {
     }
 
     /* Shows the blocks. */
-    private static void showBlocks(Player player, Region region, SubArea subArea) {
+    private static void showBlocks(Player player, Land region, SubsetArea subArea) {
         BorderBlockRenderer.removeAll(player);
 
         if (region != null) {
@@ -133,7 +133,7 @@ public final class ChunkBorder {
     }
 
     /* Shows the glow. */
-    private static void showGlow(Player player, Region region, SubArea subArea) {
+    private static void showGlow(Player player, Land region, SubsetArea subArea) {
         if (region == null) {
             new ChunkGlowSpawner(player);
         } else if (subArea != null) {

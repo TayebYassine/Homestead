@@ -8,8 +8,8 @@ import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -30,7 +30,7 @@ public final class MemberControlFlagsMenu {
     private static final String MENU_KEY = "region_member_control_flags";
 
     /* Creates the member control flags menu. */
-    public MemberControlFlagsMenu(Player player, Region region, RegionMember member) {
+    public MemberControlFlagsMenu(Player player, Land region, LandMember member) {
         List<ItemStack> items = new ArrayList<>();
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(ControlFlag.getFlags())) {
@@ -40,7 +40,7 @@ public final class MemberControlFlagsMenu {
 
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{playername}", member.getPlayerName()), 9 * 5)
                 .requires(() -> PlayerUtility.belongsToRegion(region, player)
-                        && Homestead.MEMBER_CACHE.get(member.getUniqueId()) == member)
+                        && Homestead.LAND_MEMBER_CACHE.get(member.getUniqueId()) == member)
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(items)
@@ -52,7 +52,7 @@ public final class MemberControlFlagsMenu {
     }
 
     /* Handles the flag click action. */
-    private void handleFlagClick(Player player, Region region, RegionMember member, PaginationMenu.ClickContext context) {
+    private void handleFlagClick(Player player, Land region, LandMember member, PaginationMenu.ClickContext context) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
             return;

@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LevelManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LevelsFile;
@@ -80,7 +80,7 @@ public final class EntityDeathListener implements Listener {
             return;
         }
 
-        Region region = TargetRegionSession.getRegion(killer);
+        Land region = TargetRegionSession.getLand(killer);
 
         if (region == null || !region.isOwner(killer)) {
             return;

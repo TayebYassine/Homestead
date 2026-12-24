@@ -7,9 +7,9 @@ import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.WarManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionBan;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandBan;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -62,8 +62,8 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
      * @param player the player
      * @return the result
      */
-    private static RegionBan findBan(Region region, Player player) {
-        RegionBan ban = BanManager.getBannedPlayer(region, player);
+    private static LandBan findBan(Land region, Player player) {
+        LandBan ban = BanManager.getBannedPlayer(region, player);
 
         return ban == null || PlayerUtility.isOperator(player) || player.hasPermission("homestead.admin.bypass.ban")
                 || region.isOwner(player)
@@ -71,7 +71,7 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
     }
 
     /* Tells the player that they are banned. */
-    private static void tellBan(Player player, Region region, RegionBan ban) {
+    private static void tellBan(Player player, Land region, LandBan ban) {
         long now = System.currentTimeMillis();
         Long last = BAN_TOLD.get(player.getUniqueId());
 
@@ -86,14 +86,14 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
      * The entry itself stays: what the region gave him is still taken back when he leaves.
      *
      * @param playerId the player id
-     * @param regionId the region id
+     * @param landId the region id
      */
-    public static void forget(UUID playerId, long regionId) {
-        REGION_ENTRY_MAP.replace(playerId, regionId, JUDGE_AGAIN);
+    public static void forget(UUID playerId, long landId) {
+        REGION_ENTRY_MAP.replace(playerId, landId, JUDGE_AGAIN);
     }
 
     /* Claims the chunk at the location. */
-    private static RegionChunk claimAt(Location location) {
+    private static LandChunk claimAt(Location location) {
         return ChunkManager.findChunk(location.getWorld().getUID(),
                 location.getBlockX() >> 4, location.getBlockZ() >> 4);
     }
@@ -114,7 +114,7 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
      * @param player the player
      * @param region the region
      */
-    private static void sendOut(Player player, Region region) {
+    private static void sendOut(Player player, Land region) {
         if (!LEAVING.add(player.getUniqueId())) {
             return;
         }
@@ -144,11 +144,11 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
     }
 
     /* Finds the spawn. */
-    private static Location findSpawn(World world, Region region) {
+    private static Location findSpawn(World world, Land region) {
         Location spawn = world.getSpawnLocation();
-        RegionChunk claim = claimAt(spawn);
+        LandChunk claim = claimAt(spawn);
 
-        return claim != null && claim.getRegionId() == region.getUniqueId()
+        return claim != null && claim.getLandId() == region.getUniqueId()
                 ? Bukkit.getWorlds().getFirst().getSpawnLocation() : spawn;
     }
 
@@ -209,8 +209,8 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
     /* Handles the entity mount event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityMount(EntityMountEvent event) {
-        RegionChunk claim = claimAt(event.getMount().getLocation());
-        Region region = claim == null ? null : claim.getRegion();
+        LandChunk claim = claimAt(event.getMount().getLocation());
+        Land region = claim == null ? null : claim.getLand();
 
         if (event.getEntity() instanceof Player player && region != null && findBan(region, player) != null) {
             event.setCancelled(true);
@@ -228,8 +228,8 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
     private boolean judge(Player player, Location location) {
         boolean isRegionInfoMessagesEnabled = Resources.<RegionsFile>get(ResourceType.Regions).isEnterExitRegionMessageEnabled();
 
-        RegionChunk claim = claimAt(location);
-        Region region = claim == null ? null : claim.getRegion();
+        LandChunk claim = claimAt(location);
+        Land region = claim == null ? null : claim.getLand();
 
         if (region != null) {
             // Player enters a region
@@ -240,7 +240,7 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
                 endClaimFly(player);
             }
 
-            RegionBan ban = findBan(region, player);
+            LandBan ban = findBan(region, player);
 
             if (ban != null) {
                 sendOut(player, region);
@@ -364,10 +364,10 @@ public final class PlayerRegionEnterAndExitListener implements Listener {
     public void onPlayerTeleport(PlayerTeleportEvent event) {
         if (event.getTo() == null) return;
 
-        RegionChunk from = claimAt(event.getFrom());
-        RegionChunk to = claimAt(event.getTo());
+        LandChunk from = claimAt(event.getFrom());
+        LandChunk to = claimAt(event.getTo());
 
-        if (from == null || to == null || from.getRegionId() != to.getRegionId()) {
+        if (from == null || to == null || from.getLandId() != to.getLandId()) {
             endClaimFly(event.getPlayer());
         }
     }

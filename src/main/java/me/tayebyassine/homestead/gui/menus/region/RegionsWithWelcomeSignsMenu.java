@@ -4,8 +4,8 @@ import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.RateManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.serialize.SeLocation;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.serialize.SeLocation;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.ListUtils;
 import me.tayebyassine.homestead.util.java.Placeholder;
@@ -25,7 +25,7 @@ import java.util.List;
 public final class RegionsWithWelcomeSignsMenu {
     private static final String MENU_KEY = "regions_with_welcome_signs";
 
-    private final List<Region> regions;
+    private final List<Land> regions;
 
     /* Creates the regions with welcome signs menu. */
     public RegionsWithWelcomeSignsMenu(Player player) {
@@ -47,7 +47,7 @@ public final class RegionsWithWelcomeSignsMenu {
     private void handleTeleport(Player player, PaginationMenu.ClickContext context) {
         if (context.index() >= regions.size()) return;
 
-        Region region = regions.get(context.index());
+        Land region = regions.get(context.index());
 
         if (!context.event().isLeftClick()) return;
 
@@ -75,7 +75,7 @@ public final class RegionsWithWelcomeSignsMenu {
     private List<ItemStack> getItems(Player player) {
         List<ItemStack> items = new ArrayList<>();
 
-        for (Region region : regions) {
+        for (Land region : regions) {
             items.add(MenuButtons.getButton(MENU_KEY, 0, new Placeholder()
                     .add("{region}", region.getName())
                     .add("{region-displayname}", region.getDisplayName())

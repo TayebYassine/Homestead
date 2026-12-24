@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandBuilder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.Chunk;
 import org.bukkit.command.CommandSender;
@@ -39,7 +39,7 @@ public final class ForceUnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        Region owningRegion = ChunkManager.getRegionOwnsTheChunk(chunk);
+        Land owningRegion = ChunkManager.getRegionOwnsTheChunk(chunk);
 
         if (owningRegion == null) {
             Messages.send(player, "commands.op_forceunclaim.1");

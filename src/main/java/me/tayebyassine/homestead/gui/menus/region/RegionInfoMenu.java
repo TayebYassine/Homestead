@@ -5,7 +5,7 @@ import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.RateManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.RegionManager.RegionSorting;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import org.bukkit.entity.Player;
@@ -20,7 +20,7 @@ public final class RegionInfoMenu {
     private static final String MENU_KEY = "region_info";
 
     /* Creates the region info menu. */
-    public RegionInfoMenu(Player player, Region region, Runnable backButton) {
+    public RegionInfoMenu(Player player, Land region, Runnable backButton) {
         Placeholder placeholder = new Placeholder()
                 .add("{region}", region.getName())
                 .add("{region-createdat}", Formatter.getDate(region.getCreatedAt()))
@@ -45,7 +45,7 @@ public final class RegionInfoMenu {
     }
 
     /* Handles the rating click. */
-    private static BiConsumer<Player, InventoryClickEvent> handleRating(Player player, Region region, Runnable backButton) {
+    private static BiConsumer<Player, InventoryClickEvent> handleRating(Player player, Land region, Runnable backButton) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();
@@ -58,7 +58,7 @@ public final class RegionInfoMenu {
     }
 
     /* Returns to the previous menu. */
-    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region, Runnable backButton) {
+    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Land region, Runnable backButton) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();

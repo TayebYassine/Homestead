@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.listeners.util;
 
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.Chunk;
 import org.bukkit.entity.CopperGolem;
 
@@ -25,7 +25,7 @@ public final class CopperGolemTracker {
         Chunk spawnChunk = golem.getLocation().getChunk();
 
         if (ChunkManager.isChunkClaimed(spawnChunk)) {
-            Region region = ChunkManager.getRegionOwnsTheChunk(spawnChunk);
+            Land region = ChunkManager.getRegionOwnsTheChunk(spawnChunk);
             if (region != null) {
                 GOLEM_SPAWN_REGION.put(golem.getUniqueId(), region.getUniqueId());
             } else {
@@ -43,9 +43,9 @@ public final class CopperGolemTracker {
             recordSpawnRegion(golem);
         }
 
-        Long regionId = GOLEM_SPAWN_REGION.get(golem.getUniqueId());
+        Long landId = GOLEM_SPAWN_REGION.get(golem.getUniqueId());
 
-        return regionId == null || regionId.equals(NO_REGION) ? null : regionId;
+        return landId == null || landId.equals(NO_REGION) ? null : landId;
     }
 
     /* Stops tracking the golem. */

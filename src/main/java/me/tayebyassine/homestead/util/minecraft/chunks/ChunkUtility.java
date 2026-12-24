@@ -1,8 +1,8 @@
 package me.tayebyassine.homestead.util.minecraft.chunks;
 
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.RegionChunk;
-import me.tayebyassine.homestead.models.serialize.SeBlock;
+import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -115,7 +115,7 @@ public final class ChunkUtility {
      * @param chunk the chunk
      * @return the location
      */
-    public static Location getLocation(Player player, RegionChunk chunk) {
+    public static Location getLocation(Player player, LandChunk chunk) {
         if (chunk == null) return null;
         return getLocation(player, chunk.toBukkit());
     }
@@ -126,7 +126,7 @@ public final class ChunkUtility {
      * @param chunk the chunk
      * @return the location without yaw pitch
      */
-    public static Location getLocationWithoutYawPitch(RegionChunk chunk) {
+    public static Location getLocationWithoutYawPitch(LandChunk chunk) {
         return getLocationWithoutYawPitch(chunk.toBukkit());
     }
 

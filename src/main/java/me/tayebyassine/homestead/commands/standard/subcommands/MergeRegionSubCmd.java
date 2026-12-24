@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.WarManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.sessions.MergeRegionRequest;
 import me.tayebyassine.homestead.sessions.TargetRegionSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -37,7 +37,7 @@ public final class MergeRegionSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             Messages.send(player, "commands.merge.0");
@@ -49,7 +49,7 @@ public final class MergeRegionSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Region targetRegion = RegionManager.findRegion(args[0]);
+        Land targetRegion = RegionManager.findRegion(args[0]);
 
         if (targetRegion == null) {
             Messages.send(player, "commands.merge.2", args[0]);

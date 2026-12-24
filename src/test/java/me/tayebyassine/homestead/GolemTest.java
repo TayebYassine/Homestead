@@ -1,8 +1,8 @@
 package me.tayebyassine.homestead;
 
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -33,13 +33,13 @@ class GolemTest {
         assertDoesNotThrow(() -> CopperGolemTracker.recordSpawnRegion(golem));
         assertNull(CopperGolemTracker.getSpawnRegionId(golem));
 
-        RegionChunk claimed = new RegionChunk(30, 10, worldId, 0, 0, 1, false);
-        Homestead.CHUNK_CACHE.putOrUpdate(claimed);
+        LandChunk claimed = new LandChunk(30, 10, worldId, 0, 0, 1, false);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(claimed);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(claimed);
         assertDoesNotThrow(() -> CopperGolemTracker.recordSpawnRegion(golem));
         assertNull(CopperGolemTracker.getSpawnRegionId(golem));
 
-        Homestead.REGION_CACHE.putOrUpdate(new Region(10, "a", new UUID(1, 1), 1));
+        Homestead.LAND_CACHE.putOrUpdate(new Land(10, "a", new UUID(1, 1), 1));
         CopperGolemTracker.recordSpawnRegion(golem);
         assertEquals(10L, CopperGolemTracker.getSpawnRegionId(golem));
 

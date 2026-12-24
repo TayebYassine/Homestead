@@ -26,7 +26,7 @@ public final class StorageMenu implements Listener {
 
     private final Homestead plugin;
     private final Player player;
-    private final long regionId;
+    private final long landId;
     private final String title;
     private final SharedStorage storage;
     private final Inventory inventory;
@@ -40,22 +40,22 @@ public final class StorageMenu implements Listener {
      * Creates and open a new storage menu for the given player.
      *
      * @param player the player
-     * @param regionId the region id
+     * @param landId the region id
      * @param title the title
      * @param size the size
      */
-    public StorageMenu(Player player, long regionId, String title, int size) {
+    public StorageMenu(Player player, long landId, String title, int size) {
         this.plugin = Homestead.getInstance();
         this.player = player;
-        this.regionId = regionId;
+        this.landId = landId;
         this.title = title;
-        this.storage = StorageManager.getStorage(regionId);
+        this.storage = StorageManager.getStorage(landId);
         this.inventory = Bukkit.createInventory(null, size, ColorTranslator.translate(title));
         this.callbacks = new HashMap<>();
         this.valid = true;
 
         refreshDisplay();
-        StorageManager.registerMenu(regionId, this);
+        StorageManager.registerMenu(landId, this);
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
 
@@ -73,8 +73,8 @@ public final class StorageMenu implements Listener {
      *
      * @return the region id
      */
-    public long getRegionId() {
-        return regionId;
+    public long getLandId() {
+        return landId;
     }
 
     /**
@@ -132,7 +132,7 @@ public final class StorageMenu implements Listener {
     public void forceClose() {
         if (!valid) return;
         valid = false;
-        StorageManager.unregisterMenu(regionId, this);
+        StorageManager.unregisterMenu(landId, this);
         HandlerList.unregisterAll(this);
         unregisterPassthrough();
 
@@ -216,7 +216,7 @@ public final class StorageMenu implements Listener {
             int amount = entry.getValue().getAmount() - (before == null ? 0 : before.getAmount());
 
             refused += amount - storage.put(slot, entry.getValue(), amount);
-            StorageManager.updateSlot(regionId, slot);
+            StorageManager.updateSlot(landId, slot);
         }
 
         if (refused > 0) {
@@ -225,7 +225,7 @@ public final class StorageMenu implements Listener {
             event.setCursor(cursor);
         }
 
-        StorageManager.saveStorage(regionId);
+        StorageManager.saveStorage(landId);
         plugin.runPlayerTask(player, () -> {
             refreshDisplay();
             player.updateInventory();
@@ -329,8 +329,8 @@ public final class StorageMenu implements Listener {
         }
 
         refreshSlot(slot);
-        StorageManager.updateSlot(regionId, slot);
-        StorageManager.saveStorage(regionId);
+        StorageManager.updateSlot(landId, slot);
+        StorageManager.saveStorage(landId);
     }
 
     /**
@@ -368,12 +368,12 @@ public final class StorageMenu implements Listener {
 
                 remaining.setAmount(remaining.getAmount() - added);
                 refreshSlot(i);
-                StorageManager.updateSlot(regionId, i);
+                StorageManager.updateSlot(landId, i);
             }
         }
 
         player.getInventory().setItem(event.getSlot(), remaining.getAmount() > 0 ? remaining : null);
-        StorageManager.saveStorage(regionId);
+        StorageManager.saveStorage(landId);
     }
 
     /**
@@ -393,8 +393,8 @@ public final class StorageMenu implements Listener {
     private void cleanup() {
         if (!valid) return;
         valid = false;
-        StorageManager.saveStorage(regionId);
-        StorageManager.unregisterMenu(regionId, this);
+        StorageManager.saveStorage(landId);
+        StorageManager.unregisterMenu(landId, this);
         HandlerList.unregisterAll(this);
         unregisterPassthrough();
     }

@@ -6,8 +6,8 @@ import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.util.RegionProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -30,18 +30,18 @@ public abstract class ProtectionHandler {
      * @return the claim, or {@code null} for unclaimed land
      * @param block the block
      */
-    protected static RegionChunk land(Block block) {
+    protected static LandChunk land(Block block) {
         return ChunkManager.findChunk(block.getWorld().getUID(), block.getX() >> 4, block.getZ() >> 4);
     }
 
     /* Returns the claim at the location, without loading the chunk. */
-    protected static RegionChunk land(Location location) {
+    protected static LandChunk land(Location location) {
         return ChunkManager.findChunk(location.getWorld().getUID(),
                 location.getBlockX() >> 4, location.getBlockZ() >> 4);
     }
 
     /* Returns the claim at the block coordinates. */
-    protected static RegionChunk land(World world, int x, int z) {
+    protected static LandChunk land(World world, int x, int z) {
         return ChunkManager.findChunk(world.getUID(), x >> 4, z >> 4);
     }
 
@@ -53,14 +53,14 @@ public abstract class ProtectionHandler {
      * @param b the b
      * @return the result
      */
-    protected static boolean sameLand(RegionChunk a, RegionChunk b) {
+    protected static boolean sameLand(LandChunk a, LandChunk b) {
         if (a == null || b == null) return a == b;
 
-        Region regionA = a.getRegion();
+        Land regionA = a.getLand();
         if (regionA == null) return false;
-        if (a.getRegionId() == b.getRegionId()) return true;
+        if (a.getLandId() == b.getLandId()) return true;
 
-        Region regionB = b.getRegion();
+        Land regionB = b.getLand();
         return regionB != null && regionA.getOwnerId() != null
                 && regionA.getOwnerId().equals(regionB.getOwnerId());
     }
@@ -73,10 +73,10 @@ public abstract class ProtectionHandler {
      * @param flag the flag
      * @return the result
      */
-    protected static boolean mayReach(RegionChunk from, RegionChunk to, WorldFlag flag) {
+    protected static boolean mayReach(LandChunk from, LandChunk to, WorldFlag flag) {
         if (to == null) return true;
 
-        Region region = to.getRegion();
+        Land region = to.getLand();
         if (region == null) return false;
 
         return sameLand(from, to) || region.isWorldFlagSet(flag);
@@ -89,12 +89,12 @@ public abstract class ProtectionHandler {
      * @param source the source
      * @param flag the flag
      */
-    protected static void keepClaimedBlocks(List<Block> blocks, RegionChunk source, WorldFlag flag) {
+    protected static void keepClaimedBlocks(List<Block> blocks, LandChunk source, WorldFlag flag) {
         blocks.removeIf(block -> {
-            RegionChunk land = land(block);
+            LandChunk land = land(block);
             if (land == null) return false;
 
-            Region region = land.getRegion();
+            Land region = land.getLand();
             return region == null || !region.isWorldFlagSet(flag) || !sameLand(source, land);
         });
     }
@@ -175,7 +175,7 @@ public abstract class ProtectionHandler {
     /* Checks the world flag. */
     protected void checkWorldFlag(Chunk chunk, WorldFlag flag, Runnable deny) {
         if (ChunkManager.isChunkClaimed(chunk)) {
-            Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
+            Land region = ChunkManager.getRegionOwnsTheChunk(chunk);
 
             if ((region == null || !region.isWorldFlagSet(flag))) {
                 deny.run();
@@ -209,9 +209,9 @@ public abstract class ProtectionHandler {
      * @param deny the deny
      */
     protected void checkClaimedWorldFlag(Location location, WorldFlag flag, Runnable deny) {
-        RegionChunk land = land(location);
+        LandChunk land = land(location);
 
-        if (land != null && (land.getRegion() == null || !land.getRegion().isWorldFlagSet(flag))) {
+        if (land != null && (land.getLand() == null || !land.getLand().isWorldFlagSet(flag))) {
             deny.run();
         }
     }

@@ -12,8 +12,8 @@ import de.bluecolored.bluemap.api.math.Shape;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -56,16 +56,16 @@ public final class BlueMapAPI extends AbstractMapIntegration {
     @Override
     public void update() {
         clearAllMarkers();
-        for (Region region : RegionManager.getAll()) {
+        for (Land region : RegionManager.getAll()) {
             addRegionMarker(region);
         }
     }
 
     /* Adds the region marker. */
-    public void addRegionMarker(Region region) {
+    public void addRegionMarker(Land region) {
         if (region == null || region.getOwner() == null) return;
 
-        List<RegionChunk> chunks = ChunkManager.getChunksOfRegion(region);
+        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
         if (chunks.isEmpty()) return;
 
         World world = resolveRegionWorld(region);
@@ -105,7 +105,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
     }
 
     /* Adds the area markers. */
-    private void addAreaMarkers(MarkerSet markerSet, Region region, List<RegionChunk> chunks,
+    private void addAreaMarkers(MarkerSet markerSet, Land region, List<LandChunk> chunks,
                                 World world, String label, String hoverText, int chunkColor) {
 
         Vector2i[] coords = chunks.stream()
@@ -169,7 +169,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
     }
 
     /* Adds the home marker. */
-    private void addHomeMarker(World world, MarkerSet markerSet, Region region, String hoverText) {
+    private void addHomeMarker(World world, MarkerSet markerSet, Land region, String hoverText) {
         if (region.getLocation() == null) return;
 
         Location loc = region.getLocation().toBukkit();

@@ -13,8 +13,8 @@ import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.MenusFile;
@@ -42,10 +42,10 @@ import java.util.Objects;
 public final class ClaimedChunksMenu {
     private static final String MENU_KEY = "region_claimed_chunks";
 
-    private List<RegionChunk> chunks;
+    private List<LandChunk> chunks;
 
     /* Creates the claimed chunks menu. */
-    public ClaimedChunksMenu(Player player, Region region) {
+    public ClaimedChunksMenu(Player player, Land region) {
         this.chunks = ChunkManager.getChunksOfRegion(region);
 
         PaginationMenu.builder(MENU_KEY, 9 * 5)
@@ -63,12 +63,12 @@ public final class ClaimedChunksMenu {
     }
 
     /* Checks whether the chunk is still claimed. */
-    private static boolean isStillClaimed(Region region, RegionChunk chunk) {
-        return Homestead.CHUNK_CACHE.get(chunk.getUniqueId()) == chunk && chunk.getRegionId() == region.getUniqueId();
+    private static boolean isStillClaimed(Land region, LandChunk chunk) {
+        return Homestead.LAND_CHUNK_CACHE.get(chunk.getUniqueId()) == chunk && chunk.getLandId() == region.getUniqueId();
     }
 
     /* Handles the chunk click action. */
-    private void handleChunkClick(Player player, Region region, PaginationMenu.ClickContext context) {
+    private void handleChunkClick(Player player, Land region, PaginationMenu.ClickContext context) {
         if (context.index() >= chunks.size()) return;
 
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
@@ -76,7 +76,7 @@ public final class ClaimedChunksMenu {
             return;
         }
 
-        RegionChunk chunk = chunks.get(context.index());
+        LandChunk chunk = chunks.get(context.index());
 
         if (!isStillClaimed(region, chunk)) {
             chunks = ChunkManager.getChunksOfRegion(region);
@@ -94,7 +94,7 @@ public final class ClaimedChunksMenu {
     }
 
     /* Handles the teleport action. */
-    private void handleTeleport(Player player, Region region, RegionChunk chunk) {
+    private void handleTeleport(Player player, Land region, LandChunk chunk) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
             return;
@@ -120,7 +120,7 @@ public final class ClaimedChunksMenu {
     }
 
     /* Handles the toggle force load action. */
-    private void handleToggleForceLoad(Player player, Region region, RegionChunk chunk, PaginationMenu.ClickContext context) {
+    private void handleToggleForceLoad(Player player, Land region, LandChunk chunk, PaginationMenu.ClickContext context) {
         if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
@@ -133,7 +133,7 @@ public final class ClaimedChunksMenu {
         }
 
         int totalForcedLoadedChunks = ChunkManager.getChunksOfRegion(region).stream()
-                .filter(RegionChunk::isForceLoaded).toList().size();
+                .filter(LandChunk::isForceLoaded).toList().size();
         int maxForceLoadedChunks = Limits.getRegionLimit(region, Limits.LimitType.MAX_FORCE_LOADED_CHUNKS);
 
         if (totalForcedLoadedChunks >= maxForceLoadedChunks && !chunk.isForceLoaded()) {
@@ -167,7 +167,7 @@ public final class ClaimedChunksMenu {
     }
 
     /* Handles the unclaim action. */
-    private void handleUnclaim(Player player, Region region, RegionChunk chunk, PaginationMenu.ClickContext context) {
+    private void handleUnclaim(Player player, Land region, LandChunk chunk, PaginationMenu.ClickContext context) {
         if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_CHUNK_UNCLAIM)) {
             Cooldown.sendCooldownMessage(player);
             return;
@@ -223,11 +223,11 @@ public final class ClaimedChunksMenu {
     }
 
     /* Returns the menu items. */
-    private List<ItemStack> getItems(Player player, Region region) {
+    private List<ItemStack> getItems(Player player, Land region) {
         List<ItemStack> items = new ArrayList<>();
 
         for (int i = 0; i < chunks.size(); i++) {
-            RegionChunk chunk = chunks.get(i);
+            LandChunk chunk = chunks.get(i);
 
             Placeholder placeholder = new Placeholder()
                     .add("{region}", region.getName())

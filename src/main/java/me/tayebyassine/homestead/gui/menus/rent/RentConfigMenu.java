@@ -11,10 +11,10 @@ import me.tayebyassine.homestead.gui.menus.region.SelectedRegionMainMenu;
 import me.tayebyassine.homestead.gui.menus.subarea.SubAreaMenu;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.SubArea;
-import me.tayebyassine.homestead.models.serialize.SeNoticeToVacate;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.SubsetArea;
+import me.tayebyassine.homestead.database.models.serialize.SeNoticeToVacate;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
@@ -39,7 +39,7 @@ public final class RentConfigMenu {
     private static final String MENU_KEY = "rent_config";
 
     /* Creates the rent config menu. */
-    public RentConfigMenu(Player player, Region region, SubArea subArea) {
+    public RentConfigMenu(Player player, Land region, SubsetArea subArea) {
         RegionsFile regionsConfig = Resources.get(ResourceType.Regions);
         boolean isRentEnabled = Homestead.VAULT.isEconomyReady() && regionsConfig.isRentingEnabled();
 
@@ -83,7 +83,7 @@ public final class RentConfigMenu {
     }
 
     /* Handles the price action. */
-    private static BiConsumer<Player, InventoryClickEvent> handlePrice(Player player, Region region, SubArea subArea, Placeholder placeholder) {
+    private static BiConsumer<Player, InventoryClickEvent> handlePrice(Player player, Land region, SubsetArea subArea, Placeholder placeholder) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
 
@@ -119,7 +119,7 @@ public final class RentConfigMenu {
     }
 
     /* Handles the duration action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleDuration(Player player, Region region, SubArea subArea, Placeholder placeholder) {
+    private static BiConsumer<Player, InventoryClickEvent> handleDuration(Player player, Land region, SubsetArea subArea, Placeholder placeholder) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
 
@@ -170,7 +170,7 @@ public final class RentConfigMenu {
     }
 
     /* Handles the security deposit action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleSecurityDeposit(Player player, Region region, SubArea subArea, Placeholder placeholder) {
+    private static BiConsumer<Player, InventoryClickEvent> handleSecurityDeposit(Player player, Land region, SubsetArea subArea, Placeholder placeholder) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
 
@@ -206,7 +206,7 @@ public final class RentConfigMenu {
     }
 
     /* Handles the notice to vacate action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleNoticeToVacate(Player player, Region region, SubArea subArea) {
+    private static BiConsumer<Player, InventoryClickEvent> handleNoticeToVacate(Player player, Land region, SubsetArea subArea) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
 
@@ -272,7 +272,7 @@ public final class RentConfigMenu {
     }
 
     /* Handles the cancel rent action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleCancelRent(Player player, Region region, SubArea subArea) {
+    private static BiConsumer<Player, InventoryClickEvent> handleCancelRent(Player player, Land region, SubsetArea subArea) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
 
@@ -306,7 +306,7 @@ public final class RentConfigMenu {
     }
 
     /* Handles the end rent action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleEndRent(Player player, Region region, SubArea subArea) {
+    private static BiConsumer<Player, InventoryClickEvent> handleEndRent(Player player, Land region, SubsetArea subArea) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
 
@@ -340,7 +340,7 @@ public final class RentConfigMenu {
     }
 
     /* Handles the set permanent action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleSetPermanent(Player player, Region region, SubArea subArea) {
+    private static BiConsumer<Player, InventoryClickEvent> handleSetPermanent(Player player, Land region, SubsetArea subArea) {
         return (_player, event) -> {
             if (!checkValid(player, region, subArea) || !event.isLeftClick()) return;
 
@@ -372,7 +372,7 @@ public final class RentConfigMenu {
     }
 
     /* Returns to the previous menu. */
-    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Region region, SubArea subArea) {
+    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Land region, SubsetArea subArea) {
         return (_player, event) -> {
             if (checkValid(player, region, subArea) && event.isLeftClick()) {
                 if (subArea != null) {
@@ -431,7 +431,7 @@ public final class RentConfigMenu {
     }
 
     /* Checks whether the price is valid. */
-    private static boolean checkValid(Player player, Region region, SubArea subArea) {
+    private static boolean checkValid(Player player, Land region, SubsetArea subArea) {
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
             player.closeInventory();
             return false;

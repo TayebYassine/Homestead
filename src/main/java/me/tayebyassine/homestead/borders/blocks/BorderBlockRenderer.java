@@ -3,8 +3,8 @@ package me.tayebyassine.homestead.borders.blocks;
 import com.google.common.collect.Sets;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -31,7 +31,7 @@ public final class BorderBlockRenderer {
      * @param player the player
      * @param region the region
      */
-    public static void show(Player player, Region region) {
+    public static void show(Player player, Land region) {
         if (player == null || region == null) {
             throw new IllegalArgumentException("Player and region must not be null");
         }
@@ -42,7 +42,7 @@ public final class BorderBlockRenderer {
         World world = player.getWorld();
         Material borderMat = ChunkBorder.getBlockType();
 
-        for (RegionChunk sc : ChunkManager.getChunksOfRegion(region)) {
+        for (LandChunk sc : ChunkManager.getChunksOfRegion(region)) {
             if (!world.getUID().equals(sc.getWorldId())) continue;
 
             int cx = sc.getX();
@@ -86,17 +86,17 @@ public final class BorderBlockRenderer {
      *
      * @param region the region
      */
-    public static void removeRegion(Region region) {
+    public static void removeRegion(Land region) {
         removeRegion(region.getUniqueId());
     }
 
     /**
      * Removes all fake border blocks for a specific region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      */
-    public static void removeRegion(long regionId) {
-        Set<FakeBorderRegistry.FakeBorderBlock> blocks = FakeBorderRegistry.removeRegion(regionId);
+    public static void removeRegion(long landId) {
+        Set<FakeBorderRegistry.FakeBorderBlock> blocks = FakeBorderRegistry.removeRegion(landId);
         blocks.forEach(b -> {
             Player viewer = Bukkit.getPlayer(b.viewerId());
             if (viewer != null && viewer.isOnline()) {
@@ -114,7 +114,7 @@ public final class BorderBlockRenderer {
      * @param cz the cz
      * @return the result
      */
-    private static boolean isChunkNotInRegion(Region region, World world, int cx, int cz) {
+    private static boolean isChunkNotInRegion(Land region, World world, int cx, int cz) {
         return !ChunkManager.isChunkClaimedByRegion(
                 region.getUniqueId(),
                 ChunkManager.getFromLocation(world, cx, cz)
@@ -136,7 +136,7 @@ public final class BorderBlockRenderer {
     private static void addBorderColumn(
             Set<FakeBorderRegistry.FakeBorderBlock> batch,
             Player player,
-            Region region,
+            Land region,
             World world,
             int cx, int cz,
             Direction dir,

@@ -199,7 +199,7 @@ class CooldownTest extends LandFixture {
             assertTrue(ChunkManager.isChunkClaimedByRegion(12, chunk(FREE)));
 
             said.clear();
-            Homestead.REGION_INDEXED_CHUNK_CACHE.add(ChunkManager.findChunk(chunk(OWN)));
+            Homestead.LAND_INDEXED_CHUNK_CACHE.add(ChunkManager.findChunk(chunk(OWN)));
             Mockito.when(owner.getLocation()).thenAnswer(call -> at(FREE2));
             Mockito.when(config.isAdjacentChunksRuleEnabled()).thenReturn(true);
             listener.onPlayerMove(move);

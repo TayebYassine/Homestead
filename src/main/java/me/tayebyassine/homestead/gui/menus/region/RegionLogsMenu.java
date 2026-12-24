@@ -6,8 +6,8 @@ import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionLog;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.AuditLogs;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -25,12 +25,12 @@ import java.util.function.BiConsumer;
  * Paginated region activity log viewer.
  */
 public final class RegionLogsMenu {
-    private static final String MENU_KEY = "region_logs";
+    private static final String MENU_KEY = "audit_logs";
 
-    private List<RegionLog> logs;
+    private List<AuditLogs> logs;
 
     /* Creates the region logs menu. */
-    public RegionLogsMenu(Player player, Region region) {
+    public RegionLogsMenu(Player player, Land region) {
         this.logs = LogManager.getLogs(region);
 
         PaginationMenu.builder(MENU_KEY, 9 * 5)
@@ -48,7 +48,7 @@ public final class RegionLogsMenu {
     }
 
     /* Handles the mark all read action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleMarkAllRead(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleMarkAllRead(Player player, Land region) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 
@@ -75,7 +75,7 @@ public final class RegionLogsMenu {
     }
 
     /* Handles the delete all action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleDeleteAll(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleDeleteAll(Player player, Land region) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 
@@ -104,7 +104,7 @@ public final class RegionLogsMenu {
     }
 
     /* Handles the log click action. */
-    private void handleLogClick(Player player, Region region, PaginationMenu.ClickContext context) {
+    private void handleLogClick(Player player, Land region, PaginationMenu.ClickContext context) {
         if (context.index() >= logs.size()) return;
 
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
@@ -117,7 +117,7 @@ public final class RegionLogsMenu {
             return;
         }
 
-        RegionLog log = logs.get(context.index());
+        AuditLogs log = logs.get(context.index());
 
         if (context.event().isLeftClick()) {
             log.setRead(true);
@@ -128,7 +128,7 @@ public final class RegionLogsMenu {
     }
 
     /* Handles the delete log action. */
-    private void handleDeleteLog(Player player, Region region, RegionLog log, PaginationMenu.ClickContext context) {
+    private void handleDeleteLog(Player player, Land region, AuditLogs log, PaginationMenu.ClickContext context) {
         if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             return;
@@ -144,17 +144,17 @@ public final class RegionLogsMenu {
     }
 
     /* Refreshes the logs. */
-    private void refreshLogs(Player player, Region region, PaginationMenu.ClickContext context) {
+    private void refreshLogs(Player player, Land region, PaginationMenu.ClickContext context) {
         logs = LogManager.getLogs(region);
         context.instance().setItems(getItems(player, region));
     }
 
     /* Returns the menu items. */
-    private List<ItemStack> getItems(Player player, Region region) {
+    private List<ItemStack> getItems(Player player, Land region) {
         List<ItemStack> items = new ArrayList<>();
 
         for (int i = 0; i < logs.size(); i++) {
-            RegionLog log = logs.get(i);
+            AuditLogs log = logs.get(i);
 
             Placeholder placeholder = new Placeholder()
                     .add("{region}", region.getName())

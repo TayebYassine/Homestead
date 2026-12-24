@@ -1,11 +1,12 @@
 package me.tayebyassine.homestead;
 
 import me.tayebyassine.homestead.commands.standard.subcommands.FlySubCmd;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
 import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.models.War;
+import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -21,9 +22,9 @@ import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 
 import me.tayebyassine.homestead.listeners.protection.PlayerActionHandler;
-import me.tayebyassine.homestead.models.RegionMember;
-import me.tayebyassine.homestead.models.SubArea;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.SubsetArea;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import org.bukkit.Chunk;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Cow;
@@ -154,8 +155,8 @@ class EntryTest extends LandFixture {
         UUID fighter = stranger.getUniqueId();
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(fighter)).thenReturn(stranger);
         War war = new War("war");
-        war.addRegionId(10);
-        war.addRegionId(12);
+        war.addLandId(10);
+        war.addLandId(12);
         Homestead.WAR_CACHE.putOrUpdate(war);
         assertTrue(step(stranger, OWN), "he fights in this war");
         BanManager.banPlayer(10, visitor, "reason");
@@ -184,8 +185,8 @@ class EntryTest extends LandFixture {
         for (int x = -30; x <= 30; x++) {
             for (int z = -30; z <= 30; z++) {
                 if (me.tayebyassine.homestead.managers.ChunkManager.findChunk(WORLD, x, z) != null) continue;
-                me.tayebyassine.homestead.models.RegionChunk row = new me.tayebyassine.homestead.models.RegionChunk(id++, 10, WORLD, x, z, 1, false);
-                Homestead.CHUNK_CACHE.putOrUpdate(row);
+                LandChunk row = new LandChunk(id++, 10, WORLD, x, z, 1, false);
+                Homestead.LAND_CHUNK_CACHE.putOrUpdate(row);
                 Homestead.POSITION_INDEXED_CHUNK_CACHE.add(row);
             }
         }
@@ -398,8 +399,8 @@ class EntryTest extends LandFixture {
         assertFalse(region.endRent(), "ended already");
         region.setRent(new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5));
         judgedAgain(() -> region.setRent(null));
-        SubArea area = new SubArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
-        Homestead.SUBAREA_CACHE.putOrUpdate(area);
+        SubsetArea area = new SubsetArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
+        Homestead.SUBSET_AREA_CACHE.putOrUpdate(area);
         judgedAgain(() -> area.setRent(new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5)));
         judgedAgain(() -> assertTrue(area.endRent()));
         assertFalse(area.endRent());
@@ -415,11 +416,11 @@ class EntryTest extends LandFixture {
         judgedAgain(() -> MemberManager.removeAllMembersOfRegion(10));
         member(stranger, 10).setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
         judgedAgain(() -> MemberManager.removeAllMembersOfPlayer(stranger));
-        SubArea area = new SubArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
-        Homestead.SUBAREA_CACHE.putOrUpdate(area);
+        SubsetArea area = new SubsetArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
+        Homestead.SUBSET_AREA_CACHE.putOrUpdate(area);
         judgedAgain(() -> {
-            Homestead.MEMBER_CACHE.putOrUpdate(new RegionMember(77, stranger.getUniqueId(),
-                    RegionMember.LinkageType.SUBAREA, 50, 0, 0, 0, 1));
+            Homestead.LAND_MEMBER_CACHE.putOrUpdate(new LandMember(77, stranger.getUniqueId(),
+                    LandMember.LinkageType.SUBSET_AREA, 50, 0, 0, 0, 1));
             MemberManager.removeAllMembersOfSubArea(50);
         });
         judgedAgain(() -> BanManager.banPlayer(10, stranger, "reason"));

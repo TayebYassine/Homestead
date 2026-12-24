@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.managers.WarManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -19,7 +19,7 @@ public final class RegionUpkeep {
     }
 
     /**
-     * Trigger event for: Region Upkeep.
+     * Trigger event for: Land Upkeep.
      */
     public static void trigger() {
         RegionPass.run(RegionUpkeep::pass);
@@ -27,7 +27,7 @@ public final class RegionUpkeep {
 
     /* Runs one pass over all regions. */
     private static void pass() {
-        for (Region region : RegionManager.getAll()) {
+        for (Land region : RegionManager.getAll()) {
             if (!Database.acceptsChanges()) {
                 return;
             }

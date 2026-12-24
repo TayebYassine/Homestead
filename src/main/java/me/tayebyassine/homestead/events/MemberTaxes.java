@@ -4,8 +4,8 @@ import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionMember;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandMember;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -30,7 +30,7 @@ public final class MemberTaxes {
 
     /* Runs one pass over all members. */
     private static void pass() {
-        for (Region region : RegionManager.getAll()) {
+        for (Land region : RegionManager.getAll()) {
             if (!Database.acceptsChanges()) {
                 return;
             }
@@ -41,7 +41,7 @@ public final class MemberTaxes {
                 continue;
             }
 
-            for (RegionMember member : MemberManager.getMembersOfRegion(region)) {
+            for (LandMember member : MemberManager.getMembersOfRegion(region)) {
                 if (member.getTaxesAt() == 0) {
                     member.setTaxesAt(TaxesUtility.getNewTaxesAt());
 

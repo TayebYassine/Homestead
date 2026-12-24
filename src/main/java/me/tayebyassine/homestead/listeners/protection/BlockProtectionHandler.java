@@ -2,8 +2,8 @@ package me.tayebyassine.homestead.listeners.protection;
 
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -40,9 +40,9 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
      * @param blocks the blocks
      * @param source the source
      */
-    private static void keepInSameLand(List<BlockState> blocks, RegionChunk source) {
+    private static void keepInSameLand(List<BlockState> blocks, LandChunk source) {
         blocks.removeIf(state -> {
-            RegionChunk land = land(state.getBlock());
+            LandChunk land = land(state.getBlock());
             return land != null && !sameLand(source, land);
         });
     }
@@ -125,7 +125,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
         checkWorldFlag(chunk, flag, cancel);
 
-        RegionChunk land = land(event.getBlock());
+        LandChunk land = land(event.getBlock());
 
         // The coordinates of the source, and nothing else of it.
         if (land != null && !sameLand(land(event.getSource()), land)) {
@@ -221,7 +221,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onFallingBlockLand(EntityChangeBlockEvent event) {
         Location start = event.getEntity() instanceof FallingBlock ? origin(event.getEntity()) : null;
-        RegionChunk land = land(event.getBlock());
+        LandChunk land = land(event.getBlock());
 
         if (start == null || start.getWorld() == null || land == null) {
             return;
@@ -242,14 +242,14 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
             return;
         }
 
-        RegionChunk source = land(from);
-        RegionChunk target = land(to);
+        LandChunk source = land(from);
+        LandChunk target = land(to);
 
         if (sameLand(source, target)) {
             return;
         }
 
-        Region region = source == null ? null : source.getRegion();
+        Land region = source == null ? null : source.getLand();
 
         if (!mayReach(source, target, WorldFlag.LIQUID_FLOW)
                 || region != null && !region.isWorldFlagSet(WorldFlag.LIQUID_FLOW)) {
@@ -286,7 +286,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
      * @return the result
      */
     private boolean canPistonMoveBlocks(Block piston, List<Block> blocks, BlockFace direction) {
-        RegionChunk source = land(piston);
+        LandChunk source = land(piston);
 
         for (Block block : blocks) {
             if (!mayReach(source, land(block), WorldFlag.WILDERNESS_PISTONS)
@@ -322,7 +322,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTntPrime(TNTPrimeEvent event) {
         Block block = event.getBlock();
-        RegionChunk land = land(block);
+        LandChunk land = land(block);
         Block source = event.getPrimingBlock();
         Entity entity = event.getPrimingEntity();
 

@@ -1,8 +1,8 @@
 package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionInvite;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandInvite;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,7 +13,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Manages {@link RegionInvite} entries.
+ * Manages {@link LandInvite} entries.
  */
 public final class InviteManager {
     private InviteManager() {
@@ -27,7 +27,7 @@ public final class InviteManager {
      * @param player the player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void invitePlayer(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static void invitePlayer(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -42,17 +42,17 @@ public final class InviteManager {
     /**
      * Invites a player to a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void invitePlayer(long regionId, @NotNull OfflinePlayer player) {
+    public static void invitePlayer(long landId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        RegionInvite invite = new RegionInvite(regionId, player);
-        Homestead.INVITE_CACHE.putOrUpdate(invite);
+        LandInvite invite = new LandInvite(landId, player);
+        Homestead.LAND_INVITE_CACHE.putOrUpdate(invite);
     }
 
     /**
@@ -61,8 +61,8 @@ public final class InviteManager {
      * @param id the id
      * @return the invite
      */
-    public static RegionInvite getInvite(long id) {
-        return Homestead.INVITE_CACHE.get(id);
+    public static LandInvite getInvite(long id) {
+        return Homestead.LAND_INVITE_CACHE.get(id);
     }
 
     /**
@@ -73,7 +73,7 @@ public final class InviteManager {
      * @return the invite
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionInvite getInvite(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static LandInvite getInvite(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -88,17 +88,17 @@ public final class InviteManager {
     /**
      * Returns a player's invite for a region, or {@code null} if not found.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param playerId the player id
      * @return the invite
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static RegionInvite getInvite(long regionId, @NotNull UUID playerId) {
+    public static LandInvite getInvite(long landId, @NotNull UUID playerId) {
         if (playerId == null) {
             throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
         }
 
-        return getInvitesOfRegion(regionId).stream()
+        return getInvitesOfRegion(landId).stream()
                 .filter(i -> i.getPlayerId().equals(playerId))
                 .findFirst()
                 .orElse(null);
@@ -111,7 +111,7 @@ public final class InviteManager {
      * @return the invites of region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionInvite> getInvitesOfRegion(@NotNull Region region) {
+    public static List<LandInvite> getInvitesOfRegion(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -122,12 +122,12 @@ public final class InviteManager {
     /**
      * Returns all invites for a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the invites of region
      */
-    public static List<RegionInvite> getInvitesOfRegion(long regionId) {
-        return Homestead.INVITE_CACHE.getAll().stream()
-                .filter(i -> i.getRegionId() == regionId)
+    public static List<LandInvite> getInvitesOfRegion(long landId) {
+        return Homestead.LAND_INVITE_CACHE.getAll().stream()
+                .filter(i -> i.getLandId() == landId)
                 .collect(Collectors.toList());
     }
 
@@ -137,7 +137,7 @@ public final class InviteManager {
      * @return the invite count
      */
     public static int getInviteCount() {
-        return Homestead.INVITE_CACHE.getAll().size();
+        return Homestead.LAND_INVITE_CACHE.getAll().size();
     }
 
     /**
@@ -147,7 +147,7 @@ public final class InviteManager {
      * @return the invite count
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static int getInviteCount(@NotNull Region region) {
+    public static int getInviteCount(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -158,12 +158,12 @@ public final class InviteManager {
     /**
      * Returns the number of pending invites for a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the invite count
      */
-    public static int getInviteCount(long regionId) {
-        return (int) Homestead.INVITE_CACHE.getAll().stream()
-                .filter(i -> i.getRegionId() == regionId)
+    public static int getInviteCount(long landId) {
+        return (int) Homestead.LAND_INVITE_CACHE.getAll().stream()
+                .filter(i -> i.getLandId() == landId)
                 .count();
     }
 
@@ -174,7 +174,7 @@ public final class InviteManager {
      * @return the invites of player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionInvite> getInvitesOfPlayer(@NotNull OfflinePlayer player) {
+    public static List<LandInvite> getInvitesOfPlayer(@NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
@@ -189,12 +189,12 @@ public final class InviteManager {
      * @return the invites of player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionInvite> getInvitesOfPlayer(@NotNull UUID playerId) {
+    public static List<LandInvite> getInvitesOfPlayer(@NotNull UUID playerId) {
         if (playerId == null) {
             throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
         }
 
-        return Homestead.INVITE_CACHE.getAll().stream()
+        return Homestead.LAND_INVITE_CACHE.getAll().stream()
                 .filter(i -> i.getPlayerId().equals(playerId))
                 .collect(Collectors.toList());
     }
@@ -221,7 +221,7 @@ public final class InviteManager {
      * @return the invited players
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<UUID> getInvitedPlayers(@NotNull Region region) {
+    public static List<UUID> getInvitedPlayers(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -232,12 +232,12 @@ public final class InviteManager {
     /**
      * Returns all unique player UUIDs that have been invited to a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @return the invited players
      */
-    public static List<UUID> getInvitedPlayers(long regionId) {
-        return getInvitesOfRegion(regionId).stream()
-                .map(RegionInvite::getPlayerId)
+    public static List<UUID> getInvitedPlayers(long landId) {
+        return getInvitesOfRegion(landId).stream()
+                .map(LandInvite::getPlayerId)
                 .distinct()
                 .collect(Collectors.toList());
     }
@@ -270,7 +270,7 @@ public final class InviteManager {
         }
 
         return getInvitesOfPlayer(playerId).stream()
-                .map(RegionInvite::getRegionId)
+                .map(LandInvite::getLandId)
                 .distinct()
                 .collect(Collectors.toList());
     }
@@ -283,7 +283,7 @@ public final class InviteManager {
      * @return the recent invites
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static List<RegionInvite> getRecentInvites(@NotNull Region region, int limit) {
+    public static List<LandInvite> getRecentInvites(@NotNull Land region, int limit) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -294,13 +294,13 @@ public final class InviteManager {
     /**
      * Returns the most recent invites for a region, sorted newest first.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param limit the limit
      * @return the recent invites
      */
-    public static List<RegionInvite> getRecentInvites(long regionId, int limit) {
-        return getInvitesOfRegion(regionId).stream()
-                .sorted(Comparator.comparingLong(RegionInvite::getInvitedAt).reversed())
+    public static List<LandInvite> getRecentInvites(long landId, int limit) {
+        return getInvitesOfRegion(landId).stream()
+                .sorted(Comparator.comparingLong(LandInvite::getInvitedAt).reversed())
                 .limit(limit)
                 .collect(Collectors.toList());
     }
@@ -311,7 +311,7 @@ public final class InviteManager {
      * @param id the id
      */
     public static void deleteInvite(long id) {
-        Homestead.INVITE_CACHE.remove(id);
+        Homestead.LAND_INVITE_CACHE.remove(id);
     }
 
     /**
@@ -320,7 +320,7 @@ public final class InviteManager {
      * @param region the region
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void deleteInvitesOfRegion(@NotNull Region region) {
+    public static void deleteInvitesOfRegion(@NotNull Land region) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -331,10 +331,10 @@ public final class InviteManager {
     /**
      * Deletes all invites created by a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      */
-    public static void deleteInvitesOfRegion(long regionId) {
-        for (RegionInvite invite : getInvitesOfRegion(regionId)) {
+    public static void deleteInvitesOfRegion(long landId) {
+        for (LandInvite invite : getInvitesOfRegion(landId)) {
             deleteInvite(invite.getUniqueId());
         }
     }
@@ -364,7 +364,7 @@ public final class InviteManager {
             throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
         }
 
-        for (RegionInvite invite : getInvitesOfPlayer(playerId)) {
+        for (LandInvite invite : getInvitesOfPlayer(playerId)) {
             deleteInvite(invite.getUniqueId());
         }
     }
@@ -376,7 +376,7 @@ public final class InviteManager {
      * @param player the player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void deleteInvitesOfPlayer(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static void deleteInvitesOfPlayer(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -391,17 +391,17 @@ public final class InviteManager {
     /**
      * Deletes all invites sent by a region that invited a specific player.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static void deleteInvitesOfPlayer(long regionId, @NotNull OfflinePlayer player) {
+    public static void deleteInvitesOfPlayer(long landId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        for (RegionInvite invite : getInvitesOfPlayer(player)) {
-            if (invite.getRegionId() == regionId) {
+        for (LandInvite invite : getInvitesOfPlayer(player)) {
+            if (invite.getLandId() == landId) {
                 deleteInvite(invite.getUniqueId());
             }
         }
@@ -415,7 +415,7 @@ public final class InviteManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isInvited(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static boolean isInvited(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -430,17 +430,17 @@ public final class InviteManager {
     /**
      * Checks if a player is invited by a region.
      *
-     * @param regionId the region id
+     * @param landId the region id
      * @param player the player
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isInvited(long regionId, @NotNull OfflinePlayer player) {
+    public static boolean isInvited(long landId, @NotNull OfflinePlayer player) {
         if (player == null) {
             throw new IllegalArgumentException("Parameter 'player' must not be null.");
         }
 
-        return getInvitesOfRegion(regionId).stream()
+        return getInvitesOfRegion(landId).stream()
                 .anyMatch(i -> i.getPlayerId().equals(player.getUniqueId()));
     }
 
@@ -452,7 +452,7 @@ public final class InviteManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean hasPendingInvite(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public static boolean hasPendingInvite(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -472,7 +472,7 @@ public final class InviteManager {
      * @return the result
      * @throws IllegalArgumentException if a parameter is null
      */
-    public static boolean isInviteExpired(@NotNull RegionInvite invite, long maxAgeMillis) {
+    public static boolean isInviteExpired(@NotNull LandInvite invite, long maxAgeMillis) {
         if (invite == null) {
             throw new IllegalArgumentException("Parameter 'invite' must not be null.");
         }
@@ -488,9 +488,9 @@ public final class InviteManager {
      */
     public static int deleteExpiredInvites(long maxAge) {
         long now = System.currentTimeMillis();
-        List<Long> toRemove = Homestead.INVITE_CACHE.getAll().stream()
+        List<Long> toRemove = Homestead.LAND_INVITE_CACHE.getAll().stream()
                 .filter(i -> now - i.getInvitedAt() > maxAge * 1000)
-                .map(RegionInvite::getUniqueId)
+                .map(LandInvite::getUniqueId)
                 .toList();
 
         for (Long id : toRemove) {
@@ -505,8 +505,8 @@ public final class InviteManager {
      * @return the result
      */
     public static int deleteAllInvites() {
-        List<Long> ids = Homestead.INVITE_CACHE.getAll().stream()
-                .map(RegionInvite::getUniqueId)
+        List<Long> ids = Homestead.LAND_INVITE_CACHE.getAll().stream()
+                .map(LandInvite::getUniqueId)
                 .toList();
 
         for (Long id : ids) {
@@ -524,8 +524,8 @@ public final class InviteManager {
     public static int cleanupInvalidInvites() {
         List<Long> toRemove = new ArrayList<>();
 
-        for (RegionInvite invite : Homestead.INVITE_CACHE.getAll()) {
-            boolean invalidRegion = invite.getRegion() == null;
+        for (LandInvite invite : Homestead.LAND_INVITE_CACHE.getAll()) {
+            boolean invalidRegion = invite.getLand() == null;
             if (invalidRegion) {
                 toRemove.add(invite.getUniqueId());
             }

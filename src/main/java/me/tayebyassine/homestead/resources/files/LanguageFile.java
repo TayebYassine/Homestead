@@ -1,6 +1,6 @@
 package me.tayebyassine.homestead.resources.files;
 
-import me.tayebyassine.homestead.models.War;
+import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceFile;
 
 import java.io.File;

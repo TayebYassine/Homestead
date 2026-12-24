@@ -1,6 +1,6 @@
 package me.tayebyassine.homestead.api.events.player;
 
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
@@ -11,11 +11,11 @@ import org.jetbrains.annotations.NotNull;
  */
 public class PlayerLeftRegionEvent extends me.tayebyassine.homestead.api.events.APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Region region;
+    private final Land region;
     private final OfflinePlayer player;
 
     /* Creates the player left region event. */
-    public PlayerLeftRegionEvent(@NotNull Region region, @NotNull OfflinePlayer player) {
+    public PlayerLeftRegionEvent(@NotNull Land region, @NotNull OfflinePlayer player) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -34,7 +34,7 @@ public class PlayerLeftRegionEvent extends me.tayebyassine.homestead.api.events.
     }
 
     /* Returns the region. */
-    public @NotNull Region getRegion() {
+    public @NotNull Land getLand() {
         return region;
     }
 

@@ -1,6 +1,6 @@
 package me.tayebyassine.homestead.database.cache;
 
-import me.tayebyassine.homestead.models.War;
+import me.tayebyassine.homestead.database.models.War;
 
 /* Cache for wars. */
 public final class WarsCache extends AbstractCache<War> {

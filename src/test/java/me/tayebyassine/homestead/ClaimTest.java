@@ -110,10 +110,10 @@ class ClaimTest extends LandFixture {
         cooldowns.clearInvocations();
         said.clear();
         named = 0;
-        int before = Homestead.CHUNK_CACHE.size();
+        int before = Homestead.LAND_CHUNK_CACHE.size();
         command.onDefaultExecution(player, args);
         Mockito.verify(world, Mockito.never().description("nothing is loaded")).getChunkAt(Mockito.anyInt(), Mockito.anyInt());
-        return Homestead.CHUNK_CACHE.size() - before;
+        return Homestead.LAND_CHUNK_CACHE.size() - before;
     }
 
     private boolean cooldown(Player player) {
@@ -125,8 +125,8 @@ class ClaimTest extends LandFixture {
         assertEquals(2, select(owner, block(FREE), block(FREE2)));
         assertTrue(said.contains("commands.claim.12"));
         assertTrue(cooldown(owner));
-        assertEquals(10, ChunkManager.findChunk(WORLD, FREE, 0).getRegionId());
-        assertEquals(10, ChunkManager.findChunk(WORLD, FREE2, 0).getRegionId());
+        assertEquals(10, ChunkManager.findChunk(WORLD, FREE, 0).getLandId());
+        assertEquals(10, ChunkManager.findChunk(WORLD, FREE2, 0).getLandId());
         selections.verify(() -> SelectionToolListener.cancelPlayerSession(owner));
         assertEquals(1, select(owner, block(9), block(9)));
         assertEquals(1, radius(owner, 12, 1));
@@ -198,7 +198,7 @@ class ClaimTest extends LandFixture {
         assertEquals(0, select(owner, block(LOST), block(FREE)));
         assertEquals(0, radius(owner, FREE, 2));
         assertEquals(List.of("commands.claim.3"), said);
-        assertEquals(13, ChunkManager.findChunk(WORLD, LOST, 0).getRegionId());
+        assertEquals(13, ChunkManager.findChunk(WORLD, LOST, 0).getLandId());
     }
 
     @Test
@@ -234,12 +234,12 @@ class ClaimTest extends LandFixture {
     void friendsClaimWithTheirFlag() {
         assertEquals(0, select(friend, block(9), block(9)));
         assertEquals(0, radius(friend, 9, 1));
-        Homestead.MEMBER_CACHE.get(10002L).setControlFlags(ControlFlag.CLAIM_CHUNKS.getBitmask());
+        Homestead.LAND_MEMBER_CACHE.get(10002L).setControlFlags(ControlFlag.CLAIM_CHUNKS.getBitmask());
         assertEquals(1, select(friend, block(9), block(9)));
         assertEquals(1, radius(friend, 10, 1));
-        assertEquals(10, ChunkManager.findChunk(WORLD, 9, 0).getRegionId());
+        assertEquals(10, ChunkManager.findChunk(WORLD, 9, 0).getLandId());
         assertEquals(1, select(stranger, block(11), block(11)), "into his own region");
-        assertEquals(12, ChunkManager.findChunk(WORLD, 11, 0).getRegionId());
+        assertEquals(12, ChunkManager.findChunk(WORLD, 11, 0).getLandId());
     }
 
     /** Another player claims a chunk between the check and the claim. */
@@ -261,7 +261,7 @@ class ClaimTest extends LandFixture {
         assertEquals(1, select(owner, block(FREE), block(FREE)), "the neighbour's");
         assertEquals(List.of("commands.claim.16"), said);
         cooldowns.verify(() -> Cooldown.removePlayerCooldown(owner.getUniqueId()));
-        assertEquals(12, ChunkManager.findChunk(WORLD, FREE, 0).getRegionId());
+        assertEquals(12, ChunkManager.findChunk(WORLD, FREE, 0).getLandId());
     }
 
     @Test
@@ -271,12 +271,12 @@ class ClaimTest extends LandFixture {
         assertEquals(List.of("commands.claim.3"), said);
         cooldowns.verify(() -> Cooldown.removePlayerCooldown(owner.getUniqueId()));
         assertNull(ChunkManager.findChunk(WORLD, FREE, 0));
-        assertEquals(12, ChunkManager.findChunk(WORLD, FREE2, 0).getRegionId());
+        assertEquals(12, ChunkManager.findChunk(WORLD, FREE2, 0).getLandId());
     }
 
     @Test
     void whatFailsOtherwiseUsesTheCooldownUp() {
-        Homestead.REGION_INDEXED_CHUNK_CACHE.add(ChunkManager.findChunk(WORLD, OWN, 0));
+        Homestead.LAND_INDEXED_CHUNK_CACHE.add(ChunkManager.findChunk(WORLD, OWN, 0));
         RegionsFile config = Resources.get(ResourceType.Regions);
         Mockito.when(config.isAdjacentChunksRuleEnabled()).thenReturn(true);
         assertEquals(0, select(owner, block(FREE2), block(FREE2)));

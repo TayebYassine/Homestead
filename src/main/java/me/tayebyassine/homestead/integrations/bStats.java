@@ -5,7 +5,7 @@ import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.integrations.bstats.Metrics;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.*;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -23,7 +23,7 @@ public final class bStats {
             Metrics metrics = new Metrics(plugin, 25286);
 
             // Regions
-            metrics.addCustomChart(new Metrics.SingleLineChart("regions", new Callable<Integer>() {
+            metrics.addCustomChart(new Metrics.SingleLineChart("lands", new Callable<Integer>() {
                 /* Returns the number of regions. */
                 @Override
                 public Integer call() {
@@ -32,7 +32,7 @@ public final class bStats {
             }));
 
             // Sub-Areas
-            metrics.addCustomChart(new Metrics.SingleLineChart("subareas", new Callable<Integer>() {
+            metrics.addCustomChart(new Metrics.SingleLineChart("subset_areas", new Callable<Integer>() {
                 /* Returns the number of sub areas. */
                 @Override
                 public Integer call() {
@@ -47,7 +47,7 @@ public final class bStats {
                 public Integer call() {
                     int players = 0;
 
-                    for (Region region : RegionManager.getAll()) {
+                    for (Land region : RegionManager.getAll()) {
                         players += MemberManager.getMembersOfRegion(region).size();
                     }
 
@@ -62,7 +62,7 @@ public final class bStats {
                 public Integer call() {
                     int chunks = 0;
 
-                    for (Region region : RegionManager.getAll()) {
+                    for (Land region : RegionManager.getAll()) {
                         chunks += ChunkManager.getChunksOfRegion(region).size();
                     }
 
@@ -112,7 +112,7 @@ public final class bStats {
                 }
             }));
 
-            // Region Storage
+            // Land Storage
             metrics.addCustomChart(new Metrics.SimplePie("region_storage", () -> Resources.<RegionsFile>get(ResourceType.Regions).isRegionStorageEnabled() ? "Enabled" : "Disabled"));
 
             // Discord Webhook

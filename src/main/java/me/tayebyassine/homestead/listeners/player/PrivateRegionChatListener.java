@@ -3,7 +3,7 @@ package me.tayebyassine.homestead.listeners.player;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.communication.RegionChatEvent;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
@@ -51,7 +51,7 @@ public final class PrivateRegionChatListener implements Listener {
 
         event.setCancelled(true);
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
 
         if (region == null) {
             sendMessage(player, "chat.0");

@@ -5,7 +5,7 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.region.RegionInfoMenu;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -38,7 +38,7 @@ public final class RegionInfoSubCmd extends SubCommandBuilder {
         if (args.length > 0) {
             String regionName = args[0];
 
-            Region region = RegionManager.findRegion(regionName);
+            Land region = RegionManager.findRegion(regionName);
 
             if (region == null) {
                 Messages.send(player, "commands.info.0", regionName);
@@ -47,7 +47,7 @@ public final class RegionInfoSubCmd extends SubCommandBuilder {
 
             new RegionInfoMenu(player, region, player::closeInventory);
         } else {
-            Region region = ChunkManager.getRegionOwnsTheChunk(player.getLocation().getChunk());
+            Land region = ChunkManager.getRegionOwnsTheChunk(player.getLocation().getChunk());
 
             if (region == null) {
                 Messages.send(player, "commands.info.1");

@@ -3,7 +3,7 @@ package me.tayebyassine.homestead.listeners.player;
 import me.tayebyassine.homestead.managers.InviteManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -34,7 +34,7 @@ public final class PlayerJoinListener implements Listener {
 
         long unreadLogs = 0;
 
-        for (Region region : RegionManager.getRegionsOwnedByPlayer(player)) {
+        for (Land region : RegionManager.getRegionsOwnedByPlayer(player)) {
             unreadLogs += LogManager.getLogs(region).stream().filter(log -> !log.isRead()).count();
         }
 

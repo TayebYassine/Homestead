@@ -1,6 +1,6 @@
 package me.tayebyassine.homestead.api.events.communication;
 
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
@@ -11,12 +11,12 @@ import org.jetbrains.annotations.NotNull;
  */
 public class PlayerMailEvent extends me.tayebyassine.homestead.api.events.APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Region region;
+    private final Land region;
     private final OfflinePlayer player;
     private final String message;
 
     /* Creates the player mail event. */
-    public PlayerMailEvent(@NotNull Region region, @NotNull OfflinePlayer player, @NotNull String message) {
+    public PlayerMailEvent(@NotNull Land region, @NotNull OfflinePlayer player, @NotNull String message) {
         if (region == null) {
             throw new IllegalArgumentException("Parameter 'region' must not be null.");
         }
@@ -40,7 +40,7 @@ public class PlayerMailEvent extends me.tayebyassine.homestead.api.events.APIEve
     }
 
     /* Returns the region. */
-    public @NotNull Region getRegion() {
+    public @NotNull Land getLand() {
         return region;
     }
 

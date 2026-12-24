@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.borders.particles;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.models.serialize.SeBlock;
+import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;

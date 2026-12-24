@@ -5,7 +5,7 @@ import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -34,7 +34,7 @@ public final class MapIconMenu {
     private final List<String> icons;
 
     /* Creates the map icon menu. */
-    public MapIconMenu(Player player, Region region) {
+    public MapIconMenu(Player player, Land region) {
         this.icons = MapIcon.getAllIcons();
 
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{region}", region.getName()), 9 * 4)
@@ -50,7 +50,7 @@ public final class MapIconMenu {
     }
 
     /* Handles the map icon click action. */
-    private void handleMapIconClick(Player player, Region region, PaginationMenu.ClickContext context) {
+    private void handleMapIconClick(Player player, Land region, PaginationMenu.ClickContext context) {
         if (context.index() >= icons.size()) return;
 
         if (RegionManager.findRegion(region.getUniqueId()) == null) {
@@ -86,7 +86,7 @@ public final class MapIconMenu {
     }
 
     /* Returns the menu items. */
-    private List<ItemStack> getItems(Player player, Region region) {
+    private List<ItemStack> getItems(Player player, Land region) {
         List<ItemStack> items = new ArrayList<>();
         String currentIcon = region.getMapIcon();
 

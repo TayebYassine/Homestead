@@ -6,7 +6,7 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.integrations.WorldGuardAPI;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -94,11 +94,11 @@ public final class PlayerAutoClaimListener implements Listener {
             return;
         }
 
-        Region region = TargetRegionSession.getRegion(player);
+        Land region = TargetRegionSession.getLand(player);
         if (region == null) {
             if (!RegionManager.getRegionsOwnedByPlayer(player).isEmpty()) {
                 TargetRegionSession.randomizeRegion(player);
-                region = TargetRegionSession.getRegion(player);
+                region = TargetRegionSession.getLand(player);
             } else {
                 if (!player.hasPermission("homestead.actions.regions.create")) {
                     Messages.send(player, "common.no_permission");

@@ -3,8 +3,8 @@ package me.tayebyassine.homestead.integrations.maps;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapIcon;
 import net.pl3x.map.core.Pl3xMap;
@@ -52,15 +52,15 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
     @Override
     public void update() {
         clearAllMarkers();
-        for (Region region : RegionManager.getAll()) {
-            for (RegionChunk chunk : ChunkManager.getChunksOfRegion(region)) {
+        for (Land region : RegionManager.getAll()) {
+            for (LandChunk chunk : ChunkManager.getChunksOfRegion(region)) {
                 addChunkMarker(region, chunk);
             }
         }
     }
 
     /* Adds the chunk marker. */
-    public void addChunkMarker(Region region, RegionChunk chunk) {
+    public void addChunkMarker(Land region, LandChunk chunk) {
         if (region.getOwner() == null) return;
 
         World world = chunk.getWorld();
@@ -103,8 +103,8 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
     }
 
     /* Adds the chunk visuals. */
-    private void addChunkVisuals(SimpleLayer layer, RegionChunk chunk, String hoverText,
-                                 int chunkColor, Region region) {
+    private void addChunkVisuals(SimpleLayer layer, LandChunk chunk, String hoverText,
+                                 int chunkColor, Land region) {
         boolean north = !isNeighborClaimed(region, chunk, GeoDirection.NORTH);
         boolean east = !isNeighborClaimed(region, chunk, GeoDirection.EAST);
         boolean south = !isNeighborClaimed(region, chunk, GeoDirection.SOUTH);
@@ -118,7 +118,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
     }
 
     /* Adds the fill rectangle. */
-    private void addFillRectangle(SimpleLayer layer, RegionChunk chunk, String hoverText, int chunkColor) {
+    private void addFillRectangle(SimpleLayer layer, LandChunk chunk, String hoverText, int chunkColor) {
         String markerId = "fill_" + chunk.getX() + "_" + chunk.getZ();
         Point p1 = Point.of(chunk.getX() * 16, chunk.getZ() * 16);
         Point p2 = Point.of(chunk.getX() * 16 + 16, chunk.getZ() * 16 + 16);
@@ -137,7 +137,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
     }
 
     /* Adds the border line. */
-    private void addBorderLine(SimpleLayer layer, RegionChunk chunk, GeoDirection side, int color) {
+    private void addBorderLine(SimpleLayer layer, LandChunk chunk, GeoDirection side, int color) {
         int x = chunk.getX(), z = chunk.getZ();
         String markerId = "border_" + x + "_" + z + "_" + side;
 
@@ -174,7 +174,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
     }
 
     /* Adds the region icon. */
-    private void addRegionIcon(SimpleLayer layer, Region region, String hoverText) {
+    private void addRegionIcon(SimpleLayer layer, Land region, String hoverText) {
         if (region.getLocation() == null) return;
 
         BufferedImage icon = MapIcon.getIconBufferedImage(region.getMapIcon());
@@ -206,7 +206,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
     }
 
     /* Checks whether the chunk holds the region home. */
-    private boolean isHomeChunk(Region region, RegionChunk chunk) {
+    private boolean isHomeChunk(Land region, LandChunk chunk) {
         if (region.getLocation() == null) return false;
 
         double locX = region.getLocation().getX();

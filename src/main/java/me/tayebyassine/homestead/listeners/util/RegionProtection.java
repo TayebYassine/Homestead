@@ -3,8 +3,8 @@ package me.tayebyassine.homestead.listeners.util;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.SubAreaManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.SubArea;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -36,12 +36,12 @@ public final class RegionProtection {
 
         if (!ChunkManager.isChunkClaimed(chunk)) return true;
 
-        Region region = ChunkManager.getRegionOwnsTheChunk(chunk);
+        Land region = ChunkManager.getRegionOwnsTheChunk(chunk);
         if (region == null) return false;
 
         if (region.isOwner(player)) return true;
 
-        SubArea subArea = SubAreaManager.findSubAreaHasLocationInside(location);
+        SubsetArea subArea = SubAreaManager.findSubAreaHasLocationInside(location);
 
         return subArea != null
                 ? PlayerUtility.hasPermissionFlag(region, subArea, player, flag, true)

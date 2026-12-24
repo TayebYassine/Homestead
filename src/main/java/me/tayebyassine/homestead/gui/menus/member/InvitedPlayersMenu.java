@@ -8,9 +8,9 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.*;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionInvite;
-import me.tayebyassine.homestead.models.serialize.SeRent;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandInvite;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.RegionsFile;
@@ -34,10 +34,10 @@ import java.util.function.BiConsumer;
  */
 public final class InvitedPlayersMenu {
     private static final String MENU_KEY = "region_invited_players";
-    private List<RegionInvite> invites;
+    private List<LandInvite> invites;
 
     /* Creates the invited players menu. */
-    public InvitedPlayersMenu(Player player, Region region) {
+    public InvitedPlayersMenu(Player player, Land region) {
         this.invites = InviteManager.getInvitesOfRegion(region);
 
         PaginationMenu.builder(MENU_KEY, 9 * 4)
@@ -55,7 +55,7 @@ public final class InvitedPlayersMenu {
     }
 
     /* Handles the invite player action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleInvitePlayer(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleInvitePlayer(Player player, Land region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();
@@ -105,7 +105,7 @@ public final class InvitedPlayersMenu {
     }
 
     /* Handles the clear invites action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleClearInvites(Player player, Region region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleClearInvites(Player player, Land region) {
         return (_player, event) -> {
             if (RegionManager.findRegion(region.getUniqueId()) == null) {
                 player.closeInventory();
@@ -137,7 +137,7 @@ public final class InvitedPlayersMenu {
     }
 
     /* Validates the invite. */
-    private static boolean validateInvite(Player player, Region region, String message) {
+    private static boolean validateInvite(Player player, Land region, String message) {
         OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
         if (target == null) {
@@ -178,10 +178,10 @@ public final class InvitedPlayersMenu {
     }
 
     /* Handles the invite click action. */
-    private void handleInviteClick(Player player, Region region, PaginationMenu.ClickContext context) {
+    private void handleInviteClick(Player player, Land region, PaginationMenu.ClickContext context) {
         if (context.index() >= invites.size()) return;
 
-        RegionInvite invite = invites.get(context.index());
+        LandInvite invite = invites.get(context.index());
         if (!context.event().isLeftClick()) return;
         if (!InviteManager.isInvited(region, invite.getPlayer())) return;
 
@@ -196,10 +196,10 @@ public final class InvitedPlayersMenu {
     }
 
     /* Returns the menu items. */
-    private List<ItemStack> getItems(Player player, Region region) {
+    private List<ItemStack> getItems(Player player, Land region) {
         List<ItemStack> items = new ArrayList<>();
 
-        for (RegionInvite invite : invites) {
+        for (LandInvite invite : invites) {
             items.add(MenuButtons.getButton(MENU_KEY, 1, new Placeholder()
                     .add("{playername}", invite.getPlayerName())));
         }

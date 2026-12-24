@@ -4,8 +4,8 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.integrations.maps.listeners.DynmapListener;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandChunk;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.dynmap.DynmapCommonAPIListener;
 import org.dynmap.markers.AreaMarker;
@@ -38,15 +38,15 @@ public final class DynmapAPI extends AbstractMapIntegration {
     @Override
     public void update() {
         clearAllMarkers();
-        for (Region region : RegionManager.getAll()) {
-            for (RegionChunk chunk : ChunkManager.getChunksOfRegion(region)) {
+        for (Land region : RegionManager.getAll()) {
+            for (LandChunk chunk : ChunkManager.getChunksOfRegion(region)) {
                 addChunkMarker(region, chunk);
             }
         }
     }
 
     /* Adds the chunk marker. */
-    public void addChunkMarker(Region region, RegionChunk chunk) {
+    public void addChunkMarker(Land region, LandChunk chunk) {
         if (markerSet == null || region.getOwner() == null) return;
 
         String markerId = buildMarkerId(chunk);
@@ -73,7 +73,7 @@ public final class DynmapAPI extends AbstractMapIntegration {
     }
 
     /* Builds the marker ID. */
-    private String buildMarkerId(RegionChunk chunk) {
+    private String buildMarkerId(LandChunk chunk) {
         return "claimed_" + chunk.getWorld().getName() + "_" + chunk.getX() + "_" + chunk.getZ();
     }
 

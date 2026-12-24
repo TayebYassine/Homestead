@@ -5,7 +5,7 @@ import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.models.Region;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -94,7 +94,7 @@ public final class MapColorMenu {
     private final List<MapColorEntry> colorEntries;
 
     /* Creates the map color menu. */
-    public MapColorMenu(Player player, Region region) {
+    public MapColorMenu(Player player, Land region) {
         this.colorEntries = getColorEntries();
 
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{region}", region.getName()), 9 * 5)
@@ -110,7 +110,7 @@ public final class MapColorMenu {
     }
 
     /* Handles the map color click action. */
-    private void handleMapColorClick(Player player, Region region, PaginationMenu.ClickContext context) {
+    private void handleMapColorClick(Player player, Land region, PaginationMenu.ClickContext context) {
         if (context.index() >= colorEntries.size()) return;
 
         if (!context.event().isLeftClick()) return;
@@ -149,7 +149,7 @@ public final class MapColorMenu {
     }
 
     /* Returns the menu items. */
-    private List<ItemStack> getItems(Player player, Region region) {
+    private List<ItemStack> getItems(Player player, Land region) {
         List<ItemStack> items = new ArrayList<>();
         int currentColor = region.getMapColor();
 

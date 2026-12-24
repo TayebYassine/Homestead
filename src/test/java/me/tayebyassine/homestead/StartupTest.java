@@ -5,13 +5,14 @@ import me.tayebyassine.homestead.commands.operator.HomesteadAdminCommand;
 import me.tayebyassine.homestead.commands.operator.subcommands.*;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.database.Driver;
+import me.tayebyassine.homestead.database.models.*;
+import me.tayebyassine.homestead.database.models.serialize.SeBlock;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.integrations.Vault;
 import me.tayebyassine.homestead.util.minecraft.plugins.IntegrationUtility;
 import me.tayebyassine.homestead.listeners.player.PlayerAutoClaimListener;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.models.Region;
-import me.tayebyassine.homestead.models.RegionChunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.*;
@@ -63,7 +64,7 @@ class StartupTest {
 
     private long regions(String file) throws Exception {
         try (Connection c = DriverManager.getConnection(url(file)); Statement s = c.createStatement();
-             ResultSet r = s.executeQuery("SELECT COUNT(*) FROM regions")) {
+             ResultSet r = s.executeQuery("SELECT COUNT(*) FROM lands")) {
             r.next();
             return r.getLong(1);
         }
@@ -74,9 +75,9 @@ class StartupTest {
     }
 
     private static void fill() {
-        Homestead.REGION_CACHE.putOrUpdate(new Region(1000, "a", new UUID(0, 1), 1));
-        RegionChunk chunk = new RegionChunk(1001, 1000, WORLD, 0, 0, 1, true);
-        Homestead.CHUNK_CACHE.putOrUpdate(chunk);
+        Homestead.LAND_CACHE.putOrUpdate(new Land(1000, "a", new UUID(0, 1), 1));
+        LandChunk chunk = new LandChunk(1001, 1000, WORLD, 0, 0, 1, true);
+        Homestead.LAND_CHUNK_CACHE.putOrUpdate(chunk);
     }
 
     /** A stored region with a force loaded chunk, empty caches, and the state of a failed start. */
@@ -135,7 +136,7 @@ class StartupTest {
         }
         assertNotNull(Homestead.DATABASE);
         assertTrue(Database.isImported());
-        assertEquals(1, Homestead.REGION_CACHE.size());
+        assertEquals(1, Homestead.LAND_CACHE.size());
         assertFalse(ProtectionMode.isEnabled());
         Homestead.DATABASE.exportFromCache();
         assertEquals(1, regions("a.db"));
@@ -159,10 +160,10 @@ class StartupTest {
     void laterReconnectKeepsProtectionModeAndTheChanges() throws Exception {
         reconnect();
         ProtectionMode.enable();
-        Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
+        Homestead.LAND_CACHE.putOrUpdate(new Land(2000, "b", new UUID(0, 1), 1));
         reconnect();
         assertTrue(ProtectionMode.isEnabled());
-        assertEquals(2, Homestead.REGION_CACHE.size());
+        assertEquals(2, Homestead.LAND_CACHE.size());
         Homestead.DATABASE.exportFromCache();
         assertEquals(2, regions("a.db"));
     }
@@ -211,7 +212,7 @@ class StartupTest {
         latches[1].countDown();
         first.join(5000);
         Mockito.verify(config, Mockito.times(1)).getDatabaseProvider();
-        assertEquals(1, Homestead.REGION_CACHE.size());
+        assertEquals(1, Homestead.LAND_CACHE.size());
     }
 
     @Test
@@ -226,7 +227,7 @@ class StartupTest {
             return file;
         }).thenAnswer(call -> {
             before[0] = spyConnection(Homestead.DATABASE);
-            Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
+            Homestead.LAND_CACHE.putOrUpdate(new Land(2000, "b", new UUID(0, 1), 1));
             return file;
         }).thenReturn(file);
         Thread first = thread(() -> Database.reconnect(Driver.SQLITE));
@@ -238,7 +239,7 @@ class StartupTest {
         first.join(5000);
         second.join(5000);
         assertFalse(imported[0]);
-        assertEquals(2, Homestead.REGION_CACHE.size());
+        assertEquals(2, Homestead.LAND_CACHE.size());
         assertNotNull(before[0]);
         Mockito.verify(before[0]).closeQuietly();
     }
@@ -246,9 +247,9 @@ class StartupTest {
     @Test
     void theImportedCachesAreNeverClearedByAConnection() throws Exception {
         reconnect();
-        Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
+        Homestead.LAND_CACHE.putOrUpdate(new Land(2000, "b", new UUID(0, 1), 1));
         Database.open(Driver.SQLITE, null).closeConnection();
-        assertEquals(2, Homestead.REGION_CACHE.size());
+        assertEquals(2, Homestead.LAND_CACHE.size());
     }
 
     @Test
@@ -287,8 +288,8 @@ class StartupTest {
     }
 
     private void refuseWrites() throws Exception {
-        sql("a.db", "CREATE TRIGGER no1 BEFORE INSERT ON regions BEGIN SELECT RAISE(ABORT, 'read only'); END",
-                "CREATE TRIGGER no2 BEFORE UPDATE ON regions BEGIN SELECT RAISE(ABORT, 'read only'); END");
+        sql("a.db", "CREATE TRIGGER no1 BEFORE INSERT ON lands BEGIN SELECT RAISE(ABORT, 'read only'); END",
+                "CREATE TRIGGER no2 BEFORE UPDATE ON lands BEGIN SELECT RAISE(ABORT, 'read only'); END");
     }
 
     private void allowWrites() throws Exception {
@@ -302,7 +303,7 @@ class StartupTest {
         assertTrue(Database.acceptsChanges());
 
         refuseWrites();
-        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        Homestead.LAND_CACHE.get(1000L).setName("changed");
         store();
         assertFalse(Database.acceptsChanges());
         assertTrue(Database.isImported());
@@ -335,9 +336,9 @@ class StartupTest {
     @Test
     void moneyIsNotMovedWhileExportsFail() throws Exception {
         reconnect();
-        Homestead.REGION_CACHE.clear();
-        Region region = Mockito.mock(Region.class);
-        Homestead.REGION_CACHE.put(1L, region);
+        Homestead.LAND_CACHE.clear();
+        Land region = Mockito.mock(Land.class);
+        Homestead.LAND_CACHE.put(1L, region);
         Database.setExportFailing(true);
         me.tayebyassine.homestead.events.MemberTaxes.trigger();
         me.tayebyassine.homestead.events.RegionUpkeep.trigger();
@@ -387,7 +388,7 @@ class StartupTest {
         long before = retry.getLong(null);
         retry.setLong(null, retryMillis);
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
-        if (Database.isImported()) Homestead.REGION_CACHE.get(1000L).setName("changed");
+        if (Database.isImported()) Homestead.LAND_CACHE.get(1000L).setName("changed");
         Thread stopping = Thread.currentThread();
         java.util.Timer limit = new java.util.Timer(true);
         limit.schedule(new java.util.TimerTask() {
@@ -418,7 +419,7 @@ class StartupTest {
         Database.clearCaches();
         reconnect();
         Mockito.verify(before).closeQuietly();
-        assertEquals(1, Homestead.REGION_CACHE.size());
+        assertEquals(1, Homestead.LAND_CACHE.size());
     }
 
     @Test
@@ -426,7 +427,7 @@ class StartupTest {
         reconnect();
         Database before = Homestead.DATABASE;
         refuseWrites();
-        Homestead.REGION_CACHE.get(1000L).setName("changed");
+        Homestead.LAND_CACHE.get(1000L).setName("changed");
         store();
         assertNotNull(Homestead.DATABASE);
         assertNotSame(before, Homestead.DATABASE);
@@ -449,7 +450,7 @@ class StartupTest {
         assertEquals(1, stopWithoutDatabase(400).size());
 
         Fixture.imported(true);
-        Homestead.REGION_CACHE.putOrUpdate(new Region(1000, "a", new UUID(0, 1), 1));
+        Homestead.LAND_CACHE.putOrUpdate(new Land(1000, "a", new UUID(0, 1), 1));
         Homestead.DATABASE = Mockito.mock(Database.class);
         Mockito.doThrow(new NoClassDefFoundError("test")).when(Homestead.DATABASE).exportFromCache();
         try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class,
@@ -480,7 +481,7 @@ class StartupTest {
         for (int round = 1; round <= 2; round++) {
             if (round == 1) reconnect();
             else Homestead.DATABASE = Database.open(Driver.SQLITE, null);
-            Homestead.REGION_CACHE.get(1000L).setBank(5);
+            Homestead.LAND_CACHE.get(1000L).setBank(5);
             refuseWrites();
             List<String> lines = new java.util.ArrayList<>();
             List<String> files;
@@ -492,16 +493,16 @@ class StartupTest {
             String file = files.getLast();
             assertEquals(1, lines.stream().filter(line -> line.contains(file) && line.contains(folder.resolve("a.db").toString())).count(), lines.toString());
             assertEquals(1, regions(file));
-            assertTrue(Homestead.REGION_CACHE.isEmpty());
+            assertTrue(Homestead.LAND_CACHE.isEmpty());
             allowWrites();
         }
 
         // The next start reads it.
         use(newFiles().getLast());
         Homestead.DATABASE = Database.open(Driver.SQLITE, null);
-        assertEquals("changed", Homestead.REGION_CACHE.get(1000L).getName());
-        assertEquals(5, Homestead.REGION_CACHE.get(1000L).getBank());
-        assertEquals(1, Homestead.CHUNK_CACHE.size());
+        assertEquals("changed", Homestead.LAND_CACHE.get(1000L).getName());
+        assertEquals(5, Homestead.LAND_CACHE.get(1000L).getBank());
+        assertEquals(1, Homestead.LAND_CHUNK_CACHE.size());
     }
 
     @Test
@@ -529,7 +530,7 @@ class StartupTest {
 
     private String name(String file) throws Exception {
         try (Connection c = DriverManager.getConnection(url(file)); Statement s = c.createStatement();
-             ResultSet r = s.executeQuery("SELECT name FROM regions")) {
+             ResultSet r = s.executeQuery("SELECT name FROM lands")) {
             return r.next() ? r.getString(1) : null;
         }
     }
@@ -537,12 +538,12 @@ class StartupTest {
     @Test
     void aRefusedRowIsInTheFileOfTheStop() throws Exception {
         reconnect();
-        sql("a.db", "CREATE TRIGGER no BEFORE UPDATE ON regions WHEN NEW.name = 'changed' BEGIN SELECT RAISE(ABORT, 'no'); END");
+        sql("a.db", "CREATE TRIGGER no BEFORE UPDATE ON lands WHEN NEW.name = 'changed' BEGIN SELECT RAISE(ABORT, 'no'); END");
         List<String> files = stopWithoutDatabase(0);
         assertEquals(1, files.size());
         assertEquals("changed", name(files.getFirst()));
         assertEquals("a", name("a.db"));
-        assertTrue(Homestead.REGION_CACHE.isEmpty());
+        assertTrue(Homestead.LAND_CACHE.isEmpty());
     }
 
     @Test
@@ -550,8 +551,8 @@ class StartupTest {
         reconnect();
         use("b.db");
         new Database(Driver.SQLITE).closeConnection();
-        sql("b.db", "CREATE TRIGGER no BEFORE INSERT ON regions WHEN NEW.id > 0 BEGIN SELECT RAISE(ABORT, 'no'); END");
-        Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
+        sql("b.db", "CREATE TRIGGER no BEFORE INSERT ON lands WHEN NEW.id > 0 BEGIN SELECT RAISE(ABORT, 'no'); END");
+        Homestead.LAND_CACHE.putOrUpdate(new Land(2000, "b", new UUID(0, 1), 1));
         Homestead.DATABASE = Mockito.mock(Database.class);
         Mockito.when(Homestead.DATABASE.getProvider()).thenReturn(Driver.MARIADB);
         Runnable task = exportCommand();
@@ -573,7 +574,7 @@ class StartupTest {
         Thread first = thread(() -> Database.reconnect(Driver.SQLITE));
         try {
             assertTrue(latches[0].await(5, TimeUnit.SECONDS));
-            Homestead.REGION_CACHE.get(1000L).setName("changed");
+            Homestead.LAND_CACHE.get(1000L).setName("changed");
             long start = System.nanoTime();
             disable();
             assertTrue(System.nanoTime() - start < TimeUnit.SECONDS.toNanos(8), "the stop waited");
@@ -581,7 +582,7 @@ class StartupTest {
             assertEquals(1, newFiles().size());
             assertEquals("changed", name(newFiles().getFirst()));
             // The other thread may still be storing them.
-            assertEquals(1, Homestead.REGION_CACHE.size());
+            assertEquals(1, Homestead.LAND_CACHE.size());
         } finally {
             set(Database.class, "shutdownWaitMillis", 20_000);
             latches[1].countDown();
@@ -702,8 +703,8 @@ class StartupTest {
         Homestead.DATABASE = Database.open(Driver.SQLITE, null);
         look();
         assertTrue(Database.acceptsChanges());
-        assertEquals("changed", Homestead.REGION_CACHE.get(1000L).getName());
-        assertEquals(1, Homestead.CHUNK_CACHE.size());
+        assertEquals("changed", Homestead.LAND_CACHE.get(1000L).getName());
+        assertEquals(1, Homestead.LAND_CHUNK_CACHE.size());
     }
 
     @Test
@@ -725,7 +726,7 @@ class StartupTest {
         List<String> lines = look();
         assertTrue(lines.stream().anyMatch(line -> line.startsWith("The plugin uses this file now.")), lines.toString());
         assertFalse(Database.acceptsChanges());
-        assertEquals("changed", Homestead.REGION_CACHE.get(1000L).getName());
+        assertEquals("changed", Homestead.LAND_CACHE.get(1000L).getName());
 
         Homestead.DATABASE = Mockito.spy(Homestead.DATABASE);
         Mockito.when(Homestead.DATABASE.getProvider()).thenReturn(Driver.MARIADB);
@@ -741,25 +742,25 @@ class StartupTest {
         Homestead.DATABASE = Database.open(Driver.SQLITE, null);
         look();
         assertTrue(Database.acceptsChanges());
-        assertEquals("changed", Homestead.REGION_CACHE.get(1000L).getName());
-        assertEquals(1, Homestead.CHUNK_CACHE.size());
+        assertEquals("changed", Homestead.LAND_CACHE.get(1000L).getName());
+        assertEquals(1, Homestead.LAND_CHUNK_CACHE.size());
     }
 
     private final List<Runnable> passes = List.of(me.tayebyassine.homestead.events.MemberTaxes::trigger,
             me.tayebyassine.homestead.events.RegionUpkeep::trigger, me.tayebyassine.homestead.events.RegionRent::trigger);
 
     /** Three regions; the first two answer whatever a pass asks first with the step. */
-    private Region[] regions(Runnable step) {
-        Homestead.REGION_CACHE.clear();
-        Region[] regions = new Region[3];
+    private Land[] regions(Runnable step) {
+        Homestead.LAND_CACHE.clear();
+        Land[] regions = new Land[3];
         for (int i = 0; i < 3; i++) {
-            regions[i] = Mockito.mock(Region.class, call -> {
+            regions[i] = Mockito.mock(Land.class, call -> {
                 if (call.getMethod().getName().matches("getTaxes|getUpkeepAt|getRent")) step.run();
                 return call.getMethod().getName().equals("getUpkeepAt") ? Long.MAX_VALUE
-                        : call.getMethod().getName().equals("getRent") ? new me.tayebyassine.homestead.models.serialize.SeRent()
+                        : call.getMethod().getName().equals("getRent") ? new SeRent()
                         : Mockito.RETURNS_DEFAULTS.answer(call);
             });
-            Homestead.REGION_CACHE.put((long) i, regions[i]);
+            Homestead.LAND_CACHE.put((long) i, regions[i]);
         }
         return regions;
     }
@@ -779,18 +780,18 @@ class StartupTest {
         }
 
         // The sub-areas after the regions.
-        Homestead.REGION_CACHE.clear();
-        me.tayebyassine.homestead.models.SubArea area = Mockito.mock(me.tayebyassine.homestead.models.SubArea.class);
-        me.tayebyassine.homestead.models.serialize.SeRent none = new me.tayebyassine.homestead.models.serialize.SeRent();
+        Homestead.LAND_CACHE.clear();
+        SubsetArea area = Mockito.mock(SubsetArea.class);
+        SeRent none = new SeRent();
         Mockito.when(area.getRent()).thenReturn(none);
-        Homestead.SUBAREA_CACHE.put(7L, area);
+        Homestead.SUBSET_AREA_CACHE.put(7L, area);
         Mockito.clearInvocations(area);
         regions(() -> Database.setExportFailing(true));
-        Homestead.REGION_CACHE.remove(1L);
-        Homestead.REGION_CACHE.remove(2L);
+        Homestead.LAND_CACHE.remove(1L);
+        Homestead.LAND_CACHE.remove(2L);
         me.tayebyassine.homestead.events.RegionRent.trigger();
         Mockito.verifyNoInteractions(area);
-        Homestead.SUBAREA_CACHE.clear();
+        Homestead.SUBSET_AREA_CACHE.clear();
     }
 
     @Test
@@ -859,9 +860,9 @@ class StartupTest {
     void whatIsNotKnownNowIsKept() throws Exception {
         // Neither the name of the owner nor the world is known.
         String place = WORLD + ",1.0,64.0,1.0,0.0,0.0";
-        sqlA("UPDATE regions SET location = '" + place + "', welcomeSign = '" + place + "', bank = 7",
-                "INSERT INTO region_chunks SELECT 1002, 77, worldId, 5, 5, claimedAt, 0 FROM region_chunks",
-                "INSERT INTO region_chunks SELECT 1003, regionId, worldId, 6, 6, claimedAt, 0 FROM region_chunks WHERE id = 1001");
+        sqlA("UPDATE lands SET location = '" + place + "', welcomeSign = '" + place + "', bank = 7",
+                "INSERT INTO land_chunks SELECT 1002, 77, worldId, 5, 5, claimedAt, 0 FROM land_chunks",
+                "INSERT INTO land_chunks SELECT 1003, landId, worldId, 6, 6, claimedAt, 0 FROM land_chunks WHERE id = 1001");
         List<String> lines = new java.util.ArrayList<>();
         try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class, call -> {
             if (call.getMethod().getName().equals("warning")) lines.add(call.getArguments()[0].toString());
@@ -870,12 +871,12 @@ class StartupTest {
             enable();
         }
         assertTrue(Database.isImported());
-        assertEquals(7, Homestead.REGION_CACHE.get(1000L).getBank());
-        assertEquals(java.util.Set.of(1001L, 1003L), Homestead.CHUNK_CACHE.keySet(), "only the row without a region goes");
+        assertEquals(7, Homestead.LAND_CACHE.get(1000L).getBank());
+        assertEquals(java.util.Set.of(1001L, 1003L), Homestead.LAND_CHUNK_CACHE.keySet(), "only the row without a region goes");
         assertEquals(1, lines.stream().filter(line -> line.startsWith("1 owners or members") && line.contains(" 5 chunks, homes or signs")).count(), lines.toString());
         Homestead.DATABASE.exportFromCache();
         try (Connection c = DriverManager.getConnection(url("a.db")); Statement s = c.createStatement();
-             ResultSet r = s.executeQuery("SELECT location, welcomeSign FROM regions")) {
+             ResultSet r = s.executeQuery("SELECT location, welcomeSign FROM lands")) {
             assertTrue(r.next());
             assertEquals(place, r.getString(1));
             assertEquals(place, r.getString(2));
@@ -886,13 +887,13 @@ class StartupTest {
     void peopleWhoseNameIsNotKnownAreKept() throws Exception {
         reconnect();
         UUID id = new UUID(6, 6);
-        Homestead.MEMBER_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.RegionMember(1, id, me.tayebyassine.homestead.models.RegionMember.LinkageType.REGION, 1000, 0, 0, 1, 1));
-        Homestead.SUBAREA_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.SubArea(40, 1000, "a", new UUID(3, 3),
-                new me.tayebyassine.homestead.models.serialize.SeBlock(WORLD, 0, 0, 0), new me.tayebyassine.homestead.models.serialize.SeBlock(WORLD, 5, 9, 5), 0, null, 1));
-        Homestead.MEMBER_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.RegionMember(2, id, me.tayebyassine.homestead.models.RegionMember.LinkageType.SUBAREA, 40, 0, 0, 1, 1));
-        Homestead.BAN_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.RegionBan(3, 1000, id, "", 1));
-        Homestead.INVITE_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.RegionInvite(4, 1000, id, 1));
-        Homestead.RATE_CACHE.putOrUpdate(new me.tayebyassine.homestead.models.RegionRate(5, 1000, id, 3, 1));
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(new LandMember(1, id, LandMember.LinkageType.LAND, 1000, 0, 0, 1, 1));
+        Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(40, 1000, "a", new UUID(3, 3),
+                new SeBlock(WORLD, 0, 0, 0), new SeBlock(WORLD, 5, 9, 5), 0, null, 1));
+        Homestead.LAND_MEMBER_CACHE.putOrUpdate(new LandMember(2, id, LandMember.LinkageType.SUBSET_AREA, 40, 0, 0, 1, 1));
+        Homestead.LAND_BAN_CACHE.putOrUpdate(new LandBan(3, 1000, id, "", 1));
+        Homestead.LAND_INVITE_CACHE.putOrUpdate(new LandInvite(4, 1000, id, 1));
+        Homestead.LAND_RATE_CACHE.putOrUpdate(new LandRate(5, 1000, id, 3, 1));
         List<java.util.function.IntSupplier> passes = List.of(
                 me.tayebyassine.homestead.managers.RegionManager::cleanupInvalidRegions, me.tayebyassine.homestead.managers.SubAreaManager::cleanupInvalidSubAreas,
                 ChunkManager::cleanupInvalidChunks, me.tayebyassine.homestead.managers.MemberManager::cleanupInvalidMembers,
@@ -904,17 +905,17 @@ class StartupTest {
             for (java.util.function.IntSupplier pass : passes) assertEquals(0, pass.getAsInt());
         }
         assertTrue(warnings.stream().anyMatch(line -> line.startsWith("3 owners or members")), warnings.toString());
-        assertEquals(2, Homestead.MEMBER_CACHE.size());
+        assertEquals(2, Homestead.LAND_MEMBER_CACHE.size());
 
         // Without its region or its owner, it goes.
-        Homestead.REGION_CACHE.putOrUpdate(new Region(1000, "a", null, 1));
-        Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
-        Homestead.REGION_CACHE.remove(1000L);
-        Homestead.REGION_CACHE.putOrUpdate(new Region(3000, "c", null, 1));
+        Homestead.LAND_CACHE.putOrUpdate(new Land(1000, "a", null, 1));
+        Homestead.LAND_CACHE.putOrUpdate(new Land(2000, "b", new UUID(0, 1), 1));
+        Homestead.LAND_CACHE.remove(1000L);
+        Homestead.LAND_CACHE.putOrUpdate(new Land(3000, "c", null, 1));
         int[] gone = passes.stream().mapToInt(java.util.function.IntSupplier::getAsInt).toArray();
         assertArrayEquals(new int[]{1, 1, 1, 2, 1, 1, 1}, gone);
-        assertEquals(java.util.Set.of(2000L), Homestead.REGION_CACHE.keySet());
-        assertTrue(Homestead.MEMBER_CACHE.isEmpty());
+        assertEquals(java.util.Set.of(2000L), Homestead.LAND_CACHE.keySet());
+        assertTrue(Homestead.LAND_MEMBER_CACHE.isEmpty());
     }
 
     @Test
@@ -975,12 +976,12 @@ class StartupTest {
     void theStartLooksForFilesBeforeItCleansUp() throws Exception {
         java.nio.file.Path file = folder.resolve("unsaved-20260101-000000.db");
         java.nio.file.Files.writeString(file, "");
-        sqlA("DELETE FROM regions");
+        sqlA("DELETE FROM lands");
         enable();
         assertTrue(Database.isImported());
         assertFalse(Database.acceptsChanges());
         // Its region is not there.
-        assertEquals(1, Homestead.CHUNK_CACHE.size());
+        assertEquals(1, Homestead.LAND_CHUNK_CACHE.size());
 
         ArgumentCaptor<Runnable> tasks = ArgumentCaptor.forClass(Runnable.class);
         Mockito.verify(Homestead.getInstance(), Mockito.atLeastOnce()).runAsyncTimerTask(tasks.capture(), Mockito.eq(60));
@@ -1031,7 +1032,7 @@ class StartupTest {
         Mockito.doThrow(new SQLException("gone")).when(Homestead.DATABASE).exportFromCache();
         assertTrue(stopWithoutDatabase(2000).isEmpty());
         try (Connection c = DriverManager.getConnection(url("a.db")); Statement s = c.createStatement();
-             ResultSet r = s.executeQuery("SELECT name FROM regions")) {
+             ResultSet r = s.executeQuery("SELECT name FROM lands")) {
             assertEquals("changed", r.getString(1));
         }
     }
@@ -1058,10 +1059,10 @@ class StartupTest {
     @Test
     void disableStoresTheCaches() throws Exception {
         reconnect();
-        Homestead.REGION_CACHE.putOrUpdate(new Region(2000, "b", new UUID(0, 1), 1));
+        Homestead.LAND_CACHE.putOrUpdate(new Land(2000, "b", new UUID(0, 1), 1));
         disable();
         assertEquals(2, regions("a.db"));
-        assertTrue(Homestead.REGION_CACHE.isEmpty());
+        assertTrue(Homestead.LAND_CACHE.isEmpty());
         assertFalse(Database.isImported());
     }
 
@@ -1074,7 +1075,7 @@ class StartupTest {
     @Test
     void disableWithADatabaseThatWasNeverImportedDeletesNothing() throws Exception {
         Homestead.DATABASE = new Database(Driver.SQLITE);
-        Homestead.REGION_CACHE.clear();
+        Homestead.LAND_CACHE.clear();
         disable();
         assertEquals(1, regions("a.db"));
     }
