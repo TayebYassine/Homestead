@@ -676,12 +676,22 @@ public final class LandsFile extends ResourceFile {
     }
 
     /**
-     * Whether the target-land session should be automatically set when a player enters a land.
+     * Returns whether the automatic target land is enabled.
      *
-     * @return Whether the target-land session should be automatically set when a player enters a land.
+     * @return Whether the automatic target land is enabled.
      */
-    public boolean isAutoSetTargetLand() {
-        return getBoolean("autoset-target-land");
+    public boolean isAutomaticTargetEnabled() {
+        return getBoolean("automatic-target.enabled", true);
+    }
+
+    /**
+     * Returns whether the automatic target mode is {@code recent}.
+     * Any value other than {@code random} uses the {@code recent} mode.
+     *
+     * @return Whether the automatic target mode is {@code recent}.
+     */
+    public boolean isAutomaticTargetRecentMode() {
+        return !"random".equalsIgnoreCase(getString("automatic-target.mode", "recent"));
     }
 
     /**

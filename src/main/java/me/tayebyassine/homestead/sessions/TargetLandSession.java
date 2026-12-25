@@ -14,6 +14,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -68,9 +70,13 @@ public final class TargetLandSession {
      * @return Target land for the given player.
      */
     public static Land getLand(OfflinePlayer player) {
+        LandsFile landsFile = Resources.<LandsFile>get(ResourceType.Lands);
+        boolean automaticTarget = landsFile.isAutomaticTargetEnabled();
+        boolean recentMode = landsFile.isAutomaticTargetRecentMode();
         Long session = SESSIONS.get(player.getUniqueId());
 
-        if (session == null) {
+        // In random mode the saved target is ignored, so a new random target is picked.
+        if (session == null && (!automaticTarget || recentMode)) {
             Long persisted = loadFromPersistentData(player);
 
             if (persisted != null) {
@@ -89,7 +95,7 @@ public final class TargetLandSession {
         }
 
         // Never choose another one while the lands are still being loaded.
-        if (land == null && Database.isImported() && Resources.<LandsFile>get(ResourceType.Lands).isAutoSetTargetLand() && player.isOnline() && !LandManager.getLandsOwnedByPlayer(player).isEmpty()) {
+        if (land == null && Database.isImported() && automaticTarget && player.isOnline() && !getTargetableLands(player).isEmpty()) {
             randomizeLand((Player) player);
 
             return getLand(player);
@@ -133,12 +139,12 @@ public final class TargetLandSession {
     }
 
     /**
-     * Randomly select one of the lands owned by the given player and set it as the target.
+     * Randomly selects one of the lands owned by the player, or where the player is a member, and sets it as the target.
      *
      * @param player Target player.
      */
     public static void randomizeLand(Player player) {
-        List<Land> lands = LandManager.getLandsOwnedByPlayer(player);
+        List<Land> lands = getTargetableLands(player);
 
         if (lands.isEmpty()) {
             putSession(player, null);
@@ -147,6 +153,21 @@ public final class TargetLandSession {
 
             setLand(player, lands.get(randomIndex));
         }
+    }
+
+    /* Returns the lands the player owns or where the player is a member. */
+    private static List<Land> getTargetableLands(OfflinePlayer player) {
+        Map<Long, Land> lands = new LinkedHashMap<>();
+
+        for (Land land : LandManager.getLandsOwnedByPlayer(player)) {
+            lands.put(land.getUniqueId(), land);
+        }
+
+        for (Land land : LandManager.getLandsHasPlayerAsMember(player)) {
+            lands.putIfAbsent(land.getUniqueId(), land);
+        }
+
+        return new ArrayList<>(lands.values());
     }
 
     /**

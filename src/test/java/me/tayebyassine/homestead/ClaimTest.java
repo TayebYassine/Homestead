@@ -203,12 +203,13 @@ class ClaimTest extends LandFixture {
 
     @Test
     void theOtherChecksStay() {
-        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getDisabledWorldsExact()).thenReturn(List.of("world"));
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).isPerWorldToggleAllowMode()).thenReturn(false);
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getPerWorldToggleWorlds()).thenReturn(List.of("world"));
         assertEquals(0, select(owner, block(9), block(9)));
         assertEquals(List.of("commands.claim.1"), said);
         assertEquals(0, radius(owner, 9, 1));
         assertEquals(List.of("commands.claim.14"), said);
-        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getDisabledWorldsExact()).thenReturn(List.of());
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getPerWorldToggleWorlds()).thenReturn(List.of());
         Mockito.when(Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()).thenReturn(true);
         guard.when(() -> WorldGuardAPI.isChunkInLand(Mockito.any())).thenReturn(true);
         assertEquals(0, select(owner, block(9), block(9)));

@@ -34,10 +34,17 @@ adjacent-chunks: true
 # Requires economy plugin
 chunk-price: 0.0
 
-# Auto-Select Target Land
-# Automatically assign a random target land to new players
-# true = Yes, false = No
-autoset-target-land: true
+# Automatic Target Land
+# Set a target land for players who have no target, for example after leaving or a server restart
+automatic-target:
+  # Enable automatic target selection?
+  # true = Yes, false = No
+  enabled: true
+
+  # Target mode:
+  # - random: Pick a random land that the player owns or is a member of
+  # - recent: Use the last land that the player targeted, saved in the player data (Recommended)
+  mode: recent
 
 # Per-World Claim Toggle
 # Choose in which worlds players can claim chunks

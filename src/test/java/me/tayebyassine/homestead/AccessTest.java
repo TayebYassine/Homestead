@@ -340,7 +340,7 @@ class AccessTest {
     @Test
     void noTargetIsChosenBeforeTheImport() {
         LandsFile config = Resources.get(ResourceType.Lands);
-        Mockito.when(config.isAutoSetTargetLand()).thenReturn(true);
+        Mockito.when(config.isAutomaticTargetEnabled()).thenReturn(true);
         TargetLandSession.SESSIONS.put(p("stranger").getUniqueId(), 30L);
         Fixture.imported(false);
         assertNull(TargetLandSession.getLand(p("stranger")));
@@ -367,7 +367,7 @@ class AccessTest {
     @Test
     void invalidTargetFallsBackToAnOwnLand() {
         LandsFile config = Resources.get(ResourceType.Lands);
-        Mockito.when(config.isAutoSetTargetLand()).thenReturn(true);
+        Mockito.when(config.isAutomaticTargetEnabled()).thenReturn(true);
         TargetLandSession.SESSIONS.put(p("stranger").getUniqueId(), 10L);
         assertSame(other, TargetLandSession.getLand(p("stranger")));
     }
