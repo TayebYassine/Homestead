@@ -18,6 +18,17 @@ debug: false
 # NO personal data collected. https://bstats.org/privacy-policy https://faststats.dev/privacy
 metrics: true
 
+# Claim Type
+# How players claim land. Homestead supports two types:
+# - chunks: Players claim whole chunks (16x16 blocks).
+# - area: Players claim a rectangle of any size with the selection tool.
+# Only lands of the selected type are loaded from the database.
+# WARNING: Choose one type and never change it.
+# If you change it after players claimed land, their old land will not load.
+# New server: choose one type and never change it.
+# Server that used Homestead before: keep 'chunks' and never change it to 'area'.
+claim-type: chunks
+
 # ============================================================================
 # LANGUAGE AND MENUS CONFIGURATION
 # ============================================================================

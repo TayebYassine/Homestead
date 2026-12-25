@@ -869,8 +869,12 @@ public final class Database {
 
             try {
                 List<Land> lands = importLands();
+                Set<Long> landIds = new HashSet<>();
+                for (Land land : lands) {
+                    landIds.add(land.getUniqueId());
+                }
                 List<Member> members = importMembers();
-                List<Chunk> chunks = importChunks();
+                List<Chunk> chunks = importChunks(landIds);
                 List<AuditLog> logs = importAuditLogs();
                 List<Invite> invites = importInvites();
                 List<Ban> bans = importBans();
@@ -880,7 +884,7 @@ public final class Database {
                 List<Level> levels = importLevels();
                 List<Group> groups = importGroups();
                 List<Mail> mails = importMails();
-                List<Area> areas = importAreas();
+                List<Area> areas = importAreas(landIds);
 
                 Homestead.MEMBER_CACHE.putAll(members);
                 Homestead.LAND_CACHE.putAll(lands);
@@ -1013,16 +1017,39 @@ public final class Database {
     public int replaceContents() throws Exception {
         LOCK.lock();
         try {
-            for (Dao<?, Long> dao : List.of(landDao, memberDao, chunkDao, auditLogDao, inviteDao,
-                    banDao, rateDao, subsetAreaDao, warDao, levelDao, groupDao, mailsDao, areaDao)) {
+            List<Dao<?, Long>> daos = new ArrayList<>(List.of(landDao, memberDao, auditLogDao, inviteDao,
+                    banDao, rateDao, subsetAreaDao, warDao, levelDao, groupDao, mailsDao));
+            // Rows of the other claim type are left alone.
+            daos.add(Homestead.CLAIM_TYPE == LandType.AREA ? areaDao : chunkDao);
+            for (Dao<?, Long> dao : daos) {
                 knownIds.put(dao.getTableName(), storedIds(dao.getTableName(), "id"));
             }
+            knownIds.put(landDao.getTableName(), storedLandIds());
             knownIds.get(warDao.getTableName()).addAll(storedIds(tablePrefix + "war_lands", "warId"));
 
             return exportFromCache();
         } finally {
             LOCK.unlock();
         }
+    }
+
+    /* Returns the IDs of the stored lands of the active claim type. */
+    private Set<Long> storedLandIds() throws SQLException {
+        Set<Long> ids = new HashSet<>();
+        // A land of an unknown type counts as a chunk land.
+        String condition = Homestead.CLAIM_TYPE == LandType.AREA ? "=" : "<>";
+        int other = Homestead.CLAIM_TYPE == LandType.AREA ? LandType.CHUNK.getValue() : LandType.AREA.getValue();
+        try (Connection raw = rawConnection();
+             PreparedStatement stmt = raw.prepareStatement("SELECT " + quote("id") + " FROM " + quote(tablePrefix + "lands")
+                     + " WHERE " + quote("type") + condition + "?")) {
+            stmt.setInt(1, other);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getLong(1));
+                }
+            }
+        }
+        return ids;
     }
 
     /* Returns the IDs stored in a table column. */
@@ -1275,7 +1302,12 @@ public final class Database {
     private List<Land> importLands() throws SQLException {
         List<Land> list = new ArrayList<>();
         for (LandEntity entity : importAll(landDao)) {
-            list.add(fromEntity(entity));
+            Land land = fromEntity(entity);
+            // Lands of the other claim type stay in the database.
+            if (land.getLandType() != Homestead.CLAIM_TYPE) {
+                continue;
+            }
+            list.add(land);
         }
         return list;
     }
@@ -1369,9 +1401,15 @@ public final class Database {
     }
 
     // Land chunks
-    private List<Chunk> importChunks() throws SQLException {
+    private List<Chunk> importChunks(Set<Long> landIds) throws SQLException {
         List<Chunk> list = new ArrayList<>();
+        if (Homestead.CLAIM_TYPE != LandType.CHUNK) {
+            return list;
+        }
         for (ChunkEntity entity : importAll(chunkDao)) {
+            if (!landIds.contains(entity.landId)) {
+                continue;
+            }
             list.add(new Chunk(entity.id, entity.landId, UUID.fromString(entity.worldId),
                     entity.x, entity.z, entity.claimedAt, entity.forceLoaded));
         }
@@ -1584,9 +1622,15 @@ public final class Database {
     }
 
     // Land areas
-    private List<Area> importAreas() throws SQLException {
+    private List<Area> importAreas(Set<Long> landIds) throws SQLException {
         List<Area> list = new ArrayList<>();
+        if (Homestead.CLAIM_TYPE != LandType.AREA) {
+            return list;
+        }
         for (AreaEntity entity : importAll(areaDao)) {
+            if (!landIds.contains(entity.landId)) {
+                continue;
+            }
             list.add(new Area(entity.id, entity.landId, UUID.fromString(entity.worldId),
                     entity.minX, entity.minZ, entity.maxX, entity.maxZ, entity.claimedAt));
         }

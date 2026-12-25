@@ -13,6 +13,7 @@ import me.tayebyassine.homestead.commands.brigadier.BrigadierCommands;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.database.Driver;
 import me.tayebyassine.homestead.database.cache.*;
+import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.discord.DiscordWebhookClient;
 import me.tayebyassine.homestead.events.MemberTaxes;
 import me.tayebyassine.homestead.events.LandPass;
@@ -60,6 +61,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
@@ -91,6 +93,7 @@ public class Homestead extends JavaPlugin {
     public static GroupCache GROUP_CACHE;
     public static MailCache MAILS_CACHE;
     public static AreaCache AREA_CACHE;
+    public static volatile LandType CLAIM_TYPE = LandType.CHUNK;
     public static volatile Database DATABASE;
     public static Vault VAULT;
     /**
@@ -244,6 +247,8 @@ public class Homestead extends JavaPlugin {
         }
 
         Logger.debug("Debug mode is enabled.");
+
+        Homestead.CLAIM_TYPE = getClaimType();
 
         Homestead.LAND_CACHE = new LandCache();
         Homestead.MEMBER_CACHE = new MemberCache();
@@ -1017,6 +1022,20 @@ public class Homestead extends JavaPlugin {
         } catch (Exception e) {
             Logger.error("Unable to re-establish the database connection. The plugin will remain in protection mode and retry on the next cycle.");
         }
+    }
+
+    /* Reads the claim type from config.yml. An unknown value uses 'chunks'. */
+    private static LandType getClaimType() {
+        String value = Resources.<ConfigFile>get(ResourceType.Config).getString("claim-type", "chunks").trim().toLowerCase(Locale.ROOT);
+
+        return switch (value) {
+            case "area" -> LandType.AREA;
+            case "chunks" -> LandType.CHUNK;
+            default -> {
+                Logger.warning("Unknown claim-type '" + value + "' in config.yml. Using 'chunks'.");
+                yield LandType.CHUNK;
+            }
+        };
     }
 
     /* Lazily creates the shared snowflake generator. */
