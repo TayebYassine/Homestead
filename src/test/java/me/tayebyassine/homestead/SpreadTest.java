@@ -3,8 +3,7 @@ package me.tayebyassine.homestead;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.protection.BlockProtectionHandler;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandChunk;
-import org.bukkit.Chunk;
+import me.tayebyassine.homestead.database.models.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -25,7 +24,7 @@ class SpreadTest {
 
     private static final UUID WORLD = new UUID(0, 98);
 
-    private Land region;
+    private Land land;
     private Block block;
     private Block source;
 
@@ -33,7 +32,7 @@ class SpreadTest {
     void setUp() {
         Fixture.reset();
         World world = Fixture.world(WORLD);
-        Chunk chunk = Mockito.mock(Chunk.class);
+        org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class);
         Mockito.when(chunk.getWorld()).thenReturn(world);
         Location location = Mockito.mock(Location.class);
         Mockito.when(location.getChunk()).thenReturn(chunk);
@@ -42,11 +41,11 @@ class SpreadTest {
         source = Mockito.mock(Block.class);
         Mockito.when(source.getWorld()).thenReturn(world);
         Mockito.when(block.getWorld()).thenReturn(world);
-        LandChunk data = new LandChunk(30, 10, WORLD, 0, 0, 1, false);
-        Homestead.LAND_CHUNK_CACHE.putOrUpdate(data);
+        Chunk data = new Chunk(30, 10, WORLD, 0, 0, 1, false);
+        Homestead.CHUNK_CACHE.putOrUpdate(data);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
-        region = new Land(10, "a", new UUID(1, 1), 1);
-        Homestead.LAND_CACHE.putOrUpdate(region);
+        land = new Land(10, "a", new UUID(1, 1), 1);
+        Homestead.LAND_CACHE.putOrUpdate(land);
     }
 
     private boolean spreads(Material type) {
@@ -65,9 +64,9 @@ class SpreadTest {
         long all = 0;
         for (WorldFlag other : WorldFlag.values()) all |= other.getBitmask();
         for (Material type : types) {
-            region.setWorldFlags(flag.getBitmask());
+            land.setWorldFlags(flag.getBitmask());
             assertTrue(spreads(type), type + " with only " + flag);
-            region.setWorldFlags(all & ~flag.getBitmask());
+            land.setWorldFlags(all & ~flag.getBitmask());
             assertFalse(spreads(type), type + " with everything but " + flag);
         }
     }
@@ -78,11 +77,11 @@ class SpreadTest {
         for (WorldFlag flag : WorldFlag.values()) all |= flag.getBitmask();
         Land other = new Land(11, "b", new UUID(1, 2), 1);
         Homestead.LAND_CACHE.putOrUpdate(other);
-        region.setWorldFlags(all);
+        land.setWorldFlags(all);
         other.setWorldFlags(all);
         for (Material type : List.of(Material.SCULK, Material.MYCELIUM, Material.VINE, Material.FIRE)) {
             for (int from : new int[]{1, 2}) {
-                LandChunk data = new LandChunk(31, 11, WORLD, 1, 0, 1, false);
+                Chunk data = new Chunk(31, 11, WORLD, 1, 0, 1, false);
                 Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
                 Mockito.when(source.getX()).thenReturn(from * 16);
                 assertFalse(spreads(type), type + " from outside");

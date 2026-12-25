@@ -70,14 +70,14 @@ class ListenerTest {
             player.PlayerEnterEndExitPortalListener.onPlayerMove PlayerMoveEvent MONITOR ignoreCancelled
             player.PlayerEnterEndExitPortalListener.onPlayerQuit PlayerQuitEvent NORMAL
             player.PlayerJoinListener.onPlayerJoin PlayerJoinEvent LOWEST
-            player.PlayerRegionEnterAndExitListener.onEntityMount EntityMountEvent HIGHEST ignoreCancelled
-            player.PlayerRegionEnterAndExitListener.onPlayerChangedWorld PlayerChangedWorldEvent NORMAL
-            player.PlayerRegionEnterAndExitListener.onPlayerJoin PlayerJoinEvent NORMAL
-            player.PlayerRegionEnterAndExitListener.onPlayerMove PlayerMoveEvent NORMAL
-            player.PlayerRegionEnterAndExitListener.onPlayerQuit PlayerQuitEvent NORMAL
-            player.PlayerRegionEnterAndExitListener.onPlayerTeleport PlayerTeleportEvent MONITOR ignoreCancelled
-            player.PlayerRegionEnterAndExitListener.onVehicleMove VehicleMoveEvent NORMAL
-            player.PrivateRegionChatListener.onChat AsyncPlayerChatEvent LOWEST
+            player.PlayerLandEnterAndExitListener.onEntityMount EntityMountEvent HIGHEST ignoreCancelled
+            player.PlayerLandEnterAndExitListener.onPlayerChangedWorld PlayerChangedWorldEvent NORMAL
+            player.PlayerLandEnterAndExitListener.onPlayerJoin PlayerJoinEvent NORMAL
+            player.PlayerLandEnterAndExitListener.onPlayerMove PlayerMoveEvent NORMAL
+            player.PlayerLandEnterAndExitListener.onPlayerQuit PlayerQuitEvent NORMAL
+            player.PlayerLandEnterAndExitListener.onPlayerTeleport PlayerTeleportEvent MONITOR ignoreCancelled
+            player.PlayerLandEnterAndExitListener.onVehicleMove VehicleMoveEvent NORMAL
+            player.PrivateLandChatListener.onChat AsyncPlayerChatEvent LOWEST
             protection.BlockProtectionHandler.onBlockBreak BlockBreakEvent HIGHEST ignoreCancelled
             protection.BlockProtectionHandler.onBlockBurn BlockBurnEvent HIGHEST ignoreCancelled
             protection.BlockProtectionHandler.onBlockExplode BlockExplodeEvent HIGHEST ignoreCancelled

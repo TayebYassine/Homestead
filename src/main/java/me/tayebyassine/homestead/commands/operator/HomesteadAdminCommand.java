@@ -8,7 +8,7 @@ import org.bukkit.command.CommandSender;
 
 /**
  * Admin command ({@code /homesteadadmin}, {@code /hsadmin}) used to manage the plugin and perform
- * administrative operations on regions.
+ * administrative operations on lands.
  */
 public final class HomesteadAdminCommand extends CommandBuilder {
 

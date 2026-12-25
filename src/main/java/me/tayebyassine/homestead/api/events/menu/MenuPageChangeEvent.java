@@ -20,14 +20,6 @@ public class MenuPageChangeEvent extends APIEvent implements Cancellable {
 
     /* Creates the menu page change event. */
     public MenuPageChangeEvent(@NotNull Player player, @NotNull String menuKey, int fromPage, int toPage) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        if (menuKey == null) {
-            throw new IllegalArgumentException("Parameter 'menuKey' must not be null.");
-        }
-
         this.player = player;
         this.menuKey = menuKey;
         this.fromPage = fromPage;

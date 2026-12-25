@@ -22,7 +22,7 @@ public final class DynamicMaps {
     /**
      * Applys or create new instances for each web map renderer plugin.
      *
-     * @param instance the instance
+     * @param instance Instance to use.
      */
     public static void trigger(Homestead instance) {
         if (DYNMAP_INSTANCE == null) {

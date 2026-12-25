@@ -2,11 +2,11 @@
 # LEVELS CONFIGURATION
 # ============================================================================
 
-# Region Leveling System
-# Reward players for killing mobs inside their region
-# XP gained -> region levels up -> unlocks bonuses
+# Land Leveling System
+# Reward players for killing mobs inside their land
+# XP gained -> land levels up -> unlocks bonuses
 levels:
-  # Enable region leveling?
+  # Enable land leveling?
   # true = Yes, false = No
   enabled: true
 
@@ -14,7 +14,7 @@ levels:
   # Useful to avoid players from farming XP by killing multiple entities at once.
   timeout: 2 # 2 seconds
 
-  # XP per entity type (kill must happen in a region, except for Ender Dragon)
+  # XP per entity type (kill must happen in a land, except for Ender Dragon)
   # Format: ENTITY_NAME: [ min_xp, max_xp ]
   # List of entities: https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/EntityType.html
   on-kill-entity:
@@ -123,35 +123,35 @@ levels:
     5: # Level 5; Rewards: 1 Chunk, 5% Upkeep Reduction
       chunks: 1
       members: 0
-      subareas: 0
+      subsetareas: 0
       upkeep-reduction: 5
 
     10: # Level 10; Rewards: 2 Chunks, 1 Trusted player, 5% Upkeep Reduction
       chunks: 2
       members: 1
-      subareas: 0
+      subsetareas: 0
       upkeep-reduction: 5
 
-    15: # Level 15; Rewards: 4 Chunks, 2 Trusted players, 1 Sub-Areas, 10% Upkeep Reduction
+    15: # Level 15; Rewards: 4 Chunks, 2 Trusted players, 1 Subset-Areas, 10% Upkeep Reduction
       chunks: 4
       members: 2
-      subareas: 1
+      subsetareas: 1
       upkeep-reduction: 10
 
     20:
       chunks: 4
       members: 2
-      subareas: 1
+      subsetareas: 1
       upkeep-reduction: 15
 
     30:
       chunks: 4
       members: 2
-      subareas: 1
+      subsetareas: 1
       upkeep-reduction: 30
 
     50:
       chunks: 8
       members: 6
-      subareas: 4
+      subsetareas: 4
       upkeep-reduction: 50

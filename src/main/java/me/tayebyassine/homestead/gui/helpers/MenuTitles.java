@@ -17,8 +17,8 @@ public final class MenuTitles {
     /**
      * Resolves a menu title by its configuration key.
      *
-     * @param menuKey the menu key
-     * @return the title
+     * @param menuKey Identifier of the menu.
+     * @return Title.
      */
     public static String getTitle(String menuKey) {
         return Resources.<MenusFile>get(ResourceType.Menus).getMenuTitle(menuKey);

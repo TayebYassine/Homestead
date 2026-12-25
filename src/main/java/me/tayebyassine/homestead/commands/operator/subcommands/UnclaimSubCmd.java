@@ -2,8 +2,9 @@ package me.tayebyassine.homestead.commands.operator.subcommands;
 
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.Chunk;
@@ -17,7 +18,7 @@ import java.util.List;
 
 /**
  * Admin sub-command ({@code /hsadmin unclaim}) that forcefully unclaims a square area of chunks from
- * any region, centered on the player's position or on given chunk coordinates.
+ * any land, centered on the player's position or on given chunk coordinates.
  */
 public final class UnclaimSubCmd extends SubCommandBuilder {
 
@@ -27,7 +28,7 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
     public UnclaimSubCmd() {
         super("unclaim");
         setAdminPermission();
-        setUsage("/hsadmin unclaim [region] [location] [radius]");
+        setUsage("/hsadmin unclaim [land] [location] [radius]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -44,9 +45,9 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = RegionManager.findRegion(args[0]);
+        Land land = LandManager.findLand(args[0]);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.op_unclaim.1");
             return true;
         }
@@ -112,9 +113,9 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
                 }
 
                 Chunk chunk = world.getChunkAt(cx, cz);
-                Land regionOwnsChunk = ChunkManager.getRegionOwnsTheChunk(chunk);
+                Land landOwnsChunk = ChunkManager.getLandOwnsTheChunk(chunk);
 
-                if (regionOwnsChunk != null && regionOwnsChunk.getUniqueId() == region.getUniqueId()) {
+                if (landOwnsChunk != null && landOwnsChunk.getUniqueId() == land.getUniqueId()) {
                     toUnclaim.add(chunk);
                 }
             }
@@ -126,7 +127,10 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
         }
 
         for (Chunk chunk : toUnclaim) {
-            ChunkManager.forceUnclaimChunk(region, chunk);
+            try {
+                ChunkManager.forceUnclaimChunk(land, chunk);
+            } catch (ChunkException ignored) {
+            }
         }
 
         Messages.send(player, "commands.op_unclaim.6");
@@ -145,7 +149,7 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            suggestions.addAll(RegionManager.getRegionNames());
+            suggestions.addAll(LandManager.getLandNames());
         } else if (args.length == 2) {
             suggestions.add("here");
             suggestions.add(String.valueOf(player.getLocation().getChunk().getX()));

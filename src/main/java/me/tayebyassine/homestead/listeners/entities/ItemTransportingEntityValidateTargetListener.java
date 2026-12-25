@@ -15,7 +15,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 /**
- * Paper-only listener that governs whether Copper Golems may pick up / move items across region
+ * Paper-only listener that governs whether Copper Golems may pick up / move items across land
  * boundaries using the {@link me.tayebyassine.homestead.flags.WorldFlag#ENTITY_GRIEFING} flag.
  */
 public final class ItemTransportingEntityValidateTargetListener implements Listener {
@@ -24,7 +24,7 @@ public final class ItemTransportingEntityValidateTargetListener implements Liste
      * Returns {@code true} if the Paper {@code ItemTransportingEntityValidateTargetEvent} is available on
      * the server.
      *
-     * @return the result
+     * @return {@code true} if the Paper {@code ItemTransportingEntityValidateTargetEvent} is available on the server.
      */
     public static boolean isClassFound() {
         try {
@@ -47,22 +47,22 @@ public final class ItemTransportingEntityValidateTargetListener implements Liste
         Block targetBlock = event.getBlock();
         Chunk targetChunk = targetBlock.getLocation().getChunk();
 
-        Land targetRegion = ChunkManager.getRegionOwnsTheChunk(targetChunk);
+        Land targetLand = ChunkManager.getLandOwnsTheChunk(targetChunk);
 
-        Long spawnRegionId = CopperGolemTracker.getSpawnRegionId(golem);
+        Long spawnLandId = CopperGolemTracker.getSpawnLandId(golem);
 
-        if (targetRegion != null) {
-            Long targetRegionId = targetRegion.getUniqueId();
+        if (targetLand != null) {
+            Long targetLandId = targetLand.getUniqueId();
 
-            if (spawnRegionId != null && spawnRegionId.equals(targetRegionId)) {
+            if (spawnLandId != null && spawnLandId.equals(targetLandId)) {
                 return;
             }
 
-            if (!targetRegion.isWorldFlagSet(WorldFlag.ENTITY_GRIEFING.getBitmask())) {
+            if (!targetLand.isWorldFlagSet(WorldFlag.ENTITY_GRIEFING.getBitmask())) {
                 event.setAllowed(false);
             }
         } else {
-            if (spawnRegionId == null && !WildernessFlags.isWorldFlagAllowed(targetChunk.getWorld(), WorldFlag.ENTITY_GRIEFING.getBitmask())) {
+            if (spawnLandId == null && !WildernessFlags.isWorldFlagAllowed(targetChunk.getWorld(), WorldFlag.ENTITY_GRIEFING.getBitmask())) {
                 entity.remove();
             }
         }

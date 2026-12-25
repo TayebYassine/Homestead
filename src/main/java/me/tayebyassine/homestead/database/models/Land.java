@@ -1,17 +1,17 @@
 package me.tayebyassine.homestead.database.models;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.models.serialize.SeLocation;
+import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.flags.FlagCalculator;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
-import me.tayebyassine.homestead.database.models.serialize.SeLocation;
-import me.tayebyassine.homestead.database.models.serialize.SeRent;
+import me.tayebyassine.homestead.listeners.player.PlayerLandEnterAndExitListener;
 import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
 import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapColor;
-import me.tayebyassine.homestead.util.minecraft.time.RegionTime;
-import me.tayebyassine.homestead.util.minecraft.weather.RegionWeather;
+import me.tayebyassine.homestead.util.minecraft.time.LandTime;
+import me.tayebyassine.homestead.util.minecraft.weather.LandWeather;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -22,12 +22,11 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * A claimable region, the primary territorial unit, with an owner, flags, finances, map options,
+ * A claimable land, the primary territorial unit, with an owner, flags, finances, map options,
  * weather/time overrides, and optional rent. Mutations persist automatically through
  * {@link #update()}.
  */
 public final class Land {
-
     private static final Homestead INSTANCE = Homestead.getInstance();
 
     private final long id;
@@ -46,46 +45,28 @@ public final class Land {
     private int mapColor = MapColor.DEFAULT;
     private String mapIcon;
     private SeRent rent;
-    private int weather = RegionWeather.SERVER;
-    private int time = RegionTime.SERVER;
+    private int weather = LandWeather.SERVER;
+    private int time = LandTime.SERVER;
     private SeLocation welcomeSign;
     private long upkeepAt = 0L;
 
     /**
-     * Creates a new region owned by the given player, with a generated snowflake ID.
+     * Creates a new land owned by the given player, with a generated snowflake ID.
      *
-     * @param name the name
-     * @param player the player
-     * @throws IllegalArgumentException if a parameter is null
+     * @param name Name of the new land.
+     * @param player Target player.
      */
     public Land(@NotNull String name, @NotNull OfflinePlayer player) {
-        this(name, checkParam(player, "player").getUniqueId());
-    }
-
-    /* Checks that a value is not null and returns it. */
-    private static <T> T checkParam(T value, String name) {
-        if (value == null) {
-            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
-        }
-        return value;
+        this(name, player.getUniqueId());
     }
 
     /**
-     * Creates a new region for the given owner UUID, with a generated snowflake ID.
+     * Creates a new land for the given owner UUID, with a generated snowflake ID.
      *
-     * @param name the name
-     * @param ownerId the owner id
-     * @throws IllegalArgumentException if a parameter is null
+     * @param name Name of the new land.
+     * @param ownerId UUID of the owner.
      */
     public Land(@NotNull String name, @NotNull UUID ownerId) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
-        if (ownerId == null) {
-            throw new IllegalArgumentException("Parameter 'ownerId' must not be null.");
-        }
-
         this.id = Homestead.getSnowflake().nextId();
         this.name = name;
         this.ownerId = ownerId;
@@ -95,49 +76,38 @@ public final class Land {
     /**
      * Creates a new land of the given type for the given owner UUID, with a generated snowflake ID.
      *
-     * @param name the name
-     * @param ownerId the owner id
-     * @param landType the land type
-     * @throws IllegalArgumentException if a parameter is null
+     * @param name Name of the new land.
+     * @param ownerId UUID of the owner.
+     * @param landType Type of the land.
      */
     public Land(@NotNull String name, @NotNull UUID ownerId, @NotNull LandType landType) {
         this(name, ownerId);
-        this.landType = checkParam(landType, "landType");
+        this.landType = landType;
     }
 
     /**
      * Restores a land from persisted data with its land type.
      *
-     * @param id the id
-     * @param name the name
-     * @param ownerId the owner id
-     * @param createdAt the created at
-     * @param landType the land type
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the land.
+     * @param name Name of the new land.
+     * @param ownerId UUID of the owner.
+     * @param createdAt Creation timestamp in epoch milliseconds.
+     * @param landType Type of the land.
      */
     public Land(long id, @NotNull String name, @NotNull UUID ownerId, long createdAt, @NotNull LandType landType) {
         this(id, name, ownerId, createdAt);
-        this.landType = checkParam(landType, "landType");
+        this.landType = landType;
     }
 
     /**
      * Restores a land from persisted data.
      *
-     * @param id the id
-     * @param name the name
-     * @param ownerId the owner id
-     * @param createdAt the created at
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the land.
+     * @param name Name of the new land.
+     * @param ownerId UUID of the owner.
+     * @param createdAt Creation timestamp in epoch milliseconds.
      */
     public Land(long id, @NotNull String name, @NotNull UUID ownerId, long createdAt) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
-        if (ownerId == null) {
-            throw new IllegalArgumentException("Parameter 'ownerId' must not be null.");
-        }
-
         this.id = id;
         this.name = name;
         this.ownerId = ownerId;
@@ -147,7 +117,7 @@ public final class Land {
     /**
      * Returns the land type.
      *
-     * @return the land type
+     * @return Land type.
      */
     public @NotNull LandType getLandType() {
         return landType;
@@ -156,18 +126,17 @@ public final class Land {
     /**
      * Sets the land type.
      *
-     * @param landType the land type
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landType Type of the land.
      */
     public void setLandType(@NotNull LandType landType) {
-        this.landType = checkParam(landType, "landType");
+        this.landType = landType;
         update();
     }
 
     /**
      * Checks whether the land claims whole chunks.
      *
-     * @return the result
+     * @return Whether the land claims whole chunks.
      */
     public boolean isChunk() {
         return landType == LandType.CHUNK;
@@ -176,7 +145,7 @@ public final class Land {
     /**
      * Checks whether the land claims areas.
      *
-     * @return the result
+     * @return Whether the land claims areas.
      */
     public boolean isArea() {
         return landType == LandType.AREA;
@@ -185,21 +154,21 @@ public final class Land {
     /**
      * Returns the chunks of this land.
      *
-     * @return the chunks
+     * @return Chunks of this land.
      */
-    public @NotNull List<LandChunk> getChunks() {
+    public @NotNull List<Chunk> getChunks() {
         return Homestead.LAND_INDEXED_CHUNK_CACHE.get(id);
     }
 
     /**
      * Returns the areas of this land.
      *
-     * @return the areas
+     * @return Areas of this land.
      */
-    public @NotNull List<LandArea> getAreas() {
-        List<LandArea> areas = new ArrayList<>();
+    public @NotNull List<Area> getAreas() {
+        List<Area> areas = new ArrayList<>();
 
-        for (LandArea area : Homestead.LAND_AREA_CACHE.values()) {
+        for (Area area : Homestead.AREA_CACHE.values()) {
             if (area.getLandId() == id) {
                 areas.add(area);
             }
@@ -211,7 +180,7 @@ public final class Land {
     /**
      * Returns the groups of this land.
      *
-     * @return the groups
+     * @return Groups of this land.
      */
     public @NotNull List<Group> getGroups() {
         List<Group> groups = new ArrayList<>();
@@ -228,16 +197,16 @@ public final class Land {
     /**
      * Returns the members of this land.
      *
-     * @return the members
+     * @return Members of this land.
      */
-    public @NotNull List<LandMember> getMembers() {
-        return Homestead.LAND_MEMBER_CACHE.getByLand(id);
+    public @NotNull List<Member> getMembers() {
+        return Homestead.MEMBER_CACHE.getByLand(id);
     }
 
     /**
-     * Returns the region's snowflake ID.
+     * Returns the land's snowflake ID.
      *
-     * @return the unique id
+     * @return Land's snowflake ID.
      */
     public long getUniqueId() {
         return id;
@@ -246,32 +215,27 @@ public final class Land {
     /**
      * Returns the creation timestamp in epoch millis.
      *
-     * @return the created at
+     * @return Creation timestamp in epoch millis.
      */
     public long getCreatedAt() {
         return createdAt;
     }
 
     /**
-     * Returns the region name.
+     * Returns the land name.
      *
-     * @return the name
+     * @return Land name.
      */
     public @NotNull String getName() {
         return name;
     }
 
     /**
-     * Sets the region name.
+     * Sets the land name.
      *
-     * @param name the name
-     * @throws IllegalArgumentException if a parameter is null
+     * @param name New name.
      */
     public void setName(@NotNull String name) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
         this.name = name;
         update();
     }
@@ -279,7 +243,7 @@ public final class Land {
     /**
      * Returns the optional display name.
      *
-     * @return the display name
+     * @return Optional display name.
      */
     public @Nullable String getDisplayName() {
         return displayName;
@@ -288,7 +252,7 @@ public final class Land {
     /**
      * Sets the optional display name.
      *
-     * @param displayName the display name
+     * @param displayName New display name.
      */
     public void setDisplayName(@Nullable String displayName) {
         this.displayName = displayName;
@@ -298,7 +262,7 @@ public final class Land {
     /**
      * Returns the optional description.
      *
-     * @return the description
+     * @return Optional description.
      */
     public @Nullable String getDescription() {
         return description;
@@ -307,7 +271,7 @@ public final class Land {
     /**
      * Sets the optional description.
      *
-     * @param description the description
+     * @param description New description.
      */
     public void setDescription(@Nullable String description) {
         this.description = description;
@@ -317,7 +281,7 @@ public final class Land {
     /**
      * Returns the owner UUID.
      *
-     * @return the owner id
+     * @return Owner UUID.
      */
     public @NotNull UUID getOwnerId() {
         return ownerId;
@@ -326,14 +290,9 @@ public final class Land {
     /**
      * Sets the owner UUID.
      *
-     * @param ownerId the owner id
-     * @throws IllegalArgumentException if a parameter is null
+     * @param ownerId UUID of the owner.
      */
     public void setOwnerId(@NotNull UUID ownerId) {
-        if (ownerId == null) {
-            throw new IllegalArgumentException("Parameter 'ownerId' must not be null.");
-        }
-
         UUID previous = this.ownerId;
 
         this.ownerId = ownerId;
@@ -344,7 +303,7 @@ public final class Land {
     /**
      * Returns the owner as an offline player.
      *
-     * @return the owner
+     * @return Owner as an offline player.
      */
     public @Nullable OfflinePlayer getOwner() {
         if (INSTANCE == null) return null;
@@ -355,21 +314,16 @@ public final class Land {
     /**
      * Sets the owner.
      *
-     * @param owner the owner
-     * @throws IllegalArgumentException if a parameter is null
+     * @param owner New owner.
      */
     public void setOwner(@NotNull OfflinePlayer owner) {
-        if (owner == null) {
-            throw new IllegalArgumentException("Parameter 'owner' must not be null.");
-        }
-
         setOwnerId(owner.getUniqueId());
     }
 
     /**
      * Returns the owner's name safely.
      *
-     * @return the owner name
+     * @return Owner's name safely.
      */
     public @NotNull String getOwnerName() {
         OfflinePlayer player = getOwner();
@@ -380,37 +334,27 @@ public final class Land {
     /**
      * Checks whether the given player is the owner.
      *
-     * @param player the player
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Player to check.
+     * @return Whether the given player is the owner.
      */
     public boolean isOwner(@NotNull OfflinePlayer player) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
         return isOwner(player.getUniqueId());
     }
 
     /**
      * Checks whether the given UUID is the owner.
      *
-     * @param id the id
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the land.
+     * @return Whether the given UUID is the owner.
      */
     public boolean isOwner(@NotNull UUID id) {
-        if (id == null) {
-            throw new IllegalArgumentException("Parameter 'id' must not be null.");
-        }
-
         return this.ownerId.equals(id);
     }
 
     /**
-     * Returns the region's set location (spawn/home point), or {@code null} if not set or its world is not loaded.
+     * Returns the land's set location (spawn/home point), or {@code null} if not set or its world is not loaded.
      *
-     * @return the location
+     * @return Land's set location (spawn/home point), or {@code null} if not set or its world is not loaded.
      */
     public @Nullable SeLocation getLocation() {
         SeLocation location = this.location;
@@ -418,9 +362,9 @@ public final class Land {
     }
 
     /**
-     * Sets the region's location from a Bukkit location.
+     * Sets the land's location from a Bukkit location.
      *
-     * @param location the location
+     * @param location Target location.
      */
     public void setLocation(@Nullable Location location) {
         this.location = location == null ? null : new SeLocation(location);
@@ -428,9 +372,9 @@ public final class Land {
     }
 
     /**
-     * Sets the region's location from a serialisable location.
+     * Sets the land's location from a serializable location.
      *
-     * @param location the location
+     * @param location Target location.
      */
     public void setLocation(@Nullable SeLocation location) {
         this.location = location;
@@ -438,16 +382,16 @@ public final class Land {
     }
 
     /**
-     * Get the region's set location, also in a world that is not loaded.
+     * Get the land's set location, also in a world that is not loaded.
      *
-     * @return the location, or {@code null} if not set
+     * @return Location, or {@code null} if not set.
      */
     public @Nullable SeLocation getStoredLocation() {
         return location;
     }
 
     /**
-     * Resets the region's location to {@code null}.
+     * Resets the land's location to {@code null}.
      */
     public void resetLocation() {
         this.location = null;
@@ -457,7 +401,7 @@ public final class Land {
     /**
      * Returns the player flags bitmask.
      *
-     * @return the player flags
+     * @return Player flags bitmask.
      */
     public long getPlayerFlags() {
         return playerFlags;
@@ -466,7 +410,7 @@ public final class Land {
     /**
      * Sets the player flags bitmask.
      *
-     * @param playerFlags the player flags
+     * @param playerFlags Player flag bitmask.
      */
     public void setPlayerFlags(long playerFlags) {
         this.playerFlags = playerFlags;
@@ -476,8 +420,8 @@ public final class Land {
     /**
      * Checks whether a specific player flag is set.
      *
-     * @param flag the flag
-     * @return the result
+     * @param flag Flag bitmask.
+     * @return Whether a specific player flag is set.
      */
     public boolean isPlayerFlagSet(long flag) {
         if (ProtectionMode.isEnabled()) return false;
@@ -488,22 +432,17 @@ public final class Land {
     /**
      * Checks whether a specific player flag is set.
      *
-     * @param flag the flag
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param flag Flag to check.
+     * @return Whether a specific player flag is set.
      */
     public boolean isPlayerFlagSet(@NotNull PlayerFlag flag) {
-        if (flag == null) {
-            throw new IllegalArgumentException("Parameter 'flag' must not be null.");
-        }
-
         return isPlayerFlagSet(flag.getBitmask());
     }
 
     /**
      * Returns the world flags' bitmask.
      *
-     * @return the world flags
+     * @return World flags' bitmask.
      */
     public long getWorldFlags() {
         return worldFlags;
@@ -512,7 +451,7 @@ public final class Land {
     /**
      * Sets the world flags' bitmask.
      *
-     * @param worldFlags the world flags
+     * @param worldFlags World flag bitmask.
      */
     public void setWorldFlags(long worldFlags) {
         this.worldFlags = worldFlags;
@@ -522,8 +461,8 @@ public final class Land {
     /**
      * Checks whether a specific world flag is set.
      *
-     * @param flag the flag
-     * @return the result
+     * @param flag Flag bitmask.
+     * @return Whether a specific world flag is set.
      */
     public boolean isWorldFlagSet(long flag) {
         if (ProtectionMode.isEnabled()) return false;
@@ -534,22 +473,17 @@ public final class Land {
     /**
      * Checks whether a specific world flag is set.
      *
-     * @param flag the flag
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param flag Flag to check.
+     * @return Whether a specific world flag is set.
      */
     public boolean isWorldFlagSet(@NotNull WorldFlag flag) {
-        if (flag == null) {
-            throw new IllegalArgumentException("Parameter 'flag' must not be null.");
-        }
-
         return isWorldFlagSet(flag.getBitmask());
     }
 
     /**
      * Returns the accumulated taxes.
      *
-     * @return the taxes
+     * @return Accumulated taxes.
      */
     public double getTaxes() {
         return taxes;
@@ -558,7 +492,7 @@ public final class Land {
     /**
      * Sets the accumulated taxes.
      *
-     * @param taxes the taxes
+     * @param taxes New tax amount.
      */
     public void setTaxes(double taxes) {
         this.taxes = taxes;
@@ -568,7 +502,7 @@ public final class Land {
     /**
      * Returns the bank balance.
      *
-     * @return the bank
+     * @return Bank balance.
      */
     public double getBank() {
         return bank;
@@ -577,7 +511,7 @@ public final class Land {
     /**
      * Sets the bank balance.
      *
-     * @param bank the bank
+     * @param bank New bank balance.
      */
     public synchronized void setBank(double bank) {
         this.bank = bank;
@@ -587,7 +521,7 @@ public final class Land {
     /**
      * Deposit an amount into the bank.
      *
-     * @param amount the amount
+     * @param amount Amount to deposit.
      */
     public void depositBank(double amount) {
         addToBank(amount, Double.POSITIVE_INFINITY);
@@ -595,11 +529,11 @@ public final class Land {
 
     /**
      * Deposit an amount into the bank if the new balance is below the
-     * limit and the region is not being deleted.
+     * limit and the land are not being deleted.
      *
-     * @param amount the amount to deposit
-     * @param limit  the balance that must not be reached
-     * @return {@code true} if it was deposited
+     * @param amount Amount to deposit.
+     * @param limit Balance that must not be reached.
+     * @return {@code true} if it was deposited.
      */
     public synchronized boolean addToBank(double amount, double limit) {
         if (bankClosed || !(amount > 0 && bank + amount < limit)) return false;
@@ -612,7 +546,7 @@ public final class Land {
     /**
      * Withdraw an amount from the bank.
      *
-     * @param amount the amount
+     * @param amount Amount to withdraw.
      */
     public synchronized void withdrawBank(double amount) {
         if (amount <= 0 || !Double.isFinite(amount)) return;
@@ -623,8 +557,8 @@ public final class Land {
     /**
      * Withdraw exactly an amount from the bank, or nothing.
      *
-     * @param amount the amount to withdraw
-     * @return {@code true} if the bank had enough
+     * @param amount Amount to withdraw.
+     * @return {@code true} if the bank had enough.
      */
     public synchronized boolean payFromBank(double amount) {
         if (!(amount <= bank)) return false;
@@ -637,8 +571,8 @@ public final class Land {
     /**
      * Withdraw what the bank has, at most an amount.
      *
-     * @param amount the amount to withdraw at most
-     * @return the amount that was withdrawn
+     * @param amount Maximum amount to withdraw.
+     * @return Amount that was withdrawn.
      */
     public synchronized double takeFromBank(double amount) {
         double taken = Math.min(amount, bank);
@@ -651,10 +585,10 @@ public final class Land {
     }
 
     /**
-     * Withdraw everything and refuse every later deposit, for a region
+     * Withdraw everything and refuse every later deposit, for a land
      * that is about to be deleted.
      *
-     * @return the amount that was withdrawn
+     * @return Amount that was withdrawn.
      */
     public synchronized double closeBank() {
         bankClosed = true;
@@ -663,9 +597,9 @@ public final class Land {
     }
 
     /**
-     * Accept deposits again, because the region is not deleted.
+     * Accept deposits again, because the land is not deleted.
      *
-     * @param amount what {@link #closeBank()} took
+     * @param amount What {@link #closeBank()} took.
      */
     public synchronized void reopenBank(double amount) {
         bankClosed = false;
@@ -674,25 +608,25 @@ public final class Land {
     }
 
     /**
-     * @return {@code true} while the region is being deleted
+     * @return {@code true} while the land is being deleted.
      */
     public boolean isBankClosed() {
         return bankClosed;
     }
 
     /**
-     * Returns the map colour index.
+     * Returns the map color index.
      *
-     * @return the map color
+     * @return Map color index.
      */
     public int getMapColor() {
         return mapColor;
     }
 
     /**
-     * Sets the map colour index.
+     * Sets the map color index.
      *
-     * @param mapColor the map color
+     * @param mapColor New map color index.
      */
     public void setMapColor(int mapColor) {
         this.mapColor = mapColor;
@@ -702,7 +636,7 @@ public final class Land {
     /**
      * Returns the map icon code.
      *
-     * @return the map icon
+     * @return Map icon code.
      */
     public @Nullable String getMapIcon() {
         return mapIcon;
@@ -711,7 +645,7 @@ public final class Land {
     /**
      * Sets the map icon code.
      *
-     * @param mapIcon the map icon
+     * @param mapIcon New map icon code.
      */
     public void setMapIcon(@Nullable String mapIcon) {
         this.mapIcon = mapIcon;
@@ -721,7 +655,7 @@ public final class Land {
     /**
      * Returns the rent configuration.
      *
-     * @return the rent
+     * @return Rent configuration.
      */
     public @NotNull SeRent getRent() {
         if (rent == null) {
@@ -733,7 +667,7 @@ public final class Land {
     /**
      * Sets the rent configuration.
      *
-     * @param rent the rent
+     * @param rent New rent.
      */
     public void setRent(@Nullable SeRent rent) {
         UUID previous = getRent().getRenterId();
@@ -747,15 +681,10 @@ public final class Land {
     /**
      * Starts a rent, unless there is one.
      *
-     * @return {@code false} if there is a renter already
-     * @param rent the rent
-     * @throws IllegalArgumentException if a parameter is null
+     * @param rent Target rent.
+     * @return {@code false} if there is a renter already.
      */
     public synchronized boolean startRent(@NotNull SeRent rent) {
-        if (rent == null) {
-            throw new IllegalArgumentException("Parameter 'rent' must not be null.");
-        }
-
         if (getRent().hasRenter()) return false;
 
         setRent(rent);
@@ -766,7 +695,7 @@ public final class Land {
     /**
      * Ends the rent and gives the renter the deposit back. Of several calls only the one that removed the renter does.
      *
-     * @return {@code true} if there was a renter
+     * @return {@code true} if there was a renter.
      */
     public boolean endRent() {
         UUID renter;
@@ -790,16 +719,16 @@ public final class Land {
     /**
      * The next step of the player here is judged again.
      *
-     * @param playerId the player id
+     * @param playerId UUID of the player.
      */
     private void forgetEntry(@Nullable UUID playerId) {
-        if (playerId != null) PlayerRegionEnterAndExitListener.forget(playerId, id);
+        if (playerId != null) PlayerLandEnterAndExitListener.forget(playerId, id);
     }
 
     /**
      * Returns the weather override.
      *
-     * @return the weather
+     * @return Weather override.
      */
     public int getWeather() {
         return weather;
@@ -808,7 +737,7 @@ public final class Land {
     /**
      * Sets the weather override.
      *
-     * @param weather the weather
+     * @param weather New weather override.
      */
     public void setWeather(int weather) {
         this.weather = weather;
@@ -818,7 +747,7 @@ public final class Land {
     /**
      * Returns the time override.
      *
-     * @return the time
+     * @return Time override.
      */
     public int getTime() {
         return time;
@@ -827,7 +756,7 @@ public final class Land {
     /**
      * Sets the time override.
      *
-     * @param time the time
+     * @param time New time override.
      */
     public void setTime(int time) {
         this.time = time;
@@ -837,7 +766,7 @@ public final class Land {
     /**
      * Returns the welcome sign location, or {@code null} if not set or its world is not loaded.
      *
-     * @return the welcome sign
+     * @return Welcome sign location, or {@code null} if not set or its world is not loaded.
      */
     public @Nullable SeLocation getWelcomeSign() {
         SeLocation sign = this.welcomeSign;
@@ -847,7 +776,7 @@ public final class Land {
     /**
      * Sets the welcome sign location.
      *
-     * @param welcomeSign the welcome sign
+     * @param welcomeSign Welcome sign location.
      */
     public void setWelcomeSign(@Nullable SeLocation welcomeSign) {
         this.welcomeSign = welcomeSign;
@@ -857,7 +786,7 @@ public final class Land {
     /**
      * Get the welcome sign location, also in a world that is not loaded.
      *
-     * @return the sign location, or {@code null} if not set
+     * @return Sign location, or {@code null} if not set.
      */
     public @Nullable SeLocation getStoredWelcomeSign() {
         return welcomeSign;
@@ -866,7 +795,7 @@ public final class Land {
     /**
      * Returns the last upkeep timestamp.
      *
-     * @return the upkeep at
+     * @return Last upkeep timestamp.
      */
     public long getUpkeepAt() {
         return upkeepAt;
@@ -875,7 +804,7 @@ public final class Land {
     /**
      * Sets the last upkeep timestamp.
      *
-     * @param upkeepAt the upkeep at
+     * @param upkeepAt Upkeep timestamp in epoch milliseconds.
      */
     public void setUpkeepAt(long upkeepAt) {
         this.upkeepAt = upkeepAt;
@@ -883,9 +812,9 @@ public final class Land {
     }
 
     /**
-     * Checks if the region is public.
+     * Checks if the land is public.
      *
-     * @return the result
+     * @return Whether the land is public.
      */
     public boolean isPublic() {
         return FlagCalculator.isFlagSet(playerFlags, PlayerFlag.PASSTHROUGH.getBitmask()) && FlagCalculator.isFlagSet(playerFlags, PlayerFlag.TELEPORT_SPAWN.getBitmask());

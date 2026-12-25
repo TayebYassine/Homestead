@@ -3,8 +3,8 @@ package me.tayebyassine.homestead.listeners.player;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.resources.files.LandsFile;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -72,18 +72,18 @@ public final class PlayerEnterEndExitPortalListener implements Listener {
             return;
         }
 
-        if (!Resources.<RegionsFile>get(ResourceType.Regions)
-                .teleportPlayersBackToTegionSpawnWhenEnteringEndExitPortal()) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands)
+                .teleportPlayersBackToLandSpawnWhenEnteringEndExitPortal()) {
             return;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null || region.getLocation() == null) {
+        if (land == null || land.getLocation() == null) {
             return;
         }
 
-        Location targetLocation = region.getLocation().toBukkit();
+        Location targetLocation = land.getLocation().toBukkit();
 
         PlayerUtility.teleportPlayer(player, targetLocation);
     }

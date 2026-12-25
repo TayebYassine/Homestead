@@ -11,9 +11,9 @@ import de.bluecolored.bluemap.api.math.Color;
 import de.bluecolored.bluemap.api.math.Shape;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -26,10 +26,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
+import org.jetbrains.annotations.Nullable;
 
 /* Integration with BlueMap. */
 public final class BlueMapAPI extends AbstractMapIntegration {
-    private static final String MARKER_SET_ID = "homestead:regions";
+    private static final String MARKER_SET_ID = "homestead:lands";
     private final de.bluecolored.bluemap.api.BlueMapAPI api;
     private final Map<World, MarkerSet> markerSets = new HashMap<>();
 
@@ -56,36 +57,37 @@ public final class BlueMapAPI extends AbstractMapIntegration {
     @Override
     public void update() {
         clearAllMarkers();
-        for (Land region : RegionManager.getAll()) {
-            addRegionMarker(region);
+        for (Land land : LandManager.getAll()) {
+            addLandMarker(land);
         }
     }
 
-    /* Adds the region marker. */
-    public void addRegionMarker(Land region) {
-        if (region == null || region.getOwner() == null) return;
+    /* Adds the land marker. */
+    public void addLandMarker(Land land) {
+        if (land == null || land.getOwner() == null) return;
 
-        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
+        List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
         if (chunks.isEmpty()) return;
 
-        World world = resolveRegionWorld(region);
+        World world = resolveLandWorld(land);
         if (world == null) return;
 
         MarkerSet markerSet = getOrCreateMarkerSet(world);
         if (markerSet == null) return;
 
-        boolean isOperator = PlayerUtility.isOperator(region.getOwner());
-        String hoverText = resolveHoverText(region, isOperator)
+        boolean isOperator = PlayerUtility.isOperator(land.getOwner());
+        String hoverText = resolveHoverText(land, isOperator)
                 .replaceAll("&lt;", "<")
                 .replaceAll("&gt;", ">");
-        String plainLabel = resolvePlainLabel(region);
-        int chunkColor = resolveChunkColor(region, isOperator);
+        String plainLabel = resolvePlainLabel(land);
+        int chunkColor = resolveChunkColor(land, isOperator);
 
-        addAreaMarkers(markerSet, region, chunks, world, plainLabel, hoverText, chunkColor);
-        addHomeMarker(world, markerSet, region, hoverText);
+        addAreaMarkers(markerSet, land, chunks, world, plainLabel, hoverText, chunkColor);
+        addHomeMarker(world, markerSet, land, hoverText);
     }
 
     /* Returns the marker set, or creates it when missing. */
+    @Nullable
     public MarkerSet getOrCreateMarkerSet(World world) {
         if (world == null) return null;
 
@@ -105,7 +107,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
     }
 
     /* Adds the area markers. */
-    private void addAreaMarkers(MarkerSet markerSet, Land region, List<LandChunk> chunks,
+    private void addAreaMarkers(MarkerSet markerSet, Land land, List<Chunk> chunks,
                                 World world, String label, String hoverText, int chunkColor) {
 
         Vector2i[] coords = chunks.stream()
@@ -117,8 +119,8 @@ public final class BlueMapAPI extends AbstractMapIntegration {
             platter = Cheese.createPlatterFromChunks(coords);
         } catch (Throwable t) {
             plugin.getLogger().log(Level.WARNING,
-                    "BlueMap: Could not create shapes for region " + region.getName() +
-                            " (" + region.getUniqueId() + "): " + t.getMessage(), t);
+                    "BlueMap: Could not create shapes for land " + land.getName() +
+                            " (" + land.getUniqueId() + "): " + t.getMessage(), t);
             return;
         }
 
@@ -130,7 +132,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
         int i = 0;
 
         for (Cheese cheese : platter) {
-            String markerId = "region-" + region.getUniqueId() + "-area-" + (i++);
+            String markerId = "land-" + land.getUniqueId() + "-area-" + (i++);
 
             if (force2d) {
                 int y = world.getSeaLevel();
@@ -169,19 +171,19 @@ public final class BlueMapAPI extends AbstractMapIntegration {
     }
 
     /* Adds the home marker. */
-    private void addHomeMarker(World world, MarkerSet markerSet, Land region, String hoverText) {
-        if (region.getLocation() == null) return;
+    private void addHomeMarker(World world, MarkerSet markerSet, Land land, String hoverText) {
+        if (land.getLocation() == null) return;
 
-        Location loc = region.getLocation().toBukkit();
+        Location loc = land.getLocation().toBukkit();
         if (loc == null || loc.getWorld() == null || !loc.getWorld().equals(world)) return;
 
         POIMarker marker = POIMarker.builder()
-                .label(region.getName() + " Home")
+                .label(land.getName() + " Home")
                 .detail(hoverText)
                 .position(loc.getX(), loc.getY(), loc.getZ())
                 .maxDistance(1000)
                 .build();
 
-        markerSet.getMarkers().put("region-" + region.getUniqueId() + "-home", marker);
+        markerSet.getMarkers().put("land-" + land.getUniqueId() + "-home", marker);
     }
 }

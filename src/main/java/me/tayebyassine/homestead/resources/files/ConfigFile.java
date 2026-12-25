@@ -19,7 +19,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns the active language locale code, defaulting to {@code "en-US"}.
      *
-     * @return the language setting
+     * @return Active language locale code, defaulting to {@code "en-US"}.
      */
     public String getLanguageSetting() {
         return getString("language", "en-US");
@@ -28,7 +28,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns the active menus locale code, defaulting to {@code "en-US"}.
      *
-     * @return the menus setting
+     * @return Active menus locale code, defaulting to {@code "en-US"}.
      */
     public String getMenusSetting() {
         return getString("menus", "en-US");
@@ -37,7 +37,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns whether debug logging is enabled.
      *
-     * @return the result
+     * @return Whether debug logging is enabled.
      */
     public boolean isDebugEnabled() {
         return getBoolean("debug");
@@ -46,7 +46,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns whether anonymous usage statistics (bStats and FastStats) are enabled.
      *
-     * @return the result
+     * @return Whether anonymous usage statistics (bStats and FastStats) are enabled.
      */
     public boolean isMetricsEnabled() {
         return getBoolean("metrics", true);
@@ -55,7 +55,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns the cache refresh interval in minutes.
      *
-     * @return the cache interval
+     * @return Cache refresh interval in minutes.
      */
     public int getCacheInterval() {
         return getInt("cache-interval", 30);
@@ -64,34 +64,34 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns the database backend provider name.
      *
-     * @return the database provider
+     * @return Database backend provider name.
      */
     public String getDatabaseProvider() {
         return getString("database.provider", "sqlite");
     }
 
     /**
-     * Returns whether FAWE chunk regeneration is enabled for region operations.
+     * Returns whether FAWE chunk regeneration is enabled for land operations.
      *
-     * @return the result
+     * @return Whether FAWE chunk regeneration is enabled for land operations.
      */
     public boolean regenerateChunksWithFAWE() {
         return getBoolean("fastasyncworldedit.regenerate-chunks");
     }
 
     /**
-     * Returns whether existing WorldGuard regions are protected from claiming.
+     * Returns whether existing WorldGuard lands are protected from claiming.
      *
-     * @return the result
+     * @return Whether existing WorldGuard lands are protected from claiming.
      */
-    public boolean protectWorldGuardRegions() {
-        return getBoolean("worldguard.protect-existing-regions");
+    public boolean protectWorldGuardLands() {
+        return getBoolean("worldguard.protect-existing-lands");
     }
 
     /**
      * Returns whether dynamic maps are enabled.
      *
-     * @return the result
+     * @return Whether dynamic maps are enabled.
      */
     public boolean isDynamicMapsEnabled() {
         return getBoolean("dynamic-maps.enabled");
@@ -100,7 +100,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns the dynamic maps update interval in seconds.
      *
-     * @return the dynamic maps update interval
+     * @return Dynamic maps update interval in seconds.
      */
     public int getDynamicMapsUpdateInterval() {
         return getInt("dynamic-maps.update-interval", 60);
@@ -109,7 +109,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns whether custom map icons are enabled on dynamic maps.
      *
-     * @return the result
+     * @return Whether custom map icons are enabled on dynamic maps.
      */
     public boolean isDynamicMapsIconsEnabled() {
         return getBoolean("dynamic-maps.icons.enabled");
@@ -118,7 +118,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns the default map icon key.
      *
-     * @return the dynamic maps icons default
+     * @return Default map icon key.
      */
     public String getDynamicMapsIconsDefault() {
         return getString("dynamic-maps.icons.default");
@@ -127,7 +127,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns the configured map icon keys.
      *
-     * @return the dynamic maps icon keys
+     * @return Configured map icon keys.
      */
     public List<String> getDynamicMapsIconKeys() {
         return getKeysUnderPath("dynamic-maps.icons.list");
@@ -136,8 +136,8 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns the material or identifier for a map icon.
      *
-     * @param icon the icon
-     * @return the dynamic maps icon value
+     * @param icon Icon item.
+     * @return Material or identifier for a map icon.
      */
     public String getDynamicMapsIconValue(String icon) {
         return getString("dynamic-maps.icons.list." + icon);
@@ -146,7 +146,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns whether BlueMap markers render as 2D.
      *
-     * @return the result
+     * @return Whether BlueMap markers render as 2D.
      */
     public boolean isBlueMapUse2dMarkers() {
         return getBoolean("dynamic-maps.bluemap.use-2d-markers");
@@ -155,7 +155,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns whether the Discord webhook integration is enabled.
      *
-     * @return the result
+     * @return Whether the Discord webhook integration is enabled.
      */
     public boolean isDiscordEnabled() {
         return getBoolean("discord.enabled");
@@ -164,7 +164,7 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns the Discord webhook URL for event notifications.
      *
-     * @return the discord webhook url
+     * @return Discord webhook URL for event notifications.
      */
     public String getDiscordWebhookURL() {
         return getString("discord.webhook_url");
@@ -173,8 +173,8 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns whether a Discord webhook event is enabled.
      *
-     * @param eventName the event name
-     * @return the result
+     * @param eventName Name of the event.
+     * @return Whether a Discord webhook event is enabled.
      */
     public boolean isDiscordEventEnabled(String eventName) {
         return getBoolean("discord.events." + eventName + ".enabled");
@@ -183,8 +183,8 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns the message template for a Discord webhook event.
      *
-     * @param eventName the event name
-     * @return the discord event message
+     * @param eventName Name of the event.
+     * @return Message template for a Discord webhook event.
      */
     public String getDiscordEventMessage(String eventName) {
         return getString("discord.events." + eventName + ".message");
@@ -193,17 +193,17 @@ public final class ConfigFile extends ResourceFile {
     /**
      * Returns the player input type used for in-game prompts.
      *
-     * @return the player input type
+     * @return Player input type used for in-game prompts.
      */
     public String getPlayerInputType() {
         return getString("player-input.type");
     }
 
     /**
-     * Returns the PlaceholderAPI default shown when no region context is available.
+     * Returns the PlaceholderAPI default shown when no land context is available.
      *
-     * @param key the key
-     * @return the placeholder default
+     * @param key Configuration key.
+     * @return PlaceholderAPI default shown when no land context is available.
      */
     public String getPlaceholderDefault(String key) {
         return getString("placeholderapi.default." + key);

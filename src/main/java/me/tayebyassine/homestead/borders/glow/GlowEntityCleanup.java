@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.UUID;
 import java.util.function.Predicate;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Lifecycle helper for the glowing border display entities spawned by {@link ChunkGlowSpawner} and
@@ -36,7 +37,7 @@ public final class GlowEntityCleanup {
      * Returns the marker tag key, resolved once on first use so repeated sweeps do not rebuild it for
      * every entity.
      *
-     * @return the result
+     * @return Marker tag key, resolved once on first use so repeated sweeps do not rebuild it for every entity.
      */
     private static NamespacedKey key() {
         if (cachedKey == null) {
@@ -49,7 +50,7 @@ public final class GlowEntityCleanup {
     /**
      * Returns the viewer tag key, resolved once on first use.
      *
-     * @return the result
+     * @return Viewer tag key, resolved once on first use.
      */
     private static NamespacedKey viewerKey() {
         if (cachedViewerKey == null) {
@@ -62,8 +63,8 @@ public final class GlowEntityCleanup {
     /**
      * Checks whether an entity is one of the plugin's glowing border markers.
      *
-     * @param entity the entity
-     * @return the result
+     * @param entity Target entity.
+     * @return Whether an entity is one of the plugin's glowing border markers.
      */
     public static boolean isGlowEntity(Entity entity) {
         if (entity == null || Homestead.getInstance() == null) return false;
@@ -74,8 +75,8 @@ public final class GlowEntityCleanup {
     /**
      * Records which player a marker was spawned for.
      *
-     * @param entity the entity
-     * @param viewerId the viewer id
+     * @param entity Target entity.
+     * @param viewerId UUID of the viewer.
      */
     public static void tagViewer(Entity entity, UUID viewerId) {
         if (entity == null || viewerId == null || Homestead.getInstance() == null) return;
@@ -86,9 +87,10 @@ public final class GlowEntityCleanup {
     /**
      * Reads the viewer UUID recorded on a marker.
      *
-     * @param entity the entity
-     * @return the result
+     * @param entity Target entity.
+     * @return Viewer UUID recorded on a marker.
      */
+    @Nullable
     public static UUID viewerOf(Entity entity) {
         if (entity == null || Homestead.getInstance() == null) return null;
 
@@ -105,8 +107,8 @@ public final class GlowEntityCleanup {
     /**
      * Hides a marker from every online player except its viewer.
      *
-     * @param entity the entity
-     * @param viewerId the viewer id
+     * @param entity Target entity.
+     * @param viewerId UUID of the viewer.
      */
     public static void hideFromEveryoneBut(Entity entity, UUID viewerId) {
         if (entity == null || viewerId == null || Homestead.getInstance() == null) return;
@@ -124,8 +126,8 @@ public final class GlowEntityCleanup {
     /**
      * Removes every tagged border glow entity from the given collection.
      *
-     * @param entities the entities
-     * @return the result
+     * @param entities Entities to process.
+     * @return Number of removed border glow entities.
      */
     public static int removeTagged(Collection<? extends Entity> entities) {
         return removeMatching(entities, entity -> true);
@@ -134,8 +136,8 @@ public final class GlowEntityCleanup {
     /**
      * Removes every tagged border glow entity from the given array.
      *
-     * @param entities the entities
-     * @return the result
+     * @param entities Entities to process.
+     * @return Number of removed border glow entities.
      */
     public static int removeTagged(Entity[] entities) {
         if (entities == null || entities.length == 0) return 0;
@@ -147,7 +149,7 @@ public final class GlowEntityCleanup {
      * Sweeps every currently loaded world and removes all leftover border glow entities, regardless of
      * which player they belong to.
      *
-     * @return the result
+     * @return Number of removed items.
      */
     public static int sweepLoadedWorlds() {
         int removed = 0;
@@ -163,8 +165,8 @@ public final class GlowEntityCleanup {
      * Sweeps every currently loaded world and removes only the border glow entities belonging to the given
      * player.
      *
-     * @param viewerId the viewer id
-     * @return the result
+     * @param viewerId UUID of the viewer.
+     * @return Number of removed items.
      */
     public static int removeOwnedBy(UUID viewerId) {
         if (viewerId == null || Homestead.getInstance() == null) return 0;
@@ -181,9 +183,9 @@ public final class GlowEntityCleanup {
     /**
      * Removes tagged entities that satisfy the given predicate.
      *
-     * @param entities the entities
-     * @param predicate the predicate
-     * @return the result
+     * @param entities Entities to process.
+     * @param predicate Condition to test.
+     * @return Number of removed border glow entities.
      */
     private static int removeMatching(Collection<? extends Entity> entities, Predicate<Entity> predicate) {
         if (entities == null || entities.isEmpty()) return 0;
@@ -207,7 +209,7 @@ public final class GlowEntityCleanup {
     /**
      * Drops the entity's unique ID from every glow team on the main scoreboard.
      *
-     * @param entity the entity
+     * @param entity Target entity.
      */
     private static void forgetTeamEntry(Entity entity) {
         try {

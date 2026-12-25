@@ -3,9 +3,9 @@ package me.tayebyassine.homestead.integrations.maps;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.integrations.maps.listeners.DynmapListener;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.dynmap.DynmapCommonAPIListener;
 import org.dynmap.markers.AreaMarker;
@@ -38,23 +38,23 @@ public final class DynmapAPI extends AbstractMapIntegration {
     @Override
     public void update() {
         clearAllMarkers();
-        for (Land region : RegionManager.getAll()) {
-            for (LandChunk chunk : ChunkManager.getChunksOfRegion(region)) {
-                addChunkMarker(region, chunk);
+        for (Land land : LandManager.getAll()) {
+            for (Chunk chunk : ChunkManager.getChunksOfLand(land)) {
+                addChunkMarker(land, chunk);
             }
         }
     }
 
     /* Adds the chunk marker. */
-    public void addChunkMarker(Land region, LandChunk chunk) {
-        if (markerSet == null || region.getOwner() == null) return;
+    public void addChunkMarker(Land land, Chunk chunk) {
+        if (markerSet == null || land.getOwner() == null) return;
 
         String markerId = buildMarkerId(chunk);
         if (markerSet.findAreaMarker(markerId) != null) return;
 
         AreaMarker areaMarker = markerSet.createAreaMarker(
                 markerId,
-                region.getName(),
+                land.getName(),
                 false,
                 chunk.getWorld().getName(),
                 new double[]{chunk.getX() * 16, (chunk.getX() + 1) * 16},
@@ -64,16 +64,16 @@ public final class DynmapAPI extends AbstractMapIntegration {
 
         if (areaMarker == null) return;
 
-        boolean isOperator = PlayerUtility.isOperator(region.getOwner());
-        int chunkColor = resolveChunkColor(region, isOperator);
+        boolean isOperator = PlayerUtility.isOperator(land.getOwner());
+        int chunkColor = resolveChunkColor(land, isOperator);
 
         areaMarker.setLineStyle(1, (double) getTransparencyFill() / 100, chunkColor);
         areaMarker.setFillStyle((double) getTransparencyOutline() / 100, chunkColor);
-        areaMarker.setDescription(resolveHoverText(region, isOperator));
+        areaMarker.setDescription(resolveHoverText(land, isOperator));
     }
 
     /* Builds the marker ID. */
-    private String buildMarkerId(LandChunk chunk) {
+    private String buildMarkerId(Chunk chunk) {
         return "claimed_" + chunk.getWorld().getName() + "_" + chunk.getX() + "_" + chunk.getZ();
     }
 

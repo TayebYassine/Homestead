@@ -101,7 +101,7 @@ class BorderTest extends LandFixture {
         assertFalse(extend(over(LOST, 1), BlockFace.WEST));
         assertFalse(retract(over(LOST, 1), BlockFace.EAST, over(LOST, -1)));
         assertFalse(retract(over(LOST, 2), BlockFace.EAST, over(LOST, 0)), "pulled out");
-        assertFalse(extend(over(LOST, -4), BlockFace.EAST, over(LOST, -3)), "a claim without a region is closed");
+        assertFalse(extend(over(LOST, -4), BlockFace.EAST, over(LOST, -3)), "a claim without a land is closed");
         assertTrue(extend(over(LOST, 0), BlockFace.EAST, over(LOST, 1)), "to unclaimed land");
         assertTrue(retract(over(LOST, 1), BlockFace.WEST, over(LOST, 3)));
     }
@@ -122,8 +122,8 @@ class BorderTest extends LandFixture {
         assertFalse(flow(block(FREE), block(OWN)));
         assertFalse(flow(block(NEIGHBOUR), block(SECOND)));
         assertFalse(flow(block(OWN), block(FREE)), "out of land that keeps its liquids");
-        for (int from : new int[]{OWN, FREE}) assertFalse(flow(block(from), block(LOST)), "no region");
-        allow(region, WorldFlag.LIQUID_FLOW);
+        for (int from : new int[]{OWN, FREE}) assertFalse(flow(block(from), block(LOST)), "no land");
+        allow(land, WorldFlag.LIQUID_FLOW);
         assertTrue(flow(block(FREE), block(OWN)));
         assertTrue(flow(block(OWN), block(FREE)));
         assertTrue(flow(block(LOST), block(OWN)));
@@ -152,8 +152,8 @@ class BorderTest extends LandFixture {
         assertTrue(dispense(over(OWN, 0), BlockFace.EAST), "same owner");
         assertTrue(dispense(over(FREE, 0), BlockFace.EAST));
         assertTrue(dispense(over(LOST, 0), BlockFace.EAST), "to unclaimed land");
-        assertFalse(dispense(over(LOST, 1), BlockFace.WEST), "no region");
-        assertFalse(dispense(over(LOST, -3), BlockFace.EAST), "no region");
+        assertFalse(dispense(over(LOST, 1), BlockFace.WEST), "no land");
+        assertFalse(dispense(over(LOST, -3), BlockFace.EAST), "no land");
         assertFalse(dispense(over(SECOND, 0), BlockFace.EAST));
         allow(neighbour, WorldFlag.WILDERNESS_DISPENSERS);
         assertTrue(dispense(over(SECOND, 0), BlockFace.EAST));
@@ -221,8 +221,8 @@ class BorderTest extends LandFixture {
         assertTrue(ride(LOST, FREE));
         assertFalse(ride(FREE, OWN));
         assertFalse(ride(NEIGHBOUR, SECOND));
-        assertFalse(ride(FREE, LOST), "no region");
-        allow(region, WorldFlag.WILDERNESS_MINECARTS);
+        assertFalse(ride(FREE, LOST), "no land");
+        allow(land, WorldFlag.WILDERNESS_MINECARTS);
         assertTrue(ride(FREE, OWN));
         assertTrue(ride(NEIGHBOUR, OWN));
     }
@@ -283,7 +283,7 @@ class BorderTest extends LandFixture {
         assertEquals(List.of(FREE), tree(FREE));
         assertNull(tree(OWN), "the growth flag stays");
         assertNull(tree(LOST));
-        allow(region, WorldFlag.PLANT_GROWTH);
+        allow(land, WorldFlag.PLANT_GROWTH);
         assertEquals(List.of(OWN, SECOND, FREE), tree(OWN));
     }
 
@@ -304,7 +304,7 @@ class BorderTest extends LandFixture {
         assertTrue(placeBed(owner, over(OWN, 0), over(OWN, 1)), "second land");
         assertFalse(placeBed(visitor, over(OWN, -1), over(OWN, 0)));
         assertFalse(placeBed(owner, over(SECOND, 0), over(SECOND, 1)), "the head is the neighbour's");
-        assertFalse(placeBed(stranger, over(LOST, 1), over(LOST, 0)), "no region");
+        assertFalse(placeBed(stranger, over(LOST, 1), over(LOST, 0)), "no land");
         assertTrue(placeBed(stranger, over(NEIGHBOUR, 0), over(NEIGHBOUR, -1)));
         assertTrue(placeBed(stranger, over(FREE, 0), over(FREE, 1)));
         assertFalse(placeBed(friend, over(OWN, 0), over(OWN, 1)), "the friend has no flag in the second land");

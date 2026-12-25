@@ -25,7 +25,7 @@ public final class Resources {
     private static final String RESOURCE_FLAGS = "flags.yml";
     private static final String RESOURCE_LEVELS = "levels.yml";
     private static final String RESOURCE_LIMITS = "limits.yml";
-    private static final String RESOURCE_REGIONS = "regions.yml";
+    private static final String RESOURCE_LANDS = "lands.yml";
 
     private static final Map<ResourceType, ResourceFile> REGISTRY = new EnumMap<>(ResourceType.class);
 
@@ -84,7 +84,7 @@ public final class Resources {
         loadStandaloneResource(plugin, RESOURCE_FLAGS, ResourceType.Flags, FlagsFile::new, Collections.emptySet());
         loadStandaloneResource(plugin, RESOURCE_LEVELS, ResourceType.Levels, LevelsFile::new, Collections.emptySet());
         loadStandaloneResource(plugin, RESOURCE_LIMITS, ResourceType.Limits, LimitsFile::new, Collections.emptySet());
-        loadStandaloneResource(plugin, RESOURCE_REGIONS, ResourceType.Regions, RegionsFile::new, Collections.emptySet());
+        loadStandaloneResource(plugin, RESOURCE_LANDS, ResourceType.Lands, LandsFile::new, Collections.emptySet());
 
         Logger.info("Loaded all resources!");
     }

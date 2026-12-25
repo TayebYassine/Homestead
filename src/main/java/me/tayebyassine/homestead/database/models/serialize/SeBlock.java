@@ -11,7 +11,6 @@ import java.util.UUID;
  * Serializable representation of a block position.
  */
 public final class SeBlock {
-
     private UUID worldId;
     private int x;
     private int y;
@@ -20,48 +19,33 @@ public final class SeBlock {
     /**
      * Creates a serializable block position from a Bukkit block.
      *
-     * @param block the block
-     * @throws IllegalArgumentException if a parameter is null
+     * @param block Target block.
      */
     public SeBlock(@NotNull Block block) {
-        this(checkParam(block, "block").getWorld().getUID(), block.getX(), block.getY(), block.getZ());
-    }
-
-    /* Checks that a value is not null and returns it. */
-    private static <T> T checkParam(T value, String name) {
-        if (value == null) {
-            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
-        }
-        return value;
+        this(block.getWorld().getUID(), block.getX(), block.getY(), block.getZ());
     }
 
     /**
      * Creates a serializable block position from a world and coordinates.
      *
-     * @param world the world
-     * @param x the x
-     * @param y the y
-     * @param z the z
-     * @throws IllegalArgumentException if a parameter is null
+     * @param world Target world.
+     * @param x X coordinate.
+     * @param y Y coordinate.
+     * @param z Z coordinate.
      */
     public SeBlock(@NotNull World world, int x, int y, int z) {
-        this(checkParam(world, "world").getUID(), x, y, z);
+        this(world.getUID(), x, y, z);
     }
 
     /**
      * Creates a serializable block position from a world UUID and coordinates.
      *
-     * @param worldId the world id
-     * @param x the x
-     * @param y the y
-     * @param z the z
-     * @throws IllegalArgumentException if a parameter is null
+     * @param worldId UUID of the world.
+     * @param x X coordinate.
+     * @param y Y coordinate.
+     * @param z Z coordinate.
      */
     public SeBlock(@NotNull UUID worldId, int x, int y, int z) {
-        if (worldId == null) {
-            throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
-        }
-
         this.worldId = worldId;
         this.x = x;
         this.y = y;
@@ -71,15 +55,11 @@ public final class SeBlock {
     /**
      * Deserialize a block position from its comma-separated string form.
      *
-     * @param serialized the serialized
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param serialized Serialized text.
+     * @return Block position from its comma-separated string form.
+     * @throws IllegalArgumentException If the format is invalid.
      */
     public static SeBlock deserialize(@NotNull String serialized) {
-        if (serialized == null) {
-            throw new IllegalArgumentException("Parameter 'serialized' must not be null.");
-        }
-
         String[] split = serialized.split(",");
 
         try {
@@ -100,7 +80,7 @@ public final class SeBlock {
     /**
      * Returns the world UUID.
      *
-     * @return the world id
+     * @return World UUID.
      */
     public UUID getWorldId() {
         return worldId;
@@ -109,21 +89,16 @@ public final class SeBlock {
     /**
      * Sets the world UUID.
      *
-     * @param worldId the world id
-     * @throws IllegalArgumentException if a parameter is null
+     * @param worldId UUID of the world.
      */
     public void setWorldId(@NotNull UUID worldId) {
-        if (worldId == null) {
-            throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
-        }
-
         this.worldId = worldId;
     }
 
     /**
      * Returns the Bukkit world.
      *
-     * @return the world
+     * @return Bukkit world.
      */
     public World getWorld() {
         return Bukkit.getWorld(worldId);
@@ -132,21 +107,16 @@ public final class SeBlock {
     /**
      * Sets the world from a Bukkit world reference.
      *
-     * @param world the world
-     * @throws IllegalArgumentException if a parameter is null
+     * @param world Target world.
      */
     public void setWorld(@NotNull World world) {
-        if (world == null) {
-            throw new IllegalArgumentException("Parameter 'world' must not be null.");
-        }
-
         this.worldId = world.getUID();
     }
 
     /**
      * Returns the x coordinate.
      *
-     * @return the x
+     * @return X coordinate.
      */
     public int getX() {
         return x;
@@ -155,7 +125,7 @@ public final class SeBlock {
     /**
      * Sets the x coordinate.
      *
-     * @param x the x
+     * @param x X coordinate.
      */
     public void setX(int x) {
         this.x = x;
@@ -164,7 +134,7 @@ public final class SeBlock {
     /**
      * Returns the y coordinate.
      *
-     * @return the y
+     * @return Y coordinate.
      */
     public int getY() {
         return y;
@@ -173,7 +143,7 @@ public final class SeBlock {
     /**
      * Sets the y coordinate.
      *
-     * @param y the y
+     * @param y Y coordinate.
      */
     public void setY(int y) {
         this.y = y;
@@ -182,7 +152,7 @@ public final class SeBlock {
     /**
      * Returns the z coordinate.
      *
-     * @return the z
+     * @return Z coordinate.
      */
     public int getZ() {
         return z;
@@ -191,16 +161,16 @@ public final class SeBlock {
     /**
      * Sets the z coordinate.
      *
-     * @param z the z
+     * @param z Z coordinate.
      */
     public void setZ(int z) {
         this.z = z;
     }
 
     /**
-     * Serialise the block position to a comma-separated string.
+     * Serialize the block position to a comma-separated string.
      *
-     * @return the result
+     * @return Serialized Block position to a comma-separated string.
      */
     public String serialize() {
         return String.format("%s,%s,%s,%s",
@@ -214,7 +184,7 @@ public final class SeBlock {
     /**
      * Convert this position to a Bukkit block.
      *
-     * @return the result
+     * @return Bukkit block.
      */
     public Block toBukkit() {
         World world = getWorld();

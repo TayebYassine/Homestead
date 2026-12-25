@@ -7,7 +7,6 @@ import com.j256.ormlite.table.DatabaseTable;
 /* Database entity for subset areas. */
 @DatabaseTable(tableName = "subset_areas")
 public final class SubsetAreaEntity {
-
     @DatabaseField(id = true, columnName = "id")
     public long id;
 

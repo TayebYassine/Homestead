@@ -1,8 +1,8 @@
 package me.tayebyassine.homestead.database.models;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.managers.SubAreaManager;
+import me.tayebyassine.homestead.managers.LandManager;
+import me.tayebyassine.homestead.managers.SubsetAreaManager;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -13,8 +13,7 @@ import java.util.UUID;
  * A player's membership in a land or subset area. Each member points to a group of its land, and
  * that group holds the permissions.
  */
-public final class LandMember {
-
+public final class Member {
     private static final Homestead INSTANCE = Homestead.getInstance();
 
     private final long id;
@@ -23,7 +22,6 @@ public final class LandMember {
     private volatile long landId = -1L;
     private long subsetAreaId = -1L;
     private long groupId = -1L;
-    // Permissions of a member without a group, kept for older calls.
     private long playerFlags = 0L;
     private long controlFlags = 0L;
     private long joinedAt;
@@ -32,66 +30,46 @@ public final class LandMember {
     /**
      * Creates a member from a Bukkit player without a group.
      *
-     * @param player the player
-     * @param type the type
-     * @param linkageId the linkage id
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Target player.
+     * @param type Kind of membership link.
+     * @param linkageId ID of the linked land or subset-area.
      */
-    public LandMember(@NotNull OfflinePlayer player, @NotNull LinkageType type, long linkageId) {
-        this(checkParam(player, "player").getUniqueId(), type, linkageId, -1L);
+    public Member(@NotNull OfflinePlayer player, @NotNull LinkageType type, long linkageId) {
+        this(player.getUniqueId(), type, linkageId, -1L);
     }
 
     /**
      * Creates a member from a Bukkit player with a group.
      *
-     * @param player the player
-     * @param type the type
-     * @param linkageId the linkage id
-     * @param groupId the group id
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Target player.
+     * @param type Kind of membership link.
+     * @param linkageId ID of the linked land or subset-area.
+     * @param groupId ID of the group.
      */
-    public LandMember(@NotNull OfflinePlayer player, @NotNull LinkageType type, long linkageId, long groupId) {
-        this(checkParam(player, "player").getUniqueId(), type, linkageId, groupId);
-    }
-
-    /* Checks that a value is not null and returns it. */
-    private static <T> T checkParam(T value, String name) {
-        if (value == null) {
-            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
-        }
-        return value;
+    public Member(@NotNull OfflinePlayer player, @NotNull LinkageType type, long linkageId, long groupId) {
+        this(player.getUniqueId(), type, linkageId, groupId);
     }
 
     /**
      * Creates a member with a generated snowflake ID.
      *
-     * @param playerId the player id
-     * @param type the type
-     * @param linkageId the linkage id
-     * @throws IllegalArgumentException if a parameter is null
+     * @param playerId UUID of the player.
+     * @param type Kind of membership link.
+     * @param linkageId ID of the linked land or subset-area.
      */
-    public LandMember(@NotNull UUID playerId, @NotNull LinkageType type, long linkageId) {
+    public Member(@NotNull UUID playerId, @NotNull LinkageType type, long linkageId) {
         this(playerId, type, linkageId, -1L);
     }
 
     /**
      * Creates a member with a generated snowflake ID and a group.
      *
-     * @param playerId the player id
-     * @param type the type
-     * @param linkageId the linkage id
-     * @param groupId the group id
-     * @throws IllegalArgumentException if a parameter is null
+     * @param playerId UUID of the player.
+     * @param type Kind of membership link.
+     * @param linkageId ID of the linked land or subset-area.
+     * @param groupId ID of the group.
      */
-    public LandMember(@NotNull UUID playerId, @NotNull LinkageType type, long linkageId, long groupId) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
-        if (type == null) {
-            throw new IllegalArgumentException("Parameter 'type' must not be null.");
-        }
-
+    public Member(@NotNull UUID playerId, @NotNull LinkageType type, long linkageId, long groupId) {
         this.id = Homestead.getSnowflake().nextId();
         this.playerId = playerId;
         this.linkageType = type;
@@ -108,24 +86,15 @@ public final class LandMember {
     /**
      * Creates a member from stored data, keeping its existing ID and timestamps.
      *
-     * @param id the id
-     * @param playerId the player id
-     * @param type the type
-     * @param linkageId the linkage id
-     * @param groupId the group id
-     * @param taxesAt the taxes at
-     * @param joinedAt the joined at
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the member.
+     * @param playerId UUID of the player.
+     * @param type Kind of membership link.
+     * @param linkageId ID of the linked land or subset-area.
+     * @param groupId ID of the group.
+     * @param taxesAt Tax timestamp in epoch milliseconds.
+     * @param joinedAt Join timestamp in epoch milliseconds.
      */
-    public LandMember(long id, @NotNull UUID playerId, @NotNull LinkageType type, long linkageId, long groupId, long taxesAt, long joinedAt) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
-        if (type == null) {
-            throw new IllegalArgumentException("Parameter 'type' must not be null.");
-        }
-
+    public Member(long id, @NotNull UUID playerId, @NotNull LinkageType type, long linkageId, long groupId, long taxesAt, long joinedAt) {
         this.id = id;
         this.playerId = playerId;
         this.linkageType = type;
@@ -143,17 +112,16 @@ public final class LandMember {
     /**
      * Creates a member from stored data without a group.
      *
-     * @param id the id
-     * @param playerId the player id
-     * @param type the type
-     * @param linkageId the linkage id
-     * @param playerFlags the ignored player flags
-     * @param controlFlags the ignored control flags
-     * @param taxesAt the taxes at
-     * @param joinedAt the joined at
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the member.
+     * @param playerId UUID of the player.
+     * @param type Kind of membership link.
+     * @param linkageId ID of the linked land or subset-area.
+     * @param playerFlags Player flag bitmask.
+     * @param controlFlags Control flag bitmask.
+     * @param taxesAt Tax timestamp in epoch milliseconds.
+     * @param joinedAt Join timestamp in epoch milliseconds.
      */
-    public LandMember(long id, @NotNull UUID playerId, @NotNull LinkageType type, long linkageId, long playerFlags, long controlFlags, long taxesAt, long joinedAt) {
+    public Member(long id, @NotNull UUID playerId, @NotNull LinkageType type, long linkageId, long playerFlags, long controlFlags, long taxesAt, long joinedAt) {
         this(id, playerId, type, linkageId, -1L, taxesAt, joinedAt);
         this.playerFlags = playerFlags;
         this.controlFlags = controlFlags;
@@ -162,7 +130,7 @@ public final class LandMember {
     /**
      * Returns the member's snowflake ID.
      *
-     * @return the unique id
+     * @return Member's snowflake ID.
      */
     public long getUniqueId() {
         return id;
@@ -171,7 +139,7 @@ public final class LandMember {
     /**
      * Returns the member's UUID.
      *
-     * @return the player id
+     * @return Member's UUID.
      */
     public @NotNull UUID getPlayerId() {
         return playerId;
@@ -180,14 +148,9 @@ public final class LandMember {
     /**
      * Sets the member's UUID.
      *
-     * @param playerId the player id
-     * @throws IllegalArgumentException if a parameter is null
+     * @param playerId UUID of the player.
      */
     public void setPlayerId(@NotNull UUID playerId) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
         this.playerId = playerId;
         update();
     }
@@ -195,7 +158,7 @@ public final class LandMember {
     /**
      * Returns the member as an offline player, or {@code null} if unavailable.
      *
-     * @return the player
+     * @return Member as an offline player, or {@code null} if unavailable.
      */
     public @Nullable OfflinePlayer getPlayer() {
         if (INSTANCE == null) return null;
@@ -206,14 +169,9 @@ public final class LandMember {
     /**
      * Sets the member from an offline player.
      *
-     * @param player the player
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player New player.
      */
     public void setPlayer(@NotNull OfflinePlayer player) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
         this.playerId = player.getUniqueId();
         update();
     }
@@ -221,7 +179,7 @@ public final class LandMember {
     /**
      * Returns the player's name, or {@code "?"} if unknown.
      *
-     * @return the player name
+     * @return Player's name, or {@code "?"} if unknown.
      */
     public @NotNull String getPlayerName() {
         OfflinePlayer player = getPlayer();
@@ -232,7 +190,7 @@ public final class LandMember {
     /**
      * Returns whether the member is linked to a land or a subset area.
      *
-     * @return the linkage type
+     * @return Whether the member is linked to a land or a subset area.
      */
     public @NotNull LinkageType getLinkageType() {
         return linkageType;
@@ -241,7 +199,7 @@ public final class LandMember {
     /**
      * Returns the land ID, or {@code -1} when linked to a subset area.
      *
-     * @return the land id
+     * @return Land ID, or {@code -1} when linked to a subset area.
      */
     public long getLandId() {
         return landId;
@@ -250,16 +208,16 @@ public final class LandMember {
     /**
      * Sets the land ID.
      *
-     * @param landId the land id
+     * @param landId ID of the land.
      */
     public void setLandId(long landId) {
         long oldLandId = this.landId;
 
         // In both lands of the index while it moves; the lookups compare the land of the member itself.
-        Homestead.LAND_MEMBER_CACHE.index(this, landId);
+        Homestead.MEMBER_CACHE.index(this, landId);
         this.landId = landId;
-        Homestead.LAND_MEMBER_CACHE.index(this, landId);
-        Homestead.LAND_MEMBER_CACHE.removeFromIndex(this, oldLandId);
+        Homestead.MEMBER_CACHE.index(this, landId);
+        Homestead.MEMBER_CACHE.removeFromIndex(this, oldLandId);
 
         update();
     }
@@ -267,16 +225,16 @@ public final class LandMember {
     /**
      * Returns the parent land, or {@code null} if not found.
      *
-     * @return the land
+     * @return Parent land, or {@code null} if not found.
      */
     public @Nullable Land getLand() {
-        return RegionManager.findRegion(landId);
+        return LandManager.findLand(landId);
     }
 
     /**
      * Returns the parent land's name, or {@code "?"} if not found.
      *
-     * @return the land name
+     * @return Parent land's name, or {@code "?"} if not found.
      */
     public @NotNull String getLandName() {
         Land land = getLand();
@@ -287,7 +245,7 @@ public final class LandMember {
     /**
      * Returns the subset area ID, or {@code -1} when linked to a land.
      *
-     * @return the subset area id
+     * @return Subset area ID, or {@code -1} when linked to a land.
      */
     public long getSubsetAreaId() {
         return subsetAreaId;
@@ -296,7 +254,7 @@ public final class LandMember {
     /**
      * Sets the subset area ID.
      *
-     * @param subsetAreaId the subset area id
+     * @param subsetAreaId ID of the subset-area.
      */
     public void setSubsetAreaId(long subsetAreaId) {
         this.subsetAreaId = subsetAreaId;
@@ -306,16 +264,16 @@ public final class LandMember {
     /**
      * Returns the subset area, or {@code null} if not found.
      *
-     * @return the subset area
+     * @return Subset area, or {@code null} if not found.
      */
     public @Nullable SubsetArea getSubsetArea() {
-        return SubAreaManager.findSubArea(subsetAreaId);
+        return SubsetAreaManager.findSubsetArea(subsetAreaId);
     }
 
     /**
      * Returns the subset area's name, or {@code "?"} if not found.
      *
-     * @return the subset area name
+     * @return Subset area's name, or {@code "?"} if not found.
      */
     public @NotNull String getSubsetAreaName() {
         SubsetArea subsetArea = getSubsetArea();
@@ -326,7 +284,7 @@ public final class LandMember {
     /**
      * Returns the group ID, or {@code -1} if the member has no group.
      *
-     * @return the group id
+     * @return Group ID, or {@code -1} if the member has no group.
      */
     public long getGroupId() {
         return groupId;
@@ -335,7 +293,7 @@ public final class LandMember {
     /**
      * Sets the group ID.
      *
-     * @param groupId the group id
+     * @param groupId ID of the group.
      */
     public void setGroupId(long groupId) {
         this.groupId = groupId;
@@ -345,7 +303,7 @@ public final class LandMember {
     /**
      * Returns the group of the member, or {@code null} if not found.
      *
-     * @return the group
+     * @return Group of the member, or {@code null} if not found.
      */
     public @Nullable Group getGroup() {
         return Homestead.GROUP_CACHE.get(groupId);
@@ -354,7 +312,7 @@ public final class LandMember {
     /**
      * Returns the group's name, or {@code "?"} if not found.
      *
-     * @return the group name
+     * @return Group's name, or {@code "?"} if not found.
      */
     public @NotNull String getGroupName() {
         Group group = getGroup();
@@ -365,7 +323,7 @@ public final class LandMember {
     /**
      * Returns the player flags of the group of the member.
      *
-     * @return the player flags
+     * @return Player flags of the group of the member.
      */
     public long getPlayerFlags() {
         Group group = getGroup();
@@ -376,7 +334,7 @@ public final class LandMember {
     /**
      * Sets the player flags of the group of the member. Nothing changes without a group.
      *
-     * @param playerFlags the player flags
+     * @param playerFlags Player flag bitmask.
      */
     public void setPlayerFlags(long playerFlags) {
         this.playerFlags = playerFlags;
@@ -391,7 +349,7 @@ public final class LandMember {
     /**
      * Returns the control flags of the group of the member.
      *
-     * @return the control flags
+     * @return Control flags of the group of the member.
      */
     public long getControlFlags() {
         Group group = getGroup();
@@ -402,7 +360,7 @@ public final class LandMember {
     /**
      * Sets the control flags of the group of the member. Nothing changes without a group.
      *
-     * @param controlFlags the control flags
+     * @param controlFlags Control flag bitmask.
      */
     public void setControlFlags(long controlFlags) {
         this.controlFlags = controlFlags;
@@ -417,7 +375,7 @@ public final class LandMember {
     /**
      * Returns the join timestamp in epoch millis.
      *
-     * @return the joined at
+     * @return Join timestamp in epoch millis.
      */
     public long getJoinedAt() {
         return joinedAt;
@@ -426,7 +384,7 @@ public final class LandMember {
     /**
      * Sets the join timestamp.
      *
-     * @param joinedAt the joined at
+     * @param joinedAt Join timestamp in epoch milliseconds.
      */
     public void setJoinedAt(long joinedAt) {
         this.joinedAt = joinedAt;
@@ -436,7 +394,7 @@ public final class LandMember {
     /**
      * Returns the tax tracking timestamp in epoch millis.
      *
-     * @return the taxes at
+     * @return Tax tracking timestamp in epoch millis.
      */
     public long getTaxesAt() {
         return taxesAt;
@@ -445,7 +403,7 @@ public final class LandMember {
     /**
      * Sets the tax tracking timestamp.
      *
-     * @param taxesAt the taxes at
+     * @param taxesAt Tax timestamp in epoch milliseconds.
      */
     public void setTaxesAt(long taxesAt) {
         this.taxesAt = taxesAt;
@@ -454,7 +412,7 @@ public final class LandMember {
 
     /* Saves the changes to the cache. */
     private void update() {
-        Homestead.LAND_MEMBER_CACHE.update(this);
+        Homestead.MEMBER_CACHE.update(this);
     }
 
     /**
@@ -482,7 +440,7 @@ public final class LandMember {
         /**
          * Returns the numeric value of this linkage type.
          *
-         * @return the value
+         * @return Numeric value of this linkage type.
          */
         public int getValue() {
             return value;

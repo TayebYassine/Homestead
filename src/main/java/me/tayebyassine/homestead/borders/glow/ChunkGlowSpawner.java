@@ -3,12 +3,12 @@ package me.tayebyassine.homestead.borders.glow;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.minecraft.threads.TaskHandle;
 import org.bukkit.*;
 import org.bukkit.block.data.BlockData;
@@ -16,6 +16,7 @@ import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -23,13 +24,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * Spawns glowing border particles around claimed region chunks for a specific player.
+ * Spawns glowing border particles around claimed land chunks for a specific player.
  */
 public final class ChunkGlowSpawner {
 
     private static final Map<UUID, TaskHandle> ACTIVE_TASKS = new ConcurrentHashMap<>();
     private static final Map<UUID, Set<Entity>> PLAYER_ENTITIES = new ConcurrentHashMap<>();
-    private static final ConcurrentMap<UUID, Long> LAST_REGION_HASH = new ConcurrentHashMap<>();
+    private static final ConcurrentMap<UUID, Long> LAST_LAND_HASH = new ConcurrentHashMap<>();
 
     private static final boolean IS_FOLIA = Homestead.isFolia();
 
@@ -49,15 +50,12 @@ public final class ChunkGlowSpawner {
     /**
      * Creates a new chunk glow spawner for the given player.
      *
-     * @param player the player
+     * @param player Target player.
      */
-    public ChunkGlowSpawner(Player player) {
-        if (player == null) {
-            throw new IllegalArgumentException("Player must not be null");
-        }
+    public ChunkGlowSpawner(@NotNull Player player) {
         this.player = player;
 
-        if (Resources.<RegionsFile>get(ResourceType.Regions).isBordersEnabled() && !ACTIVE_TASKS.containsKey(player.getUniqueId())) {
+        if (Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled() && !ACTIVE_TASKS.containsKey(player.getUniqueId())) {
             startRepeatingEffect();
         }
     }
@@ -65,14 +63,14 @@ public final class ChunkGlowSpawner {
     /**
      * Cancels the glow task and removes all spawned entities for the given player.
      *
-     * @param player the player
+     * @param player Player to check.
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
         TaskHandle task = ACTIVE_TASKS.remove(player.getUniqueId());
         if (task != null) task.cancel();
         removePlayerEntities(player.getUniqueId());
-        LAST_REGION_HASH.remove(player.getUniqueId());
+        LAST_LAND_HASH.remove(player.getUniqueId());
     }
 
     /**
@@ -82,7 +80,7 @@ public final class ChunkGlowSpawner {
         for (UUID playerId : new ArrayList<>(ACTIVE_TASKS.keySet())) {
             TaskHandle task = ACTIVE_TASKS.remove(playerId);
             if (task != null) task.cancel();
-            LAST_REGION_HASH.remove(playerId);
+            LAST_LAND_HASH.remove(playerId);
         }
 
         for (UUID playerId : new ArrayList<>(PLAYER_ENTITIES.keySet())) {
@@ -93,8 +91,8 @@ public final class ChunkGlowSpawner {
     /**
      * Checks if a glow task is currently running for the given player.
      *
-     * @param player the player
-     * @return the result
+     * @param player Player to check.
+     * @return Whether a glow task is currently running for the given player.
      */
     public static boolean isTaskRunning(Player player) {
         return player != null && ACTIVE_TASKS.containsKey(player.getUniqueId());
@@ -103,7 +101,7 @@ public final class ChunkGlowSpawner {
     /**
      * Hides every other player's border markers from the given viewer.
      *
-     * @param viewer the viewer
+     * @param viewer Player who views the border.
      */
     public static void hideForeignTo(Player viewer) {
         if (viewer == null || Homestead.getInstance() == null) return;
@@ -125,8 +123,8 @@ public final class ChunkGlowSpawner {
     /**
      * Returns the active task handle for the given player, if any.
      *
-     * @param player the player
-     * @return the task
+     * @param player Target player.
+     * @return Active task handle for the given player, if any.
      */
     public static TaskHandle getTask(Player player) {
         return player != null ? ACTIVE_TASKS.get(player.getUniqueId()) : null;
@@ -135,9 +133,9 @@ public final class ChunkGlowSpawner {
     /**
      * Creates a unique 64-bit key from chunk coordinates.
      *
-     * @param x the x
-     * @param z the z
-     * @return the result
+     * @param x X coordinate.
+     * @param z Z coordinate.
+     * @return Unique 64-bit key from chunk coordinates.
      */
     private static long chunkKey(int x, int z) {
         return ((long) x << 32) | (z & 0xFFFFFFFFL);
@@ -146,8 +144,8 @@ public final class ChunkGlowSpawner {
     /**
      * Maps a RGB color to the closest Minecraft ChatColor.
      *
-     * @param color the color
-     * @return the closest chat color
+     * @param color Color to use.
+     * @return Closest chat color.
      */
     private static org.bukkit.ChatColor getClosestChatColor(Color color) {
         int r = color.getRed();
@@ -170,7 +168,7 @@ public final class ChunkGlowSpawner {
     /**
      * Removes all border entities for a player.
      *
-     * @param playerId the player id
+     * @param playerId UUID of the player.
      */
     private static void removePlayerEntities(UUID playerId) {
         Set<Entity> entities = PLAYER_ENTITIES.remove(playerId);
@@ -207,21 +205,21 @@ public final class ChunkGlowSpawner {
     }
 
     /**
-     * Spawns or refreshes the glowing border for all regions in the player's world.
+     * Spawns or refreshes the glowing border for all lands in the player's world.
      */
     public void spawnGlow() {
         Homestead.getInstance().runAsyncTask(() -> {
             List<MarkerData> markersToSpawn = new ArrayList<>();
 
-            long regionHash = computeRegionHash();
-            Long lastHash = LAST_REGION_HASH.get(player.getUniqueId());
+            long landHash = computeLandHash();
+            Long lastHash = LAST_LAND_HASH.get(player.getUniqueId());
 
-            if (lastHash == null || lastHash != regionHash) {
-                LAST_REGION_HASH.put(player.getUniqueId(), regionHash);
+            if (lastHash == null || lastHash != landHash) {
+                LAST_LAND_HASH.put(player.getUniqueId(), landHash);
 
-                for (Land region : RegionManager.getAll()) {
-                    if (!isRegionInPlayerWorld(region)) continue;
-                    collectMarkersForRegion(region, markersToSpawn);
+                for (Land land : LandManager.getAll()) {
+                    if (!isLandInPlayerWorld(land)) continue;
+                    collectMarkersForLand(land, markersToSpawn);
                 }
             } else {
                 refreshExistingEntities();
@@ -235,15 +233,15 @@ public final class ChunkGlowSpawner {
     }
 
     /**
-     * Computes a hash of all regions in the player's world for change detection.
+     * Computes a hash of all lands in the player's world for change detection.
      *
-     * @return the result
+     * @return Hash of all lands in the player's world for change detection.
      */
-    private long computeRegionHash() {
+    private long computeLandHash() {
         long hash = 0;
-        for (Land region : RegionManager.getAll()) {
-            if (isRegionInPlayerWorld(region)) {
-                hash ^= region.getUniqueId() * 31L + region.getWorldFlags() * 17L;
+        for (Land land : LandManager.getAll()) {
+            if (isLandInPlayerWorld(land)) {
+                hash ^= land.getUniqueId() * 31L + land.getWorldFlags() * 17L;
             }
         }
         return hash;
@@ -268,7 +266,7 @@ public final class ChunkGlowSpawner {
             }
 
             if (missing) {
-                LAST_REGION_HASH.remove(player.getUniqueId());
+                LAST_LAND_HASH.remove(player.getUniqueId());
             }
         };
 
@@ -280,42 +278,42 @@ public final class ChunkGlowSpawner {
     }
 
     /**
-     * Checks if a region has any chunks in the player's world.
+     * Checks if a land has any chunks in the player's world.
      *
-     * @param region the region
-     * @return the result
+     * @param land Target land.
+     * @return Whether a land has any chunks in the player's world.
      */
-    private boolean isRegionInPlayerWorld(Land region) {
-        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
+    private boolean isLandInPlayerWorld(Land land) {
+        List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
         if (chunks.isEmpty()) return false;
         return player.getWorld().getUID().equals(chunks.getFirst().getWorldId());
     }
 
     /**
-     * Collects all border markers (edges and corners) for a single region.
+     * Collects all border markers (edges and corners) for a single land.
      *
-     * @param region the region
-     * @param markers the markers
+     * @param land Target land.
+     * @param markers List that receives the markers.
      */
-    private void collectMarkersForRegion(Land region, List<MarkerData> markers) {
-        region = RegionManager.findRegion(region.getUniqueId());
-        if (region == null) return;
+    private void collectMarkersForLand(Land land, List<MarkerData> markers) {
+        land = LandManager.findLand(land.getUniqueId());
+        if (land == null) return;
 
-        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
+        List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
         World world = player.getWorld();
-        Color regionColor = resolveGlowColor(region);
+        Color landColor = resolveGlowColor(land);
 
         int yOffset = (int) Math.floor(player.getLocation().getY()) + 1;
 
-        Set<Long> regionChunkKeys = new HashSet<>();
-        for (LandChunk rc : chunks) {
-            regionChunkKeys.add(chunkKey(rc.getX(), rc.getZ()));
+        Set<Long> landChunkKeys = new HashSet<>();
+        for (Chunk rc : chunks) {
+            landChunkKeys.add(chunkKey(rc.getX(), rc.getZ()));
         }
 
         Set<Edge> exteriorEdges = ConcurrentHashMap.newKeySet();
         List<CompletableFuture<Void>> futures = new ArrayList<>();
 
-        for (LandChunk chunk : chunks) {
+        for (Chunk chunk : chunks) {
             if (!world.getUID().equals(chunk.getWorldId())) continue;
 
             int cx = chunk.getX();
@@ -323,34 +321,34 @@ public final class ChunkGlowSpawner {
             int minX = cx * 16;
             int minZ = cz * 16;
 
-            checkAndCollectEdge(world, region, cx, cz - 1, minX, minZ, Direction.NORTH, regionChunkKeys, exteriorEdges, futures);
-            checkAndCollectEdge(world, region, cx, cz + 1, minX, minZ + 16, Direction.SOUTH, regionChunkKeys, exteriorEdges, futures);
-            checkAndCollectEdge(world, region, cx - 1, cz, minX, minZ, Direction.WEST, regionChunkKeys, exteriorEdges, futures);
-            checkAndCollectEdge(world, region, cx + 1, cz, minX + 16, minZ, Direction.EAST, regionChunkKeys, exteriorEdges, futures);
+            checkAndCollectEdge(world, land, cx, cz - 1, minX, minZ, Direction.NORTH, landChunkKeys, exteriorEdges, futures);
+            checkAndCollectEdge(world, land, cx, cz + 1, minX, minZ + 16, Direction.SOUTH, landChunkKeys, exteriorEdges, futures);
+            checkAndCollectEdge(world, land, cx - 1, cz, minX, minZ, Direction.WEST, landChunkKeys, exteriorEdges, futures);
+            checkAndCollectEdge(world, land, cx + 1, cz, minX + 16, minZ, Direction.EAST, landChunkKeys, exteriorEdges, futures);
         }
 
         if (IS_FOLIA) {
             CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
         }
 
-        Set<Corner> corners = computeCorners(regionChunkKeys, exteriorEdges);
+        Set<Corner> corners = computeCorners(landChunkKeys, exteriorEdges);
 
         for (Edge edge : exteriorEdges) {
-            addEdgeChains(edge, yOffset, regionColor, markers);
+            addEdgeChains(edge, yOffset, landColor, markers);
         }
         for (Corner corner : corners) {
-            markers.add(new MarkerData(corner.x, yOffset, corner.z, regionColor, CORNER_BLOCK));
+            markers.add(new MarkerData(corner.x, yOffset, corner.z, landColor, CORNER_BLOCK));
         }
     }
 
     /**
      * Computes corner positions from exterior edges using connection counting.
      *
-     * @param regionChunkKeys the region chunk keys
-     * @param exteriorEdges the exterior edges
-     * @return the result
+     * @param landChunkKeys Encoded keys of the land chunks.
+     * @param exteriorEdges Exterior edges of the land.
+     * @return Corner positions from exterior edges using connection counting.
      */
-    private Set<Corner> computeCorners(Set<Long> regionChunkKeys, Set<Edge> exteriorEdges) {
+    private Set<Corner> computeCorners(Set<Long> landChunkKeys, Set<Edge> exteriorEdges) {
         Map<CornerKey, Integer> cornerConnectionCount = new HashMap<>();
 
         for (Edge edge : exteriorEdges) {
@@ -382,33 +380,33 @@ public final class ChunkGlowSpawner {
     /**
      * Checks a neighboring chunk and collects the edge if it's an exterior boundary.
      *
-     * @param world the world
-     * @param region the region
-     * @param neighborChunkX the neighbor chunk x
-     * @param neighborChunkZ the neighbor chunk z
-     * @param minX the min x
-     * @param minZ the min z
-     * @param direction the direction
-     * @param regionChunkKeys the region chunk keys
-     * @param exteriorEdges the exterior edges
-     * @param futures the futures
+     * @param world Target world.
+     * @param land Target land.
+     * @param neighborChunkX X coordinate of the neighboring chunk.
+     * @param neighborChunkZ Z coordinate of the neighboring chunk.
+     * @param minX Minimum X coordinate.
+     * @param minZ Minimum Z coordinate.
+     * @param direction Direction of the edge.
+     * @param landChunkKeys Encoded keys of the land chunks.
+     * @param exteriorEdges Exterior edges of the land.
+     * @param futures Futures to wait for.
      */
     private void checkAndCollectEdge(
-            World world, Land region,
+            World world, Land land,
             int neighborChunkX, int neighborChunkZ,
             int minX, int minZ, Direction direction,
-            Set<Long> regionChunkKeys,
+            Set<Long> landChunkKeys,
             Set<Edge> exteriorEdges,
             List<CompletableFuture<Void>> futures
     ) {
         long neighborKey = chunkKey(neighborChunkX, neighborChunkZ);
-        if (regionChunkKeys.contains(neighborKey)) return;
+        if (landChunkKeys.contains(neighborKey)) return;
 
         Edge edge = new Edge(minX, minZ, direction);
         if (exteriorEdges.contains(edge)) return;
 
         if (IS_FOLIA) {
-            final Land finalRegion = region;
+            final Land finalLand = land;
             final Direction finalDir = direction;
             final int finalMinX = minX;
             final int finalMinZ = minZ;
@@ -417,15 +415,15 @@ public final class ChunkGlowSpawner {
             CompletableFuture<Void> future = world.getChunkAtAsync(neighborChunkX, neighborChunkZ, false)
                     .thenAccept(neighbor -> {
                         if (neighbor == null) return;
-                        if (ChunkManager.isChunkClaimedByRegion(finalRegion, neighbor)) return;
+                        if (ChunkManager.isChunkClaimedByLand(finalLand, neighbor)) return;
                         exteriorEdges.add(new Edge(finalMinX, finalMinZ, finalDir));
                     });
             futures.add(future);
         } else {
             if (!world.isChunkLoaded(neighborChunkX, neighborChunkZ)) return;
 
-            Chunk neighbor = world.getChunkAt(neighborChunkX, neighborChunkZ);
-            if (ChunkManager.isChunkClaimedByRegion(region, neighbor)) return;
+            org.bukkit.Chunk neighbor = world.getChunkAt(neighborChunkX, neighborChunkZ);
+            if (ChunkManager.isChunkClaimedByLand(land, neighbor)) return;
 
             exteriorEdges.add(edge);
         }
@@ -434,10 +432,10 @@ public final class ChunkGlowSpawner {
     /**
      * Adds chain markers along an edge to the marker list.
      *
-     * @param edge the edge
-     * @param yOffset the y offset
-     * @param color the color
-     * @param markers the markers
+     * @param edge Edge to process.
+     * @param yOffset Vertical offset.
+     * @param color Color to use.
+     * @param markers List that receives the markers.
      */
     private void addEdgeChains(Edge edge, int yOffset, Color color, List<MarkerData> markers) {
         if (edge.direction == Direction.NORTH || edge.direction == Direction.SOUTH) {
@@ -456,7 +454,7 @@ public final class ChunkGlowSpawner {
     /**
      * Schedules spawning of all border markers on the main thread.
      *
-     * @param markers the markers
+     * @param markers List that receives the markers.
      */
     private void scheduleMarkerSpawn(List<MarkerData> markers) {
         World world = player.getWorld();
@@ -477,33 +475,33 @@ public final class ChunkGlowSpawner {
     }
 
     /**
-     * Resolves the glow color for a region based on the player's relationship.
+     * Resolves the glow color for a land based on the player's relationship.
      *
-     * @param region the region
-     * @return the result
+     * @param land Target land.
+     * @return Glow color for a land based on the player's relationship.
      */
-    private Color resolveGlowColor(Land region) {
-        RegionsFile config = Resources.get(ResourceType.Regions);
+    private Color resolveGlowColor(Land land) {
+        LandsFile config = Resources.get(ResourceType.Lands);
 
-        if (region != null) {
-            if (region.isOwner(player)) {
-                return config.getDustColor(RegionsFile.DustColorType.OWNER);
-            } else if (MemberManager.isMemberOfRegion(region, player)) {
-                return config.getDustColor(RegionsFile.DustColorType.MEMBER);
+        if (land != null) {
+            if (land.isOwner(player)) {
+                return config.getDustColor(LandsFile.DustColorType.OWNER);
+            } else if (MemberManager.isMemberOfLand(land, player)) {
+                return config.getDustColor(LandsFile.DustColorType.MEMBER);
             }
         }
-        return config.getDustColor(RegionsFile.DustColorType.VISITOR);
+        return config.getDustColor(LandsFile.DustColorType.VISITOR);
     }
 
     /**
      * Spawns a single glowing block display marker at the given position.
      *
-     * @param world the world
-     * @param x the x
-     * @param y the y
-     * @param z the z
-     * @param color the color
-     * @param blockData the block data
+     * @param world Target world.
+     * @param x X coordinate.
+     * @param y Y coordinate.
+     * @param z Z coordinate.
+     * @param color Color to use.
+     * @param blockData Block data to apply.
      */
     private void spawnMarker(World world, double x, double y, double z, Color color, BlockData blockData) {
         Location loc = new Location(world, x, y, z);
@@ -535,8 +533,8 @@ public final class ChunkGlowSpawner {
     /**
      * Applies a glow color to an entity using scoreboard teams.
      *
-     * @param entity the entity
-     * @param color the color
+     * @param entity Target entity.
+     * @param color Color to use.
      */
     private void applyGlowColor(Entity entity, Color color) {
         org.bukkit.scoreboard.Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
@@ -589,8 +587,8 @@ public final class ChunkGlowSpawner {
     /**
      * Key representing a corner position in world coordinates.
      *
-     * @param x the x
-     * @param z the z
+     * @param x X coordinate.
+     * @param z Z coordinate.
      */
     private record CornerKey(int x, int z) {
         /* Checks whether this object equals another one. */
@@ -608,12 +606,12 @@ public final class ChunkGlowSpawner {
     }
 
     /**
-     * Represents an exterior edge (border chain) of a region. Edges are defined by their minimum world
+     * Represents an exterior edge (border chain) of a land. Edges are defined by their minimum world
      * coordinates and direction.
      *
-     * @param minX the min x
-     * @param minZ the min z
-     * @param direction the direction
+     * @param minX Minimum X coordinate.
+     * @param minZ Minimum Z coordinate.
+     * @param direction Direction of the edge.
      */
     private record Edge(int minX, int minZ, Direction direction) {
         /* Checks whether this object equals another one. */
@@ -633,8 +631,8 @@ public final class ChunkGlowSpawner {
     /**
      * Represents a corner position in world coordinates. Rendered as a copper grate block display.
      *
-     * @param x the x
-     * @param z the z
+     * @param x X coordinate.
+     * @param z Z coordinate.
      */
     private record Corner(int x, int z) {
     }
@@ -643,11 +641,11 @@ public final class ChunkGlowSpawner {
      * Data for a single border marker to spawn. Contains position, color, and block data
      * (chain or corner).
      *
-     * @param x the x
-     * @param y the y
-     * @param z the z
-     * @param color the color
-     * @param blockData the block data
+     * @param x X coordinate.
+     * @param y Y coordinate.
+     * @param z Z coordinate.
+     * @param color Color to use.
+     * @param blockData Block data to apply.
      */
     private record MarkerData(double x, double y, double z, Color color, BlockData blockData) {
     }

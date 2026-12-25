@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.api.events.region.RegionLocationUpdateEvent;
+import me.tayebyassine.homestead.api.events.land.LandLocationUpdateEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
@@ -9,7 +9,7 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.Location;
@@ -17,7 +17,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs setspawn}) that sets the spawn location of the current region to the
+ * Sub-command ({@code /hs setspawn}) that sets the spawn location of the current land to the
  * player's current location.
  */
 public final class SetSpawnSubCmd extends SubCommandBuilder {
@@ -25,7 +25,7 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
     /* Creates the set spawn subcommand. */
     public SetSpawnSubCmd() {
         super("setspawn");
-        setRegionPermission("homestead.actions.regions.update.spawn");
+        setLandPermission("homestead.actions.lands.update.spawn");
         setUsage("/hs setspawn");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -38,40 +38,40 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.setspawn.0");
             return true;
         }
 
-        if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_SPAWN_CHANGE)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_SPAWN_CHANGE)) {
             Cooldown.sendCooldownMessage(player);
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.SET_SPAWN, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_SPAWN, true)) {
             return true;
         }
 
         Location location = player.getLocation();
 
-        if (!ChunkManager.isChunkClaimedByRegion(region, location.getChunk())) {
-            Messages.send(player, "commands.setspawn.2", region.getName());
+        if (!ChunkManager.isChunkClaimedByLand(land, location.getChunk())) {
+            Messages.send(player, "commands.setspawn.2", land.getName());
             return true;
         }
 
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_SPAWN_CHANGE);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_SPAWN_CHANGE);
 
-        final Location oldLocation = region.getLocation() == null ? null : region.getLocation().toBukkit();
+        final Location oldLocation = land.getLocation() == null ? null : land.getLocation().toBukkit();
 
-        region.setLocation(location);
+        land.setLocation(location);
 
         Messages.send(player, "commands.setspawn.3");
 
-        LogManager.addLog(region, player, LogManager.PredefinedLog.UPDATE_REGION_SPAWN);
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_SPAWN);
 
-        Homestead.callEvent(new RegionLocationUpdateEvent(region, oldLocation, location));
+        Homestead.callEvent(new LandLocationUpdateEvent(land, oldLocation, location));
 
         return true;
     }

@@ -7,8 +7,8 @@ import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.resources.files.LandsFile;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.NumberUtils;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -17,14 +17,14 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs setmembertax}) that sets the member tax of the current region.
+ * Sub-command ({@code /hs setmembertax}) that sets the member tax of the current land.
  */
 public final class SetMemberTaxSubCmd extends SubCommandBuilder {
 
     /* Creates the set member tax subcommand. */
     public SetMemberTaxSubCmd() {
         super("setmembertax");
-        setRegionPermission();
+        setLandPermission();
         setUsage("/hs setmembertax [tax amount]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -37,14 +37,14 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.setmembertax.0");
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
+        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             return true;
         }
@@ -62,7 +62,7 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!Resources.<RegionsFile>get(ResourceType.Regions).isTaxesEnabled()) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands).isTaxesEnabled()) {
             Messages.send(player, "commands.setmembertax.3");
 
             return true;
@@ -77,15 +77,15 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
 
         double taxAmount = Double.parseDouble(taxInput);
 
-        double minTax = Resources.<RegionsFile>get(ResourceType.Regions).getMinTax();
-        double maxTax = Resources.<RegionsFile>get(ResourceType.Regions).getMaxTax();
+        double minTax = Resources.<LandsFile>get(ResourceType.Lands).getMinTax();
+        double maxTax = Resources.<LandsFile>get(ResourceType.Lands).getMaxTax();
 
         if (taxAmount <= minTax || taxAmount > maxTax) {
             Messages.send(player, "commands.setmembertax.5", Formatter.getBalance(maxTax), Formatter.getBalance(maxTax));
             return true;
         }
 
-        region.setTaxes(taxAmount);
+        land.setTaxes(taxAmount);
 
         Messages.send(player, "commands.setmembertax.6");
 

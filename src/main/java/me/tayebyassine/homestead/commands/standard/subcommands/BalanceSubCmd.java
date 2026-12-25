@@ -3,9 +3,9 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
@@ -15,15 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs balance}) that shows the bank balance of a region.
+ * Sub-command ({@code /hs balance}) that shows the bank balance of a land.
  */
 public final class BalanceSubCmd extends SubCommandBuilder {
 
     /* Creates the balance subcommand. */
     public BalanceSubCmd() {
         super("balance");
-        setRegionPermission();
-        setUsage("/hs balance (region)");
+        setLandPermission();
+        setUsage("/hs balance (land)");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -40,25 +40,25 @@ public final class BalanceSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region;
+        Land land;
 
         if (args.length >= 1) {
-            region = RegionManager.findRegion(args[0]);
+            land = LandManager.findLand(args[0]);
 
-            if (region == null) {
+            if (land == null) {
                 Messages.send(player, "commands.balance.1", args[0]);
                 return true;
             }
         } else {
-            region = TargetRegionSession.getLand(player);
+            land = TargetLandSession.getLand(player);
 
-            if (region == null) {
+            if (land == null) {
                 Messages.send(player, "commands.balance.2");
                 return true;
             }
         }
 
-        Messages.send(player, "commands.balance.3", region.getName(), Formatter.getBalance(region.getBank()));
+        Messages.send(player, "commands.balance.3", land.getName(), Formatter.getBalance(land.getBank()));
 
         return true;
     }
@@ -74,7 +74,7 @@ public final class BalanceSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            suggestions.addAll(RegionManager.getRegionNames());
+            suggestions.addAll(LandManager.getLandNames());
         }
 
         return suggestions;

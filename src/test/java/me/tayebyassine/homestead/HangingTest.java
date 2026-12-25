@@ -96,13 +96,13 @@ class HangingTest extends LandFixture {
         for (Entity remover : List.of(skeleton, arrow)) {
             for (int land : new int[]{OWN, NEIGHBOUR, LOST}) assertFalse(remove(Painting.class, land, remover));
             assertTrue(remove(Painting.class, FREE, remover));
-            allow(region, WorldFlag.ENTITY_GRIEFING);
+            allow(land, WorldFlag.ENTITY_GRIEFING);
             assertTrue(remove(Painting.class, OWN, remover));
-            allow(region);
+            allow(land);
         }
         TNTPrimed tnt = entity(TNTPrimed.class, FREE);
         assertFalse(remove(Painting.class, OWN, tnt));
-        allow(region, WorldFlag.EXPLOSION_DAMAGE);
+        allow(land, WorldFlag.EXPLOSION_DAMAGE);
         assertTrue(remove(Painting.class, OWN, tnt));
     }
 
@@ -113,10 +113,10 @@ class HangingTest extends LandFixture {
             assertTrue(remove(RemoveCause.OBSTRUCTION, land), "other causes");
         }
         assertTrue(remove(RemoveCause.EXPLOSION, FREE));
-        allow(region, WorldFlag.EXPLOSION_DAMAGE);
+        allow(land, WorldFlag.EXPLOSION_DAMAGE);
         assertTrue(remove(RemoveCause.EXPLOSION, OWN));
         // the event with a remover belongs to the other listener
-        allow(region, WorldFlag.ENTITY_GRIEFING);
+        allow(land, WorldFlag.ENTITY_GRIEFING);
         HangingBreakByEntityEvent event = event(HangingBreakByEntityEvent.class);
         Painting painting = entity(Painting.class, OWN);
         Mockito.when(event.getEntity()).thenReturn(painting);

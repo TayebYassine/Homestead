@@ -5,7 +5,7 @@ import me.tayebyassine.homestead.api.events.communication.PlayerMailEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.LogManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -17,7 +17,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs mail}) that sends a mail message to a region.
+ * Sub-command ({@code /hs mail}) that sends a mail message to a land.
  */
 public final class MailSubCmd extends SubCommandBuilder {
 
@@ -26,8 +26,8 @@ public final class MailSubCmd extends SubCommandBuilder {
     /* Creates the mail subcommand. */
     public MailSubCmd() {
         super("mail");
-        setRegionPermission("homestead.actions.regions.mail");
-        setUsage("/hs mail [region] [message]");
+        setLandPermission("homestead.actions.lands.mail");
+        setUsage("/hs mail [land] [message]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -44,14 +44,14 @@ public final class MailSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = RegionManager.findRegion(args[0]);
+        Land land = LandManager.findLand(args[0]);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.mail.1", args[0]);
             return true;
         }
 
-        long playerMails = LogManager.getUnreadLogs(region).stream()
+        long playerMails = LogManager.getUnreadLogs(land).stream()
                 .filter(log -> log.getAuthor().equals(player.getName()))
                 .count();
 
@@ -67,11 +67,11 @@ public final class MailSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        LogManager.addLog(region, player.getName(), message);
+        LogManager.addLog(land, player.getName(), message);
 
         Messages.send(player, "commands.mail.4");
 
-        Homestead.callEvent(new PlayerMailEvent(region, player, message));
+        Homestead.callEvent(new PlayerMailEvent(land, player, message));
 
         return true;
     }
@@ -87,7 +87,7 @@ public final class MailSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            suggestions.addAll(RegionManager.getRegionNames());
+            suggestions.addAll(LandManager.getLandNames());
         }
 
         return suggestions;

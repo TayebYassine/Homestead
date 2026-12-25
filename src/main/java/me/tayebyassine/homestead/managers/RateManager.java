@@ -2,15 +2,16 @@ package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandRate;
+import me.tayebyassine.homestead.database.models.Rate;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Manages {@link LandRate} entries for regions.
+ * Manages {@link Rate} entries for lands.
  */
 public final class RateManager {
     private RateManager() {
@@ -20,36 +21,32 @@ public final class RateManager {
     /**
      * Returns the rating with the given ID, or {@code null} if not found.
      *
-     * @param id the id
-     * @return the rate
+     * @param id ID of the rate.
+     * @return Rating with the given ID, or {@code null} if not found.
      */
-    public static LandRate getRate(long id) {
-        return Homestead.LAND_RATE_CACHE.get(id);
+    @Nullable
+    public static Rate getRate(long id) {
+        return Homestead.RATE_CACHE.get(id);
     }
 
     /**
-     * Returns all ratings for a region.
+     * Returns all ratings for a land.
      *
-     * @param region the region
-     * @return the rates of region
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return All ratings for a land.
      */
-    public static List<LandRate> getRatesOfRegion(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getRatesOfRegion(region.getUniqueId());
+    public static List<Rate> getRatesOfLand(@NotNull Land land) {
+        return getRatesOfLand(land.getUniqueId());
     }
 
     /**
-     * Returns all ratings for a region ID.
+     * Returns all ratings for a land ID.
      *
-     * @param landId the region id
-     * @return the rates of region
+     * @param landId ID of the land.
+     * @return All ratings for a land ID.
      */
-    public static List<LandRate> getRatesOfRegion(long landId) {
-        return Homestead.LAND_RATE_CACHE.getAll().stream()
+    public static List<Rate> getRatesOfLand(long landId) {
+        return Homestead.RATE_CACHE.getAll().stream()
                 .filter(r -> r.getLandId() == landId)
                 .collect(Collectors.toList());
     }
@@ -57,225 +54,172 @@ public final class RateManager {
     /**
      * Returns the total number of ratings.
      *
-     * @return the rate count
+     * @return Total number of ratings.
      */
     public static int getRateCount() {
-        return Homestead.LAND_RATE_CACHE.getAll().size();
+        return Homestead.RATE_CACHE.getAll().size();
     }
 
     /**
-     * Returns the number of ratings for a region.
+     * Returns the number of ratings for a land.
      *
-     * @param region the region
-     * @return the rate count
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Number of ratings for a land.
      */
-    public static int getRateCount(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getRateCount(region.getUniqueId());
+    public static int getRateCount(@NotNull Land land) {
+        return getRateCount(land.getUniqueId());
     }
 
     /**
-     * Returns the number of ratings for a region ID.
+     * Returns the number of ratings for a land ID.
      *
-     * @param landId the region id
-     * @return the rate count
+     * @param landId ID of the land.
+     * @return Number of ratings for a land ID.
      */
     public static int getRateCount(long landId) {
-        return (int) Homestead.LAND_RATE_CACHE.getAll().stream()
+        return (int) Homestead.RATE_CACHE.getAll().stream()
                 .filter(r -> r.getLandId() == landId)
                 .count();
     }
 
 
     /**
-     * Adds a player's score (0 to 5) to a region, replacing any existing score.
+     * Adds a player's score (0 to 5) to a land, replacing any existing score.
      *
-     * @param region the region
-     * @param player the player
-     * @param score the score
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @param player Target player.
+     * @param score Score value.
      */
-    public static void rateRegion(@NotNull Land region, @NotNull OfflinePlayer player, int score) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        rateRegion(region.getUniqueId(), player, score);
+    public static void rateLand(@NotNull Land land, @NotNull OfflinePlayer player, int score) {
+        rateLand(land.getUniqueId(), player, score);
     }
 
     /**
-     * Adds a player's score (0 to 5) to a region ID, replacing any existing score.
+     * Adds a player's score (0 to 5) to a land ID, replacing any existing score.
      *
-     * @param landId the region id
-     * @param player the player
-     * @param score the score
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param player Target player.
+     * @param score Score value.
      */
-    public static void rateRegion(long landId, @NotNull OfflinePlayer player, int score) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        LandRate rate = Homestead.LAND_RATE_CACHE.getAll().stream()
+    public static void rateLand(long landId, @NotNull OfflinePlayer player, int score) {
+        Rate rate = Homestead.RATE_CACHE.getAll().stream()
                 .filter(r -> r.getLandId() == landId && r.getPlayerId().equals(player.getUniqueId()))
                 .findFirst()
-                .orElse(new LandRate(landId, player, score));
+                .orElse(new Rate(landId, player, score));
 
         rate.setRate(score);
 
-        Homestead.LAND_RATE_CACHE.putOrUpdate(rate);
+        Homestead.RATE_CACHE.putOrUpdate(rate);
     }
 
     /**
      * Updates an existing rating or creates one, returning {@code true} if it already existed.
      *
-     * @param player the player
-     * @param region the region
-     * @param score the score
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Target player.
+     * @param land Target land.
+     * @param score Score value.
+     * @return Whether the update succeeded.
      */
-    public static boolean updateRating(@NotNull OfflinePlayer player, @NotNull Land region, int score) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return updateRating(player, region.getUniqueId(), score);
+    public static boolean updateRating(@NotNull OfflinePlayer player, @NotNull Land land, int score) {
+        return updateRating(player, land.getUniqueId(), score);
     }
 
     /**
      * Updates an existing rating or creates one, returning {@code true} if it already existed.
      *
-     * @param player the player
-     * @param landId the region id
-     * @param score the score
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Target player.
+     * @param landId ID of the land.
+     * @param score Score value.
+     * @return Whether the update succeeded.
      */
     public static boolean updateRating(@NotNull OfflinePlayer player, long landId, int score) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        boolean existed = hasRatedRegion(player, landId);
-        rateRegion(landId, player, score);
+        boolean existed = hasRatedLand(player, landId);
+        rateLand(landId, player, score);
         return existed;
     }
 
     /**
-     * Returns the sum of all scores for a region.
+     * Returns the sum of all scores for a land.
      *
-     * @param region the region
-     * @return the total score
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Sum of all scores for a land.
      */
-    public static int getTotalScore(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getTotalScore(region.getUniqueId());
+    public static int getTotalScore(@NotNull Land land) {
+        return getTotalScore(land.getUniqueId());
     }
 
     /**
-     * Returns the sum of all scores for a region ID.
+     * Returns the sum of all scores for a land ID.
      *
-     * @param landId the region id
-     * @return the total score
+     * @param landId ID of the land.
+     * @return Sum of all scores for a land ID.
      */
     public static int getTotalScore(long landId) {
-        return Homestead.LAND_RATE_CACHE.getAll().stream()
+        return Homestead.RATE_CACHE.getAll().stream()
                 .filter(r -> r.getLandId() == landId)
-                .mapToInt(LandRate::getRate)
+                .mapToInt(Rate::getRate)
                 .sum();
     }
 
     /**
-     * Returns the average score for a region, or {@code 0.0} if it has no ratings.
+     * Returns the average score for a land, or {@code 0.0} if it has no ratings.
      *
-     * @param region the region
-     * @return the average rating
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Average score for a land, or {@code 0.0} if it has no ratings.
      */
-    public static double getAverageRating(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getAverageRating(region.getUniqueId());
+    public static double getAverageRating(@NotNull Land land) {
+        return getAverageRating(land.getUniqueId());
     }
 
     /**
-     * Returns the average score for a region ID, or {@code 0.0} if it has no ratings.
+     * Returns the average score for a land ID, or {@code 0.0} if it has no ratings.
      *
-     * @param landId the region id
-     * @return the average rating
+     * @param landId ID of the land.
+     * @return Average score for a land ID, or {@code 0.0} if it has no ratings.
      */
     public static double getAverageRating(long landId) {
-        List<LandRate> rates = getRatesOfRegion(landId);
+        List<Rate> rates = getRatesOfLand(landId);
 
         if (rates.isEmpty()) return 0.0;
 
-        return rates.stream().mapToInt(LandRate::getRate).average().orElse(0.0);
+        return rates.stream().mapToInt(Rate::getRate).average().orElse(0.0);
     }
 
     /**
      * Returns the average score rounded to the nearest integer.
      *
-     * @param region the region
-     * @return the average rating rounded
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Average score rounded to the nearest integer.
      */
-    public static int getAverageRatingRounded(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getAverageRatingRounded(region.getUniqueId());
+    public static int getAverageRatingRounded(@NotNull Land land) {
+        return getAverageRatingRounded(land.getUniqueId());
     }
 
     /**
      * Returns the average score rounded to the nearest integer.
      *
-     * @param landId the region id
-     * @return the average rating rounded
+     * @param landId ID of the land.
+     * @return Average score rounded to the nearest integer.
      */
     public static int getAverageRatingRounded(long landId) {
         return (int) Math.round(getAverageRating(landId));
     }
 
     /**
-     * Returns the most common score for a region, or {@code 0} if it has no ratings.
+     * Returns the most common score for a land, or {@code 0} if it has no ratings.
      *
-     * @param region the region
-     * @return the mode rating
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Most common score for a land, or {@code 0} if it has no ratings.
      */
-    public static int getModeRating(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getModeRating(region.getUniqueId());
+    public static int getModeRating(@NotNull Land land) {
+        return getModeRating(land.getUniqueId());
     }
 
     /**
-     * Returns the most common score for a region ID, or {@code 0} if it has no ratings.
+     * Returns the most common score for a land ID, or {@code 0} if it has no ratings.
      *
-     * @param landId the region id
-     * @return the mode rating
+     * @param landId ID of the land.
+     * @return Most common score for a land ID, or {@code 0} if it has no ratings.
      */
     public static int getModeRating(long landId) {
         Map<Integer, Integer> frequency = getRatingDistribution(landId);
@@ -292,29 +236,24 @@ public final class RateManager {
     }
 
     /**
-     * Returns a map of score to count for a region.
+     * Returns a map of score to count for a land.
      *
-     * @param region the region
-     * @return the rating distribution
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Map of score to count for a land.
      */
-    public static Map<Integer, Integer> getRatingDistribution(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getRatingDistribution(region.getUniqueId());
+    public static Map<Integer, Integer> getRatingDistribution(@NotNull Land land) {
+        return getRatingDistribution(land.getUniqueId());
     }
 
     /**
-     * Returns a map of score to count for a region ID.
+     * Returns a map of score to count for a land ID.
      *
-     * @param landId the region id
-     * @return the rating distribution
+     * @param landId ID of the land.
+     * @return Map of score to count for a land ID.
      */
     public static Map<Integer, Integer> getRatingDistribution(long landId) {
         Map<Integer, Integer> distribution = new HashMap<>();
-        for (LandRate rate : getRatesOfRegion(landId)) {
+        for (Rate rate : getRatesOfLand(landId)) {
             distribution.merge(rate.getRate(), 1, Integer::sum);
         }
         return distribution;
@@ -323,25 +262,20 @@ public final class RateManager {
     /**
      * Returns the percentage of ratings with the given score, from 0.0 to 100.0.
      *
-     * @param region the region
-     * @param score the score
-     * @return the rating percentage
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @param score Score value.
+     * @return Percentage of ratings with the given score, from 0.0 to 100.0.
      */
-    public static double getRatingPercentage(@NotNull Land region, int score) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getRatingPercentage(region.getUniqueId(), score);
+    public static double getRatingPercentage(@NotNull Land land, int score) {
+        return getRatingPercentage(land.getUniqueId(), score);
     }
 
     /**
      * Returns the percentage of ratings with the given score, from 0.0 to 100.0.
      *
-     * @param landId the region id
-     * @param score the score
-     * @return the rating percentage
+     * @param landId ID of the land.
+     * @param score Score value.
+     * @return Percentage of ratings with the given score, from 0.0 to 100.0.
      */
     public static double getRatingPercentage(long landId, int score) {
         int total = getRateCount(landId);
@@ -351,344 +285,263 @@ public final class RateManager {
     }
 
     /**
-     * Returns the highest-rated regions, best first.
+     * Returns the highest-rated lands, best first.
      *
-     * @param limit the limit
-     * @return the top rated regions
+     * @param limit Maximum number of entries to return.
+     * @return Highest-rated lands, best first.
      */
-    public static List<Land> getTopRatedRegions(int limit) {
-        return RegionManager.getAll().stream()
+    public static List<Land> getTopRatedLands(int limit) {
+        return LandManager.getAll().stream()
                 .sorted(Comparator.<Land>comparingDouble(r -> getAverageRating(r.getUniqueId())).reversed())
                 .limit(limit)
                 .collect(Collectors.toList());
     }
 
     /**
-     * Returns the lowest-rated regions, worst first.
+     * Returns the lowest-rated lands, worst first.
      *
-     * @param limit the limit
-     * @return the lowest rated regions
+     * @param limit Maximum number of entries to return.
+     * @return Lowest-rated lands, worst first.
      */
-    public static List<Land> getLowestRatedRegions(int limit) {
-        return RegionManager.getAll().stream()
+    public static List<Land> getLowestRatedLands(int limit) {
+        return LandManager.getAll().stream()
                 .sorted(Comparator.comparingDouble(r -> getAverageRating(r.getUniqueId())))
                 .limit(limit)
                 .collect(Collectors.toList());
     }
 
     /**
-     * Returns all regions that have no ratings.
+     * Returns all lands that have no ratings.
      *
-     * @return the unrated regions
+     * @return All lands that have no ratings.
      */
-    public static List<Land> getUnratedRegions() {
-        return RegionManager.getAll().stream()
+    public static List<Land> getUnratedLands() {
+        return LandManager.getAll().stream()
                 .filter(r -> getRateCount(r.getUniqueId()) == 0)
                 .collect(Collectors.toList());
     }
 
     /**
-     * Returns the average score a player gives across all regions, or {@code 0.0} if none.
+     * Returns the average score a player gives across all lands, or {@code 0.0} if none.
      *
-     * @param player the player
-     * @return the player average rating
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Target player.
+     * @return Average score a player gives across all lands, or {@code 0.0} if none.
      */
     public static double getPlayerAverageRating(@NotNull OfflinePlayer player) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
         return getPlayerAverageRating(player.getUniqueId());
     }
 
     /**
-     * Returns the average score a player gives across all regions, or {@code 0.0} if none.
+     * Returns the average score a player gives across all lands, or {@code 0.0} if none.
      *
-     * @param playerId the player id
-     * @return the player average rating
-     * @throws IllegalArgumentException if a parameter is null
+     * @param playerId UUID of the player.
+     * @return Average score a player gives across all lands, or {@code 0.0} if none.
      */
     public static double getPlayerAverageRating(@NotNull UUID playerId) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
-        return Homestead.LAND_RATE_CACHE.getAll().stream()
+        return Homestead.RATE_CACHE.getAll().stream()
                 .filter(r -> r.getPlayerId().equals(playerId))
-                .mapToInt(LandRate::getRate)
+                .mapToInt(Rate::getRate)
                 .average()
                 .orElse(0.0);
     }
 
     /**
-     * Returns the IDs of all regions a player has rated.
+     * Returns the IDs of all lands a player has rated.
      *
-     * @param player the player
-     * @return the regions rated by player
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Target player.
+     * @return IDs of all lands a player has rated.
      */
-    public static List<Long> getRegionsRatedByPlayer(@NotNull OfflinePlayer player) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        return getRegionsRatedByPlayer(player.getUniqueId());
+    public static List<Long> getLandsRatedByPlayer(@NotNull OfflinePlayer player) {
+        return getLandsRatedByPlayer(player.getUniqueId());
     }
 
     /**
-     * Returns the IDs of all regions a player has rated.
+     * Returns the IDs of all lands a player has rated.
      *
-     * @param playerId the player id
-     * @return the regions rated by player
-     * @throws IllegalArgumentException if a parameter is null
+     * @param playerId UUID of the player.
+     * @return IDs of all lands a player has rated.
      */
-    public static List<Long> getRegionsRatedByPlayer(@NotNull UUID playerId) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
-        return Homestead.LAND_RATE_CACHE.getAll().stream()
+    public static List<Long> getLandsRatedByPlayer(@NotNull UUID playerId) {
+        return Homestead.RATE_CACHE.getAll().stream()
                 .filter(r -> r.getPlayerId().equals(playerId))
-                .map(LandRate::getLandId)
+                .map(Rate::getLandId)
                 .distinct()
                 .collect(Collectors.toList());
     }
 
     /**
-     * Checks whether a player has rated a region.
+     * Checks whether a player has rated a land.
      *
-     * @param player the player
-     * @param region the region
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Player to check.
+     * @param land Target land.
+     * @return Whether a player has rated a land.
      */
-    public static boolean hasRatedRegion(@NotNull OfflinePlayer player, @NotNull Land region) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return hasRatedRegion(player, region.getUniqueId());
+    public static boolean hasRatedLand(@NotNull OfflinePlayer player, @NotNull Land land) {
+        return hasRatedLand(player, land.getUniqueId());
     }
 
     /**
-     * Checks if a player has rated a region.
+     * Checks if a player has rated a land.
      *
-     * @param player the player
-     * @param landId the region id
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Player to check.
+     * @param landId ID of the land.
+     * @return Whether a player has rated a land.
      */
-    public static boolean hasRatedRegion(@NotNull OfflinePlayer player, long landId) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        return Homestead.LAND_RATE_CACHE.getAll().stream()
+    public static boolean hasRatedLand(@NotNull OfflinePlayer player, long landId) {
+        return Homestead.RATE_CACHE.getAll().stream()
                 .anyMatch(b -> b.getLandId() == landId && b.getPlayerId().equals(player.getUniqueId()));
     }
 
     /**
-     * Checks if a player has rated a region using UUID only.
+     * Checks if a player has rated a land using UUID only.
      *
-     * @param playerId the player id
-     * @param landId the region id
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param playerId UUID of the player.
+     * @param landId ID of the land.
+     * @return Whether a player has rated a land using UUID only.
      */
-    public static boolean hasRatedRegion(@NotNull UUID playerId, long landId) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
-        return Homestead.LAND_RATE_CACHE.getAll().stream()
+    public static boolean hasRatedLand(@NotNull UUID playerId, long landId) {
+        return Homestead.RATE_CACHE.getAll().stream()
                 .anyMatch(b -> b.getLandId() == landId && b.getPlayerId().equals(playerId));
     }
 
     /**
-     * Retrieves a player's specific rating for a region.
+     * Retrieves a player's specific rating for a land.
      *
-     * @param player the player
-     * @param region the region
-     * @return the player rate
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Target player.
+     * @param land Target land.
+     * @return Player's specific rating for a land.
      */
-    public static LandRate getPlayerRate(@NotNull OfflinePlayer player, @NotNull Land region) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getPlayerRate(player, region.getUniqueId());
+    public static Rate getPlayerRate(@NotNull OfflinePlayer player, @NotNull Land land) {
+        return getPlayerRate(player, land.getUniqueId());
     }
 
     /**
-     * Retrieves a player's specific rating for a region.
+     * Retrieves a player's specific rating for a land.
      *
-     * @param player the player
-     * @param landId the region id
-     * @return the player rate
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Target player.
+     * @param landId ID of the land.
+     * @return Player's specific rating for a land.
      */
-    public static LandRate getPlayerRate(@NotNull OfflinePlayer player, long landId) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        return Homestead.LAND_RATE_CACHE.getAll().stream()
+    @Nullable
+    public static Rate getPlayerRate(@NotNull OfflinePlayer player, long landId) {
+        return Homestead.RATE_CACHE.getAll().stream()
                 .filter(b -> b.getLandId() == landId && b.getPlayerId().equals(player.getUniqueId()))
                 .findFirst()
                 .orElse(null);
     }
 
     /**
-     * Deletes a specific player's rating for a region.
+     * Deletes a specific player's rating for a land.
      *
-     * @param player the player
-     * @param region the region
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Target player.
+     * @param land Land to remove.
+     * @return Whether the deletion succeeded.
      */
-    public static boolean deletePlayerRating(@NotNull OfflinePlayer player, @NotNull Land region) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return deletePlayerRating(player, region.getUniqueId());
+    public static boolean deletePlayerRating(@NotNull OfflinePlayer player, @NotNull Land land) {
+        return deletePlayerRating(player, land.getUniqueId());
     }
 
     /**
-     * Deletes a specific player's rating for a region.
+     * Deletes a specific player's rating for a land.
      *
-     * @param player the player
-     * @param landId the region id
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Target player.
+     * @param landId ID of the land.
+     * @return Whether the deletion succeeded.
      */
     public static boolean deletePlayerRating(@NotNull OfflinePlayer player, long landId) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        LandRate rate = getPlayerRate(player, landId);
+        Rate rate = getPlayerRate(player, landId);
         if (rate == null) return false;
-        Homestead.LAND_RATE_CACHE.remove(rate.getUniqueId());
+        Homestead.RATE_CACHE.remove(rate.getUniqueId());
         return true;
     }
 
     /**
      * Deletes all ratings submitted by a specific player.
      *
-     * @param player the player
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Target player.
+     * @return Number of deleted All ratings submitted by a specific players.
      */
     public static int deleteAllRatingsByPlayer(@NotNull OfflinePlayer player) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
         return deleteAllRatingsByPlayer(player.getUniqueId());
     }
 
     /**
      * Deletes all ratings submitted by a specific player.
      *
-     * @param playerId the player id
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param playerId UUID of the player.
+     * @return Number of deleted All ratings submitted by a specific players.
      */
     public static int deleteAllRatingsByPlayer(@NotNull UUID playerId) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
-        List<Long> toRemove = Homestead.LAND_RATE_CACHE.getAll().stream()
+        List<Long> toRemove = Homestead.RATE_CACHE.getAll().stream()
                 .filter(r -> r.getPlayerId().equals(playerId))
-                .map(LandRate::getUniqueId)
+                .map(Rate::getUniqueId)
                 .toList();
 
         for (Long id : toRemove) {
-            Homestead.LAND_RATE_CACHE.remove(id);
+            Homestead.RATE_CACHE.remove(id);
         }
         return toRemove.size();
     }
 
     /**
-     * Deletes all ratings sent to this region.
+     * Deletes all ratings sent to this land.
      *
-     * @param region the region
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Land to remove.
      */
-    public static void deleteAll(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        deleteAll(region.getUniqueId());
+    public static void deleteAll(@NotNull Land land) {
+        deleteAll(land.getUniqueId());
     }
 
     /**
-     * Deletes all ratings sent to this region.
+     * Deletes all ratings sent to this land.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public static void deleteAll(long landId) {
-        List<Long> toRemove = Homestead.LAND_RATE_CACHE.getAll().stream()
+        List<Long> toRemove = Homestead.RATE_CACHE.getAll().stream()
                 .filter(b -> b.getLandId() == landId)
-                .map(LandRate::getUniqueId)
+                .map(Rate::getUniqueId)
                 .toList();
 
         for (Long id : toRemove) {
-            Homestead.LAND_RATE_CACHE.remove(id);
+            Homestead.RATE_CACHE.remove(id);
         }
     }
 
     /**
      * Deletes every rating in the cache.
      *
-     * @return the result
+     * @return Number of deleted Every ratings.
      */
     public static int deleteAllRatings() {
-        List<Long> ids = Homestead.LAND_RATE_CACHE.getAll().stream()
-                .map(LandRate::getUniqueId)
+        List<Long> ids = Homestead.RATE_CACHE.getAll().stream()
+                .map(Rate::getUniqueId)
                 .toList();
 
         for (Long id : ids) {
-            Homestead.LAND_RATE_CACHE.remove(id);
+            Homestead.RATE_CACHE.remove(id);
         }
         return ids.size();
     }
 
     /**
-     * Removes all ratings whose region no longer exists; a player whose name is not known now may be known
+     * Removes all ratings whose land no longer exists; a player whose name is not known now may be known
      * again later.
      *
-     * @return the result
+     * @return Number of removed All ratings whose land no longer exists; a player whose name is not known now may be known again laters.
      */
     public static int cleanupInvalidRatings() {
         List<Long> toRemove = new ArrayList<>();
 
-        for (LandRate rate : Homestead.LAND_RATE_CACHE.getAll()) {
-            boolean invalidRegion = rate.getLand() == null;
-            if (invalidRegion) {
+        for (Rate rate : Homestead.RATE_CACHE.getAll()) {
+            boolean invalidLand = rate.getLand() == null;
+            if (invalidLand) {
                 toRemove.add(rate.getUniqueId());
             }
         }
 
         for (Long id : toRemove) {
-            Homestead.LAND_RATE_CACHE.remove(id);
+            Homestead.RATE_CACHE.remove(id);
         }
         return toRemove.size();
     }

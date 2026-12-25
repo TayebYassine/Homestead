@@ -51,7 +51,7 @@ public final class LogsFile {
     /**
      * Append a timestamped message to the log file.
      *
-     * @param message the message
+     * @param message Message text.
      */
     public void save(String message) {
         if (!isReady) {

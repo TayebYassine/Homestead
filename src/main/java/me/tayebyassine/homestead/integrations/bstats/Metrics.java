@@ -74,14 +74,10 @@ public class Metrics {
     /**
      * Class constructor.
      *
-     * @param plugin   The plugin which stats should be submitted.
-     * @param pluginId The id of the plugin.
-     *                 It can be found at <a href="https://bstats.org/what-is-my-plugin-id">What is my plugin id?</a>
+     * @param plugin Plugin which stats should be submitted.
+     * @param pluginId ID of the plugin. It can be found at <a href="https://bstats.org/what-is-my-plugin-ID">What is my plugin ID?</a>.
      */
     public Metrics(Plugin plugin, int pluginId) {
-        if (plugin == null) {
-            throw new IllegalArgumentException("Plugin cannot be null!");
-        }
         this.plugin = plugin;
         this.pluginId = pluginId;
 
@@ -148,13 +144,10 @@ public class Metrics {
      * Sends the data to the bStats server.
      *
      * @param plugin Any plugin. It's just used to get a logger instance.
-     * @param data   The data to send.
+     * @param data Data to send.
      * @throws Exception If the request failed.
      */
     private static void sendData(Plugin plugin, JsonObject data) throws Exception {
-        if (data == null) {
-            throw new IllegalArgumentException("Data cannot be null!");
-        }
         if (Bukkit.isPrimaryThread()) {
             throw new IllegalAccessException("This method must not be called from the main thread!");
         }
@@ -197,8 +190,8 @@ public class Metrics {
     /**
      * Gzips the given String.
      *
-     * @param str The string to gzip.
-     * @return The gzipped String.
+     * @param str String to gzip.
+     * @return Gzipped String.
      * @throws IOException If the compression failed.
      */
     private static byte[] compress(final String str) throws IOException {
@@ -224,12 +217,9 @@ public class Metrics {
     /**
      * Adds a custom chart.
      *
-     * @param chart The chart to add.
+     * @param chart Chart to add.
      */
     public void addCustomChart(CustomChart chart) {
-        if (chart == null) {
-            throw new IllegalArgumentException("Chart cannot be null!");
-        }
         charts.add(chart);
     }
 
@@ -261,7 +251,7 @@ public class Metrics {
      * Gets the plugin specific data.
      * This method is called using Reflection.
      *
-     * @return The plugin specific data.
+     * @return Plugin specific data. This method is called using Reflection.
      */
     public JsonObject getPluginData() {
         JsonObject data = new JsonObject();
@@ -289,7 +279,7 @@ public class Metrics {
     /**
      * Gets the server specific data.
      *
-     * @return The server specific data.
+     * @return Server specific data.
      */
     private JsonObject getServerData() {
         // Minecraft specific data
@@ -402,12 +392,9 @@ public class Metrics {
         /**
          * Class constructor.
          *
-         * @param chartId The id of the chart.
+         * @param chartId ID of the chart.
          */
         CustomChart(String chartId) {
-            if (chartId == null || chartId.isEmpty()) {
-                throw new IllegalArgumentException("ChartId cannot be null or empty!");
-            }
             this.chartId = chartId;
         }
 
@@ -446,8 +433,8 @@ public class Metrics {
         /**
          * Class constructor.
          *
-         * @param chartId  The id of the chart.
-         * @param callable The callable which is used to request the chart data.
+         * @param chartId ID of the chart.
+         * @param callable Callable which is used to request the chart data.
          */
         public SimplePie(String chartId, Callable<String> callable) {
             super(chartId);
@@ -478,8 +465,8 @@ public class Metrics {
         /**
          * Class constructor.
          *
-         * @param chartId  The id of the chart.
-         * @param callable The callable which is used to request the chart data.
+         * @param chartId ID of the chart.
+         * @param callable Callable which is used to request the chart data.
          */
         public AdvancedPie(String chartId, Callable<Map<String, Integer>> callable) {
             super(chartId);
@@ -523,8 +510,8 @@ public class Metrics {
         /**
          * Class constructor.
          *
-         * @param chartId  The id of the chart.
-         * @param callable The callable which is used to request the chart data.
+         * @param chartId ID of the chart.
+         * @param callable Callable which is used to request the chart data.
          */
         public DrilldownPie(String chartId, Callable<Map<String, Map<String, Integer>>> callable) {
             super(chartId);
@@ -573,8 +560,8 @@ public class Metrics {
         /**
          * Class constructor.
          *
-         * @param chartId  The id of the chart.
-         * @param callable The callable which is used to request the chart data.
+         * @param chartId ID of the chart.
+         * @param callable Callable which is used to request the chart data.
          */
         public SingleLineChart(String chartId, Callable<Integer> callable) {
             super(chartId);
@@ -606,8 +593,8 @@ public class Metrics {
         /**
          * Class constructor.
          *
-         * @param chartId  The id of the chart.
-         * @param callable The callable which is used to request the chart data.
+         * @param chartId ID of the chart.
+         * @param callable Callable which is used to request the chart data.
          */
         public MultiLineChart(String chartId, Callable<Map<String, Integer>> callable) {
             super(chartId);
@@ -652,8 +639,8 @@ public class Metrics {
         /**
          * Class constructor.
          *
-         * @param chartId  The id of the chart.
-         * @param callable The callable which is used to request the chart data.
+         * @param chartId ID of the chart.
+         * @param callable Callable which is used to request the chart data.
          */
         public SimpleBarChart(String chartId, Callable<Map<String, Integer>> callable) {
             super(chartId);
@@ -691,8 +678,8 @@ public class Metrics {
         /**
          * Class constructor.
          *
-         * @param chartId  The id of the chart.
-         * @param callable The callable which is used to request the chart data.
+         * @param chartId ID of the chart.
+         * @param callable Callable which is used to request the chart data.
          */
         public AdvancedBarChart(String chartId, Callable<Map<String, int[]>> callable) {
             super(chartId);

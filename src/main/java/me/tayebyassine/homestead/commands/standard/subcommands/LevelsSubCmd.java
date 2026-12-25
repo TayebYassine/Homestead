@@ -2,26 +2,26 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
-import me.tayebyassine.homestead.gui.menus.region.RegionLevels;
+import me.tayebyassine.homestead.gui.menus.land.LandLevels;
 import me.tayebyassine.homestead.managers.LevelManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LevelsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs levels}) that opens the level overview of the current region.
+ * Sub-command ({@code /hs levels}) that opens the level overview of the current land.
  */
 public final class LevelsSubCmd extends SubCommandBuilder {
 
     /* Creates the levels subcommand. */
     public LevelsSubCmd() {
         super("levels");
-        setRegionPermission();
+        setLandPermission();
         setUsage("/hs levels");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -39,16 +39,16 @@ public final class LevelsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.levels.1");
             return true;
         }
 
-        LevelManager.getOrCreateLevel(region.getUniqueId());
+        LevelManager.getOrCreateLevel(land.getUniqueId());
 
-        new RegionLevels(player, region, player::closeInventory);
+        new LandLevels(player, land, player::closeInventory);
 
         return true;
     }

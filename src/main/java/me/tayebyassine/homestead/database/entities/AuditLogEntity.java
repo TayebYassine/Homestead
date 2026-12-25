@@ -4,10 +4,9 @@ import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
-/* Database entity for land logs. */
+/* Database entity for audit logs. */
 @DatabaseTable(tableName = "audit_logs")
-public final class AuditLogsEntity {
-
+public final class AuditLogEntity {
     @DatabaseField(id = true, columnName = "id")
     public long id;
 
@@ -26,7 +25,7 @@ public final class AuditLogsEntity {
     @DatabaseField(columnName = "read")
     public boolean read;
 
-    /* Creates the land log entity. */
-    public AuditLogsEntity() {
+    /* Creates the log entity. */
+    public AuditLogEntity() {
     }
 }

@@ -2,7 +2,7 @@ package me.tayebyassine.homestead.listeners.player;
 
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.DelayedTeleport;
 import org.bukkit.entity.Player;
@@ -19,7 +19,7 @@ public final class DelayedTeleportListener implements Listener {
     /* Handles the player move event. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event) {
-        boolean cancelOnMove = Resources.<RegionsFile>get(ResourceType.Regions).isDelayedTeleportCancelOnMove();
+        boolean cancelOnMove = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportCancelOnMove();
         if (!cancelOnMove) {
             return;
         }

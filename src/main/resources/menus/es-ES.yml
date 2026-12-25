@@ -26,8 +26,8 @@ defaults:
 # Button IDs are local to each menu (0, 1, 2, ...).
 # You can use hexadecimal color codes (&#FF00FF...) or default Minecraft color codes (&6, &b...).
 menus:
-  region_menu:
-    title: "Región - &2{region}"
+  land_menu:
+    title: "Región - &2{land}"
     buttons:
       0:
         name: "&#BA68C8&lGestionar Jugadores"
@@ -35,7 +35,7 @@ menus:
           - "&7Gestionar jugadores para esta región; Banear, des-banear,"
           - "&7confiar, eliminar confianza, invitar..."
           - ""
-          - "&7Esta región tiene &6{region-members} &7miembros."
+          - "&7Esta región tiene &6{land-members} &7miembros."
           - ""
           - "&#BA68C8&n➡ Clic-izquierdo para gestionar jugadores."
         type: PLAYERHEAD-75ad626181111e55ebfc906a8e7040c66b8efe94f7c07448d5710012d68436c
@@ -44,7 +44,7 @@ menus:
         lore:
           - "&7Ver la lista de chunks reclamados."
           - ""
-          - "&7Esta región tiene &6{region-chunks}&7/&6{region-chunks-max} &7chunks reclamados."
+          - "&7Esta región tiene &6{land-chunks}&7/&6{land-chunks-max} &7chunks reclamados."
           - ""
           - "&#64B5F6&n➡ Clic-izquierdo para ver chunks."
         type: PLAYERHEAD-61b635bc92dd20011d6e7d01257e6ea737b49fb7de941d3bbd1877104fc5eb1e
@@ -68,18 +68,18 @@ menus:
           - "&#81C784&n➡ Clic-izquierdo para configurar configuraciones misceláneas."
         type: PLAYERHEAD-ec2ff244dfc9dd3a2cef63112e7502dc6367b0d02132950347b2b479a72366dd
       4:
-        name: "&#FFB74D&lSub-Áreas &8({subareas-enabled}&8)"
+        name: "&#FFB74D&lSub-Áreas &8({subsetareas-enabled}&8)"
         lore:
           - "&7Gestionar sub-áreas dentro de la región."
           - ""
-          - "&7Esta región tiene &6{region-subareas}&7/&6{region-subareas-max} &7sub-áreas."
+          - "&7Esta región tiene &6{land-subsetareas}&7/&6{land-subsetareas-max} &7sub-áreas."
           - ""
           - "&#FFB74D&n➡ Clic-izquierdo para gestionar sub-áreas."
         type: OAK_FENCE
       5:
         name: "&#AED581&lMantenimiento &8({upkeep-enabled}&8)"
         lore:
-          - "&7• Chunks: &6{region-chunks}"
+          - "&7• Chunks: &6{land-chunks}"
           - "&7• Pago: &6{upkeep-amount}"
           - "&7• Vence En: &6{upkeep-date}"
         type: EMERALD
@@ -95,26 +95,26 @@ menus:
         lore:
           - "&7Ver todos los registros de la región."
           - ""
-          - "&7Hay &6{region-logs} &7mensajes (&6{region-logs-unread} &7no leídos)."
+          - "&7Hay &6{land-logs} &7mensajes (&6{land-logs-unread} &7no leídos)."
           - ""
           - "&#9575CD&n➡ Clic-izquierdo para leer y gestionar los registros."
         type: PLAYERHEAD-c2af9b072d19455809dc9d09d9da8bb32f63ad16b015ac772acd9a9f22c77098
       8:
         name: "&#42A5F5&lInformación de Rango"
         lore:
-          - "&7El propietario de la región es &3{region-owner}"
+          - "&7El propietario de la región es &3{land-owner}"
           - ""
-          - "&7• Global: &d#{region-global-rank}"
-          - "&7• Por Banco: &a#{region-rank-bank}"
-          - "&7• Por Chunks: &a#{region-rank-chunks}"
-          - "&7• Por Miembros: &a#{region-rank-members}"
-          - "&7• Por Calificación: &a#{region-rank-rating}"
+          - "&7• Global: &d#{land-global-rank}"
+          - "&7• Por Banco: &a#{land-rank-bank}"
+          - "&7• Por Chunks: &a#{land-rank-chunks}"
+          - "&7• Por Miembros: &a#{land-rank-members}"
+          - "&7• Por Calificación: &a#{land-rank-rating}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       9:
         name: "&#FFD54F&lClima y Hora"
         lore:
-          - "&7• Clima: &b{region-weather}"
-          - "&7• Hora: &b{region-time}"
+          - "&7• Clima: &b{land-weather}"
+          - "&7• Hora: &b{land-time}"
           - ""
           - "&7¡Debes salir de los bordes de la región y"
           - "&7luego re-entrar para ver los cambios aplicados!"
@@ -144,12 +144,12 @@ menus:
           - "&#1DCAE0&n➡ Clic-izquierdo para ver los niveles."
         type: NETHER_STAR
       13:
-        name: "&#FFD54F&l{region-displayname}"
+        name: "&#FFD54F&l{land-displayname}"
         lore:
-          - "&7• Propietario: &3{region-owner}"
-          - "&7• Creada El: &6{region-createdat}"
-          - "&7• Banco: &c{region-bank}"
-          - "&7• Calificación: &r{region-rating}"
+          - "&7• Propietario: &3{land-owner}"
+          - "&7• Creada El: &6{land-createdat}"
+          - "&7• Banco: &c{land-bank}"
+          - "&7• Calificación: &r{land-rating}"
           - ""
           - "&#FFD54F&n➡ Clic-izquierdo para visitar."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
@@ -163,15 +163,15 @@ menus:
           - ""
           - "&#FFD54F&n➡ Clic-izquierdo para establecer precio."
         type: EMERALD
-  regions:
-    title: "Regiones"
+  lands:
+    title: "Landes"
     buttons:
       0:
-        name: "&#FFB74D&lRegión: &r&2{region} &8(&2{region-displayname}&8)"
+        name: "&#FFB74D&lRegión: &r&2{land} &8(&2{land-displayname}&8)"
         lore:
-          - "&7• Propietario: &3{region-owner}"
-          - "&7• Banco: &c{region-bank}"
-          - "&7• Creada El: &6{region-createdat}"
+          - "&7• Propietario: &3{land-owner}"
+          - "&7• Banco: &c{land-bank}"
+          - "&7• Creada El: &6{land-createdat}"
           - ""
           - "&#FFB74D&n➥ Shift + Clic-izquierdo para establecer como objetivo."
           - "&#FFB74D&n➥ Shift + Clic-derecho para mostrar información detallada."
@@ -179,15 +179,15 @@ menus:
           - "&#FFB74D&n➥ Clic-derecho para teletransportarse al spawn."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       1:
-        name: "&#FF9A76&lRegión: &r&2{region} &8(&2{region-displayname}&8)"
+        name: "&#FF9A76&lRegión: &r&2{land} &8(&2{land-displayname}&8)"
         lore:
           - "&7Estableciste esta región como región objetivo. Cualquier comando"
           - "&7que gestione una región (&e/claim&7, &e/rg trust&7) se ejecutará"
           - "&7en esta región."
           - ""
-          - "&7• Propietario: &3{region-owner}"
-          - "&7• Banco: &c{region-bank}"
-          - "&7• Creada El: &6{region-createdat}"
+          - "&7• Propietario: &3{land-owner}"
+          - "&7• Banco: &c{land-bank}"
+          - "&7• Creada El: &6{land-createdat}"
           - ""
           - "&#FF9A76&n➥ Shift + Clic-izquierdo para establecer como objetivo."
           - "&#FF9A76&n➥ Shift + Clic-derecho para mostrar información detallada."
@@ -195,18 +195,18 @@ menus:
           - "&#FF9A76&n➥ Clic-derecho para teletransportarse al spawn."
         type: PLAYERHEAD-a79a5c95ee17abfef45c8dc224189964944d560f19a44f19f8a46aef3fee4756
       2:
-        name: "&#66BB6A&lMostrar Todas las Regiones"
+        name: "&#66BB6A&lMostrar Todas las Landes"
         lore:
           - "&7Estado: &aON"
-          - "&aActualmente mostrando todas las regiones."
+          - "&aActualmente mostrando todas las landes."
           - ""
           - "&#66BB6A&n➥ Clic-izquierdo para cambiar."
         type: ENDER_EYE
       3:
-        name: "&#FF7043&lMostrar Todas las Regiones"
+        name: "&#FF7043&lMostrar Todas las Landes"
         lore:
           - "&7Estado: &cOFF"
-          - "&cActualmente mostrando tus regiones."
+          - "&cActualmente mostrando tus landes."
           - ""
           - "&#FF7043&n➥ Clic-izquierdo para cambiar."
         type: ENDER_PEARL
@@ -224,21 +224,21 @@ menus:
           - "&7• Se Unió El: &6{player-joinedat}"
         type: PLAYERHEAD-this
       1:
-        name: "&#4DD0E1&lRegiones Propias"
+        name: "&#4DD0E1&lLandes Propias"
         lore:
-          - "&7Las regiones que este jugador posee."
+          - "&7Las landes que este jugador posee."
           - ""
-          - "{player-owned-regions}"
+          - "{player-owned-lands}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       2:
-        name: "&#7986CB&lRegiones como Miembro"
+        name: "&#7986CB&lLandes como Miembro"
         lore:
-          - "&7Las regiones que confiaron en este jugador."
+          - "&7Las landes que confiaron en este jugador."
           - ""
-          - "{player-trusted-regions}"
+          - "{player-trusted-lands}"
         type: PLAYERHEAD-ae156eb5affddf208617aab7b430fad9f2c991ec2f38304a0c213f31e76cbbe4
 
-  region_players_management:
+  land_players_management:
     title: "Gestionar Jugadores"
     buttons:
       0:
@@ -246,7 +246,7 @@ menus:
         lore:
           - "&7Eliminar confianza o establecer flags para jugadores de confianza."
           - ""
-          - "&7Hay &6{region-members}&7/&6{region-members-max} &7jugadores de confianza"
+          - "&7Hay &6{land-members}&7/&6{land-members-max} &7jugadores de confianza"
           - "&7en esta región."
           - ""
           - "&#4DB6AC&n➥ Clic-izquierdo para ver los miembros."
@@ -260,7 +260,7 @@ menus:
           - "&eNo puedes confiar en ningún jugador baneado. Debes"
           - "&edes-banearlos para enviar una invitación."
           - ""
-          - "&7Hay &6{region-banned-players} &7jugadores baneados"
+          - "&7Hay &6{land-banned-players} &7jugadores baneados"
           - "&7de esta región."
           - ""
           - "&#E57373&n➥ Clic-izquierdo para gestionar jugadores baneados."
@@ -270,33 +270,33 @@ menus:
         lore:
           - "&7Invitar o revocar invitación de jugadores."
           - ""
-          - "&7Hay &6{region-invited-players} &7jugadores invitados"
+          - "&7Hay &6{land-invited-players} &7jugadores invitados"
           - "&7a unirse a esta región."
           - ""
           - "&#FFB74D&n➥ Clic-izquierdo para gestionar invitaciones."
         type: WRITABLE_BOOK
 
-  region_info:
-    title: "Región - &2{region}"
+  land_info:
+    title: "Región - &2{land}"
     buttons:
       0:
-        name: "&#FFB74D&lRegión: &2{region}"
+        name: "&#FFB74D&lRegión: &2{land}"
         lore:
-          - "&7• Propietario: &3{region-owner}"
-          - "&7• Creada El: &6{region-createdat}"
-          - "&7• Banco: &c{region-bank}"
-          - "&7• Calificación: &r{region-rating}"
+          - "&7• Propietario: &3{land-owner}"
+          - "&7• Creada El: &6{land-createdat}"
+          - "&7• Banco: &c{land-bank}"
+          - "&7• Calificación: &r{land-rating}"
           - ""
-          - "&7• Rango Global: &d#{region-global-rank}"
-          - "&7• Rango Por Banco: &a#{region-rank-bank}"
-          - "&7• Rango Por Chunks: &a#{region-rank-chunks}"
-          - "&7• Rango Por Miembros: &a#{region-rank-members}"
-          - "&7• Rango Por Calificación: &a#{region-rank-rating}"
+          - "&7• Rango Global: &d#{land-global-rank}"
+          - "&7• Rango Por Banco: &a#{land-rank-bank}"
+          - "&7• Rango Por Chunks: &a#{land-rank-chunks}"
+          - "&7• Rango Por Miembros: &a#{land-rank-members}"
+          - "&7• Rango Por Calificación: &a#{land-rank-rating}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       1:
         name: "&#81C784&lMiembros"
         lore:
-          - "{region-members}"
+          - "{land-members}"
         type: PLAYER_HEAD
       2:
         name: "&#CE93D8&lCalificación"
@@ -306,13 +306,13 @@ menus:
           - "&#CE93D8&n➥ Clic-izquierdo para calificar esta región."
         type: NETHER_STAR
 
-  region_trusted_players:
+  land_trusted_players:
     title: "Jugadores de Confianza"
     buttons:
       0:
         name: "&#81C784&l{playername}"
         lore:
-          - "&7Este jugador es de confianza en la región &2{region}&7."
+          - "&7Este jugador es de confianza en la región &2{land}&7."
           - ""
           - "&7• Se Unió El: &6{member-joinedat}"
           - "&7• Cantidad de Impuestos: &c{tax-amount}"
@@ -332,7 +332,7 @@ menus:
           - "&7Consulta tus recompensas: &e/hs rewards"
         type: PAPER
 
-  region_banned_players:
+  land_banned_players:
     title: "Jugadores Baneados"
     buttons:
       0:
@@ -360,7 +360,7 @@ menus:
           - "&#FFAB91&n➥ Clic-izquierdo para purgar los baneos."
         type: BRUSH
 
-  region_invited_players:
+  land_invited_players:
     title: "Jugadores Invitados"
     buttons:
       0:
@@ -386,7 +386,7 @@ menus:
           - "&#FF7043&n➥ Clic-izquierdo para purgar."
         type: BRUSH
 
-  region_member_flags:
+  land_member_flags:
     title: "Flags de Jugador - &3{playername}&r"
     buttons:
       0:
@@ -406,7 +406,7 @@ menus:
           - ""
           - "&#81D4FA&n➥ Clic-izquierdo para cambiar el estado."
 
-  region_member_control_flags:
+  land_member_control_flags:
     title: "Control de Región - &3{playername}&r"
     buttons:
       0:
@@ -418,7 +418,7 @@ menus:
           - ""
           - "&#81D4FA&n➥ Clic-izquierdo para cambiar el estado."
 
-  region_global_player_flags:
+  land_global_player_flags:
     title: "Flags de Jugador - &9Global"
     buttons:
       0:
@@ -430,7 +430,7 @@ menus:
           - ""
           - "&#81D4FA&n➥ Clic-izquierdo para cambiar el estado."
 
-  region_world_flags:
+  land_world_flags:
     title: "Flags de Mundo"
     buttons:
       0:
@@ -442,13 +442,13 @@ menus:
           - ""
           - "&#81D4FA&n➥ Clic-izquierdo para cambiar el estado."
 
-  region_claimed_chunks:
+  land_claimed_chunks:
     title: "Lista de Chunks"
     buttons:
       0:
         name: "&#42A5F5&lChunk #{index}"
         lore:
-          - "&7Este chunk es parte de la región &2{region}&7."
+          - "&7Este chunk es parte de la región &2{land}&7."
           - ""
           - "&7• Reclamado El: &6{chunk-claimedat}"
           - "&7• Ubicación: &6{chunk-location}"
@@ -467,7 +467,7 @@ menus:
           - "&7Revisa tus recompensas: &e/hs rewards"
         type: PAPER
 
-  region_logs:
+  land_logs:
     title: "Registros y Correos"
     buttons:
       0:
@@ -513,7 +513,7 @@ menus:
         name: "&#FFB74D&lRenombrar Región"
         lore:
           - "&7Renombrar la región, el nombre actual"
-          - "&7es: &2{region}"
+          - "&7es: &2{land}"
           - ""
           - "&#FFB74D&n➥ Clic-izquierdo para renombrar esta región."
         type: NAME_TAG
@@ -521,7 +521,7 @@ menus:
         name: "&#FFD54F&lEstablecer Nombre para Mostrar"
         lore:
           - "&7Establecer el nombre para mostrar de la región, el actual"
-          - "&7es: &2{region-displayname}"
+          - "&7es: &2{land-displayname}"
           - ""
           - "&e&lNota:"
           - "&eEl nombre para mostrar es el nombre real de la"
@@ -534,7 +534,7 @@ menus:
         name: "&#81C784&lEstablecer Descripción"
         lore:
           - "&7Establecer la descripción de la región, la actual"
-          - "&7es: &7{region-description}"
+          - "&7es: &7{land-description}"
           - ""
           - "&7Variables personalizadas:"
           - "&7• &a%player%&7: El jugador que entró a la región"
@@ -587,8 +587,8 @@ menus:
           - "&#D32F2F&n➥ Shift + Clic-derecho para eliminar."
         type: BARRIER
 
-  region_rating:
-    title: "Calificación de Región - &2{region}"
+  land_rating:
+    title: "Calificación de Región - &2{land}"
     buttons:
       0:
         name: "&#E57373&l★"
@@ -622,8 +622,8 @@ menus:
         name: "&#FFF176&lCalificaste esta región: &r{player-rate}"
         type: PAPER
 
-  region_levels:
-    title: "Niveles y Rango - &2{region}"
+  land_levels:
+    title: "Niveles y Rango - &2{land}"
     buttons:
       0:
         name: "&#42A5F5&lInformación"
@@ -638,7 +638,7 @@ menus:
           - "&7• Recompensas Desbloqueadas:"
           - "  &7- &a✔ {reward-chunks} Chunks"
           - "  &7- &a✔ {reward-members} Miembros"
-          - "  &7- &a✔ {reward-subareas} Sub-Áreas"
+          - "  &7- &a✔ {reward-subsetareas} Sub-Áreas"
           - "  &7- &a✔ {reward-upkeep}% Precio de Mantenimiento"
         type: PAPER
       1:
@@ -671,13 +671,13 @@ menus:
           - "{level-rewards}"
         type: RED_CONCRETE
 
-  top_regions:
-    title: "Regiones Top"
+  top_lands:
+    title: "Landes Top"
     buttons:
       0:
-        name: "&#CE93D8&l#{rank} &r&2{region} &8(&2{region-displayname}&8)"
+        name: "&#CE93D8&l#{rank} &r&2{land} &8(&2{land-displayname}&8)"
         lore:
-          - "&7El propietario de la región es &3{region-owner}"
+          - "&7El propietario de la región es &3{land-owner}"
           - ""
           - "&7¡Esta región está en el rango &d#{rank}&7!"
           - ""
@@ -686,7 +686,7 @@ menus:
       1:
         name: "&#BA68C8&lFiltro"
         lore:
-          - "&7El filtro mostrará regiones ordenadas por la"
+          - "&7El filtro mostrará landes ordenadas por la"
           - "&7cantidad de saldo (mayor a menor)."
           - ""
           - "&a➤ Banco"
@@ -700,7 +700,7 @@ menus:
       2:
         name: "&#64B5F6&lFiltro"
         lore:
-          - "&7El filtro mostrará regiones ordenadas por la"
+          - "&7El filtro mostrará landes ordenadas por la"
           - "&7cantidad de chunks reclamados (mayor a menor)."
           - ""
           - "&7➤ Banco"
@@ -714,7 +714,7 @@ menus:
       3:
         name: "&#4FC3F7&lFiltro"
         lore:
-          - "&7El filtro mostrará regiones ordenadas por la"
+          - "&7El filtro mostrará landes ordenadas por la"
           - "&7cantidad de jugadores de confianza (mayor a menor)."
           - ""
           - "&7➤ Banco"
@@ -728,7 +728,7 @@ menus:
       4:
         name: "&#81C784&lFiltro"
         lore:
-          - "&7El filtro mostrará regiones ordenadas por la"
+          - "&7El filtro mostrará landes ordenadas por la"
           - "&7fecha de creación (más antigua a más nueva)."
           - ""
           - "&7➤ Banco"
@@ -742,7 +742,7 @@ menus:
       5:
         name: "&#FFD54F&lFiltro"
         lore:
-          - "&7El filtro mostrará regiones ordenadas por la"
+          - "&7El filtro mostrará landes ordenadas por la"
           - "&7calificación pública (mayor a menor)."
           - ""
           - "&7➤ Banco"
@@ -754,50 +754,50 @@ menus:
           - "&#FFD54F&n➥ Clic-izquierdo o clic-derecho para cambiar el filtro."
         type: HOPPER
       6:
-        name: "&#BA68C8&l¿Pública? &r{is-public-regions}"
+        name: "&#BA68C8&l¿Pública? &r{is-public-lands}"
         lore:
-          - "&7Si está &aActivado&7, solo las regiones con permisos permitidos"
+          - "&7Si está &aActivado&7, solo las landes con permisos permitidos"
           - "&7para que todos la visiten serán listadas."
           - ""
-          - "&7Si está &cDesactivado&7, todas las regiones serán listadas aquí."
+          - "&7Si está &cDesactivado&7, todas las landes serán listadas aquí."
         type: COMPARATOR
       7:
         name: "&#42A5F5&lTu rango"
         lore:
-          - "&7Has seleccionado &2{selected-region} &7como región objetivo,"
-          - "&7y su clasificación actual con este filtro es: &d#{selected-region-rank}&7!"
+          - "&7Has seleccionado &2{selected-land} &7como región objetivo,"
+          - "&7y su clasificación actual con este filtro es: &d#{selected-land-rank}&7!"
         type: PAPER
 
-  sub_areas:
+  subset_areas:
     title: "Sub-Áreas"
     buttons:
       0:
-        name: "&#FFB74D&l{subarea}"
+        name: "&#FFB74D&l{subsetarea}"
         lore:
-          - "&7Esta sub-área está dentro de la región &2{region}&7."
+          - "&7Esta sub-área está dentro de la región &2{land}&7."
           - ""
-          - "&7• Volumen: &6{subarea-volume}"
-          - "&7• Creada El: &6{subarea-createdat}"
+          - "&7• Volumen: &6{subsetarea-volume}"
+          - "&7• Creada El: &6{subsetarea-createdat}"
           - ""
           - "&#FFB74D&n➥ Clic-izquierdo para gestionar la sub-área."
         type: OAK_FENCE
       1:
         name: "&#42A5F5&lInformación"
         lore:
-          - "&7¡Esta región puede tener &6{max-subareas} &7sub-áreas!"
+          - "&7¡Esta región puede tener &6{max-subsetareas} &7sub-áreas!"
           - "&7Mejora a un rango superior para desbloquear más."
           - " "
           - "&7Revisa tus recompensas: &e/hs rewards"
         type: PAPER
 
-  sub_area:
-    title: "Sub-Área - &2{subarea}"
+  subset_area:
+    title: "Sub-Área - &2{subsetarea}"
     buttons:
       0:
         name: "&#FFD54F&lRenombrar Sub-Área"
         lore:
           - "&7Renombrar la sub-área, el nombre actual"
-          - "&7es: &2{subarea}"
+          - "&7es: &2{subsetarea}"
           - ""
           - "&#FFD54F&n➥ Clic-izquierdo para renombrar esta sub-área."
         type: NAME_TAG
@@ -824,7 +824,7 @@ menus:
           - "&emiembro específico de la región para gestionar algo en la sub-área"
           - "&esin permitir que otros miembros lo hagan."
           - ""
-          - "&7• Jugadores: &6{subarea-players}"
+          - "&7• Jugadores: &6{subsetarea-players}"
           - ""
           - "&#7986CB&n➥ Clic-izquierdo para ver los jugadores."
         type: PLAYERHEAD-d1d2b7dd66ffd86ad4709927b175e83f1a9e10fbc864b2390403708f39d8efd8
@@ -843,7 +843,7 @@ menus:
           - "&#E57373&n➥ Clic-izquierdo para eliminar la sub-área."
         type: BARRIER
 
-  sub_area_members:
+  subset_area_members:
     title: "Miembros de Sub-Área"
     buttons:
       0:
@@ -856,15 +856,15 @@ menus:
       1:
         name: "&#C5E1A5&l{playername}"
         lore:
-          - "&7Este jugador es de confianza en la región &2{region}&7,"
-          - "&7y un miembro de la sub-área &3{subarea}&7."
+          - "&7Este jugador es de confianza en la región &2{land}&7,"
+          - "&7y un miembro de la sub-área &3{subsetarea}&7."
           - ""
           - "&#C5E1A5&n➥ Shift + Clic-izquierdo para eliminar al jugador."
           - "&#C5E1A5&n➥ Shift + Clic-derecho para ver información detallada."
           - "&#C5E1A5&n➥ Clic-izquierdo para configurar flags de jugador para esta sub-área."
         type: PLAYERHEAD-this
 
-  sub_area_member_flags:
+  subset_area_member_flags:
     title: "Flags de Sub-Área - &3{playername}&r"
     buttons:
       0:
@@ -884,7 +884,7 @@ menus:
           - ""
           - "&#81D4FA&n➥ Clic-izquierdo para cambiar el estado."
 
-  sub_area_flags:
+  subset_area_flags:
     title: "Flags de Sub-Área"
     buttons:
       0:
@@ -897,7 +897,7 @@ menus:
           - "&#81D4FA&n➥ Clic-izquierdo para cambiar el estado."
 
   rewards:
-    title: "Recompensas - &2{region}"
+    title: "Recompensas - &2{land}"
     buttons:
       0:
         name: "&#AED581&lRecompensas por Miembro"
@@ -906,7 +906,7 @@ menus:
           - ""
           - "&7• Recompensas Desbloqueadas:"
           - "  &7- &a✔ {chunks} Chunks Desbloqueados"
-          - "  &7- &a✔ {subareas} Sub-Áreas Desbloqueadas"
+          - "  &7- &a✔ {subsetareas} Sub-Áreas Desbloqueadas"
         type: PAPER
       1:
         name: "&#81C784&lRecompensas por Tiempo de Juego"
@@ -915,33 +915,33 @@ menus:
           - ""
           - "&7• Recompensas Desbloqueadas:"
           - "  &7- &a✔ {chunks} Chunks Desbloqueados"
-          - "  &7- &a✔ {subareas} Sub-Áreas Desbloqueadas"
+          - "  &7- &a✔ {subsetareas} Sub-Áreas Desbloqueadas"
         type: PAPER
 
   map_color:
-    title: "Color del Mapa - &2{region}"
+    title: "Color del Mapa - &2{land}"
     buttons: {}
 
   map_icon:
-    title: "Icono del Mapa - &2{region}"
+    title: "Icono del Mapa - &2{land}"
     buttons: {}
 
-  regions_with_welcome_signs:
-    title: "Regiones"
+  lands_with_welcome_signs:
+    title: "Landes"
     buttons:
       0:
-        name: "&#FFD54F&l{region-displayname}"
+        name: "&#FFD54F&l{land-displayname}"
         lore:
-          - "&7• Propietario: &3{region-owner}"
-          - "&7• Creada El: &6{region-createdat}"
-          - "&7• Banco: &c{region-bank}"
-          - "&7• Calificación: &r{region-rating}"
+          - "&7• Propietario: &3{land-owner}"
+          - "&7• Creada El: &6{land-createdat}"
+          - "&7• Banco: &c{land-bank}"
+          - "&7• Calificación: &r{land-rating}"
           - ""
           - "&#FFD54F&n➥ Clic-izquierdo para visitar."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
 
   rent_config:
-    title: "Arriendo de Región - &2{region-or-subarea}"
+    title: "Arriendo de Región - &2{land-or-subsetarea}"
     buttons:
       0:
         name: "&#FFD54F&lPrecio de Arriendo"
@@ -1010,13 +1010,13 @@ menus:
         type: PLAYERHEAD-927c3b8a5696d20c62b9eaf7f47bc41a6ae8ee79d7000308b5a1542b73a1b5eb
 
   rent_confirmation:
-    title: "Confirmación de Arriendo - &2{region-or-subarea}"
+    title: "Confirmación de Arriendo - &2{land-or-subsetarea}"
     buttons:
       0:
         name: "&#FFD54F&lDetalles de la Oferta de Arriendo"
         lore:
-          - "&7Región: &2{region}"
-          - "&7Sub-Área: &3{subarea}"
+          - "&7Región: &2{land}"
+          - "&7Sub-Área: &3{subsetarea}"
           - ""
           - "&7Precio: &c{rent-price}"
           - "&7Duración: &6{rent-duration}"
@@ -1040,8 +1040,8 @@ menus:
           - "&#EF5350&n➥ Clic-izquierdo para rechazar."
         type: RED_STAINED_GLASS_PANE
 
-  region_storage:
-    title: "Almacenamiento - &2{region}"
+  land_storage:
+    title: "Almacenamiento - &2{land}"
 
 # Do NOT modify these
 button-types:

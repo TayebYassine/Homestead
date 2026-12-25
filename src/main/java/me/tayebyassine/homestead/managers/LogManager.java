@@ -2,7 +2,7 @@ package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.AuditLogs;
+import me.tayebyassine.homestead.database.models.AuditLog;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Manages {@link AuditLogs}.
+ * Manages {@link AuditLog}.
  */
 public final class LogManager {
     private LogManager() {
@@ -27,93 +27,49 @@ public final class LogManager {
 
 
     /**
-     * Adds a new log to a region.
+     * Adds a new log to a land.
      *
-     * @param region the region
-     * @param author the author
-     * @param message the message
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @param author Name of the author.
+     * @param message Message text.
      */
-    public static void addLog(@NotNull Land region, @NotNull String author, @NotNull String message) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        if (author == null) {
-            throw new IllegalArgumentException("Parameter 'author' must not be null.");
-        }
-
-        if (message == null) {
-            throw new IllegalArgumentException("Parameter 'message' must not be null.");
-        }
-
-        addLog(region.getUniqueId(), author, message);
+    public static void addLog(@NotNull Land land, @NotNull String author, @NotNull String message) {
+        addLog(land.getUniqueId(), author, message);
     }
 
     /**
-     * Adds a new log to a region.
+     * Adds a new log to a land.
      *
-     * @param landId the region id
-     * @param author the author
-     * @param message the message
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param author Name of the author.
+     * @param message Message text.
      */
     public static void addLog(long landId, @NotNull String author, @NotNull String message) {
-        if (author == null) {
-            throw new IllegalArgumentException("Parameter 'author' must not be null.");
-        }
-
-        if (message == null) {
-            throw new IllegalArgumentException("Parameter 'message' must not be null.");
-        }
-
-        AuditLogs log = new AuditLogs(landId, author, message);
-        Homestead.AUDIT_LOGS_CACHE.putOrUpdate(log);
+        AuditLog log = new AuditLog(landId, author, message);
+        Homestead.AUDIT_LOG_CACHE.putOrUpdate(log);
     }
 
     /**
-     * Adds a new log to a region using a predefined log template.
+     * Adds a new log to a land using a predefined log template.
      *
-     * @param region the region
-     * @param player the player
-     * @param log the log
-     * @param data the data
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @param player Player to add.
+     * @param log Target log entry.
+     * @param data Data to process.
      */
-    public static void addLog(@NotNull Land region, @Nullable OfflinePlayer player, @NotNull PredefinedLog log, @NotNull Object... data) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        if (log == null) {
-            throw new IllegalArgumentException("Parameter 'log' must not be null.");
-        }
-
-        if (data == null) {
-            throw new IllegalArgumentException("Parameter 'data' must not be null.");
-        }
-
-        addLog(region.getUniqueId(), player, log, data);
+    public static void addLog(@NotNull Land land, @Nullable OfflinePlayer player, @NotNull PredefinedLog log, @NotNull Object... data) {
+        addLog(land.getUniqueId(), player, log, data);
     }
 
     /**
-     * Adds a new log to a region using a predefined log template.
+     * Adds a new log to a land using a predefined log template.
      *
-     * @param landId the region id
-     * @param player the player
-     * @param log the log
-     * @param data the data
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param player Player to add.
+     * @param log Target log entry.
+     * @param data Data to process.
      */
     public static void addLog(long landId, @Nullable OfflinePlayer player, @NotNull PredefinedLog log, @NotNull Object... data) {
-        if (log == null) {
-            throw new IllegalArgumentException("Parameter 'log' must not be null.");
-        }
-
-        if (data == null) {
-            throw new IllegalArgumentException("Parameter 'data' must not be null.");
-        }
-
         String message = Resources.<LanguageFile>get(ResourceType.Language).getLogMessage(String.valueOf(log.id));
 
         if (log.args == data.length) {
@@ -126,170 +82,138 @@ public final class LogManager {
 
         String author = player != null ? player.getName() : Resources.<LanguageFile>get(ResourceType.Language).getCommonVariable("log-author");
 
+        if (author == null) author = "?";
+
         addLog(landId, author, message);
     }
 
     /**
      * Retrieves a specific log by its unique ID.
      *
-     * @param logId the log id
-     * @return the log
+     * @param logId ID of the log entry.
+     * @return Specific log by its unique ID.
      */
-    public static AuditLogs getLog(long logId) {
-        return Homestead.AUDIT_LOGS_CACHE.get(logId);
+    public static AuditLog getLog(long logId) {
+        return Homestead.AUDIT_LOG_CACHE.get(logId);
     }
 
     /**
-     * Returns a list of logs from a region, sorted newest first.
+     * Returns a list of logs from a land, sorted newest first.
      *
-     * @param region the region
-     * @return the logs
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return List of logs from a land, sorted newest first.
      */
-    public static List<AuditLogs> getLogs(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getLogs(region.getUniqueId());
+    public static List<AuditLog> getLogs(@NotNull Land land) {
+        return getLogs(land.getUniqueId());
     }
 
     /**
-     * Returns a list of logs from a region, sorted newest first.
+     * Returns a list of logs from a land, sorted newest first.
      *
-     * @param landId the region id
-     * @return the logs
+     * @param landId ID of the land.
+     * @return List of logs from a land, sorted newest first.
      */
-    public static List<AuditLogs> getLogs(long landId) {
-        return Homestead.AUDIT_LOGS_CACHE.getAll().stream()
+    public static List<AuditLog> getLogs(long landId) {
+        return Homestead.AUDIT_LOG_CACHE.getAll().stream()
                 .filter(l -> l.getLandId() == landId)
-                .sorted(Comparator.comparingLong(AuditLogs::getSentAt).reversed())
+                .sorted(Comparator.comparingLong(AuditLog::getSentAt).reversed())
                 .collect(Collectors.toList());
     }
 
     /**
      * Returns the total number of logs in the server.
      *
-     * @return the log count
+     * @return Total number of logs in the server.
      */
     public static int getLogCount() {
-        return Homestead.AUDIT_LOGS_CACHE.getAll().size();
+        return Homestead.AUDIT_LOG_CACHE.getAll().size();
     }
 
     /**
-     * Returns the total number of logs in a region.
+     * Returns the total number of logs in a land.
      *
-     * @param region the region
-     * @return the log count
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Total number of logs in a land.
      */
-    public static int getLogCount(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getLogCount(region.getUniqueId());
+    public static int getLogCount(@NotNull Land land) {
+        return getLogCount(land.getUniqueId());
     }
 
     /**
-     * Returns the total number of logs in a region.
+     * Returns the total number of logs in a land.
      *
-     * @param landId the region id
-     * @return the log count
+     * @param landId ID of the land.
+     * @return Total number of logs in a land.
      */
     public static int getLogCount(long landId) {
-        return (int) Homestead.AUDIT_LOGS_CACHE.getAll().stream()
+        return (int) Homestead.AUDIT_LOG_CACHE.getAll().stream()
                 .filter(l -> l.getLandId() == landId)
                 .count();
     }
 
     /**
-     * Returns the oldest log in a region.
+     * Returns the oldest log in a land.
      *
-     * @param region the region
-     * @return the oldest log
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Oldest log in a land.
      */
-    public static AuditLogs getOldestLog(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getOldestLog(region.getUniqueId());
+    public static AuditLog getOldestLog(@NotNull Land land) {
+        return getOldestLog(land.getUniqueId());
     }
 
     /**
-     * Returns the oldest log in a region.
+     * Returns the oldest log in a land.
      *
-     * @param landId the region id
-     * @return the oldest log
+     * @param landId ID of the land.
+     * @return Oldest log in a land.
      */
-    public static AuditLogs getOldestLog(long landId) {
+    public static AuditLog getOldestLog(long landId) {
         return getLogs(landId).stream()
-                .min(Comparator.comparingLong(AuditLogs::getSentAt))
+                .min(Comparator.comparingLong(AuditLog::getSentAt))
                 .orElse(null);
     }
 
     /**
-     * Returns the most recent log in a region.
+     * Returns the most recent log in a land.
      *
-     * @param region the region
-     * @return the latest log
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Most recent log in a land.
      */
-    public static AuditLogs getLatestLog(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getLatestLog(region.getUniqueId());
+    public static AuditLog getLatestLog(@NotNull Land land) {
+        return getLatestLog(land.getUniqueId());
     }
 
     /**
-     * Returns the most recent log in a region.
+     * Returns the most recent log in a land.
      *
-     * @param landId the region id
-     * @return the latest log
+     * @param landId ID of the land.
+     * @return Most recent log in a land.
      */
-    public static AuditLogs getLatestLog(long landId) {
+    public static AuditLog getLatestLog(long landId) {
         return getLogs(landId).stream()
                 .findFirst()
                 .orElse(null);
     }
 
     /**
-     * Returns logs from a specific author in a region.
+     * Returns logs from a specific author in a land.
      *
-     * @param region the region
-     * @param author the author
-     * @return the logs by author
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @param author Name of the author.
+     * @return Logs from a specific author in a land.
      */
-    public static List<AuditLogs> getLogsByAuthor(@NotNull Land region, @NotNull String author) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        if (author == null) {
-            throw new IllegalArgumentException("Parameter 'author' must not be null.");
-        }
-
-        return getLogsByAuthor(region.getUniqueId(), author);
+    public static List<AuditLog> getLogsByAuthor(@NotNull Land land, @NotNull String author) {
+        return getLogsByAuthor(land.getUniqueId(), author);
     }
 
     /**
-     * Returns logs from a specific author in a region.
+     * Returns logs from a specific author in a land.
      *
-     * @param landId the region id
-     * @param author the author
-     * @return the logs by author
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param author Name of the author.
+     * @return Logs from a specific author in a land.
      */
-    public static List<AuditLogs> getLogsByAuthor(long landId, @NotNull String author) {
-        if (author == null) {
-            throw new IllegalArgumentException("Parameter 'author' must not be null.");
-        }
-
+    public static List<AuditLog> getLogsByAuthor(long landId, @NotNull String author) {
         return getLogs(landId).stream()
                 .filter(l -> l.getAuthor().equalsIgnoreCase(author))
                 .collect(Collectors.toList());
@@ -298,27 +222,22 @@ public final class LogManager {
     /**
      * Returns logs sent before a specific timestamp.
      *
-     * @param region the region
-     * @param timestamp the timestamp
-     * @return the logs before
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @param timestamp Timestamp in epoch milliseconds.
+     * @return Logs sent before a specific timestamp.
      */
-    public static List<AuditLogs> getLogsBefore(@NotNull Land region, long timestamp) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getLogsBefore(region.getUniqueId(), timestamp);
+    public static List<AuditLog> getLogsBefore(@NotNull Land land, long timestamp) {
+        return getLogsBefore(land.getUniqueId(), timestamp);
     }
 
     /**
      * Returns logs sent before a specific timestamp.
      *
-     * @param landId the region id
-     * @param timestamp the timestamp
-     * @return the logs before
+     * @param landId ID of the land.
+     * @param timestamp Timestamp in epoch milliseconds.
+     * @return Logs sent before a specific timestamp.
      */
-    public static List<AuditLogs> getLogsBefore(long landId, long timestamp) {
+    public static List<AuditLog> getLogsBefore(long landId, long timestamp) {
         return getLogs(landId).stream()
                 .filter(l -> l.getSentAt() < timestamp)
                 .collect(Collectors.toList());
@@ -327,79 +246,64 @@ public final class LogManager {
     /**
      * Returns logs sent after a specific timestamp.
      *
-     * @param region the region
-     * @param timestamp the timestamp
-     * @return the logs after
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @param timestamp Timestamp in epoch milliseconds.
+     * @return Logs sent after a specific timestamp.
      */
-    public static List<AuditLogs> getLogsAfter(@NotNull Land region, long timestamp) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getLogsAfter(region.getUniqueId(), timestamp);
+    public static List<AuditLog> getLogsAfter(@NotNull Land land, long timestamp) {
+        return getLogsAfter(land.getUniqueId(), timestamp);
     }
 
     /**
      * Returns logs sent after a specific timestamp.
      *
-     * @param landId the region id
-     * @param timestamp the timestamp
-     * @return the logs after
+     * @param landId ID of the land.
+     * @param timestamp Timestamp in epoch milliseconds.
+     * @return Logs sent after a specific timestamp.
      */
-    public static List<AuditLogs> getLogsAfter(long landId, long timestamp) {
+    public static List<AuditLog> getLogsAfter(long landId, long timestamp) {
         return getLogs(landId).stream()
                 .filter(l -> l.getSentAt() > timestamp)
                 .collect(Collectors.toList());
     }
 
     /**
-     * Returns only unread logs from a region.
+     * Returns only unread logs from a land.
      *
-     * @param region the region
-     * @return the unread logs
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Only unread logs from a land.
      */
-    public static List<AuditLogs> getUnreadLogs(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getUnreadLogs(region.getUniqueId());
+    public static List<AuditLog> getUnreadLogs(@NotNull Land land) {
+        return getUnreadLogs(land.getUniqueId());
     }
 
     /**
-     * Returns only unread logs from a region.
+     * Returns only unread logs from a land.
      *
-     * @param landId the region id
-     * @return the unread logs
+     * @param landId ID of the land.
+     * @return Only unread logs from a land.
      */
-    public static List<AuditLogs> getUnreadLogs(long landId) {
+    public static List<AuditLog> getUnreadLogs(long landId) {
         return getLogs(landId).stream()
                 .filter(l -> !l.isRead())
                 .collect(Collectors.toList());
     }
 
     /**
-     * Returns the number of unread logs in a region.
+     * Returns the number of unread logs in a land.
      *
-     * @param region the region
-     * @return the unread count
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Number of unread logs in a land.
      */
-    public static int getUnreadCount(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return getUnreadCount(region.getUniqueId());
+    public static int getUnreadCount(@NotNull Land land) {
+        return getUnreadCount(land.getUniqueId());
     }
 
     /**
-     * Returns the number of unread logs in a region.
+     * Returns the number of unread logs in a land.
      *
-     * @param landId the region id
-     * @return the unread count
+     * @param landId ID of the land.
+     * @return Number of unread logs in a land.
      */
     public static int getUnreadCount(long landId) {
         return (int) getLogs(landId).stream()
@@ -408,25 +312,20 @@ public final class LogManager {
     }
 
     /**
-     * Checks if a region has any unread logs.
+     * Checks if a land has any unread logs.
      *
-     * @param region the region
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
+     * @return Whether a land has any unread logs.
      */
-    public static boolean hasUnreadLogs(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return hasUnreadLogs(region.getUniqueId());
+    public static boolean hasUnreadLogs(@NotNull Land land) {
+        return hasUnreadLogs(land.getUniqueId());
     }
 
     /**
-     * Checks if a region has any unread logs.
+     * Checks if a land has any unread logs.
      *
-     * @param landId the region id
-     * @return the result
+     * @param landId ID of the land.
+     * @return Whether a land has any unread logs.
      */
     public static boolean hasUnreadLogs(long landId) {
         return getUnreadCount(landId) > 0;
@@ -435,11 +334,11 @@ public final class LogManager {
     /**
      * Marks a specific log as read.
      *
-     * @param logId the log id
-     * @return the result
+     * @param logId ID of the log entry.
+     * @return Whether the message was marked as read.
      */
     public static boolean markAsRead(long logId) {
-        AuditLogs log = getLog(logId);
+        AuditLog log = getLog(logId);
         if (log == null) return false;
         log.setRead(true);
         return true;
@@ -448,11 +347,11 @@ public final class LogManager {
     /**
      * Marks a specific log as unread.
      *
-     * @param logId the log id
-     * @return the result
+     * @param logId ID of the log entry.
+     * @return Whether the message was marked as unread.
      */
     public static boolean markAsUnread(long logId) {
-        AuditLogs log = getLog(logId);
+        AuditLog log = getLog(logId);
         if (log == null) return false;
         log.setRead(false);
         return true;
@@ -461,21 +360,16 @@ public final class LogManager {
     /**
      * Mark all logs as read.
      *
-     * @param region the region
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
      */
-    public static void markAllAsRead(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        markAllAsRead(region.getUniqueId());
+    public static void markAllAsRead(@NotNull Land land) {
+        markAllAsRead(land.getUniqueId());
     }
 
     /**
      * Mark all logs as read.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public static void markAllAsRead(long landId) {
         getLogs(landId).forEach(l -> l.setRead(true));
@@ -484,21 +378,16 @@ public final class LogManager {
     /**
      * Mark all logs as unread.
      *
-     * @param region the region
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Target land.
      */
-    public static void markAllAsUnread(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        markAllAsUnread(region.getUniqueId());
+    public static void markAllAsUnread(@NotNull Land land) {
+        markAllAsUnread(land.getUniqueId());
     }
 
     /**
      * Mark all logs as unread.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public static void markAllAsUnread(long landId) {
         getLogs(landId).forEach(l -> l.setRead(false));
@@ -507,76 +396,61 @@ public final class LogManager {
     /**
      * Deletes a log.
      *
-     * @param log the log
-     * @throws IllegalArgumentException if a parameter is null
+     * @param log Target log entry.
      */
-    public static void deleteLog(@NotNull AuditLogs log) {
-        if (log == null) {
-            throw new IllegalArgumentException("Parameter 'log' must not be null.");
-        }
-
+    public static void deleteLog(@NotNull AuditLog log) {
         deleteLog(log.getUniqueId());
     }
 
     /**
      * Deletes a log.
      *
-     * @param logId the log id
+     * @param logId ID of the log entry.
      */
     public static void deleteLog(long logId) {
-        Homestead.AUDIT_LOGS_CACHE.remove(logId);
+        Homestead.AUDIT_LOG_CACHE.remove(logId);
     }
 
     /**
-     * Deletes all logs from a region.
+     * Deletes all logs from a land.
      *
-     * @param region the region
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Land to remove.
      */
-    public static void deleteLogsOfRegion(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        deleteLogsOfRegion(region.getUniqueId());
+    public static void deleteLogsOfLand(@NotNull Land land) {
+        deleteLogsOfLand(land.getUniqueId());
     }
 
     /**
-     * Deletes all logs from a region.
+     * Deletes all logs from a land.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
-    public static void deleteLogsOfRegion(long landId) {
-        for (AuditLogs log : getLogs(landId)) {
+    public static void deleteLogsOfLand(long landId) {
+        for (AuditLog log : getLogs(landId)) {
             deleteLog(log.getUniqueId());
         }
     }
 
     /**
-     * Deletes all read logs from a region.
+     * Deletes all read logs from a land.
      *
-     * @param region the region
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param land Land to remove.
+     * @return Number of deleted All read logs.
      */
-    public static int deleteReadLogs(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        return deleteReadLogs(region.getUniqueId());
+    public static int deleteReadLogs(@NotNull Land land) {
+        return deleteReadLogs(land.getUniqueId());
     }
 
     /**
-     * Deletes all read logs from a region.
+     * Deletes all read logs from a land.
      *
-     * @param landId the region id
-     * @return the result
+     * @param landId ID of the land.
+     * @return Number of deleted All read logs.
      */
     public static int deleteReadLogs(long landId) {
         List<Long> toRemove = getLogs(landId).stream()
-                .filter(AuditLogs::isRead)
-                .map(AuditLogs::getUniqueId)
+                .filter(AuditLog::isRead)
+                .map(AuditLog::getUniqueId)
                 .toList();
 
         for (Long id : toRemove) {
@@ -588,13 +462,13 @@ public final class LogManager {
     /**
      * Deletes all logs older than the specified timestamp.
      *
-     * @param timestamp the timestamp
-     * @return the result
+     * @param timestamp Timestamp in epoch milliseconds.
+     * @return Number of deleted All logs older than the specified timestamps.
      */
     public static int deleteLogsOlderThan(long timestamp) {
-        List<Long> toRemove = Homestead.AUDIT_LOGS_CACHE.getAll().stream()
+        List<Long> toRemove = Homestead.AUDIT_LOG_CACHE.getAll().stream()
                 .filter(l -> l.getSentAt() < timestamp)
-                .map(AuditLogs::getUniqueId)
+                .map(AuditLog::getUniqueId)
                 .toList();
 
         for (Long id : toRemove) {
@@ -606,11 +480,11 @@ public final class LogManager {
     /**
      * Deletes every log in the cache.
      *
-     * @return the result
+     * @return Number of deleted Every logs.
      */
     public static int deleteAllLogs() {
-        List<Long> ids = Homestead.AUDIT_LOGS_CACHE.getAll().stream()
-                .map(AuditLogs::getUniqueId)
+        List<Long> ids = Homestead.AUDIT_LOG_CACHE.getAll().stream()
+                .map(AuditLog::getUniqueId)
                 .toList();
 
         for (Long id : ids) {
@@ -620,17 +494,17 @@ public final class LogManager {
     }
 
     /**
-     * Removes all logs with invalid references: - Regions that no longer exist.
+     * Removes all logs with invalid references: - Lands that no longer exist.
      *
-     * @return the result
+     * @return Number of removed All logs.
      */
     public static int cleanupInvalidLogs() {
         List<Long> toRemove = new ArrayList<>();
 
-        for (AuditLogs log : Homestead.AUDIT_LOGS_CACHE.getAll()) {
-            boolean invalidRegion = log.getLand() == null;
+        for (AuditLog log : Homestead.AUDIT_LOG_CACHE.getAll()) {
+            boolean invalidLand = log.getLand() == null;
 
-            if (invalidRegion) {
+            if (invalidLand) {
                 toRemove.add(log.getUniqueId());
             }
         }
@@ -641,28 +515,28 @@ public final class LogManager {
         return toRemove.size();
     }
 
-    /* Built in region log actions. */
+    /* Built in land log actions. */
     public enum PredefinedLog {
-        UPDATE_REGION_NAME(0, 1),
-        UPDATE_REGION_DISPLAYNAME(1, 1),
-        UPDATE_REGION_DESCRIPTION(2, 1),
+        UPDATE_LAND_NAME(0, 1),
+        UPDATE_LAND_DISPLAYNAME(1, 1),
+        UPDATE_LAND_DESCRIPTION(2, 1),
         BAN_PLAYER(3, 1),
         UNBAN_PLAYER(4, 1),
         INVITE_PLAYER(5, 1),
         UNTRUST_PLAYER(6, 1),
-        ADD_PLAYER_SUBAREA(7, 2),
-        REMOVE_PLAYER_SUBAREA(8, 2),
+        ADD_PLAYER_SUBSETAREA(7, 2),
+        REMOVE_PLAYER_SUBSETAREA(8, 2),
         UPDATE_FLAG_STATE(9, 3),
         CLAIM_CHUNK(10, 0),
         UNCLAIM_CHUNK(11, 0),
         PURGE_BANS(12, 0),
         UPDATE_WEATHER(13, 1),
         UPDATE_TIME(14, 1),
-        UPDATE_REGION_SPAWN(15, 0),
-        CREATE_SUBAREA(16, 0),
-        DELETE_SUBAREA(17, 0),
+        UPDATE_LAND_SPAWN(15, 0),
+        CREATE_SUBSETAREA(16, 0),
+        DELETE_SUBSETAREA(17, 0),
         PURGE_INVITES(18, 0),
-        JOIN_REGION(19, 0);
+        JOIN_LAND(19, 0);
 
         public final int id;
         public final int args;

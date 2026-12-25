@@ -20,7 +20,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Manages region storages: caching, persistence, and keeping open menus in sync.
+ * Manages land storages: caching, persistence, and keeping open menus in sync.
  */
 public final class StorageManager {
 
@@ -81,11 +81,11 @@ public final class StorageManager {
     }
 
     /**
-     * Returns the storage for the given region, creating it from the persisted file if it is not yet
+     * Returns the storage for the given land, creating it from the persisted file if it is not yet
      * cached.
      *
-     * @param landId the region id
-     * @return the storage
+     * @param landId ID of the land.
+     * @return Storage for the given land, creating it from the persisted file if it is not yet cached.
      */
     public static SharedStorage getStorage(long landId) {
         synchronized (SAVE_LOCK) {
@@ -107,7 +107,7 @@ public final class StorageManager {
 
             if (!storage.isComplete()) {
                 String aside = "unreadable." + landId + "." + System.currentTimeMillis();
-                Logger.error("The storage of the region " + landId + " could not be read completely. It is kept in storages.yml as " + aside + ".");
+                Logger.error("The storage of the land " + landId + " could not be read completely. It is kept in storages.yml as " + aside + ".");
                 storageConfig.set(aside, data);
             }
 
@@ -117,10 +117,10 @@ public final class StorageManager {
     }
 
     /**
-     * Check whether a part of the region's storage could not be read and was kept aside.
+     * Check whether a part of the land's storage could not be read and was kept aside.
      *
-     * @param landId the unique region ID
-     * @return {@code true} if something is missing in the storage
+     * @param landId ID of the land.
+     * @return {@code true} if something is missing in the storage.
      */
     public static boolean isUnreadable(long landId) {
         synchronized (SAVE_LOCK) {
@@ -129,20 +129,20 @@ public final class StorageManager {
     }
 
     /**
-     * Returns the cached storage for the given region without loading from disk.
+     * Returns the cached storage for the given land without loading from disk.
      *
-     * @param landId the region id
-     * @return the existing storage
+     * @param landId ID of the land.
+     * @return Cached storage for the given land without loading from disk.
      */
     public static SharedStorage getExistingStorage(long landId) {
         return STORAGES.get(landId);
     }
 
     /**
-     * Checks whether a storage exists for the given region, either in the in-memory cache or on disk.
+     * Checks whether a storage exists for the given land, either in the in-memory cache or on disk.
      *
-     * @param landId the region id
-     * @return the result
+     * @param landId ID of the land.
+     * @return Whether a storage exists for the given land, either in the in-memory cache or on disk.
      */
     public static boolean hasStorage(long landId) {
         synchronized (SAVE_LOCK) {
@@ -151,11 +151,11 @@ public final class StorageManager {
     }
 
     /**
-     * Creates a new empty storage for the given region and persists it, unless there is one.
+     * Creates a new empty storage for the given land and persists it, unless there is one.
      *
-     * @param landId the region id
-     * @param size the size
-     * @return the result
+     * @param landId ID of the land.
+     * @param size Storage size.
+     * @return New empty storage for the given land and persists it, unless there is one.
      */
     public static SharedStorage createStorage(long landId, int size) {
         SharedStorage storage;
@@ -172,10 +172,10 @@ public final class StorageManager {
     }
 
     /**
-     * Replace the storage for the given region with a new instance and close all open menus.
+     * Replace the storage for the given land with a new instance and close all open menus.
      *
-     * @param landId the region id
-     * @param newStorage the new storage
+     * @param landId ID of the land.
+     * @param newStorage New storage.
      */
     public static void replaceStorage(long landId, SharedStorage newStorage) {
         synchronized (SAVE_LOCK) {
@@ -187,10 +187,10 @@ public final class StorageManager {
     }
 
     /**
-     * Deletes the storage for the given region from both the cache and the persisted file, and close all
+     * Deletes the storage for the given land from both the cache and the persisted file, and close all
      * open menus.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public static void deleteStorage(long landId) {
         if (storageConfig == null) {
@@ -209,10 +209,10 @@ public final class StorageManager {
     }
 
     /**
-     * Delete the storage for the given region if nothing is in it.
+     * Delete the storage for the given land if nothing is in it.
      *
-     * @param landId the unique region ID
-     * @return {@code false} if it contains something, and was not deleted
+     * @param landId ID of the land.
+     * @return {@code false} if it contains something, and was not deleted.
      */
     public static boolean deleteStorageIfEmpty(long landId) {
         synchronized (SAVE_LOCK) {
@@ -224,9 +224,9 @@ public final class StorageManager {
     }
 
     /**
-     * Persist the storage for the given region to disk asynchronously.
+     * Persist the storage for the given land to disk asynchronously.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public static void saveStorage(long landId) {
         if (storageConfig == null) {
@@ -248,7 +248,7 @@ public final class StorageManager {
         try {
             storageConfig.set("storages." + landId, storage.serialize());
         } catch (RuntimeException | LinkageError e) {
-            Logger.error("The storage of the region " + landId + " could not be saved.");
+            Logger.error("The storage of the land " + landId + " could not be saved.");
             Logger.error(e);
         }
     }
@@ -281,8 +281,8 @@ public final class StorageManager {
     /**
      * Brings what was written to the disk, and not only into the system's memory.
      *
-     * @param file the file
-     * @throws IOException if the operation fails
+     * @param file File descriptor to sync.
+     * @throws IOException If the operation fails.
      */
     static void sync(FileDescriptor file) throws IOException {
         file.sync();
@@ -330,8 +330,8 @@ public final class StorageManager {
     /**
      * Registers an open {@link StorageMenu} so it receives updates when the underlying storage changes.
      *
-     * @param landId the region id
-     * @param menu the menu
+     * @param landId ID of the land.
+     * @param menu Menu to register.
      */
     public static void registerMenu(long landId, StorageMenu menu) {
         ACTIVE_MENUS.computeIfAbsent(landId, k -> ConcurrentHashMap.newKeySet()).add(menu);
@@ -340,8 +340,8 @@ public final class StorageManager {
     /**
      * Unregisters a {@link StorageMenu} so it no longer receives updates.
      *
-     * @param landId the region id
-     * @param menu the menu
+     * @param landId ID of the land.
+     * @param menu Menu to unregister.
      */
     public static void unregisterMenu(long landId, StorageMenu menu) {
         Set<StorageMenu> menus = ACTIVE_MENUS.get(landId);
@@ -352,9 +352,9 @@ public final class StorageManager {
     }
 
     /**
-     * Refresh the full display of all open menus for the given region.
+     * Refresh the full display of all open menus for the given land.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public static void updateAllMenus(long landId) {
         Set<StorageMenu> menus = ACTIVE_MENUS.get(landId);
@@ -368,10 +368,10 @@ public final class StorageManager {
     }
 
     /**
-     * Updates a single slot across all open menus for the given region.
+     * Updates a single slot across all open menus for the given land.
      *
-     * @param landId the region id
-     * @param slot the slot
+     * @param landId ID of the land.
+     * @param slot Inventory slot index.
      */
     public static void updateSlot(long landId, int slot) {
         Set<StorageMenu> menus = ACTIVE_MENUS.get(landId);
@@ -385,9 +385,9 @@ public final class StorageManager {
     }
 
     /**
-     * Force-close all open menus for the given region.
+     * Force-close all open menus for the given land.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public static void closeAllMenus(long landId) {
         Set<StorageMenu> menus = ACTIVE_MENUS.remove(landId);
@@ -401,7 +401,7 @@ public final class StorageManager {
     /**
      * Force-close all menus owned by the given player.
      *
-     * @param player the player
+     * @param player Target player.
      */
     public static void closePlayerMenus(Player player) {
         for (Iterator<Map.Entry<Long, Set<StorageMenu>>> it = ACTIVE_MENUS.entrySet().iterator(); it.hasNext(); ) {

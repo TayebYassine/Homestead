@@ -2,13 +2,13 @@ package me.tayebyassine.homestead.listeners.player;
 
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.database.Database;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.items.ItemUtility;
 import org.bukkit.OfflinePlayer;
@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Resolves active wars when a region owner dies.
+ * Resolves active wars when a land owner dies.
  */
 public final class PlayerDeathListener implements Listener {
     /* Handles the player death event. */
@@ -31,10 +31,10 @@ public final class PlayerDeathListener implements Listener {
         Player victim = event.getEntity();
         Player killer = victim.getKiller();
 
-        List<Land> ownedRegions = RegionManager.getRegionsOwnedByPlayer(victim);
+        List<Land> ownedLands = LandManager.getLandsOwnedByPlayer(victim);
 
-        for (Land region : ownedRegions) {
-            War war = WarManager.findWarByRegion(region.getUniqueId());
+        for (Land land : ownedLands) {
+            War war = WarManager.findWarByLand(land.getUniqueId());
 
             if (war == null) {
                 continue;
@@ -45,7 +45,7 @@ public final class PlayerDeathListener implements Listener {
                 continue;
             }
 
-            handleMoneyWarDeath(war, region, victim, event);
+            handleMoneyWarDeath(war, land, victim, event);
             break;
         }
     }
@@ -57,23 +57,23 @@ public final class PlayerDeathListener implements Listener {
         List<Long> landIds = war.getLandIds();
         if (landIds.size() != 2) return;
 
-        Land victimRegion = RegionManager.getRegionsOwnedByPlayer(victim).stream().findFirst().orElse(null);
-        Land killerRegion = RegionManager.getRegionsOwnedByPlayer(killer).stream().findFirst().orElse(null);
+        Land victimLand = LandManager.getLandsOwnedByPlayer(victim).stream().findFirst().orElse(null);
+        Land killerLand = LandManager.getLandsOwnedByPlayer(killer).stream().findFirst().orElse(null);
 
-        if (victimRegion == null || killerRegion == null) return;
+        if (victimLand == null || killerLand == null) return;
 
-        if (!landIds.contains(victimRegion.getUniqueId()) || !landIds.contains(killerRegion.getUniqueId())) return;
+        if (!landIds.contains(victimLand.getUniqueId()) || !landIds.contains(killerLand.getUniqueId())) return;
 
-        if (victimRegion.getUniqueId() == killerRegion.getUniqueId()) return;
+        if (victimLand.getUniqueId() == killerLand.getUniqueId()) return;
 
         if (!Database.refusesChanges(victim)) {
-            WarManager.recordKill(war, killerRegion, victimRegion, killer, victim);
+            WarManager.recordKill(war, killerLand, victimLand, killer, victim);
         }
 
         War updatedWar = WarManager.findWar(war.getUniqueId());
         if (updatedWar == null) return;
 
-        boolean keepInventory = Resources.<RegionsFile>get(ResourceType.Regions).isWarKeepInventory();
+        boolean keepInventory = Resources.<LandsFile>get(ResourceType.Lands).isWarKeepInventory();
 
         if (keepInventory) {
             event.setKeepInventory(true);
@@ -89,13 +89,13 @@ public final class PlayerDeathListener implements Listener {
     }
 
     /* Handles the money war death action. */
-    private void handleMoneyWarDeath(War war, Land region, Player victim, PlayerDeathEvent event) {
+    private void handleMoneyWarDeath(War war, Land land, Player victim, PlayerDeathEvent event) {
         // The war goes on, and its rule for the inventory stays.
-        if (!Database.refusesChanges(victim) && !endMoneyWar(war, region, victim)) {
+        if (!Database.refusesChanges(victim) && !endMoneyWar(war, land, victim)) {
             return;
         }
 
-        boolean keepInventory = Resources.<RegionsFile>get(ResourceType.Regions).isWarKeepInventory();
+        boolean keepInventory = Resources.<LandsFile>get(ResourceType.Lands).isWarKeepInventory();
 
         if (keepInventory) {
             event.setKeepInventory(true);
@@ -111,17 +111,17 @@ public final class PlayerDeathListener implements Listener {
     }
 
     /**
-     * Ends the war of a region whose owner died.
+     * Ends the war of a land whose owner died.
      *
-     * @return {@code false} if another death ended it
-     * @param war the war
-     * @param region the region
-     * @param victim the victim
+     * @return {@code false} if another death ended it.
+     * @param war Target war.
+     * @param land Target land.
+     * @param victim Player who was killed.
      */
-    private boolean endMoneyWar(War war, Land region, Player victim) {
+    private boolean endMoneyWar(War war, Land land, Player victim) {
         final List<OfflinePlayer> warMembers = List.copyOf(WarManager.getMembersOfWar(war.getUniqueId()));
 
-        war = WarManager.removeRegionFromWar(region.getUniqueId());
+        war = WarManager.removeLandFromWar(land.getUniqueId());
 
         if (war == null) {
             return false;
@@ -132,7 +132,7 @@ public final class PlayerDeathListener implements Listener {
         Cooldown.startCooldown(victim, Cooldown.Type.WAR_FLAG_DISABLED);
 
         if (winner != null) {
-            distributePrize(war, region, winner);
+            distributePrize(war, land, winner);
             giveHeadToWinner(winner, victim);
 
             OfflinePlayer winnerOwner = winner.getOwner();
@@ -169,7 +169,7 @@ public final class PlayerDeathListener implements Listener {
 
     /* Gives the player head to the winner. */
     private void giveHeadToWinner(Land winner, Player victim) {
-        if (!Resources.<RegionsFile>get(ResourceType.Regions).isWarGiveHead()) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands).isWarGiveHead()) {
             return;
         }
 

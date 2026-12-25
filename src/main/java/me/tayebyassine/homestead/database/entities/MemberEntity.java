@@ -3,10 +3,9 @@ package me.tayebyassine.homestead.database.entities;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
-/* Database entity for land members. */
-@DatabaseTable(tableName = "land_members")
-public final class LandMemberEntity {
-
+/* Database entity for members. */
+@DatabaseTable(tableName = "members")
+public final class MemberEntity {
     @DatabaseField(id = true, columnName = "id")
     public long id;
 
@@ -31,7 +30,7 @@ public final class LandMemberEntity {
     @DatabaseField(columnName = "taxesAt")
     public long taxesAt;
 
-    /* Creates the land member entity. */
-    public LandMemberEntity() {
+    /* Creates the member entity. */
+    public MemberEntity() {
     }
 }

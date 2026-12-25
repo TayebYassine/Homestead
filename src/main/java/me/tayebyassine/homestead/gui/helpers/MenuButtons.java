@@ -27,9 +27,9 @@ public final class MenuButtons {
     /**
      * Retrieves raw button data for a per-menu button.
      *
-     * @param menuKey the menu key
-     * @param buttonId the button id
-     * @return the button data
+     * @param menuKey Identifier of the menu.
+     * @param buttonId Identifier of the button.
+     * @return Raw button data for a per-menu button.
      */
     public static ButtonData getButtonData(String menuKey, int buttonId) {
         MenusFile menus = Resources.get(ResourceType.Menus);
@@ -47,8 +47,8 @@ public final class MenuButtons {
     /**
      * Retrieves raw button data for a default button (e.g.
      *
-     * @param name the name
-     * @return the default button data
+     * @param name Name to look up.
+     * @return Raw button data for a default button (e.g.
      */
     public static ButtonData getDefaultButtonData(String name) {
         MenusFile menus = Resources.get(ResourceType.Menus);
@@ -66,8 +66,8 @@ public final class MenuButtons {
     /**
      * Builds an {@link ItemStack} from raw button data.
      *
-     * @param data the data
-     * @return the button
+     * @param data Raw button data.
+     * @return Button.
      */
     public static ItemStack getButton(ButtonData data) {
         return MenuItems.resolveItem(data, data.getOriginalType(), new Placeholder(), null);
@@ -76,9 +76,9 @@ public final class MenuButtons {
     /**
      * Builds an {@link ItemStack} from raw button data with placeholder substitution.
      *
-     * @param data the data
-     * @param placeholder the placeholder
-     * @return the button
+     * @param data Raw button data.
+     * @param placeholder Placeholder values to apply.
+     * @return Button.
      */
     public static ItemStack getButton(ButtonData data, Placeholder placeholder) {
         return MenuItems.resolveItem(data, data.getOriginalType(), placeholder, null);
@@ -87,10 +87,10 @@ public final class MenuButtons {
     /**
      * Builds an {@link ItemStack} from raw button data with placeholder substitution.
      *
-     * @param data the data
-     * @param placeholder the placeholder
-     * @param playerHead the player head
-     * @return the button
+     * @param data Raw button data.
+     * @param placeholder Placeholder values to apply.
+     * @param playerHead Player head item to use.
+     * @return Button.
      */
     public static ItemStack getButton(ButtonData data, Placeholder placeholder, OfflinePlayer playerHead) {
         return MenuItems.resolveItem(data, data.getOriginalType(), placeholder, playerHead);
@@ -99,9 +99,9 @@ public final class MenuButtons {
     /**
      * Builds an {@link ItemStack} from a per-menu button.
      *
-     * @param menuKey the menu key
-     * @param buttonId the button id
-     * @return the button
+     * @param menuKey Identifier of the menu.
+     * @param buttonId Identifier of the button.
+     * @return Button.
      */
     public static ItemStack getButton(String menuKey, int buttonId) {
         return getButton(menuKey, buttonId, new Placeholder(), null);
@@ -110,10 +110,10 @@ public final class MenuButtons {
     /**
      * Builds an {@link ItemStack} from a per-menu button with placeholders.
      *
-     * @param menuKey the menu key
-     * @param buttonId the button id
-     * @param placeholder the placeholder
-     * @return the button
+     * @param menuKey Identifier of the menu.
+     * @param buttonId Identifier of the button.
+     * @param placeholder Placeholder values to apply.
+     * @return Button.
      */
     public static ItemStack getButton(String menuKey, int buttonId, Placeholder placeholder) {
         return MenuItems.resolveItem(getButtonData(menuKey, buttonId), null, placeholder, null);
@@ -122,11 +122,11 @@ public final class MenuButtons {
     /**
      * Builds an {@link ItemStack} from a per-menu button with placeholders and player head.
      *
-     * @param menuKey the menu key
-     * @param buttonId the button id
-     * @param placeholder the placeholder
-     * @param playerHead the player head
-     * @return the button
+     * @param menuKey Identifier of the menu.
+     * @param buttonId Identifier of the button.
+     * @param placeholder Placeholder values to apply.
+     * @param playerHead Player head item to use.
+     * @return Button.
      */
     public static ItemStack getButton(String menuKey, int buttonId, Placeholder placeholder, OfflinePlayer playerHead) {
         return MenuItems.resolveItem(getButtonData(menuKey, buttonId), null, placeholder, playerHead);
@@ -135,10 +135,10 @@ public final class MenuButtons {
     /**
      * Builds an {@link ItemStack} from a per-menu button with a player head.
      *
-     * @param menuKey the menu key
-     * @param buttonId the button id
-     * @param playerHead the player head
-     * @return the button
+     * @param menuKey Identifier of the menu.
+     * @param buttonId Identifier of the button.
+     * @param playerHead Player head item to use.
+     * @return Button.
      */
     public static ItemStack getButton(String menuKey, int buttonId, OfflinePlayer playerHead) {
         return getButton(menuKey, buttonId, new Placeholder(), playerHead);
@@ -147,8 +147,8 @@ public final class MenuButtons {
     /**
      * Builds an {@link ItemStack} from a default button (e.g.
      *
-     * @param name the name
-     * @return the default button
+     * @param name Name to look up.
+     * @return Default button.
      */
     public static ItemStack getDefaultButton(String name) {
         return MenuItems.resolveItem(getDefaultButtonData(name), null, new Placeholder(), null);
@@ -157,11 +157,11 @@ public final class MenuButtons {
     /**
      * Builds a flag toggle button using a per-menu flag button definition.
      *
-     * @param menuKey the menu key
-     * @param buttonId the button id
-     * @param flag the flag
-     * @param value the value
-     * @return the flag button
+     * @param menuKey Identifier of the menu.
+     * @param buttonId Identifier of the button.
+     * @param flag Name of the flag.
+     * @param value Value to store.
+     * @return Flag button.
      */
     public static ItemStack getFlagButton(String menuKey, int buttonId, String flag, boolean value) {
         ButtonData data = getButtonData(menuKey, buttonId);
@@ -191,7 +191,7 @@ public final class MenuButtons {
     /**
      * Builds the back button from default.
      *
-     * @return the back button
+     * @return Back button.
      */
     public static ItemStack getBackButton() {
         return getDefaultButton("back");
@@ -200,7 +200,7 @@ public final class MenuButtons {
     /**
      * Builds the previous-page button from default.
      *
-     * @return the previous page button
+     * @return Previous page button.
      */
     public static ItemStack getPreviousPageButton() {
         return getDefaultButton("prev-page");
@@ -209,7 +209,7 @@ public final class MenuButtons {
     /**
      * Builds the next-page button from default.
      *
-     * @return the next page button
+     * @return Next page button.
      */
     public static ItemStack getNextPageButton() {
         return getDefaultButton("next-page");
@@ -218,7 +218,7 @@ public final class MenuButtons {
     /**
      * Builds the empty-slot filler from default.
      *
-     * @return the empty slot
+     * @return Empty slot.
      */
     public static ItemStack getEmptySlot() {
         return getDefaultButton("empty-slot");
@@ -228,8 +228,8 @@ public final class MenuButtons {
      * Wraps a message to a fixed line width, inserting newlines at word or color-code boundaries to avoid
      * breaking formatting sequences.
      *
-     * @param message the message
-     * @return the result
+     * @param message Message text.
+     * @return Message wrapped to a fixed line width.
      */
     public static String wrapMessage(String message) {
         message = ColorTranslator.preserve(message);

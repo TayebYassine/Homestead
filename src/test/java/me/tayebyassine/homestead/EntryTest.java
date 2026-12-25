@@ -1,15 +1,15 @@
 package me.tayebyassine.homestead;
 
 import me.tayebyassine.homestead.commands.standard.subcommands.FlySubCmd;
-import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.flags.PlayerFlag;
-import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
+import me.tayebyassine.homestead.listeners.player.PlayerLandEnterAndExitListener;
 import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.ClaimFlySession;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -22,10 +22,9 @@ import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 
 import me.tayebyassine.homestead.listeners.protection.PlayerActionHandler;
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
-import org.bukkit.Chunk;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
@@ -42,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Who may be in a land, and how long claim-fly lasts. */
 class EntryTest extends LandFixture {
 
-    private final PlayerRegionEnterAndExitListener entry = new PlayerRegionEnterAndExitListener();
+    private final PlayerLandEnterAndExitListener entry = new PlayerLandEnterAndExitListener();
     private Location sentTo;
 
     @BeforeEach
@@ -85,7 +84,7 @@ class EntryTest extends LandFixture {
     }
 
     private CompletableFuture<Boolean> teleport;
-    private CompletableFuture<Chunk> loading;
+    private CompletableFuture<org.bukkit.Chunk> loading;
     private boolean moved;
 
     // ---- bans and trust ----
@@ -109,7 +108,7 @@ class EntryTest extends LandFixture {
         assertTrue(step(friend, OWN));
         BanManager.banPlayer(10, friend, "reason");
         assertFalse(step(friend, OWN));
-        region.setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
+        land.setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
         assertFalse(step(friend, OWN), "open to everyone else");
         assertTrue(step(stranger, OWN));
         BanManager.banPlayer(10, stranger, "reason");
@@ -119,14 +118,14 @@ class EntryTest extends LandFixture {
     @Test
     void theEndOfTheMembershipEndsTheVisit() {
         assertTrue(step(friend, OWN));
-        MemberManager.removeMemberFromRegion(friend, 10);
+        MemberManager.removeMemberFromLand(friend, 10);
         assertFalse(step(friend, OWN));
     }
 
     @Test
-    void whatTheRegionGaveIsTakenBack() {
+    void whatTheLandGaveIsTakenBack() {
         assertTrue(step(friend, OWN));
-        MemberManager.removeMemberFromRegion(friend, 10);
+        MemberManager.removeMemberFromLand(friend, 10);
         Mockito.when(friend.getPlayerTimeOffset()).thenReturn(5L);
         Mockito.clearInvocations(friend);
         step(friend, FREE);
@@ -138,7 +137,7 @@ class EntryTest extends LandFixture {
         member(friend, 12).setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
         assertTrue(step(friend, NEIGHBOUR));
         ClaimFlySession.newSession(friend);
-        MemberManager.removeMemberFromRegion(friend, 10);
+        MemberManager.removeMemberFromLand(friend, 10);
         assertTrue(step(friend, NEIGHBOUR));
         assertTrue(ClaimFlySession.hasSession(friend));
     }
@@ -151,7 +150,7 @@ class EntryTest extends LandFixture {
         assertTrue(step(owner, OWN));
         assertTrue(step(op, OWN));
         assertFalse(step(stranger, OWN));
-        Mockito.when(Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()).thenReturn(true);
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).isWarsEnabled()).thenReturn(true);
         UUID fighter = stranger.getUniqueId();
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(fighter)).thenReturn(stranger);
         War war = new War("war");
@@ -176,7 +175,7 @@ class EntryTest extends LandFixture {
         Mockito.when(first.getSpawnLocation()).thenReturn(spawn);
         Mockito.when(Bukkit.getServer().getWorlds()).thenReturn(List.of(first, world));
         assertFalse(step(stranger, OWN));
-        assertEquals(spawn, sentTo, "the spawn of this world is in the same region");
+        assertEquals(spawn, sentTo, "the spawn of this world is in the same land");
     }
 
     @Test
@@ -185,8 +184,8 @@ class EntryTest extends LandFixture {
         for (int x = -30; x <= 30; x++) {
             for (int z = -30; z <= 30; z++) {
                 if (me.tayebyassine.homestead.managers.ChunkManager.findChunk(WORLD, x, z) != null) continue;
-                LandChunk row = new LandChunk(id++, 10, WORLD, x, z, 1, false);
-                Homestead.LAND_CHUNK_CACHE.putOrUpdate(row);
+                Chunk row = new Chunk(id++, 10, WORLD, x, z, 1, false);
+                Homestead.CHUNK_CACHE.putOrUpdate(row);
                 Homestead.POSITION_INDEXED_CHUNK_CACHE.add(row);
             }
         }
@@ -199,7 +198,7 @@ class EntryTest extends LandFixture {
     }
 
     @Test
-    void aClaimWithoutARegionIsEntered() {
+    void aClaimWithoutALandIsEntered() {
         assertTrue(step(stranger, LOST));
         assertTrue(step(owner, OWN));
         assertTrue(step(owner, LOST));
@@ -277,7 +276,7 @@ class EntryTest extends LandFixture {
 
     private void banTold(int times) {
         messages.verify(() -> me.tayebyassine.homestead.util.minecraft.chat.Messages.send(Mockito.any(Player.class),
-                Mockito.eq("common.region_ban"), Mockito.any(Object[].class)), Mockito.times(times));
+                Mockito.eq("common.land_ban"), Mockito.any(Object[].class)), Mockito.times(times));
     }
 
     @Test
@@ -288,7 +287,7 @@ class EntryTest extends LandFixture {
         BanManager.banPlayer(10, visitor, "reason");
         step(visitor, OWN);
         banTold(2);
-        java.lang.reflect.Field told = PlayerRegionEnterAndExitListener.class.getDeclaredField("BAN_TOLD");
+        java.lang.reflect.Field told = PlayerLandEnterAndExitListener.class.getDeclaredField("BAN_TOLD");
         told.setAccessible(true);
         ((java.util.Map<UUID, Long>) told.get(null)).replaceAll((id, at) -> at - 3000);
         step(stranger, OWN);
@@ -338,7 +337,7 @@ class EntryTest extends LandFixture {
         Mockito.when(boat.getPassengers()).thenReturn(List.of(stranger));
         entry.onVehicleMove(new VehicleMoveEvent(boat, at(FREE), at(OWN)));
         banTold(1);
-        java.lang.reflect.Field told = PlayerRegionEnterAndExitListener.class.getDeclaredField("BAN_TOLD");
+        java.lang.reflect.Field told = PlayerLandEnterAndExitListener.class.getDeclaredField("BAN_TOLD");
         told.setAccessible(true);
         ((java.util.Map<UUID, Long>) told.get(null)).replaceAll((id, at) -> at - 3000);
         entry.onVehicleMove(new VehicleMoveEvent(boat, at(FREE), at(OWN)));
@@ -370,11 +369,11 @@ class EntryTest extends LandFixture {
     @Test
     void theOwnerOfYesterdayIsJudgedAgain() {
         for (boolean byId : new boolean[]{true, false}) {
-            region.setOwner(owner);
+            land.setOwner(owner);
             assertTrue(step(owner, OWN));
             ClaimFlySession.newSession(owner);
-            if (byId) region.setOwnerId(friend.getUniqueId());
-            else region.setOwner(friend);
+            if (byId) land.setOwnerId(friend.getUniqueId());
+            else land.setOwner(friend);
             assertFalse(step(owner, OWN));
             assertFalse(flies(owner));
         }
@@ -392,13 +391,13 @@ class EntryTest extends LandFixture {
 
     @Test
     void theRentIsJudgedAgain() {
-        region.setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
+        land.setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
         SeRent rent = new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5);
-        judgedAgain(() -> region.setRent(rent));
-        judgedAgain(() -> assertTrue(region.endRent()));
-        assertFalse(region.endRent(), "ended already");
-        region.setRent(new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5));
-        judgedAgain(() -> region.setRent(null));
+        judgedAgain(() -> land.setRent(rent));
+        judgedAgain(() -> assertTrue(land.endRent()));
+        assertFalse(land.endRent(), "ended already");
+        land.setRent(new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5));
+        judgedAgain(() -> land.setRent(null));
         SubsetArea area = new SubsetArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(area);
         judgedAgain(() -> area.setRent(new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5)));
@@ -410,18 +409,18 @@ class EntryTest extends LandFixture {
 
     @Test
     void everyEndOfAMembershipIsJudgedAgain() {
-        region.setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
+        land.setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
         judgedAgain(() -> MemberManager.removeMember(member(stranger, 10).getUniqueId()));
         member(stranger, 10).setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
-        judgedAgain(() -> MemberManager.removeAllMembersOfRegion(10));
+        judgedAgain(() -> MemberManager.removeAllMembersOfLand(10));
         member(stranger, 10).setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
         judgedAgain(() -> MemberManager.removeAllMembersOfPlayer(stranger));
         SubsetArea area = new SubsetArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(area);
         judgedAgain(() -> {
-            Homestead.LAND_MEMBER_CACHE.putOrUpdate(new LandMember(77, stranger.getUniqueId(),
-                    LandMember.LinkageType.SUBSET_AREA, 50, 0, 0, 0, 1));
-            MemberManager.removeAllMembersOfSubArea(50);
+            Homestead.MEMBER_CACHE.putOrUpdate(new Member(77, stranger.getUniqueId(),
+                    Member.LinkageType.SUBSET_AREA, 50, 0, 0, 0, 1));
+            MemberManager.removeAllMembersOfSubsetArea(50);
         });
         judgedAgain(() -> BanManager.banPlayer(10, stranger, "reason"));
         MemberManager.removeMember(999);
@@ -537,7 +536,7 @@ class EntryTest extends LandFixture {
         assertFalse(flies(friend), "nothing was remembered");
         ClaimFlySession.newSession(friend);
         step(friend, LOST);
-        assertFalse(flies(friend), "no region");
+        assertFalse(flies(friend), "no land");
         ClaimFlySession.newSession(op);
         step(op, FREE);
         assertTrue(flies(op), "operators");
@@ -653,7 +652,7 @@ class EntryTest extends LandFixture {
     }
 
     @Test
-    void flyEndsInTheNextRegion() {
+    void flyEndsInTheNextLand() {
         step(owner, OWN);
         ClaimFlySession.newSession(owner);
         step(owner, SECOND);

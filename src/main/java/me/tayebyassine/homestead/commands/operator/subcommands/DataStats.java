@@ -41,7 +41,7 @@ public final class DataStats {
      */
     public static Object[][] dataRows() {
         return new Object[][]{
-                {"Regions", RegionManager.getRegionCount()},
+                {"Lands", LandManager.getLandCount()},
                 {"Members", MemberManager.getMemberCount()},
                 {"Chunks", ChunkManager.getChunkCount()},
                 {"Invites", InviteManager.getInviteCount()},
@@ -50,7 +50,7 @@ public final class DataStats {
                 {"Bans", BanManager.getBanCount()},
                 {"Levels", LevelManager.getLevelCount()},
                 {"Wars", WarManager.getWarCount()},
-                {"SubAreas", SubAreaManager.getSubAreaCount()},
+                {"SubsetAreas", SubsetAreaManager.getSubsetAreaCount()},
         };
     }
 

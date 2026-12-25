@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.commands.operator;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandBuilder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -12,7 +13,7 @@ import org.bukkit.entity.Player;
 
 /**
  * Admin command ({@code /forceunclaim}) that forcefully unclaims the chunk the player is standing on,
- * even when it would split an existing region.
+ * even when it would split an existing land.
  */
 public final class ForceUnclaimCommand extends CommandBuilder {
 
@@ -39,25 +40,28 @@ public final class ForceUnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        Land owningRegion = ChunkManager.getRegionOwnsTheChunk(chunk);
+        Land owningLand = ChunkManager.getLandOwnsTheChunk(chunk);
 
-        if (owningRegion == null) {
+        if (owningLand == null) {
             Messages.send(player, "commands.op_forceunclaim.1");
             return true;
         }
 
-        ChunkManager.Error error = ChunkManager.forceUnclaimChunk(owningRegion, chunk);
-
-        if (error == null) {
-            Messages.send(player, "commands.op_forceunclaim.2");
-            ChunkBorder.show(player);
-        } else {
-            switch (error) {
+        try {
+            ChunkManager.forceUnclaimChunk(owningLand, chunk);
+        } catch (ChunkException e) {
+            switch (e.getReason()) {
                 case CHUNK_NOT_FOUND -> Messages.send(player, "commands.op_forceunclaim.1");
-                case REGION_NOT_FOUND -> Messages.send(player, "commands.op_forceunclaim.3");
-                case CHUNK_WOULD_SPLIT_REGION -> Messages.send(player, "commands.op_forceunclaim.4");
+                case LAND_NOT_FOUND -> Messages.send(player, "commands.op_forceunclaim.3");
+                case CHUNK_WOULD_SPLIT_LAND -> Messages.send(player, "commands.op_forceunclaim.4");
+                default -> Messages.send(player, "commands.op_forceunclaim.1");
             }
+
+            return true;
         }
+
+        Messages.send(player, "commands.op_forceunclaim.2");
+        ChunkBorder.show(player);
 
         return true;
     }

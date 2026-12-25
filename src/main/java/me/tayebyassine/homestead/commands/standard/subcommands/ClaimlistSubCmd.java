@@ -2,16 +2,16 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
-import me.tayebyassine.homestead.gui.menus.region.ClaimedChunksMenu;
+import me.tayebyassine.homestead.gui.menus.land.ClaimedChunksMenu;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs claimlist}) that shows the claimed chunk count of the current region,
+ * Sub-command ({@code /hs claimlist}) that shows the claimed chunk count of the current land,
  * optionally as a GUI ({@code /hs claimlist gui}).
  */
 public final class ClaimlistSubCmd extends SubCommandBuilder {
@@ -19,7 +19,7 @@ public final class ClaimlistSubCmd extends SubCommandBuilder {
     /* Creates the claimlist subcommand. */
     public ClaimlistSubCmd() {
         super("claimlist");
-        setRegionPermission();
+        setLandPermission();
         setUsage("/hs claimlist");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -32,19 +32,19 @@ public final class ClaimlistSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.claimlist.0");
             return true;
         }
 
         if (args.length == 1 && args[0].equals("gui")) {
-            new ClaimedChunksMenu(player, region);
+            new ClaimedChunksMenu(player, land);
             return true;
         }
 
-        Messages.send(player, "commands.claimlist.2", region.getName(), ChunkManager.getChunkCount(region));
+        Messages.send(player, "commands.claimlist.2", land.getName(), ChunkManager.getChunkCount(land));
 
         return true;
     }

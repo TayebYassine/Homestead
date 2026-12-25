@@ -3,10 +3,9 @@ package me.tayebyassine.homestead.database.entities;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
-/* Database entity for claimed chunks. */
-@DatabaseTable(tableName = "land_chunks")
-public final class LandChunkEntity {
-
+/* Database entity for claimed areas. */
+@DatabaseTable(tableName = "areas")
+public final class AreaEntity {
     @DatabaseField(id = true, columnName = "id")
     public long id;
 
@@ -16,19 +15,22 @@ public final class LandChunkEntity {
     @DatabaseField(columnName = "worldId")
     public String worldId;
 
-    @DatabaseField(columnName = "x")
-    public int x;
+    @DatabaseField(columnName = "minX")
+    public int minX;
 
-    @DatabaseField(columnName = "z")
-    public int z;
+    @DatabaseField(columnName = "minZ")
+    public int minZ;
+
+    @DatabaseField(columnName = "maxX")
+    public int maxX;
+
+    @DatabaseField(columnName = "maxZ")
+    public int maxZ;
 
     @DatabaseField(columnName = "claimedAt")
     public long claimedAt;
 
-    @DatabaseField(columnName = "forceLoaded")
-    public boolean forceLoaded;
-
-    /* Creates the land chunk entity. */
-    public LandChunkEntity() {
+    /* Creates the area entity. */
+    public AreaEntity() {
     }
 }

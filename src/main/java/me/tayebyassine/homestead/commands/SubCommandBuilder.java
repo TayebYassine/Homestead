@@ -65,12 +65,12 @@ public abstract class SubCommandBuilder {
     }
 
     /**
-     * Convenience helper that builds the standard {@code region} permission set:
-     * {@code homestead.commands.region} and {@code homestead.commands.region.<name>}, followed by any
+     * Convenience helper that builds the standard {@code land} permission set:
+     * {@code homestead.commands.land} and {@code homestead.commands.land.<name>}, followed by any
      * extra permissions.
      */
-    protected SubCommandBuilder setRegionPermission(String... extraPermissions) {
-        return setPermission(buildPermissionSet("homestead.commands.region", extraPermissions));
+    protected SubCommandBuilder setLandPermission(String... extraPermissions) {
+        return setPermission(buildPermissionSet("homestead.commands.land", extraPermissions));
     }
 
     /**

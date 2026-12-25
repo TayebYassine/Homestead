@@ -1,9 +1,8 @@
 package me.tayebyassine.homestead.database.models;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
@@ -12,12 +11,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * A chunk claimed by a region, indexed by region ID and world position for fast lookups.
+ * A chunk claimed by a land, indexed by land ID and world position for fast lookups.
  */
-public final class LandChunk {
-
-    private static final Homestead INSTANCE = Homestead.getInstance();
-
+public final class Chunk {
     private final long id;
     private final UUID worldId;
     private final int x;
@@ -29,51 +25,36 @@ public final class LandChunk {
     /**
      * Creates a chunk claim from a Bukkit chunk.
      *
-     * @param landId the region id
-     * @param chunk the chunk
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param chunk Target chunk.
      */
-    public LandChunk(long landId, @NotNull Chunk chunk) {
-        this(landId, checkParam(chunk, "chunk").getWorld().getUID(), chunk.getX(), chunk.getZ(), System.currentTimeMillis(), false);
-    }
-
-    /* Checks that a value is not null and returns it. */
-    private static <T> T checkParam(T value, String name) {
-        if (value == null) {
-            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
-        }
-        return value;
+    public Chunk(long landId, @NotNull org.bukkit.Chunk chunk) {
+        this(landId, chunk.getWorld().getUID(), chunk.getX(), chunk.getZ(), System.currentTimeMillis(), false);
     }
 
     /**
      * Creates a chunk claim from a world and chunk coordinates.
      *
-     * @param landId the region id
-     * @param world the world
-     * @param x the x
-     * @param z the z
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param world Target world.
+     * @param x X coordinate.
+     * @param z Z coordinate.
      */
-    public LandChunk(long landId, @NotNull World world, int x, int z) {
-        this(landId, checkParam(world, "world").getUID(), x, z, System.currentTimeMillis(), false);
+    public Chunk(long landId, @NotNull World world, int x, int z) {
+        this(landId, world.getUID(), x, z, System.currentTimeMillis(), false);
     }
 
     /**
      * Creates a chunk claim with a generated snowflake ID.
      *
-     * @param landId the region id
-     * @param worldId the world id
-     * @param x the x
-     * @param z the z
-     * @param claimedAt the claimed at
-     * @param forceLoaded the force loaded
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param worldId UUID of the world.
+     * @param x X coordinate.
+     * @param z Z coordinate.
+     * @param claimedAt Claim timestamp in epoch milliseconds.
+     * @param forceLoaded {@code true} to keep the chunk force-loaded.
      */
-    public LandChunk(long landId, @NotNull UUID worldId, int x, int z, long claimedAt, boolean forceLoaded) {
-        if (worldId == null) {
-            throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
-        }
-
+    public Chunk(long landId, @NotNull UUID worldId, int x, int z, long claimedAt, boolean forceLoaded) {
         this.id = Homestead.getSnowflake().nextId();
         this.landId = landId;
         this.worldId = worldId;
@@ -86,20 +67,15 @@ public final class LandChunk {
     /**
      * Creates a chunk claim from stored data, keeping its existing ID.
      *
-     * @param id the id
-     * @param landId the region id
-     * @param worldId the world id
-     * @param x the x
-     * @param z the z
-     * @param claimedAt the claimed at
-     * @param forceLoaded the force loaded
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the chunk.
+     * @param landId ID of the land.
+     * @param worldId UUID of the world.
+     * @param x X coordinate.
+     * @param z Z coordinate.
+     * @param claimedAt Claim timestamp in epoch milliseconds.
+     * @param forceLoaded {@code true} to keep the chunk force-loaded.
      */
-    public LandChunk(long id, long landId, @NotNull UUID worldId, int x, int z, long claimedAt, boolean forceLoaded) {
-        if (worldId == null) {
-            throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
-        }
-
+    public Chunk(long id, long landId, @NotNull UUID worldId, int x, int z, long claimedAt, boolean forceLoaded) {
         this.id = id;
         this.landId = landId;
         this.worldId = worldId;
@@ -112,76 +88,76 @@ public final class LandChunk {
     /**
      * Returns the chunk's snowflake ID.
      *
-     * @return the unique id
+     * @return Chunk's snowflake ID.
      */
     public long getUniqueId() {
         return id;
     }
 
     /**
-     * Returns the owning region ID.
+     * Returns the owning land ID.
      *
-     * @return the region id
+     * @return Owning land ID.
      */
     public long getLandId() {
         return landId;
     }
 
     /**
-     * Sets the owning region ID and updates the region and position indexed caches. Nothing happens if the
-     * region is being deleted.
+     * Sets the owning land ID and updates the land and position indexed caches. Nothing happens if the
+     * land is being deleted.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public void setLandId(long landId) {
-        synchronized (Homestead.LAND_CHUNK_CACHE) {
-            long oldRegionId = this.landId;
+        synchronized (Homestead.CHUNK_CACHE) {
+            long oldLandId = this.landId;
 
-            if (oldRegionId == landId) {
+            if (oldLandId == landId) {
                 return;
             }
 
-            Land region = RegionManager.findRegion(landId);
+            Land land = LandManager.findLand(landId);
 
-            // No row is moved into a region that is being deleted.
-            if (region != null && region.isBankClosed()) {
+            // No row is moved into a land that is being deleted.
+            if (land != null && land.isBankClosed()) {
                 return;
             }
 
             this.landId = landId;
 
             // A chunk that was unclaimed in the meantime stays unclaimed.
-            if (Homestead.LAND_CHUNK_CACHE.get(id) == this) {
-                Homestead.LAND_INDEXED_CHUNK_CACHE.removeFromRegion(this, oldRegionId);
+            if (Homestead.CHUNK_CACHE.get(id) == this) {
+                Homestead.LAND_INDEXED_CHUNK_CACHE.removeFromLand(this, oldLandId);
                 Homestead.LAND_INDEXED_CHUNK_CACHE.add(this);
             }
         }
     }
 
     /**
-     * Returns the parent region, or {@code null} if not found.
+     * Returns the parent land, or {@code null} if not found.
      *
-     * @return the region
+     * @return Parent land, or {@code null} if not found.
      */
     public @Nullable Land getLand() {
-        return RegionManager.findRegion(landId);
+        return LandManager.findLand(landId);
     }
 
     /**
-     * Returns the parent region's name, or {@code "?"} if not found.
+     * Returns the parent land's name, or {@code "?"} if not found.
      *
-     * @return the region name
+     * @return Parent land's name, or {@code "?"} if not found.
      */
     public @NotNull String getLandName() {
-        Land region = getLand();
+        Land land = getLand();
 
-        return region == null ? "?" : region.getName();
+        return land == null ? "?" : land.getName();
     }
 
     /**
      * Returns the world UUID.
      *
-     * @return the world id
+     * @return World UUID.
      */
     public @NotNull UUID getWorldId() {
         return worldId;
@@ -190,7 +166,7 @@ public final class LandChunk {
     /**
      * Returns the Bukkit world, or {@code null} if it is not loaded.
      *
-     * @return the world
+     * @return Bukkit world, or {@code null} if it is not loaded.
      */
     public @Nullable World getWorld() {
         return Bukkit.getWorld(worldId);
@@ -199,7 +175,7 @@ public final class LandChunk {
     /**
      * Returns the chunk x coordinate.
      *
-     * @return the x
+     * @return Chunk x coordinate.
      */
     public int getX() {
         return x;
@@ -208,7 +184,7 @@ public final class LandChunk {
     /**
      * Returns the chunk z coordinate.
      *
-     * @return the z
+     * @return Chunk z coordinate.
      */
     public int getZ() {
         return z;
@@ -217,7 +193,7 @@ public final class LandChunk {
     /**
      * Returns the claim timestamp in epoch millis.
      *
-     * @return the claimed at
+     * @return Claim timestamp in epoch millis.
      */
     public long getClaimedAt() {
         return claimedAt;
@@ -226,7 +202,7 @@ public final class LandChunk {
     /**
      * Sets the claim timestamp.
      *
-     * @param claimedAt the claimed at
+     * @param claimedAt Claim timestamp in epoch milliseconds.
      */
     public void setClaimedAt(long claimedAt) {
         this.claimedAt = claimedAt;
@@ -236,7 +212,7 @@ public final class LandChunk {
     /**
      * Returns whether the chunk is force-loaded.
      *
-     * @return the result
+     * @return Whether the chunk is force-loaded.
      */
     public boolean isForceLoaded() {
         return forceLoaded;
@@ -245,7 +221,7 @@ public final class LandChunk {
     /**
      * Sets whether the chunk is force-loaded.
      *
-     * @param forceLoaded the force loaded
+     * @param forceLoaded New force-loaded state.
      */
     public void setForceLoaded(boolean forceLoaded) {
         this.forceLoaded = forceLoaded;
@@ -255,9 +231,9 @@ public final class LandChunk {
     /**
      * Returns the Bukkit chunk, or {@code null} if the world is not loaded.
      *
-     * @return the result
+     * @return Bukkit chunk, or {@code null} if the world is not loaded.
      */
-    public @Nullable Chunk toBukkit() {
+    public @Nullable org.bukkit.Chunk toBukkit() {
         World world = getWorld();
         if (world == null) return null;
         return world.getChunkAt(x, z);
@@ -266,7 +242,7 @@ public final class LandChunk {
     /**
      * Returns a location at the center of the chunk surface, or {@code null} if the world is not loaded.
      *
-     * @return the result
+     * @return Location at the center of the chunk surface, or {@code null} if the world is not loaded.
      */
     public @Nullable Location toBukkitLocation() {
         World world = getWorld();
@@ -284,7 +260,7 @@ public final class LandChunk {
      * Returns a display location without the highest-block-Y adjustment, or {@code null} if the world is
      * not loaded.
      *
-     * @return the result
+     * @return Display location without the highest-block-Y adjustment, or {@code null} if the world is not loaded.
      */
     public @Nullable Location toBukkitDisplayLocation() {
         World world = getWorld();
@@ -298,7 +274,7 @@ public final class LandChunk {
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
-        if (!(obj instanceof LandChunk other)) return false;
+        if (!(obj instanceof Chunk other)) return false;
         return this.x == other.x && this.z == other.z && this.worldId.equals(other.worldId);
     }
 
@@ -310,6 +286,6 @@ public final class LandChunk {
 
     /* Saves the changes to the cache. */
     private void update() {
-        Homestead.LAND_CHUNK_CACHE.update(this);
+        Homestead.CHUNK_CACHE.update(this);
     }
 }

@@ -11,8 +11,8 @@ import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.resources.files.LandsFile;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
@@ -54,7 +54,7 @@ class ClaimTest extends LandFixture {
         fake(Formatter.class);
         bank = fake(PlayerBank.class);
         MockedStatic<Limits> limits = fake(Limits.class);
-        limits.when(() -> Limits.getRegionLimit(Mockito.any(), Mockito.any())).thenAnswer(call -> limit);
+        limits.when(() -> Limits.getLandLimit(Mockito.any(), Mockito.any())).thenAnswer(call -> limit);
         Map<List<Integer>, Chunk> handles = new HashMap<>();
         Mockito.when(world.getChunkAt(Mockito.anyInt(), Mockito.anyInt(), Mockito.eq(false))).thenAnswer(call -> {
             if (++named > 1000) throw new AssertionError("chunk by chunk over a far area");
@@ -67,10 +67,10 @@ class ClaimTest extends LandFixture {
                 return chunk;
             });
         });
-        TargetRegionSession.SESSIONS.clear();
-        TargetRegionSession.newSession(owner, region);
-        TargetRegionSession.newSession(friend, region);
-        TargetRegionSession.newSession(stranger, neighbour);
+        TargetLandSession.SESSIONS.clear();
+        TargetLandSession.newSession(owner, land);
+        TargetLandSession.newSession(friend, land);
+        TargetLandSession.newSession(stranger, neighbour);
         cooldowns.when(() -> Cooldown.startCooldown(Mockito.any(), Mockito.any())).thenAnswer(call ->
                 cooldownStarts.add(call.getArgument(0)));
         messages.when(() -> Messages.send(Mockito.any(Player.class), Mockito.anyString())).thenAnswer(call ->
@@ -110,10 +110,10 @@ class ClaimTest extends LandFixture {
         cooldowns.clearInvocations();
         said.clear();
         named = 0;
-        int before = Homestead.LAND_CHUNK_CACHE.size();
+        int before = Homestead.CHUNK_CACHE.size();
         command.onDefaultExecution(player, args);
         Mockito.verify(world, Mockito.never().description("nothing is loaded")).getChunkAt(Mockito.anyInt(), Mockito.anyInt());
-        return Homestead.LAND_CHUNK_CACHE.size() - before;
+        return Homestead.CHUNK_CACHE.size() - before;
     }
 
     private boolean cooldown(Player player) {
@@ -169,7 +169,7 @@ class ClaimTest extends LandFixture {
     }
 
     @Test
-    void theLimitIsWhatTheRegionMayStillTake() {
+    void theLimitIsWhatTheLandMayStillTake() {
         limit = 2;
         assertEquals(2, select(owner, block(9), block(10)));
         limit = 3;
@@ -203,23 +203,23 @@ class ClaimTest extends LandFixture {
 
     @Test
     void theOtherChecksStay() {
-        Mockito.when(Resources.<RegionsFile>get(ResourceType.Regions).getDisabledWorldsExact()).thenReturn(List.of("world"));
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getDisabledWorldsExact()).thenReturn(List.of("world"));
         assertEquals(0, select(owner, block(9), block(9)));
         assertEquals(List.of("commands.claim.1"), said);
         assertEquals(0, radius(owner, 9, 1));
         assertEquals(List.of("commands.claim.14"), said);
-        Mockito.when(Resources.<RegionsFile>get(ResourceType.Regions).getDisabledWorldsExact()).thenReturn(List.of());
-        Mockito.when(Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardRegions()).thenReturn(true);
-        guard.when(() -> WorldGuardAPI.isChunkInRegion(Mockito.any())).thenReturn(true);
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getDisabledWorldsExact()).thenReturn(List.of());
+        Mockito.when(Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()).thenReturn(true);
+        guard.when(() -> WorldGuardAPI.isChunkInLand(Mockito.any())).thenReturn(true);
         assertEquals(0, select(owner, block(9), block(9)));
         assertEquals(List.of("commands.claim.2"), said);
         assertEquals(0, radius(owner, 9, 1));
         assertEquals(List.of("commands.claim.15"), said);
-        guard.when(() -> WorldGuardAPI.isChunkInRegion(Mockito.any())).thenReturn(false);
-        Mockito.when(Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice()).thenReturn(5.0);
+        guard.when(() -> WorldGuardAPI.isChunkInLand(Mockito.any())).thenReturn(false);
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice()).thenReturn(5.0);
         assertEquals(0, select(owner, block(9), block(9)));
         assertEquals(List.of("commands.claim.7"), said);
-        Mockito.when(Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice()).thenReturn(0.0);
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice()).thenReturn(0.0);
         World other = Fixture.world(new UUID(0, 98));
         Block elsewhere = Mockito.mock(Block.class);
         Mockito.when(elsewhere.getWorld()).thenReturn(other);
@@ -234,22 +234,22 @@ class ClaimTest extends LandFixture {
     void friendsClaimWithTheirFlag() {
         assertEquals(0, select(friend, block(9), block(9)));
         assertEquals(0, radius(friend, 9, 1));
-        Homestead.LAND_MEMBER_CACHE.get(10002L).setControlFlags(ControlFlag.CLAIM_CHUNKS.getBitmask());
+        Homestead.MEMBER_CACHE.get(10002L).setControlFlags(ControlFlag.CLAIM_CHUNKS.getBitmask());
         assertEquals(1, select(friend, block(9), block(9)));
         assertEquals(1, radius(friend, 10, 1));
         assertEquals(10, ChunkManager.findChunk(WORLD, 9, 0).getLandId());
-        assertEquals(1, select(stranger, block(11), block(11)), "into his own region");
+        assertEquals(1, select(stranger, block(11), block(11)), "into his own land");
         assertEquals(12, ChunkManager.findChunk(WORLD, 11, 0).getLandId());
     }
 
     /** Another player claims a chunk between the check and the claim. */
     private void claimedMeanwhile(int land) {
         boolean[] done = {false};
-        RegionsFile config = Resources.get(ResourceType.Regions);
+        LandsFile config = Resources.get(ResourceType.Lands);
         Mockito.when(config.isAdjacentChunksRuleEnabled()).thenAnswer(call -> {
             if (!done[0] && (land == FREE || ChunkManager.findChunk(WORLD, FREE, 0) != null)) {
                 done[0] = true;
-                assertNull(ChunkManager.claimChunk(neighbour, chunk(land)));
+                ChunkManager.claimChunk(neighbour, chunk(land));
             }
             return false;
         });
@@ -277,7 +277,7 @@ class ClaimTest extends LandFixture {
     @Test
     void whatFailsOtherwiseUsesTheCooldownUp() {
         Homestead.LAND_INDEXED_CHUNK_CACHE.add(ChunkManager.findChunk(WORLD, OWN, 0));
-        RegionsFile config = Resources.get(ResourceType.Regions);
+        LandsFile config = Resources.get(ResourceType.Lands);
         Mockito.when(config.isAdjacentChunksRuleEnabled()).thenReturn(true);
         assertEquals(0, select(owner, block(FREE2), block(FREE2)));
         assertEquals(List.of("commands.claim.10"), said);
@@ -286,7 +286,7 @@ class ClaimTest extends LandFixture {
 
     @Test
     void theSelectionOfAClaimThatWasNotPaidStays() {
-        Mockito.when(Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice()).thenReturn(5.0);
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice()).thenReturn(5.0);
         bank.when(() -> PlayerBank.get(Mockito.any())).thenReturn(100.0);
         assertEquals(0, select(owner, block(FREE), block(FREE2)));
         assertEquals(List.of("commands.claim.7"), said);

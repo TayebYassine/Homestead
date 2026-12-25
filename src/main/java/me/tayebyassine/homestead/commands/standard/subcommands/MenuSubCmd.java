@@ -2,15 +2,15 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
-import me.tayebyassine.homestead.gui.menus.region.AllRegionsMenu;
-import me.tayebyassine.homestead.gui.menus.region.SelectedRegionMainMenu;
+import me.tayebyassine.homestead.gui.menus.land.AllLandsMenu;
+import me.tayebyassine.homestead.gui.menus.land.SelectedLandMainMenu;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs menu}) that opens the region menu, or the region list when no region is
+ * Sub-command ({@code /hs menu}) that opens the land menu, or the land list when no land is
  * selected.
  */
 public final class MenuSubCmd extends SubCommandBuilder {
@@ -18,7 +18,7 @@ public final class MenuSubCmd extends SubCommandBuilder {
     /* Creates the menu subcommand. */
     public MenuSubCmd() {
         super("menu");
-        setRegionPermission();
+        setLandPermission();
         setUsage("/hs menu");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -31,12 +31,12 @@ public final class MenuSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
-            new AllRegionsMenu(player);
+        if (land == null) {
+            new AllLandsMenu(player);
         } else {
-            new SelectedRegionMainMenu(player, region);
+            new SelectedLandMainMenu(player, land);
         }
 
         return true;

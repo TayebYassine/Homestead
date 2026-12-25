@@ -8,36 +8,20 @@ import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Fired when ownership of a region is transferred as a result of an ownership war.
+ * Fired when ownership of a land is transferred as a result of an ownership war.
  */
 public class WarOwnershipTransferEvent extends APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
     private final War war;
-    private final Land region;
+    private final Land land;
     private final OfflinePlayer oldOwner;
     private final OfflinePlayer newOwner;
 
     /* Creates the war ownership transfer event. */
-    public WarOwnershipTransferEvent(@NotNull War war, @NotNull Land region,
+    public WarOwnershipTransferEvent(@NotNull War war, @NotNull Land land,
                                      @NotNull OfflinePlayer oldOwner, @NotNull OfflinePlayer newOwner) {
-                                         if (war == null) {
-                                             throw new IllegalArgumentException("Parameter 'war' must not be null.");
-                                         }
-
-                                         if (region == null) {
-                                             throw new IllegalArgumentException("Parameter 'region' must not be null.");
-                                         }
-
-                                         if (oldOwner == null) {
-                                             throw new IllegalArgumentException("Parameter 'oldOwner' must not be null.");
-                                         }
-
-                                         if (newOwner == null) {
-                                             throw new IllegalArgumentException("Parameter 'newOwner' must not be null.");
-                                         }
-
         this.war = war;
-        this.region = region;
+        this.land = land;
         this.oldOwner = oldOwner;
         this.newOwner = newOwner;
     }
@@ -52,9 +36,9 @@ public class WarOwnershipTransferEvent extends APIEvent {
         return war;
     }
 
-    /* Returns the region. */
+    /* Returns the land. */
     public @NotNull Land getLand() {
-        return region;
+        return land;
     }
 
     /* Returns the old owner. */

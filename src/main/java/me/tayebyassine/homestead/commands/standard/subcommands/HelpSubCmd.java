@@ -21,7 +21,7 @@ public final class HelpSubCmd extends SubCommandBuilder {
     /* Creates the help subcommand. */
     public HelpSubCmd() {
         super("help");
-        setRegionPermission();
+        setLandPermission();
         setUsage("/hs help [page]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }

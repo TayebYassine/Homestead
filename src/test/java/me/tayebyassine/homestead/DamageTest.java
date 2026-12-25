@@ -46,11 +46,11 @@ class DamageTest extends LandFixture {
     @Test
     void explosionsWithoutAnEntity() {
         for (Class<? extends EntityDamageEvent> type : List.of(EntityDamageByBlockEvent.class, EntityDamageEvent.class)) {
-            allow(region);
+            allow(land);
             for (int land : new int[]{OWN, NEIGHBOUR, LOST}) assertFalse(explosion(type, DamageCause.BLOCK_EXPLOSION, land));
             assertTrue(explosion(type, DamageCause.BLOCK_EXPLOSION, FREE));
             assertTrue(explosion(type, DamageCause.LAVA, OWN), "other causes");
-            allow(region, WorldFlag.EXPLOSION_DAMAGE);
+            allow(land, WorldFlag.EXPLOSION_DAMAGE);
             assertTrue(explosion(type, DamageCause.BLOCK_EXPLOSION, OWN));
         }
     }
@@ -79,7 +79,7 @@ class DamageTest extends LandFixture {
         assertTrue(hit(visitor, visitor, living));
         assertTrue(hit(stranger, stranger, entity(EnderCrystal.class, FREE)), "unclaimed");
         assertTrue(hit(stranger, stranger, entity(EnderCrystal.class, NEIGHBOUR)), "own land");
-        assertFalse(hit(stranger, stranger, entity(EnderCrystal.class, LOST)), "no region");
+        assertFalse(hit(stranger, stranger, entity(EnderCrystal.class, LOST)), "no land");
         assertTrue(hit(owner, owner, entity(EnderCrystal.class, SECOND)));
         for (Class<? extends Entity> type : List.of(Painting.class, Minecart.class, LargeFireball.class, Interaction.class)) {
             assertTrue(hit(stranger, stranger, entity(type, OWN)), type.getSimpleName() + " is judged elsewhere or harmless");
@@ -102,7 +102,7 @@ class DamageTest extends LandFixture {
         TNTPrimed tnt = entity(TNTPrimed.class, OWN);
         AreaEffectCloud cloud = entity(AreaEffectCloud.class, OWN);
         LightningStrike lightning = entity(LightningStrike.class, OWN);
-        allow(region, WorldFlag.EXPLOSION_DAMAGE, WorldFlag.ENTITY_DAMAGE);
+        allow(land, WorldFlag.EXPLOSION_DAMAGE, WorldFlag.ENTITY_DAMAGE);
         for (Entity damager : List.of(tnt, cloud, lightning)) {
             for (Class<? extends Entity> type : List.of(Cow.class, Zombie.class, Player.class, ArmorStand.class, EnderCrystal.class)) {
                 Entity victim = entity(type, OWN);
@@ -120,16 +120,16 @@ class DamageTest extends LandFixture {
             Mockito.when(lightning.getCausingPlayer()).thenReturn(stranger);
             assertTrue(hit(damager, stranger, entity(Cow.class, FREE)), "unclaimed");
         }
-        allow(region);
+        allow(land);
         assertFalse(hit(tnt, owner, entity(Cow.class, OWN)), "the world flag stays");
         assertFalse(hit(entity(Wolf.class, OWN), null, entity(Cow.class, OWN)), "animals stay under the world flag");
-        allow(region, WorldFlag.ENTITY_DAMAGE);
+        allow(land, WorldFlag.ENTITY_DAMAGE);
         assertTrue(hit(entity(Wolf.class, OWN), null, entity(Cow.class, OWN)));
     }
 
     @Test
     void thePlayerBehindItNeedsTheFlagOfTheVictim() {
-        allow(region, WorldFlag.EXPLOSION_DAMAGE);
+        allow(land, WorldFlag.EXPLOSION_DAMAGE);
         TNTPrimed tnt = entity(TNTPrimed.class, OWN);
         Map<Class<? extends Entity>, PlayerFlag> needs = Map.of(Player.class, PlayerFlag.PVP,
                 Zombie.class, PlayerFlag.DAMAGE_HOSTILE_ENTITIES, IronGolem.class, PlayerFlag.DAMAGE_HOSTILE_ENTITIES,
@@ -145,7 +145,7 @@ class DamageTest extends LandFixture {
 
     @Test
     void lightningNamesItsPlayerItself() {
-        allow(region, WorldFlag.ENTITY_DAMAGE);
+        allow(land, WorldFlag.ENTITY_DAMAGE);
         LightningStrike lightning = entity(LightningStrike.class, OWN);
         assertTrue(hit(lightning, null, entity(Cow.class, OWN)), "a storm");
         Mockito.when(lightning.getCausingPlayer()).thenReturn(stranger);

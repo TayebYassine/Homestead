@@ -3,9 +3,9 @@ package me.tayebyassine.homestead.events;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -25,23 +25,23 @@ public final class MemberTaxes {
      * Trigger event for: Member Taxes.
      */
     public static void trigger() {
-        RegionPass.run(MemberTaxes::pass);
+        LandPass.run(MemberTaxes::pass);
     }
 
     /* Runs one pass over all members. */
     private static void pass() {
-        for (Land region : RegionManager.getAll()) {
+        for (Land land : LandManager.getAll()) {
             if (!Database.acceptsChanges()) {
                 return;
             }
 
-            double amountToPay = region.getTaxes();
+            double amountToPay = land.getTaxes();
 
             if (amountToPay <= 0) {
                 continue;
             }
 
-            for (LandMember member : MemberManager.getMembersOfRegion(region)) {
+            for (Member member : MemberManager.getMembersOfLand(land)) {
                 if (member.getTaxesAt() == 0) {
                     member.setTaxesAt(TaxesUtility.getNewTaxesAt());
 
@@ -56,8 +56,8 @@ public final class MemberTaxes {
                     }
 
                     if (PlayerBank.get(targetPlayer) >= amountToPay && PlayerBank.withdraw(targetPlayer, amountToPay)) {
-                        // The region is being deleted.
-                        if (!region.addToBank(amountToPay, Double.POSITIVE_INFINITY)) {
+                        // The land is being deleted.
+                        if (!land.addToBank(amountToPay, Double.POSITIVE_INFINITY)) {
                             OwedMoney.pay(targetPlayer.getUniqueId(), amountToPay);
                             break;
                         }
@@ -69,21 +69,21 @@ public final class MemberTaxes {
 
                             Placeholder placeholder = new Placeholder()
                                     .add("{amount}", Formatter.getBalance(amountToPay))
-                                    .add("{region}", region.getName())
+                                    .add("{land}", land.getName())
                                     .add("{balance}", Formatter.getBalance(PlayerBank.get(targetPlayer)));
 
                             Messages.send(targetPlayerOnline, "common.member_tax_success", placeholder);
                         }
                     } else {
-                        MemberManager.removeMemberFromRegion(targetPlayer, region);
+                        MemberManager.removeMemberFromLand(targetPlayer, land);
 
                         if (targetPlayer.isOnline()) {
                             Player targetPlayerOnline = (Player) targetPlayer;
 
-                            Messages.send(targetPlayerOnline, "common.member_tax_error_cannot_pay", region.getName());
+                            Messages.send(targetPlayerOnline, "common.member_tax_error_cannot_pay", land.getName());
                         }
 
-                        LogManager.addLog(region, null, LogManager.PredefinedLog.UNTRUST_PLAYER, targetPlayer.getName());
+                        LogManager.addLog(land, null, LogManager.PredefinedLog.UNTRUST_PLAYER, targetPlayer.getName());
                     }
                 }
             }

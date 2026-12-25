@@ -7,7 +7,6 @@ import com.j256.ormlite.table.DatabaseTable;
 /* Database entity for wars. */
 @DatabaseTable(tableName = "wars")
 public final class WarEntity {
-
     @DatabaseField(id = true, columnName = "id")
     public long id;
 

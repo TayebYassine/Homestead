@@ -7,7 +7,7 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.entity.minecart.ExplosiveMinecart;
@@ -21,7 +21,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** An explosion breaks a claimed block only from the same land and only when its region allows it. */
+/** An explosion breaks a claimed block only from the same land and only when its land allows it. */
 class ExplosionTest extends LandFixture {
 
     private static final int[] LANDS = {OWN, SECOND, NEIGHBOUR, LOST, FREE};
@@ -75,17 +75,17 @@ class ExplosionTest extends LandFixture {
         for (Class<? extends Entity> type : types) tests.add(DynamicTest.dynamicTest(type.getSimpleName(), () -> {
             WorldFlag flag = flag(type);
             boolean wither = flag == WorldFlag.WITHER_DAMAGE;
-            for (Land land : List.of(region, second, neighbour)) allow(land);
+            for (Land land : List.of(land, second, neighbour)) allow(land);
             assertEquals(List.of(FREE), explode(entity(type, FREE), FREE), "flags off, from unclaimed land");
             for (int from : new int[]{OWN, NEIGHBOUR, LOST}) {
                 assertEquals(wither ? List.of(FREE) : null, explode(entity(type, from), from), "flags off, from " + from);
             }
-            allow(region, flag);
+            allow(land, flag);
             allow(neighbour, flag);
             assertEquals(List.of(OWN, FREE), explode(entity(type, OWN), OWN), "own land, flag on");
             assertEquals(List.of(FREE), explode(entity(type, FREE), FREE), "unclaimed land, flag on");
             assertEquals(List.of(NEIGHBOUR, FREE), explode(entity(type, NEIGHBOUR), NEIGHBOUR), "neighbour, flag on");
-            assertEquals(wither ? List.of(FREE) : null, explode(entity(type, LOST), LOST), "no region");
+            assertEquals(wither ? List.of(FREE) : null, explode(entity(type, LOST), LOST), "no land");
             allow(second, flag);
             assertEquals(List.of(OWN, SECOND, FREE), explode(entity(type, SECOND), SECOND), "the owner's second land");
         }));
@@ -96,7 +96,7 @@ class ExplosionTest extends LandFixture {
     void blockExplodes() {
         assertEquals(List.of(FREE), explode(FREE));
         for (int from : new int[]{OWN, NEIGHBOUR, LOST}) assertNull(explode(from));
-        allow(region, WorldFlag.EXPLOSION_DAMAGE);
+        allow(land, WorldFlag.EXPLOSION_DAMAGE);
         allow(neighbour, WorldFlag.EXPLOSION_DAMAGE);
         assertEquals(List.of(OWN, FREE), explode(OWN), "own land");
         assertEquals(List.of(NEIGHBOUR, FREE), explode(NEIGHBOUR));
@@ -118,8 +118,8 @@ class ExplosionTest extends LandFixture {
 
     @Test
     void tntOnUnclaimedBlocksStaysBelowSeaLevel() {
-        Mockito.when(Resources.<RegionsFile>get(ResourceType.Regions).isTntRestrictedToBelowSeaLevel()).thenReturn(true);
-        allow(region, WorldFlag.EXPLOSION_DAMAGE);
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).isTntRestrictedToBelowSeaLevel()).thenReturn(true);
+        allow(land, WorldFlag.EXPLOSION_DAMAGE);
         assertEquals(List.of(OWN), explode(entity(TNTPrimed.class, OWN), OWN), "from a claim");
         assertEquals(List.of(), explode(entity(TNTPrimed.class, FREE), FREE), "from unclaimed land");
         assertEquals(List.of(FREE), explode(entity(Creeper.class, FREE), FREE), "only tnt");

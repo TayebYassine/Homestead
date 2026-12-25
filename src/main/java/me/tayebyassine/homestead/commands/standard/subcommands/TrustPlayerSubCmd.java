@@ -2,7 +2,7 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.player.InvitePlayerEvent;
-import me.tayebyassine.homestead.api.events.player.PlayerJoinRegionEvent;
+import me.tayebyassine.homestead.api.events.player.PlayerJoinLandEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.ControlFlag;
@@ -14,8 +14,8 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.resources.files.LandsFile;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs trust}) that invites or instantly trusts a player in the current region,
+ * Sub-command ({@code /hs trust}) that invites or instantly trusts a player in the current land,
  * depending on the instant-trust system.
  */
 public final class TrustPlayerSubCmd extends SubCommandBuilder {
@@ -35,7 +35,7 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
     /* Creates the trust player subcommand. */
     public TrustPlayerSubCmd() {
         super("trust");
-        setRegionPermission("homestead.actions.regions.players.trust");
+        setLandPermission("homestead.actions.lands.players.trust");
         setUsage("/hs trust [player]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -53,14 +53,14 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.trust.1");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.TRUST_PLAYERS, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.TRUST_PLAYERS, true)) {
             return true;
         }
 
@@ -73,58 +73,58 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (BanManager.isBanned(region, target)) {
+        if (BanManager.isBanned(land, target)) {
             Messages.send(player, "commands.trust.3");
             return true;
         }
 
-        if (MemberManager.isMemberOfRegion(region, target)) {
+        if (MemberManager.isMemberOfLand(land, target)) {
             Messages.send(player, "commands.trust.4");
             return true;
         }
 
-        if (InviteManager.isInvited(region, target)) {
+        if (InviteManager.isInvited(land, target)) {
             Messages.send(player, "commands.trust.5");
             return true;
         }
 
-        if (region.isOwner(target)) {
+        if (land.isOwner(target)) {
             Messages.send(player, "commands.trust.6");
             return true;
         }
 
-        SeRent rent = region.getRent();
+        SeRent rent = land.getRent();
 
         if (rent != null && rent.isRenterer(target)) {
             Messages.send(player, "commands.trust.7");
             return true;
         }
 
-        if (Limits.hasReachedLimit(null, region, Limits.LimitType.MEMBERS_PER_REGION)) {
+        if (Limits.hasReachedLimit(null, land, Limits.LimitType.MEMBERS_PER_LAND)) {
             Messages.send(player, "commands.trust.8");
             return true;
         }
 
-        if (Resources.<RegionsFile>get(ResourceType.Regions).isInstantTrustSystemEnabled()) {
-            MemberManager.addMemberToRegion(target, region);
+        if (Resources.<LandsFile>get(ResourceType.Lands).isInstantTrustSystemEnabled()) {
+            MemberManager.addMemberToLand(target, land);
 
-            LogManager.addLog(region, target, LogManager.PredefinedLog.JOIN_REGION);
+            LogManager.addLog(land, target, LogManager.PredefinedLog.JOIN_LAND);
 
             Messages.send(player, "commands.trust.9");
 
-            Homestead.callEvent(new PlayerJoinRegionEvent(region, target));
+            Homestead.callEvent(new PlayerJoinLandEvent(land, target));
         } else {
-            InviteManager.invitePlayer(region, target);
+            InviteManager.invitePlayer(land, target);
 
-            LogManager.addLog(region, player, LogManager.PredefinedLog.INVITE_PLAYER, target.getName());
+            LogManager.addLog(land, player, LogManager.PredefinedLog.INVITE_PLAYER, target.getName());
 
             Messages.send(player, "commands.trust.10");
 
             if (target.isOnline()) {
-                Messages.send(target.getPlayer(), "commands.trust.11", region.getName());
+                Messages.send(target.getPlayer(), "commands.trust.11", land.getName());
             }
 
-            Homestead.callEvent(new InvitePlayerEvent(region, target));
+            Homestead.callEvent(new InvitePlayerEvent(land, target));
         }
 
         return true;

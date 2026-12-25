@@ -5,7 +5,7 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.serialize.SeLocation;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.DelayedTeleport;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
@@ -13,14 +13,14 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs home}) that teleports the player to the current region's spawn point.
+ * Sub-command ({@code /hs home}) that teleports the player to the current land's spawn point.
  */
 public final class HomeSubCmd extends SubCommandBuilder {
 
     /* Creates the home subcommand. */
     public HomeSubCmd() {
         super("home");
-        setRegionPermission("homestead.actions.regions.teleport");
+        setLandPermission("homestead.actions.lands.teleport");
         setUsage("/hs home");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -33,14 +33,14 @@ public final class HomeSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.home.0");
             return true;
         }
 
-        SeLocation loc = region.getLocation();
+        SeLocation loc = land.getLocation();
 
         if (loc == null) {
             Messages.send(player, "commands.home.1");
@@ -48,10 +48,10 @@ public final class HomeSubCmd extends SubCommandBuilder {
         }
 
         if (!PlayerUtility.isOperator(player)
-                && !region.isOwner(player)
+                && !land.isOwner(player)
                 && !(
-                PlayerUtility.hasPermissionFlag(region, player, PlayerFlag.TELEPORT_SPAWN, false)
-                        && PlayerUtility.hasPermissionFlag(region, player, PlayerFlag.PASSTHROUGH, false)
+                PlayerUtility.hasPermissionFlag(land, player, PlayerFlag.TELEPORT_SPAWN, false)
+                        && PlayerUtility.hasPermissionFlag(land, player, PlayerFlag.PASSTHROUGH, false)
         )) {
             Messages.send(player, "commands.home.2");
             return true;

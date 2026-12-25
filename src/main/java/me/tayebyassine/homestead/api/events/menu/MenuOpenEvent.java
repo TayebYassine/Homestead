@@ -18,18 +18,6 @@ public class MenuOpenEvent extends APIEvent {
 
     /* Creates the menu open event. */
     public MenuOpenEvent(@NotNull Player player, @NotNull String menuKey, @NotNull Inventory inventory, boolean paginated) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        if (menuKey == null) {
-            throw new IllegalArgumentException("Parameter 'menuKey' must not be null.");
-        }
-
-        if (inventory == null) {
-            throw new IllegalArgumentException("Parameter 'inventory' must not be null.");
-        }
-
         this.player = player;
         this.menuKey = menuKey;
         this.inventory = inventory;

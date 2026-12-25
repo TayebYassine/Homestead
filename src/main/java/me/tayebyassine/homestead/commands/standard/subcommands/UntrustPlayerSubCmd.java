@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.api.events.player.PlayerLeftRegionEvent;
+import me.tayebyassine.homestead.api.events.player.PlayerLeftLandEvent;
 import me.tayebyassine.homestead.api.events.player.RevokePlayerInviteEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
@@ -10,9 +10,9 @@ import me.tayebyassine.homestead.managers.InviteManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandInvite;
-import me.tayebyassine.homestead.database.models.LandMember;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.database.models.Invite;
+import me.tayebyassine.homestead.database.models.Member;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.OfflinePlayer;
@@ -24,14 +24,14 @@ import java.util.List;
 
 /**
  * Sub-command ({@code /hs untrust}) that revokes a player's invitation or membership in the current
- * region.
+ * land.
  */
 public final class UntrustPlayerSubCmd extends SubCommandBuilder {
 
     /* Creates the untrust player subcommand. */
     public UntrustPlayerSubCmd() {
         super("untrust");
-        setRegionPermission("homestead.actions.regions.players.untrust");
+        setLandPermission("homestead.actions.lands.players.untrust");
         setUsage("/hs untrust [player]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -49,14 +49,14 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.untrust.1");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.UNTRUST_PLAYERS, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNTRUST_PLAYERS, true)) {
             return true;
         }
 
@@ -69,20 +69,20 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (InviteManager.isInvited(region, target)) {
-            InviteManager.deleteInvitesOfPlayer(region, target);
+        if (InviteManager.isInvited(land, target)) {
+            InviteManager.deleteInvitesOfPlayer(land, target);
 
             Messages.send(player, "commands.untrust.4");
 
-            Homestead.callEvent(new RevokePlayerInviteEvent(region, target));
-        } else if (MemberManager.isMemberOfRegion(region, target)) {
-            MemberManager.removeMemberFromRegion(target, region);
+            Homestead.callEvent(new RevokePlayerInviteEvent(land, target));
+        } else if (MemberManager.isMemberOfLand(land, target)) {
+            MemberManager.removeMemberFromLand(target, land);
 
             Messages.send(player, "commands.untrust.5");
 
-            LogManager.addLog(region, player, LogManager.PredefinedLog.UNTRUST_PLAYER, target.getName());
+            LogManager.addLog(land, player, LogManager.PredefinedLog.UNTRUST_PLAYER, target.getName());
 
-            Homestead.callEvent(new PlayerLeftRegionEvent(region, target));
+            Homestead.callEvent(new PlayerLeftLandEvent(land, target));
         } else {
             Messages.send(player, "commands.untrust.6");
         }
@@ -101,15 +101,15 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            Land region = TargetRegionSession.getLand(player);
+            Land land = TargetLandSession.getLand(player);
 
-            if (region != null) {
-                for (LandMember member : MemberManager.getMembersOfRegion(region)) {
+            if (land != null) {
+                for (Member member : MemberManager.getMembersOfLand(land)) {
                     suggestions.add(member.getPlayerName());
                 }
 
-                suggestions.addAll(InviteManager.getInvitesOfRegion(region).stream()
-                        .map(LandInvite::getPlayerName).toList());
+                suggestions.addAll(InviteManager.getInvitesOfLand(land).stream()
+                        .map(Invite::getPlayerName).toList());
             }
         }
 

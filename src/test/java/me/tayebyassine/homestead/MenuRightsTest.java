@@ -1,12 +1,12 @@
 package me.tayebyassine.homestead;
 
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
-import me.tayebyassine.homestead.gui.menus.region.ClaimedChunksMenu;
-import me.tayebyassine.homestead.gui.menus.subarea.SubAreaMembers;
+import me.tayebyassine.homestead.gui.menus.land.ClaimedChunksMenu;
+import me.tayebyassine.homestead.gui.menus.subsetarea.SubsetAreaMembers;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
@@ -61,7 +61,7 @@ class MenuRightsTest extends LandFixture {
 
     private boolean teleports(Player player) throws Exception {
         Mockito.clearInvocations(player);
-        call(ClaimedChunksMenu.class, "handleTeleport", player, region, ChunkManager.findChunk(WORLD, OWN, 0));
+        call(ClaimedChunksMenu.class, "handleTeleport", player, land, ChunkManager.findChunk(WORLD, OWN, 0));
         return Mockito.mockingDetails(player).getInvocations().stream()
                 .anyMatch(call -> call.getMethod().getName().equals("closeInventory"));
     }
@@ -75,44 +75,44 @@ class MenuRightsTest extends LandFixture {
         flags(visitor, PlayerFlag.TELEPORT_SPAWN);
         assertTrue(teleports(visitor));
         assertFalse(teleports(stranger));
-        region.setPlayerFlags(PlayerFlag.TELEPORT_SPAWN.getBitmask());
+        land.setPlayerFlags(PlayerFlag.TELEPORT_SPAWN.getBitmask());
         assertFalse(teleports(stranger), "open to visitors, but no member");
-        Mockito.when(owner.hasPermission("homestead.actions.regions.teleport")).thenReturn(false);
+        Mockito.when(owner.hasPermission("homestead.actions.lands.teleport")).thenReturn(false);
         assertFalse(teleports(owner), "the permission is still needed");
     }
 
-    private LandMember inArea(Player player) {
-        LandMember row = new LandMember(900 + player.getUniqueId().getLeastSignificantBits(), player.getUniqueId(),
-                LandMember.LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1);
-        Homestead.LAND_MEMBER_CACHE.putOrUpdate(row);
+    private Member inArea(Player player) {
+        Member row = new Member(900 + player.getUniqueId().getLeastSignificantBits(), player.getUniqueId(),
+                Member.LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1);
+        Homestead.MEMBER_CACHE.putOrUpdate(row);
         return row;
     }
 
-    private boolean removes(Player clicker, LandMember row) throws Exception {
+    private boolean removes(Player clicker, Member row) throws Exception {
         PaginationMenu.ClickContext context = Mockito.mock(PaginationMenu.ClickContext.class);
         Mockito.when(context.instance()).thenReturn(Mockito.mock(PaginationMenu.class));
-        call(SubAreaMembers.class, "handleRemoveMember", clicker, region, area, row, context);
-        return !MemberManager.isMemberOfSubArea(area, row);
+        call(SubsetAreaMembers.class, "handleRemoveMember", clicker, land, area, row, context);
+        return !MemberManager.isMemberOfSubsetArea(area, row);
     }
 
     @Test
-    void removeFromASubArea() throws Exception {
-        LandMember row = inArea(visitor);
-        assertTrue(removes(owner, row), "the owner is no member of the sub-area himself");
+    void removeFromASubsetArea() throws Exception {
+        Member row = inArea(visitor);
+        assertTrue(removes(owner, row), "the owner is no member of the subset-area himself");
         Mockito.clearInvocations(owner);
         logs.clearInvocations();
         removes(owner, row);
         logs.verifyNoInteractions();
         row = inArea(visitor);
         assertFalse(removes(friend, row), "without the control flag");
-        MemberManager.getMemberOfRegion(10, friend).setControlFlags(ControlFlag.MANAGE_SUBAREAS.getBitmask());
+        MemberManager.getMemberOfLand(10, friend).setControlFlags(ControlFlag.MANAGE_SUBSETAREAS.getBitmask());
         assertTrue(removes(friend, row), "with it");
         row = inArea(visitor);
         assertTrue(removes(op, row));
         row = inArea(visitor);
         assertFalse(removes(stranger, row));
         inArea(owner);
-        Homestead.LAND_MEMBER_CACHE.remove(row.getUniqueId());
+        Homestead.MEMBER_CACHE.remove(row.getUniqueId());
         logs.clearInvocations();
         removes(owner, row);
         logs.verifyNoInteractions();

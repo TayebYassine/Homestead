@@ -23,17 +23,17 @@ commands:
     usage: '/<command>'
     permission: 'homestead.commands.unclaim'
     default: true
-  region:
-    description: 'The main command to manage regions using Homestead'
+  land:
+    description: 'The main command to manage lands using Homestead'
     usage: '/<command> [subcommand] <args>'
-    permission: 'homestead.commands.region'
+    permission: 'homestead.commands.land'
     aliases:
       - rg
       - hs
       - homestead
     default: true
   homesteadadmin:
-    description: 'The main command for administrators to manage Homestead regions'
+    description: 'The main command for administrators to manage Homestead lands'
     usage: '/<command>'
     permission: 'homestead.commands.homesteadadmin'
     aliases:
@@ -49,151 +49,151 @@ commands:
     default: 'op'
 
 permissions:
-  homestead.actions.regions.change_owner:
+  homestead.actions.lands.change_owner:
     default: true
-  homestead.actions.regions.chat:
+  homestead.actions.lands.chat:
     default: true
-  homestead.actions.regions.merge:
+  homestead.actions.lands.merge:
     default: true
-  homestead.actions.regions.chunks.claim:
+  homestead.actions.lands.chunks.claim:
     default: true
-  homestead.actions.regions.chunks.unclaim:
+  homestead.actions.lands.chunks.unclaim:
     default: true
-  homestead.actions.regions.chunks.*:
-    default: true
-    children:
-      homestead.actions.regions.chunks.claim: true
-      homestead.actions.regions.chunks.unclaim: true
-  homestead.actions.regions.create:
-    default: true
-  homestead.actions.regions.delete:
-    default: true
-  homestead.actions.regions.deposit_bank:
-    default: true
-  homestead.actions.regions.fly:
-    default: true
-  homestead.actions.regions.kick:
-    default: true
-  homestead.actions.regions.mail:
-    default: true
-  homestead.actions.regions.players.ban:
-    default: true
-  homestead.actions.regions.players.trust:
-    default: true
-  homestead.actions.regions.players.unban:
-    default: true
-  homestead.actions.regions.players.untrust:
-    default: true
-  homestead.actions.regions.players.*:
+  homestead.actions.lands.chunks.*:
     default: true
     children:
-      homestead.actions.regions.players.ban: true
-      homestead.actions.regions.players.trust: true
-      homestead.actions.regions.players.unban: true
-      homestead.actions.regions.players.untrust: true
-  homestead.actions.regions.rate:
+      homestead.actions.lands.chunks.claim: true
+      homestead.actions.lands.chunks.unclaim: true
+  homestead.actions.lands.create:
     default: true
-  homestead.actions.regions.storage:
+  homestead.actions.lands.delete:
     default: true
-  homestead.actions.regions.subareas.create:
+  homestead.actions.lands.deposit_bank:
     default: true
-  homestead.actions.regions.subareas.delete:
+  homestead.actions.lands.fly:
     default: true
-  homestead.actions.regions.subareas.players.add:
+  homestead.actions.lands.kick:
     default: true
-  homestead.actions.regions.subareas.players.remove:
+  homestead.actions.lands.mail:
     default: true
-  homestead.actions.regions.subareas.players.*:
+  homestead.actions.lands.players.ban:
     default: true
-    children:
-      homestead.actions.regions.subareas.players.add: true
-      homestead.actions.regions.subareas.players.remove: true
-  homestead.actions.regions.subareas.resize:
+  homestead.actions.lands.players.trust:
     default: true
-  homestead.actions.regions.subareas.update.flags.global:
+  homestead.actions.lands.players.unban:
     default: true
-  homestead.actions.regions.subareas.update.flags.members:
+  homestead.actions.lands.players.untrust:
     default: true
-  homestead.actions.regions.subareas.update.flags.*:
+  homestead.actions.lands.players.*:
     default: true
     children:
-      homestead.actions.regions.subareas.update.flags.global: true
-      homestead.actions.regions.subareas.update.flags.members: true
-  homestead.actions.regions.subareas.update.name:
+      homestead.actions.lands.players.ban: true
+      homestead.actions.lands.players.trust: true
+      homestead.actions.lands.players.unban: true
+      homestead.actions.lands.players.untrust: true
+  homestead.actions.lands.rate:
     default: true
-  homestead.actions.regions.subareas.*:
+  homestead.actions.lands.storage:
     default: true
-    children:
-      homestead.actions.regions.subareas.create: true
-      homestead.actions.regions.subareas.delete: true
-      homestead.actions.regions.subareas.resize: true
-  homestead.actions.regions.teleport:
+  homestead.actions.lands.subsetareas.create:
     default: true
-  homestead.actions.regions.update.description:
+  homestead.actions.lands.subsetareas.delete:
     default: true
-  homestead.actions.regions.update.displayname:
+  homestead.actions.lands.subsetareas.players.add:
     default: true
-  homestead.actions.regions.update.flags.global:
+  homestead.actions.lands.subsetareas.players.remove:
     default: true
-  homestead.actions.regions.update.flags.members:
-    default: true
-  homestead.actions.regions.update.flags.world:
-    default: true
-  homestead.actions.regions.update.flags.*:
+  homestead.actions.lands.subsetareas.players.*:
     default: true
     children:
-      homestead.actions.regions.update.flags.global: true
-      homestead.actions.regions.update.flags.members: true
-      homestead.actions.regions.update.flags.world: true
-  homestead.actions.regions.update.map_color:
+      homestead.actions.lands.subsetareas.players.add: true
+      homestead.actions.lands.subsetareas.players.remove: true
+  homestead.actions.lands.subsetareas.resize:
     default: true
-  homestead.actions.regions.update.map_icon:
+  homestead.actions.lands.subsetareas.update.flags.global:
     default: true
-  homestead.actions.regions.update.name:
+  homestead.actions.lands.subsetareas.update.flags.members:
     default: true
-  homestead.actions.regions.update.spawn:
-    default: true
-  homestead.actions.regions.update.time:
-    default: true
-  homestead.actions.regions.update.weather:
-    default: true
-  homestead.actions.regions.update.*:
+  homestead.actions.lands.subsetareas.update.flags.*:
     default: true
     children:
-      homestead.actions.regions.update.description: true
-      homestead.actions.regions.update.displayname: true
-      homestead.actions.regions.update.map_color: true
-      homestead.actions.regions.update.map_icon: true
-      homestead.actions.regions.update.name: true
-      homestead.actions.regions.update.spawn: true
-      homestead.actions.regions.update.time: true
-      homestead.actions.regions.update.weather: true
-  homestead.actions.regions.war:
+      homestead.actions.lands.subsetareas.update.flags.global: true
+      homestead.actions.lands.subsetareas.update.flags.members: true
+  homestead.actions.lands.subsetareas.update.name:
     default: true
-  homestead.actions.regions.withdraw_bank:
-    default: true
-  homestead.actions.regions.*:
+  homestead.actions.lands.subsetareas.*:
     default: true
     children:
-      homestead.actions.regions.change_owner: true
-      homestead.actions.regions.chat: true
-      homestead.actions.regions.merge: true
-      homestead.actions.regions.create: true
-      homestead.actions.regions.delete: true
-      homestead.actions.regions.deposit_bank: true
-      homestead.actions.regions.fly: true
-      homestead.actions.regions.kick: true
-      homestead.actions.regions.mail: true
-      homestead.actions.regions.rate: true
-      homestead.actions.regions.storage: true
-      homestead.actions.regions.teleport: true
-      homestead.actions.regions.war: true
-      homestead.actions.regions.withdraw_bank: true
+      homestead.actions.lands.subsetareas.create: true
+      homestead.actions.lands.subsetareas.delete: true
+      homestead.actions.lands.subsetareas.resize: true
+  homestead.actions.lands.teleport:
+    default: true
+  homestead.actions.lands.update.description:
+    default: true
+  homestead.actions.lands.update.displayname:
+    default: true
+  homestead.actions.lands.update.flags.global:
+    default: true
+  homestead.actions.lands.update.flags.members:
+    default: true
+  homestead.actions.lands.update.flags.world:
+    default: true
+  homestead.actions.lands.update.flags.*:
+    default: true
+    children:
+      homestead.actions.lands.update.flags.global: true
+      homestead.actions.lands.update.flags.members: true
+      homestead.actions.lands.update.flags.world: true
+  homestead.actions.lands.update.map_color:
+    default: true
+  homestead.actions.lands.update.map_icon:
+    default: true
+  homestead.actions.lands.update.name:
+    default: true
+  homestead.actions.lands.update.spawn:
+    default: true
+  homestead.actions.lands.update.time:
+    default: true
+  homestead.actions.lands.update.weather:
+    default: true
+  homestead.actions.lands.update.*:
+    default: true
+    children:
+      homestead.actions.lands.update.description: true
+      homestead.actions.lands.update.displayname: true
+      homestead.actions.lands.update.map_color: true
+      homestead.actions.lands.update.map_icon: true
+      homestead.actions.lands.update.name: true
+      homestead.actions.lands.update.spawn: true
+      homestead.actions.lands.update.time: true
+      homestead.actions.lands.update.weather: true
+  homestead.actions.lands.war:
+    default: true
+  homestead.actions.lands.withdraw_bank:
+    default: true
+  homestead.actions.lands.*:
+    default: true
+    children:
+      homestead.actions.lands.change_owner: true
+      homestead.actions.lands.chat: true
+      homestead.actions.lands.merge: true
+      homestead.actions.lands.create: true
+      homestead.actions.lands.delete: true
+      homestead.actions.lands.deposit_bank: true
+      homestead.actions.lands.fly: true
+      homestead.actions.lands.kick: true
+      homestead.actions.lands.mail: true
+      homestead.actions.lands.rate: true
+      homestead.actions.lands.storage: true
+      homestead.actions.lands.teleport: true
+      homestead.actions.lands.war: true
+      homestead.actions.lands.withdraw_bank: true
   homestead.commands.claim:
     default: true
   homestead.commands.unclaim:
     default: true
-  homestead.commands.region:
+  homestead.commands.land:
     default: true
   homestead.commands.homesteadadmin.claim:
     default: op
@@ -225,151 +225,151 @@ permissions:
       homestead.commands.homesteadadmin.transfer: true
       homestead.commands.homesteadadmin.unclaim: true
       homestead.commands.homesteadadmin.updates: true
-  homestead.commands.region.accept:
+  homestead.commands.land.accept:
     default: true
-  homestead.commands.region.auto:
+  homestead.commands.land.auto:
     default: true
-  homestead.commands.region.balance:
+  homestead.commands.land.balance:
     default: true
-  homestead.commands.region.ban:
+  homestead.commands.land.ban:
     default: true
-  homestead.commands.region.banlist:
+  homestead.commands.land.banlist:
     default: true
-  homestead.commands.region.borders:
+  homestead.commands.land.borders:
     default: true
-  homestead.commands.region.chat:
+  homestead.commands.land.chat:
     default: true
-  homestead.commands.region.claimlist:
+  homestead.commands.land.claimlist:
     default: true
-  homestead.commands.region.create:
+  homestead.commands.land.create:
     default: true
-  homestead.commands.region.delete:
+  homestead.commands.land.delete:
     default: true
-  homestead.commands.region.deny:
+  homestead.commands.land.deny:
     default: true
-  homestead.commands.region.deposit:
+  homestead.commands.land.deposit:
     default: true
-  homestead.commands.region.flags:
+  homestead.commands.land.flags:
     default: true
-  homestead.commands.region.fly:
+  homestead.commands.land.fly:
     default: true
-  homestead.commands.region.help:
+  homestead.commands.land.help:
     default: true
-  homestead.commands.region.home:
+  homestead.commands.land.home:
     default: true
-  homestead.commands.region.info:
+  homestead.commands.land.info:
     default: true
-  homestead.commands.region.kick:
+  homestead.commands.land.kick:
     default: true
-  homestead.commands.region.leave:
+  homestead.commands.land.leave:
     default: true
-  homestead.commands.region.levels:
+  homestead.commands.land.levels:
     default: true
-  homestead.commands.region.logs:
+  homestead.commands.land.logs:
     default: true
-  homestead.commands.region.mail:
+  homestead.commands.land.mail:
     default: true
-  homestead.commands.region.members:
+  homestead.commands.land.members:
     default: true
-  homestead.commands.region.menu:
+  homestead.commands.land.menu:
     default: true
-  homestead.commands.region.merge:
+  homestead.commands.land.merge:
     default: true
-  homestead.commands.region.mergeaccept:
+  homestead.commands.land.mergeaccept:
     default: true
-  homestead.commands.region.player:
+  homestead.commands.land.player:
     default: true
-  homestead.commands.region.rate:
+  homestead.commands.land.rate:
     default: true
-  homestead.commands.region.rename:
+  homestead.commands.land.rename:
     default: true
-  homestead.commands.region.rewards:
+  homestead.commands.land.rewards:
     default: true
-  homestead.commands.region.set:
+  homestead.commands.land.set:
     default: true
-  homestead.commands.region.setdescription:
+  homestead.commands.land.setdescription:
     default: true
-  homestead.commands.region.setdisplayname:
+  homestead.commands.land.setdisplayname:
     default: true
-  homestead.commands.region.setmapcolor:
+  homestead.commands.land.setmapcolor:
     default: true
-  homestead.commands.region.setmapicon:
+  homestead.commands.land.setmapicon:
     default: true
-  homestead.commands.region.setmembertax:
+  homestead.commands.land.setmembertax:
     default: true
-  homestead.commands.region.setspawn:
+  homestead.commands.land.setspawn:
     default: true
-  homestead.commands.region.settime:
+  homestead.commands.land.settime:
     default: true
-  homestead.commands.region.setweather:
+  homestead.commands.land.setweather:
     default: true
-  homestead.commands.region.storage:
+  homestead.commands.land.storage:
     default: true
-  homestead.commands.region.subareas:
+  homestead.commands.land.subsetareas:
     default: true
-  homestead.commands.region.top:
+  homestead.commands.land.top:
     default: true
-  homestead.commands.region.trust:
+  homestead.commands.land.trust:
     default: true
-  homestead.commands.region.unban:
+  homestead.commands.land.unban:
     default: true
-  homestead.commands.region.untrust:
+  homestead.commands.land.untrust:
     default: true
-  homestead.commands.region.visit:
+  homestead.commands.land.visit:
     default: true
-  homestead.commands.region.war:
+  homestead.commands.land.war:
     default: true
-  homestead.commands.region.withdraw:
+  homestead.commands.land.withdraw:
     default: true
-  homestead.commands.region.*:
+  homestead.commands.land.*:
     default: true
     children:
-      homestead.commands.region.accept: true
-      homestead.commands.region.auto: true
-      homestead.commands.region.balance: true
-      homestead.commands.region.ban: true
-      homestead.commands.region.banlist: true
-      homestead.commands.region.borders: true
-      homestead.commands.region.chat: true
-      homestead.commands.region.claimlist: true
-      homestead.commands.region.create: true
-      homestead.commands.region.delete: true
-      homestead.commands.region.deny: true
-      homestead.commands.region.deposit: true
-      homestead.commands.region.flags: true
-      homestead.commands.region.fly: true
-      homestead.commands.region.help: true
-      homestead.commands.region.home: true
-      homestead.commands.region.info: true
-      homestead.commands.region.kick: true
-      homestead.commands.region.leave: true
-      homestead.commands.region.levels: true
-      homestead.commands.region.logs: true
-      homestead.commands.region.mail: true
-      homestead.commands.region.members: true
-      homestead.commands.region.menu: true
-      homestead.commands.region.player: true
-      homestead.commands.region.rate: true
-      homestead.commands.region.rename: true
-      homestead.commands.region.rewards: true
-      homestead.commands.region.set: true
-      homestead.commands.region.setdescription: true
-      homestead.commands.region.setdisplayname: true
-      homestead.commands.region.setmapcolor: true
-      homestead.commands.region.setmapicon: true
-      homestead.commands.region.setmembertax: true
-      homestead.commands.region.setspawn: true
-      homestead.commands.region.settime: true
-      homestead.commands.region.setweather: true
-      homestead.commands.region.storage: true
-      homestead.commands.region.subareas: true
-      homestead.commands.region.top: true
-      homestead.commands.region.trust: true
-      homestead.commands.region.unban: true
-      homestead.commands.region.untrust: true
-      homestead.commands.region.visit: true
-      homestead.commands.region.war: true
-      homestead.commands.region.withdraw: true
+      homestead.commands.land.accept: true
+      homestead.commands.land.auto: true
+      homestead.commands.land.balance: true
+      homestead.commands.land.ban: true
+      homestead.commands.land.banlist: true
+      homestead.commands.land.borders: true
+      homestead.commands.land.chat: true
+      homestead.commands.land.claimlist: true
+      homestead.commands.land.create: true
+      homestead.commands.land.delete: true
+      homestead.commands.land.deny: true
+      homestead.commands.land.deposit: true
+      homestead.commands.land.flags: true
+      homestead.commands.land.fly: true
+      homestead.commands.land.help: true
+      homestead.commands.land.home: true
+      homestead.commands.land.info: true
+      homestead.commands.land.kick: true
+      homestead.commands.land.leave: true
+      homestead.commands.land.levels: true
+      homestead.commands.land.logs: true
+      homestead.commands.land.mail: true
+      homestead.commands.land.members: true
+      homestead.commands.land.menu: true
+      homestead.commands.land.player: true
+      homestead.commands.land.rate: true
+      homestead.commands.land.rename: true
+      homestead.commands.land.rewards: true
+      homestead.commands.land.set: true
+      homestead.commands.land.setdescription: true
+      homestead.commands.land.setdisplayname: true
+      homestead.commands.land.setmapcolor: true
+      homestead.commands.land.setmapicon: true
+      homestead.commands.land.setmembertax: true
+      homestead.commands.land.setspawn: true
+      homestead.commands.land.settime: true
+      homestead.commands.land.setweather: true
+      homestead.commands.land.storage: true
+      homestead.commands.land.subsetareas: true
+      homestead.commands.land.top: true
+      homestead.commands.land.trust: true
+      homestead.commands.land.unban: true
+      homestead.commands.land.untrust: true
+      homestead.commands.land.visit: true
+      homestead.commands.land.war: true
+      homestead.commands.land.withdraw: true
   homestead.admin.forceunclaim:
     default: op
   homestead.admin.bypass.ban:

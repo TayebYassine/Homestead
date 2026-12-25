@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.database.models;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -9,11 +9,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Represents a rating given by a player to a region. Each player may rate a region once; subsequent
+ * Represents a rating given by a player to a land. Each player may rate a land once; subsequent
  * ratings overwrite the previous one.
  */
-public final class LandRate {
-
+public final class Rate {
     private static final Homestead INSTANCE = Homestead.getInstance();
 
     private final long id;
@@ -25,37 +24,23 @@ public final class LandRate {
     /**
      * Creates a rating from a Bukkit player.
      *
-     * @param landId the region id
-     * @param player the player
-     * @param rate the rate
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param player Player who gives the rating.
+     * @param rate Rating value.
      */
-    public LandRate(long landId, @NotNull OfflinePlayer player, int rate) {
-        this(landId, checkParam(player, "player").getUniqueId(), rate, System.currentTimeMillis());
-    }
-
-    /* Checks that a value is not null and returns it. */
-    private static <T> T checkParam(T value, String name) {
-        if (value == null) {
-            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
-        }
-        return value;
+    public Rate(long landId, @NotNull OfflinePlayer player, int rate) {
+        this(landId, player.getUniqueId(), rate, System.currentTimeMillis());
     }
 
     /**
      * Creates a rating with a generated snowflake ID.
      *
-     * @param landId the region id
-     * @param playerId the player id
-     * @param rate the rate
-     * @param ratedAt the rated at
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param playerId UUID of the player.
+     * @param rate Rating value.
+     * @param ratedAt Rating timestamp in epoch milliseconds.
      */
-    public LandRate(long landId, @NotNull UUID playerId, int rate, long ratedAt) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
+    public Rate(long landId, @NotNull UUID playerId, int rate, long ratedAt) {
         this.id = Homestead.getSnowflake().nextId();
         this.landId = landId;
         this.playerId = playerId;
@@ -66,18 +51,13 @@ public final class LandRate {
     /**
      * Creates a rating from pre-existing data (deserialization).
      *
-     * @param id the id
-     * @param landId the region id
-     * @param playerId the player id
-     * @param rate the rate
-     * @param ratedAt the rated at
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the rate.
+     * @param landId ID of the land.
+     * @param playerId UUID of the player.
+     * @param rate Rating value.
+     * @param ratedAt Rating timestamp in epoch milliseconds.
      */
-    public LandRate(long id, long landId, @NotNull UUID playerId, int rate, long ratedAt) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
+    public Rate(long id, long landId, @NotNull UUID playerId, int rate, long ratedAt) {
         this.id = id;
         this.landId = landId;
         this.playerId = playerId;
@@ -88,25 +68,25 @@ public final class LandRate {
     /**
      * Returns the unique snowflake ID.
      *
-     * @return the unique id
+     * @return Unique snowflake ID.
      */
     public long getUniqueId() {
         return id;
     }
 
     /**
-     * Returns the region ID.
+     * Returns the land ID.
      *
-     * @return the region id
+     * @return Land ID.
      */
     public long getLandId() {
         return landId;
     }
 
     /**
-     * Sets the region ID.
+     * Sets the land ID.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public void setLandId(long landId) {
         this.landId = landId;
@@ -114,29 +94,29 @@ public final class LandRate {
     }
 
     /**
-     * Returns the parent region from the cache.
+     * Returns the parent land from the cache.
      *
-     * @return the region
+     * @return Parent land from the cache.
      */
     public @Nullable Land getLand() {
-        return RegionManager.findRegion(landId);
+        return LandManager.findLand(landId);
     }
 
     /**
-     * Returns the parent region's name safely.
+     * Returns the parent land's name safely.
      *
-     * @return the region name
+     * @return Parent land's name safely.
      */
     public @NotNull String getLandName() {
-        Land region = getLand();
+        Land land = getLand();
 
-        return region == null ? "?" : region.getName();
+        return land == null ? "?" : land.getName();
     }
 
     /**
      * Returns the rating player's UUID.
      *
-     * @return the player id
+     * @return Rating player's UUID.
      */
     public @NotNull UUID getPlayerId() {
         return playerId;
@@ -145,14 +125,9 @@ public final class LandRate {
     /**
      * Sets the rating player's UUID.
      *
-     * @param playerId the player id
-     * @throws IllegalArgumentException if a parameter is null
+     * @param playerId UUID of the player.
      */
     public void setPlayerId(@NotNull UUID playerId) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
         this.playerId = playerId;
         update();
     }
@@ -160,7 +135,7 @@ public final class LandRate {
     /**
      * Returns the rating player as an offline player.
      *
-     * @return the player
+     * @return Rating player as an offline player.
      */
     public @Nullable OfflinePlayer getPlayer() {
         if (INSTANCE == null) return null;
@@ -171,14 +146,9 @@ public final class LandRate {
     /**
      * Sets the rating player.
      *
-     * @param player the player
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player New player.
      */
     public void setPlayer(@NotNull OfflinePlayer player) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
         this.playerId = player.getUniqueId();
         update();
     }
@@ -186,7 +156,7 @@ public final class LandRate {
     /**
      * Returns the rating player's name safely.
      *
-     * @return the player name
+     * @return Rating player's name safely.
      */
     public @NotNull String getPlayerName() {
         OfflinePlayer player = getPlayer();
@@ -197,7 +167,7 @@ public final class LandRate {
     /**
      * Returns the rating value.
      *
-     * @return the rate
+     * @return Rating value.
      */
     public int getRate() {
         return rate;
@@ -206,7 +176,7 @@ public final class LandRate {
     /**
      * Sets the rating value.
      *
-     * @param rate the rate
+     * @param rate Rating value.
      */
     public void setRate(int rate) {
         this.rate = rate;
@@ -216,7 +186,7 @@ public final class LandRate {
     /**
      * Returns the rating timestamp.
      *
-     * @return the rated at
+     * @return Rating timestamp.
      */
     public long getRatedAt() {
         return ratedAt;
@@ -225,7 +195,7 @@ public final class LandRate {
     /**
      * Sets the rating timestamp.
      *
-     * @param ratedAt the rated at
+     * @param ratedAt Rating timestamp in epoch milliseconds.
      */
     public void setRatedAt(long ratedAt) {
         this.ratedAt = ratedAt;
@@ -234,6 +204,6 @@ public final class LandRate {
 
     /* Saves the changes to the cache. */
     private void update() {
-        Homestead.LAND_RATE_CACHE.update(this);
+        Homestead.RATE_CACHE.update(this);
     }
 }

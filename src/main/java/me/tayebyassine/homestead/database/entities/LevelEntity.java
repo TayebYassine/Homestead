@@ -6,7 +6,6 @@ import com.j256.ormlite.table.DatabaseTable;
 /* Database entity for levels. */
 @DatabaseTable(tableName = "levels")
 public final class LevelEntity {
-
     @DatabaseField(id = true, columnName = "id")
     public long id;
 

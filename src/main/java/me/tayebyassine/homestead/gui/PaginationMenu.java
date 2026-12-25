@@ -80,9 +80,9 @@ public class PaginationMenu implements Listener {
     /**
      * Creates a new {@link Builder} for the given menu key and inventory size.
      *
-     * @param menuKey the menu key
-     * @param size the size
-     * @return the result
+     * @param menuKey Identifier of the menu.
+     * @param size Inventory size.
+     * @return New {@link Builder} for the given menu key and inventory size.
      */
     public static Builder builder(String menuKey, int size) {
         return new Builder(menuKey, size);
@@ -91,10 +91,10 @@ public class PaginationMenu implements Listener {
     /**
      * Creates a new {@link Builder} with a placeholder for the menu title.
      *
-     * @param menuKey the menu key
-     * @param titlePlaceholder the title placeholder
-     * @param size the size
-     * @return the result
+     * @param menuKey Identifier of the menu.
+     * @param titlePlaceholder Placeholder values for the title.
+     * @param size Inventory size.
+     * @return New {@link Builder} with a placeholder for the menu title.
      */
     public static Builder builder(String menuKey, Placeholder titlePlaceholder, int size) {
         return new Builder(menuKey, titlePlaceholder, size);
@@ -103,10 +103,10 @@ public class PaginationMenu implements Listener {
     /**
      * Adds an action button to the bottom row of the menu.
      *
-     * @param index the index
-     * @param item the item
-     * @param callback the callback
-     * @return the result
+     * @param index Index to use.
+     * @param item Item to place.
+     * @param callback Callback to invoke.
+     * @return This instance.
      */
     public PaginationMenu addActionButton(int index, ItemStack item, BiConsumer<Player, InventoryClickEvent> callback) {
         int[] validSlots = {size - 6, size - 5, size - 4};
@@ -124,9 +124,9 @@ public class PaginationMenu implements Listener {
     /**
      * Replaces an item in the content list and updates the viewer's inventory if visible.
      *
-     * @param index the index
-     * @param newItem the new item
-     * @return the result
+     * @param index Index to use.
+     * @param newItem New item.
+     * @return This instance.
      */
     public PaginationMenu replaceSlot(int index, ItemStack newItem) {
         if (index < 0 || index >= items.size()) return this;
@@ -146,8 +146,8 @@ public class PaginationMenu implements Listener {
     /**
      * Replaces all items in the menu and refreshes the view if open.
      *
-     * @param newItems the new items
-     * @return the result
+     * @param newItems New items.
+     * @return This instance.
      */
     public PaginationMenu setItems(List<ItemStack> newItems) {
         boolean wasOpen = viewer != null && viewer.getOpenInventory() != null;
@@ -171,7 +171,7 @@ public class PaginationMenu implements Listener {
     /**
      * Opens the menu for the specified player.
      *
-     * @param player the player
+     * @param player Target player.
      */
     public void open(Player player) {
         if (!requirement.getAsBoolean()) {
@@ -208,7 +208,7 @@ public class PaginationMenu implements Listener {
     /**
      * Returns the total number of pages based on the current items.
      *
-     * @return the total pages
+     * @return Total number of pages based on the current items.
      */
     public int getTotalPages() {
         return (int) Math.ceil((double) items.size() / getButtonsPerPage());
@@ -282,7 +282,7 @@ public class PaginationMenu implements Listener {
     /**
      * Handles inventory click events, routing to page navigation, action buttons, or content callbacks.
      *
-     * @param event the event
+     * @param event Event to handle.
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
@@ -380,7 +380,7 @@ public class PaginationMenu implements Listener {
     /**
      * Cleans up the menu when the inventory is closed, unless a page transition is in progress.
      *
-     * @param event the event
+     * @param event Event to handle.
      */
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onInventoryClose(InventoryCloseEvent event) {
@@ -432,8 +432,8 @@ public class PaginationMenu implements Listener {
         /**
          * Set a condition that is checked when the menu opens and again on every click.
          *
-         * @param requirement the requirement
-         * @return the result
+         * @param requirement Condition to check.
+         * @return Updated builder.
          */
         public Builder requires(BooleanSupplier requirement) {
             this.requirement = requirement;
@@ -443,8 +443,8 @@ public class PaginationMenu implements Listener {
         /**
          * Sets the item displayed for the next-page button.
          *
-         * @param item the item
-         * @return the result
+         * @param item Item to place.
+         * @return Updated builder.
          */
         public Builder nextPageItem(ItemStack item) {
             this.nextPageItem = item;
@@ -454,8 +454,8 @@ public class PaginationMenu implements Listener {
         /**
          * Sets the item displayed for the previous-page button.
          *
-         * @param item the item
-         * @return the result
+         * @param item Item to place.
+         * @return Updated builder.
          */
         public Builder prevPageItem(ItemStack item) {
             this.prevPageItem = item;
@@ -465,8 +465,8 @@ public class PaginationMenu implements Listener {
         /**
          * Sets the items to display across all pages.
          *
-         * @param items the items
-         * @return the result
+         * @param items Items to process.
+         * @return Updated builder.
          */
         public Builder items(List<ItemStack> items) {
             this.items = items != null ? new ArrayList<>(items) : new ArrayList<>();
@@ -476,8 +476,8 @@ public class PaginationMenu implements Listener {
         /**
          * Sets the callback invoked when the go-back button (slot 0) is clicked.
          *
-         * @param callback the callback
-         * @return the result
+         * @param callback Callback to invoke.
+         * @return Updated builder.
          */
         public Builder goBack(BiConsumer<Player, InventoryClickEvent> callback) {
             this.goBackCallback = callback;
@@ -487,8 +487,8 @@ public class PaginationMenu implements Listener {
         /**
          * Sets the callback invoked when a content item is clicked.
          *
-         * @param callback the callback
-         * @return the result
+         * @param callback Callback to invoke.
+         * @return Updated builder.
          */
         public Builder onClick(BiConsumer<Player, ClickContext> callback) {
             this.clickCallback = callback;
@@ -498,8 +498,8 @@ public class PaginationMenu implements Listener {
         /**
          * Sets the number of items displayed per page.
          *
-         * @param n the n
-         * @return the result
+         * @param n Number of items per page.
+         * @return Updated builder.
          */
         public Builder itemsPerPage(int n) {
             this.itemsPerPage = n;
@@ -509,8 +509,8 @@ public class PaginationMenu implements Listener {
         /**
          * Sets a handler invoked after the inventory is created, before it is shown.
          *
-         * @param handler the handler
-         * @return the result
+         * @param handler Handler to invoke.
+         * @return Updated builder.
          */
         public Builder onOpen(Consumer<Inventory> handler) {
             this.openHandler = handler;
@@ -520,8 +520,8 @@ public class PaginationMenu implements Listener {
         /**
          * Fills empty header and footer slots with the given filler item.
          *
-         * @param filler the filler
-         * @return the result
+         * @param filler Filler item.
+         * @return Empty header and footer slots with the given filler item.
          */
         public Builder fillEmptySlots(ItemStack filler) {
             this.filler = filler;
@@ -531,7 +531,7 @@ public class PaginationMenu implements Listener {
         /**
          * Fills empty header and footer slots with the default empty-slot item.
          *
-         * @return the result
+         * @return Empty header and footer slots with the default empty-slot item.
          */
         public Builder fillEmptySlots() {
             return fillEmptySlots(MenuButtons.getEmptySlot());
@@ -540,10 +540,10 @@ public class PaginationMenu implements Listener {
         /**
          * Adds an action button to the bottom row of the menu.
          *
-         * @param index the index
-         * @param item the item
-         * @param callback the callback
-         * @return the result
+         * @param index Index to use.
+         * @param item Item to place.
+         * @param callback Callback to invoke.
+         * @return Newly added builder.
          */
         public Builder actionButton(int index, ItemStack item, BiConsumer<Player, InventoryClickEvent> callback) {
             int[] validSlots = {size - 6, size - 5, size - 4};
@@ -561,7 +561,7 @@ public class PaginationMenu implements Listener {
         /**
          * Builds the {@link PaginationMenu}.
          *
-         * @return the result
+         * @return Newly built {@link PaginationMenu}.
          */
         public PaginationMenu build() {
             if (nextPageItem == null || prevPageItem == null) {
@@ -574,10 +574,10 @@ public class PaginationMenu implements Listener {
     /**
      * Context passed to content click callbacks.
      *
-     * @param event the event
-     * @param index the index
-     * @param items the items
-     * @param instance the instance
+     * @param event Event to handle.
+     * @param index Index to use.
+     * @param items Items to process.
+     * @param instance Instance to use.
      */
     public record ClickContext(InventoryClickEvent event, int index, List<ItemStack> items, PaginationMenu instance) {
     }

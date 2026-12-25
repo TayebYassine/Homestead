@@ -7,9 +7,9 @@ import me.tayebyassine.homestead.flags.FlagCalculator;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.OfflinePlayer;
@@ -20,8 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Admin sub-command ({@code /hsadmin overrideflag}) that applies a flag state across every region,
- * ignoring the regular per-region permission checks.
+ * Admin sub-command ({@code /hsadmin overrideflag}) that applies a flag state across every land,
+ * ignoring the regular per-land permission checks.
  */
 public final class OverrideFlagSubCmd extends SubCommandBuilder {
 
@@ -73,8 +73,8 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
 
         String stateInput = args.length > 3 ? args[3] : null;
 
-        for (Land region : RegionManager.getAll()) {
-            LandMember member = MemberManager.getMemberOfRegion(region, target);
+        for (Land land : LandManager.getAll()) {
+            Member member = MemberManager.getMemberOfLand(land, target);
 
             if (member == null) {
                 continue;
@@ -88,7 +88,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
                     : FlagCalculator.removeFlag(flags, flag));
 
             Messages.send(sender, "commands.op_overrideflag.4",
-                    args[2], Formatter.getFlagState(targetState), targetName, region.getName());
+                    args[2], Formatter.getFlagState(targetState), targetName, land.getName());
         }
 
         Messages.send(sender, "commands.op_overrideflag.3");
@@ -108,16 +108,16 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
 
         String stateInput = args.length > 2 ? args[2] : null;
 
-        for (Land region : RegionManager.getAll()) {
-            long flags = region.getPlayerFlags();
+        for (Land land : LandManager.getAll()) {
+            long flags = land.getPlayerFlags();
             boolean targetState = resolveTargetState(FlagCalculator.isFlagSet(flags, flag), stateInput);
 
-            region.setPlayerFlags(targetState
+            land.setPlayerFlags(targetState
                     ? FlagCalculator.addFlag(flags, flag)
                     : FlagCalculator.removeFlag(flags, flag));
 
             Messages.send(sender, "commands.op_overrideflag.5",
-                    args[1], Formatter.getFlagState(targetState), region.getName());
+                    args[1], Formatter.getFlagState(targetState), land.getName());
         }
 
         Messages.send(sender, "commands.op_overrideflag.3");
@@ -140,16 +140,16 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
         long flag = WorldFlag.parse(flagInput);
         String stateInput = args.length > 2 ? args[2] : null;
 
-        for (Land region : RegionManager.getAll()) {
-            long flags = region.getWorldFlags();
+        for (Land land : LandManager.getAll()) {
+            long flags = land.getWorldFlags();
             boolean targetState = resolveTargetState(FlagCalculator.isFlagSet(flags, flag), stateInput);
 
-            region.setWorldFlags(targetState
+            land.setWorldFlags(targetState
                     ? FlagCalculator.addFlag(flags, flag)
                     : FlagCalculator.removeFlag(flags, flag));
 
             Messages.send(sender, "commands.op_overrideflag.6",
-                    flagInput, Formatter.getFlagState(targetState), region.getName());
+                    flagInput, Formatter.getFlagState(targetState), land.getName());
         }
 
         Messages.send(sender, "commands.op_overrideflag.3");
@@ -209,8 +209,8 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
     private List<String> getAllMemberNames() {
         List<String> names = new ArrayList<>();
 
-        for (Land region : RegionManager.getAll()) {
-            for (LandMember member : MemberManager.getMembersOfRegion(region)) {
+        for (Land land : LandManager.getAll()) {
+            for (Member member : MemberManager.getMembersOfLand(land)) {
                 OfflinePlayer bukkitMember = member.getPlayer();
                 if (bukkitMember != null) {
                     names.add(bukkitMember.getName());

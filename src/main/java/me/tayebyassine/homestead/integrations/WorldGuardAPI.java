@@ -10,15 +10,15 @@ import org.bukkit.Location;
 
 /* Integration with WorldGuard. */
 public final class WorldGuardAPI {
-    /* Checks whether the chunk is inside a WorldGuard region. */
-    public static boolean isChunkInRegion(Chunk chunk) {
+    /* Checks whether the chunk is inside a WorldGuard land. */
+    public static boolean isChunkInLand(Chunk chunk) {
         if (!isAvailable()) {
             Logger.debug(Logger.PredefinedMessage.WORLDGUARD_PLUGIN_NOT_FOUND);
             return false;
         }
 
         try {
-            RegionContainer regionContainer = getInstance().getPlatform().getRegionContainer();
+            RegionContainer landContainer = getInstance().getPlatform().getRegionContainer();
 
             com.sk89q.worldedit.world.World worldEditWorld = BukkitAdapter.adapt(chunk.getWorld());
 
@@ -26,8 +26,8 @@ public final class WorldGuardAPI {
                 return false;
             }
 
-            RegionManager regionManager = regionContainer.get(worldEditWorld);
-            if (regionManager == null) {
+            RegionManager landManager = landContainer.get(worldEditWorld);
+            if (landManager == null) {
                 return false;
             }
 
@@ -39,9 +39,9 @@ public final class WorldGuardAPI {
                     Location location = new Location(chunk.getWorld(), x, 64, z);
                     com.sk89q.worldedit.math.BlockVector3 blockVector = BukkitAdapter.asBlockVector(location);
 
-                    ApplicableRegionSet regionSet = regionManager.getApplicableRegions(blockVector);
+                    ApplicableRegionSet landSet = landManager.getApplicableRegions(blockVector);
 
-                    if (regionSet.size() > 0) {
+                    if (landSet.size() > 0) {
                         return true;
                     }
                 }

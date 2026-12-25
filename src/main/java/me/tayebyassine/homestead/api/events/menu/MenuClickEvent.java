@@ -26,18 +26,6 @@ public class MenuClickEvent extends APIEvent implements Cancellable {
     /* Creates the menu click event. */
     public MenuClickEvent(@NotNull Player player, @NotNull String menuKey, int slot,
                           @NotNull ClickType clickType, @Nullable ItemStack clickedItem, boolean hasCallback) {
-                              if (player == null) {
-                                  throw new IllegalArgumentException("Parameter 'player' must not be null.");
-                              }
-
-                              if (menuKey == null) {
-                                  throw new IllegalArgumentException("Parameter 'menuKey' must not be null.");
-                              }
-
-                              if (clickType == null) {
-                                  throw new IllegalArgumentException("Parameter 'clickType' must not be null.");
-                              }
-
         this.player = player;
         this.menuKey = menuKey;
         this.slot = slot;

@@ -4,13 +4,13 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.rent.RentConfigMenu;
-import me.tayebyassine.homestead.managers.SubAreaManager;
+import me.tayebyassine.homestead.managers.SubsetAreaManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.resources.files.LandsFile;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -19,16 +19,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs rent}) that configures renting for the current region or a specific
- * sub-area.
+ * Sub-command ({@code /hs rent}) that configures renting for the current land or a specific
+ * subset-area.
  */
 public final class RentSubCmd extends SubCommandBuilder {
 
     /* Creates the rent subcommand. */
     public RentSubCmd() {
         super("rent");
-        setRegionPermission();
-        setUsage("/hs rent [subarea-name]");
+        setLandPermission();
+        setUsage("/hs rent [subsetarea-name]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -40,14 +40,14 @@ public final class RentSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.rent.0");
             return true;
         }
 
-        if (!region.isOwner(player)) {
+        if (!land.isOwner(player)) {
             Messages.send(player, "commands.rent.15");
             return true;
         }
@@ -57,25 +57,25 @@ public final class RentSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!Resources.<RegionsFile>get(ResourceType.Regions).isRentingEnabled()) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands).isRentingEnabled()) {
             Messages.send(player, "commands.rent.1");
             return true;
         }
 
         if (args.length == 0) {
-            new RentConfigMenu(player, region, null);
+            new RentConfigMenu(player, land, null);
             return true;
         }
 
-        String subAreaName = args[0];
-        SubsetArea subArea = SubAreaManager.findSubArea(region.getUniqueId(), subAreaName);
+        String subsetAreaName = args[0];
+        SubsetArea subsetArea = SubsetAreaManager.findSubsetArea(land.getUniqueId(), subsetAreaName);
 
-        if (subArea == null) {
-            Messages.send(player, "commands.rent.2", subAreaName);
+        if (subsetArea == null) {
+            Messages.send(player, "commands.rent.2", subsetAreaName);
             return true;
         }
 
-        new RentConfigMenu(player, region, subArea);
+        new RentConfigMenu(player, land, subsetArea);
         return true;
     }
 
@@ -90,9 +90,9 @@ public final class RentSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            Land region = TargetRegionSession.getLand(player);
-            if (region != null) {
-                suggestions.addAll(SubAreaManager.getSubAreasOfRegion(region).stream().map(SubsetArea::getName).toList());
+            Land land = TargetLandSession.getLand(player);
+            if (land != null) {
+                suggestions.addAll(SubsetAreaManager.getSubsetAreasOfLand(land).stream().map(SubsetArea::getName).toList());
             }
         }
 

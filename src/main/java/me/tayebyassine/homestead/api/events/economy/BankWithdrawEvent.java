@@ -6,20 +6,16 @@ import org.jetbrains.annotations.NotNull;
 
 
 /**
- * Fired when money is withdrawn from a region's bank.
+ * Fired when money is withdrawn from a land's bank.
  */
 public class BankWithdrawEvent extends me.tayebyassine.homestead.api.events.APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Land region;
+    private final Land land;
     private final double amount;
 
     /* Creates the bank withdraw event. */
-    public BankWithdrawEvent(@NotNull Land region, double amount) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        this.region = region;
+    public BankWithdrawEvent(@NotNull Land land, double amount) {
+        this.land = land;
         this.amount = amount;
     }
 
@@ -28,9 +24,9 @@ public class BankWithdrawEvent extends me.tayebyassine.homestead.api.events.APIE
         return HANDLERS;
     }
 
-    /* Returns the region. */
+    /* Returns the land. */
     public @NotNull Land getLand() {
-        return region;
+        return land;
     }
 
     /* Returns the amount. */

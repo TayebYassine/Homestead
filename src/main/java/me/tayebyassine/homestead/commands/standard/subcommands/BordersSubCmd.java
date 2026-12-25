@@ -5,7 +5,7 @@ import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -14,14 +14,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs borders}) that toggles the visual display of region chunk borders.
+ * Sub-command ({@code /hs borders}) that toggles the visual display of land chunk borders.
  */
 public final class BordersSubCmd extends SubCommandBuilder {
 
     /* Creates the borders subcommand. */
     public BordersSubCmd() {
         super("borders");
-        setRegionPermission();
+        setLandPermission();
         setUsage("/hs borders (stop)");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -34,7 +34,7 @@ public final class BordersSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        if (!Resources.<RegionsFile>get(ResourceType.Regions).isBordersEnabled()) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled()) {
             Messages.send(player, "commands.borders.0");
             return true;
         }

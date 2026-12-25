@@ -1,11 +1,12 @@
 package me.tayebyassine.homestead;
 
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandChunk;
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Chunk;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.database.models.LandMember.LinkageType;
+import me.tayebyassine.homestead.database.models.Member.LinkageType;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -16,14 +17,18 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.function.Executable;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 /**
  * A row of chunks, west to east: the owner's land, his second land, the neighbour's land, a claim
- * whose region is missing, and two unclaimed chunks. Blocks are found by their coordinates.
+ * whose land is missing, and two unclaimed chunks. Blocks are found by their coordinates.
  */
 abstract class LandFixture {
 
@@ -32,7 +37,7 @@ abstract class LandFixture {
     static final int Y = 70;
 
     World world;
-    Land region;
+    Land land;
     Land second;
     Land neighbour;
     Player owner;
@@ -40,7 +45,7 @@ abstract class LandFixture {
     Player visitor;
     Player stranger;
     Player op;
-    private final Map<Integer, Chunk> chunks = new HashMap<>();
+    private final Map<Integer, org.bukkit.Chunk> chunks = new HashMap<>();
     private final Map<List<Integer>, Block> blocks = new HashMap<>();
     MockedStatic<Messages> messages;
 
@@ -67,13 +72,13 @@ abstract class LandFixture {
         stranger = player("stranger", 4);
         op = player("op", 5);
         Mockito.when(op.isOp()).thenReturn(true);
-        region = region(10, owner, OWN);
-        second = region(11, owner, SECOND);
-        neighbour = region(12, stranger, NEIGHBOUR);
+        land = land(10, owner, OWN);
+        second = land(11, owner, SECOND);
+        neighbour = land(12, stranger, NEIGHBOUR);
         claim(13, LOST);
         member(friend, 10);
         member(visitor, 10);
-        allow(region);
+        allow(land);
         allow(second);
         allow(neighbour);
         flags(friend, PlayerFlag.values());
@@ -85,24 +90,24 @@ abstract class LandFixture {
         messages.close();
     }
 
-    private Land region(long id, Player owner, int chunk) {
-        Land region = new Land(id, "land" + id, owner.getUniqueId(), 1);
-        region.setPlayerFlags(0);
-        Homestead.LAND_CACHE.putOrUpdate(region);
+    private Land land(long id, Player owner, int chunk) {
+        Land land = new Land(id, "land" + id, owner.getUniqueId(), 1);
+        land.setPlayerFlags(0);
+        Homestead.LAND_CACHE.putOrUpdate(land);
         claim(id, chunk);
-        return region;
+        return land;
     }
 
     private void claim(long id, int chunk) {
-        LandChunk data = new LandChunk(id + 100, id, WORLD, chunk, 0, 1, false);
-        Homestead.LAND_CHUNK_CACHE.putOrUpdate(data);
+        Chunk data = new Chunk(id + 100, id, WORLD, chunk, 0, 1, false);
+        Homestead.CHUNK_CACHE.putOrUpdate(data);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
     }
 
-    LandMember member(Player player, long landId) {
-        LandMember member = new LandMember(landId * 1000 + player.getUniqueId().getLeastSignificantBits(),
+    Member member(Player player, long landId) {
+        Member member = new Member(landId * 1000 + player.getUniqueId().getLeastSignificantBits(),
                 player.getUniqueId(), LinkageType.LAND, landId, 0, 0, 0, 1);
-        Homestead.LAND_MEMBER_CACHE.putOrUpdate(member);
+        Homestead.MEMBER_CACHE.putOrUpdate(member);
         return member;
     }
 
@@ -110,14 +115,14 @@ abstract class LandFixture {
     void flags(Player player, PlayerFlag... flags) {
         long mask = 0;
         for (PlayerFlag flag : flags) mask |= flag.getBitmask();
-        me.tayebyassine.homestead.managers.MemberManager.getMemberOfRegion(10, player).setPlayerFlags(mask);
+        me.tayebyassine.homestead.managers.MemberManager.getMemberOfLand(10, player).setPlayerFlags(mask);
     }
 
-    /** The world flags of a region, and nothing else. */
-    static void allow(Land region, WorldFlag... flags) {
+    /** The world flags of a land, and nothing else. */
+    static void allow(Land land, WorldFlag... flags) {
         long mask = 0;
         for (WorldFlag flag : flags) mask |= flag.getBitmask();
-        region.setWorldFlags(mask);
+        land.setWorldFlags(mask);
     }
 
     Player player(String name, int id) {
@@ -133,9 +138,9 @@ abstract class LandFixture {
         return player;
     }
 
-    Chunk chunk(int x) {
+    org.bukkit.Chunk chunk(int x) {
         return chunks.computeIfAbsent(x, key -> {
-            Chunk chunk = Mockito.mock(Chunk.class);
+            org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class);
             Mockito.when(chunk.getWorld()).thenReturn(world);
             Mockito.when(chunk.getX()).thenReturn(x);
             return chunk;
@@ -202,5 +207,12 @@ abstract class LandFixture {
         }).when(event).setCancelled(Mockito.anyBoolean());
         Mockito.when(event.isCancelled()).thenAnswer(call -> cancelled[0]);
         return event;
+    }
+
+    /** Runs a chunk operation and checks why it failed. */
+    static ChunkException assertChunkError(ChunkException.Reason reason, Executable operation) {
+        ChunkException error = assertThrows(ChunkException.class, operation);
+        assertEquals(reason, error.getReason());
+        return error;
     }
 }

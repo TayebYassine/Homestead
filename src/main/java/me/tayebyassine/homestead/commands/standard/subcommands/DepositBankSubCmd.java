@@ -8,7 +8,7 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.NumberUtils;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -24,14 +24,14 @@ import java.util.List;
 
 /**
  * Sub-command ({@code /hs deposit}) that deposits money from the player's balance into the current
- * region's bank.
+ * land's bank.
  */
 public final class DepositBankSubCmd extends SubCommandBuilder {
 
     /* Creates the deposit bank subcommand. */
     public DepositBankSubCmd() {
         super("deposit");
-        setRegionPermission("homestead.actions.regions.deposit_bank");
+        setLandPermission("homestead.actions.lands.deposit_bank");
         setUsage("/hs deposit [amount/all]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -57,19 +57,19 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.deposit.2");
             return true;
         }
 
-        if (WarManager.isRegionInWar(region)) {
+        if (WarManager.isLandInWar(land)) {
             Messages.send(player, "commands.deposit.3");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.DEPOSIT_MONEY, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.DEPOSIT_MONEY, true)) {
             return true;
         }
 
@@ -94,9 +94,9 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        double limit = Limits.getRegionLimit(region, Limits.LimitType.MAX_BANK_DEPOSIT);
+        double limit = Limits.getLandLimit(land, Limits.LimitType.MAX_BANK_DEPOSIT);
 
-        if ((amount + region.getBank()) >= limit) {
+        if ((amount + land.getBank()) >= limit) {
             Messages.send(player, "commands.deposit.8");
             return true;
         }
@@ -106,16 +106,16 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        // Another player filled the bank, or the region is being deleted.
-        if (!region.addToBank(amount, limit)) {
+        // Another player filled the bank, or the land is being deleted.
+        if (!land.addToBank(amount, limit)) {
             OwedMoney.pay(player.getUniqueId(), amount);
             Messages.send(player, "commands.deposit.8");
             return true;
         }
 
-        Messages.send(player, "commands.deposit.9", Formatter.getBalance(amount), region.getName());
+        Messages.send(player, "commands.deposit.9", Formatter.getBalance(amount), land.getName());
 
-        Homestead.callEvent(new BankDepositEvent(region, amount));
+        Homestead.callEvent(new BankDepositEvent(land, amount));
 
         return true;
     }

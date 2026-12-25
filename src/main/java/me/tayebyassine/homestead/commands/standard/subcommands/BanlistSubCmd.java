@@ -5,13 +5,13 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.member.BannedPlayersMenu;
 import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs banlist}) that shows the banned players of the current region, optionally as
+ * Sub-command ({@code /hs banlist}) that shows the banned players of the current land, optionally as
  * a GUI ({@code /hs banlist gui}).
  */
 public final class BanlistSubCmd extends SubCommandBuilder {
@@ -19,7 +19,7 @@ public final class BanlistSubCmd extends SubCommandBuilder {
     /* Creates the banlist subcommand. */
     public BanlistSubCmd() {
         super("banlist");
-        setRegionPermission();
+        setLandPermission();
         setUsage("/hs banlist");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -32,19 +32,19 @@ public final class BanlistSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.banlist.0");
             return true;
         }
 
         if (args.length == 1 && args[0].equals("gui")) {
-            new BannedPlayersMenu(player, region);
+            new BannedPlayersMenu(player, land);
             return true;
         }
 
-        Messages.send(player, "commands.banlist.1", region.getName(), BanManager.getBanCount(region));
+        Messages.send(player, "commands.banlist.1", land.getName(), BanManager.getBanCount(land));
 
         return true;
     }

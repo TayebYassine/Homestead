@@ -16,28 +16,16 @@ import org.jetbrains.annotations.Nullable;
  */
 public class RentEndEvent extends APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Land region;
-    private final SubsetArea subArea;
+    private final Land land;
+    private final SubsetArea subsetArea;
     private final OfflinePlayer renter;
     private final SeRent rent;
     private boolean cancelled = false;
 
     /* Creates the rent end event. */
-    public RentEndEvent(@NotNull Land region, @Nullable SubsetArea subArea, @NotNull OfflinePlayer renter, @NotNull SeRent rent) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        if (renter == null) {
-            throw new IllegalArgumentException("Parameter 'renter' must not be null.");
-        }
-
-        if (rent == null) {
-            throw new IllegalArgumentException("Parameter 'rent' must not be null.");
-        }
-
-        this.region = region;
-        this.subArea = subArea;
+    public RentEndEvent(@NotNull Land land, @Nullable SubsetArea subsetArea, @NotNull OfflinePlayer renter, @NotNull SeRent rent) {
+        this.land = land;
+        this.subsetArea = subsetArea;
         this.renter = renter;
         this.rent = rent;
     }
@@ -47,14 +35,14 @@ public class RentEndEvent extends APIEvent implements Cancellable {
         return HANDLERS;
     }
 
-    /* Returns the region. */
+    /* Returns the land. */
     public @NotNull Land getLand() {
-        return region;
+        return land;
     }
 
-    /* Returns the sub area. */
+    /* Returns the subset area. */
     public @Nullable SubsetArea getSubsetArea() {
-        return subArea;
+        return subsetArea;
     }
 
     /* Returns the renter. */

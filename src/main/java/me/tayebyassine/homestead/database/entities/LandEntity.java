@@ -7,7 +7,6 @@ import com.j256.ormlite.table.DatabaseTable;
 /* Database entity for lands. */
 @DatabaseTable(tableName = "lands")
 public final class LandEntity {
-
     @DatabaseField(id = true, columnName = "id")
     public long id;
 

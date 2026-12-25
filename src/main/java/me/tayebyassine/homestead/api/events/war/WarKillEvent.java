@@ -13,37 +13,17 @@ import org.jetbrains.annotations.NotNull;
 public class WarKillEvent extends APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
     private final War war;
-    private final Land killerRegion;
-    private final Land victimRegion;
+    private final Land killerLand;
+    private final Land victimLand;
     private final OfflinePlayer killer;
     private final OfflinePlayer victim;
 
     /* Creates the war kill event. */
-    public WarKillEvent(@NotNull War war, @NotNull Land killerRegion, @NotNull Land victimRegion,
+    public WarKillEvent(@NotNull War war, @NotNull Land killerLand, @NotNull Land victimLand,
                         @NotNull OfflinePlayer killer, @NotNull OfflinePlayer victim) {
-                            if (war == null) {
-                                throw new IllegalArgumentException("Parameter 'war' must not be null.");
-                            }
-
-                            if (killerRegion == null) {
-                                throw new IllegalArgumentException("Parameter 'killerRegion' must not be null.");
-                            }
-
-                            if (victimRegion == null) {
-                                throw new IllegalArgumentException("Parameter 'victimRegion' must not be null.");
-                            }
-
-                            if (killer == null) {
-                                throw new IllegalArgumentException("Parameter 'killer' must not be null.");
-                            }
-
-                            if (victim == null) {
-                                throw new IllegalArgumentException("Parameter 'victim' must not be null.");
-                            }
-
         this.war = war;
-        this.killerRegion = killerRegion;
-        this.victimRegion = victimRegion;
+        this.killerLand = killerLand;
+        this.victimLand = victimLand;
         this.killer = killer;
         this.victim = victim;
     }
@@ -58,14 +38,14 @@ public class WarKillEvent extends APIEvent {
         return war;
     }
 
-    /* Returns the killer region. */
-    public @NotNull Land getKillerRegion() {
-        return killerRegion;
+    /* Returns the killer land. */
+    public @NotNull Land getKillerLand() {
+        return killerLand;
     }
 
-    /* Returns the victim region. */
-    public @NotNull Land getVictimRegion() {
-        return victimRegion;
+    /* Returns the victim land. */
+    public @NotNull Land getVictimLand() {
+        return victimLand;
     }
 
     /* Returns the killer. */

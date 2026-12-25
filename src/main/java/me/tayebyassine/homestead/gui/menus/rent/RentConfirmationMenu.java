@@ -4,8 +4,8 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.rent.RentStartEvent;
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
-import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.managers.SubAreaManager;
+import me.tayebyassine.homestead.managers.LandManager;
+import me.tayebyassine.homestead.managers.SubsetAreaManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
@@ -27,39 +27,39 @@ public final class RentConfirmationMenu {
     private static final String MENU_KEY = "rent_confirmation";
 
     /* Creates the rent confirmation menu. */
-    public RentConfirmationMenu(Player player, Land region, SubsetArea subArea, SeRent rentOffer) {
+    public RentConfirmationMenu(Player player, Land land, SubsetArea subsetArea, SeRent rentOffer) {
         Placeholder placeholder = new Placeholder()
-                .add("{region}", region.getName())
-                .add("{subarea}", subArea != null ? subArea.getName() : Formatter.getNA())
+                .add("{land}", land.getName())
+                .add("{subsetarea}", subsetArea != null ? subsetArea.getName() : Formatter.getNA())
                 .add("{rent-price}", Formatter.getBalance(rentOffer.getPrice()))
                 .add("{rent-duration}", Formatter.getDuration(rentOffer.getDuration()))
                 .add("{rent-deposit}", rentOffer.getSecurityDeposit() > 0 ? Formatter.getBalance(rentOffer.getSecurityDeposit()) : Formatter.getNone())
                 .add("{rent-total}", Formatter.getBalance(rentOffer.getPrice() + rentOffer.getSecurityDeposit()))
                 .add("{player-balance}", Formatter.getBalance(PlayerBank.get(player)));
 
-        Menu.builder(MENU_KEY, new Placeholder().add("{region-or-subarea}", subArea != null ? subArea.getName() : region.getName()), 9 * 3)
+        Menu.builder(MENU_KEY, new Placeholder().add("{land-or-subsetarea}", subsetArea != null ? subsetArea.getName() : land.getName()), 9 * 3)
                 .item(13, MenuButtons.getButton(MENU_KEY, 0, placeholder))
-                .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleAccept(player, region, subArea, rentOffer))
-                .button(15, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleDeny(player, region, subArea))
+                .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleAccept(player, land, subsetArea, rentOffer))
+                .button(15, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleDeny(player, land, subsetArea))
                 .fillEmptySlots()
                 .build()
                 .open(player);
     }
 
     /* Handles the accept action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleAccept(Player player, Land region, SubsetArea subArea, SeRent rentOffer) {
+    private static BiConsumer<Player, InventoryClickEvent> handleAccept(Player player, Land land, SubsetArea subsetArea, SeRent rentOffer) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 
-            if (subArea != null) {
-                SeRent currentRent = subArea.getRent();
+            if (subsetArea != null) {
+                SeRent currentRent = subsetArea.getRent();
                 if (currentRent.hasRenter()) {
                     Messages.send(player, "commands.rent.13");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
             } else {
-                SeRent currentRent = region.getRent();
+                SeRent currentRent = land.getRent();
                 if (currentRent.hasRenter()) {
                     Messages.send(player, "commands.rent.13");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
@@ -88,26 +88,26 @@ public final class RentConfirmationMenu {
                     price
             );
 
-            RentStartEvent startEvent = new RentStartEvent(region, subArea, player, newRent);
+            RentStartEvent startEvent = new RentStartEvent(land, subsetArea, player, newRent);
             Homestead.callEvent(startEvent);
             if (startEvent.isCancelled()) return;
 
             // Nobody ends the rent before it is paid.
-            synchronized (subArea != null ? subArea : region) {
+            synchronized (subsetArea != null ? subsetArea : land) {
                 // Another player rented it, or it was deleted.
-                if (RegionManager.findRegion(region.getUniqueId()) == null
-                        || (subArea != null && SubAreaManager.findSubArea(subArea.getUniqueId()) == null)
-                        || !(subArea != null ? subArea.startRent(newRent) : region.startRent(newRent))) {
+                if (LandManager.findLand(land.getUniqueId()) == null
+                        || (subsetArea != null && SubsetAreaManager.findSubsetArea(subsetArea.getUniqueId()) == null)
+                        || !(subsetArea != null ? subsetArea.startRent(newRent) : land.startRent(newRent))) {
                     Messages.send(player, "commands.rent.13");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
 
                 if (!PlayerBank.withdraw(player, totalCost)) {
-                    if (subArea != null) {
-                        subArea.setRent(rentOffer);
+                    if (subsetArea != null) {
+                        subsetArea.setRent(rentOffer);
                     } else {
-                        region.setRent(rentOffer);
+                        land.setRent(rentOffer);
                     }
 
                     Messages.send(player, "signs.4");
@@ -116,9 +116,9 @@ public final class RentConfirmationMenu {
                 }
             }
 
-            OwedMoney.pay(region.getOwnerId(), price);
+            OwedMoney.pay(land.getOwnerId(), price);
 
-            if (subArea != null) {
+            if (subsetArea != null) {
                 Messages.send(player, "signs.9", untilAt > 0 ? Formatter.getRemainingTime(untilAt) : Formatter.getNever());
             } else {
                 Messages.send(player, "signs.8", untilAt > 0 ? Formatter.getRemainingTime(untilAt) : Formatter.getNever());
@@ -131,7 +131,7 @@ public final class RentConfirmationMenu {
     }
 
     /* Handles the deny action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleDeny(Player player, Land region, SubsetArea subArea) {
+    private static BiConsumer<Player, InventoryClickEvent> handleDeny(Player player, Land land, SubsetArea subsetArea) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 

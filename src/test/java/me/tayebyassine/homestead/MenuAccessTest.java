@@ -10,9 +10,9 @@ import me.tayebyassine.homestead.gui.helpers.ButtonData;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.gui.menus.flag.*;
 import me.tayebyassine.homestead.gui.menus.member.*;
-import me.tayebyassine.homestead.gui.menus.region.*;
+import me.tayebyassine.homestead.gui.menus.land.*;
 import me.tayebyassine.homestead.gui.menus.rent.RentConfigMenu;
-import me.tayebyassine.homestead.gui.menus.subarea.*;
+import me.tayebyassine.homestead.gui.menus.subsetarea.*;
 import me.tayebyassine.homestead.managers.*;
 import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
@@ -20,7 +20,7 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.*;
 import me.tayebyassine.homestead.sessions.PlayerInputSession;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -28,7 +28,6 @@ import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -47,7 +46,7 @@ import java.util.function.BiConsumer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Every region menu and every question in the chat, with the real menu classes. */
+/** Every land menu and every question in the chat, with the real menu classes. */
 class MenuAccessTest {
 
     private static final UUID WORLD = new UUID(0, 99);
@@ -57,10 +56,10 @@ class MenuAccessTest {
     private org.mockito.MockedConstruction<ItemStack> items;
     private Player owner;
     private Player member;
-    private Land region;
-    private LandMember row;
-    private LandMember areaRow;
-    private SubsetArea subArea;
+    private Land land;
+    private Member row;
+    private Member areaRow;
+    private SubsetArea subsetArea;
     private Inventory inventory;
 
     private Player player(int id) {
@@ -131,16 +130,16 @@ class MenuAccessTest {
 
         owner = player(1);
         member = player(2);
-        region = new Land(10, "a", owner.getUniqueId(), 1);
-        region.setRent(new SeRent());
-        Homestead.LAND_CACHE.putOrUpdate(region);
-        row = new LandMember(11, member.getUniqueId(), LandMember.LinkageType.LAND, 10, 0, ALL, 0, 1);
-        Homestead.LAND_MEMBER_CACHE.putOrUpdate(row);
-        subArea = new SubsetArea(12, 10, "s", WORLD, Mockito.mock(SeBlock.class), Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
-        Homestead.SUBSET_AREA_CACHE.putOrUpdate(subArea);
-        areaRow = new LandMember(13, member.getUniqueId(), LandMember.LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1);
-        Homestead.LAND_MEMBER_CACHE.putOrUpdate(areaRow);
-        TargetRegionSession.SESSIONS.clear();
+        land = new Land(10, "a", owner.getUniqueId(), 1);
+        land.setRent(new SeRent());
+        Homestead.LAND_CACHE.putOrUpdate(land);
+        row = new Member(11, member.getUniqueId(), Member.LinkageType.LAND, 10, 0, ALL, 0, 1);
+        Homestead.MEMBER_CACHE.putOrUpdate(row);
+        subsetArea = new SubsetArea(12, 10, "s", WORLD, Mockito.mock(SeBlock.class), Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
+        Homestead.SUBSET_AREA_CACHE.putOrUpdate(subsetArea);
+        areaRow = new Member(13, member.getUniqueId(), Member.LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1);
+        Homestead.MEMBER_CACHE.putOrUpdate(areaRow);
+        TargetLandSession.SESSIONS.clear();
         PlayerInputSession.SESSIONS.clear();
     }
 
@@ -153,7 +152,7 @@ class MenuAccessTest {
     private Map<String, BiConsumer<Player, Land>> menus() {
         Map<String, BiConsumer<Player, Land>> menus = new LinkedHashMap<>();
         menus.put("GlobalPlayerFlags", GlobalPlayerFlagsMenu::new);
-        menus.put("RegionWorldFlags", RegionWorldFlagsMenu::new);
+        menus.put("LandWorldFlags", LandWorldFlagsMenu::new);
         menus.put("BannedPlayers", BannedPlayersMenu::new);
         menus.put("InvitedPlayers", InvitedPlayersMenu::new);
         menus.put("PlayersManagement", PlayersManagementMenu::new);
@@ -162,19 +161,19 @@ class MenuAccessTest {
         menus.put("MapColor", MapColorMenu::new);
         menus.put("MapIcon", MapIconMenu::new);
         menus.put("MiscellaneousSettings", MiscellaneousSettingsMenu::new);
-        menus.put("RegionLogs", RegionLogsMenu::new);
-        menus.put("SelectedRegionMain", SelectedRegionMainMenu::new);
-        menus.put("SubAreas", SubAreasMenu::new);
+        menus.put("LandLogs", LandLogsMenu::new);
+        menus.put("SelectedLandMain", SelectedLandMainMenu::new);
+        menus.put("SubsetAreas", SubsetAreasMenu::new);
         menus.put("RentConfig", (p, r) -> new RentConfigMenu(p, r, null));
-        menus.put("SubArea", (p, r) -> new SubAreaMenu(p, r, subArea));
-        menus.put("SubAreaFlags", (p, r) -> new SubAreaFlagsMenu(p, r, subArea));
-        menus.put("SubAreaMembers", (p, r) -> new SubAreaMembers(p, r, subArea));
+        menus.put("SubsetArea", (p, r) -> new SubsetAreaMenu(p, r, subsetArea));
+        menus.put("SubsetAreaFlags", (p, r) -> new SubsetAreaFlagsMenu(p, r, subsetArea));
+        menus.put("SubsetAreaMembers", (p, r) -> new SubsetAreaMembers(p, r, subsetArea));
         return menus;
     }
 
     private boolean opens(BiConsumer<Player, Land> menu, Player player) {
         InventoryManager.unregister(player);
-        menu.accept(player, region);
+        menu.accept(player, land);
         return InventoryManager.getMenu(player) != null;
     }
 
@@ -182,10 +181,10 @@ class MenuAccessTest {
     List<DynamicTest> everyMenuNeedsAccess() {
         List<DynamicTest> tests = new ArrayList<>();
         menus().forEach((name, menu) -> tests.add(DynamicTest.dynamicTest(name, () -> {
-            Homestead.LAND_MEMBER_CACHE.putOrUpdate(row);
+            Homestead.MEMBER_CACHE.putOrUpdate(row);
             assertTrue(opens(menu, owner), "owner");
             assertTrue(opens(menu, member), "member");
-            Homestead.LAND_MEMBER_CACHE.remove(11L);
+            Homestead.MEMBER_CACHE.remove(11L);
             assertFalse(opens(menu, member), "former member");
             assertFalse(opens(menu, player(3)), "stranger");
             Player staff = player(4);
@@ -201,20 +200,20 @@ class MenuAccessTest {
     @Test
     void menusOfAMemberNeedTheSameMembership() {
         Map<String, Runnable> menus = new LinkedHashMap<>();
-        menus.put("control", () -> new MemberControlFlagsMenu(owner, region, row));
-        menus.put("player", () -> new MemberPlayerFlagsMenu(owner, region, row));
-        menus.put("area", () -> new SubAreaMemberFlags(owner, region, subArea, areaRow));
+        menus.put("control", () -> new MemberControlFlagsMenu(owner, land, row));
+        menus.put("player", () -> new MemberPlayerFlagsMenu(owner, land, row));
+        menus.put("area", () -> new SubsetAreaMemberFlags(owner, land, subsetArea, areaRow));
         for (boolean present : new boolean[]{true, false}) {
             if (!present) {
-                Homestead.LAND_MEMBER_CACHE.clear();
+                Homestead.MEMBER_CACHE.clear();
                 // Trusted again: a new row of the same player.
-                Homestead.LAND_MEMBER_CACHE.putOrUpdate(new LandMember(21, member.getUniqueId(), LandMember.LinkageType.LAND, 10, 0, 0, 0, 1));
-                Homestead.LAND_MEMBER_CACHE.putOrUpdate(new LandMember(23, member.getUniqueId(), LandMember.LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1));
+                Homestead.MEMBER_CACHE.putOrUpdate(new Member(21, member.getUniqueId(), Member.LinkageType.LAND, 10, 0, 0, 0, 1));
+                Homestead.MEMBER_CACHE.putOrUpdate(new Member(23, member.getUniqueId(), Member.LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1));
             }
             menus.forEach((name, menu) -> {
                 InventoryManager.unregister(owner);
                 menu.run();
-                assertEquals(Homestead.LAND_MEMBER_CACHE.containsKey(11L), InventoryManager.getMenu(owner) != null, name);
+                assertEquals(Homestead.MEMBER_CACHE.containsKey(11L), InventoryManager.getMenu(owner) != null, name);
             });
         }
     }
@@ -222,11 +221,11 @@ class MenuAccessTest {
     @Test
     void menusOfAMemberNeedAccess() {
         Player stranger = player(3);
-        new MemberControlFlagsMenu(stranger, region, row);
+        new MemberControlFlagsMenu(stranger, land, row);
         assertNull(InventoryManager.getMenu(stranger));
-        new MemberPlayerFlagsMenu(stranger, region, row);
+        new MemberPlayerFlagsMenu(stranger, land, row);
         assertNull(InventoryManager.getMenu(stranger));
-        new SubAreaMemberFlags(stranger, region, subArea, areaRow);
+        new SubsetAreaMemberFlags(stranger, land, subsetArea, areaRow);
         assertNull(InventoryManager.getMenu(stranger));
     }
 
@@ -254,10 +253,10 @@ class MenuAccessTest {
 
     @Test
     void everyClickInAListIsCheckedAgain() {
-        LandInvite invite = new LandInvite(40, 10, new UUID(1, 1), 1);
-        Homestead.LAND_INVITE_CACHE.putOrUpdate(invite);
-        new InvitedPlayersMenu(member, region);
-        Homestead.LAND_MEMBER_CACHE.remove(11L);
+        Invite invite = new Invite(40, 10, new UUID(1, 1), 1);
+        Homestead.INVITE_CACHE.putOrUpdate(invite);
+        new InvitedPlayersMenu(member, land);
+        Homestead.MEMBER_CACHE.remove(11L);
         Mockito.clearInvocations(member);
         // An empty slot: without the check nothing at all would happen.
         click(member, 12, ClickType.LEFT);
@@ -302,53 +301,53 @@ class MenuAccessTest {
         }
     }
 
-    private LandChunk chunk(long id, long landId) {
+    private Chunk chunk(long id, long landId) {
         World world = Fixture.world(WORLD);
-        Mockito.when(world.getChunkAt(Mockito.anyInt(), Mockito.anyInt())).thenReturn(Mockito.mock(Chunk.class));
-        LandChunk chunk = new LandChunk(id, landId, WORLD, 0, 0, 1, false);
-        Homestead.LAND_CHUNK_CACHE.putOrUpdate(chunk);
+        Mockito.when(world.getChunkAt(Mockito.anyInt(), Mockito.anyInt())).thenReturn(Mockito.mock(org.bukkit.Chunk.class));
+        Chunk chunk = new Chunk(id, landId, WORLD, 0, 0, 1, false);
+        Homestead.CHUNK_CACHE.putOrUpdate(chunk);
         Homestead.LAND_INDEXED_CHUNK_CACHE.add(chunk);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(chunk);
         return chunk;
     }
 
-    private static void unclaimed(LandChunk chunk) {
-        Homestead.LAND_CHUNK_CACHE.remove(chunk.getUniqueId());
+    private static void unclaimed(Chunk chunk) {
+        Homestead.CHUNK_CACHE.remove(chunk.getUniqueId());
         Homestead.LAND_INDEXED_CHUNK_CACHE.remove(chunk);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(chunk);
     }
 
     @Test
-    void forceLoadTogglesAChunkOfTheRegion() {
-        LandChunk chunk = chunk(30, 10);
-        new ClaimedChunksMenu(owner, region);
+    void forceLoadTogglesAChunkOfTheLand() {
+        Chunk chunk = chunk(30, 10);
+        new ClaimedChunksMenu(owner, land);
         click(owner, 9, ClickType.SHIFT_LEFT);
         assertTrue(chunk.isForceLoaded());
     }
 
     @Test
-    void forceLoadIgnoresAChunkTheRegionNoLongerHas() {
-        LandChunk chunk = chunk(30, 10);
-        new ClaimedChunksMenu(owner, region);
+    void forceLoadIgnoresAChunkTheLandNoLongerHas() {
+        Chunk chunk = chunk(30, 10);
+        new ClaimedChunksMenu(owner, land);
         unclaimed(chunk);
-        LandChunk now = chunk(31, 20);
+        Chunk now = chunk(31, 20);
         click(owner, 9, ClickType.SHIFT_LEFT);
         Mockito.verify(Homestead.getInstance(), Mockito.never()).runLocationTask(Mockito.any(), Mockito.any());
         assertFalse(chunk.isForceLoaded());
         assertFalse(now.isForceLoaded());
         assertSame(now, ChunkManager.findChunk(WORLD, 0, 0));
-        assertFalse(Homestead.LAND_CHUNK_CACHE.containsKey(30L));
+        assertFalse(Homestead.CHUNK_CACHE.containsKey(30L));
     }
 
     @Test
     void forceLoadChecksAgainWhenItsTaskRuns() {
-        LandChunk chunk = chunk(30, 10);
+        Chunk chunk = chunk(30, 10);
         List<Runnable> tasks = new ArrayList<>();
         Mockito.doAnswer(call -> {
             tasks.add(call.getArgument(1));
             return null;
         }).when(Homestead.getInstance()).runLocationTask(Mockito.any(), Mockito.any());
-        new ClaimedChunksMenu(owner, region);
+        new ClaimedChunksMenu(owner, land);
         click(owner, 9, ClickType.SHIFT_LEFT);
         assertEquals(1, tasks.size());
         unclaimed(chunk);
@@ -360,51 +359,51 @@ class MenuAccessTest {
     void invitesNeedTheTrustFlag() {
         for (boolean allowed : new boolean[]{false, true}) {
             row.setControlFlags(allowed ? ALL : 0);
-            LandInvite invite = new LandInvite(40, 10, new UUID(1, 1), 1);
-            Homestead.LAND_INVITE_CACHE.putOrUpdate(invite);
-            new InvitedPlayersMenu(member, region);
+            Invite invite = new Invite(40, 10, new UUID(1, 1), 1);
+            Homestead.INVITE_CACHE.putOrUpdate(invite);
+            new InvitedPlayersMenu(member, land);
             click(member, 9, ClickType.LEFT);
-            assertEquals(allowed, Homestead.LAND_INVITE_CACHE.isEmpty(), "one");
+            assertEquals(allowed, Homestead.INVITE_CACHE.isEmpty(), "one");
             InventoryManager.unregister(member);
-            Homestead.LAND_INVITE_CACHE.putOrUpdate(invite);
-            new InvitedPlayersMenu(member, region);
+            Homestead.INVITE_CACHE.putOrUpdate(invite);
+            new InvitedPlayersMenu(member, land);
             click(member, 32, ClickType.LEFT);
-            assertEquals(allowed, Homestead.LAND_INVITE_CACHE.isEmpty(), "all");
+            assertEquals(allowed, Homestead.INVITE_CACHE.isEmpty(), "all");
             PlayerInputSession.SESSIONS.clear();
         }
     }
 
     @Test
     void readingLogsNeedsItsFlag() {
-        AuditLogs log = new AuditLogs(41, 10, "a", "m", 1, false);
+        AuditLog log = new AuditLog(41, 10, "a", "m", 1, false);
         MockedStatic<LogManager> logs = fake(LogManager.class);
-        logs.when(() -> LogManager.getLogs(region)).thenReturn(List.of(log));
+        logs.when(() -> LogManager.getLogs(land)).thenReturn(List.of(log));
         for (boolean allowed : new boolean[]{false, true}) {
             row.setControlFlags(allowed ? ALL : 0);
-            new RegionLogsMenu(member, region);
+            new LandLogsMenu(member, land);
             click(member, 39, ClickType.LEFT);
-            logs.verify(() -> LogManager.markAllAsRead(region), Mockito.times(allowed ? 1 : 0));
+            logs.verify(() -> LogManager.markAllAsRead(land), Mockito.times(allowed ? 1 : 0));
         }
     }
 
     @Test
-    void listOfRegionsChecksAccessAtTheClick() {
+    void listOfLandsChecksAccessAtTheClick() {
         Land second = new Land(20, "b", owner.getUniqueId(), 1);
         second.setRent(new SeRent());
         Homestead.LAND_CACHE.putOrUpdate(second);
-        LandMember otherRow = new LandMember(51, member.getUniqueId(), LandMember.LinkageType.LAND, 20, 0, ALL, 0, 1);
+        Member otherRow = new Member(51, member.getUniqueId(), Member.LinkageType.LAND, 20, 0, ALL, 0, 1);
         for (ClickType type : List.of(ClickType.LEFT, ClickType.SHIFT_LEFT)) {
             for (boolean keeps : new boolean[]{false, true}) {
-                Homestead.LAND_MEMBER_CACHE.putOrUpdate(row);
-                Homestead.LAND_MEMBER_CACHE.putOrUpdate(otherRow);
-                TargetRegionSession.SESSIONS.clear();
+                Homestead.MEMBER_CACHE.putOrUpdate(row);
+                Homestead.MEMBER_CACHE.putOrUpdate(otherRow);
+                TargetLandSession.SESSIONS.clear();
                 InventoryManager.unregister(member);
-                new AllRegionsMenu(member);
+                new AllLandsMenu(member);
                 Object list = InventoryManager.getMenu(member);
                 assertNotNull(list);
                 if (!keeps) {
-                    Homestead.LAND_MEMBER_CACHE.remove(11L);
-                    Homestead.LAND_MEMBER_CACHE.remove(51L);
+                    Homestead.MEMBER_CACHE.remove(11L);
+                    Homestead.MEMBER_CACHE.remove(51L);
                 }
                 Mockito.clearInvocations(member);
                 click(member, 10, type);
@@ -412,7 +411,7 @@ class MenuAccessTest {
                 if (type == ClickType.LEFT) {
                     assertEquals(keeps, InventoryManager.getMenu(member) instanceof Menu, "menu");
                 } else {
-                    assertEquals(keeps, TargetRegionSession.SESSIONS.containsKey(member.getUniqueId()), "target");
+                    assertEquals(keeps, TargetLandSession.SESSIONS.containsKey(member.getUniqueId()), "target");
                 }
             }
         }
@@ -421,7 +420,7 @@ class MenuAccessTest {
     /** Asks in the menu, removes the access, then answers: nothing may change. */
     private void question(String name, Runnable open, int slot, String text, java.util.function.Supplier<Object> value) {
         for (boolean keeps : new boolean[]{false, true}) {
-            Homestead.LAND_MEMBER_CACHE.putOrUpdate(row);
+            Homestead.MEMBER_CACHE.putOrUpdate(row);
             InventoryManager.unregister(member);
             open.run();
             click(member, slot, ClickType.LEFT);
@@ -436,7 +435,7 @@ class MenuAccessTest {
             Object before = value.get();
             session.onChat(new AsyncPlayerChatEvent(false, member, text, new HashSet<>()));
             assertEquals(1, tasks.size(), name + ": the text was refused");
-            if (!keeps) MemberManager.removeMemberFromRegion(member, 10);
+            if (!keeps) MemberManager.removeMemberFromLand(member, 10);
             tasks.getFirst().run();
             if (keeps) assertNotEquals(before, value.get(), name);
             else assertEquals(before, value.get(), name);
@@ -445,63 +444,63 @@ class MenuAccessTest {
     }
 
     private Runnable settings() {
-        return () -> new MiscellaneousSettingsMenu(member, region);
+        return () -> new MiscellaneousSettingsMenu(member, land);
     }
 
     private Runnable rent() {
-        RegionsFile config = Resources.get(ResourceType.Regions);
+        LandsFile config = Resources.get(ResourceType.Lands);
         Mockito.when(config.isRentingEnabled()).thenReturn(true);
         Mockito.when(config.getMaxRentPrice()).thenReturn(100.0);
         Mockito.when(config.getMaxRentDays()).thenReturn(100);
         Mockito.when(config.getMaxSecurityDeposit()).thenReturn(100.0);
-        return () -> new RentConfigMenu(member, region, subArea);
+        return () -> new RentConfigMenu(member, land, subsetArea);
     }
 
     @Test
     void renameIsCheckedAtTheAnswer() {
-        question("rename", settings(), 10, "newname", () -> region.getName());
+        question("rename", settings(), 10, "newname", () -> land.getName());
     }
 
     @Test
     void displayNameIsCheckedAtTheAnswer() {
-        question("display name", settings(), 11, "newname", () -> region.getDisplayName());
+        question("display name", settings(), 11, "newname", () -> land.getDisplayName());
     }
 
     @Test
     void descriptionIsCheckedAtTheAnswer() {
-        question("description", settings(), 12, "long text", () -> region.getDescription());
+        question("description", settings(), 12, "long text", () -> land.getDescription());
     }
 
     @Test
     void rentPriceIsCheckedAtTheAnswer() {
-        question("price", rent(), 10, "5", () -> subArea.getRent().getPrice());
+        question("price", rent(), 10, "5", () -> subsetArea.getRent().getPrice());
     }
 
     @Test
     void rentDurationIsCheckedAtTheAnswer() {
-        question("duration", rent(), 11, "5", () -> subArea.getRent().getDuration());
+        question("duration", rent(), 11, "5", () -> subsetArea.getRent().getDuration());
     }
 
     @Test
     void rentDepositIsCheckedAtTheAnswer() {
-        question("deposit", rent(), 13, "5", () -> subArea.getRent().getSecurityDeposit());
+        question("deposit", rent(), 13, "5", () -> subsetArea.getRent().getSecurityDeposit());
     }
 
     @Test
     void rentNoticeIsCheckedAtTheAnswer() {
-        subArea.setRent(new SeRent(new UUID(1, 9), 1000L, 1L, Long.MAX_VALUE, 0.0, 5.0));
-        question("notice", rent(), 14, "5", () -> subArea.getRent().hasNoticeToVacate());
+        subsetArea.setRent(new SeRent(new UUID(1, 9), 1000L, 1L, Long.MAX_VALUE, 0.0, 5.0));
+        question("notice", rent(), 14, "5", () -> subsetArea.getRent().hasNoticeToVacate());
     }
 
     @Test
-    void subAreaNameIsCheckedAtTheAnswer() {
-        question("sub-area", () -> new SubAreaMenu(member, region, subArea), 11, "newname", () -> subArea.getName());
+    void subsetAreaNameIsCheckedAtTheAnswer() {
+        question("subset-area", () -> new SubsetAreaMenu(member, land, subsetArea), 11, "newname", () -> subsetArea.getName());
     }
 
     @Test
-    void theBankOfARegionDeletedInItsMenuIsPaid() {
-        region.setBank(40);
-        new MiscellaneousSettingsMenu(owner, region);
+    void theBankOfALandDeletedInItsMenuIsPaid() {
+        land.setBank(40);
+        new MiscellaneousSettingsMenu(owner, land);
         double[] paid = new double[1];
         try (MockedStatic<me.tayebyassine.homestead.util.minecraft.players.PlayerBank> bank = Mockito.mockStatic(me.tayebyassine.homestead.util.minecraft.players.PlayerBank.class, call -> {
             if (call.getMethod().getName().equals("deposit")) {
@@ -522,9 +521,9 @@ class MenuAccessTest {
     void transferIsCheckedAtTheAnswer() {
         Player heir = player(6);
         for (boolean keeps : new boolean[]{false, true}) {
-            region.setOwner(owner);
+            land.setOwner(owner);
             InventoryManager.unregister(owner);
-            new MiscellaneousSettingsMenu(owner, region);
+            new MiscellaneousSettingsMenu(owner, land);
             List<Runnable> tasks = new ArrayList<>();
             click(owner, TRANSFER_SLOT, ClickType.LEFT);
             PlayerInputSession session = PlayerInputSession.SESSIONS.get(owner.getUniqueId());
@@ -535,9 +534,9 @@ class MenuAccessTest {
             }).when(Homestead.getInstance()).runSyncTask(Mockito.any());
             session.onChat(new AsyncPlayerChatEvent(false, owner, "player6", new HashSet<>()));
             assertEquals(1, tasks.size(), "the text was refused");
-            if (!keeps) region.setOwner(member);
+            if (!keeps) land.setOwner(member);
             tasks.getFirst().run();
-            assertEquals(keeps ? heir.getUniqueId() : member.getUniqueId(), region.getOwnerId());
+            assertEquals(keeps ? heir.getUniqueId() : member.getUniqueId(), land.getOwnerId());
             PlayerInputSession.SESSIONS.clear();
         }
     }

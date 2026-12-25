@@ -8,7 +8,7 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.NumberUtils;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs withdraw}) that withdraws money from the current region's bank into the
+ * Sub-command ({@code /hs withdraw}) that withdraws money from the current land's bank into the
  * player's balance.
  */
 public final class WithdrawBankSubCmd extends SubCommandBuilder {
@@ -30,7 +30,7 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
     /* Creates the withdraw bank subcommand. */
     public WithdrawBankSubCmd() {
         super("withdraw");
-        setRegionPermission("homestead.actions.regions.withdraw_bank");
+        setLandPermission("homestead.actions.lands.withdraw_bank");
         setUsage("/hs withdraw [amount/all]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -56,19 +56,19 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.withdraw.2");
             return true;
         }
 
-        if (WarManager.isRegionInWar(region)) {
+        if (WarManager.isLandInWar(land)) {
             Messages.send(player, "commands.withdraw.3");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.WITHDRAW_MONEY, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.WITHDRAW_MONEY, true)) {
             return true;
         }
 
@@ -83,7 +83,7 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
 
         // The money leaves the bank before the player gets it.
         double amount = all
-                ? region.takeFromBank(Double.POSITIVE_INFINITY)
+                ? land.takeFromBank(Double.POSITIVE_INFINITY)
                 : Double.parseDouble(amountInput);
 
         if (!Double.isFinite(amount) || amount <= 0) {
@@ -91,24 +91,24 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!all && !region.payFromBank(amount)) {
+        if (!all && !land.payFromBank(amount)) {
             Messages.send(player, "commands.withdraw.7");
             return true;
         }
 
         if (!PlayerBank.deposit(player, amount)) {
             // The bank is closed: what it had belongs to the owner.
-            if (!region.addToBank(amount, Double.POSITIVE_INFINITY)) {
-                OwedMoney.pay(region.getOwnerId(), amount);
+            if (!land.addToBank(amount, Double.POSITIVE_INFINITY)) {
+                OwedMoney.pay(land.getOwnerId(), amount);
             }
 
             Messages.send(player, "commands.withdraw.9");
             return true;
         }
 
-        Messages.send(player, "commands.withdraw.8", Formatter.getBalance(amount), region.getName());
+        Messages.send(player, "commands.withdraw.8", Formatter.getBalance(amount), land.getName());
 
-        Homestead.callEvent(new BankWithdrawEvent(region, amount));
+        Homestead.callEvent(new BankWithdrawEvent(land, amount));
 
         return true;
     }

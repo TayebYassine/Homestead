@@ -4,6 +4,7 @@ import org.bukkit.ChatColor;
 
 import java.util.Map;
 import java.util.regex.Pattern;
+import org.jetbrains.annotations.Nullable;
 
 /* Translates color codes in text. */
 public final class ColorTranslator {
@@ -148,8 +149,8 @@ public final class ColorTranslator {
     /**
      * Returns the length of the input, ignoring legacy color codes.
      *
-     * @param input the input
-     * @return the result
+     * @param input Input string.
+     * @return Length of the input, ignoring legacy color codes.
      */
     public static int lengthWithoutColorCodes(String input) {
         if (input == null) return 0;
@@ -160,10 +161,12 @@ public final class ColorTranslator {
                 .replaceAll("[&§]#[0-9A-Fa-f]{3}", "")
                 .replaceAll("[&§][0-9A-Fa-fK-ORk-or]", "");
 
+
         return stripped.length();
     }
 
     /* Keeps the protected parts intact. */
+    @Nullable
     public static String preserve(String string) {
         if (string == null) return null;
 
@@ -178,8 +181,8 @@ public final class ColorTranslator {
      * Converts section-sign colour codes ({@code §c}, {@code §x§r§r§g§g§b§b}, {@code §#rrggbb}) into the
      * {@code &} form understood by {@link #translate(String)} and {@link #legacyToMiniMessage(String)}.
      *
-     * @param input the input
-     * @return the result
+     * @param input Input string.
+     * @return String with section-sign colour codes converted to the {@code &} form.
      */
     public static String sectionToAmpersand(String input) {
         if (input == null || input.indexOf('§') == -1) return input;
@@ -193,6 +196,7 @@ public final class ColorTranslator {
     }
 
     /* Removes color codes for console output. */
+    @Nullable
     public static String stripForConsole(String input) {
         if (input == null) return null;
         input = input.replaceAll("<[^>]+>", "");
@@ -202,9 +206,10 @@ public final class ColorTranslator {
     /**
      * Checks if the input string contains any MiniMessage tag.
      *
-     * @param input the input
-     * @return the result
+     * @param input Input string.
+     * @return Whether the input string contains any MiniMessage tag.
      */
+    @Nullable
     public static boolean containsMiniMessageTag(String input) {
         if (input == null || input.isEmpty()) {
             return false;
@@ -221,6 +226,7 @@ public final class ColorTranslator {
     }
 
     /* Returns a substring without cutting a color code. */
+    @Nullable
     private static String safeSubstring(String s, int start, int end) {
         if (start < 0 || end > s.length()) return null;
         return s.substring(start, end);

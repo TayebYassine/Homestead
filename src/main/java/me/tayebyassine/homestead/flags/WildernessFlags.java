@@ -9,8 +9,8 @@ import org.jetbrains.annotations.NotNull;
 
 /* Checks wilderness flags for worlds. */
 public final class WildernessFlags {
-    /* Creates a new WildernessFlags instance. */
     private WildernessFlags() {
+        throw new AssertionError("Uninstantiable class");
     }
 
     /* Checks whether wilderness flags are enabled. */
@@ -30,14 +30,6 @@ public final class WildernessFlags {
 
     /* Checks whether the player flag is allowed. */
     public static boolean isPlayerFlagAllowed(@NotNull World world, @NotNull PlayerFlag flag) {
-        if (world == null) {
-            throw new IllegalArgumentException("Parameter 'world' must not be null.");
-        }
-
-        if (flag == null) {
-            throw new IllegalArgumentException("Parameter 'flag' must not be null.");
-        }
-
         return isPlayerFlagAllowed(world, flag.getBitmask());
     }
 
@@ -50,10 +42,6 @@ public final class WildernessFlags {
 
     /* Checks whether the player flag is allowed. */
     public static boolean isPlayerFlagAllowed(@NotNull String worldName, long flag) {
-        if (worldName == null) {
-            throw new IllegalArgumentException("Parameter 'worldName' must not be null.");
-        }
-
         if (ProtectionMode.isEnabled()) return false;
 
         if (!isEnabled()) return true;
@@ -67,14 +55,6 @@ public final class WildernessFlags {
 
     /* Checks whether the world flag is allowed. */
     public static boolean isWorldFlagAllowed(@NotNull World world, @NotNull WorldFlag flag) {
-        if (world == null) {
-            throw new IllegalArgumentException("Parameter 'world' must not be null.");
-        }
-
-        if (flag == null) {
-            throw new IllegalArgumentException("Parameter 'flag' must not be null.");
-        }
-
         return isWorldFlagAllowed(world, flag.getBitmask());
     }
 
@@ -87,10 +67,6 @@ public final class WildernessFlags {
 
     /* Checks whether the world flag is allowed. */
     public static boolean isWorldFlagAllowed(@NotNull String worldName, long flag) {
-        if (worldName == null) {
-            throw new IllegalArgumentException("Parameter 'worldName' must not be null.");
-        }
-
         if (ProtectionMode.isEnabled()) return false;
 
         if (!isEnabled()) return true;

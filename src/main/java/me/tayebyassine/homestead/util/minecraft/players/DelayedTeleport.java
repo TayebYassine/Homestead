@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -37,19 +37,19 @@ public final class DelayedTeleport {
             return;
         }
 
-        if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_TELEPORT)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_TELEPORT)) {
             Cooldown.sendCooldownMessage(player);
             return;
         }
 
-        boolean delayedTeleportEnabled = Resources.<RegionsFile>get(ResourceType.Regions).isDelayedTeleportEnabled();
+        boolean delayedTeleportEnabled = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportEnabled();
 
         if (!delayedTeleportEnabled) {
             teleportPlayer(player, location);
             return;
         }
 
-        boolean ignoreOperators = Resources.<RegionsFile>get(ResourceType.Regions).isDelayedTeleportIgnoreOperators();
+        boolean ignoreOperators = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportIgnoreOperators();
 
         if (ignoreOperators && PlayerUtility.isOperator(player)) {
             teleportPlayer(player, location);
@@ -58,11 +58,11 @@ public final class DelayedTeleport {
 
         Messages.send(player, "common.teleport_started");
 
-        int delay = Resources.<RegionsFile>get(ResourceType.Regions).getDelayedTeleportDelay();
+        int delay = Resources.<LandsFile>get(ResourceType.Lands).getDelayedTeleportDelay();
 
         initialLocations.put(playerId, player.getLocation().clone());
 
-        boolean bossBarEnabled = Resources.<RegionsFile>get(ResourceType.Regions).isDelayedTeleportBossBarEnabled();
+        boolean bossBarEnabled = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportBossBarEnabled();
         if (bossBarEnabled && delay > 0) {
             setupBossBar(player, delay);
         }
@@ -72,7 +72,7 @@ public final class DelayedTeleport {
             initialLocations.remove(playerId);
             removeBossBar(playerId);
 
-            double price = Resources.<RegionsFile>get(ResourceType.Regions).getDelayedTeleportPrice();
+            double price = Resources.<LandsFile>get(ResourceType.Lands).getDelayedTeleportPrice();
             if (price > 0 && (PlayerBank.get(player) < price || !PlayerBank.withdraw(player, price))) {
                 Messages.send(player, "common.teleport_error_cannot_pay", Formatter.getBalance(price));
                 return;
@@ -121,7 +121,7 @@ public final class DelayedTeleport {
     /* Creates the countdown boss bar. */
     private void setupBossBar(Player player, int totalSeconds) {
         UUID playerId = player.getUniqueId();
-        RegionsFile config = Resources.get(ResourceType.Regions);
+        LandsFile config = Resources.get(ResourceType.Lands);
 
         String titleTemplate = config.getString("delayed-teleport.boss-bar.title", "&cTeleporting in &e{seconds}s");
         String colorName = config.getString("delayed-teleport.boss-bar.color", "RED");
@@ -186,7 +186,7 @@ public final class DelayedTeleport {
             return;
         }
 
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_TELEPORT);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_TELEPORT);
 
         PlayerUtility.teleportPlayer(player, location);
 

@@ -2,23 +2,24 @@ package me.tayebyassine.homestead.flags;
 
 import org.jetbrains.annotations.NotNull;
 import java.util.*;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Enum representing control flags for region management permissions.
+ * Enum representing control flags for land management permissions.
  */
 public enum ControlFlag {
     /**
-     * Allows trusting players to the region.
+     * Allows trusting players to the land.
      */
     TRUST_PLAYERS(1L, "trust-players"),
 
     /**
-     * Allows untrusting players in the region.
+     * Allows untrusting players in the land.
      */
     UNTRUST_PLAYERS(1L << 1, "untrust-players"),
 
     /**
-     * Allows banning players from the region.
+     * Allows banning players from the land.
      */
     BAN_PLAYERS(1L << 2, "ban-players"),
 
@@ -28,72 +29,72 @@ public enum ControlFlag {
     UNBAN_PLAYERS(1L << 3, "unban-players"),
 
     /**
-     * Allows claiming new chunks for the region.
+     * Allows claiming new chunks for the land.
      */
     CLAIM_CHUNKS(1L << 4, "claim-chunks"),
 
     /**
-     * Allows unclaiming chunks from the region.
+     * Allows unclaiming chunks from the land.
      */
     UNCLAIM_CHUNKS(1L << 5, "unclaim-chunks"),
 
     /**
-     * Allows depositing money into the region bank.
+     * Allows depositing money into the land bank.
      */
     DEPOSIT_MONEY(1L << 6, "deposit-money"),
 
     /**
-     * Allows withdrawing money from the region bank.
+     * Allows withdrawing money from the land bank.
      */
     WITHDRAW_MONEY(1L << 7, "withdraw-money"),
 
     /**
-     * Allows setting global flags that affect all regions.
+     * Allows setting global flags that affect all lands.
      */
     SET_GLOBAL_FLAGS(1L << 8, "set-global-flags"),
 
     /**
-     * Allows setting world-specific flags for the region.
+     * Allows setting world-specific flags for the land.
      */
     SET_WORLD_FLAGS(1L << 9, "set-world-flags"),
 
     /**
-     * Allows setting member-specific flags (player flags) for region members.
+     * Allows setting member-specific flags (player flags) for land members.
      */
     SET_MEMBER_FLAGS(1L << 10, "set-member-flags"),
 
     /**
-     * Allows setting the region's spawn point.
+     * Allows setting the land's spawn point.
      */
     SET_SPAWN(1L << 11, "set-spawn"),
 
     /**
-     * Allows creating and managing subareas within the region.
+     * Allows creating and managing subsetareas within the land.
      */
-    MANAGE_SUBAREAS(1L << 12, "manage-subareas"),
+    MANAGE_SUBSETAREAS(1L << 12, "manage-subsetareas"),
 
     /**
-     * Allows renaming the region.
+     * Allows renaming the land.
      */
-    RENAME_REGION(1L << 13, "rename-region"),
+    RENAME_LAND(1L << 13, "rename-land"),
 
     /**
-     * Allows setting the region's description.
+     * Allows setting the land's description.
      */
     SET_DESCRIPTION(1L << 14, "set-description"),
 
     /**
-     * Allows managing region logs (viewing, clearing).
+     * Allows managing land logs (viewing, clearing).
      */
     MANAGE_LOGS(1L << 15, "manage-logs"),
 
     /**
-     * Allows kicking players from the region.
+     * Allows kicking players from the land.
      */
     KICK_PLAYERS(1L << 16, "kick-players"),
 
     /**
-     * Allows setting the region's weather and time.
+     * Allows setting the land's weather and time.
      */
     SET_WEATHER_AND_TIME(1L << 17, "set-weather-and-time");
 
@@ -117,7 +118,7 @@ public enum ControlFlag {
     /**
      * Returns a sorted list of all control flag config names.
      *
-     * @return the flags
+     * @return Sorted list of all control flag config names.
      */
     public static List<String> getFlags() {
         List<String> flags = new ArrayList<>(BY_NAME.keySet());
@@ -128,15 +129,10 @@ public enum ControlFlag {
     /**
      * Parses a flag name and returns its bitmask value.
      *
-     * @param name the name
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param name Name to use.
+     * @return Bitmask value of the flag.
      */
     public static long parse(@NotNull String name) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
         ControlFlag flag = BY_NAME.get(name.toLowerCase());
         return flag != null ? flag.bitmask : 0;
     }
@@ -144,9 +140,10 @@ public enum ControlFlag {
     /**
      * Returns the config name of a flag given its bitmask value.
      *
-     * @param flag the flag
-     * @return the result
+     * @param flag Flag bitmask.
+     * @return Config name of a flag given its bitmask value.
      */
+    @Nullable
     public static String from(long flag) {
         for (ControlFlag f : values()) {
             if (f.bitmask == flag) return f.name;
@@ -157,8 +154,8 @@ public enum ControlFlag {
     /**
      * Returns a list of flag names that are set (enabled) in the given bitmask.
      *
-     * @param flags the flags
-     * @return the set
+     * @param flags Combined flag bitmask.
+     * @return List of flag names that are set (enabled) in the given bitmask.
      */
     public static List<String> getSet(long flags) {
         List<String> enabled = new ArrayList<>();
@@ -173,8 +170,8 @@ public enum ControlFlag {
     /**
      * Returns a list of flag names that are not set (disabled) in the given bitmask.
      *
-     * @param flags the flags
-     * @return the unset
+     * @param flags Combined flag bitmask.
+     * @return List of flag names that are not set (disabled) in the given bitmask.
      */
     public static List<String> getUnset(long flags) {
         List<String> disabled = new ArrayList<>();
@@ -189,7 +186,7 @@ public enum ControlFlag {
     /**
      * Returns the bitmask value of this flag.
      *
-     * @return the bitmask
+     * @return Bitmask value of this flag.
      */
     public long getBitmask() {
         return bitmask;
@@ -198,7 +195,7 @@ public enum ControlFlag {
     /**
      * Returns the configuration name of this flag (lowercase with hyphens).
      *
-     * @return the name
+     * @return Configuration name of this flag (lowercase with hyphens).
      */
     public String getName() {
         return name;

@@ -1,19 +1,19 @@
 package me.tayebyassine.homestead.gui.menus.member;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.api.events.player.PlayerLeftRegionEvent;
+import me.tayebyassine.homestead.api.events.player.PlayerLeftLandEvent;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
-import me.tayebyassine.homestead.gui.menus.region.PlayerInfoMenu;
+import me.tayebyassine.homestead.gui.menus.land.PlayerInfoMenu;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -27,111 +27,111 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Paginated list of region members.
+ * Paginated list of land members.
  */
 public final class TrustedPlayersMenu {
-    private static final String MENU_KEY = "region_trusted_players";
+    private static final String MENU_KEY = "land_trusted_players";
 
-    private List<LandMember> members;
+    private List<Member> members;
 
     /* Creates the trusted players menu. */
-    public TrustedPlayersMenu(Player player, Land region) {
-        this.members = MemberManager.getMembersOfRegion(region);
+    public TrustedPlayersMenu(Player player, Land land) {
+        this.members = MemberManager.getMembersOfLand(land);
 
         PaginationMenu.builder(MENU_KEY, 9 * 4)
-                .requires(() -> PlayerUtility.belongsToRegion(region, player))
+                .requires(() -> PlayerUtility.belongsToLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
-                .items(getItems(player, region))
+                .items(getItems(player, land))
                 .fillEmptySlots()
-                .goBack((_player, event) -> new PlayersManagementMenu(player, region))
-                .onClick((_player, context) -> handleMemberClick(player, region, context))
+                .goBack((_player, event) -> new PlayersManagementMenu(player, land))
+                .onClick((_player, context) -> handleMemberClick(player, land, context))
                 .actionButton(1, MenuButtons.getButton(MENU_KEY, 1, new Placeholder()
-                        .add("{max-members}", Limits.getRegionLimit(region, Limits.LimitType.MEMBERS_PER_REGION))), null)
+                        .add("{max-members}", Limits.getLandLimit(land, Limits.LimitType.MEMBERS_PER_LAND))), null)
                 .build()
                 .open(player);
     }
 
     /* Handles the member click action. */
-    private void handleMemberClick(Player player, Land region, PaginationMenu.ClickContext context) {
+    private void handleMemberClick(Player player, Land land, PaginationMenu.ClickContext context) {
         if (context.index() >= members.size()) return;
 
-        if (RegionManager.findRegion(region.getUniqueId()) == null) {
+        if (LandManager.findLand(land.getUniqueId()) == null) {
             player.closeInventory();
             return;
         }
 
-        LandMember member = members.get(context.index());
+        Member member = members.get(context.index());
 
-        if (member.getPlayer() == null || !MemberManager.isMemberOfRegion(region.getUniqueId(), member.getPlayerId())) {
+        if (member.getPlayer() == null || !MemberManager.isMemberOfLand(land.getUniqueId(), member.getPlayerId())) {
             player.closeInventory();
             return;
         }
 
         if (context.event().isShiftClick() && context.event().isRightClick()) {
-            new PlayerInfoMenu(player, member.getPlayer(), () -> new TrustedPlayersMenu(player, region));
+            new PlayerInfoMenu(player, member.getPlayer(), () -> new TrustedPlayersMenu(player, land));
 
         } else if (context.event().isRightClick()) {
-            new MemberControlFlagsMenu(player, region, member);
+            new MemberControlFlagsMenu(player, land, member);
 
         } else if (context.event().isShiftClick() && context.event().isLeftClick()) {
-            handleUntrust(player, region, member, context);
+            handleUntrust(player, land, member, context);
 
         } else if (context.event().isLeftClick()) {
-            new MemberPlayerFlagsMenu(player, region, member);
+            new MemberPlayerFlagsMenu(player, land, member);
         }
     }
 
     /* Handles the untrust action. */
-    private void handleUntrust(Player player, Land region, LandMember member, PaginationMenu.ClickContext context) {
-        if (RegionManager.findRegion(region.getUniqueId()) == null) {
+    private void handleUntrust(Player player, Land land, Member member, PaginationMenu.ClickContext context) {
+        if (LandManager.findLand(land.getUniqueId()) == null) {
             player.closeInventory();
             return;
         }
 
-        if (!MemberManager.isMemberOfRegion(region.getUniqueId(), member.getPlayerId())) {
+        if (!MemberManager.isMemberOfLand(land.getUniqueId(), member.getPlayerId())) {
             player.closeInventory();
             return;
         }
 
-        if (!player.hasPermission("homestead.actions.regions.players.untrust")) {
+        if (!player.hasPermission("homestead.actions.lands.players.untrust")) {
             Messages.send(player, "common.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.UNTRUST_PLAYERS, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNTRUST_PLAYERS, true)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
 
-        MemberManager.removeMemberFromRegion(member.getPlayer(), region);
+        MemberManager.removeMemberFromLand(member.getPlayer(), land);
 
         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
 
-        LogManager.addLog(region, player, LogManager.PredefinedLog.UNTRUST_PLAYER, member.getPlayerName());
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UNTRUST_PLAYER, member.getPlayerName());
 
-        Homestead.callEvent(new PlayerLeftRegionEvent(region, player));
+        Homestead.callEvent(new PlayerLeftLandEvent(land, player));
 
-        members = MemberManager.getMembersOfRegion(region);
-        context.instance().setItems(getItems(player, region));
+        members = MemberManager.getMembersOfLand(land);
+        context.instance().setItems(getItems(player, land));
     }
 
     /* Returns the menu items. */
-    private List<ItemStack> getItems(Player player, Land region) {
+    private List<ItemStack> getItems(Player player, Land land) {
         List<ItemStack> items = new ArrayList<>();
         boolean taxesEnabled = Homestead.VAULT.isEconomyReady()
-                && Resources.<RegionsFile>get(ResourceType.Regions).isTaxesEnabled();
+                && Resources.<LandsFile>get(ResourceType.Lands).isTaxesEnabled();
 
-        for (LandMember member : members) {
+        for (Member member : members) {
             Placeholder placeholder = new Placeholder()
-                    .add("{region}", region.getName())
+                    .add("{land}", land.getName())
                     .add("{playername}", member.getPlayerName())
                     .add("{member-joinedat}", Formatter.getDate(member.getJoinedAt()))
-                    .add("{taxes-dueon}", taxesEnabled && region.getTaxes() > 0
+                    .add("{taxes-dueon}", taxesEnabled && land.getTaxes() > 0
                             ? Formatter.getRemainingTime(member.getTaxesAt())
                             : Formatter.getNever())
-                    .add("{tax-amount}", Formatter.getBalance(region.getTaxes()));
+                    .add("{tax-amount}", Formatter.getBalance(land.getTaxes()));
 
             items.add(MenuButtons.getButton(MENU_KEY, 0, placeholder, member.getPlayer()));
         }

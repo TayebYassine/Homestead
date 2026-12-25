@@ -4,20 +4,20 @@ import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.member.TrustedPlayersMenu;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs members}) that opens the member overview of the current region.
+ * Sub-command ({@code /hs members}) that opens the member overview of the current land.
  */
 public final class MembersSubCmd extends SubCommandBuilder {
 
     /* Creates the members subcommand. */
     public MembersSubCmd() {
         super("members");
-        setRegionPermission();
+        setLandPermission();
         setUsage("/hs members");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -30,14 +30,14 @@ public final class MembersSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.members.0");
             return true;
         }
 
-        new TrustedPlayersMenu(player, region);
+        new TrustedPlayersMenu(player, land);
 
         return true;
     }

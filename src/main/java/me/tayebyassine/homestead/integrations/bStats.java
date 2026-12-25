@@ -9,7 +9,7 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -22,21 +22,21 @@ public final class bStats {
         try {
             Metrics metrics = new Metrics(plugin, 25286);
 
-            // Regions
+            // Lands
             metrics.addCustomChart(new Metrics.SingleLineChart("lands", new Callable<Integer>() {
-                /* Returns the number of regions. */
+                /* Returns the number of lands. */
                 @Override
                 public Integer call() {
-                    return RegionManager.getAll().size();
+                    return LandManager.getAll().size();
                 }
             }));
 
-            // Sub-Areas
+            // Subset-Areas
             metrics.addCustomChart(new Metrics.SingleLineChart("subset_areas", new Callable<Integer>() {
-                /* Returns the number of sub areas. */
+                /* Returns the number of subset areas. */
                 @Override
                 public Integer call() {
-                    return SubAreaManager.getAll().size();
+                    return SubsetAreaManager.getAll().size();
                 }
             }));
 
@@ -47,8 +47,8 @@ public final class bStats {
                 public Integer call() {
                     int players = 0;
 
-                    for (Land region : RegionManager.getAll()) {
-                        players += MemberManager.getMembersOfRegion(region).size();
+                    for (Land land : LandManager.getAll()) {
+                        players += MemberManager.getMembersOfLand(land).size();
                     }
 
                     return players;
@@ -62,8 +62,8 @@ public final class bStats {
                 public Integer call() {
                     int chunks = 0;
 
-                    for (Land region : RegionManager.getAll()) {
-                        chunks += ChunkManager.getChunksOfRegion(region).size();
+                    for (Land land : LandManager.getAll()) {
+                        chunks += ChunkManager.getChunksOfLand(land).size();
                     }
 
                     return chunks;
@@ -113,7 +113,7 @@ public final class bStats {
             }));
 
             // Land Storage
-            metrics.addCustomChart(new Metrics.SimplePie("region_storage", () -> Resources.<RegionsFile>get(ResourceType.Regions).isRegionStorageEnabled() ? "Enabled" : "Disabled"));
+            metrics.addCustomChart(new Metrics.SimplePie("land_storage", () -> Resources.<LandsFile>get(ResourceType.Lands).isLandStorageEnabled() ? "Enabled" : "Disabled"));
 
             // Discord Webhook
             metrics.addCustomChart(new Metrics.SimplePie("discord_webhook", () -> Resources.<ConfigFile>get(ResourceType.Config).isDiscordEnabled() ? "Enabled" : "Disabled"));

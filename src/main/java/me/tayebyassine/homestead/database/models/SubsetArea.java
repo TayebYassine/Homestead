@@ -1,11 +1,11 @@
 package me.tayebyassine.homestead.database.models;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.listeners.player.PlayerRegionEnterAndExitListener;
-import me.tayebyassine.homestead.managers.RegionManager;
 import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import me.tayebyassine.homestead.database.models.serialize.SeLocation;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
+import me.tayebyassine.homestead.listeners.player.PlayerLandEnterAndExitListener;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -16,13 +16,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * A rectangular sub-area within a parent region. Sub-areas allow regions to be partitioned into
+ * A rectangular subset-area within a parent land. Subset-areas allow lands to be partitioned into
  * smaller parcels that can have independent flags and optionally be rented out.
  */
 public final class SubsetArea {
-
-    private static final Homestead INSTANCE = Homestead.getInstance();
-
     private final long id;
     private final long createdAt;
     private long landId;
@@ -34,33 +31,16 @@ public final class SubsetArea {
     private SeRent rent;
 
     /**
-     * Creates a new sub-area with a generated snowflake ID.
+     * Creates a new subset-area with a generated snowflake ID.
      *
-     * @param landId the region id
-     * @param name the name
-     * @param world the world
-     * @param point1 the point1
-     * @param point2 the point2
-     * @param playerFlags the player flags
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param name Name of the new subset-area.
+     * @param world Target world.
+     * @param point1 First point.
+     * @param point2 Second point.
+     * @param playerFlags Player flag bitmask.
      */
     public SubsetArea(long landId, @NotNull String name, @NotNull World world, @NotNull Block point1, @NotNull Block point2, long playerFlags) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
-        if (world == null) {
-            throw new IllegalArgumentException("Parameter 'world' must not be null.");
-        }
-
-        if (point1 == null) {
-            throw new IllegalArgumentException("Parameter 'point1' must not be null.");
-        }
-
-        if (point2 == null) {
-            throw new IllegalArgumentException("Parameter 'point2' must not be null.");
-        }
-
         this.id = Homestead.getSnowflake().nextId();
         this.landId = landId;
         this.name = name;
@@ -72,62 +52,36 @@ public final class SubsetArea {
     }
 
     /**
-     * Creates a sub-area from Bukkit blocks with deserialised rent data.
+     * Creates a subset-area from Bukkit blocks with deserialize rent data.
      *
-     * @param id the id
-     * @param landId the region id
-     * @param name the name
-     * @param worldId the world id
-     * @param point1 the point1
-     * @param point2 the point2
-     * @param playerFlags the player flags
-     * @param rent the rent
-     * @param createdAt the created at
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the subset-area.
+     * @param landId ID of the land.
+     * @param name Name of the new subset-area.
+     * @param worldId UUID of the world.
+     * @param point1 First point.
+     * @param point2 Second point.
+     * @param playerFlags Player flag bitmask.
+     * @param rent Target rent.
+     * @param createdAt Creation timestamp in epoch milliseconds.
      */
     public SubsetArea(long id, long landId, @NotNull String name, @NotNull UUID worldId, @NotNull Block point1, @NotNull Block point2, long playerFlags, SeRent rent, long createdAt) {
-        this(id, landId, name, worldId, new SeBlock(checkParam(point1, "point1")), new SeBlock(checkParam(point2, "point2")), playerFlags, rent, createdAt);
-    }
-
-    /* Checks that a value is not null and returns it. */
-    private static <T> T checkParam(T value, String name) {
-        if (value == null) {
-            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
-        }
-        return value;
+        this(id, landId, name, worldId, new SeBlock(point1), new SeBlock(point2), playerFlags, rent, createdAt);
     }
 
     /**
-     * Creates a sub-area from pre-existing data (deserialization).
+     * Creates a subset-area from pre-existing data (deserialization).
      *
-     * @param id the id
-     * @param landId the region id
-     * @param name the name
-     * @param worldId the world id
-     * @param point1 the point1
-     * @param point2 the point2
-     * @param playerFlags the player flags
-     * @param rent the rent
-     * @param createdAt the created at
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the subset-area.
+     * @param landId ID of the land.
+     * @param name Name of the new subset-area.
+     * @param worldId UUID of the world.
+     * @param point1 First point.
+     * @param point2 Second point.
+     * @param playerFlags Player flag bitmask.
+     * @param rent Target rent.
+     * @param createdAt Creation timestamp in epoch milliseconds.
      */
     public SubsetArea(long id, long landId, @NotNull String name, @NotNull UUID worldId, @NotNull SeBlock point1, @NotNull SeBlock point2, long playerFlags, SeRent rent, long createdAt) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
-        if (worldId == null) {
-            throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
-        }
-
-        if (point1 == null) {
-            throw new IllegalArgumentException("Parameter 'point1' must not be null.");
-        }
-
-        if (point2 == null) {
-            throw new IllegalArgumentException("Parameter 'point2' must not be null.");
-        }
-
         this.id = id;
         this.landId = landId;
         this.name = name;
@@ -142,7 +96,7 @@ public final class SubsetArea {
     /**
      * Returns the unique snowflake ID.
      *
-     * @return the unique id
+     * @return Unique snowflake ID.
      */
     public long getUniqueId() {
         return id;
@@ -151,25 +105,25 @@ public final class SubsetArea {
     /**
      * Returns the creation timestamp.
      *
-     * @return the created at
+     * @return Creation timestamp.
      */
     public long getCreatedAt() {
         return createdAt;
     }
 
     /**
-     * Returns the parent region ID.
+     * Returns the parent land ID.
      *
-     * @return the region id
+     * @return Parent land ID.
      */
     public long getLandId() {
         return landId;
     }
 
     /**
-     * Sets the parent region ID.
+     * Sets the parent land ID.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public void setLandId(long landId) {
         this.landId = landId;
@@ -177,45 +131,40 @@ public final class SubsetArea {
     }
 
     /**
-     * Returns the parent region from the cache.
+     * Returns the parent land from the cache.
      *
-     * @return the region
+     * @return Parent land from the cache.
      */
     public @Nullable Land getLand() {
-        return RegionManager.findRegion(landId);
+        return LandManager.findLand(landId);
     }
 
     /**
-     * Returns the parent region's name safely.
+     * Returns the parent land's name safely.
      *
-     * @return the region name
+     * @return Parent land's name safely.
      */
     public @NotNull String getLandName() {
-        Land region = getLand();
+        Land land = getLand();
 
-        return region == null ? "?" : region.getName();
+        return land == null ? "?" : land.getName();
     }
 
     /**
-     * Returns the sub-area name.
+     * Returns the subset-area name.
      *
-     * @return the name
+     * @return Subset-area name.
      */
     public @NotNull String getName() {
         return name;
     }
 
     /**
-     * Sets the sub-area name.
+     * Sets the subset-area name.
      *
-     * @param name the name
-     * @throws IllegalArgumentException if a parameter is null
+     * @param name New name.
      */
     public void setName(@NotNull String name) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
         this.name = name;
         update();
     }
@@ -223,7 +172,7 @@ public final class SubsetArea {
     /**
      * Returns the world UUID.
      *
-     * @return the world id
+     * @return World UUID.
      */
     public @NotNull UUID getWorldId() {
         return worldId;
@@ -232,14 +181,9 @@ public final class SubsetArea {
     /**
      * Sets the world UUID.
      *
-     * @param worldId the world id
-     * @throws IllegalArgumentException if a parameter is null
+     * @param worldId UUID of the world.
      */
     public void setWorldId(@NotNull UUID worldId) {
-        if (worldId == null) {
-            throw new IllegalArgumentException("Parameter 'worldId' must not be null.");
-        }
-
         this.worldId = worldId;
         update();
     }
@@ -247,7 +191,7 @@ public final class SubsetArea {
     /**
      * Returns the Bukkit world.
      *
-     * @return the world
+     * @return Bukkit world.
      */
     public @Nullable World getWorld() {
         return Bukkit.getWorld(worldId);
@@ -256,23 +200,18 @@ public final class SubsetArea {
     /**
      * Returns the first corner block.
      *
-     * @return the point1
+     * @return First corner block.
      */
     public @NotNull SeBlock getPoint1() {
         return point1;
     }
 
     /**
-     * Sets the first corner from a serialisable block.
+     * Sets the first corner from a serializable block.
      *
-     * @param point1 the point1
-     * @throws IllegalArgumentException if a parameter is null
+     * @param point1 First point.
      */
     public void setPoint1(@NotNull SeBlock point1) {
-        if (point1 == null) {
-            throw new IllegalArgumentException("Parameter 'point1' must not be null.");
-        }
-
         this.point1 = point1;
         update();
     }
@@ -280,14 +219,9 @@ public final class SubsetArea {
     /**
      * Sets the first corner from a Bukkit block.
      *
-     * @param block the block
-     * @throws IllegalArgumentException if a parameter is null
+     * @param block Target block.
      */
     public void setPoint1(@NotNull Block block) {
-        if (block == null) {
-            throw new IllegalArgumentException("Parameter 'block' must not be null.");
-        }
-
         this.point1 = new SeBlock(block);
         update();
     }
@@ -295,23 +229,18 @@ public final class SubsetArea {
     /**
      * Returns the second corner block.
      *
-     * @return the point2
+     * @return Second corner block.
      */
     public @NotNull SeBlock getPoint2() {
         return point2;
     }
 
     /**
-     * Sets the second corner from a serialisable block.
+     * Sets the second corner from a serializable block.
      *
-     * @param point2 the point2
-     * @throws IllegalArgumentException if a parameter is null
+     * @param point2 Second point.
      */
     public void setPoint2(@NotNull SeBlock point2) {
-        if (point2 == null) {
-            throw new IllegalArgumentException("Parameter 'point2' must not be null.");
-        }
-
         this.point2 = point2;
         update();
     }
@@ -319,14 +248,9 @@ public final class SubsetArea {
     /**
      * Sets the second corner from a Bukkit block.
      *
-     * @param block the block
-     * @throws IllegalArgumentException if a parameter is null
+     * @param block Target block.
      */
     public void setPoint2(@NotNull Block block) {
-        if (block == null) {
-            throw new IllegalArgumentException("Parameter 'block' must not be null.");
-        }
-
         this.point2 = new SeBlock(block);
         update();
     }
@@ -334,7 +258,7 @@ public final class SubsetArea {
     /**
      * Returns the minimum x coordinate.
      *
-     * @return the min x
+     * @return Minimum x coordinate.
      */
     public int getMinX() {
         return Math.min(point1.getX(), point2.getX());
@@ -343,7 +267,7 @@ public final class SubsetArea {
     /**
      * Returns the maximum x coordinate.
      *
-     * @return the max x
+     * @return Maximum x coordinate.
      */
     public int getMaxX() {
         return Math.max(point1.getX(), point2.getX());
@@ -352,7 +276,7 @@ public final class SubsetArea {
     /**
      * Returns the minimum y coordinate.
      *
-     * @return the min y
+     * @return Minimum y coordinate.
      */
     public int getMinY() {
         return Math.min(point1.getY(), point2.getY());
@@ -361,7 +285,7 @@ public final class SubsetArea {
     /**
      * Returns the maximum y coordinate.
      *
-     * @return the max y
+     * @return Maximum y coordinate.
      */
     public int getMaxY() {
         return Math.max(point1.getY(), point2.getY());
@@ -370,7 +294,7 @@ public final class SubsetArea {
     /**
      * Returns the minimum z coordinate.
      *
-     * @return the min z
+     * @return Minimum z coordinate.
      */
     public int getMinZ() {
         return Math.min(point1.getZ(), point2.getZ());
@@ -379,7 +303,7 @@ public final class SubsetArea {
     /**
      * Returns the maximum z coordinate.
      *
-     * @return the max z
+     * @return Maximum z coordinate.
      */
     public int getMaxZ() {
         return Math.max(point1.getZ(), point2.getZ());
@@ -388,7 +312,7 @@ public final class SubsetArea {
     /**
      * Returns the total block volume.
      *
-     * @return the volume
+     * @return Total block volume.
      */
     public int getVolume() {
         int width = getMaxX() - getMinX() + 1;
@@ -398,10 +322,10 @@ public final class SubsetArea {
     }
 
     /**
-     * Checks whether a serialisable block is inside this sub-area.
+     * Checks whether a serializable block is inside this subset-area.
      *
-     * @param block the block
-     * @return the result
+     * @param block Target block.
+     * @return Whether a serializable block is inside this subset-area.
      */
     public boolean isBlockInside(SeBlock block) {
         if (block == null) return false;
@@ -410,10 +334,10 @@ public final class SubsetArea {
     }
 
     /**
-     * Checks whether a Bukkit block is inside this sub-area.
+     * Checks whether a Bukkit block is inside this subset-area.
      *
-     * @param block the block
-     * @return the result
+     * @param block Target block.
+     * @return Whether a Bukkit block is inside this subset-area.
      */
     public boolean isBlockInside(Block block) {
         if (block == null) return false;
@@ -424,10 +348,10 @@ public final class SubsetArea {
     }
 
     /**
-     * Checks whether a serializable location is inside this sub-area.
+     * Checks whether a serializable location is inside this subset-area.
      *
-     * @param location the location
-     * @return the result
+     * @param location Target location.
+     * @return Whether a serializable location is inside this subset-area.
      */
     public boolean isLocationInside(SeLocation location) {
         if (location == null || location.getWorld() == null) return false;
@@ -436,15 +360,15 @@ public final class SubsetArea {
     }
 
     /**
-     * Checks whether a Bukkit location is inside this sub-area.
+     * Checks whether a Bukkit location is inside this subset-area.
      *
-     * @param location the location
-     * @return the result
+     * @param location Target location.
+     * @return Whether a Bukkit location is inside this subset-area.
      */
     public boolean isLocationInside(org.bukkit.Location location) {
         if (location == null || location.getWorld() == null) return false;
-        World subAreaWorld = getWorld();
-        if (subAreaWorld == null || !location.getWorld().equals(subAreaWorld)) return false;
+        World subsetAreaWorld = getWorld();
+        if (subsetAreaWorld == null || !location.getWorld().equals(subsetAreaWorld)) return false;
 
         int x = location.getBlockX();
         int y = location.getBlockY();
@@ -456,10 +380,10 @@ public final class SubsetArea {
     }
 
     /**
-     * Checks whether this sub-area intersects another.
+     * Checks whether this subset-area intersects another.
      *
-     * @param other the other
-     * @return the result
+     * @param other Other subset-area to compare.
+     * @return Whether this subset-area intersects another.
      */
     public boolean isIntersecting(SubsetArea other) {
         if (other == null) return false;
@@ -473,7 +397,7 @@ public final class SubsetArea {
     /**
      * Returns the player flags bitmask.
      *
-     * @return the player flags
+     * @return Player flags bitmask.
      */
     public long getPlayerFlags() {
         return playerFlags;
@@ -482,7 +406,7 @@ public final class SubsetArea {
     /**
      * Sets the player flags bitmask.
      *
-     * @param playerFlags the player flags
+     * @param playerFlags Player flag bitmask.
      */
     public void setPlayerFlags(long playerFlags) {
         this.playerFlags = playerFlags;
@@ -492,7 +416,7 @@ public final class SubsetArea {
     /**
      * Returns the rent configuration.
      *
-     * @return the rent
+     * @return Rent configuration.
      */
     public @NotNull SeRent getRent() {
         if (rent == null) {
@@ -504,7 +428,7 @@ public final class SubsetArea {
     /**
      * Sets the rent configuration.
      *
-     * @param rent the rent
+     * @param rent New rent.
      */
     public void setRent(@Nullable SeRent rent) {
         UUID previous = getRent().getRenterId();
@@ -518,15 +442,10 @@ public final class SubsetArea {
     /**
      * Starts a rent, unless there is one.
      *
-     * @return {@code false} if there is a renter already
-     * @param rent the rent
-     * @throws IllegalArgumentException if a parameter is null
+     * @param rent Target rent.
+     * @return {@code false} if there is a renter already.
      */
     public synchronized boolean startRent(@NotNull SeRent rent) {
-        if (rent == null) {
-            throw new IllegalArgumentException("Parameter 'rent' must not be null.");
-        }
-
         if (getRent().hasRenter()) return false;
 
         setRent(rent);
@@ -537,7 +456,7 @@ public final class SubsetArea {
     /**
      * Ends the rent and gives the renter the deposit back. Of several calls only the one that removed the renter does.
      *
-     * @return {@code true} if there was a renter
+     * @return {@code true} if there was a renter.
      */
     public boolean endRent() {
         UUID renter;
@@ -559,12 +478,12 @@ public final class SubsetArea {
     }
 
     /**
-     * The next step of the player in the region is judged again.
+     * The next step of the player in the land is judged again.
      *
-     * @param playerId the player id
+     * @param playerId UUID of the player.
      */
     private void forgetEntry(@Nullable UUID playerId) {
-        if (playerId != null) PlayerRegionEnterAndExitListener.forget(playerId, landId);
+        if (playerId != null) PlayerLandEnterAndExitListener.forget(playerId, landId);
     }
 
     /* Saves the changes to the cache. */

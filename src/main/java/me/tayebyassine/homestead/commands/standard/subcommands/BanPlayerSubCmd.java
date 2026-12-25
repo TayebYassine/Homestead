@@ -7,14 +7,14 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.LogManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandBan;
+import me.tayebyassine.homestead.database.models.Ban;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
@@ -29,14 +29,14 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs ban}) that bans a player from the current region, with an optional reason.
+ * Sub-command ({@code /hs ban}) that bans a player from the current land, with an optional reason.
  */
 public final class BanPlayerSubCmd extends SubCommandBuilder {
 
     /* Creates the ban player subcommand. */
     public BanPlayerSubCmd() {
         super("ban");
-        setRegionPermission("homestead.actions.regions.players.ban");
+        setLandPermission("homestead.actions.lands.players.ban");
         setUsage("/hs ban [player] (reason)");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -54,14 +54,14 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.ban.1");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.BAN_PLAYERS, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.BAN_PLAYERS, true)) {
             return true;
         }
 
@@ -73,19 +73,19 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (region.isOwner(target) || PlayerUtility.equals(player, target)) {
+        if (land.isOwner(target) || PlayerUtility.equals(player, target)) {
             Messages.send(player, "commands.ban.4");
             return true;
         }
 
-        LandBan ban = BanManager.getBannedPlayer(region, target);
+        Ban ban = BanManager.getBannedPlayer(land, target);
 
         if (ban != null) {
             Messages.send(player, "commands.ban.5", targetName, ban.getReason());
             return true;
         }
 
-        SeRent rent = region.getRent();
+        SeRent rent = land.getRent();
 
         if (rent != null && rent.isRenterer(target)) {
             Messages.send(player, "commands.ban.6");
@@ -103,13 +103,13 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        BanPlayerEvent banEvent = new BanPlayerEvent(region, target, reason);
+        BanPlayerEvent banEvent = new BanPlayerEvent(land, target, reason);
         Homestead.callEvent(banEvent);
         if (banEvent.isCancelled()) return true;
 
         Player targetOnline = target.isOnline() ? target.getPlayer() : null;
 
-        if (targetOnline != null && RegionManager.isPlayerInsideRegion(targetOnline, region)) {
+        if (targetOnline != null && LandManager.isPlayerInsideLand(targetOnline, land)) {
             Chunk chunk = ChunkUtility.findNearbyUnclaimedChunk(targetOnline.getLocation(), 64);
 
             if (chunk != null) {
@@ -117,10 +117,10 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
             }
         }
 
-        BanManager.banPlayer(region, target, reason);
-        LogManager.addLog(region, player, LogManager.PredefinedLog.BAN_PLAYER, target.getName());
+        BanManager.banPlayer(land, target, reason);
+        LogManager.addLog(land, player, LogManager.PredefinedLog.BAN_PLAYER, target.getName());
 
-        Messages.send(player, "commands.ban.8", targetName, region.getName(), reason);
+        Messages.send(player, "commands.ban.8", targetName, land.getName(), reason);
 
         return true;
     }

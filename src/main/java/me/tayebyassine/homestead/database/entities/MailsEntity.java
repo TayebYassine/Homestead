@@ -4,10 +4,9 @@ import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
-/* Database entity for player mails. */
+/* Database entity for mails. */
 @DatabaseTable(tableName = "mails")
 public final class MailsEntity {
-
     @DatabaseField(id = true, columnName = "id")
     public long id;
 

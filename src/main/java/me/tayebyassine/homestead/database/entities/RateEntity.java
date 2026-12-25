@@ -3,10 +3,9 @@ package me.tayebyassine.homestead.database.entities;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
-/* Database entity for land ratings. */
-@DatabaseTable(tableName = "land_rates")
-public final class LandRateEntity {
-
+/* Database entity for ratings. */
+@DatabaseTable(tableName = "rates")
+public final class RateEntity {
     @DatabaseField(id = true, columnName = "id")
     public long id;
 
@@ -22,7 +21,7 @@ public final class LandRateEntity {
     @DatabaseField(columnName = "ratedAt")
     public long ratedAt;
 
-    /* Creates the land rate entity. */
-    public LandRateEntity() {
+    /* Creates the rate entity. */
+    public RateEntity() {
     }
 }

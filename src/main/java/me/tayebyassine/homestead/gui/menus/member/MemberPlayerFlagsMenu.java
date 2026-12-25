@@ -9,9 +9,9 @@ import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
@@ -30,45 +30,45 @@ import java.util.List;
  * Per-member player flag configuration menu.
  */
 public final class MemberPlayerFlagsMenu {
-    private static final String MENU_KEY = "region_member_flags";
+    private static final String MENU_KEY = "land_member_flags";
     private static final int BULK_INDEX = 0;
 
     /* Creates the member player flags menu. */
-    public MemberPlayerFlagsMenu(Player player, Land region, LandMember member) {
+    public MemberPlayerFlagsMenu(Player player, Land land, Member member) {
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{playername}", member.getPlayerName()), 9 * 5)
-                .requires(() -> PlayerUtility.belongsToRegion(region, player)
-                        && Homestead.LAND_MEMBER_CACHE.get(member.getUniqueId()) == member)
+                .requires(() -> PlayerUtility.belongsToLand(land, player)
+                        && Homestead.MEMBER_CACHE.get(member.getUniqueId()) == member)
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(buildItemsList(member))
                 .fillEmptySlots()
-                .goBack((_player, event) -> new TrustedPlayersMenu(player, region))
-                .onClick((_player, context) -> handleFlagClick(player, region, member, context))
+                .goBack((_player, event) -> new TrustedPlayersMenu(player, land))
+                .onClick((_player, context) -> handleFlagClick(player, land, member, context))
                 .build()
                 .open(player);
     }
 
     /* Handles the flag click action. */
-    private void handleFlagClick(Player player, Land region, LandMember member, PaginationMenu.ClickContext context) {
-        if (RegionManager.findRegion(region.getUniqueId()) == null) {
+    private void handleFlagClick(Player player, Land land, Member member, PaginationMenu.ClickContext context) {
+        if (LandManager.findLand(land.getUniqueId()) == null) {
             player.closeInventory();
             return;
         }
 
-        if (!MemberManager.isMemberOfRegion(region.getUniqueId(), member.getPlayerId())) {
+        if (!MemberManager.isMemberOfLand(land.getUniqueId(), member.getPlayerId())) {
             player.closeInventory();
             return;
         }
 
         if (Cooldown.hasCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE)) return;
 
-        if (!player.hasPermission("homestead.actions.regions.update.flags.members")) {
+        if (!player.hasPermission("homestead.actions.lands.update.flags.members")) {
             Messages.send(player, "common.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.SET_MEMBER_FLAGS, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_MEMBER_FLAGS, true)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -82,15 +82,15 @@ public final class MemberPlayerFlagsMenu {
         int index = context.index();
 
         if (index == BULK_INDEX) {
-            handleBulkToggle(player, region, member, context);
+            handleBulkToggle(player, land, member, context);
             return;
         }
 
-        handleSingleToggle(player, region, member, context, index);
+        handleSingleToggle(player, land, member, context, index);
     }
 
     /* Handles the bulk toggle action. */
-    private void handleBulkToggle(Player player, Land region, LandMember member, PaginationMenu.ClickContext context) {
+    private void handleBulkToggle(Player player, Land land, Member member, PaginationMenu.ClickContext context) {
         boolean enableAll = context.event().isLeftClick();
         boolean disableAll = context.event().isRightClick();
         if (!enableAll && !disableAll) return;
@@ -125,7 +125,7 @@ public final class MemberPlayerFlagsMenu {
     }
 
     /* Handles the single toggle action. */
-    private void handleSingleToggle(Player player, Land region, LandMember member, PaginationMenu.ClickContext context, int index) {
+    private void handleSingleToggle(Player player, Land land, Member member, PaginationMenu.ClickContext context, int index) {
         List<String> menuFlags = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags());
 
         int flagListIndex = index - 1;
@@ -151,14 +151,14 @@ public final class MemberPlayerFlagsMenu {
                 ? FlagCalculator.removeFlag(flags, flag)
                 : FlagCalculator.addFlag(flags, flag));
 
-        LogManager.addLog(region, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE, flagString, member.getPlayerName(), Formatter.getFlagState(!isSet));
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE, flagString, member.getPlayerName(), Formatter.getFlagState(!isSet));
 
         PlayerSound.play(player, PlayerSound.PredefinedSound.CLICK);
         context.instance().replaceSlot(index, MenuButtons.getFlagButton(MENU_KEY, 1, flagString, !isSet));
     }
 
     /* Builds the flag item list. */
-    private List<ItemStack> buildItemsList(LandMember member) {
+    private List<ItemStack> buildItemsList(Member member) {
         List<ItemStack> items = new ArrayList<>();
         items.add(MenuButtons.getButton(MENU_KEY, 0));
 

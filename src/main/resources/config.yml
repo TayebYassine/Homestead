@@ -88,13 +88,13 @@ cache-interval: 30
 
 # WorldGuard Integration
 worldguard:
-  # Prevent players from claiming inside WorldGuard regions?
+  # Prevent players from claiming inside WorldGuard lands?
   # true = Yes, false = No
-  protect-existing-regions: true
+  protect-existing-lands: true
 
 # FastAsyncWorldEdit (FAWE) Integration
 fastasyncworldedit:
-  # Should chunks be regenerated when a chunk is unclaimed or a region gets deleted?
+  # Should chunks be regenerated when a chunk is unclaimed or a land gets deleted?
   # true = Yes, false = No
   # Note: This doesn't work on Folia servers!
   regenerate-chunks: false
@@ -103,16 +103,16 @@ fastasyncworldedit:
 placeholderapi:
   # Custom default values when a placeholder returns a null value
   default:
-    region_bank: "None"
-    region_name: "None"
-    region_rank: "None"
-    region_claimed_chunks: "0"
-    region_max_chunks: "0"
-    region_trusted_members: "0"
-    region_max_members: "0"
-    region_subareas: "0"
-    region_max_subareas: "0"
-    region_current: "&2Wilderness"
+    land_bank: "None"
+    land_name: "None"
+    land_rank: "None"
+    land_claimed_chunks: "0"
+    land_max_chunks: "0"
+    land_trusted_members: "0"
+    land_max_members: "0"
+    land_subsetareas: "0"
+    land_max_subsetareas: "0"
+    land_current: "&2Wilderness"
     upkeep_amount: "0,00"
     upkeep_at: "Never"
     tax_amount: "$0,00"
@@ -136,9 +136,9 @@ dynamic-maps:
   # If your server is massive, increase the update frequency up to 240 seconds.
   update-interval: 60
 
-  # Custom region icons
+  # Custom land icons
   icons:
-    # Do you want players to set custom icons for their regions?
+    # Do you want players to set custom icons for their lands?
     # true = Yes, false = No
     enabled: false
 
@@ -165,30 +165,30 @@ dynamic-maps:
 
   # Chunk display settings
   chunks:
-    # Chunk marker display for regions owned by server operators
+    # Chunk marker display for lands owned by server operators
     # Note: For description, each new line (new array string) equals a new "<br>".
     operator-color: 16711680 # Chunk color
     operator-description:
-      - '<div style="font-family:Arial,Helvetica,sans-serif;padding:14px;min-width:220px;line-height:1.6;"><img src="https://crafatar.com/avatars/{region-owner-uuid}" style="float:right;width:48px;height:48px;margin:0 0 10px 12px;border-radius:4px;image-rendering:pixelated;border:1px solid #bbb;"><div style="font-size:16px;margin-bottom:10px;"><b>{region} [Mod] (#{global-rank})</b></div>'
-      - '<div style="margin-bottom:16px;"><i>{region-description}</i></div><div>'
-      - '<b>Owner</b> — {region-owner}'
-      - '<b>Members</b> — {region-members}'
-      - '<b>Chunks</b> — {region-chunks}'
-      - '<b>Size</b> — {region-size} blocks'
-      - '<b>Founded</b> — {region-created-at}'
+      - '<div style="font-family:Arial,Helvetica,sans-serif;padding:14px;min-width:220px;line-height:1.6;"><img src="https://crafatar.com/avatars/{land-owner-uuid}" style="float:right;width:48px;height:48px;margin:0 0 10px 12px;border-radius:4px;image-rendering:pixelated;border:1px solid #bbb;"><div style="font-size:16px;margin-bottom:10px;"><b>{land} [Mod] (#{global-rank})</b></div>'
+      - '<div style="margin-bottom:16px;"><i>{land-description}</i></div><div>'
+      - '<b>Owner</b> — {land-owner}'
+      - '<b>Members</b> — {land-members}'
+      - '<b>Chunks</b> — {land-chunks}'
+      - '<b>Size</b> — {land-size} blocks'
+      - '<b>Founded</b> — {land-created-at}'
       - '</div></div>'
 
-    # Chunk marker display for regions owned by non-server operators
+    # Chunk marker display for lands owned by non-server operators
     # Note: For description, each new line (new array string) equals a new "<br>".
     color: 65280 # Chunk color
     description:
-      - '<div style="font-family:Arial,Helvetica,sans-serif;padding:14px;min-width:220px;line-height:1.6;"><img src="https://crafatar.com/avatars/{region-owner-uuid}" style="float:right;width:48px;height:48px;margin:0 0 10px 12px;border-radius:4px;image-rendering:pixelated;border:1px solid #bbb;"><div style="font-size:16px;margin-bottom:10px;"><b>{region} (#{global-rank})</b></div>'
-      - '<div style="margin-bottom:16px;"><i>{region-description}</i></div><div>'
-      - '<b>Owner</b> — {region-owner}'
-      - '<b>Members</b> — {region-members}'
-      - '<b>Chunks</b> — {region-chunks}'
-      - '<b>Size</b> — {region-size} blocks'
-      - '<b>Founded</b> — {region-created-at}'
+      - '<div style="font-family:Arial,Helvetica,sans-serif;padding:14px;min-width:220px;line-height:1.6;"><img src="https://crafatar.com/avatars/{land-owner-uuid}" style="float:right;width:48px;height:48px;margin:0 0 10px 12px;border-radius:4px;image-rendering:pixelated;border:1px solid #bbb;"><div style="font-size:16px;margin-bottom:10px;"><b>{land} (#{global-rank})</b></div>'
+      - '<div style="margin-bottom:16px;"><i>{land-description}</i></div><div>'
+      - '<b>Owner</b> — {land-owner}'
+      - '<b>Members</b> — {land-members}'
+      - '<b>Chunks</b> — {land-chunks}'
+      - '<b>Size</b> — {land-size} blocks'
+      - '<b>Founded</b> — {land-created-at}'
       - '</div></div>'
 
     # Color transparency (alpha)
@@ -219,55 +219,55 @@ discord:
 
   # Handled events
   events:
-    # When a region is created
-    region_create:
+    # When a land is created
+    land_create:
       enabled: true
-      message: "🆕 **[REGIONS]** Region created: {0}"
+      message: "🆕 **[LANDS]** Land created: {0}"
 
-    # When a region is deleted
-    region_delete:
+    # When a land is deleted
+    land_delete:
       enabled: true
-      message: "🗑️ **[REGIONS]** Region deleted: {0}"
+      message: "🗑️ **[LANDS]** Land deleted: {0}"
 
-    # When a region is renamed
-    region_rename:
+    # When a land is renamed
+    land_rename:
       enabled: true
-      message: "✍️ **[REGIONS]** Region name update: {0} -> {1}"
+      message: "✍️ **[LANDS]** Land name update: {0} -> {1}"
 
-    # When a region's displayname is updated
-    region_displayname_update:
+    # When a land's displayname is updated
+    land_displayname_update:
       enabled: true
-      message: "✍️ **[REGIONS]** Region display-name update: {0} -> {1}"
+      message: "✍️ **[LANDS]** Land display-name update: {0} -> {1}"
 
-    # When a region's description is updated
-    region_description_update:
+    # When a land's description is updated
+    land_description_update:
       enabled: true
-      message: "✍️ **[REGIONS]** Region description update: {0} -> {1}"
+      message: "✍️ **[LANDS]** Land description update: {0} -> {1}"
 
-    # When a player sends a message in a region's private chat
-    region_private_chat:
+    # When a player sends a message in a land's private chat
+    land_private_chat:
       enabled: true
       message: "🗨️ **[CHAT]** Player {0} (`{1}`) -> {2}: *{3}*"
 
-    # When a player bought a region, or a player gave their region to another player
-    region_owner_transfer:
+    # When a player bought a land, or a player gave their land to another player
+    land_owner_transfer:
       enabled: true
-      message: "👑 **[REGIONS]** Region owner changed: {0} -> {1} (Region: {2})"
+      message: "👑 **[LANDS]** Land owner changed: {0} -> {1} (Land: {2})"
 
-    # When a player sends a mail to a region
+    # When a player sends a mail to a land
     player_send_mail:
       enabled: true
       message: "📨 **[MAILS]** Player {0} (`{1}`) -> {2}: *{3}*"
 
-    # When a player joined a region (trust)
-    player_join_region:
+    # When a player joined a land (trust)
+    player_join_land:
       enabled: true
-      message: "👋 **[MEMBERS]** Player {0} (`{1}`) joined region: {2}"
+      message: "👋 **[MEMBERS]** Player {0} (`{1}`) joined land: {2}"
 
-    # When a player left a region (untrust)
-    player_left_region:
+    # When a player left a land (untrust)
+    player_left_land:
       enabled: true
-      message: "🚪 **[MEMBERS]** Player {0} (`{1}`) left region: {2}"
+      message: "🚪 **[MEMBERS]** Player {0} (`{1}`) left land: {2}"
 
 # ============================================================================
 # PLAYER INPUT SESSION
@@ -275,7 +275,7 @@ discord:
 
 # Player input configuration
 # Player input happens when Homestead asks a player to send something in chat, for
-# example, renaming a region, trusting player... etc.
+# example, renaming a land, trusting player... etc.
 # Note: Messages are configured inside the language file (en-US.yml)
 player-input:
   # How do you want your players to see the player input message?

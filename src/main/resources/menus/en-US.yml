@@ -26,16 +26,16 @@ defaults:
 # Button IDs are local to each menu (0, 1, 2, ...).
 # You can use hexadecimal color codes (&#FF00FF...) or default Minecraft color codes (&6, &b...).
 menus:
-  region_menu:
-    title: "Region - &2{region}"
+  land_menu:
+    title: "Land - &2{land}"
     buttons:
       0:
         name: "&#BA68C8&lManage Players"
         lore:
-          - "&7Manage players for this region; Ban, unban,"
+          - "&7Manage players for this land; Ban, unban,"
           - "&7trust, untrust, invite..."
           - ""
-          - "&7This region has &6{region-members} &7members."
+          - "&7This land has &6{land-members} &7members."
           - ""
           - "&#BA68C8&n➥ Left-click to manage players."
         type: PLAYERHEAD-75ad626181111e55ebfc906a8e7040c66b8efe94f7c07448d5710012d68436c
@@ -44,7 +44,7 @@ menus:
         lore:
           - "&7View the list of claimed chunks."
           - ""
-          - "&7This region has &6{region-chunks}&7/&6{region-chunks-max} &7claimed chunks."
+          - "&7This land has &6{land-chunks}&7/&6{land-chunks-max} &7claimed chunks."
           - ""
           - "&#64B5F6&n➥ Left-click to view chunks."
         type: PLAYERHEAD-61b635bc92dd20011d6e7d01257e6ea737b49fb7de941d3bbd1877104fc5eb1e
@@ -68,55 +68,55 @@ menus:
           - "&#81C784&n➥ Left-click to configure miscellaneous settings."
         type: PLAYERHEAD-ec2ff244dfc9dd3a2cef63112e7502dc6367b0d02132950347b2b479a72366dd
       4:
-        name: "&#FFB74D&lSub-Areas &8({subareas-enabled}&8)"
+        name: "&#FFB74D&lSubset-Areas &8({subsetareas-enabled}&8)"
         lore:
-          - "&7Manage sub-areas inside the region."
+          - "&7Manage subset-areas inside the land."
           - ""
-          - "&7This region has &6{region-subareas}&7/&6{region-subareas-max} &7sub-areas."
+          - "&7This land has &6{land-subsetareas}&7/&6{land-subsetareas-max} &7subset-areas."
           - ""
-          - "&#FFB74D&n➥ Left-click to manage sub-areas."
+          - "&#FFB74D&n➥ Left-click to manage subset-areas."
         type: OAK_FENCE
       5:
         name: "&#AED581&lUpkeep &8({upkeep-enabled}&8)"
         lore:
-          - "&7• Chunks: &6{region-chunks}"
+          - "&7• Chunks: &6{land-chunks}"
           - "&7• Payment: &6{upkeep-amount}"
           - "&7• Due In: &6{upkeep-date}"
         type: EMERALD
       6:
         name: "&#FF8A65&lRent &8({rent-enabled}&8)"
         lore:
-          - "&7Rent management for this region."
+          - "&7Rent management for this land."
           - ""
           - "&#FF8A65&n➥ Left-click to configure the rent."
         type: PLAYERHEAD-89bd1ffae94fbe1c1ab0ce6420901e1a38354f6e414475a738996d759ccfa7f2
       7:
         name: "&#9575CD&lLogs"
         lore:
-          - "&7View all logs for the region."
+          - "&7View all logs for the land."
           - ""
-          - "&7There are &6{region-logs} &7messages (&6{region-logs-unread} &7unread)."
+          - "&7There are &6{land-logs} &7messages (&6{land-logs-unread} &7unread)."
           - ""
           - "&#9575CD&n➥ Left-click to read and manage the logs."
         type: PLAYERHEAD-c2af9b072d19455809dc9d09d9da8bb32f63ad16b015ac772acd9a9f22c77098
       8:
         name: "&#42A5F5&lRank Information"
         lore:
-          - "&7The owner of the region is &3{region-owner}"
+          - "&7The owner of the land is &3{land-owner}"
           - ""
-          - "&7• Global: &d#{region-global-rank}"
-          - "&7• By Bank: &a#{region-rank-bank}"
-          - "&7• By Chunks: &a#{region-rank-chunks}"
-          - "&7• By Members: &a#{region-rank-members}"
-          - "&7• By Rating: &a#{region-rank-rating}"
+          - "&7• Global: &d#{land-global-rank}"
+          - "&7• By Bank: &a#{land-rank-bank}"
+          - "&7• By Chunks: &a#{land-rank-chunks}"
+          - "&7• By Members: &a#{land-rank-members}"
+          - "&7• By Rating: &a#{land-rank-rating}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       9:
         name: "&#FFD54F&lWeather & Time"
         lore:
-          - "&7• Weather: &b{region-weather}"
-          - "&7• Time: &b{region-time}"
+          - "&7• Weather: &b{land-weather}"
+          - "&7• Time: &b{land-time}"
           - ""
-          - "&7You must go outside of region borders and"
+          - "&7You must go outside of land borders and"
           - "&7then re-enter to see the applied changes!"
           - ""
           - "&#FFD54F&n➥ Left-click to change the weather."
@@ -125,9 +125,9 @@ menus:
       10:
         name: "&#EF5350&lLeave"
         lore:
-          - "&7Quietly leave the region."
+          - "&7Quietly leave the land."
           - ""
-          - "&#EF5350&n➥ Left-click to leave this region."
+          - "&#EF5350&n➥ Left-click to leave this land."
         type: OAK_DOOR
       11:
         name: "&#AED581&lRewards"
@@ -139,39 +139,39 @@ menus:
       12:
         name: "&#1DCAE0&lLevels"
         lore:
-          - "&7View the levels for this region."
+          - "&7View the levels for this land."
           - ""
           - "&#1DCAE0&n➥ Left-click to view the levels."
         type: NETHER_STAR
       13:
-        name: "&#FFD54F&l{region-displayname}"
+        name: "&#FFD54F&l{land-displayname}"
         lore:
-          - "&7• Owner: &3{region-owner}"
-          - "&7• Created At: &6{region-createdat}"
-          - "&7• Bank: &c{region-bank}"
-          - "&7• Rating: &r{region-rating}"
+          - "&7• Owner: &3{land-owner}"
+          - "&7• Created At: &6{land-createdat}"
+          - "&7• Bank: &c{land-bank}"
+          - "&7• Rating: &r{land-rating}"
           - ""
           - "&#FFD54F&n➥ Left-click to visit."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       14:
         name: "&#FFD54F&lRent Price"
         lore:
-          - "&7Set the rent price for this region/sub-area."
+          - "&7Set the rent price for this land/subset-area."
           - ""
           - "&7Current: &c{rent-price}"
           - "&7Range: &c{min-price} &7- &c{max-price}"
           - ""
           - "&#FFD54F&n➥ Left-click to set price."
         type: EMERALD
-  regions:
-    title: "Regions"
+  lands:
+    title: "Lands"
     buttons:
       0:
-        name: "&#FFB74D&lRegion: &r&2{region} &8(&2{region-displayname}&8)"
+        name: "&#FFB74D&lLand: &r&2{land} &8(&2{land-displayname}&8)"
         lore:
-          - "&7• Owner: &3{region-owner}"
-          - "&7• Bank: &c{region-bank}"
-          - "&7• Created At: &6{region-createdat}"
+          - "&7• Owner: &3{land-owner}"
+          - "&7• Bank: &c{land-bank}"
+          - "&7• Created At: &6{land-createdat}"
           - ""
           - "&#FFB74D&n➥ Shift + Left-click to set as target."
           - "&#FFB74D&n➥ Shift + Right-click to show detailed information."
@@ -179,15 +179,15 @@ menus:
           - "&#FFB74D&n➥ Right-click to teleport to spawn."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       1:
-        name: "&#FF9A76&lRegion: &r&2{region} &8(&2{region-displayname}&8)"
+        name: "&#FF9A76&lLand: &r&2{land} &8(&2{land-displayname}&8)"
         lore:
-          - "&7You set this region as targeted region. Any command"
-          - "&7that manages a region (&e/claim&7, &e/rg trust&7) will be"
-          - "&7executed to this region."
+          - "&7You set this land as targeted land. Any command"
+          - "&7that manages a land (&e/claim&7, &e/rg trust&7) will be"
+          - "&7executed to this land."
           - ""
-          - "&7• Owner: &3{region-owner}"
-          - "&7• Bank: &c{region-bank}"
-          - "&7• Created At: &6{region-createdat}"
+          - "&7• Owner: &3{land-owner}"
+          - "&7• Bank: &c{land-bank}"
+          - "&7• Created At: &6{land-createdat}"
           - ""
           - "&#FF9A76&n➥ Shift + Left-click to set as target."
           - "&#FF9A76&n➥ Shift + Right-click to show detailed information."
@@ -195,18 +195,18 @@ menus:
           - "&#FF9A76&n➥ Right-click to teleport to spawn."
         type: PLAYERHEAD-a79a5c95ee17abfef45c8dc224189964944d560f19a44f19f8a46aef3fee4756
       2:
-        name: "&#66BB6A&lShow All Regions"
+        name: "&#66BB6A&lShow All Lands"
         lore:
           - "&7Status: &aON"
-          - "&aCurrently showing all regions."
+          - "&aCurrently showing all lands."
           - ""
           - "&#66BB6A&n➥ Left-click to change."
         type: ENDER_EYE
       3:
-        name: "&#FF7043&lShow All Regions"
+        name: "&#FF7043&lShow All Lands"
         lore:
           - "&7Status: &cOFF"
-          - "&cCurrently showing your regions."
+          - "&cCurrently showing your lands."
           - ""
           - "&#FF7043&n➥ Left-click to change."
         type: ENDER_PEARL
@@ -224,21 +224,21 @@ menus:
           - "&7• Joined At: &6{player-joinedat}"
         type: PLAYERHEAD-this
       1:
-        name: "&#4DD0E1&lOwned Regions"
+        name: "&#4DD0E1&lOwned Lands"
         lore:
-          - "&7The regions which this player owns."
+          - "&7The lands which this player owns."
           - ""
-          - "{player-owned-regions}"
+          - "{player-owned-lands}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       2:
-        name: "&#7986CB&lRegions as Member"
+        name: "&#7986CB&lLands as Member"
         lore:
-          - "&7The regions which trusted this player."
+          - "&7The lands which trusted this player."
           - ""
-          - "{player-trusted-regions}"
+          - "{player-trusted-lands}"
         type: PLAYERHEAD-ae156eb5affddf208617aab7b430fad9f2c991ec2f38304a0c213f31e76cbbe4
 
-  region_players_management:
+  land_players_management:
     title: "Manage Players"
     buttons:
       0:
@@ -246,8 +246,8 @@ menus:
         lore:
           - "&7Untrust or set flags for trusted players."
           - ""
-          - "&7There are &6{region-members}&7/&6{region-members-max} &7trusted players"
-          - "&7in this region."
+          - "&7There are &6{land-members}&7/&6{land-members-max} &7trusted players"
+          - "&7in this land."
           - ""
           - "&#4DB6AC&n➥ Left-click to view the members."
         type: PLAYERHEAD-d1d2b7dd66ffd86ad4709927b175e83f1a9e10fbc864b2390403708f39d8efd8
@@ -260,8 +260,8 @@ menus:
           - "&eYou cannot trust any banned player. You must"
           - "&eunban them to send an invite."
           - ""
-          - "&7There are &6{region-banned-players} &7banned players"
-          - "&7from this region."
+          - "&7There are &6{land-banned-players} &7banned players"
+          - "&7from this land."
           - ""
           - "&#E57373&n➥ Left-click to manage banned players."
         type: BARRIER
@@ -270,49 +270,49 @@ menus:
         lore:
           - "&7Invite or revoke invitation of players."
           - ""
-          - "&7There are &6{region-invited-players} &7invited players"
-          - "&7to join this region."
+          - "&7There are &6{land-invited-players} &7invited players"
+          - "&7to join this land."
           - ""
           - "&#FFB74D&n➥ Left-click to manage invitations."
         type: WRITABLE_BOOK
 
-  region_info:
-    title: "Region - &2{region}"
+  land_info:
+    title: "Land - &2{land}"
     buttons:
       0:
-        name: "&#FFB74D&lRegion: &2{region}"
+        name: "&#FFB74D&lLand: &2{land}"
         lore:
-          - "&7• Owner: &3{region-owner}"
-          - "&7• Created At: &6{region-createdat}"
-          - "&7• Bank: &c{region-bank}"
-          - "&7• Rating: &r{region-rating}"
+          - "&7• Owner: &3{land-owner}"
+          - "&7• Created At: &6{land-createdat}"
+          - "&7• Bank: &c{land-bank}"
+          - "&7• Rating: &r{land-rating}"
           - ""
-          - "&7• Global Rank: &d#{region-global-rank}"
-          - "&7• Rank By Bank: &a#{region-rank-bank}"
-          - "&7• Rank By Chunks: &a#{region-rank-chunks}"
-          - "&7• Rank By Members: &a#{region-rank-members}"
-          - "&7• Rank By Rating: &a#{region-rank-rating}"
+          - "&7• Global Rank: &d#{land-global-rank}"
+          - "&7• Rank By Bank: &a#{land-rank-bank}"
+          - "&7• Rank By Chunks: &a#{land-rank-chunks}"
+          - "&7• Rank By Members: &a#{land-rank-members}"
+          - "&7• Rank By Rating: &a#{land-rank-rating}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       1:
         name: "&#81C784&lMembers"
         lore:
-          - "{region-members}"
+          - "{land-members}"
         type: PLAYER_HEAD
       2:
         name: "&#CE93D8&lRating"
         lore:
-          - "&7Rate this region based on stars count!"
+          - "&7Rate this land based on stars count!"
           - ""
-          - "&#CE93D8&n➥ Left-click to rate this region."
+          - "&#CE93D8&n➥ Left-click to rate this land."
         type: NETHER_STAR
 
-  region_trusted_players:
+  land_trusted_players:
     title: "Trusted Players"
     buttons:
       0:
         name: "&#81C784&l{playername}"
         lore:
-          - "&7This player is trusted in the region &2{region}&7."
+          - "&7This player is trusted in the land &2{land}&7."
           - ""
           - "&7• Joined At: &6{member-joinedat}"
           - "&7• Taxes Amount: &c{tax-amount}"
@@ -321,18 +321,18 @@ menus:
           - "&#AED581&n➥ Shift + Left-click to remove the player."
           - "&#AED581&n➥ Shift + Right-click to view detailed information."
           - "&#AED581&n➥ Left-click to configure player flags."
-          - "&#AED581&n➥ Right-click to configure region control flags."
+          - "&#AED581&n➥ Right-click to configure land control flags."
         type: PLAYERHEAD-this
       1:
         name: "&#42A5F5&lInformation"
         lore:
-          - "&7This region can have &6{max-members} &7trusted players!"
+          - "&7This land can have &6{max-members} &7trusted players!"
           - "&7Upgrade to higher rank to unlock more."
           - " "
           - "&7Check your rewards: &e/hs rewards"
         type: PAPER
 
-  region_banned_players:
+  land_banned_players:
     title: "Banned Players"
     buttons:
       0:
@@ -360,13 +360,13 @@ menus:
           - "&#FFAB91&n➥ Left-click to purge the bans."
         type: BRUSH
 
-  region_invited_players:
+  land_invited_players:
     title: "Invited Players"
     buttons:
       0:
         name: "&#66BB6A&lInvite Player"
         lore:
-          - "&7Invite a player to this region."
+          - "&7Invite a player to this land."
           - ""
           - "&#66BB6A&n➥ Left-click to invite a player."
         type: PLAYERHEAD-5ff31431d64587ff6ef98c0675810681f8c13bf96f51d9cb07ed7852b2ffd1
@@ -374,7 +374,7 @@ menus:
         name: "&#FFF176&l{playername}"
         lore:
           - "&7This player is invited, they need to accept"
-          - "&7to join this region."
+          - "&7to join this land."
           - ""
           - "&#FFF176&n➥ Left-click to revoke the invite."
         type: WRITABLE_BOOK
@@ -386,7 +386,7 @@ menus:
           - "&#FF7043&n➥ Left-click to purge."
         type: BRUSH
 
-  region_member_flags:
+  land_member_flags:
     title: "Player Flags - &3{playername}&r"
     buttons:
       0:
@@ -406,8 +406,8 @@ menus:
           - ""
           - "&#81D4FA&n➥ Left-click to change the state."
 
-  region_member_control_flags:
-    title: "Region Control - &3{playername}&r"
+  land_member_control_flags:
+    title: "Land Control - &3{playername}&r"
     buttons:
       0:
         name: "&#81D4FA&lFlag: &6{flag}"
@@ -418,7 +418,7 @@ menus:
           - ""
           - "&#81D4FA&n➥ Left-click to change the state."
 
-  region_global_player_flags:
+  land_global_player_flags:
     title: "Player Flags - &9Global"
     buttons:
       0:
@@ -430,7 +430,7 @@ menus:
           - ""
           - "&#81D4FA&n➥ Left-click to change the state."
 
-  region_world_flags:
+  land_world_flags:
     title: "World Flags"
     buttons:
       0:
@@ -442,13 +442,13 @@ menus:
           - ""
           - "&#81D4FA&n➥ Left-click to change the state."
 
-  region_claimed_chunks:
+  land_claimed_chunks:
     title: "Chunk List"
     buttons:
       0:
         name: "&#42A5F5&lChunk #{index}"
         lore:
-          - "&7This chunk is part of the region &2{region}&7."
+          - "&7This chunk is part of the land &2{land}&7."
           - ""
           - "&7• Claimed At: &6{chunk-claimedat}"
           - "&7• Location: &6{chunk-location}"
@@ -461,13 +461,13 @@ menus:
       1:
         name: "&#42A5F5&lInformation"
         lore:
-          - "&7This region can have &6{max-chunks} &7claimed chunks!"
+          - "&7This land can have &6{max-chunks} &7claimed chunks!"
           - "&7Upgrade to higher rank to unlock more."
           - " "
           - "&7Check your rewards: &e/hs rewards"
         type: PAPER
 
-  region_logs:
+  land_logs:
     title: "Logs & Mails"
     buttons:
       0:
@@ -510,22 +510,22 @@ menus:
     title: "Miscellaneous Settings"
     buttons:
       0:
-        name: "&#FFB74D&lRename Region"
+        name: "&#FFB74D&lRename Land"
         lore:
-          - "&7Rename the region, the current name"
-          - "&7is: &2{region}"
+          - "&7Rename the land, the current name"
+          - "&7is: &2{land}"
           - ""
-          - "&#FFB74D&n➥ Left-click to rename this region."
+          - "&#FFB74D&n➥ Left-click to rename this land."
         type: NAME_TAG
       1:
         name: "&#FFD54F&lSet Displayname"
         lore:
-          - "&7Set the displayname of the region, current"
-          - "&7one is: &2{region-displayname}"
+          - "&7Set the displayname of the land, current"
+          - "&7one is: &2{land-displayname}"
           - ""
           - "&e&lNote:"
           - "&eThe display name is the actual name of the"
-          - "&eregion, which you can use spaces and any"
+          - "&eland, which you can use spaces and any"
           - "&echaracter!"
           - ""
           - "&#FFD54F&n➥ Left-click to set the displayname."
@@ -533,12 +533,12 @@ menus:
       2:
         name: "&#81C784&lSet Description"
         lore:
-          - "&7Set the description of the region, current"
-          - "&7one is: &7{region-description}"
+          - "&7Set the description of the land, current"
+          - "&7one is: &7{land-description}"
           - ""
           - "&7Custom variables:"
-          - "&7• &a%player%&7: The player that entered the region"
-          - "&7• &a%owner%&7: The owner of the region"
+          - "&7• &a%player%&7: The player that entered the land"
+          - "&7• &a%owner%&7: The owner of the land"
           - ""
           - "&7Example variable usage: &aWelcome, %player%!"
           - "&#81C784&n➥ Left-click to set the description."
@@ -546,19 +546,19 @@ menus:
       3:
         name: "&#9575CD&lSet Location"
         lore:
-          - "&7Set the region's location to your current position."
+          - "&7Set the land's location to your current position."
           - ""
           - "&#9575CD&n➥ Left-click to update the location."
         type: COMPASS
       4:
         name: "&#FF8A65&lTransfer Ownership"
         lore:
-          - "&7Give your region to another player."
+          - "&7Give your land to another player."
           - ""
           - "&c&lWarning:"
           - "&cThis action is permanent, which means once you"
           - "&ctransfer the ownership, you will never own this"
-          - "&cregion again. All the members, chunks, and bank"
+          - "&cland again. All the members, chunks, and bank"
           - "&cwill not be modified except the new owner."
           - ""
           - "&#FF8A65&n➥ Left-click to transfer ownership."
@@ -566,29 +566,29 @@ menus:
       5:
         name: "&9&lDynamic Map"
         lore:
-          - "&7Configure how your region should be shown on"
+          - "&7Configure how your land should be shown on"
           - "&7Pl3xMap, Squaremap, dynmap, or BlueMap! Edit the"
-          - "&7chunks color and your region icon."
+          - "&7chunks color and your land icon."
           - ""
           - "&e&lNote:"
           - "&eMap Icons are only available for Pl3xMap and"
           - "&eSquaremap!"
           - ""
-          - "&9&n➥ Left-click to change region icon."
+          - "&9&n➥ Left-click to change land icon."
           - "&9&n➥ Right-click to change the map color."
         type: FILLED_MAP
       6:
-        name: "&#D32F2F&lDelete Region"
+        name: "&#D32F2F&lDelete Land"
         lore:
           - "&c&lWarning:"
-          - "&cOnly the owner or an operator can delete this region."
+          - "&cOnly the owner or an operator can delete this land."
           - "&cThis action is &4irreversible&c."
           - ""
           - "&#D32F2F&n➥ Shift + Right-click to delete."
         type: BARRIER
 
-  region_rating:
-    title: "Region Rating - &2{region}"
+  land_rating:
+    title: "Land Rating - &2{land}"
     buttons:
       0:
         name: "&#E57373&l★"
@@ -616,19 +616,19 @@ menus:
           - "&#81C784&n➥ Left-click to rate."
         type: GREEN_STAINED_GLASS
       5:
-        name: "&#E0E0E0&lYou have never rated this region before!"
+        name: "&#E0E0E0&lYou have never rated this land before!"
         type: PAPER
       6:
-        name: "&#FFF176&lYou rated this region: &r{player-rate}"
+        name: "&#FFF176&lYou rated this land: &r{player-rate}"
         type: PAPER
 
-  region_levels:
-    title: "Levels and Rank - &2{region}"
+  land_levels:
+    title: "Levels and Rank - &2{land}"
     buttons:
       0:
         name: "&#42A5F5&lInformation"
         lore:
-          - "&7Earn XP to level up your region!"
+          - "&7Earn XP to level up your land!"
           - "&7Kill mobs or do such activities to gain"
           - "&7more XP. Each level requires a specific"
           - "&7amount of XP to unlock it!"
@@ -638,7 +638,7 @@ menus:
           - "&7• Unlocked Rewards:"
           - "  &7- &a✔ {reward-chunks} Chunks"
           - "  &7- &a✔ {reward-members} Members"
-          - "  &7- &a✔ {reward-subareas} Sub-Areas"
+          - "  &7- &a✔ {reward-subsetareas} Subset-Areas"
           - "  &7- &a✔ {reward-upkeep}% Upkeep Price"
         type: PAPER
       1:
@@ -671,22 +671,22 @@ menus:
           - "{level-rewards}"
         type: RED_CONCRETE
 
-  top_regions:
-    title: "Top Regions"
+  top_lands:
+    title: "Top Lands"
     buttons:
       0:
-        name: "&#CE93D8&l#{rank} &r&2{region} &8(&2{region-displayname}&8)"
+        name: "&#CE93D8&l#{rank} &r&2{land} &8(&2{land-displayname}&8)"
         lore:
-          - "&7The owner of the region is &3{region-owner}"
+          - "&7The owner of the land is &3{land-owner}"
           - ""
-          - "&7This region is on the rank &d#{rank}&7!"
+          - "&7This land is on the rank &d#{rank}&7!"
           - ""
           - "&#CE93D8&n➥ Left-click to show detailed information."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       1:
         name: "&#BA68C8&lFilter"
         lore:
-          - "&7The filter will show regions ranked by the"
+          - "&7The filter will show lands ranked by the"
           - "&7amount of balance (highest to lowest)."
           - ""
           - "&a➤ Bank"
@@ -700,7 +700,7 @@ menus:
       2:
         name: "&#64B5F6&lFilter"
         lore:
-          - "&7The filter will show regions ranked by the"
+          - "&7The filter will show lands ranked by the"
           - "&7number of claimed chunks (highest to lowest)."
           - ""
           - "&7➤ Bank"
@@ -714,7 +714,7 @@ menus:
       3:
         name: "&#4FC3F7&lFilter"
         lore:
-          - "&7The filter will show regions ranked by the"
+          - "&7The filter will show lands ranked by the"
           - "&7number of trusted players (highest to lowest)."
           - ""
           - "&7➤ Bank"
@@ -728,7 +728,7 @@ menus:
       4:
         name: "&#81C784&lFilter"
         lore:
-          - "&7The filter will show regions ranked by the"
+          - "&7The filter will show lands ranked by the"
           - "&7date of creation (oldest to newest)."
           - ""
           - "&7➤ Bank"
@@ -742,7 +742,7 @@ menus:
       5:
         name: "&#FFD54F&lFilter"
         lore:
-          - "&7The filter will show regions ranked by the"
+          - "&7The filter will show lands ranked by the"
           - "&7public rating (highest to lowest)."
           - ""
           - "&7➤ Bank"
@@ -754,52 +754,52 @@ menus:
           - "&#FFD54F&n➥ Left-click or right-click to change the filter."
         type: HOPPER
       6:
-        name: "&#BA68C8&lPublic? &r{is-public-regions}"
+        name: "&#BA68C8&lPublic? &r{is-public-lands}"
         lore:
-          - "&7If &aEnabled&7, only regions with allowed permissions"
+          - "&7If &aEnabled&7, only lands with allowed permissions"
           - "&7for everyone to visit it will be listed."
           - ""
-          - "&7If &cDisabled&7, all regions will be listed here."
+          - "&7If &cDisabled&7, all lands will be listed here."
         type: COMPARATOR
       7:
         name: "&#42A5F5&lYour Rank"
         lore:
-          - "&7You have selected &2{selected-region} &7as targeted region,"
-          - "&7and its current rank with this filter is: &d#{selected-region-rank}&7!"
+          - "&7You have selected &2{selected-land} &7as targeted land,"
+          - "&7and its current rank with this filter is: &d#{selected-land-rank}&7!"
         type: PAPER
 
-  sub_areas:
-    title: "Sub-Areas"
+  subset_areas:
+    title: "Subset-Areas"
     buttons:
       0:
-        name: "&#FFB74D&l{subarea}"
+        name: "&#FFB74D&l{subsetarea}"
         lore:
-          - "&7This sub-area is inside the region &2{region}&7."
+          - "&7This subset-area is inside the land &2{land}&7."
           - ""
-          - "&7• Volume: &6{subarea-volume}"
-          - "&7• Created At: &6{subarea-createdat}"
+          - "&7• Volume: &6{subsetarea-volume}"
+          - "&7• Created At: &6{subsetarea-createdat}"
           - ""
-          - "&#FFB74D&n➥ Left-click to manage the sub-area."
+          - "&#FFB74D&n➥ Left-click to manage the subset-area."
         type: OAK_FENCE
       1:
         name: "&#42A5F5&lInformation"
         lore:
-          - "&7This region can have &6{max-subareas} &7sub-area!"
+          - "&7This land can have &6{max-subsetareas} &7subset-area!"
           - "&7Upgrade to higher rank to unlock more."
           - " "
           - "&7Check your rewards: &e/hs rewards"
         type: PAPER
 
-  sub_area:
-    title: "Sub-Area - &2{subarea}"
+  subset_area:
+    title: "Subset-Area - &2{subsetarea}"
     buttons:
       0:
-        name: "&#FFD54F&lRename Sub-Area"
+        name: "&#FFD54F&lRename Subset-Area"
         lore:
-          - "&7Rename the sub-area, the current name"
-          - "&7is: &2{subarea}"
+          - "&7Rename the subset-area, the current name"
+          - "&7is: &2{subsetarea}"
           - ""
-          - "&#FFD54F&n➥ Left-click to rename this sub-area."
+          - "&#FFD54F&n➥ Left-click to rename this subset-area."
         type: NAME_TAG
       1:
         name: "&#4FC3F7&lFlags"
@@ -807,65 +807,65 @@ menus:
           - "&7Set flags for global players."
           - ""
           - "&e&lNote:"
-          - "&eRegion members won't have any effect with"
-          - "&ethe sub-area's flags, unless they're a"
-          - "&emember of this sub-area!"
+          - "&eLand members won't have any effect with"
+          - "&ethe subset-area's flags, unless they're a"
+          - "&emember of this subset-area!"
           - ""
           - "&#4FC3F7&n➥ Left-click to set the flags."
         type: PLAYERHEAD-e8b8c6a46d87cf86a55df214cf84bf45cca25edb9a676e96364dd6a6eea235b3
       2:
-        name: "&#7986CB&lSub-Area Players"
+        name: "&#7986CB&lSubset-Area Players"
         lore:
-          - "&7Set flags for players in this sub-area only."
+          - "&7Set flags for players in this subset-area only."
           - ""
           - "&e&lNote:"
-          - "&eSub-Area member permissions have more priority"
-          - "&ethan normal region members! You can set specific"
-          - "&eregion member to manage something in the sub-area"
+          - "&eSubset-Area member permissions have more priority"
+          - "&ethan normal land members! You can set specific"
+          - "&eland member to manage something in the subset-area"
           - "&ewithout letting the other members to do it."
           - ""
-          - "&7• Players: &6{subarea-players}"
+          - "&7• Players: &6{subsetarea-players}"
           - ""
           - "&#7986CB&n➥ Left-click to view the players."
         type: PLAYERHEAD-d1d2b7dd66ffd86ad4709927b175e83f1a9e10fbc864b2390403708f39d8efd8
       3:
         name: "&#FF8A65&lRent &8({rent-enabled}&8)"
         lore:
-          - "&7Rent management for this sub-area."
+          - "&7Rent management for this subset-area."
           - ""
           - "&#FF8A65&n➥ Left-click to configure the rent."
         type: PLAYERHEAD-89bd1ffae94fbe1c1ab0ce6420901e1a38354f6e414475a738996d759ccfa7f2
       4:
         name: "&#E57373&lDelete"
         lore:
-          - "&7Delete the sub-area."
+          - "&7Delete the subset-area."
           - ""
-          - "&#E57373&n➥ Left-click to delete the sub-area."
+          - "&#E57373&n➥ Left-click to delete the subset-area."
         type: BARRIER
 
-  sub_area_members:
-    title: "Sub-Area Members"
+  subset_area_members:
+    title: "Subset-Area Members"
     buttons:
       0:
         name: "&#66BB6A&lAdd Player"
         lore:
-          - "&7Add a player to this sub-area."
+          - "&7Add a player to this subset-area."
           - ""
           - "&#66BB6A&n➥ Left-click to add a player."
         type: PLAYERHEAD-5ff31431d64587ff6ef98c0675810681f8c13bf96f51d9cb07ed7852b2ffd1
       1:
         name: "&#C5E1A5&l{playername}"
         lore:
-          - "&7This player is trusted in the region &2{region}&7,"
-          - "&7and a member of the sub-area &3{subarea}&7."
+          - "&7This player is trusted in the land &2{land}&7,"
+          - "&7and a member of the subset-area &3{subsetarea}&7."
           - ""
           - "&#C5E1A5&n➥ Shift + Left-click to remove the player."
           - "&#C5E1A5&n➥ Shift + Right-click to view detailed information."
-          - "&#C5E1A5&n➥ Left-click to configure player flags for this sub-area."
+          - "&#C5E1A5&n➥ Left-click to configure player flags for this subset-area."
         type: PLAYERHEAD-this
 
-  sub_area_member_flags:
-    title: "Sub-Area Flags - &3{playername}&r"
+  subset_area_member_flags:
+    title: "Subset-Area Flags - &3{playername}&r"
     buttons:
       0:
         name: "&#FFB74D&lBulk toggle flags"
@@ -884,8 +884,8 @@ menus:
           - ""
           - "&#81D4FA&n➥ Left-click to change the state."
 
-  sub_area_flags:
-    title: "Sub-Area Flags"
+  subset_area_flags:
+    title: "Subset-Area Flags"
     buttons:
       0:
         name: "&#81D4FA&lFlag: &6{flag}"
@@ -897,7 +897,7 @@ menus:
           - "&#81D4FA&n➥ Left-click to change the state."
 
   rewards:
-    title: "Rewards - &2{region}"
+    title: "Rewards - &2{land}"
     buttons:
       0:
         name: "&#AED581&lRewards by Member"
@@ -906,7 +906,7 @@ menus:
           - ""
           - "&7• Unlocked Rewards:"
           - "  &7- &a✔ {chunks} Unlocked Chunks"
-          - "  &7- &a✔ {subareas} Unlocked Sub-Areas"
+          - "  &7- &a✔ {subsetareas} Unlocked Subset-Areas"
         type: PAPER
       1:
         name: "&#81C784&lRewards by Playtime"
@@ -915,38 +915,38 @@ menus:
           - ""
           - "&7• Unlocked Rewards:"
           - "  &7- &a✔ {chunks} Unlocked Chunks"
-          - "  &7- &a✔ {subareas} Unlocked Sub-Areas"
+          - "  &7- &a✔ {subsetareas} Unlocked Subset-Areas"
         type: PAPER
 
   map_color:
-    title: "Map Color - &2{region}"
+    title: "Map Color - &2{land}"
     buttons: {}
 
   map_icon:
-    title: "Map Icon - &2{region}"
+    title: "Map Icon - &2{land}"
     buttons: {}
 
-  regions_with_welcome_signs:
-    title: "Regions"
+  lands_with_welcome_signs:
+    title: "Lands"
     buttons:
       0:
-        name: "&#FFD54F&l{region-displayname}"
+        name: "&#FFD54F&l{land-displayname}"
         lore:
-          - "&7• Owner: &3{region-owner}"
-          - "&7• Created At: &6{region-createdat}"
-          - "&7• Bank: &c{region-bank}"
-          - "&7• Rating: &r{region-rating}"
+          - "&7• Owner: &3{land-owner}"
+          - "&7• Created At: &6{land-createdat}"
+          - "&7• Bank: &c{land-bank}"
+          - "&7• Rating: &r{land-rating}"
           - ""
           - "&#FFD54F&n➥ Left-click to visit."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
 
   rent_config:
-    title: "Region Rent - &2{region-or-subarea}"
+    title: "Land Rent - &2{land-or-subsetarea}"
     buttons:
       0:
         name: "&#FFD54F&lRent Price"
         lore:
-          - "&7Set the rent price for this region/sub-area."
+          - "&7Set the rent price for this land/subset-area."
           - ""
           - "&7Current: &c{rent-price}"
           - "&7Range: &c{min-price} &7- &c{max-price}"
@@ -1010,13 +1010,13 @@ menus:
         type: PLAYERHEAD-927c3b8a5696d20c62b9eaf7f47bc41a6ae8ee79d7000308b5a1542b73a1b5eb
 
   rent_confirmation:
-    title: "Rent Confirmation - &2{region-or-subarea}"
+    title: "Rent Confirmation - &2{land-or-subsetarea}"
     buttons:
       0:
         name: "&#FFD54F&lRent Offer Details"
         lore:
-          - "&7Region: &2{region}"
-          - "&7Sub-Area: &3{subarea}"
+          - "&7Land: &2{land}"
+          - "&7Subset-Area: &3{subsetarea}"
           - ""
           - "&7Price: &c{rent-price}"
           - "&7Duration: &6{rent-duration}"
@@ -1040,8 +1040,8 @@ menus:
           - "&#EF5350&n➥ Left-click to decline."
         type: RED_STAINED_GLASS_PANE
 
-  region_storage:
-    title: "Storage - &2{region}"
+  land_storage:
+    title: "Storage - &2{land}"
 
 # Do NOT modify these
 button-types:
@@ -1061,7 +1061,7 @@ button-levels:
   15:
     - "&a✔ 4 Chunks"
     - "&a✔ 2 Members"
-    - "&a✔ 1 Sub-Area"
+    - "&a✔ 1 Subset-Area"
     - "&a✔ 10% Upkeep price"
   20:
     - "&a✔ 15% Upkeep price"
@@ -1070,5 +1070,5 @@ button-levels:
   50:
     - "&a✔ 10 Chunks"
     - "&a✔ 6 Members"
-    - "&a✔ 5 Sub-Areas"
+    - "&a✔ 5 Subset-Areas"
     - "&a✔ 50% Upkeep price"

@@ -13,21 +13,13 @@ import org.jetbrains.annotations.NotNull;
  */
 public class ChunkClaimEvent extends APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Land region;
+    private final Land land;
     private final Chunk chunk;
     private boolean cancelled = false;
 
     /* Creates the chunk claim event. */
-    public ChunkClaimEvent(@NotNull Land region, @NotNull Chunk chunk) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        if (chunk == null) {
-            throw new IllegalArgumentException("Parameter 'chunk' must not be null.");
-        }
-
-        this.region = region;
+    public ChunkClaimEvent(@NotNull Land land, @NotNull Chunk chunk) {
+        this.land = land;
         this.chunk = chunk;
     }
 
@@ -41,9 +33,9 @@ public class ChunkClaimEvent extends APIEvent implements Cancellable {
         return chunk;
     }
 
-    /* Returns the region. */
+    /* Returns the land. */
     public @NotNull Land getLand() {
-        return region;
+        return land;
     }
 
     /* Checks whether the event is cancelled. */

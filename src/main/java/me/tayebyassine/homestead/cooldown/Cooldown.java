@@ -3,7 +3,7 @@ package me.tayebyassine.homestead.cooldown;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
@@ -96,14 +96,14 @@ public final class Cooldown {
     /* Cooldown actions and their configuration keys. */
     public enum Type {
         FLAG_CHANGE_STATE("flag-change-state"),
-        REGION_SPAWN_CHANGE("region-spawn-change"),
-        REGION_RENAME_CHANGE("region-rename-change"),
-        REGION_DESCRIPTION_CHANGE("region-description-change"),
-        REGION_TRANSFER_OWNERSHIP("region-transfer-ownership"),
-        REGION_DYNAMIC_MAP_SETTINGS_CHANGE("region-dynamic-map-settings-change"),
-        REGION_CHUNK_CLAIM("region-chunk-claim"),
-        REGION_CHUNK_UNCLAIM("region-chunk-unclaim"),
-        REGION_TELEPORT("region-teleport"),
+        LAND_SPAWN_CHANGE("land-spawn-change"),
+        LAND_RENAME_CHANGE("land-rename-change"),
+        LAND_DESCRIPTION_CHANGE("land-description-change"),
+        LAND_TRANSFER_OWNERSHIP("land-transfer-ownership"),
+        LAND_DYNAMIC_MAP_SETTINGS_CHANGE("land-dynamic-map-settings-change"),
+        LAND_CHUNK_CLAIM("land-chunk-claim"),
+        LAND_CHUNK_UNCLAIM("land-chunk-unclaim"),
+        LAND_TELEPORT("land-teleport"),
         SELECTION_TOOL("selection-tool"),
         WAR_FLAG_DISABLED("war-flag-disabled");
 
@@ -116,12 +116,12 @@ public final class Cooldown {
 
         /* Checks whether operators ignore this cooldown. */
         public boolean ignoreOperators() {
-            return Resources.<RegionsFile>get(ResourceType.Regions).isCooldownIgnoreOperators(key);
+            return Resources.<LandsFile>get(ResourceType.Lands).isCooldownIgnoreOperators(key);
         }
 
         /* Returns the cooldown. */
         public int getCooldown() {
-            return Resources.<RegionsFile>get(ResourceType.Regions).getCooldownValue(key);
+            return Resources.<LandsFile>get(ResourceType.Lands).getCooldownValue(key);
         }
     }
 

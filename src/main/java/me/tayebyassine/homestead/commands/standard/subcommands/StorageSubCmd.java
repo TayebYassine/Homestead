@@ -6,23 +6,23 @@ import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
-import me.tayebyassine.homestead.storage.RegionStorage;
+import me.tayebyassine.homestead.resources.files.LandsFile;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
+import me.tayebyassine.homestead.storage.LandStorage;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs storage}) that opens the storage of the current region.
+ * Sub-command ({@code /hs storage}) that opens the storage of the current land.
  */
 public final class StorageSubCmd extends SubCommandBuilder {
 
     /* Creates the storage subcommand. */
     public StorageSubCmd() {
         super("storage");
-        setRegionPermission("homestead.actions.regions.storage");
+        setLandPermission("homestead.actions.lands.storage");
         setUsage("/hs storage");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -35,28 +35,28 @@ public final class StorageSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        if (!Resources.<RegionsFile>get(ResourceType.Regions).isRegionStorageEnabled()) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands).isLandStorageEnabled()) {
             Messages.send(player, "commands.storage.0");
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.storage.1");
             return true;
         }
 
-        if (!(PlayerUtility.isOperator(player) || region.isOwner(player) || MemberManager.isMemberOfRegion(region, player))) {
+        if (!(PlayerUtility.isOperator(player) || land.isOwner(player) || MemberManager.isMemberOfLand(land, player))) {
             Messages.send(player, "commands.storage.2");
             return true;
         }
 
-        if (!RegionStorage.hasStorage(region)) {
-            RegionStorage.createStorage(region, Resources.<RegionsFile>get(ResourceType.Regions).getRegionStorageSize());
+        if (!LandStorage.hasStorage(land)) {
+            LandStorage.createStorage(land, Resources.<LandsFile>get(ResourceType.Lands).getLandStorageSize());
         }
 
-        RegionStorage.openStorage(region, player);
+        LandStorage.openStorage(land, player);
 
         return true;
     }

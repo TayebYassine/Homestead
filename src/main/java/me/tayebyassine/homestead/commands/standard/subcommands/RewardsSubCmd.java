@@ -2,25 +2,25 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
-import me.tayebyassine.homestead.gui.menus.region.Rewards;
+import me.tayebyassine.homestead.gui.menus.land.Rewards;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.resources.files.LandsFile;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs rewards}) that opens the rewards menu of the current region.
+ * Sub-command ({@code /hs rewards}) that opens the rewards menu of the current land.
  */
 public final class RewardsSubCmd extends SubCommandBuilder {
 
     /* Creates the rewards subcommand. */
     public RewardsSubCmd() {
         super("rewards");
-        setRegionPermission();
+        setLandPermission();
         setUsage("/hs rewards");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -33,19 +33,19 @@ public final class RewardsSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        if (!Resources.<RegionsFile>get(ResourceType.Regions).isRewardsEnabled()) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands).isRewardsEnabled()) {
             Messages.send(player, "commands.rewards.0");
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.rewards.1");
             return true;
         }
 
-        new Rewards(player, region, player::closeInventory);
+        new Rewards(player, land, player::closeInventory);
 
         return true;
     }

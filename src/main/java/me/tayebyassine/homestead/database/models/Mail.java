@@ -1,15 +1,14 @@
 package me.tayebyassine.homestead.database.models;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * A mail sent by a player to a land. Mails hold only player messages, not actions.
  */
-public final class Mails {
-
+public final class Mail {
     private final long id;
     private long landId;
     private String author;
@@ -20,42 +19,24 @@ public final class Mails {
     /**
      * Creates a new mail with a generated snowflake ID.
      *
-     * @param landId the land id
-     * @param author the author
-     * @param message the message
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param author Name of the author.
+     * @param message Message text.
      */
-    public Mails(long landId, @NotNull String author, @NotNull String message) {
-        this(landId, checkParam(author, "author"), checkParam(message, "message"), System.currentTimeMillis(), false);
-    }
-
-    /* Checks that a value is not null and returns it. */
-    private static <T> T checkParam(T value, String name) {
-        if (value == null) {
-            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
-        }
-        return value;
+    public Mail(long landId, @NotNull String author, @NotNull String message) {
+        this(landId, author, message, System.currentTimeMillis(), false);
     }
 
     /**
      * Creates a mail with a generated snowflake ID.
      *
-     * @param landId the land id
-     * @param author the author
-     * @param message the message
-     * @param sentAt the sent at
-     * @param read the read
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param author Name of the author.
+     * @param message Message text.
+     * @param sentAt Send timestamp in epoch milliseconds.
+     * @param read {@code true} if the mail is already read.
      */
-    public Mails(long landId, @NotNull String author, @NotNull String message, long sentAt, boolean read) {
-        if (author == null) {
-            throw new IllegalArgumentException("Parameter 'author' must not be null.");
-        }
-
-        if (message == null) {
-            throw new IllegalArgumentException("Parameter 'message' must not be null.");
-        }
-
+    public Mail(long landId, @NotNull String author, @NotNull String message, long sentAt, boolean read) {
         this.id = Homestead.getSnowflake().nextId();
         this.landId = landId;
         this.author = author;
@@ -67,23 +48,14 @@ public final class Mails {
     /**
      * Creates a mail from pre-existing data (deserialization).
      *
-     * @param id the id
-     * @param landId the land id
-     * @param author the author
-     * @param message the message
-     * @param sentAt the sent at
-     * @param read the read
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the mail.
+     * @param landId ID of the land.
+     * @param author Name of the author.
+     * @param message Message text.
+     * @param sentAt Send timestamp in epoch milliseconds.
+     * @param read {@code true} if the mail is already read.
      */
-    public Mails(long id, long landId, @NotNull String author, @NotNull String message, long sentAt, boolean read) {
-        if (author == null) {
-            throw new IllegalArgumentException("Parameter 'author' must not be null.");
-        }
-
-        if (message == null) {
-            throw new IllegalArgumentException("Parameter 'message' must not be null.");
-        }
-
+    public Mail(long id, long landId, @NotNull String author, @NotNull String message, long sentAt, boolean read) {
         this.id = id;
         this.landId = landId;
         this.author = author;
@@ -95,7 +67,7 @@ public final class Mails {
     /**
      * Returns the unique snowflake ID.
      *
-     * @return the unique id
+     * @return Unique snowflake ID.
      */
     public long getUniqueId() {
         return id;
@@ -104,7 +76,7 @@ public final class Mails {
     /**
      * Returns the land ID.
      *
-     * @return the land id
+     * @return Land ID.
      */
     public long getLandId() {
         return landId;
@@ -113,7 +85,7 @@ public final class Mails {
     /**
      * Sets the land ID.
      *
-     * @param landId the land id
+     * @param landId ID of the land.
      */
     public void setLandId(long landId) {
         this.landId = landId;
@@ -123,16 +95,16 @@ public final class Mails {
     /**
      * Returns the parent land from the cache.
      *
-     * @return the land
+     * @return Parent land from the cache.
      */
     public @Nullable Land getLand() {
-        return RegionManager.findRegion(landId);
+        return LandManager.findLand(landId);
     }
 
     /**
      * Returns the parent land's name safely.
      *
-     * @return the land name
+     * @return Parent land's name safely.
      */
     public @NotNull String getLandName() {
         Land land = getLand();
@@ -143,7 +115,7 @@ public final class Mails {
     /**
      * Returns the author name.
      *
-     * @return the author
+     * @return Author name.
      */
     public @NotNull String getAuthor() {
         return author;
@@ -152,14 +124,9 @@ public final class Mails {
     /**
      * Sets the author name.
      *
-     * @param author the author
-     * @throws IllegalArgumentException if a parameter is null
+     * @param author Name of the author.
      */
     public void setAuthor(@NotNull String author) {
-        if (author == null) {
-            throw new IllegalArgumentException("Parameter 'author' must not be null.");
-        }
-
         this.author = author;
         update();
     }
@@ -167,7 +134,7 @@ public final class Mails {
     /**
      * Returns the mail message.
      *
-     * @return the message
+     * @return Mail message.
      */
     public @NotNull String getMessage() {
         return message;
@@ -176,14 +143,9 @@ public final class Mails {
     /**
      * Sets the mail message.
      *
-     * @param message the message
-     * @throws IllegalArgumentException if a parameter is null
+     * @param message Message text.
      */
     public void setMessage(@NotNull String message) {
-        if (message == null) {
-            throw new IllegalArgumentException("Parameter 'message' must not be null.");
-        }
-
         this.message = message.length() > 256 ? message.substring(0, 256) : message;
         update();
     }
@@ -191,7 +153,7 @@ public final class Mails {
     /**
      * Returns the send timestamp.
      *
-     * @return the sent at
+     * @return Send timestamp.
      */
     public long getSentAt() {
         return sentAt;
@@ -200,7 +162,7 @@ public final class Mails {
     /**
      * Sets the send timestamp.
      *
-     * @param sentAt the sent at
+     * @param sentAt Send timestamp in epoch milliseconds.
      */
     public void setSentAt(long sentAt) {
         this.sentAt = sentAt;
@@ -210,7 +172,7 @@ public final class Mails {
     /**
      * Whether this mail has been read.
      *
-     * @return the result
+     * @return Whether this mail has been read.
      */
     public boolean isRead() {
         return read;
@@ -219,7 +181,7 @@ public final class Mails {
     /**
      * Sets whether this mail has been read.
      *
-     * @param read the read
+     * @param read New read state.
      */
     public void setRead(boolean read) {
         this.read = read;

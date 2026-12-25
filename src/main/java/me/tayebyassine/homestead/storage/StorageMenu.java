@@ -39,10 +39,10 @@ public final class StorageMenu implements Listener {
     /**
      * Creates and open a new storage menu for the given player.
      *
-     * @param player the player
-     * @param landId the region id
-     * @param title the title
-     * @param size the size
+     * @param player Target player.
+     * @param landId ID of the land.
+     * @param title Menu title.
+     * @param size Inventory size.
      */
     public StorageMenu(Player player, long landId, String title, int size) {
         this.plugin = Homestead.getInstance();
@@ -62,16 +62,16 @@ public final class StorageMenu implements Listener {
     /**
      * Returns the player viewing this menu.
      *
-     * @return the player
+     * @return Player viewing this menu.
      */
     public Player getPlayer() {
         return player;
     }
 
     /**
-     * Returns the unique region ID this menu is associated with.
+     * Returns the unique land ID this menu is associated with.
      *
-     * @return the region id
+     * @return Unique land ID this menu is associated with.
      */
     public long getLandId() {
         return landId;
@@ -80,7 +80,7 @@ public final class StorageMenu implements Listener {
     /**
      * Whether this menu is still open and valid for interaction.
      *
-     * @return the result
+     * @return Whether this menu is still open and valid for interaction.
      */
     public boolean isValid() {
         return valid && player.isOnline() && player.getOpenInventory().getTopInventory().equals(inventory);
@@ -100,8 +100,8 @@ public final class StorageMenu implements Listener {
     /**
      * Updates a single slot in the display.
      *
-     * @param slot the slot
-     * @param item the item
+     * @param slot Inventory slot index.
+     * @param item Changed item.
      */
     public void updateSlot(int slot, ItemStack item) {
         if (!valid) return;
@@ -111,7 +111,7 @@ public final class StorageMenu implements Listener {
     /**
      * Shows what is in a slot of the storage.
      *
-     * @param slot the slot
+     * @param slot Inventory slot index.
      */
     void refreshSlot(int slot) {
         updateSlot(slot, storage.getItem(slot));
@@ -144,9 +144,9 @@ public final class StorageMenu implements Listener {
     /**
      * Adds a static item with an optional click callback to the inventory.
      *
-     * @param slot the slot
-     * @param itemStack the item stack
-     * @param callback the callback
+     * @param slot Inventory slot index.
+     * @param itemStack Item stack to use.
+     * @param callback Callback to invoke.
      */
     public void addItem(int slot, ItemStack itemStack, BiConsumer<Player, InventoryClickEvent> callback) {
         if (slot < 0 || slot >= inventory.getSize()) return;
@@ -249,10 +249,10 @@ public final class StorageMenu implements Listener {
     }
 
     /**
-     * Process a click inside the storage region of the inventory.
+     * Process a click inside the storage land of the inventory.
      *
-     * @param event the event
-     * @param slot the slot
+     * @param event Event to handle.
+     * @param slot Inventory slot index.
      */
     private void handleStorageClick(InventoryClickEvent event, int slot) {
         ClickType clickType = event.getClick();
@@ -336,8 +336,8 @@ public final class StorageMenu implements Listener {
     /**
      * What the storage took is no longer on the cursor.
      *
-     * @param cursor the cursor
-     * @param amount the amount
+     * @param cursor Item stack on the cursor.
+     * @param amount Amount that was taken.
      */
     private void takeFromCursor(ItemStack cursor, int amount) {
         if (amount <= 0) return;
@@ -350,7 +350,7 @@ public final class StorageMenu implements Listener {
     /**
      * Handles a shift-click from the player's inventory into the storage.
      *
-     * @param event the event
+     * @param event Event to handle.
      */
     private void handleShiftClickFromInventory(InventoryClickEvent event) {
         ItemStack item = event.getCurrentItem();

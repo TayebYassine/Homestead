@@ -77,23 +77,23 @@ public final class Fixture {
         resource(ResourceType.Flags, FlagsFile.class);
         resource(ResourceType.Levels, LevelsFile.class);
         resource(ResourceType.Limits, LimitsFile.class);
-        resource(ResourceType.Regions, RegionsFile.class);
+        resource(ResourceType.Lands, LandsFile.class);
 
         Homestead.LAND_CACHE = new LandCache();
-        Homestead.LAND_MEMBER_CACHE = new LandMemberCache();
-        Homestead.LAND_BAN_CACHE = new LandBanCache();
-        Homestead.LAND_CHUNK_CACHE = new LandChunkCache();
+        Homestead.MEMBER_CACHE = new MemberCache();
+        Homestead.BAN_CACHE = new BanCache();
+        Homestead.CHUNK_CACHE = new ChunkCache();
         Homestead.LAND_INDEXED_CHUNK_CACHE = new LandIndexedChunkCache();
         Homestead.POSITION_INDEXED_CHUNK_CACHE = new PositionIndexedChunkCache();
-        Homestead.LAND_INVITE_CACHE = new LandInviteCache();
-        Homestead.AUDIT_LOGS_CACHE = new AuditLogsCache();
-        Homestead.LAND_RATE_CACHE = new LandRateCache();
+        Homestead.INVITE_CACHE = new InviteCache();
+        Homestead.AUDIT_LOG_CACHE = new AuditLogCache();
+        Homestead.RATE_CACHE = new RateCache();
         Homestead.WAR_CACHE = new WarsCache();
         Homestead.SUBSET_AREA_CACHE = new SubsetAreasCache();
         Homestead.LEVEL_CACHE = new LevelsCache();
         Homestead.GROUP_CACHE = new GroupCache();
-        Homestead.MAILS_CACHE = new MailsCache();
-        Homestead.LAND_AREA_CACHE = new LandAreaCache();
+        Homestead.MAILS_CACHE = new MailCache();
+        Homestead.AREA_CACHE = new AreaCache();
 
         imported(true);
         unsavedFiles(false);

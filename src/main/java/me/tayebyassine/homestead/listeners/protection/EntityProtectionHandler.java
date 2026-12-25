@@ -5,15 +5,14 @@ import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.util.CopperGolemTracker;
 import me.tayebyassine.homestead.listeners.util.Explosives;
-import me.tayebyassine.homestead.listeners.util.RegionProtection;
+import me.tayebyassine.homestead.listeners.util.LandProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import org.bukkit.Chunk;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Raid;
@@ -45,7 +44,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Handles region protection for entity-related events: damage, interactions, griefing, spawning,
+ * Handles land protection for entity-related events: damage, interactions, griefing, spawning,
  * deaths, explosions, projectiles, and creature spawns.
  */
 public final class EntityProtectionHandler extends ProtectionHandler implements Listener {
@@ -53,10 +52,10 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     public static final Map<UUID, Location> LAST_ENTITY_LOCATIONS = new ConcurrentHashMap<>();
 
     /**
-     * Called from a per-tick task on non-Paper servers to detect when an entity crosses a region border
+     * Called from a per-tick task on non-Paper servers to detect when an entity crosses a land border
      * and apply {@link WorldFlag#ENTITY_GRIEFING} rules for Copper Golems.
      *
-     * @param entity the entity
+     * @param entity Target entity.
      */
     public static void onEntityMove(Entity entity) {
         try {
@@ -67,8 +66,8 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
                 from = entity.getLocation();
             }
 
-            Chunk fromChunk = from.getChunk();
-            Chunk toChunk = to.getChunk();
+            org.bukkit.Chunk fromChunk = from.getChunk();
+            org.bukkit.Chunk toChunk = to.getChunk();
 
             LAST_ENTITY_LOCATIONS.put(entity.getUniqueId(), to.clone());
 
@@ -77,26 +76,26 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
             }
 
             if (entity instanceof CopperGolem golem) {
-                Long spawnRegionId = CopperGolemTracker.getSpawnRegionId(golem);
+                Long spawnLandId = CopperGolemTracker.getSpawnLandId(golem);
 
                 if (ChunkManager.isChunkClaimed(toChunk)) {
-                    Land toRegion = ChunkManager.getRegionOwnsTheChunk(toChunk);
+                    Land toLand = ChunkManager.getLandOwnsTheChunk(toChunk);
 
-                    if (toRegion == null) {
+                    if (toLand == null) {
                         return;
                     }
 
-                    Long toRegionId = toRegion.getUniqueId();
+                    Long toLandId = toLand.getUniqueId();
 
-                    if (spawnRegionId != null && spawnRegionId.equals(toRegionId)) {
+                    if (spawnLandId != null && spawnLandId.equals(toLandId)) {
                         return;
                     }
 
-                    if (!toRegion.isWorldFlagSet(WorldFlag.ENTITY_GRIEFING)) {
+                    if (!toLand.isWorldFlagSet(WorldFlag.ENTITY_GRIEFING)) {
                         entity.remove();
                     }
                 } else {
-                    if (spawnRegionId == null && !WildernessFlags.isWorldFlagAllowed(toChunk.getWorld(), WorldFlag.ENTITY_GRIEFING)) {
+                    if (spawnLandId == null && !WildernessFlags.isWorldFlagAllowed(toChunk.getWorld(), WorldFlag.ENTITY_GRIEFING)) {
                         entity.remove();
                     }
                 }
@@ -109,12 +108,12 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
      * Returns whether everything a hanging entity of a claim hangs on is the same land, and, when something
      * took its place, the place as well. Blocks of other land must not decide about it.
      *
-     * @param hanging the hanging
-     * @param cause the cause
-     * @return the result
+     * @param hanging Hanging entity involved in the event.
+     * @param cause Cause of the exception.
+     * @return Whether everything a hanging entity of a claim hangs on is the same land, and, when something took its place, the place as well. Blocks of other land must not decide about it.
      */
     private static boolean holdsInItsLand(Hanging hanging, HangingBreakEvent.RemoveCause cause) {
-        LandChunk land = land(hanging.getLocation());
+        Chunk land = land(hanging.getLocation());
         if (land == null) return true;
 
         BlockFace face = hanging.getAttachedFace();
@@ -123,8 +122,8 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
 
         for (int x = (int) Math.floor(box.getMinX()); x <= (int) Math.floor(box.getMaxX()); x++) {
             for (int z = (int) Math.floor(box.getMinZ()); z <= (int) Math.floor(box.getMaxZ()); z++) {
-                LandChunk behind = land(hanging.getWorld(), x + face.getModX(), z + face.getModZ());
-                LandChunk place = cause == HangingBreakEvent.RemoveCause.OBSTRUCTION
+                Chunk behind = land(hanging.getWorld(), x + face.getModX(), z + face.getModZ());
+                Chunk place = cause == HangingBreakEvent.RemoveCause.OBSTRUCTION
                         ? land(hanging.getWorld(), x, z) : land;
 
                 if (behind != land && !sameLand(behind, land) || place != land && !sameLand(place, land)) {
@@ -139,9 +138,9 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     /**
      * Returns the flag a player needs to hit a block that needs no tool, or {@code null} when nothing happens to it.
      *
-     * @param projectile the projectile
-     * @param block the block
-     * @return the result
+     * @param projectile Projectile involved in the event.
+     * @param block Target block.
+     * @return Flag a player needs to hit a block that needs no tool, or {@code null} when nothing happens to it.
      */
     private static PlayerFlag flagToHit(Entity projectile, Block block) {
         String type = block.getType().name();
@@ -163,7 +162,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     @EventHandler
     public void onEntitySpawn(EntitySpawnEvent event) {
         if (event.getEntity() instanceof CopperGolem golem) {
-            CopperGolemTracker.recordSpawnRegion(golem);
+            CopperGolemTracker.recordSpawnLand(golem);
         }
     }
 
@@ -185,7 +184,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         EntityType entityType = entity.getType();
         Entity damager = event.getDamager();
         Location location = entity.getLocation();
-        Chunk chunk = location.getChunk();
+        org.bukkit.Chunk chunk = location.getChunk();
         Runnable cancel = () -> event.setCancelled(true);
 
         Player effectiveDamager = (damager instanceof Player player) ? player : shooter(damager);
@@ -232,7 +231,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         Entity entity = event.getEntity();
         Block block = event.getBlock();
         Location location = block.getLocation();
-        Chunk chunk = location.getChunk();
+        org.bukkit.Chunk chunk = location.getChunk();
 
         if (entity instanceof Sheep || entity instanceof Goat || entity instanceof Cow || entity instanceof Villager
                 || entity instanceof Bee || entity instanceof FallingBlock
@@ -269,7 +268,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     public void onEntityExplode(EntityExplodeEvent event) {
         Entity entity = event.getEntity();
 
-        LandChunk source = land(event.getLocation());
+        Chunk source = land(event.getLocation());
 
         if (entity instanceof AbstractWindCharge) {
             Runnable deny = () -> {
@@ -284,13 +283,13 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
             event.blockList().removeIf(block -> land(block) == null
                     && !WildernessFlags.isWorldFlagAllowed(block.getWorld(), WorldFlag.WITHER_DAMAGE));
         } else if (entity instanceof Player player) {
-            event.blockList().removeIf(block -> land(block) != null && !RegionProtection.hasPermission(
+            event.blockList().removeIf(block -> land(block) != null && !LandProtection.hasPermission(
                     player, block.getChunk(), block.getLocation(), PlayerFlag.BREAK_BLOCKS));
         } else {
             checkClaimedWorldFlag(event.getLocation(), WorldFlag.EXPLOSION_DAMAGE, () -> event.setCancelled(true));
             keepClaimedBlocks(event.blockList(), source, WorldFlag.EXPLOSION_DAMAGE);
 
-            if (entity instanceof TNTPrimed && Resources.<RegionsFile>get(ResourceType.Regions)
+            if (entity instanceof TNTPrimed && Resources.<LandsFile>get(ResourceType.Lands)
                     .isTntRestrictedToBelowSeaLevel()) {
                 event.blockList().removeIf(block -> block.getY() > block.getWorld().getSeaLevel()
                         && land(block) == null);
@@ -304,7 +303,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         Entity entity = event.getEntity();
         Entity remover = event.getRemover();
         Location location = entity.getLocation();
-        Chunk chunk = location.getChunk();
+        org.bukkit.Chunk chunk = location.getChunk();
         Runnable cancel = () -> event.setCancelled(true);
 
         if (isHangingDecor(entity)) {
@@ -375,7 +374,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
             return;
         }
 
-        Chunk chunk = location.getChunk();
+        org.bukkit.Chunk chunk = location.getChunk();
 
         if (source instanceof Player player) {
             Runnable cancel = () -> event.setCancelled(true);
@@ -403,7 +402,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         }
 
         Location location = entityHit.getLocation();
-        Chunk chunk = location.getChunk();
+        org.bukkit.Chunk chunk = location.getChunk();
         Runnable cancel = () -> event.setCancelled(true);
 
         if (event.getEntity().getShooter() instanceof Player player) {
@@ -446,7 +445,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
             location = egg.getLocation();
         }
 
-        Chunk chunk = location.getChunk();
+        org.bukkit.Chunk chunk = location.getChunk();
         Runnable cancel = () -> {
             egg.remove();
             event.setCancelled(true);
@@ -484,10 +483,10 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
      * Returns whether a harmful potion may reach an entity: a player's as if he hit it by hand,
      * any other in its own land, or where the claim allows projectiles.
      *
-     * @param source the source
-     * @param burst the burst
-     * @param victim the victim
-     * @return the result
+     * @param source Source of the projectile.
+     * @param burst Location where the effect bursts.
+     * @param victim Entity that was hit.
+     * @return Whether a harmful potion may reach an entity: a player's as if he hit it by hand, any other in its own land, or where the claim allows projectiles.
      */
     private boolean mayAffect(ProjectileSource source, Location burst, Entity victim) {
         return source instanceof Player player
@@ -504,7 +503,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     /* Applies the projectile world or player flag. */
     private void applyProjectileWorldOrPlayerFlag(Projectile entity, PlayerFlag flag, Runnable cancel) {
         Location location = entity.getLocation();
-        Chunk chunk = location.getChunk();
+        org.bukkit.Chunk chunk = location.getChunk();
 
         if (entity.getShooter() instanceof Player player) {
             checkPlayerFlag(player, chunk, location, flag, cancel);
@@ -527,12 +526,12 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     /* Handles the entity break door event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityBreakDoor(EntityBreakDoorEvent event) {
-        Chunk chunk = event.getEntity().getLocation().getChunk();
+        org.bukkit.Chunk chunk = event.getEntity().getLocation().getChunk();
 
         if (ChunkManager.isChunkClaimed(chunk)) {
-            Land region = ChunkManager.getRegionOwnsTheChunk(chunk);
+            Land land = ChunkManager.getLandOwnsTheChunk(chunk);
 
-            if (!(event.getEntity() instanceof Player) && (region == null || !region.isWorldFlagSet(WorldFlag.ENTITY_GRIEFING))) {
+            if (!(event.getEntity() instanceof Player) && (land == null || !land.isWorldFlagSet(WorldFlag.ENTITY_GRIEFING))) {
                 event.setCancelled(true);
             }
         } else {
@@ -546,7 +545,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCreatureSpawn(CreatureSpawnEvent event) {
         Location location = event.getLocation();
-        Chunk chunk = location.getChunk();
+        org.bukkit.Chunk chunk = location.getChunk();
         Entity entity = event.getEntity();
         CreatureSpawnEvent.SpawnReason spawnReason = event.getSpawnReason();
 
@@ -571,7 +570,7 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
         Player player = event.getPlayer();
         Raid raid = event.getRaid();
         Location location = raid.getLocation();
-        Chunk chunk = location.getChunk();
+        org.bukkit.Chunk chunk = location.getChunk();
         Runnable cancel = () -> {
             event.setCancelled(true);
             PotionEffect effect = player.getPotionEffect(PotionEffectType.RAID_OMEN);
@@ -619,13 +618,13 @@ public final class EntityProtectionHandler extends ProtectionHandler implements 
      * Shared entity-interaction permission logic for villagers, armor stands, item frames, and other
      * entities.
      *
-     * @param player the player
-     * @param entity the entity
-     * @param cancel the cancel
+     * @param player Target player.
+     * @param entity Target entity.
+     * @param cancel Callback to run when the action is cancelled.
      */
     void applyEntityInteraction(Player player, Entity entity, Runnable cancel) {
         Location location = entity.getLocation();
-        Chunk chunk = location.getChunk();
+        org.bukkit.Chunk chunk = location.getChunk();
 
         if (entity instanceof Villager) {
             checkPlayerFlag(player, chunk, location, PlayerFlag.TRADE_VILLAGERS, cancel);

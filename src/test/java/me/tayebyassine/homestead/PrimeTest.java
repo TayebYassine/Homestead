@@ -166,7 +166,7 @@ class PrimeTest extends LandFixture {
         }
         flags(visitor, PlayerFlag.VEHICLES);
         assertTrue(hitsCart(visitor, OWN, true));
-        allow(region, WorldFlag.PROJECTILES);
+        allow(land, WorldFlag.PROJECTILES);
         assertTrue(hitsCart(entity(Skeleton.class, OWN), OWN, true));
     }
 }

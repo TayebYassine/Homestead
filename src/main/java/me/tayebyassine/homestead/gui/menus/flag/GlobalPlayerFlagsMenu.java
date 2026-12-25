@@ -6,8 +6,8 @@ import me.tayebyassine.homestead.flags.FlagCalculator;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
-import me.tayebyassine.homestead.gui.menus.region.SelectedRegionMainMenu;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.gui.menus.land.SelectedLandMainMenu;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
@@ -22,51 +22,51 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Global player flag configuration menu for a region.
+ * Global player flag configuration menu for a land.
  */
 public final class GlobalPlayerFlagsMenu {
-    private static final String MENU_KEY = "region_global_player_flags";
+    private static final String MENU_KEY = "land_global_player_flags";
 
     /* Creates the global player flags menu. */
-    public GlobalPlayerFlagsMenu(Player player, Land region) {
+    public GlobalPlayerFlagsMenu(Player player, Land land) {
         List<ItemStack> flagItems = new ArrayList<>();
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags())) {
-            boolean value = FlagCalculator.isFlagSet(region.getPlayerFlags(), PlayerFlag.parse(flagString));
+            boolean value = FlagCalculator.isFlagSet(land.getPlayerFlags(), PlayerFlag.parse(flagString));
             flagItems.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
         }
 
         PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 5)
-                .requires(() -> PlayerUtility.belongsToRegion(region, player))
+                .requires(() -> PlayerUtility.belongsToLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(flagItems)
                 .fillEmptySlots()
-                .goBack((_player, event) -> new SelectedRegionMainMenu(player, region))
-                .onClick((_player, context) -> handleFlagClick(player, region, context))
+                .goBack((_player, event) -> new SelectedLandMainMenu(player, land))
+                .onClick((_player, context) -> handleFlagClick(player, land, context))
                 .build();
 
         gui.open(player);
     }
 
     /* Handles the flag click action. */
-    private void handleFlagClick(Player player, Land region, PaginationMenu.ClickContext context) {
+    private void handleFlagClick(Player player, Land land, PaginationMenu.ClickContext context) {
         if (!context.event().isLeftClick()) return;
 
-        if (RegionManager.findRegion(region.getUniqueId()) == null) {
+        if (LandManager.findLand(land.getUniqueId()) == null) {
             player.closeInventory();
             return;
         }
 
         if (Cooldown.hasCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE)) return;
 
-        if (!player.hasPermission("homestead.actions.regions.update.flags.global")) {
+        if (!player.hasPermission("homestead.actions.lands.update.flags.global")) {
             Messages.send(player, "common.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.SET_GLOBAL_FLAGS, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_GLOBAL_FLAGS, true)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -79,13 +79,13 @@ public final class GlobalPlayerFlagsMenu {
             return;
         }
 
-        long flags = region.getPlayerFlags();
+        long flags = land.getPlayerFlags();
         long flag = PlayerFlag.parse(flagString);
         boolean isSet = FlagCalculator.isFlagSet(flags, flag);
 
         Cooldown.startCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE);
 
-        region.setPlayerFlags(isSet
+        land.setPlayerFlags(isSet
                 ? FlagCalculator.removeFlag(flags, flag)
                 : FlagCalculator.addFlag(flags, flag));
 

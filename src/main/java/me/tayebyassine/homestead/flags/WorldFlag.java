@@ -2,18 +2,19 @@ package me.tayebyassine.homestead.flags;
 
 import org.jetbrains.annotations.NotNull;
 import java.util.*;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Enum representing world flags that control world-level mechanics within a region.
+ * Enum representing world flags that control world-level mechanics within a land.
  */
 public enum WorldFlag {
     /**
-     * Allows passive entities (animals, villagers) to spawn naturally in the region.
+     * Allows passive entities (animals, villagers) to spawn naturally in the land.
      */
     PASSIVE_ENTITY_SPAWN(1L, "passive-entity-spawn"),
 
     /**
-     * Allows hostile entities (mobs, monsters) to spawn naturally in the region.
+     * Allows hostile entities (mobs, monsters) to spawn naturally in the land.
      */
     HOSTILE_ENTITY_SPAWN(1L << 1, "hostile-entity-spawn"),
 
@@ -23,7 +24,7 @@ public enum WorldFlag {
     ENTITY_GRIEFING(1L << 2, "entity-grief"),
 
     /**
-     * Allows entities to take damage from environmental sources in the region.
+     * Allows entities to take damage from environmental sources in the land.
      */
     ENTITY_DAMAGE(1L << 3, "entity-damage"),
 
@@ -43,12 +44,12 @@ public enum WorldFlag {
     LIQUID_FLOW(1L << 6, "liquid-flow"),
 
     /**
-     * Allows explosions to damage blocks in the region.
+     * Allows explosions to damage blocks in the land.
      */
     EXPLOSION_DAMAGE(1L << 7, "explosion-damage"),
 
     /**
-     * Allows the Wither boss to damage blocks in the region.
+     * Allows the Wither boss to damage blocks in the land.
      */
     WITHER_DAMAGE(1L << 8, "wither-damage"),
 
@@ -78,12 +79,12 @@ public enum WorldFlag {
     GRASS_GROWTH(1L << 13, "grass-growth"),
 
     /**
-     * Allows sculk blocks to spread in the region.
+     * Allows sculk blocks to spread in the land.
      */
     SCULK_SPREAD(1L << 14, "sculk-spread"),
 
     /**
-     * Makes players in the region glow (visible through walls).
+     * Makes players in the land glow (visible through walls).
      */
     PLAYER_GLOWING(1L << 15, "player-glowing"),
 
@@ -103,7 +104,7 @@ public enum WorldFlag {
     SNOWMAN_TRAILS(1L << 18, "snowman-trails"),
 
     /**
-     * Allows wind charge burst effects in the region.
+     * Allows wind charge burst effects in the land.
      */
     WINDCHARGE_BURST(1L << 19, "windcharge-burst"),
 
@@ -116,17 +117,17 @@ public enum WorldFlag {
     COPPER_GOLEMS_INTERACTION(1L << 20, "copper-golems-interaction"),
 
     /**
-     * Allows war mechanics (region vs region combat) in the region.
+     * Allows war mechanics (land vs land combat) in the land.
      */
     WARS(1L << 21, "wars"),
 
     /**
-     * Allows projectiles (arrows, fireballs, etc.) to damage blocks or entities in the region.
+     * Allows projectiles (arrows, fireballs, etc.) to damage blocks or entities in the land.
      */
     PROJECTILES(1L << 22, "projectiles"),
 
     /**
-     * Allows snow weather in the region.
+     * Allows snow weather in the land.
      */
     WEATHER_SNOW(1L << 23, "weather-snow");
 
@@ -152,7 +153,7 @@ public enum WorldFlag {
     /**
      * Returns a sorted list of all world flag config names.
      *
-     * @return the flags
+     * @return Sorted list of all world flag config names.
      */
     public static List<String> getFlags() {
         List<String> flags = new ArrayList<>(BY_NAME.keySet());
@@ -163,15 +164,10 @@ public enum WorldFlag {
     /**
      * Parses a flag name and returns its bitmask value.
      *
-     * @param name the name
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param name Name to use.
+     * @return Bitmask value of the flag.
      */
     public static long parse(@NotNull String name) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
         WorldFlag flag = BY_NAME.get(name.toLowerCase());
         return flag != null ? flag.bitmask : 0;
     }
@@ -179,9 +175,10 @@ public enum WorldFlag {
     /**
      * Returns the config name of a flag given its bitmask value.
      *
-     * @param flag the flag
-     * @return the result
+     * @param flag Flag bitmask.
+     * @return Config name of a flag given its bitmask value.
      */
+    @Nullable
     public static String from(long flag) {
         for (WorldFlag f : values()) {
             if (f.bitmask == flag) return f.name;
@@ -192,8 +189,8 @@ public enum WorldFlag {
     /**
      * Returns a list of flag names that are set (enabled) in the given bitmask.
      *
-     * @param flags the flags
-     * @return the set
+     * @param flags Combined flag bitmask.
+     * @return List of flag names that are set (enabled) in the given bitmask.
      */
     public static List<String> getSet(long flags) {
         List<String> enabled = new ArrayList<>();
@@ -208,8 +205,8 @@ public enum WorldFlag {
     /**
      * Returns a list of flag names that are not set (disabled) in the given bitmask.
      *
-     * @param flags the flags
-     * @return the unset
+     * @param flags Combined flag bitmask.
+     * @return List of flag names that are not set (disabled) in the given bitmask.
      */
     public static List<String> getUnset(long flags) {
         List<String> disabled = new ArrayList<>();
@@ -224,7 +221,7 @@ public enum WorldFlag {
     /**
      * Returns the bitmask value of this flag.
      *
-     * @return the bitmask
+     * @return Bitmask value of this flag.
      */
     public long getBitmask() {
         return bitmask;
@@ -233,7 +230,7 @@ public enum WorldFlag {
     /**
      * Returns the configuration name of this flag (lowercase with hyphens).
      *
-     * @return the name
+     * @return Configuration name of this flag (lowercase with hyphens).
      */
     public String getName() {
         return name;

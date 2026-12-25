@@ -7,24 +7,16 @@ import org.jetbrains.annotations.NotNull;
 
 
 /**
- * Fired when a player is invited to join a region.
+ * Fired when a player is invited to join a land.
  */
 public class InvitePlayerEvent extends me.tayebyassine.homestead.api.events.APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Land region;
+    private final Land land;
     private final OfflinePlayer target;
 
     /* Creates the invite player event. */
-    public InvitePlayerEvent(@NotNull Land region, @NotNull OfflinePlayer target) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        if (target == null) {
-            throw new IllegalArgumentException("Parameter 'target' must not be null.");
-        }
-
-        this.region = region;
+    public InvitePlayerEvent(@NotNull Land land, @NotNull OfflinePlayer target) {
+        this.land = land;
         this.target = target;
     }
 
@@ -33,9 +25,9 @@ public class InvitePlayerEvent extends me.tayebyassine.homestead.api.events.APIE
         return HANDLERS;
     }
 
-    /* Returns the region. */
+    /* Returns the land. */
     public @NotNull Land getLand() {
-        return region;
+        return land;
     }
 
     /* Returns the invited player. */

@@ -84,7 +84,7 @@ class VehicleTest extends LandFixture {
         assertTrue(damage(FREE, tnt, "explosion"));
         assertTrue(damage(FREE, null, "explosion"));
         for (String type : List.of("cactus", "lava", "generic")) assertTrue(damage(OWN, null, type), type);
-        allow(region, WorldFlag.EXPLOSION_DAMAGE);
+        allow(land, WorldFlag.EXPLOSION_DAMAGE);
         assertTrue(damage(OWN, tnt, "explosion"));
         assertTrue(damage(OWN, null, "bad_respawn_point"));
         assertFalse(damage(OWN, entity(Zombie.class, OWN), "mob_attack"));
@@ -103,11 +103,11 @@ class VehicleTest extends LandFixture {
     @Test
     void damageByOthers() {
         for (Entity attacker : List.of(entity(Zombie.class, OWN), arrow(entity(Skeleton.class, OWN)))) {
-            allow(region);
+            allow(land);
             assertFalse(damage(OWN, attacker, "mob_attack"));
             assertFalse(damage(LOST, attacker, "mob_attack"));
             assertTrue(damage(FREE, attacker, "mob_attack"));
-            allow(region, WorldFlag.ENTITY_DAMAGE);
+            allow(land, WorldFlag.ENTITY_DAMAGE);
             assertTrue(damage(OWN, attacker, "mob_attack"));
         }
     }

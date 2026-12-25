@@ -26,8 +26,8 @@ defaults:
 # Button IDs are local to each menu (0, 1, 2, ...).
 # You can use hexadecimal color codes (&#FF00FF...) or default Minecraft color codes (&6, &b...).
 menus:
-  region_menu:
-    title: "Régió: &2{region}"
+  land_menu:
+    title: "Régió: &2{land}"
     buttons:
       0:
         name: "&#BA68C8&lJátékosok Kezelése"
@@ -35,7 +35,7 @@ menus:
           - "&7Kezeld a régióhoz tartozó játékosokat pl. ban, unban,"
           - "&7trust, untrust, invite..."
           - ""
-          - "&7Ennek a régiónak &6{region-members} &7tagja van."
+          - "&7Ennek a régiónak &6{land-members} &7tagja van."
           - ""
           - "&#BA68C8&n➥ Bal-Klikk a játékosok kezeléséhez."
         type: PLAYERHEAD-75ad626181111e55ebfc906a8e7040c66b8efe94f7c07448d5710012d68436c
@@ -44,7 +44,7 @@ menus:
         lore:
           - "&7Nézd meg a levédett chunkok listáját."
           - ""
-          - "&7Ennek a régiónak &6{region-chunks}&7/&6{region-chunks-max} &7levédett chunkja van."
+          - "&7Ennek a régiónak &6{land-chunks}&7/&6{land-chunks-max} &7levédett chunkja van."
           - ""
           - "&#64B5F6&n➥ Bal-Klikk a chunkok megtekintéséhez."
         type: PLAYERHEAD-61b635bc92dd20011d6e7d01257e6ea737b49fb7de941d3bbd1877104fc5eb1e
@@ -68,18 +68,18 @@ menus:
           - "&#81C784&n➥ Bal-Klikk az egyéb beállítások szerkesztéséhez."
         type: PLAYERHEAD-ec2ff244dfc9dd3a2cef63112e7502dc6367b0d02132950347b2b479a72366dd
       4:
-        name: "&#FFB74D&lAlterületek &8({subareas-enabled}&8)"
+        name: "&#FFB74D&lAlterületek &8({subsetareas-enabled}&8)"
         lore:
           - "&7A régión belüli alterületek kezelése."
           - ""
-          - "&7Ennek a régiónak &6{region-subareas}&7/&6{region-subareas-max} &7alterülete van."
+          - "&7Ennek a régiónak &6{land-subsetareas}&7/&6{land-subsetareas-max} &7alterülete van."
           - ""
           - "&#FFB74D&n➥ Bal-Klikk az alterületek kezeléséhez."
         type: OAK_FENCE
       5:
         name: "&#AED581&lFenttartás &8({upkeep-enabled}&8)"
         lore:
-          - "&7• Chunkok: &6{region-chunks}"
+          - "&7• Chunkok: &6{land-chunks}"
           - "&7• Díj: &6{upkeep-amount}"
           - "&7• Határidő: &6{upkeep-date}"
         type: EMERALD
@@ -95,26 +95,26 @@ menus:
         lore:
           - "&7Nézd meg a régió összes naplóbejegyzését."
           - ""
-          - "&7Összesen &6{region-logs} &7üzenet (&6{region-logs-unread} &7olvasatlan)."
+          - "&7Összesen &6{land-logs} &7üzenet (&6{land-logs-unread} &7olvasatlan)."
           - ""
           - "&#9575CD&n➥ Bal-Klikk az üzenetek és naplóbejegyzések olvasásához."
         type: PLAYERHEAD-c2af9b072d19455809dc9d09d9da8bb32f63ad16b015ac772acd9a9f22c77098
       8:
         name: "&#42A5F5&lRangsor Információk"
         lore:
-          - "&7A régió tulajdonosa &3{region-owner}"
+          - "&7A régió tulajdonosa &3{land-owner}"
           - ""
-          - "&7• Globális: &d#{region-global-rank}"
-          - "&7• Rang szerint: &a#{region-rank-bank}"
-          - "&7• Chunk szerint: &a#{region-rank-chunks}"
-          - "&7• Tagok szerint: &a#{region-rank-members}"
-          - "&7• Értékelés szerint: &a#{region-rank-rating}"
+          - "&7• Globális: &d#{land-global-rank}"
+          - "&7• Rang szerint: &a#{land-rank-bank}"
+          - "&7• Chunk szerint: &a#{land-rank-chunks}"
+          - "&7• Tagok szerint: &a#{land-rank-members}"
+          - "&7• Értékelés szerint: &a#{land-rank-rating}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       9:
         name: "&#FFD54F&lIdőjárás és Idő"
         lore:
-          - "&7• Időjárás: &b{region-weather}"
-          - "&7• Idő: &b{region-time}"
+          - "&7• Időjárás: &b{land-weather}"
+          - "&7• Idő: &b{land-time}"
           - ""
           - "&7Ki kell menned a régió határain kívülre,"
           - "&7majd újra belépned, hogy lásd a változásokat!"
@@ -144,12 +144,12 @@ menus:
           - "&#1DCAE0&n➥ Bal-Klikk a szintek megtekintéséhez."
         type: NETHER_STAR
       13:
-        name: "&#FFD54F&l{region-displayname}"
+        name: "&#FFD54F&l{land-displayname}"
         lore:
-          - "&7• Tulajdonos: &3{region-owner}"
-          - "&7• Létrehozva: &6{region-createdat}"
-          - "&7• Egyenleg: &c{region-bank}"
-          - "&7• Értékelés: &r{region-rating}"
+          - "&7• Tulajdonos: &3{land-owner}"
+          - "&7• Létrehozva: &6{land-createdat}"
+          - "&7• Egyenleg: &c{land-bank}"
+          - "&7• Értékelés: &r{land-rating}"
           - ""
           - "&#FFD54F&n➥ Bal-Klikk a meglátogatáshoz."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
@@ -163,15 +163,15 @@ menus:
           - ""
           - "&#FFD54F&n➥ Bal-Klikk az ár beállításához."
         type: EMERALD
-  regions:
+  lands:
     title: "Régiók"
     buttons:
       0:
-        name: "&#FFB74D&lRégió: &r&2{region} &8(&2{region-displayname}&8)"
+        name: "&#FFB74D&lRégió: &r&2{land} &8(&2{land-displayname}&8)"
         lore:
-          - "&7• Tulajdonos: &3{region-owner}"
-          - "&7• Bank: &c{region-bank}"
-          - "&7• Létrehozva: &6{region-createdat}"
+          - "&7• Tulajdonos: &3{land-owner}"
+          - "&7• Bank: &c{land-bank}"
+          - "&7• Létrehozva: &6{land-createdat}"
           - ""
           - "&#FFB74D&n➥ Shift + Bal-Klikk, hogy kiválaszd."
           - "&#FFB74D&n➥ Shift + Jobb-Klikk bővebb információkért."
@@ -179,14 +179,14 @@ menus:
           - "&#FFB74D&n➥ Jobb-Klikk a területre teleportáláshoz."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       1:
-        name: "&#FF9A76&lRégió: &r&2{region} &8(&2{region-displayname}&8)"
+        name: "&#FF9A76&lRégió: &r&2{land} &8(&2{land-displayname}&8)"
         lore:
           - "&7Kiválasztottad ezt a régiót. A régiókra vonatkozó parancsok"
           - "&7(pl.&e/claim&7, &e/rg trust&7) erre a régióra lesznek használva."
           - ""
-          - "&7• Tulajdonos: &3{region-owner}"
-          - "&7• Bank: &c{region-bank}"
-          - "&7• Létrehozva: &6{region-createdat}"
+          - "&7• Tulajdonos: &3{land-owner}"
+          - "&7• Bank: &c{land-bank}"
+          - "&7• Létrehozva: &6{land-createdat}"
           - ""
           - "&#FF9A76&n➥ Shift + Bal-Klikk, hogy kiválaszd a régiót."
           - "&#FF9A76&n➥ Shift + Jobb-Klikk bővebb információkért."
@@ -227,17 +227,17 @@ menus:
         lore:
           - "&7A játékos tulajdonában lévő régiók."
           - ""
-          - "{player-owned-regions}"
+          - "{player-owned-lands}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       2:
         name: "&#7986CB&lRégiók Tagja"
         lore:
           - "&7Régiók, amelyekhez ez a játékos hozzá van adva."
           - ""
-          - "{player-trusted-regions}"
+          - "{player-trusted-lands}"
         type: PLAYERHEAD-ae156eb5affddf208617aab7b430fad9f2c991ec2f38304a0c213f31e76cbbe4
 
-  region_players_management:
+  land_players_management:
     title: "Játékosok Kezelése"
     buttons:
       0:
@@ -245,7 +245,7 @@ menus:
         lore:
           - "&7Játékos eltávolítása vagy flagjeinek szerkesztése."
           - ""
-          - "&7Összesen &6{region-members}&7/&6{region-members-max} &7hozzáadott játékos"
+          - "&7Összesen &6{land-members}&7/&6{land-members-max} &7hozzáadott játékos"
           - "&7a régióban."
           - ""
           - "&#4DB6AC&n➥ Bal-Klikk a tagok megtekintéséhez."
@@ -259,7 +259,7 @@ menus:
           - "&eNem adhatsz a régióhoz kitiltott játékosokat. Előbb"
           - "&efel kell őt oldanod a meghíváshoz."
           - ""
-          - "&7Összesen &6{region-banned-players} &7kitiltott játékos"
+          - "&7Összesen &6{land-banned-players} &7kitiltott játékos"
           - "&7a régióban."
           - ""
           - "&#E57373&n➥ Bal-Klikk a kitiltott játékosok kezeléséhez."
@@ -269,33 +269,33 @@ menus:
         lore:
           - "&7Hívj meg vagy vonj vissza játékosmeghívásokat."
           - ""
-          - "&7Összesen &6{region-invited-players} &7meghívott játékos"
+          - "&7Összesen &6{land-invited-players} &7meghívott játékos"
           - "&7a régióba."
           - ""
           - "&#FFB74D&n➥ Bal-Klikk a meghívások kezeléséhez."
         type: WRITABLE_BOOK
 
-  region_info:
-    title: "Régió: &2{region}"
+  land_info:
+    title: "Régió: &2{land}"
     buttons:
       0:
-        name: "&#FFB74D&lRégió: &2{region}"
+        name: "&#FFB74D&lRégió: &2{land}"
         lore:
-          - "&7• Tulajdonos: &3{region-owner}"
-          - "&7• Létrehozva: &6{region-createdat}"
-          - "&7• Egyenleg: &c{region-bank}"
-          - "&7• Értékelés: &r{region-rating}"
+          - "&7• Tulajdonos: &3{land-owner}"
+          - "&7• Létrehozva: &6{land-createdat}"
+          - "&7• Egyenleg: &c{land-bank}"
+          - "&7• Értékelés: &r{land-rating}"
           - ""
-          - "&7• Globális Helyezés: &d#{region-global-rank}"
-          - "&7• Helyezés Egyenleg Alapján: &a#{region-rank-bank}"
-          - "&7• Helyezés Chunkok Alapján: &a#{region-rank-chunks}"
-          - "&7• Helyezés Tagok Alapján: &a#{region-rank-members}"
-          - "&7• Helyezés Értékelés Alapján: &a#{region-rank-rating}"
+          - "&7• Globális Helyezés: &d#{land-global-rank}"
+          - "&7• Helyezés Egyenleg Alapján: &a#{land-rank-bank}"
+          - "&7• Helyezés Chunkok Alapján: &a#{land-rank-chunks}"
+          - "&7• Helyezés Tagok Alapján: &a#{land-rank-members}"
+          - "&7• Helyezés Értékelés Alapján: &a#{land-rank-rating}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
       1:
         name: "&#81C784&lTagok"
         lore:
-          - "{region-members}"
+          - "{land-members}"
         type: PLAYER_HEAD
       2:
         name: "&#CE93D8&lÉrtékelés"
@@ -305,13 +305,13 @@ menus:
           - "&#CE93D8&n➥ Bal-Klikk a régió értékeléséhez."
         type: NETHER_STAR
 
-  region_trusted_players:
+  land_trusted_players:
     title: "Hozzáadott Játékosok"
     buttons:
       0:
         name: "&#81C784&l{playername}"
         lore:
-          - "&7Ez a játékos hozzá van adva ehhez a régióhoz &2{region}&7."
+          - "&7Ez a játékos hozzá van adva ehhez a régióhoz &2{land}&7."
           - ""
           - "&7• Csatlakozás ideje: &6{member-joinedat}"
           - "&7• Adó: &c{tax-amount}"
@@ -331,7 +331,7 @@ menus:
           - "&7Nézd meg a jutalmaidat: &e/hs rewards"
         type: PAPER
 
-  region_banned_players:
+  land_banned_players:
     title: "Kitiltott Játékosok"
     buttons:
       0:
@@ -359,7 +359,7 @@ menus:
           - "&#FFAB91&n➥ Bal-Klikk a tiltások feloldásához."
         type: BRUSH
 
-  region_invited_players:
+  land_invited_players:
     title: "Meghívott Játékosok"
     buttons:
       0:
@@ -385,7 +385,7 @@ menus:
           - "&#FF7043&n➥ Bal-Klikk a tisztításhoz."
         type: BRUSH
 
-  region_member_flags:
+  land_member_flags:
     title: "Játékos Flagek - &3{playername}&r"
     buttons:
       0:
@@ -405,7 +405,7 @@ menus:
           - ""
           - "&#81D4FA&n➥ Bal-Klikk az állapot átváltásához."
 
-  region_member_control_flags:
+  land_member_control_flags:
     title: "Régió Kontroll - &3{playername}&r"
     buttons:
       0:
@@ -417,7 +417,7 @@ menus:
           - ""
           - "&#81D4FA&n➥ Bal-Klikk az állapot átváltásához."
 
-  region_global_player_flags:
+  land_global_player_flags:
     title: "Játékos Flagek - &9Globális"
     buttons:
       0:
@@ -429,7 +429,7 @@ menus:
           - ""
           - "&#81D4FA&n➥ Bal-Klikk az állapot átváltásához."
 
-  region_world_flags:
+  land_world_flags:
     title: "Világ Flagek"
     buttons:
       0:
@@ -441,13 +441,13 @@ menus:
           - ""
           - "&#81D4FA&n➥ Bal-Klikk az állapot átváltásához."
 
-  region_claimed_chunks:
+  land_claimed_chunks:
     title: "Chunk Lista"
     buttons:
       0:
         name: "&#42A5F5&lChunk #{index}"
         lore:
-          - "&7Ez a chunk a régió része &2{region}&7."
+          - "&7Ez a chunk a régió része &2{land}&7."
           - ""
           - "&7• Lefoglalva: &6{chunk-claimedat}"
           - "&7• Pozíció: &6{chunk-location}"
@@ -466,7 +466,7 @@ menus:
           - "&7Nézd meg a jutalmakat: &e/hs rewards"
         type: PAPER
 
-  region_logs:
+  land_logs:
     title: "Naplók és Levelek"
     buttons:
       0:
@@ -512,7 +512,7 @@ menus:
         name: "&#FFB74D&lRégió Átnevezése"
         lore:
           - "&7Nevezd át a régiót, a jelenlegi név"
-          - "&7az: &2{region}"
+          - "&7az: &2{land}"
           - ""
           - "&#FFB74D&n➥ Bal-Klikk a régió átnevezéséhez."
         type: NAME_TAG
@@ -520,7 +520,7 @@ menus:
         name: "&#FFD54F&lMegjelenő Név Beállítása"
         lore:
           - "&7Állítsd be a régió megjelenő nevét, a jelenlegi"
-          - "&7az: &2{region-displayname}"
+          - "&7az: &2{land-displayname}"
           - ""
           - "&e&lMegjegyzés:"
           - "&eA megjelenő név a régió tényleges neve,"
@@ -533,7 +533,7 @@ menus:
         name: "&#81C784&lLeírás Beállítása"
         lore:
           - "&7Állítsd be a régió leírását, a jelenlegi"
-          - "&7az: &7{region-description}"
+          - "&7az: &7{land-description}"
           - ""
           - "&7Egyedi változók:"
           - "&7• &a%player%&7: A régióba belépő játékos neve"
@@ -586,8 +586,8 @@ menus:
           - "&#D32F2F&n➥ Shift + Jobb-Klikk a régió törléséhez."
         type: BARRIER
 
-  region_rating:
-    title: "Régió Értékelés: &2{region}"
+  land_rating:
+    title: "Régió Értékelés: &2{land}"
     buttons:
       0:
         name: "&#E57373&l★"
@@ -621,8 +621,8 @@ menus:
         name: "&#FFF176&lÉrtékelted ezt a régiót: &r{player-rate}"
         type: PAPER
 
-  region_levels:
-    title: "Szintek és Rang: &2{region}"
+  land_levels:
+    title: "Szintek és Rang: &2{land}"
     buttons:
       0:
         name: "&#42A5F5&lInformáció"
@@ -637,7 +637,7 @@ menus:
           - "&7• Feloldott Jutalmak:"
           - "  &7- &a✔ {reward-chunks} Chunkok"
           - "  &7- &a✔ {reward-members} Tagok"
-          - "  &7- &a✔ {reward-subareas} Alterületek"
+          - "  &7- &a✔ {reward-subsetareas} Alterületek"
           - "  &7- &a✔ {reward-upkeep}% Fenttartási Ár"
         type: PAPER
       1:
@@ -670,13 +670,13 @@ menus:
           - "{level-rewards}"
         type: RED_CONCRETE
 
-  top_regions:
+  top_lands:
     title: "Top Régiók"
     buttons:
       0:
-        name: "&#CE93D8&l#{rank} &r&2{region} &8(&2{region-displayname}&8)"
+        name: "&#CE93D8&l#{rank} &r&2{land} &8(&2{land-displayname}&8)"
         lore:
-          - "&7A régió tulajdonosa &3{region-owner}"
+          - "&7A régió tulajdonosa &3{land-owner}"
           - ""
           - "&7A régió helyezése: &d#{rank}&7!"
           - ""
@@ -753,7 +753,7 @@ menus:
           - "&#FFD54F&n➥ Bal-Klikk a szűrő módosításához."
         type: HOPPER
       6:
-        name: "&#BA68C8&lPublikus? &r{is-public-regions}"
+        name: "&#BA68C8&lPublikus? &r{is-public-lands}"
         lore:
           - "&7Ha &aBE &7van kapcsolva, csak azok a régiók láthatók,"
           - "&7amelyek engedélyezik a látogatást."
@@ -763,40 +763,40 @@ menus:
       7:
         name: "&#42A5F5&lA Rangod"
         lore:
-          - "&7Kiválasztottad a &2{selected-region} &7-et célzott régióként,"
-          - "&7és a jelenlegi rangja ezzel a szűrővel: &d#{selected-region-rank}&7!"
+          - "&7Kiválasztottad a &2{selected-land} &7-et célzott régióként,"
+          - "&7és a jelenlegi rangja ezzel a szűrővel: &d#{selected-land-rank}&7!"
         type: PAPER
 
-  sub_areas:
+  subset_areas:
     title: "Alterületek"
     buttons:
       0:
-        name: "&#FFB74D&l{subarea}"
+        name: "&#FFB74D&l{subsetarea}"
         lore:
-          - "&7Ez az alterület a régióban van &2{region}&7."
+          - "&7Ez az alterület a régióban van &2{land}&7."
           - ""
-          - "&7• Terület: &6{subarea-volume}"
-          - "&7• Létrehozva: &6{subarea-createdat}"
+          - "&7• Terület: &6{subsetarea-volume}"
+          - "&7• Létrehozva: &6{subsetarea-createdat}"
           - ""
           - "&#FFB74D&n➥ Bal-Klikk az alterület szerkesztéséhez."
         type: OAK_FENCE
       1:
         name: "&#42A5F5&lInformáció"
         lore:
-          - "&7Ennek a régiónak &6{max-subareas} &7alterülete lehet!"
+          - "&7Ennek a régiónak &6{max-subsetareas} &7alterülete lehet!"
           - "&7Érj el nagyobb rangot, hogy többet feloldj."
           - " "
           - "&7Nézd meg a jutalmakat: &e/hs rewards"
         type: PAPER
 
-  sub_area:
-    title: "Alterület: &2{subarea}"
+  subset_area:
+    title: "Alterület: &2{subsetarea}"
     buttons:
       0:
         name: "&#FFD54F&lAlterület Átnevezése"
         lore:
           - "&7Nevezd át az alterületet, a jelenlegi név"
-          - "&7az: &2{subarea}"
+          - "&7az: &2{subsetarea}"
           - ""
           - "&#FFD54F&n➥ Bal-Klikk az alterület átnevezéséhez."
         type: NAME_TAG
@@ -822,7 +822,7 @@ menus:
           - "&eaz alap régiónak! Specifikusan állíthatsz játékosoknak"
           - "&ejogokat az alterületen anélkül, hogy mások is kapnának."
           - ""
-          - "&7• Játékosok: &6{subarea-players}"
+          - "&7• Játékosok: &6{subsetarea-players}"
           - ""
           - "&#7986CB&n➥ Bal-Klikk a játékosok megtekintéséhez."
         type: PLAYERHEAD-d1d2b7dd66ffd86ad4709927b175e83f1a9e10fbc864b2390403708f39d8efd8
@@ -841,7 +841,7 @@ menus:
           - "&#E57373&n➥ Bal-Klikk az alterület törléséhez."
         type: BARRIER
 
-  sub_area_members:
+  subset_area_members:
     title: "Alterület Tagok"
     buttons:
       0:
@@ -854,15 +854,15 @@ menus:
       1:
         name: "&#C5E1A5&l{playername}"
         lore:
-          - "&7Ez a játékos a régió tagja &2{region}&7,"
-          - "&7és az alterület tagja &3{subarea}&7."
+          - "&7Ez a játékos a régió tagja &2{land}&7,"
+          - "&7és az alterület tagja &3{subsetarea}&7."
           - ""
           - "&#C5E1A5&n➥ Shift + Bal-Klikk a játékos eltávolításához."
           - "&#C5E1A5&n➥ Shift + Jobb-Klikk bővebb információkhoz."
           - "&#C5E1A5&n➥ Bal-Klikk a játékos flagjeinek beállításához ehhez az alterülethez."
         type: PLAYERHEAD-this
 
-  sub_area_member_flags:
+  subset_area_member_flags:
     title: "Alterület Flagek - &3{playername}&r"
     buttons:
       0:
@@ -882,7 +882,7 @@ menus:
           - ""
           - "&#81D4FA&n➥ Bal-Klikk az állapot átváltásához."
 
-  sub_area_flags:
+  subset_area_flags:
     title: "Alterület Flagek"
     buttons:
       0:
@@ -895,7 +895,7 @@ menus:
           - "&#81D4FA&n➥ Bal-Klikk az állapot átváltásához."
 
   rewards:
-    title: "Jutalmak: &2{region}"
+    title: "Jutalmak: &2{land}"
     buttons:
       0:
         name: "&#AED581&lJutalmak Tagok Alapján"
@@ -904,7 +904,7 @@ menus:
           - ""
           - "&7• Feloldott jutalmak:"
           - "  &7- &a✔ {chunks} Feloldott Chunk"
-          - "  &7- &a✔ {subareas} Feloldott Alterület"
+          - "  &7- &a✔ {subsetareas} Feloldott Alterület"
         type: PAPER
       1:
         name: "&#81C784&lJutalmak Játékidő Alapján"
@@ -913,33 +913,33 @@ menus:
           - ""
           - "&7• Feloldott jutalmak:"
           - "  &7- &a✔ {chunks} Feloldott Chunk"
-          - "  &7- &a✔ {subareas} Feloldott Alterület"
+          - "  &7- &a✔ {subsetareas} Feloldott Alterület"
         type: PAPER
 
   map_color:
-    title: "Térkép Szín: &2{region}"
+    title: "Térkép Szín: &2{land}"
     buttons: {}
 
   map_icon:
-    title: "Térkép Ikon: &2{region}"
+    title: "Térkép Ikon: &2{land}"
     buttons: {}
 
-  regions_with_welcome_signs:
+  lands_with_welcome_signs:
     title: "Régiók"
     buttons:
       0:
-        name: "&#FFD54F&l{region-displayname}"
+        name: "&#FFD54F&l{land-displayname}"
         lore:
-          - "&7• Tulajdonos: &3{region-owner}"
-          - "&7• Létrehozva: &6{region-createdat}"
-          - "&7• Egyenleg: &c{region-bank}"
-          - "&7• Értékelés: &r{region-rating}"
+          - "&7• Tulajdonos: &3{land-owner}"
+          - "&7• Létrehozva: &6{land-createdat}"
+          - "&7• Egyenleg: &c{land-bank}"
+          - "&7• Értékelés: &r{land-rating}"
           - ""
           - "&#FFD54F&n➥ Bal-Klikk a meglátogatáshoz."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
 
   rent_config:
-    title: "Régió Bérlés: &2{region-or-subarea}"
+    title: "Régió Bérlés: &2{land-or-subsetarea}"
     buttons:
       0:
         name: "&#FFD54F&lBérlés Ára"
@@ -1008,13 +1008,13 @@ menus:
         type: PLAYERHEAD-927c3b8a5696d20c62b9eaf7f47bc41a6ae8ee79d7000308b5a1542b73a1b5eb
 
   rent_confirmation:
-    title: "Bérlés Megerősítése: &2{region-or-subarea}"
+    title: "Bérlés Megerősítése: &2{land-or-subsetarea}"
     buttons:
       0:
         name: "&#FFD54F&lBérlési Ajánlat Részletei"
         lore:
-          - "&7Régió: &2{region}"
-          - "&7Alterület: &3{subarea}"
+          - "&7Régió: &2{land}"
+          - "&7Alterület: &3{subsetarea}"
           - ""
           - "&7Ár: &c{rent-price}"
           - "&7Időtartam: &6{rent-duration}"
@@ -1038,8 +1038,8 @@ menus:
           - "&#EF5350&n➥ Bal-Klikk az elutasításhoz."
         type: RED_STAINED_GLASS_PANE
 
-  region_storage:
-    title: "Tárhely: &2{region}"
+  land_storage:
+    title: "Tárhely: &2{land}"
 
 # Do NOT modify these
 button-types:

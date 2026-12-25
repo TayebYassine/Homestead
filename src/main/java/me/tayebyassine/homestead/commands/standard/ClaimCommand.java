@@ -2,24 +2,25 @@ package me.tayebyassine.homestead.commands.standard;
 
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.chunk.ChunkClaimEvent;
-import me.tayebyassine.homestead.api.events.region.RegionCreateEvent;
+import me.tayebyassine.homestead.api.events.land.LandCreateEvent;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandBuilder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.integrations.WorldGuardAPI;
 import me.tayebyassine.homestead.listeners.selection.SelectionToolListener;
 import me.tayebyassine.homestead.listeners.selection.SelectionToolListener.Selection;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.resources.files.LandsFile;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
@@ -47,8 +48,8 @@ public final class ClaimCommand extends CommandBuilder {
         super("claim");
         setPermission(List.of(
                 "homestead.commands.claim",
-                "homestead.actions.regions.create",
-                "homestead.actions.regions.chunks.claim"
+                "homestead.actions.lands.create",
+                "homestead.actions.lands.chunks.claim"
         ));
         setUsage("/claim radius [radius]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
@@ -62,7 +63,7 @@ public final class ClaimCommand extends CommandBuilder {
             return false;
         }
 
-        if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM)) {
             Cooldown.sendCooldownMessage(player);
             return true;
         }
@@ -78,13 +79,13 @@ public final class ClaimCommand extends CommandBuilder {
 
     /* Claims the chunks inside the current selection. */
     private boolean claimWithSelection(Player player, Selection session) {
-        Land region = getOrCreateRegion(player);
-        if (region == null) {
+        Land land = getOrCreateLand(player);
+        if (land == null) {
             return true;
         }
 
         if (!PlayerUtility.hasControlPermissionFlag(
-                region,
+                land,
                 player,
                 ControlFlag.CLAIM_CHUNKS,
                 true)) {
@@ -99,11 +100,11 @@ public final class ClaimCommand extends CommandBuilder {
             return true;
         }
 
-        if (!fitsInLimit(player, region, ChunkUtility.countChunksInArea(firstCorner, secondCorner))) {
+        if (!fitsInLimit(player, land, ChunkUtility.countChunksInArea(firstCorner, secondCorner))) {
             return true;
         }
 
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM);
 
         List<Chunk> chunksToClaim = new ArrayList<>();
 
@@ -113,8 +114,8 @@ public final class ClaimCommand extends CommandBuilder {
                 return true;
             }
 
-            if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardRegions()
-                    && WorldGuardAPI.isChunkInRegion(chunk)) {
+            if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()
+                    && WorldGuardAPI.isChunkInLand(chunk)) {
                 Messages.send(player, "commands.claim.2");
                 return true;
             }
@@ -132,7 +133,7 @@ public final class ClaimCommand extends CommandBuilder {
             return true;
         }
 
-        if (!validateAndClaim(player, region, chunksToClaim)) {
+        if (!validateAndClaim(player, land, chunksToClaim)) {
             return true;
         }
 
@@ -159,7 +160,7 @@ public final class ClaimCommand extends CommandBuilder {
             }
         }
 
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM);
 
         Chunk centerChunk = player.getLocation().getChunk();
         int centerX = centerChunk.getX();
@@ -175,8 +176,8 @@ public final class ClaimCommand extends CommandBuilder {
                     return true;
                 }
 
-                if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardRegions()
-                        && WorldGuardAPI.isChunkInRegion(chunk)) {
+                if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()
+                        && WorldGuardAPI.isChunkInLand(chunk)) {
                     Messages.send(player, radius == 1 ? "commands.claim.15" : "commands.claim.2");
                     return true;
                 }
@@ -190,29 +191,29 @@ public final class ClaimCommand extends CommandBuilder {
             }
         }
 
-        Land region = getOrCreateRegion(player);
-        if (region == null) {
+        Land land = getOrCreateLand(player);
+        if (land == null) {
             return true;
         }
 
         if (!PlayerUtility.hasControlPermissionFlag(
-                region,
+                land,
                 player,
                 ControlFlag.CLAIM_CHUNKS,
                 true)) {
             return true;
         }
 
-        validateAndClaim(player, region, chunksToClaim);
+        validateAndClaim(player, land, chunksToClaim);
 
         return true;
     }
 
     /* Checks whether the claim fits the limit. */
-    private boolean fitsInLimit(Player player, Land region, long count) {
-        int maxChunks = Limits.getRegionLimit(region, Limits.LimitType.CHUNKS_PER_REGION);
+    private boolean fitsInLimit(Player player, Land land, long count) {
+        int maxChunks = Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND);
 
-        if (ChunkManager.getChunkCount(region) + count > maxChunks) {
+        if (ChunkManager.getChunkCount(land) + count > maxChunks) {
             Messages.send(player, "commands.claim.8");
             return false;
         }
@@ -221,31 +222,31 @@ public final class ClaimCommand extends CommandBuilder {
     }
 
     /* Validates the claim and claims the chunks. */
-    private boolean validateAndClaim(Player player, Land region, List<Chunk> chunksToClaim) {
-        ChunkClaimEvent claimEvent = new ChunkClaimEvent(region, chunksToClaim.getFirst());
+    private boolean validateAndClaim(Player player, Land land, List<Chunk> chunksToClaim) {
+        ChunkClaimEvent claimEvent = new ChunkClaimEvent(land, chunksToClaim.getFirst());
         Homestead.callEvent(claimEvent);
         if (claimEvent.isCancelled()) return false;
 
-        double chunkPrice = Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice();
+        double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
         double totalPrice = chunkPrice * chunksToClaim.size();
 
-        if (totalPrice > 0 && PlayerBank.get(region.getOwner()) < totalPrice) {
+        if (totalPrice > 0 && PlayerBank.get(land.getOwner()) < totalPrice) {
             Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
             return false;
         }
 
-        if (!fitsInLimit(player, region, chunksToClaim.size())) {
+        if (!fitsInLimit(player, land, chunksToClaim.size())) {
             return false;
         }
 
         int claimedCount = 0;
-        ChunkManager.Error lastError = null;
+        ChunkException lastError = null;
 
         for (Chunk chunk : chunksToClaim) {
-            ChunkManager.Error error = ChunkManager.claimChunk(region, chunk);
-
-            if (error != null) {
-                lastError = error;
+            try {
+                ChunkManager.claimChunk(land, chunk);
+            } catch (ChunkException e) {
+                lastError = e;
                 break;
             }
 
@@ -253,10 +254,10 @@ public final class ClaimCommand extends CommandBuilder {
         }
 
         if (lastError != null && claimedCount < chunksToClaim.size()) {
-            rollbackClaimedChunks(region, chunksToClaim, claimedCount);
+            rollbackClaimedChunks(land, chunksToClaim, claimedCount);
 
             // Another player was faster: that must not cost him the cooldown.
-            if (lastError == ChunkManager.Error.CHUNK_ALREADY_CLAIMED) {
+            if (lastError.getReason() == ChunkException.Reason.CHUNK_ALREADY_CLAIMED) {
                 Cooldown.removePlayerCooldown(player.getUniqueId());
             }
 
@@ -265,23 +266,23 @@ public final class ClaimCommand extends CommandBuilder {
         }
 
         if (claimedCount > 0) {
-            if (totalPrice > 0 && !PlayerBank.withdraw(region.getOwner(), totalPrice)) {
-                rollbackClaimedChunks(region, chunksToClaim, claimedCount);
+            if (totalPrice > 0 && !PlayerBank.withdraw(land.getOwner(), totalPrice)) {
+                rollbackClaimedChunks(land, chunksToClaim, claimedCount);
                 Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
                 return false;
             }
 
             if (claimedCount == 1) {
-                Messages.send(player, "commands.claim.11", region.getName(), Formatter.getBalance(totalPrice));
+                Messages.send(player, "commands.claim.11", land.getName(), Formatter.getBalance(totalPrice));
             } else {
                 Messages.send(player, "commands.claim.12",
-                        claimedCount, chunksToClaim.size(), region.getName(), Formatter.getBalance(totalPrice));
+                        claimedCount, chunksToClaim.size(), land.getName(), Formatter.getBalance(totalPrice));
             }
 
-            LogManager.addLog(region, player, LogManager.PredefinedLog.CLAIM_CHUNK);
+            LogManager.addLog(land, player, LogManager.PredefinedLog.CLAIM_CHUNK);
 
-            if (region.getLocation() == null) {
-                region.setLocation(player.getLocation());
+            if (land.getLocation() == null) {
+                land.setLocation(player.getLocation());
             }
 
             ChunkBorder.show(player);
@@ -291,44 +292,44 @@ public final class ClaimCommand extends CommandBuilder {
     }
 
     /* Undoes the chunks claimed so far. */
-    private void rollbackClaimedChunks(Land region, List<Chunk> chunksToClaim, int claimedCount) {
+    private void rollbackClaimedChunks(Land land, List<Chunk> chunksToClaim, int claimedCount) {
         for (int i = 0; i < claimedCount; i++) {
-            ChunkManager.undoClaim(region.getUniqueId(), chunksToClaim.get(i));
+            ChunkManager.undoClaim(land.getUniqueId(), chunksToClaim.get(i));
         }
     }
 
-    /* Returns the region, or creates it when missing. */
-    private Land getOrCreateRegion(Player player) {
-        Land region = TargetRegionSession.getLand(player);
+    /* Returns the land, or creates it when missing. */
+    private Land getOrCreateLand(Player player) {
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
-            if (!RegionManager.getRegionsOwnedByPlayer(player).isEmpty()) {
-                TargetRegionSession.randomizeRegion(player);
-                region = TargetRegionSession.getLand(player);
+        if (land == null) {
+            if (!LandManager.getLandsOwnedByPlayer(player).isEmpty()) {
+                TargetLandSession.randomizeLand(player);
+                land = TargetLandSession.getLand(player);
             } else {
-                if (!player.hasPermission("homestead.actions.regions.create")) {
+                if (!player.hasPermission("homestead.actions.lands.create")) {
                     return null;
                 }
 
-                if (Limits.hasReachedLimit(player, null, Limits.LimitType.REGIONS)) {
+                if (Limits.hasReachedLimit(player, null, Limits.LimitType.LANDS)) {
                     Messages.send(player, "commands.claim.13");
                     return null;
                 }
 
-                region = RegionManager.createRegion(player.getName(), player);
+                land = LandManager.createLand(player.getName(), player);
 
-                RegionCreateEvent createEvent = new RegionCreateEvent(region, player);
+                LandCreateEvent createEvent = new LandCreateEvent(land, player);
                 Homestead.callEvent(createEvent);
                 if (createEvent.isCancelled()) {
-                    RegionManager.deleteRegion(region.getUniqueId());
+                    LandManager.deleteLand(land.getUniqueId());
                     return null;
                 }
 
-                TargetRegionSession.newSession(player, region);
+                TargetLandSession.newSession(player, land);
             }
         }
 
-        return region;
+        return land;
     }
 
     /* Provides the default tab completion. */

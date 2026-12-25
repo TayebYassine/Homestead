@@ -35,8 +35,8 @@ public final class StringUtils {
         return parts;
     }
 
-    /* Checks whether the region name is valid. */
-    public static boolean isValidRegionName(String name) {
+    /* Checks whether the land name is valid. */
+    public static boolean isValidLandName(String name) {
         if (name.length() < 2 || name.length() > 32) {
             return false;
         }
@@ -46,15 +46,15 @@ public final class StringUtils {
         return name.matches(regex);
     }
 
-    /* Checks whether the region display name is valid. */
-    public static boolean isValidRegionDisplayName(String name) {
+    /* Checks whether the land display name is valid. */
+    public static boolean isValidLandDisplayName(String name) {
         int length = ColorTranslator.lengthWithoutColorCodes(name);
 
         return length >= 2 && length <= 96;
     }
 
-    /* Checks whether the sub area name is valid. */
-    public static boolean isValidSubAreaName(String name) {
+    /* Checks whether the subset area name is valid. */
+    public static boolean isValidSubsetAreaName(String name) {
         if (name.length() < 2 || name.length() > 16) {
             return false;
         }
@@ -64,8 +64,8 @@ public final class StringUtils {
         return name.matches(regex);
     }
 
-    /* Checks whether the region description is valid. */
-    public static boolean isValidRegionDescription(String description) {
+    /* Checks whether the land description is valid. */
+    public static boolean isValidLandDescription(String description) {
         int length = ColorTranslator.lengthWithoutColorCodes(description);
 
         return length >= 6 && length <= 256;

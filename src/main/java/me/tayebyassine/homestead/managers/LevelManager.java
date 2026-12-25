@@ -5,6 +5,7 @@ import me.tayebyassine.homestead.database.models.Level;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Manages {@link Level}.
@@ -17,14 +18,14 @@ public final class LevelManager {
     }
 
     /**
-     * Creates a new level entry for a region.
+     * Creates a new level entry for a land.
      *
-     * @param landId the region id
-     * @return the result
+     * @param landId ID of the land.
+     * @return New level entry for a land.
      */
     public static Level createLevel(long landId) {
         synchronized (Homestead.LEVEL_CACHE) {
-            if (getLevelByRegion(landId) != null) {
+            if (getLevelByLand(landId) != null) {
                 return null;
             }
 
@@ -37,18 +38,18 @@ public final class LevelManager {
     /**
      * Returns an immutable view of every loaded level.
      *
-     * @return the all
+     * @return Immutable view of every loaded level.
      */
     public static List<Level> getAll() {
         return Homestead.LEVEL_CACHE.getAll();
     }
 
     /**
-     * Returns all region IDs that have a level entry.
+     * Returns all land IDs that have a level entry.
      *
-     * @return the all regions
+     * @return All land IDs that have a level entry.
      */
-    public static List<Long> getAllRegions() {
+    public static List<Long> getAllLands() {
         return getAll().stream()
                 .map(Level::getLandId)
                 .distinct()
@@ -56,12 +57,13 @@ public final class LevelManager {
     }
 
     /**
-     * Returns level by region ID.
+     * Returns level by land ID.
      *
-     * @param landId the region id
-     * @return the level by region
+     * @param landId ID of the land.
+     * @return Level by land ID.
      */
-    public static Level getLevelByRegion(long landId) {
+    @Nullable
+    public static Level getLevelByLand(long landId) {
         for (Level level : getAll()) {
             if (level.getLandId() == landId) {
                 return level;
@@ -73,25 +75,26 @@ public final class LevelManager {
     /**
      * Retrieves the level with the exact ID, or null if none exists.
      *
-     * @param id the id
-     * @return the result
+     * @param id ID of the level.
+     * @return Level with the exact ID, or null if none exists.
      */
+    @Nullable
     public static Level findLevel(long id) {
         return Homestead.LEVEL_CACHE.get(id);
     }
 
     /**
-     * Returns or create level for a region.
+     * Returns or create level for a land.
      *
-     * @param landId the region id
-     * @return the or create level
+     * @param landId ID of the land.
+     * @return Or create level for a land.
      */
     public static Level getOrCreateLevel(long landId) {
-        Level level = getLevelByRegion(landId);
+        Level level = getLevelByLand(landId);
         if (level == null) {
-            // The caches are keyed by the level, so this is the lock of the region.
+            // The caches are keyed by the level, so this is the lock of the land.
             synchronized (Homestead.LEVEL_CACHE) {
-                level = getLevelByRegion(landId);
+                level = getLevelByLand(landId);
                 if (level == null) {
                     level = createLevel(landId);
                 }
@@ -103,7 +106,7 @@ public final class LevelManager {
     /**
      * Returns the number of levels in the server.
      *
-     * @return the level count
+     * @return Number of levels in the server.
      */
     public static int getLevelCount() {
         return Homestead.LEVEL_CACHE.getAll().size();
@@ -112,29 +115,29 @@ public final class LevelManager {
     /**
      * Permanently deletes the specified level.
      *
-     * @param id the id
+     * @param id ID of the level.
      */
     public static void deleteLevel(long id) {
         Homestead.LEVEL_CACHE.remove(id);
     }
 
     /**
-     * Deletes level by region ID.
+     * Deletes level by land ID.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
-    public static void deleteLevelByRegion(long landId) {
-        Level level = getLevelByRegion(landId);
+    public static void deleteLevelByLand(long landId) {
+        Level level = getLevelByLand(landId);
         if (level != null) {
             deleteLevel(level.getUniqueId());
         }
     }
 
     /**
-     * Adds fixed XP to a region.
+     * Adds fixed XP to a land.
      *
-     * @param landId the region id
-     * @param amount the amount
+     * @param landId ID of the land.
+     * @param amount Amount to apply.
      */
     public static void addXp(long landId, long amount) {
         Level level = getOrCreateLevel(landId);
@@ -145,8 +148,8 @@ public final class LevelManager {
     /**
      * Adds XP as a percentage of the XP required for the next level.
      *
-     * @param landId the region id
-     * @param percentage the percentage
+     * @param landId ID of the land.
+     * @param percentage Percentage value.
      */
     public static void addXpPercentage(long landId, double percentage) {
         Level level = getOrCreateLevel(landId);
@@ -161,11 +164,11 @@ public final class LevelManager {
     /**
      * Multiplies the current XP progress by a factor (useful for boosters).
      *
-     * @param landId the region id
-     * @param factor the factor
+     * @param landId ID of the land.
+     * @param factor Factor to apply.
      */
     public static void multiplyXp(long landId, double factor) {
-        Level level = getLevelByRegion(landId);
+        Level level = getLevelByLand(landId);
         if (level == null) return;
 
         long newXp = (long) Math.floor(level.getExperience() * factor);
@@ -176,10 +179,10 @@ public final class LevelManager {
     /**
      * Adds random XP between min and max (inclusive).
      *
-     * @param landId the region id
-     * @param min the min
-     * @param max the max
-     * @return the result
+     * @param landId ID of the land.
+     * @param min Minimum value.
+     * @param max Maximum value.
+     * @return Newly added long.
      */
     public static long addRandomXp(long landId, double min, double max) {
         long minLong = (long) Math.floor(min);
@@ -201,23 +204,23 @@ public final class LevelManager {
     /**
      * Adds random XP with integer bounds.
      *
-     * @param landId the region id
-     * @param min the min
-     * @param max the max
-     * @return the result
+     * @param landId ID of the land.
+     * @param min Minimum value.
+     * @param max Maximum value.
+     * @return Newly added long.
      */
     public static long addRandomXp(long landId, long min, long max) {
         return addRandomXp(landId, (double) min, (double) max);
     }
 
     /**
-     * Removes XP from a region (won't decrease level, only progress).
+     * Removes XP from a land (won't decrease level, only progress).
      *
-     * @param landId the region id
-     * @param amount the amount
+     * @param landId ID of the land.
+     * @param amount Amount to apply.
      */
     public static void removeXp(long landId, long amount) {
-        Level level = getLevelByRegion(landId);
+        Level level = getLevelByLand(landId);
         if (level != null) {
             level.removeXp(amount);
             Homestead.LEVEL_CACHE.update(level);
@@ -227,8 +230,8 @@ public final class LevelManager {
     /**
      * Sets exact XP amount (triggers level re-calculation).
      *
-     * @param landId the region id
-     * @param experience the experience
+     * @param landId ID of the land.
+     * @param experience Experience amount.
      */
     public static void setXp(long landId, long experience) {
         Level level = getOrCreateLevel(landId);
@@ -239,8 +242,8 @@ public final class LevelManager {
     /**
      * Sets exact level (resets progress to 0).
      *
-     * @param landId the region id
-     * @param level the level
+     * @param landId ID of the land.
+     * @param level Level number.
      */
     public static void setLevel(long landId, int level) {
         Level lvl = getOrCreateLevel(landId);
@@ -251,8 +254,8 @@ public final class LevelManager {
     /**
      * Grants multiple levels at once.
      *
-     * @param landId the region id
-     * @param levels the levels
+     * @param landId ID of the land.
+     * @param levels Levels to process.
      */
     public static void grantLevels(long landId, int levels) {
         if (levels <= 0) return;
@@ -262,14 +265,14 @@ public final class LevelManager {
     }
 
     /**
-     * Removes levels from a region without going below 0.
+     * Removes levels from a land without going below 0.
      *
-     * @param landId the region id
-     * @param levels the levels
+     * @param landId ID of the land.
+     * @param levels Levels to process.
      */
     public static void delevel(long landId, int levels) {
         if (levels <= 0) return;
-        Level level = getLevelByRegion(landId);
+        Level level = getLevelByLand(landId);
         if (level == null) return;
 
         level.setLevel(Math.max(0, level.getLevel() - levels));
@@ -279,10 +282,10 @@ public final class LevelManager {
     /**
      * Resets level to 0.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public static void resetLevel(long landId) {
-        Level level = getLevelByRegion(landId);
+        Level level = getLevelByLand(landId);
         if (level != null) {
             level.reset();
             Homestead.LEVEL_CACHE.update(level);
@@ -292,7 +295,7 @@ public final class LevelManager {
     /**
      * Resets every level in the cache.
      *
-     * @return the result
+     * @return Every level in the cache.
      */
     public static int resetAllLevels() {
         int count = 0;
@@ -305,43 +308,43 @@ public final class LevelManager {
     }
 
     /**
-     * Returns the total accumulated XP (including spent on levels) for a region.
+     * Returns the total accumulated XP (including spent on levels) for a land.
      *
-     * @param landId the region id
-     * @return the total xp of region
+     * @param landId ID of the land.
+     * @return Total accumulated XP (including spent on levels) for a land.
      */
-    public static long getTotalXpOfRegion(long landId) {
-        Level level = getLevelByRegion(landId);
+    public static long getTotalXpOfLand(long landId) {
+        Level level = getLevelByLand(landId);
         return level != null ? level.getTotalExperience() : 0L;
     }
 
     /**
      * Returns the current progress percentage toward the next level.
      *
-     * @param landId the region id
-     * @return the level progress percentage
+     * @param landId ID of the land.
+     * @return Current progress percentage toward the next level.
      */
     public static double getLevelProgressPercentage(long landId) {
-        Level level = getLevelByRegion(landId);
+        Level level = getLevelByLand(landId);
         return level != null ? level.getProgressPercentage() : 0.0;
     }
 
     /**
      * Returns the remaining XP needed to reach the next level.
      *
-     * @param landId the region id
-     * @return the xp until next level
+     * @param landId ID of the land.
+     * @return Remaining XP needed to reach the next level.
      */
     public static long getXpUntilNextLevel(long landId) {
-        Level level = getLevelByRegion(landId);
+        Level level = getLevelByLand(landId);
         return level != null ? level.getXpRemaining() : 0L;
     }
 
     /**
      * Returns the XP required to reach a specific level from level 0.
      *
-     * @param targetLevel the target level
-     * @return the total xp for level
+     * @param targetLevel Target level.
+     * @return XP required to reach a specific level from level 0.
      */
     public static long getTotalXpForLevel(int targetLevel) {
         long total = 0;
@@ -352,23 +355,23 @@ public final class LevelManager {
     }
 
     /**
-     * Calculates the level difference between two regions.
+     * Calculates the level difference between two lands.
      *
-     * @param regionIdA the region id a
-     * @param regionIdB the region id b
-     * @return the level difference
+     * @param landIdA ID of the first land.
+     * @param landIdB ID of the second land.
+     * @return Level difference.
      */
-    public static int getLevelDifference(long regionIdA, long regionIdB) {
-        Level a = getLevelByRegion(regionIdA);
-        Level b = getLevelByRegion(regionIdB);
+    public static int getLevelDifference(long landIdA, long landIdB) {
+        Level a = getLevelByLand(landIdA);
+        Level b = getLevelByLand(landIdB);
         if (a == null || b == null) return 0;
         return a.getLevel() - b.getLevel();
     }
 
     /**
-     * Returns the server-wide average region level.
+     * Returns the server-wide average land level.
      *
-     * @return the average level
+     * @return Server-wide average land level.
      */
     public static double getAverageLevel() {
         List<Level> all = getAll();
@@ -382,12 +385,12 @@ public final class LevelManager {
     }
 
     /**
-     * Returns all region IDs at exactly the specified level.
+     * Returns all land IDs at exactly the specified level.
      *
-     * @param level the level
-     * @return the regions at level
+     * @param level Level number.
+     * @return All land IDs at exactly the specified level.
      */
-    public static List<Long> getRegionsAtLevel(int level) {
+    public static List<Long> getLandsAtLevel(int level) {
         return getAll().stream()
                 .filter(l -> l.getLevel() == level)
                 .map(Level::getLandId)
@@ -395,12 +398,12 @@ public final class LevelManager {
     }
 
     /**
-     * Returns all region IDs above the specified level threshold.
+     * Returns all land IDs above the specified level threshold.
      *
-     * @param minLevel the min level
-     * @return the regions above level
+     * @param minLevel Minimum level.
+     * @return All land IDs above the specified level threshold.
      */
-    public static List<Long> getRegionsAboveLevel(int minLevel) {
+    public static List<Long> getLandsAboveLevel(int minLevel) {
         return getAll().stream()
                 .filter(l -> l.getLevel() > minLevel)
                 .map(Level::getLandId)
@@ -408,10 +411,11 @@ public final class LevelManager {
     }
 
     /**
-     * Finds the region with the highest level.
+     * Finds the land with the highest level.
      *
-     * @return the highest level
+     * @return Highest level.
      */
+    @Nullable
     public static Level getHighestLevel() {
         return getAll().stream()
                 .max(Comparator.comparingInt(Level::getLevel)
@@ -420,11 +424,11 @@ public final class LevelManager {
     }
 
     /**
-     * Finds the region ID with the highest level.
+     * Finds the land ID with the highest level.
      *
-     * @return the highest level region
+     * @return Highest level land.
      */
-    public static long getHighestLevelRegion() {
+    public static long getHighestLevelLand() {
         Level highest = getHighestLevel();
         return highest != null ? highest.getLandId() : -1L;
     }
@@ -432,7 +436,7 @@ public final class LevelManager {
     /**
      * Returns a histogram of level distribution.
      *
-     * @return the level distribution
+     * @return Histogram of level distribution.
      */
     public static Map<Integer, Integer> getLevelDistribution() {
         Map<Integer, Integer> distribution = new HashMap<>();
@@ -443,35 +447,35 @@ public final class LevelManager {
     }
 
     /**
-     * Checks if a region has reached or exceeded a maximum level cap.
+     * Checks if a land has reached or exceeded a maximum level cap.
      *
-     * @param landId the region id
-     * @param maxLevel the max level
-     * @return the result
+     * @param landId ID of the land.
+     * @param maxLevel Maximum level.
+     * @return Whether a land has reached or exceeded a maximum level cap.
      */
     public static boolean isMaxLevel(long landId, int maxLevel) {
-        Level level = getLevelByRegion(landId);
+        Level level = getLevelByLand(landId);
         return level != null && level.getLevel() >= maxLevel;
     }
 
     /**
      * Returns how many milliseconds ago the level entry was created.
      *
-     * @param landId the region id
-     * @return the level age
+     * @param landId ID of the land.
+     * @return Number of milliseconds ago the level entry was created.
      */
     public static long getLevelAge(long landId) {
-        Level level = getLevelByRegion(landId);
+        Level level = getLevelByLand(landId);
         return level != null ? System.currentTimeMillis() - level.getCreatedAt() : -1L;
     }
 
 
     /**
-     * Returns all region IDs at exactly the specified level.
+     * Returns all land IDs at exactly the specified level.
      *
-     * @return the regions at level
+     * @return All land IDs at exactly the specified level.
      */
-    public static List<Long> getRegionsAtLevel() {
+    public static List<Long> getLandsAtLevel() {
         return getAll().stream()
                 .map(Level::getLandId)
                 .collect(Collectors.toList());
@@ -481,8 +485,8 @@ public final class LevelManager {
     /**
      * Returns top levels sorted by level (desc), then by XP (desc).
      *
-     * @param limit the limit
-     * @return the top levels
+     * @param limit Maximum number of entries to return.
+     * @return Top levels sorted by level (desc), then by XP (desc).
      */
     public static List<Level> getTopLevels(int limit) {
         List<Level> sorted = new ArrayList<>(getAll());
@@ -496,13 +500,13 @@ public final class LevelManager {
     }
 
     /**
-     * Returns region's rank on leaderboard.
+     * Returns land's rank on leaderboard.
      *
-     * @param landId the region id
-     * @return the rank
+     * @param landId ID of the land.
+     * @return Land's rank on leaderboard.
      */
     public static int getRank(long landId) {
-        Level target = getLevelByRegion(landId);
+        Level target = getLevelByLand(landId);
         if (target == null) return -1;
 
         int rank = 1;
@@ -521,17 +525,17 @@ public final class LevelManager {
 
 
     /**
-     * Removes all level entries with invalid references: - Regions that no longer exist.
+     * Removes all level entries with invalid references: - Lands that no longer exist.
      *
-     * @return the result
+     * @return Number of removed All level entries.
      */
     public static int cleanupInvalidLevels() {
         List<Long> toRemove = new ArrayList<>();
 
         for (Level level : Homestead.LEVEL_CACHE.getAll()) {
-            boolean invalidRegion = level.getLand() == null;
+            boolean invalidLand = level.getLand() == null;
 
-            if (invalidRegion) {
+            if (invalidLand) {
                 toRemove.add(level.getUniqueId());
             }
         }

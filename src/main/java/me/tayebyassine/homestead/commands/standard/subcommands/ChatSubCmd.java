@@ -1,13 +1,13 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.api.events.communication.RegionChatEvent;
+import me.tayebyassine.homestead.api.events.communication.LandChatEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.sessions.PrivateChatSession;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
@@ -16,15 +16,15 @@ import org.bukkit.entity.Player;
 import java.util.Arrays;
 
 /**
- * Sub-command ({@code /hs chat}) that toggles private region chat or sends a message to the current
- * region's members.
+ * Sub-command ({@code /hs chat}) that toggles private land chat or sends a message to the current
+ * land's members.
  */
 public final class ChatSubCmd extends SubCommandBuilder {
 
     /* Creates the chat subcommand. */
     public ChatSubCmd() {
         super("chat");
-        setRegionPermission("homestead.actions.regions.chat");
+        setLandPermission("homestead.actions.lands.chat");
         setUsage("/hs chat [message]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -37,9 +37,9 @@ public final class ChatSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.chat.0");
             return true;
         }
@@ -65,9 +65,9 @@ public final class ChatSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        RegionManager.sendPrivateChat(region, player, message);
+        LandManager.sendPrivateChat(land, player, message);
 
-        Homestead.callEvent(new RegionChatEvent(region, player, message));
+        Homestead.callEvent(new LandChatEvent(land, player, message));
 
         return true;
     }

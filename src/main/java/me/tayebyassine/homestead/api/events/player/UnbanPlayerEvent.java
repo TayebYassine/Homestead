@@ -8,25 +8,17 @@ import org.jetbrains.annotations.NotNull;
 
 
 /**
- * Fired when a banned player is unbanned from a region. Cancel to prevent the unban.
+ * Fired when a banned player is unbanned from a land. Cancel to prevent the unban.
  */
 public class UnbanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Land region;
+    private final Land land;
     private final OfflinePlayer target;
     private boolean cancelled = false;
 
     /* Creates the unban player event. */
-    public UnbanPlayerEvent(@NotNull Land region, @NotNull OfflinePlayer target) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        if (target == null) {
-            throw new IllegalArgumentException("Parameter 'target' must not be null.");
-        }
-
-        this.region = region;
+    public UnbanPlayerEvent(@NotNull Land land, @NotNull OfflinePlayer target) {
+        this.land = land;
         this.target = target;
     }
 
@@ -35,9 +27,9 @@ public class UnbanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEv
         return HANDLERS;
     }
 
-    /* Returns the region. */
+    /* Returns the land. */
     public @NotNull Land getLand() {
-        return region;
+        return land;
     }
 
     /* Returns the unbanned player. */

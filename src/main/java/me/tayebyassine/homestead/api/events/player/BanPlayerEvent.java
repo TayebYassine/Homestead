@@ -9,30 +9,18 @@ import org.jetbrains.annotations.Nullable;
 
 
 /**
- * Fired when a player is banned from a region. Cancel to prevent the ban.
+ * Fired when a player is banned from a land. Cancel to prevent the ban.
  */
 public class BanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Land region;
+    private final Land land;
     private final OfflinePlayer target;
     private final String reason;
     private boolean cancelled = false;
 
     /* Creates the ban player event. */
-    public BanPlayerEvent(@NotNull Land region, @NotNull OfflinePlayer target, @NotNull String reason) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        if (target == null) {
-            throw new IllegalArgumentException("Parameter 'target' must not be null.");
-        }
-
-        if (reason == null) {
-            throw new IllegalArgumentException("Parameter 'reason' must not be null.");
-        }
-
-        this.region = region;
+    public BanPlayerEvent(@NotNull Land land, @NotNull OfflinePlayer target, @NotNull String reason) {
+        this.land = land;
         this.target = target;
         this.reason = reason;
     }
@@ -42,9 +30,9 @@ public class BanPlayerEvent extends me.tayebyassine.homestead.api.events.APIEven
         return HANDLERS;
     }
 
-    /* Returns the region. */
+    /* Returns the land. */
     public @NotNull Land getLand() {
-        return region;
+        return land;
     }
 
     /* Returns the banned player. */

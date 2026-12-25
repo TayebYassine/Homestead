@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.listeners.signs;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.api.events.region.RegionOwnerUpdateEvent;
+import me.tayebyassine.homestead.api.events.land.LandOwnerUpdateEvent;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.gui.menus.rent.RentConfirmationMenu;
@@ -12,7 +12,7 @@ import me.tayebyassine.homestead.database.models.serialize.SeLocation;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.platform.PlatformBridge;
@@ -37,6 +37,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Handles Homestead's custom signs: {@code [Welcome]}, {@code [Rent]} and {@code [HSell]}.
@@ -51,7 +52,7 @@ public final class CustomSignsListener implements Listener {
      */
     private static final NamespacedKey WRITTEN_FOR = new NamespacedKey("homestead", "sign_written_for");
 
-    private final SignFormatter welcomeFormatter = (event, player, region) -> {
+    private final SignFormatter welcomeFormatter = (event, player, land) -> {
         if (!isWelcomeSignsEnabled()) {
             Messages.send(player, "signs.0");
             return true;
@@ -62,13 +63,13 @@ public final class CustomSignsListener implements Listener {
         }
         formatSignLines(event,
                 colored("[Welcome]", ChatColor.GREEN, "<green>"),
-                colored(region.getName(), ChatColor.DARK_GREEN, "<dark_green>"),
+                colored(land.getName(), ChatColor.DARK_GREEN, "<dark_green>"),
                 "", ""
         );
-        region.setWelcomeSign(new SeLocation(event.getBlock().getLocation()));
+        land.setWelcomeSign(new SeLocation(event.getBlock().getLocation()));
         return false;
     };
-    private final SignFormatter rentFormatter = (event, player, region) -> {
+    private final SignFormatter rentFormatter = (event, player, land) -> {
         if (!isFeatureEnabled("renting.enabled")) {
             Messages.send(player, "signs.0");
             return true;
@@ -76,11 +77,11 @@ public final class CustomSignsListener implements Listener {
 
         formatSignLines(event,
                 colored("[Rent]", ChatColor.GREEN, "<green>"),
-                colored(region.getName(), ChatColor.DARK_GREEN, "<dark_green>")
+                colored(land.getName(), ChatColor.DARK_GREEN, "<dark_green>")
         );
         return false;
     };
-    private final SignFormatter sellFormatter = (event, player, region) -> {
+    private final SignFormatter sellFormatter = (event, player, land) -> {
         if (!isFeatureEnabled("selling.enabled")) {
             Messages.send(player, "signs.0");
             return true;
@@ -96,7 +97,7 @@ public final class CustomSignsListener implements Listener {
 
         formatSignLines(event,
                 colored("[HSell]", ChatColor.GREEN, "<green>"),
-                colored(region.getName(), ChatColor.DARK_GREEN, "<dark_green>"),
+                colored(land.getName(), ChatColor.DARK_GREEN, "<dark_green>"),
                 colored(Formatter.getBalance(price.value()), ChatColor.RED, "<red>"),
                 ""
         );
@@ -155,48 +156,50 @@ public final class CustomSignsListener implements Listener {
     }
 
     /**
-     * Returns the region a rent or sell sign speaks for: the one it stands in, if the sign names it and
+     * Returns the land a rent or sell sign speaks for: the one it stands in, if the sign names it and
      * was written for its owner.
      *
-     * @param sign the sign
-     * @return the result
+     * @param sign Sign to inspect.
+     * @return Land a rent or sell sign speaks for: the one it stands in, if the sign names it and was written for its owner.
      */
-    private static Land findRegionOfSign(Sign sign) {
-        Land region = ChunkManager.getRegionOwnsTheChunk(sign.getBlock().getChunk());
+    private static Land findLandOfSign(Sign sign) {
+        Land land = ChunkManager.getLandOwnsTheChunk(sign.getBlock().getChunk());
         String writtenFor = sign.getPersistentDataContainer().get(WRITTEN_FOR, PersistentDataType.STRING);
 
-        if (region == null || RegionManager.findRegion(getSignLine(sign, 1)) != region
-                || !region.getOwnerId().toString().equals(writtenFor)) {
+        if (land == null || LandManager.findLand(getSignLine(sign, 1)) != land
+                || !land.getOwnerId().toString().equals(writtenFor)) {
             return null;
         }
 
-        return region;
+        return land;
     }
 
-    /* Returns the regions config. */
-    private static RegionsFile getRegionsConfig() {
-        return Resources.get(ResourceType.Regions);
+    /* Returns the lands config. */
+    private static LandsFile getLandsConfig() {
+        return Resources.get(ResourceType.Lands);
     }
 
     /* Checks whether welcome signs are enabled. */
+    @Nullable
     private static boolean isWelcomeSignsEnabled() {
-        return getRegionsConfig().isWelcomeSignEnabled();
+        return getLandsConfig().isWelcomeSignEnabled();
     }
 
     /* Checks whether the feature is enabled. */
     private static boolean isFeatureEnabled(String path) {
-        return getRegionsConfig().getBoolean(path);
+        return getLandsConfig().getBoolean(path);
     }
 
-    /* Finds the region of the welcome sign. */
-    private static Land findRegionOfWelcomeSign(Block block) {
+    /* Finds the land of the welcome sign. */
+    @Nullable
+    private static Land findLandOfWelcomeSign(Block block) {
         if (!block.getType().name().toLowerCase().contains("sign")) return null;
 
-        Land region = ChunkManager.getRegionOwnsTheChunk(block.getChunk());
-        if (region == null) return null;
+        Land land = ChunkManager.getLandOwnsTheChunk(block.getChunk());
+        if (land == null) return null;
 
         return block.getState() instanceof Sign sign
-                && getSignLine(sign, 0).equalsIgnoreCase("[Welcome]") ? region : null;
+                && getSignLine(sign, 0).equalsIgnoreCase("[Welcome]") ? land : null;
     }
 
     /* Handles the sign change event. */
@@ -211,16 +214,16 @@ public final class CustomSignsListener implements Listener {
             return;
         }
 
-        Land region = validateOwnerRegion(player, event.getBlock().getChunk());
-        if (region == null) {
+        Land land = validateOwnerLand(player, event.getBlock().getChunk());
+        if (land == null) {
             event.getBlock().breakNaturally();
             return;
         }
 
         boolean shouldBreak = switch (type) {
-            case WELCOME -> welcomeFormatter.validateAndFormat(event, player, region);
-            case RENT -> rentFormatter.validateAndFormat(event, player, region);
-            case SELL -> sellFormatter.validateAndFormat(event, player, region);
+            case WELCOME -> welcomeFormatter.validateAndFormat(event, player, land);
+            case RENT -> rentFormatter.validateAndFormat(event, player, land);
+            case SELL -> sellFormatter.validateAndFormat(event, player, land);
         };
 
         if (shouldBreak) {
@@ -234,10 +237,10 @@ public final class CustomSignsListener implements Listener {
     /* Handles the other sign change event. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onOtherSignChange(SignChangeEvent event) {
-        Land region = ChunkManager.getRegionOwnsTheChunk(event.getBlock().getChunk());
+        Land land = ChunkManager.getLandOwnsTheChunk(event.getBlock().getChunk());
 
         if (SignType.fromString(plain(getEventLine(event, 0))) == null
-                || region == null || !region.isOwner(event.getPlayer())) {
+                || land == null || !land.isOwner(event.getPlayer())) {
             mark(event, null);
         }
     }
@@ -274,7 +277,7 @@ public final class CustomSignsListener implements Listener {
     /* Checks whether the sign may be broken. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void beforeSignBreak(BlockBreakEvent event) {
-        if (findRegionOfWelcomeSign(event.getBlock()) != null && Database.refusesChanges(event.getPlayer())) {
+        if (findLandOfWelcomeSign(event.getBlock()) != null && Database.refusesChanges(event.getPlayer())) {
             event.setCancelled(true);
         }
     }
@@ -282,20 +285,20 @@ public final class CustomSignsListener implements Listener {
     /* Handles the sign break event. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSignBreak(BlockBreakEvent event) {
-        Land region = findRegionOfWelcomeSign(event.getBlock());
-        if (region != null) region.setWelcomeSign(null);
+        Land land = findLandOfWelcomeSign(event.getBlock());
+        if (land != null) land.setWelcomeSign(null);
     }
 
     /* Handles the rent interaction action. */
     private void handleRentInteraction(Player player, Sign sign, Block signBlock) {
         try {
-            Land region = findRegionOfSign(sign);
-            if (!canRent(player, region)) return;
+            Land land = findLandOfSign(sign);
+            if (!canRent(player, land)) return;
 
-            SeRent existingRent = region.getRent();
-            SubsetArea subArea = SubAreaManager.findSubAreaHasLocationInside(signBlock.getLocation());
-            if (subArea != null) {
-                existingRent = subArea.getRent();
+            SeRent existingRent = land.getRent();
+            SubsetArea subsetArea = SubsetAreaManager.findSubsetAreaHasLocationInside(signBlock.getLocation());
+            if (subsetArea != null) {
+                existingRent = subsetArea.getRent();
             }
 
             if (existingRent.hasRenter()) {
@@ -303,7 +306,7 @@ public final class CustomSignsListener implements Listener {
                 return;
             }
 
-            new RentConfirmationMenu(player, region, subArea, existingRent);
+            new RentConfirmationMenu(player, land, subsetArea, existingRent);
         } catch (NumberFormatException e) {
             Messages.send(player, "signs.5");
         }
@@ -311,7 +314,7 @@ public final class CustomSignsListener implements Listener {
 
     /* Handles the sell interaction action. */
     private void handleSellInteraction(Player player, Sign sign, Block signBlock) {
-        if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_TRANSFER_OWNERSHIP)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_TRANSFER_OWNERSHIP)) {
             Cooldown.sendCooldownMessage(player);
             return;
         }
@@ -319,15 +322,15 @@ public final class CustomSignsListener implements Listener {
         try {
             double price = parseFormattedPrice(getSignLine(sign, 2));
 
-            Land region = findRegionOfSign(sign);
-            if (!canPurchase(player, region)) return;
+            Land land = findLandOfSign(sign);
+            if (!canPurchase(player, land)) return;
 
             if (price > PlayerBank.get(player)) {
                 Messages.send(player, "signs.6");
                 return;
             }
 
-            executePurchase(player, region, price, sign);
+            executePurchase(player, land, price, sign);
 
         } catch (NumberFormatException e) {
             Messages.send(player, "signs.5");
@@ -335,15 +338,15 @@ public final class CustomSignsListener implements Listener {
     }
 
     /* Runs the purchase command. */
-    private void executePurchase(Player player, Land region, double price, Sign sign) {
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_TRANSFER_OWNERSHIP);
+    private void executePurchase(Player player, Land land, double price, Sign sign) {
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_TRANSFER_OWNERSHIP);
 
         final OfflinePlayer oldOwner;
         final UUID oldOwnerId;
 
-        synchronized (region) {
-            // Another player bought the region meanwhile, or it is being deleted.
-            if (findRegionOfSign(sign) != region || region.isBankClosed()) {
+        synchronized (land) {
+            // Another player bought the land meanwhile, or it is being deleted.
+            if (findLandOfSign(sign) != land || land.isBankClosed()) {
                 Messages.send(player, "signs.12");
                 return;
             }
@@ -353,67 +356,67 @@ public final class CustomSignsListener implements Listener {
                 return;
             }
 
-            oldOwner = region.getOwner();
+            oldOwner = land.getOwner();
 
-            oldOwnerId = region.getOwnerId();
+            oldOwnerId = land.getOwnerId();
 
-            region.setOwner(player);
+            land.setOwner(player);
         }
 
         OwedMoney.pay(oldOwnerId, price);
 
         sign.getBlock().breakNaturally();
 
-        MemberManager.removeMemberFromRegion(region.getOwner(), region);
-        InviteManager.deleteInvitesOfPlayer(region, player);
+        MemberManager.removeMemberFromLand(land.getOwner(), land);
+        InviteManager.deleteInvitesOfPlayer(land, player);
 
         Messages.send(player, "signs.10");
 
-        Homestead.callEvent(new RegionOwnerUpdateEvent(region, oldOwner, player));
+        Homestead.callEvent(new LandOwnerUpdateEvent(land, oldOwner, player));
     }
 
-    /* Validates the owner region. */
-    private Land validateOwnerRegion(Player player, Chunk chunk) {
-        Land region = ChunkManager.getRegionOwnsTheChunk(chunk);
-        if (region == null || !region.isOwner(player)) {
+    /* Validates the owner land. */
+    private Land validateOwnerLand(Player player, Chunk chunk) {
+        Land land = ChunkManager.getLandOwnsTheChunk(chunk);
+        if (land == null || !land.isOwner(player)) {
             Messages.send(player, "signs.11");
             return null;
         }
-        return region;
+        return land;
     }
 
-    /* Checks whether the player can rent the region. */
-    private boolean canRent(Player player, Land region) {
-        if (region == null) {
+    /* Checks whether the player can rent the land. */
+    private boolean canRent(Player player, Land land) {
+        if (land == null) {
             Messages.send(player, "signs.12");
             return false;
         }
-        if (WarManager.isRegionInWar(region.getUniqueId())) {
+        if (WarManager.isLandInWar(land.getUniqueId())) {
             Messages.send(player, "signs.13");
             return false;
         }
-        if (region.isOwner(player) || MemberManager.isMemberOfRegion(region, player) || BanManager.isBanned(region, player)) {
+        if (land.isOwner(player) || MemberManager.isMemberOfLand(land, player) || BanManager.isBanned(land, player)) {
             Messages.send(player, "signs.14");
             return false;
         }
         return true;
     }
 
-    /* Checks whether the player can buy the region. */
-    private boolean canPurchase(Player player, Land region) {
-        if (region == null) {
+    /* Checks whether the player can buy the land. */
+    private boolean canPurchase(Player player, Land land) {
+        if (land == null) {
             Messages.send(player, "signs.12");
             return false;
         }
-        if (WarManager.isRegionInWar(region.getUniqueId())) {
+        if (WarManager.isLandInWar(land.getUniqueId())) {
             Messages.send(player, "signs.13");
             return false;
         }
-        if (region.isOwner(player) || MemberManager.isMemberOfRegion(region, player) || BanManager.isBanned(region, player)) {
+        if (land.isOwner(player) || MemberManager.isMemberOfLand(land, player) || BanManager.isBanned(land, player)) {
             Messages.send(player, "signs.14");
             return false;
         }
-        SeRent rent = region.getRent();
+        SeRent rent = land.getRent();
         if (rent != null && rent.isRenterer(player)) {
             Messages.send(player, "signs.15");
             return false;
@@ -430,8 +433,8 @@ public final class CustomSignsListener implements Listener {
             return null;
         }
 
-        double min = getRegionsConfig().getDouble("selling.min-sell");
-        double max = getRegionsConfig().getDouble("selling.max-sell");
+        double min = getLandsConfig().getDouble("selling.min-sell");
+        double max = getLandsConfig().getDouble("selling.max-sell");
 
         if (price < min || price > max) {
             Messages.send(player, "signs.19", Formatter.getBalance(min), Formatter.getBalance(max));
@@ -560,6 +563,7 @@ public final class CustomSignsListener implements Listener {
         }
 
         /* Parses a sign type from its text. */
+        @Nullable
         static SignType fromString(String input) {
             String normalized = input.trim().toLowerCase();
             for (SignType type : values()) {
@@ -572,7 +576,7 @@ public final class CustomSignsListener implements Listener {
     /* Validates and formats a sign. */
     private interface SignFormatter {
         /* Validates and formats the sign. */
-        boolean validateAndFormat(SignChangeEvent event, Player player, Land region);
+        boolean validateAndFormat(SignChangeEvent event, Player player, Land land);
     }
 
     /* Result of a sign price check. */

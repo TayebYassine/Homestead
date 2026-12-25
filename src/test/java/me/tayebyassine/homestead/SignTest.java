@@ -6,7 +6,7 @@ import me.tayebyassine.homestead.listeners.signs.CustomSignsListener;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.platform.IPlatformBridge;
@@ -40,11 +40,11 @@ class SignTest extends LandFixture {
     private String[] text;
     private String data;
     private boolean broken;
-    private RegionsFile config;
+    private LandsFile config;
 
     @BeforeEach
     void start() {
-        config = Resources.get(ResourceType.Regions);
+        config = Resources.get(ResourceType.Lands);
         Mockito.when(config.isWelcomeSignEnabled()).thenReturn(true);
         Mockito.when(config.getBoolean("renting.enabled")).thenReturn(true);
         Mockito.when(config.getBoolean("selling.enabled")).thenReturn(true);
@@ -70,7 +70,7 @@ class SignTest extends LandFixture {
             UUID id = player.getUniqueId();
             Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(player);
         }
-        for (var land : List.of(region, second, neighbour)) land.setRent(new SeRent());
+        for (var each : List.of(land, second, neighbour)) each.setRent(new SeRent());
         clean();
     }
 
@@ -145,10 +145,10 @@ class SignTest extends LandFixture {
         listener.onPlayerRightClickSign(event);
     }
 
-    private boolean buys(Player player, int land) {
-        click(player, land);
-        boolean bought = region.isOwner(player) || second.isOwner(player);
-        region.setOwner(owner);
+    private boolean buys(Player player, int landId) {
+        click(player, landId);
+        boolean bought = this.land.isOwner(player) || second.isOwner(player);
+        this.land.setOwner(owner);
         second.setOwner(owner);
         return bought;
     }
@@ -167,7 +167,7 @@ class SignTest extends LandFixture {
         assertTrue(rents(stranger, OWN));
         assertFalse(rents(friend, OWN), "members, as before");
         assertTrue(write(owner, OWN, Side.FRONT, "[Welcome]"));
-        assertNotNull(region.getWelcomeSign());
+        assertNotNull(land.getWelcomeSign());
         click(stranger, OWN);
         assertEquals(List.of("signs.3"), said);
         assertTrue(write(owner, SECOND, Side.FRONT, "[HSell]", "", "50"));
@@ -223,9 +223,9 @@ class SignTest extends LandFixture {
     @Test
     void theNextOwnerSellsWithHisOwnSign() {
         assertTrue(write(owner, OWN, Side.FRONT, "[HSell]", "", "50"));
-        region.setOwner(stranger);
+        land.setOwner(stranger);
         click(friend, OWN);
-        assertTrue(region.isOwner(stranger));
+        assertTrue(land.isOwner(stranger));
     }
 
     @Test
@@ -274,7 +274,7 @@ class SignTest extends LandFixture {
         Block block = sign(OWN);
         Mockito.when(event.getBlock()).thenReturn(block);
         listener.onSignBreak(event);
-        assertNull(region.getWelcomeSign());
+        assertNull(land.getWelcomeSign());
     }
 
     @Test
@@ -295,7 +295,7 @@ class SignTest extends LandFixture {
                 listener.onSignChange(event);
                 assertTrue(event.isCancelled(), type);
                 assertNull(data, type);
-                assertNull(region.getWelcomeSign(), type);
+                assertNull(land.getWelcomeSign(), type);
                 Mockito.verify(owner).sendMessage(refusal);
             }
         } finally {
@@ -329,7 +329,7 @@ class SignTest extends LandFixture {
         // A welcome sign says the same as before, and cannot be broken.
         clean();
         assertTrue(write(owner, OWN, Side.FRONT, "[Welcome]"));
-        assertNotNull(region.getWelcomeSign());
+        assertNotNull(land.getWelcomeSign());
         org.bukkit.event.EventHandler heard = CustomSignsListener.class.getMethod("beforeSignBreak", BlockBreakEvent.class)
                 .getAnnotation(org.bukkit.event.EventHandler.class);
         assertTrue(heard.ignoreCancelled() && heard.priority().getSlot() < org.bukkit.event.EventPriority.MONITOR.getSlot());
@@ -355,7 +355,7 @@ class SignTest extends LandFixture {
         listener.beforeSignBreak(event);
         assertFalse(event.isCancelled(), "a sign without meaning");
 
-        // Only signs in a region are looked at.
+        // Only signs in a land are looked at.
         text = new String[]{"[Welcome]", "", "", ""};
         Block stone = sign(OWN), lost = sign(LOST);
         Mockito.when(stone.getType()).thenReturn(org.bukkit.Material.STONE);

@@ -9,7 +9,7 @@ import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.*;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandBan;
+import me.tayebyassine.homestead.database.models.Ban;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.sessions.PlayerInputSession;
 import me.tayebyassine.homestead.util.java.Formatter;
@@ -27,43 +27,43 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * Paginated banned players list for a region.
+ * Paginated banned players list for a land.
  */
 public final class BannedPlayersMenu {
     private static final String MENU_KEY = "land_bans";
-    private List<LandBan> bannedPlayers;
+    private List<Ban> bannedPlayers;
 
     /* Creates the banned players menu. */
-    public BannedPlayersMenu(Player player, Land region) {
-        this.bannedPlayers = BanManager.getBansOfRegion(region);
+    public BannedPlayersMenu(Player player, Land land) {
+        this.bannedPlayers = BanManager.getBansOfLand(land);
 
         PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 4)
-                .requires(() -> PlayerUtility.belongsToRegion(region, player))
+                .requires(() -> PlayerUtility.belongsToLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
-                .items(getItems(player, region))
+                .items(getItems(player, land))
                 .fillEmptySlots()
-                .goBack((_player, event) -> new PlayersManagementMenu(player, region))
-                .onClick((_player, context) -> handleUnban(player, region, context))
+                .goBack((_player, event) -> new PlayersManagementMenu(player, land))
+                .onClick((_player, context) -> handleUnban(player, land, context))
                 .build();
 
-        gui.addActionButton(0, MenuButtons.getButton(MENU_KEY, 0), handleBanPlayer(player, region))
-                .addActionButton(2, MenuButtons.getButton(MENU_KEY, 2), handleUnbanAll(player, region));
+        gui.addActionButton(0, MenuButtons.getButton(MENU_KEY, 0), handleBanPlayer(player, land))
+                .addActionButton(2, MenuButtons.getButton(MENU_KEY, 2), handleUnbanAll(player, land));
 
         gui.open(player);
     }
 
     /* Handles the ban player action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleBanPlayer(Player player, Land region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleBanPlayer(Player player, Land land) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 
-            if (RegionManager.findRegion(region.getUniqueId()) == null) {
+            if (LandManager.findLand(land.getUniqueId()) == null) {
                 player.closeInventory();
                 return;
             }
 
-            if (!player.hasPermission("homestead.actions.regions.players.ban")) {
+            if (!player.hasPermission("homestead.actions.lands.players.ban")) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -73,94 +73,94 @@ public final class BannedPlayersMenu {
 
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(5)
-                    .validator(msg -> validateBan(player, region, msg))
+                    .validator(msg -> validateBan(player, land, msg))
                     .callback((p, input) -> {
                         OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
 
                         if (targetPlayer == null) return;
 
-                        BanPlayerEvent banEvent = new BanPlayerEvent(region, targetPlayer, null);
+                        BanPlayerEvent banEvent = new BanPlayerEvent(land, targetPlayer, null);
                         Homestead.callEvent(banEvent);
                         if (banEvent.isCancelled()) return;
 
-                        BanManager.banPlayer(region, targetPlayer, null);
-                        if (MemberManager.isMemberOfRegion(region, targetPlayer))
-                            MemberManager.removeMemberFromRegion(targetPlayer, region);
-                        if (InviteManager.isInvited(region, targetPlayer))
-                            InviteManager.deleteInvitesOfPlayer(region, targetPlayer);
+                        BanManager.banPlayer(land, targetPlayer, null);
+                        if (MemberManager.isMemberOfLand(land, targetPlayer))
+                            MemberManager.removeMemberFromLand(targetPlayer, land);
+                        if (InviteManager.isInvited(land, targetPlayer))
+                            InviteManager.deleteInvitesOfPlayer(land, targetPlayer);
 
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
 
-                        LogManager.addLog(region, player, LogManager.PredefinedLog.BAN_PLAYER, targetPlayer.getName());
+                        LogManager.addLog(land, player, LogManager.PredefinedLog.BAN_PLAYER, targetPlayer.getName());
 
-                        Homestead.getInstance().runSyncTask(() -> new BannedPlayersMenu(player, region));
+                        Homestead.getInstance().runSyncTask(() -> new BannedPlayersMenu(player, land));
                     })
-                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new BannedPlayersMenu(player, region)))
+                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new BannedPlayersMenu(player, land)))
                     .build();
         };
     }
 
     /* Handles the unban all action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleUnbanAll(Player player, Land region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleUnbanAll(Player player, Land land) {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 
-            if (RegionManager.findRegion(region.getUniqueId()) == null) {
+            if (LandManager.findLand(land.getUniqueId()) == null) {
                 player.closeInventory();
                 return;
             }
 
-            if (!player.hasPermission("homestead.actions.regions.players.unban")) {
+            if (!player.hasPermission("homestead.actions.lands.players.unban")) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
-            if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.UNBAN_PLAYERS, true)) {
+            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNBAN_PLAYERS, true)) {
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
-            int bannedCount = BanManager.getBansOfRegion(region).size();
+            int bannedCount = BanManager.getBansOfLand(land).size();
             if (bannedCount == 0) {
                 Messages.send(player, "commands.unban.5");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
-            BanManager.unbanAllPlayers(region);
+            BanManager.unbanAllPlayers(land);
 
-            LogManager.addLog(region, player, LogManager.PredefinedLog.PURGE_BANS);
+            LogManager.addLog(land, player, LogManager.PredefinedLog.PURGE_BANS);
 
             PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
 
-            Homestead.callEvent(new BulkUnbanPlayersEvent(region));
+            Homestead.callEvent(new BulkUnbanPlayersEvent(land));
 
-            Homestead.getInstance().runSyncTask(() -> new BannedPlayersMenu(player, region));
+            Homestead.getInstance().runSyncTask(() -> new BannedPlayersMenu(player, land));
         };
     }
 
     /* Validates the ban. */
-    private static boolean validateBan(Player player, Land region, String message) {
+    private static boolean validateBan(Player player, Land land, String message) {
         OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
         if (target == null) {
             Messages.send(player, "commands.ban.3", message);
             return false;
         }
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.BAN_PLAYERS, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.BAN_PLAYERS, true)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return false;
         }
-        if (BanManager.isBanned(region, target)) {
+        if (BanManager.isBanned(land, target)) {
             Messages.send(player, "commands.ban.5", target.getName());
             return false;
         }
-        if (region.isOwner(target) || PlayerUtility.equals(player, target)) {
+        if (land.isOwner(target) || PlayerUtility.equals(player, target)) {
             Messages.send(player, "commands.ban.4");
             return false;
         }
-        SeRent rent = region.getRent();
+        SeRent rent = land.getRent();
         if (rent != null && rent.isRenterer(target)) {
             Messages.send(player, "commands.ban.6", target.getName());
             return false;
@@ -169,49 +169,49 @@ public final class BannedPlayersMenu {
     }
 
     /* Handles the unban action. */
-    private void handleUnban(Player player, Land region, PaginationMenu.ClickContext context) {
+    private void handleUnban(Player player, Land land, PaginationMenu.ClickContext context) {
         if (context.index() >= bannedPlayers.size()) return;
 
-        if (RegionManager.findRegion(region.getUniqueId()) == null) {
+        if (LandManager.findLand(land.getUniqueId()) == null) {
             player.closeInventory();
             return;
         }
 
-        if (!player.hasPermission("homestead.actions.regions.players.unban")) {
+        if (!player.hasPermission("homestead.actions.lands.players.unban")) {
             Messages.send(player, "common.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
 
-        LandBan bannedPlayer = bannedPlayers.get(context.index());
+        Ban bannedPlayer = bannedPlayers.get(context.index());
         if (!context.event().isLeftClick()) return;
-        if (!BanManager.isBanned(region, bannedPlayer.getPlayer())) return;
+        if (!BanManager.isBanned(land, bannedPlayer.getPlayer())) return;
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.UNBAN_PLAYERS, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNBAN_PLAYERS, true)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
 
-        UnbanPlayerEvent unbanEvent = new UnbanPlayerEvent(region, bannedPlayer.getPlayer());
+        UnbanPlayerEvent unbanEvent = new UnbanPlayerEvent(land, bannedPlayer.getPlayer());
         Homestead.callEvent(unbanEvent);
         if (unbanEvent.isCancelled()) return;
 
-        BanManager.unbanPlayer(region, bannedPlayer.getPlayer());
+        BanManager.unbanPlayer(land, bannedPlayer.getPlayer());
         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
 
-        LogManager.addLog(region, player, LogManager.PredefinedLog.UNBAN_PLAYER, bannedPlayer.getPlayerName());
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UNBAN_PLAYER, bannedPlayer.getPlayerName());
 
-        bannedPlayers = BanManager.getBansOfRegion(region);
-        context.instance().setItems(getItems(player, region));
+        bannedPlayers = BanManager.getBansOfLand(land);
+        context.instance().setItems(getItems(player, land));
     }
 
     /* Returns the menu items. */
-    private List<ItemStack> getItems(Player player, Land region) {
+    private List<ItemStack> getItems(Player player, Land land) {
         List<ItemStack> items = new ArrayList<>();
 
-        for (LandBan bannedPlayer : bannedPlayers) {
+        for (Ban bannedPlayer : bannedPlayers) {
             Placeholder placeholder = new Placeholder()
-                    .add("{region}", region.getName())
+                    .add("{land}", land.getName())
                     .add("{playername}", bannedPlayer.getPlayerName())
                     .add("{player-bannedat}", Formatter.getDate(bannedPlayer.getBannedAt()))
                     .add("{player-banreason}", wrapMessage(bannedPlayer.getReason()));

@@ -9,7 +9,7 @@ common:
   no_permission: '&cNo tienes permiso.'
   no_flag_permission:
     - '&cLo siento, pero no tienes permiso para hacer esto.'
-    - '&cFlag: &7{flag}&c, Región: &2{region}'
+    - '&cFlag: &7{flag}&c, Región: &2{land}'
   economy_disabled: '&cLa integración económica está desactivada.'
   cooldown: '&cEstás en enfriamiento por {0}!'
   cooldown_command: '&c¡Demasiado rápido! Por favor intenta de nuevo en unos segundos.'
@@ -19,12 +19,12 @@ common:
   teleport_error_player_moved: '&cTe has movido, el teletransporte ha sido cancelado.'
   teleport_success: '&7Has sido teletransportado a la siguiente ubicación: {0}'
   upkeep_error_cannot_pay:
-    - '&cNo se puede pagar {amount} para mantener la región &2{region}&c.'
+    - '&cNo se puede pagar {amount} para mantener la región &2{land}&c.'
     - '&cTotal de chunks eliminados: &7{chunks} chunks'
   upkeep_success:
-    - '&7Pagado exitosamente &c{amount} &7para mantener la región &2{region}&7.'
+    - '&7Pagado exitosamente &c{amount} &7para mantener la región &2{land}&7.'
     - '&7El banco de la región ahora es &c{bank}&7.'
-  level_entity_kill: '&7Mataste a &3{entity}&7, y ganaste &6{xp} XP &7para la región &2{region}&7!'
+  level_entity_kill: '&7Mataste a &3{entity}&7, y ganaste &6{xp} XP &7para la región &2{land}&7!'
   level_up: '&a¡Felicidades, has desbloqueado el nivel &6{0}&a!'
   war_declaration:
     money:
@@ -32,7 +32,7 @@ common:
       - '&c&l >> SE HA DECLARADO UNA GUERRA <<'
       - '&c&l-------------------------------'
       - '&cGuerra: &7{war-name}'
-      - '&cRegiones: &7{regionplayer} &cy &7{regiontarget}'
+      - '&cLandes: &7{landplayer} &cy &7{landtarget}'
       - '&cPremio para el Ganador: &7{prize}'
       - '&c&l-------------------------------'
       - ' '
@@ -41,7 +41,7 @@ common:
       - '&c&l >> SE HA DECLARADO UNA GUERRA <<'
       - '&c&l-------------------------------'
       - '&cGuerra: &7{war-name}'
-      - '&cRegiones: &7{regionplayer} &cy &7{regiontarget}'
+      - '&cLandes: &7{landplayer} &cy &7{landtarget}'
       - '&cMuertes para ganar: &7{kills}'
       - '&cTiempo límite: &7{timeout}'
       - '&c&l-------------------------------'
@@ -52,16 +52,16 @@ common:
   war_ownership_transfer: '&c&l >> PROPIEDAD TRANSFERIDA << &7La región &2{0} &7ahora pertenece a &2{1}&7.'
   war_ownership_kill: '&7[Guerra] &2{0} &7eliminó a &2{1} &7para &c{2} &7(&c{3}&7/&c{4}&7 muertes)'
   rent_end: '&eEl contrato ha terminado. Has sido eliminado de la región &2{0}&e.'
-  rent_subarea_end: '&eEl contrato ha terminado. Has sido eliminado del sub-área &2{0}&e, parte de la región &2{1}&e.'
-  region_ban:
+  rent_subsetarea_end: '&eEl contrato ha terminado. Has sido eliminado del sub-área &2{0}&e, parte de la región &2{1}&e.'
+  land_ban:
     - '&cEstás baneado de la región &2{0}&c, y pasas a través de ella.'
     - '&cRazón: &7{1}'
   member_tax_error_cannot_pay: '&cHas sido expulsado de la región &2{0}&c. No puedes pagar los impuestos.'
   member_tax_success:
-    - '&7Pagado exitosamente &c{amount} &7para la región &2{region}&7.'
+    - '&7Pagado exitosamente &c{amount} &7para la región &2{land}&7.'
     - '&7Tu saldo actual ahora es &c{balance}&7.'
   default:
-    region-description: Propiedad de %owner%
+    land-description: Propiedad de %owner%
     war-description: No se proporcionó descripción
     reason: No se proporcionó razón
   variables:
@@ -154,7 +154,7 @@ commands:
     12:
       - '{__prefix__} &7Has reclamado &6{0} &7de &6{1} &7chunks seleccionados para la región &2{2}&7.'
       - '{__prefix__} &7Pagaste &c{3}&7.'
-    13: '{__prefix__} &cHas alcanzado tu propio límite! Ya no puedes crear regiones.'
+    13: '{__prefix__} &cHas alcanzado tu propio límite! Ya no puedes crear landes.'
     14: '{__prefix__} &cEl chunk seleccionado está en un mundo desactivado. No puedes reclamar en este mundo.'
     15: '{__prefix__} &cEl chunk seleccionado está intersectando un área protegida por WorldGuard.'
     16: '{__prefix__} &cEl chunk seleccionado ya está reclamado.'
@@ -168,7 +168,7 @@ commands:
     0: '{__prefix__} &cPor favor proporciona un nombre para la nueva región.'
     1: '{__prefix__} &cEste nombre no es válido.'
     2: '{__prefix__} &cEste nombre ya está en uso.'
-    3: '{__prefix__} &cHas alcanzado tu límite de creación de regiones!'
+    3: '{__prefix__} &cHas alcanzado tu límite de creación de landes!'
     4:
       - '{__prefix__} &7Región ''&2{0}&7'' ha sido creada exitosamente.'
       - '{__prefix__} &7Haz clic &9<click:run_command:/claim>aquí</click> &7para reclamar el chunk en el que estás parado, o &9<click:run_command:/hs menu>aquí</click> &7para abrir el menú principal.'
@@ -266,7 +266,7 @@ commands:
     1: '{__prefix__} &cNadie ha solicitado fusionar su región con la tuya.'
     2: '{__prefix__} &cSolo el dueño de la región puede realizar esta acción.'
     3: '{__prefix__} &cNo se puede encontrar la región que solicitó la fusión.'
-    4: '{__prefix__} &aLas regiones se han fusionado exitosamente.'
+    4: '{__prefix__} &aLas landes se han fusionado exitosamente.'
     5: '{__prefix__} &cPrimero hay que vaciar el almacenamiento de la otra región.'
     6: '{__prefix__} &cUna región en guerra no se puede fusionar hasta que termine la guerra.'
   merge:
@@ -380,7 +380,7 @@ commands:
     1: '{__prefix__} &7No tienes una región seleccionada. Usa: &e/hs set [región]'
     2: '{__prefix__} &cNo eres miembro de esta región. No puedes acceder al almacenamiento.'
     3: '{__prefix__} &cNo se pudo leer una parte de este almacenamiento. Se ha conservado, avisa a un administrador.'
-  subareas:
+  subsetareas:
     0: '{__prefix__} &7No tienes una región seleccionada. Usa: &e/hs set [región]'
     1: '{__prefix__} &7Argumentos insuficientes, uso: &2{0}'
     2: '{__prefix__} &cPor favor selecciona dos esquinas con la herramienta de selección.'
@@ -478,11 +478,11 @@ commands:
     14: '{__prefix__} &cNombre de guerra inválido.'
     15: '{__prefix__} &cLa región no está en una guerra.'
     16: '{__prefix__} &7Te has rendido. Has perdido la guerra.'
-    17: '{__prefix__} &7Regiones: &2{0}&7, Premio: &c{1}'
+    17: '{__prefix__} &7Landes: &2{0}&7, Premio: &c{1}'
     18: '{__prefix__} &cLas muertes para ganar deben ser un entero positivo válido.'
     19: '{__prefix__} &cEl tiempo límite debe ser un entero no negativo válido.'
     20: '{__prefix__} &cLas guerras de propiedad están actualmente desactivadas.'
-    21: '{__prefix__} &7Muerte: &2{killer} &7(&c{killer-region}&7) &7eliminó a &2{victim} &7(&c{victim-region}&7) &7[&c{kills}&7/&c{goal}&7]'
+    21: '{__prefix__} &7Muerte: &2{killer} &7(&c{killer-land}&7) &7eliminó a &2{victim} &7(&c{victim-land}&7) &7[&c{kills}&7/&c{goal}&7]'
     22: '{__prefix__} &c¡La Guerra de Propiedad ha expirado!'
     23: '{__prefix__} &7La región &2{0} &7ha ganado por tener más muertes (&c{1}&7 vs &c{2}&7).'
   withdraw:
@@ -524,7 +524,7 @@ commands:
     0: '{__prefix__} &7Sub-comando no encontrado, probablemente quisiste decir... &e{0}&7?'
   op_protectionmode:
     0: '{__prefix__} &7Argumentos insuficientes, uso: &e{0}'
-    1: '{__prefix__} &cEl modo de protección está ACTIVADO. &7Todas las regiones están bloqueadas y el plugin no funciona por completo.'
+    1: '{__prefix__} &cEl modo de protección está ACTIVADO. &7Todas las landes están bloqueadas y el plugin no funciona por completo.'
     2: '{__prefix__} &aEl modo de protección está DESACTIVADO. &7El plugin vuelve a funcionar con normalidad.'
     3: '{__prefix__} &7El modo de protección ya está {0}.'
     4: '{__prefix__} &7El modo de protección está actualmente &e{0}&7.'
@@ -591,8 +591,8 @@ command-descriptions:
   hs_settime: Actualizar el tiempo de una región. Esta es una función del lado del cliente.
   hs_setweather: Actualizar el clima de una región. Esta es una función del lado del cliente.
   hs_storage: Ver el almacenamiento de una región, solo accesible por el dueño y jugadores de confianza.
-  hs_subareas: Gestionar sub-áreas de una región.
-  hs_top: Comparar tu región seleccionada con otras regiones.
+  hs_subsetareas: Gestionar sub-áreas de una región.
+  hs_top: Comparar tu región seleccionada con otras landes.
   hs_trust: Invitar a un jugador a una región.
   hs_unban: Desbanear a un jugador de una región.
   unclaim: Desreclamar un chunk.
@@ -698,16 +698,16 @@ formatters:
   balance: ${balance}
   location: '&6{world} &7(X: &6{x} &7Y: &6{y} &7Z: &6{z}&7)'
   chunk: '&6{world} &7(X: &6{x} &7Z: &6{z}&7)'
-  player-regions: '&7• &2{region}'
-  player-regions-joining: |2+
+  player-lands: '&7• &2{land}'
+  player-lands-joining: |2+
 
-  region-members: '&7• &3{playername}'
-  region-members-joining: |2+
+  land-members: '&7• &3{playername}'
+  land-members-joining: |2+
 
   gui-pagination-title: '&r{title} &r| &3{current-page}&r/&c{total-pages}'
-  war-regions: '&2{region}'
-  war-regions-joining: ', '
-  private-chat: '&2{region} &7- &e{sender}&7: &r{message}'
+  war-lands: '&2{land}'
+  war-lands-joining: ', '
+  private-chat: '&2{land} &7- &e{sender}&7: &r{message}'
 flags-info:
   break-blocks:
     description:
@@ -929,17 +929,17 @@ flags-info:
     type: PLAYERHEAD-74f328f5044129b5d1f96affd1b8c05bcde6bd8e756aff5c5020585eef8a3daf
   wilderness-pistons:
     description:
-      - '&7Permitir que pistones fuera de regiones'
+      - '&7Permitir que pistones fuera de landes'
       - '&7empujen/jalen bloques hacia la región?'
     type: PISTON
   wilderness-dispensers:
     description:
-      - '&7Permitir que dispensadores fuera de regiones'
+      - '&7Permitir que dispensadores fuera de landes'
       - '&7interactúen con la región?'
     type: DISPENSER
   wilderness-minecarts:
     description:
-      - '&7Permitir que vagonetas fuera de regiones'
+      - '&7Permitir que vagonetas fuera de landes'
       - '&7entren a la región?'
     type: MINECART
   plant-growth:
@@ -1038,11 +1038,11 @@ flags-info:
     description:
       - '&7Permitir al jugador establecer la ubicación de la región?'
     type: ENDER_EYE
-  manage-subareas:
+  manage-subsetareas:
     description:
       - '&7Permitir al jugador gestionar sub-áreas?'
     type: GOLDEN_HOE
-  rename-region:
+  rename-land:
     description:
       - '&7Permitir al jugador renombrar la región?'
     type: NAME_TAG

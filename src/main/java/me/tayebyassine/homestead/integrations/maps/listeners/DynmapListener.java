@@ -21,7 +21,7 @@ public class DynmapListener extends DynmapCommonAPIListener {
 
         MarkerSet markerSet = markerAPI.createMarkerSet(
                 "claimedChunks",
-                "Homestead Regions",
+                "Homestead Lands",
                 null,
                 false);
 

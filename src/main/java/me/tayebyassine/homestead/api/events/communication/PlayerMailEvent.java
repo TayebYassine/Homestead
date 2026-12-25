@@ -7,29 +7,17 @@ import org.jetbrains.annotations.NotNull;
 
 
 /**
- * Fired when a player sends mail to a region.
+ * Fired when a player sends mail to a land.
  */
 public class PlayerMailEvent extends me.tayebyassine.homestead.api.events.APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Land region;
+    private final Land land;
     private final OfflinePlayer player;
     private final String message;
 
     /* Creates the player mail event. */
-    public PlayerMailEvent(@NotNull Land region, @NotNull OfflinePlayer player, @NotNull String message) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        if (message == null) {
-            throw new IllegalArgumentException("Parameter 'message' must not be null.");
-        }
-
-        this.region = region;
+    public PlayerMailEvent(@NotNull Land land, @NotNull OfflinePlayer player, @NotNull String message) {
+        this.land = land;
         this.player = player;
         this.message = message;
     }
@@ -39,9 +27,9 @@ public class PlayerMailEvent extends me.tayebyassine.homestead.api.events.APIEve
         return HANDLERS;
     }
 
-    /* Returns the region. */
+    /* Returns the land. */
     public @NotNull Land getLand() {
-        return region;
+        return land;
     }
 
     /* Returns the player. */

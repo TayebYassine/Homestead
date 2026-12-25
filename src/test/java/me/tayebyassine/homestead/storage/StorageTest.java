@@ -51,7 +51,7 @@ class StorageTest {
     Path folder;
     private final List<MockedStatic<?>> statics = new ArrayList<>();
     private Server server;
-    private Land region;
+    private Land land;
 
     /** An item without a server: kind, amount, at most 64. */
     static final class Item extends ItemStack {
@@ -135,8 +135,8 @@ class StorageTest {
         }).when(Homestead.getInstance()).runAsyncTask(Mockito.any());
         storages().clear();
         StorageManager.init();
-        region = new Land(10, "r", new UUID(1, 1), 1);
-        Homestead.LAND_CACHE.putOrUpdate(region);
+        land = new Land(10, "r", new UUID(1, 1), 1);
+        Homestead.LAND_CACHE.putOrUpdate(land);
         fake(ColorTranslator.class);
         fake(InventoryManager.class);
         fake(MenuTitles.class).when(() -> MenuTitles.getTitle(Mockito.any())).thenReturn("t");
@@ -718,12 +718,12 @@ class StorageTest {
         SharedStorage storage = StorageManager.createStorage(10, SIZE);
         storage.setItem(0, item(1, 5));
         Viewer viewer = new Viewer(1).open();
-        assertTrue(RegionStorage.upgradeStorage(region, 18));
+        assertTrue(LandStorage.upgradeStorage(land, 18));
         assertFalse(viewer.menu.isValid());
         assertEquals(item(1, 5), StorageManager.getStorage(10).getItem(0));
         assertEquals(18, StorageManager.getStorage(10).getSize());
         assertNull(storage.take(0, 5));
-        assertFalse(RegionStorage.upgradeStorage(region, 18));
+        assertFalse(LandStorage.upgradeStorage(land, 18));
 
         SharedStorage upgraded = StorageManager.getStorage(10);
         StorageManager.replaceStorage(10, new SharedStorage(10, SIZE));
@@ -732,13 +732,13 @@ class StorageTest {
     }
 
     @Test
-    void aWindowIsNotOpenedForADeletedRegion() {
+    void aWindowIsNotOpenedForADeletedLand() {
         fake(Messages.class);
         Player player = new Viewer(1).player;
         Mockito.when(player.hasPermission(Mockito.anyString())).thenReturn(true);
         Mockito.when(player.isOp()).thenReturn(true);
         Homestead.LAND_CACHE.remove(10L);
-        RegionStorage.openStorage(region, player);
+        LandStorage.openStorage(land, player);
         assertFalse(StorageManager.hasStorage(10));
     }
 
@@ -751,10 +751,10 @@ class StorageTest {
                 .loadConfiguration(folder.resolve("storages.yml").toFile()).getConfigurationSection("storages");
         String empty = new SharedStorage(3, SIZE).serialize();
         for (long id = 1; id <= 5; id++) assertEquals(id == 3, empty.equals(section.getString("" + id)), "storage " + id);
-        log.verify(() -> Logger.error(Mockito.contains("region 3 ")));
+        log.verify(() -> Logger.error(Mockito.contains("land 3 ")));
         // A click in it does not throw either.
         StorageManager.saveStorage(3);
-        log.verify(() -> Logger.error(Mockito.contains("region 3 ")), Mockito.times(2));
+        log.verify(() -> Logger.error(Mockito.contains("land 3 ")), Mockito.times(2));
     }
 
     @Test
@@ -852,7 +852,7 @@ class StorageTest {
             assertFalse(StorageManager.isUnreadable(11));
             messages.clearInvocations();
             Mockito.doReturn(viewer.top).when(server).createInventory(Mockito.isNull(), Mockito.anyInt(), Mockito.<String>any());
-            RegionStorage.openStorage(region, viewer.player);
+            LandStorage.openStorage(land, viewer.player);
             messages.verify(() -> Messages.send(viewer.player, "commands.storage.3"), Mockito.times(readable ? 0 : 1));
             if (text.equals(good)) assertEquals(Map.of(0, item(1, 5), 1, item(2, 6)), storage.getAllItems());
             if (text.contains(data(new byte[]{66, 1}).substring(20))) assertEquals(2, storage.getAllItems().size());

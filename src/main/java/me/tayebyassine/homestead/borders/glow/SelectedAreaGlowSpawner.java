@@ -4,13 +4,14 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.minecraft.threads.TaskHandle;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
+import org.jetbrains.annotations.NotNull;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -52,9 +53,9 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Creates a new selection area glow spawner using Bukkit blocks.
      *
-     * @param player the player
-     * @param firstBlock the first block
-     * @param secondBlock the second block
+     * @param player Target player.
+     * @param firstBlock First corner block.
+     * @param secondBlock Second corner block.
      */
     public SelectedAreaGlowSpawner(Player player, org.bukkit.block.Block firstBlock, org.bukkit.block.Block secondBlock) {
         this(player, new SeBlock(firstBlock), new SeBlock(secondBlock));
@@ -63,19 +64,16 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Creates a new selection area glow spawner.
      *
-     * @param player the player
-     * @param firstBlock the first block
-     * @param secondBlock the second block
+     * @param player Target player.
+     * @param firstBlock First corner block.
+     * @param secondBlock Second corner block.
      */
-    public SelectedAreaGlowSpawner(Player player, SeBlock firstBlock, SeBlock secondBlock) {
-        if (player == null) {
-            throw new IllegalArgumentException("Player must not be null");
-        }
+    public SelectedAreaGlowSpawner(@NotNull Player player, SeBlock firstBlock, SeBlock secondBlock) {
         this.player = player;
         this.firstBlock = firstBlock;
         this.secondBlock = secondBlock;
 
-        if (Resources.<RegionsFile>get(ResourceType.Regions).isBordersEnabled()) {
+        if (Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled()) {
             SelectedAreaGlowSpawner existing = ACTIVE_SPAWNERS.get(player.getUniqueId());
 
             if (existing != null) {
@@ -91,7 +89,7 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Cancels the glow task and removes all spawned entities for the given player.
      *
-     * @param player the player
+     * @param player Player to check.
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
@@ -123,8 +121,8 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Checks if a glow task is currently running for the given player.
      *
-     * @param player the player
-     * @return the result
+     * @param player Player to check.
+     * @return Whether a glow task is currently running for the given player.
      */
     public static boolean isTaskRunning(Player player) {
         return player != null && ACTIVE_SPAWNERS.containsKey(player.getUniqueId());
@@ -133,7 +131,7 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Hides every other player's border markers from the given viewer.
      *
-     * @param viewer the viewer
+     * @param viewer Player who views the border.
      */
     public static void hideForeignTo(Player viewer) {
         if (viewer == null || Homestead.getInstance() == null) return;
@@ -155,8 +153,8 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Returns the active spawner for the given player, if any.
      *
-     * @param player the player
-     * @return the spawner
+     * @param player Target player.
+     * @return Active spawner for the given player, if any.
      */
     public static SelectedAreaGlowSpawner getSpawner(Player player) {
         return player != null ? ACTIVE_SPAWNERS.get(player.getUniqueId()) : null;
@@ -165,9 +163,9 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Updates the selection bounds for an existing spawner.
      *
-     * @param player the player
-     * @param firstBlock the first block
-     * @param secondBlock the second block
+     * @param player Target player.
+     * @param firstBlock First corner block.
+     * @param secondBlock Second corner block.
      */
     public static void updateSelection(Player player, SeBlock firstBlock, SeBlock secondBlock) {
         SelectedAreaGlowSpawner spawner = getSpawner(player);
@@ -180,8 +178,8 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Maps a RGB color to the closest Minecraft ChatColor.
      *
-     * @param color the color
-     * @return the closest chat color
+     * @param color Color to use.
+     * @return Closest chat color.
      */
     private static org.bukkit.ChatColor getClosestChatColor(Color color) {
         int r = color.getRed();
@@ -204,7 +202,7 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Removes all border entities for a player.
      *
-     * @param playerId the player id
+     * @param playerId UUID of the player.
      */
     private static void removePlayerEntities(UUID playerId) {
         Set<Entity> entities = PLAYER_ENTITIES.remove(playerId);
@@ -271,7 +269,7 @@ public final class SelectedAreaGlowSpawner {
         int maxY = Math.max(fb.getY(), sb.getY());
         int maxZ = Math.max(fb.getZ(), sb.getZ());
 
-        Color color = Resources.<RegionsFile>get(ResourceType.Regions).getDustColor(RegionsFile.DustColorType.SUB_AREA);
+        Color color = Resources.<LandsFile>get(ResourceType.Lands).getDustColor(LandsFile.DustColorType.SUBSET_AREA);
 
         addCuboidEdges(minX, minY, minZ, maxX, maxY, maxZ, color, markers);
         addCuboidCorners(minX, minY, minZ, maxX, maxY, maxZ, color, markers);
@@ -284,14 +282,14 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Adds chain markers for all 12 edges of a cuboid to the marker list.
      *
-     * @param minX the min x
-     * @param minY the min y
-     * @param minZ the min z
-     * @param maxX the max x
-     * @param maxY the max y
-     * @param maxZ the max z
-     * @param color the color
-     * @param markers the markers
+     * @param minX Minimum X coordinate.
+     * @param minY Minimum Y coordinate.
+     * @param minZ Minimum Z coordinate.
+     * @param maxX Maximum X coordinate.
+     * @param maxY Maximum Y coordinate.
+     * @param maxZ Maximum Z coordinate.
+     * @param color Color to use.
+     * @param markers List that receives the markers.
      */
     private void addCuboidEdges(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Color color, List<MarkerData> markers) {
         for (int x = minX + 1; x < maxX; x++) {
@@ -319,14 +317,14 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Adds corner markers for all 8 corners of a cuboid to the marker list.
      *
-     * @param minX the min x
-     * @param minY the min y
-     * @param minZ the min z
-     * @param maxX the max x
-     * @param maxY the max y
-     * @param maxZ the max z
-     * @param color the color
-     * @param markers the markers
+     * @param minX Minimum X coordinate.
+     * @param minY Minimum Y coordinate.
+     * @param minZ Minimum Z coordinate.
+     * @param maxX Maximum X coordinate.
+     * @param maxY Maximum Y coordinate.
+     * @param maxZ Maximum Z coordinate.
+     * @param color Color to use.
+     * @param markers List that receives the markers.
      */
     private void addCuboidCorners(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Color color, List<MarkerData> markers) {
         markers.add(new MarkerData(minX, minY, minZ, color, CORNER_BLOCK));
@@ -372,7 +370,7 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Schedules spawning of all border markers on the main thread.
      *
-     * @param markers the markers
+     * @param markers List that receives the markers.
      */
     private void scheduleMarkerSpawn(List<MarkerData> markers) {
         removePlayerEntities(player.getUniqueId());
@@ -393,12 +391,12 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Spawns a single glowing block display marker at the given position.
      *
-     * @param world the world
-     * @param x the x
-     * @param y the y
-     * @param z the z
-     * @param color the color
-     * @param blockData the block data
+     * @param world Target world.
+     * @param x X coordinate.
+     * @param y Y coordinate.
+     * @param z Z coordinate.
+     * @param color Color to use.
+     * @param blockData Block data to apply.
      */
     private void spawnMarker(World world, double x, double y, double z, Color color, BlockData blockData) {
         Location loc = new Location(world, x, y, z);
@@ -430,8 +428,8 @@ public final class SelectedAreaGlowSpawner {
     /**
      * Applies a glow color to an entity using scoreboard teams.
      *
-     * @param entity the entity
-     * @param color the color
+     * @param entity Target entity.
+     * @param color Color to use.
      */
     private void applyGlowColor(Entity entity, Color color) {
         org.bukkit.scoreboard.Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
@@ -481,11 +479,11 @@ public final class SelectedAreaGlowSpawner {
      * Data for a single border marker to spawn. Contains position, color, and block data
      * (chain or corner).
      *
-     * @param x the x
-     * @param y the y
-     * @param z the z
-     * @param color the color
-     * @param blockData the block data
+     * @param x X coordinate.
+     * @param y Y coordinate.
+     * @param z Z coordinate.
+     * @param color Color to use.
+     * @param blockData Block data to apply.
      */
     private record MarkerData(double x, double y, double z, Color color, BlockData blockData) {
     }

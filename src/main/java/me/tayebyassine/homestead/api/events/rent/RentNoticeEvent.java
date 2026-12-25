@@ -13,23 +13,15 @@ import org.jetbrains.annotations.Nullable;
  */
 public class RentNoticeEvent extends APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Land region;
-    private final SubsetArea subArea;
+    private final Land land;
+    private final SubsetArea subsetArea;
     private final SeRent rent;
     private final boolean retracted;
 
     /* Creates the rent notice event. */
-    public RentNoticeEvent(@NotNull Land region, @Nullable SubsetArea subArea, @NotNull SeRent rent, boolean retracted) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        if (rent == null) {
-            throw new IllegalArgumentException("Parameter 'rent' must not be null.");
-        }
-
-        this.region = region;
-        this.subArea = subArea;
+    public RentNoticeEvent(@NotNull Land land, @Nullable SubsetArea subsetArea, @NotNull SeRent rent, boolean retracted) {
+        this.land = land;
+        this.subsetArea = subsetArea;
         this.rent = rent;
         this.retracted = retracted;
     }
@@ -39,14 +31,14 @@ public class RentNoticeEvent extends APIEvent {
         return HANDLERS;
     }
 
-    /* Returns the region. */
+    /* Returns the land. */
     public @NotNull Land getLand() {
-        return region;
+        return land;
     }
 
-    /* Returns the sub area. */
+    /* Returns the subset area. */
     public @Nullable SubsetArea getSubsetArea() {
-        return subArea;
+        return subsetArea;
     }
 
     /* Returns the rent. */

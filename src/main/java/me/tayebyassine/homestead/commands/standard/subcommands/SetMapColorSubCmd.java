@@ -3,12 +3,12 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
-import me.tayebyassine.homestead.gui.menus.region.MapColorMenu;
+import me.tayebyassine.homestead.gui.menus.land.MapColorMenu;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapColor;
@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs setmapcolor}) that changes the map color of the current region, or opens the
+ * Sub-command ({@code /hs setmapcolor}) that changes the map color of the current land, or opens the
  * color menu when no color is specified.
  */
 public final class SetMapColorSubCmd extends SubCommandBuilder {
@@ -27,7 +27,7 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
     /* Creates the set map color subcommand. */
     public SetMapColorSubCmd() {
         super("setmapcolor");
-        setRegionPermission("homestead.actions.regions.update.map_color");
+        setLandPermission("homestead.actions.lands.update.map_color");
         setUsage("/hs setmapcolor [color]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -40,14 +40,14 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.setmapcolor.0");
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
+        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             return true;
         }
@@ -57,13 +57,13 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_DYNAMIC_MAP_SETTINGS_CHANGE)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_DYNAMIC_MAP_SETTINGS_CHANGE)) {
             Cooldown.sendCooldownMessage(player);
             return true;
         }
 
         if (args.length < 1) {
-            new MapColorMenu(player, region);
+            new MapColorMenu(player, land);
 
             return true;
         }
@@ -77,16 +77,16 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
 
         int color = MapColor.parseFromString(colorInput);
 
-        if (region.getMapColor() == color) {
+        if (land.getMapColor() == color) {
             Messages.send(player, "commands.setmapcolor.3");
             return true;
         }
 
-        final int oldColor = region.getMapColor();
+        final int oldColor = land.getMapColor();
 
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_DYNAMIC_MAP_SETTINGS_CHANGE);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_DYNAMIC_MAP_SETTINGS_CHANGE);
 
-        region.setMapColor(color);
+        land.setMapColor(color);
 
         Messages.send(player, "commands.setmapcolor.4", MapColor.toString(oldColor), MapColor.toString(color));
 

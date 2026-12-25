@@ -2,9 +2,9 @@ package me.tayebyassine.homestead.util.minecraft.economy;
 
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 
-/* Helpers for region taxes. */
+/* Helpers for land taxes. */
 public final class TaxesUtility {
     /* Creates a new TaxesUtility instance. */
     private TaxesUtility() {
@@ -12,8 +12,8 @@ public final class TaxesUtility {
 
     /* Returns the new taxes at. */
     public static long getNewTaxesAt() {
-        if (Resources.<RegionsFile>get(ResourceType.Regions).isTaxesEnabled()) {
-            return System.currentTimeMillis() + (Resources.<RegionsFile>get(ResourceType.Regions).getTaxTimer() * 1000L);
+        if (Resources.<LandsFile>get(ResourceType.Lands).isTaxesEnabled()) {
+            return System.currentTimeMillis() + (Resources.<LandsFile>get(ResourceType.Lands).getTaxTimer() * 1000L);
         }
 
         return 0;

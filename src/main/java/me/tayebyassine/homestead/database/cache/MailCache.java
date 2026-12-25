@@ -1,12 +1,12 @@
 package me.tayebyassine.homestead.database.cache;
 
-import me.tayebyassine.homestead.database.models.Mails;
+import me.tayebyassine.homestead.database.models.Mail;
 
 /* Cache for player mails. */
-public final class MailsCache extends AbstractCache<Mails> {
+public final class MailCache extends AbstractCache<Mail> {
     /* Returns the ID. */
     @Override
-    protected long getId(Mails model) {
+    protected long getId(Mail model) {
         return model.getUniqueId();
     }
 }

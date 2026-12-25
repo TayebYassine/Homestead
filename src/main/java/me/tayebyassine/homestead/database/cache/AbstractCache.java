@@ -40,7 +40,7 @@ public abstract class AbstractCache<V> extends ConcurrentHashMap<Long, V> implem
     /**
      * Store an item again after it changed. An item that was removed stays removed.
      *
-     * @param item the changed item
+     * @param item Changed item.
      */
     public void update(V item) {
         this.replace(getId(item), item, item);

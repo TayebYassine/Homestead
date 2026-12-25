@@ -16,9 +16,9 @@ public final class ButtonData {
     /**
      * Creates a new button data instance.
      *
-     * @param name the name
-     * @param lore the lore
-     * @param type the type
+     * @param name Name of the new instance.
+     * @param lore Lore lines.
+     * @param type Button type.
      */
     public ButtonData(String name, List<String> lore, String type) {
         this.name = name;
@@ -30,7 +30,7 @@ public final class ButtonData {
     /**
      * Returns the display name.
      *
-     * @return the name
+     * @return Display name.
      */
     public String getName() {
         return name;
@@ -39,7 +39,7 @@ public final class ButtonData {
     /**
      * Returns the lore lines.
      *
-     * @return the lore
+     * @return Lore lines.
      */
     public List<String> getLore() {
         return lore;
@@ -48,7 +48,7 @@ public final class ButtonData {
     /**
      * Returns the raw type string as defined in the YAML.
      *
-     * @return the original type
+     * @return Raw type string as defined in the YAML.
      */
     public String getOriginalType() {
         return originalType;
@@ -57,7 +57,7 @@ public final class ButtonData {
     /**
      * Overrides the original type string and re-resolves the {@link Material}.
      *
-     * @param type the type
+     * @param type Button type.
      */
     public void setOriginalType(String type) {
         this.originalType = type;
@@ -67,7 +67,7 @@ public final class ButtonData {
     /**
      * Returns the resolved {@link Material}, or {@link Material#BARRIER} if unresolvable.
      *
-     * @return the type
+     * @return Resolved {@link Material}, or {@link Material#BARRIER} if unresolvable.
      */
     public Material getType() {
         return type != null ? type : Material.BARRIER;

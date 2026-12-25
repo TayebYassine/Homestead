@@ -1,14 +1,14 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.api.events.region.RegionDisplaynameUpdateEvent;
+import me.tayebyassine.homestead.api.events.land.LandDisplaynameUpdateEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.StringUtils;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
@@ -20,14 +20,14 @@ import org.bukkit.entity.Player;
 import java.util.Arrays;
 
 /**
- * Sub-command ({@code /hs setdisplayname}) that sets the display name of the current region.
+ * Sub-command ({@code /hs setdisplayname}) that sets the display name of the current land.
  */
 public final class SetDisplayNameSubCmd extends SubCommandBuilder {
 
     /* Creates the set display name subcommand. */
     public SetDisplayNameSubCmd() {
         super("setdisplayname");
-        setRegionPermission("homestead.actions.regions.update.displayname");
+        setLandPermission("homestead.actions.lands.update.displayname");
         setUsage("/hs setdisplayname [name]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -40,9 +40,9 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.setdisplayname.0");
             return true;
         }
@@ -52,44 +52,44 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_RENAME_CHANGE)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE)) {
             Cooldown.sendCooldownMessage(player);
             return true;
         }
 
-        String regionDisplayName = String.join(" ", Arrays.asList(args));
+        String landDisplayName = String.join(" ", Arrays.asList(args));
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.RENAME_REGION, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.RENAME_LAND, true)) {
             return true;
         }
 
-        if (!StringUtils.isValidRegionDisplayName(regionDisplayName)) {
+        if (!StringUtils.isValidLandDisplayName(landDisplayName)) {
             Messages.send(player, "commands.setdisplayname.3");
             return true;
         }
 
-        final String oldDisplayName = region.getDisplayName();
+        final String oldDisplayName = land.getDisplayName();
 
-        if (oldDisplayName != null && oldDisplayName.equals(regionDisplayName)) {
+        if (oldDisplayName != null && oldDisplayName.equals(landDisplayName)) {
             Messages.send(player, "commands.setdisplayname.4");
             return true;
         }
 
-        if (ColorTranslator.containsMiniMessageTag(regionDisplayName)) {
+        if (ColorTranslator.containsMiniMessageTag(landDisplayName)) {
             Messages.send(player, "commands.setdisplayname.5");
             return true;
         }
 
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_RENAME_CHANGE);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE);
 
-        region.setDisplayName(regionDisplayName);
+        land.setDisplayName(landDisplayName);
 
-        LogManager.addLog(region, player, LogManager.PredefinedLog.UPDATE_REGION_DISPLAYNAME, regionDisplayName);
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_DISPLAYNAME, landDisplayName);
 
         Messages.send(player, "commands.setdisplayname.6",
-                oldDisplayName == null ? Formatter.getNone() : oldDisplayName, regionDisplayName);
+                oldDisplayName == null ? Formatter.getNone() : oldDisplayName, landDisplayName);
 
-        Homestead.callEvent(new RegionDisplaynameUpdateEvent(region, oldDisplayName, regionDisplayName));
+        Homestead.callEvent(new LandDisplaynameUpdateEvent(land, oldDisplayName, landDisplayName));
 
         return true;
     }

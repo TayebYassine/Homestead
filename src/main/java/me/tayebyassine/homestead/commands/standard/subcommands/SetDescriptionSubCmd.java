@@ -1,14 +1,14 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.api.events.region.RegionDescriptionUpdateEvent;
+import me.tayebyassine.homestead.api.events.land.LandDescriptionUpdateEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.StringUtils;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
@@ -20,14 +20,14 @@ import org.bukkit.entity.Player;
 import java.util.Arrays;
 
 /**
- * Sub-command ({@code /hs setdescription}) that sets the description of the current region.
+ * Sub-command ({@code /hs setdescription}) that sets the description of the current land.
  */
 public final class SetDescriptionSubCmd extends SubCommandBuilder {
 
     /* Creates the set description subcommand. */
     public SetDescriptionSubCmd() {
         super("setdescription");
-        setRegionPermission("homestead.actions.regions.update.description");
+        setLandPermission("homestead.actions.lands.update.description");
         setUsage("/hs setdescription [description]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -40,9 +40,9 @@ public final class SetDescriptionSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.setdescription.0");
             return true;
         }
@@ -52,23 +52,23 @@ public final class SetDescriptionSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_DESCRIPTION_CHANGE)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_DESCRIPTION_CHANGE)) {
             Cooldown.sendCooldownMessage(player);
             return true;
         }
 
         String description = String.join(" ", Arrays.asList(args));
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.SET_DESCRIPTION, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_DESCRIPTION, true)) {
             return true;
         }
 
-        if (!StringUtils.isValidRegionDescription(description)) {
+        if (!StringUtils.isValidLandDescription(description)) {
             Messages.send(player, "commands.setdescription.3");
             return true;
         }
 
-        final String oldDescription = region.getDescription();
+        final String oldDescription = land.getDescription();
 
         if (oldDescription != null && oldDescription.equals(description)) {
             Messages.send(player, "commands.setdescription.4");
@@ -80,15 +80,15 @@ public final class SetDescriptionSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_DESCRIPTION_CHANGE);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_DESCRIPTION_CHANGE);
 
-        region.setDescription(description);
+        land.setDescription(description);
 
-        LogManager.addLog(region, player, LogManager.PredefinedLog.UPDATE_REGION_DESCRIPTION, description);
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_DESCRIPTION, description);
 
         Messages.send(player, "commands.setdescription.6");
 
-        Homestead.callEvent(new RegionDescriptionUpdateEvent(region,
+        Homestead.callEvent(new LandDescriptionUpdateEvent(land,
                 oldDescription == null ? Formatter.getNone() : oldDescription, description));
 
         return true;

@@ -12,13 +12,13 @@
 # maximum value.
 # Example: Your server has these groups: default, builder, donor, staff, mod, admin, owner
 # If you remove extra groups that were defined by Homestead (e.g. vip, mvp) that don't exist in your permissions plugin,
-# they will re-appear on every restart. The solution is to set their limits to 0 (for regions, chunks...) or to something big
+# they will re-appear on every restart. The solution is to set their limits to 0 (for lands, chunks...) or to something big
 # (for command cooldown) to 999999999. Since your server doesn't have those groups, they won't be used
 # by players and will not be detected by Homestead.
 # ---------- IMPORTANT NOTICE ----------
 
 # Limits System
-# Control how many regions/chunks/members each player can have
+# Control how many lands/chunks/members each player can have
 limits:
   # Limit Assignment Method
   # 'static': Everyone gets same limits (except operators). Simple, no permissions plugin needed.
@@ -29,41 +29,41 @@ limits:
   # Group-Based Limits (only used if method = 'groups')
   groups:
     default:
-      regions: 1 # 1 region
-      chunks-per-region: 4 # 4 chunks for each region they own
-      members-per-region: 2 # 2 trusted players for each region they own
-      subareas-per-region: 1 # 1 sub-area for each region they own
-      max-subarea-volume: 400 # 400 blocks³ volume for each sub-area part of all regions they own
+      lands: 1 # 1 land
+      chunks-per-land: 4 # 4 chunks for each land they own
+      members-per-land: 2 # 2 trusted players for each land they own
+      subsetareas-per-land: 1 # 1 subset-area for each land they own
+      max-subsetarea-volume: 400 # 400 blocks³ volume for each subset-area part of all lands they own
       max-bank-deposit: 100000000 # $100,000,000
-      max-force-loaded-chunks: 2 # 2 force loaded chunks for each region they own
-      commands-cooldown: 2 # 2 seconds cooldown (any region, homestead commands only)
+      max-force-loaded-chunks: 2 # 2 force loaded chunks for each land they own
+      commands-cooldown: 2 # 2 seconds cooldown (any land, homestead commands only)
 
     vip:
-      regions: 2
-      chunks-per-region: 6
-      members-per-region: 8
-      subareas-per-region: 3
-      max-subarea-volume: 800
+      lands: 2
+      chunks-per-land: 6
+      members-per-land: 8
+      subsetareas-per-land: 3
+      max-subsetarea-volume: 800
       max-bank-deposit: 100000000
       max-force-loaded-chunks: 4
       commands-cooldown: 1
 
     mvp:
-      regions: 3
-      chunks-per-region: 12
-      members-per-region: 16
-      subareas-per-region: 6
-      max-subarea-volume: 1600
+      lands: 3
+      chunks-per-land: 12
+      members-per-land: 16
+      subsetareas-per-land: 6
+      max-subsetarea-volume: 1600
       max-bank-deposit: 100000000
       max-force-loaded-chunks: 4
       commands-cooldown: 0
 
     admin:
-      regions: 10
-      chunks-per-region: 100
-      members-per-region: 50
-      subareas-per-region: 20
-      max-subarea-volume: 5000
+      lands: 10
+      chunks-per-land: 100
+      members-per-land: 50
+      subsetareas-per-land: 20
+      max-subsetarea-volume: 5000
       max-bank-deposit: 100000000
       max-force-loaded-chunks: 100
       commands-cooldown: 0
@@ -72,21 +72,21 @@ limits:
   # Simple two-tier system: non-operators and operators
   static:
     non-op:
-      regions: 1
-      chunks-per-region: 4
-      members-per-region: 2
-      subareas-per-region: 1
-      max-subarea-volume: 400
+      lands: 1
+      chunks-per-land: 4
+      members-per-land: 2
+      subsetareas-per-land: 1
+      max-subsetarea-volume: 400
       max-bank-deposit: 100000000
       max-force-loaded-chunks: 2
       commands-cooldown: 2
 
     op:
-      regions: 10
-      chunks-per-region: 100
-      members-per-region: 50
-      subareas-per-region: 20
-      max-subarea-volume: 5000
+      lands: 10
+      chunks-per-land: 100
+      members-per-land: 50
+      subsetareas-per-land: 20
+      max-subsetarea-volume: 5000
       max-bank-deposit: 100000000
       max-force-loaded-chunks: 100
       commands-cooldown: 0
@@ -103,41 +103,41 @@ limits:
   # Example: Go to your 'vip' group in LuckPerms, add the permission "homestead.group.vip", and apply changes.
   permissions:
     default:
-      regions: 1
-      chunks-per-region: 4
-      members-per-region: 2
-      subareas-per-region: 1
-      max-subarea-volume: 400
+      lands: 1
+      chunks-per-land: 4
+      members-per-land: 2
+      subsetareas-per-land: 1
+      max-subsetarea-volume: 400
       max-bank-deposit: 100000000
       max-force-loaded-chunks: 2
       commands-cooldown: 2
 
     vip:
-      regions: 2
-      chunks-per-region: 6
-      members-per-region: 8
-      subareas-per-region: 3
-      max-subarea-volume: 800
+      lands: 2
+      chunks-per-land: 6
+      members-per-land: 8
+      subsetareas-per-land: 3
+      max-subsetarea-volume: 800
       max-bank-deposit: 100000000
       max-force-loaded-chunks: 4
       commands-cooldown: 1
 
     mvp:
-      regions: 3
-      chunks-per-region: 12
-      members-per-region: 16
-      subareas-per-region: 6
-      max-subarea-volume: 1600
+      lands: 3
+      chunks-per-land: 12
+      members-per-land: 16
+      subsetareas-per-land: 6
+      max-subsetarea-volume: 1600
       max-bank-deposit: 100000000
       max-force-loaded-chunks: 4
       commands-cooldown: 0
 
     admin:
-      regions: 10
-      chunks-per-region: 100
-      members-per-region: 50
-      subareas-per-region: 20
-      max-subarea-volume: 5000
+      lands: 10
+      chunks-per-land: 100
+      members-per-land: 50
+      subsetareas-per-land: 20
+      max-subsetarea-volume: 5000
       max-bank-deposit: 100000000
       max-force-loaded-chunks: 100
       commands-cooldown: 0
@@ -149,20 +149,20 @@ limits:
 player-limits:
   # Example: Custom limits for player 'TFA_Gaming' (me)
   # TFA_Gaming:
-  #   regions: 5
-  #   chunks-per-region: 25
-  #   members-per-region: 15
-  #   subareas-per-region: 10
-  #   max-subarea-volume: 2000
+  #   lands: 5
+  #   chunks-per-land: 25
+  #   members-per-land: 15
+  #   subsetareas-per-land: 10
+  #   max-subsetarea-volume: 2000
   #   max-bank-deposit: 100000000
   #   max-force-loaded-chunks: 100
   #   commands-cooldown: 0
   A_PLAYER_NAME_GOES_HERE_FOR_SPECIAL_LIMITS:
-    regions: 10
-    chunks-per-region: 100
-    members-per-region: 16
-    subareas-per-region: 10
-    max-subarea-volume: 1200
+    lands: 10
+    chunks-per-land: 100
+    members-per-land: 16
+    subsetareas-per-land: 10
+    max-subsetarea-volume: 1200
     max-bank-deposit: 100000000
     max-force-loaded-chunks: 100
     commands-cooldown: 0

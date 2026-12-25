@@ -1,12 +1,12 @@
 package me.tayebyassine.homestead.database.cache;
 
-import me.tayebyassine.homestead.database.models.LandArea;
+import me.tayebyassine.homestead.database.models.Area;
 
 /* Cache for claimed land areas. */
-public final class LandAreaCache extends AbstractCache<LandArea> {
+public final class AreaCache extends AbstractCache<Area> {
     /* Returns the ID. */
     @Override
-    protected long getId(LandArea model) {
+    protected long getId(Area model) {
         return model.getUniqueId();
     }
 }

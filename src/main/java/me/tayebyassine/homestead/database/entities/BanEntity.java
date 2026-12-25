@@ -4,10 +4,9 @@ import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
-/* Database entity for land bans. */
-@DatabaseTable(tableName = "land_bans")
-public final class LandBanEntity {
-
+/* Database entity for bans. */
+@DatabaseTable(tableName = "bans")
+public final class BanEntity {
     @DatabaseField(id = true, columnName = "id")
     public long id;
 
@@ -23,7 +22,7 @@ public final class LandBanEntity {
     @DatabaseField(columnName = "bannedAt")
     public long bannedAt;
 
-    /* Creates the land ban entity. */
-    public LandBanEntity() {
+    /* Creates the ban entity. */
+    public BanEntity() {
     }
 }

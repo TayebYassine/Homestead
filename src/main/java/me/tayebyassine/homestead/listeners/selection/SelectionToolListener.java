@@ -6,7 +6,7 @@ import me.tayebyassine.homestead.integrations.NexoMC;
 import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.minecraft.items.ItemUtility;
 import me.tayebyassine.homestead.util.minecraft.platform.PlatformBridge;
 import me.tayebyassine.homestead.util.minecraft.threads.TaskHandle;
@@ -28,7 +28,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Manages the region selection tool: left/right-clicking sets the first/second corner of a selection,
+ * Manages the land selection tool: left/right-clicking sets the first/second corner of a selection,
  * shows a particle outline, and cancels the session when the tool is swapped out.
  */
 public final class SelectionToolListener implements Listener {
@@ -40,7 +40,7 @@ public final class SelectionToolListener implements Listener {
     /**
      * Cancels the active selection session for the given player and stops the particle outline.
      *
-     * @param player the player
+     * @param player Player to check.
      */
     public static void cancelPlayerSession(Player player) {
         if (SESSIONS.containsKey(player.getUniqueId())) {
@@ -70,8 +70,8 @@ public final class SelectionToolListener implements Listener {
     /**
      * Returns the player's selection if both corners have been set, otherwise {@code null}.
      *
-     * @param player the player
-     * @return the player session
+     * @param player Target player.
+     * @return Player's selection if both corners have been set, otherwise {@code null}.
      */
     public static Selection getPlayerSession(Player player) {
         Selection selection = SESSIONS.get(player.getUniqueId());
@@ -83,9 +83,9 @@ public final class SelectionToolListener implements Listener {
 
     /* Returns the selection tool item. */
     public static ItemStack getSelectionToolItem() {
-        String itemName = Resources.<RegionsFile>get(ResourceType.Regions).getSelectionToolItemName();
-        List<String> itemLore = Resources.<RegionsFile>get(ResourceType.Regions).getSelectionToolItemLore();
-        String itemType = Resources.<RegionsFile>get(ResourceType.Regions).getSelectionToolItemType();
+        String itemName = Resources.<LandsFile>get(ResourceType.Lands).getSelectionToolItemName();
+        List<String> itemLore = Resources.<LandsFile>get(ResourceType.Lands).getSelectionToolItemLore();
+        String itemType = Resources.<LandsFile>get(ResourceType.Lands).getSelectionToolItemType();
 
 
         if (itemType.startsWith("NEXOMC-") || itemType.startsWith("NEXO-")) {
@@ -185,7 +185,7 @@ public final class SelectionToolListener implements Listener {
         cancelTask(player);
 
         TaskHandle task = Homestead.getInstance().runSyncTimerTask(
-                () -> PlatformBridge.get().sendActionBar(player, Resources.<RegionsFile>get(ResourceType.Regions).getSelectionToolMessage(path)), 20);
+                () -> PlatformBridge.get().sendActionBar(player, Resources.<LandsFile>get(ResourceType.Lands).getSelectionToolMessage(path)), 20);
 
         TASKS.put(player.getUniqueId(), task);
     }
@@ -197,7 +197,7 @@ public final class SelectionToolListener implements Listener {
     }
 
     /**
-     * Holds the two corners of a region selection.
+     * Holds the two corners of a land selection.
      */
     public static class Selection {
         private Block firstPosition;

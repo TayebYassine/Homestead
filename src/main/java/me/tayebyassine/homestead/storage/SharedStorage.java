@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Thread-safe, in-memory representation of a region's shared storage. Items are stored by slot index
+ * Thread-safe, in-memory representation of a land's shared storage. Items are stored by slot index
  * and serialized to a Base64-encoded string for persistence.
  */
 public final class SharedStorage {
@@ -26,8 +26,8 @@ public final class SharedStorage {
     /**
      * Creates a new storage with the given capacity.
      *
-     * @param landId the region id
-     * @param size the size
+     * @param landId ID of the land.
+     * @param size Storage size.
      */
     public SharedStorage(long landId, int size) {
         this.landId = landId;
@@ -40,9 +40,9 @@ public final class SharedStorage {
      * Deserialise a storage from its Base64-encoded representation.
      * Returns what could be read if the data is corrupt; see {@link #isComplete()}.
      *
-     * @param landId the region id
-     * @param data the data
-     * @return the result
+     * @param landId ID of the land.
+     * @param data Base64-encoded storage data.
+     * @return Storage from its Base64-encoded representation. Returns what could be read if the data is corrupt; see {@link #isComplete()}.
      */
     public static SharedStorage deserialize(long landId, String data) {
         SharedStorage storage = createEmpty(landId);
@@ -83,8 +83,8 @@ public final class SharedStorage {
     /**
      * Creates an empty storage with the default size of 54 slots.
      *
-     * @param landId the region id
-     * @return the result
+     * @param landId ID of the land.
+     * @return Empty storage with the default size of 54 slots.
      */
     public static SharedStorage createEmpty(long landId) {
         return new SharedStorage(landId, 54);
@@ -93,7 +93,7 @@ public final class SharedStorage {
     /**
      * Whether everything in the data could be read.
      *
-     * @return {@code false} if something is missing
+     * @return {@code false} if something is missing.
      */
     boolean isComplete() {
         return complete;
@@ -102,7 +102,7 @@ public final class SharedStorage {
     /**
      * Ends the storage: from now on nothing is put into it or taken out of it.
      *
-     * @return what it contained
+     * @return What it contained.
      */
     Map<Integer, ItemStack> close() {
         synchronized (lock) {
@@ -114,7 +114,7 @@ public final class SharedStorage {
     /**
      * Ends the storage if nothing is in it.
      *
-     * @return {@code false} if it contains something
+     * @return {@code false} if it contains something.
      */
     boolean closeIfEmpty() {
         synchronized (lock) {
@@ -128,9 +128,9 @@ public final class SharedStorage {
     /**
      * Take items out of a slot.
      *
-     * @param slot   the slot index
-     * @param amount the highest amount
-     * @return what was taken, or {@code null} if nothing was there
+     * @param slot Inventory slot index.
+     * @param amount Maximum number of items.
+     * @return What was taken, or {@code null} if nothing was there.
      */
     public ItemStack take(int slot, int amount) {
         synchronized (lock) {
@@ -152,8 +152,8 @@ public final class SharedStorage {
     /**
      * Take the smaller half of what is in a slot, or the only item.
      *
-     * @param slot the slot index
-     * @return what was taken, or {@code null} if nothing was there
+     * @param slot Inventory slot index.
+     * @return What was taken, or {@code null} if nothing was there.
      */
     public ItemStack takeHalf(int slot) {
         synchronized (lock) {
@@ -165,10 +165,10 @@ public final class SharedStorage {
     /**
      * Put items into a slot that is empty or contains the same item.
      *
-     * @param slot   the slot index
-     * @param item   the item
-     * @param amount the highest amount
-     * @return how many of them are in the storage now
+     * @param slot Inventory slot index.
+     * @param item Item to place.
+     * @param amount Maximum number of items.
+     * @return How many of them are in the storage now.
      */
     public int put(int slot, ItemStack item, int amount) {
         synchronized (lock) {
@@ -191,10 +191,10 @@ public final class SharedStorage {
     /**
      * Replace what is in a slot, if it is still what the caller saw there.
      *
-     * @param slot     the slot index
-     * @param expected what was seen, or {@code null} for nothing
-     * @param item     the new item, or {@code null} for nothing
-     * @return {@code false} if nothing was changed
+     * @param slot Inventory slot index.
+     * @param expected What was seen, or {@code null} for nothing.
+     * @param item New item, or {@code null} for nothing.
+     * @return {@code false} if nothing was changed.
      */
     public boolean swap(int slot, ItemStack expected, ItemStack item) {
         synchronized (lock) {
@@ -212,7 +212,7 @@ public final class SharedStorage {
     /**
      * Serialize the storage to a Base64-encoded string for persistence.
      *
-     * @return the result
+     * @return Serialized Storage to a Base64-encoded string for persistence.
      */
     public String serialize() {
         synchronized (lock) {
@@ -236,9 +236,9 @@ public final class SharedStorage {
     }
 
     /**
-     * Returns the unique region ID that owns this storage.
+     * Returns the unique land ID that owns this storage.
      *
-     * @return the region id
+     * @return Unique land ID that owns this storage.
      */
     public long getLandId() {
         return landId;
@@ -247,7 +247,7 @@ public final class SharedStorage {
     /**
      * Returns the inventory size of this storage.
      *
-     * @return the size
+     * @return Inventory size of this storage.
      */
     public int getSize() {
         return size;
@@ -256,8 +256,8 @@ public final class SharedStorage {
     /**
      * Returns a clone of the item in the given slot.
      *
-     * @param slot the slot
-     * @return the item
+     * @param slot Inventory slot index.
+     * @return Clone of the item in the given slot.
      */
     public ItemStack getItem(int slot) {
         synchronized (lock) {
@@ -269,7 +269,7 @@ public final class SharedStorage {
     /**
      * Returns a snapshot of all items in this storage.
      *
-     * @return the all items
+     * @return Snapshot of all items in this storage.
      */
     public Map<Integer, ItemStack> getAllItems() {
         synchronized (lock) {
@@ -284,8 +284,8 @@ public final class SharedStorage {
     /**
      * Sets the item in the given slot, replacing any existing item.
      *
-     * @param slot the slot
-     * @param item the item
+     * @param slot Inventory slot index.
+     * @param item Item to place.
      */
     public void setItem(int slot, ItemStack item) {
         synchronized (lock) {
@@ -302,8 +302,8 @@ public final class SharedStorage {
     /**
      * Take (remove and return) the item in the given slot.
      *
-     * @param slot the slot
-     * @return the result
+     * @param slot Inventory slot index.
+     * @return Item that was taken, or {@code null} if the slot was empty.
      */
     public ItemStack takeItem(int slot) {
         synchronized (lock) {
@@ -315,8 +315,8 @@ public final class SharedStorage {
     /**
      * Place an item into the given slot, removing it if air or {@code null}.
      *
-     * @param slot the slot
-     * @param item the item
+     * @param slot Inventory slot index.
+     * @param item Item to place.
      */
     public void placeItem(int slot, ItemStack item) {
         synchronized (lock) {
@@ -333,9 +333,9 @@ public final class SharedStorage {
     /**
      * Atomically swap the item in the given slot with a new item.
      *
-     * @param slot the slot
-     * @param newItem the new item
-     * @return the result
+     * @param slot Inventory slot index.
+     * @param newItem New item.
+     * @return Item that was previously in the slot, or {@code null} if it was empty.
      */
     public ItemStack swapItem(int slot, ItemStack newItem) {
         synchronized (lock) {

@@ -13,30 +13,30 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/* Rewards for region levels. */
+/* Rewards for land levels. */
 public final class LevelRewards {
     /* Creates a new LevelRewards instance. */
     private LevelRewards() {
     }
 
     /* Returns the chunks by level. */
-    public static int getChunksByLevel(Land region) {
-        return getHighestLevelReward(region, "chunks");
+    public static int getChunksByLevel(Land land) {
+        return getHighestLevelReward(land, "chunks");
     }
 
     /* Returns the members by level. */
-    public static int getMembersByLevel(Land region) {
-        return getHighestLevelReward(region, "members");
+    public static int getMembersByLevel(Land land) {
+        return getHighestLevelReward(land, "members");
     }
 
-    /* Returns the sub areas by level. */
-    public static int getSubAreasByLevel(Land region) {
-        return getHighestLevelReward(region, "subset_areas");
+    /* Returns the subset areas by level. */
+    public static int getSubsetAreasByLevel(Land land) {
+        return getHighestLevelReward(land, "subset_areas");
     }
 
     /* Returns the upkeep reduction for the level. */
-    public static int getUpkeepReductionByLevel(Land region) {
-        int reduction = getHighestLevelReward(region, "upkeep-reduction");
+    public static int getUpkeepReductionByLevel(Land land) {
+        int reduction = getHighestLevelReward(land, "upkeep-reduction");
         return Math.min(reduction, 100);
     }
 
@@ -73,12 +73,12 @@ public final class LevelRewards {
     }
 
     /* Returns the highest level reward. */
-    private static int getHighestLevelReward(Land region, String rewardKey) {
+    private static int getHighestLevelReward(Land land, String rewardKey) {
         if (!Resources.<LevelsFile>get(ResourceType.Levels).isEnabled()) {
             return 0;
         }
 
-        Level level = LevelManager.getLevelByRegion(region.getUniqueId());
+        Level level = LevelManager.getLevelByLand(land.getUniqueId());
         if (level == null) {
             return 0;
         }

@@ -3,10 +3,10 @@ package me.tayebyassine.homestead.integrations.maps;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandChunk;
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Chunk;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
@@ -17,11 +17,12 @@ import org.bukkit.World;
 
 import java.util.List;
 import java.util.UUID;
+import org.jetbrains.annotations.Nullable;
 
 /* Base class for map plugin integrations. */
 public abstract class AbstractMapIntegration {
 
-    protected static final String LAYER_LABEL = "Homestead Regions";
+    protected static final String LAYER_LABEL = "Homestead Lands";
     protected static final String CONFIG_PATH = "dynamic-maps";
 
     protected final Homestead plugin;
@@ -37,13 +38,14 @@ public abstract class AbstractMapIntegration {
     /* Redraws the map markers. */
     public abstract void update();
 
-    /* Resolves the region world. */
-    protected World resolveRegionWorld(Land region) {
-        if (region.getLocation() != null && region.getLocation().getWorld() != null) {
-            return region.getLocation().getWorld();
+    /* Resolves the land world. */
+    @Nullable
+    protected World resolveLandWorld(Land land) {
+        if (land.getLocation() != null && land.getLocation().getWorld() != null) {
+            return land.getLocation().getWorld();
         }
 
-        for (LandChunk chunk : ChunkManager.getChunksOfRegion(region)) {
+        for (Chunk chunk : ChunkManager.getChunksOfLand(land)) {
             if (chunk == null) continue;
 
             World world = chunk.getWorld();
@@ -56,30 +58,30 @@ public abstract class AbstractMapIntegration {
     }
 
     /* Resolves the hover text. */
-    protected String resolveHoverText(Land region, boolean isOperator) {
-        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
+    protected String resolveHoverText(Land land, boolean isOperator) {
+        List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
 
-        List<LandMember> members = MemberManager.getMembersOfRegion(region);
-        List<String> regionMembers = members.stream().map(LandMember::getPlayerName).toList();
+        List<Member> members = MemberManager.getMembersOfLand(land);
+        List<String> landMembers = members.stream().map(Member::getPlayerName).toList();
 
         Placeholder placeholder = new Placeholder()
-                .add("{region}", region.getName())
-                .add("{region-owner}", region.getOwnerName())
-                .add("{region-owner-uuid}", region.getOwnerId().toString())
-                .add("{region-created-at}", ColorTranslator.preserve(Formatter.getDate(region.getCreatedAt())))
-                .add("{region-members}", ColorTranslator.preserve(members.isEmpty() ? Formatter.getNone() : String.join(", ", regionMembers)))
-                .add("{region-chunks}", chunks.size())
-                .add("{global-rank}", RegionManager.getGlobalRank(region.getUniqueId()))
-                .add("{region-description}", ColorTranslator.preserve(region.getDescription()))
-                .add("{region-size}", chunks.size() * 256);
+                .add("{land}", land.getName())
+                .add("{land-owner}", land.getOwnerName())
+                .add("{land-owner-uuid}", land.getOwnerId().toString())
+                .add("{land-created-at}", ColorTranslator.preserve(Formatter.getDate(land.getCreatedAt())))
+                .add("{land-members}", ColorTranslator.preserve(members.isEmpty() ? Formatter.getNone() : String.join(", ", landMembers)))
+                .add("{land-chunks}", chunks.size())
+                .add("{global-rank}", LandManager.getGlobalRank(land.getUniqueId()))
+                .add("{land-description}", ColorTranslator.preserve(land.getDescription()))
+                .add("{land-size}", chunks.size() * 256);
 
         String path = isOperator ? "chunks.operator-description" : "chunks.description";
         return Formatter.applyPlaceholders(String.join("<br>", getConfigStringList(path)), placeholder);
     }
 
     /* Resolves the plain label. */
-    protected String resolvePlainLabel(Land region) {
-        String label = region.getName() + " (#" + RegionManager.getGlobalRank(region.getUniqueId()) + ")";
+    protected String resolvePlainLabel(Land land) {
+        String label = land.getName() + " (#" + LandManager.getGlobalRank(land.getUniqueId()) + ")";
         return ColorTranslator.preserve(label)
                 .replaceAll("<[^>]*>", "")
                 .replaceAll("&lt;[^&]*&gt;", "")
@@ -87,16 +89,16 @@ public abstract class AbstractMapIntegration {
     }
 
     /* Resolves the chunk color. */
-    protected int resolveChunkColor(Land region, boolean isOperator) {
-        if (region.getMapColor() != 0) {
-            return region.getMapColor();
+    protected int resolveChunkColor(Land land, boolean isOperator) {
+        if (land.getMapColor() != 0) {
+            return land.getMapColor();
         }
         String path = isOperator ? "chunks.operator-color" : "chunks.color";
         return getConfigInt(path);
     }
 
     /* Checks whether the neighbor is claimed. */
-    protected boolean isNeighborClaimed(Land region, LandChunk chunk, GeoDirection direction) {
+    protected boolean isNeighborClaimed(Land land, Chunk chunk, GeoDirection direction) {
         int x = chunk.getX();
         int z = chunk.getZ();
         UUID worldId = chunk.getWorldId();
@@ -112,7 +114,7 @@ public abstract class AbstractMapIntegration {
         }
 
         final int nx = x, nz = z;
-        return ChunkManager.getChunksOfRegion(region).stream()
+        return ChunkManager.getChunksOfLand(land).stream()
                 .anyMatch(c -> c.getWorldId().equals(worldId) && c.getX() == nx && c.getZ() == nz);
     }
 

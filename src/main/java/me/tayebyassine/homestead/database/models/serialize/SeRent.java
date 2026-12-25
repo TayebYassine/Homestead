@@ -3,7 +3,7 @@ package me.tayebyassine.homestead.database.models.serialize;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,11 +11,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Serializable representation of rental data for a region or sub-area. Stores the renter, duration,
+ * Serializable representation of rental data for a land or subset area. Stores the renter, duration,
  * timestamps, security deposit, price, and optional notice-to-vacate.
  */
 public final class SeRent {
-
     private static final Homestead INSTANCE = Homestead.getInstance();
     private UUID renterId;
     private long duration;
@@ -26,27 +25,27 @@ public final class SeRent {
     private double price;
 
     /**
-     * Creates a default rent with values from the regions configuration.
+     * Creates a default rent with values from the lands configuration.
      */
     public SeRent() {
         this.renterId = null;
-        this.duration = Resources.<RegionsFile>get(ResourceType.Regions).getDefaultRentDays() * 24L * 60 * 60 * 1000;
+        this.duration = Resources.<LandsFile>get(ResourceType.Lands).getDefaultRentDays() * 24L * 60 * 60 * 1000;
         this.startedAt = 0L;
         this.untilAt = -1L;
         this.noticeToVacate = null;
-        this.securityDeposit = Resources.<RegionsFile>get(ResourceType.Regions).getDefaultSecurityDeposit();
-        this.price = Resources.<RegionsFile>get(ResourceType.Regions).getDefaultRentPrice();
+        this.securityDeposit = Resources.<LandsFile>get(ResourceType.Lands).getDefaultSecurityDeposit();
+        this.price = Resources.<LandsFile>get(ResourceType.Lands).getDefaultRentPrice();
     }
 
     /**
      * Creates a rent with the given parameters.
      *
-     * @param renterId the renter id
-     * @param duration the duration
-     * @param startedAt the started at
-     * @param untilAt the until at
-     * @param securityDeposit the security deposit
-     * @param price the price
+     * @param renterId UUID of the renter.
+     * @param duration Duration in milliseconds.
+     * @param startedAt Start timestamp in epoch milliseconds.
+     * @param untilAt Expiry timestamp in epoch milliseconds.
+     * @param securityDeposit Security deposit amount.
+     * @param price Rental price.
      */
     public SeRent(UUID renterId, long duration, long startedAt, long untilAt, double securityDeposit, double price) {
         this.renterId = renterId;
@@ -61,38 +60,24 @@ public final class SeRent {
     /**
      * Creates a rent with the given parameters from an offline player.
      *
-     * @param renter the renter
-     * @param duration the duration
-     * @param startedAt the started at
-     * @param untilAt the until at
-     * @param securityDeposit the security deposit
-     * @param price the price
-     * @throws IllegalArgumentException if a parameter is null
+     * @param renter Player who rents the land.
+     * @param duration Duration in milliseconds.
+     * @param startedAt Start timestamp in epoch milliseconds.
+     * @param untilAt Expiry timestamp in epoch milliseconds.
+     * @param securityDeposit Security deposit amount.
+     * @param price Rental price.
      */
     public SeRent(@NotNull OfflinePlayer renter, long duration, long startedAt, long untilAt, double securityDeposit, double price) {
-        this(checkParam(renter, "renter").getUniqueId(), duration, startedAt, untilAt, securityDeposit, price);
-    }
-
-    /* Checks that a value is not null and returns it. */
-    private static <T> T checkParam(T value, String name) {
-        if (value == null) {
-            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
-        }
-        return value;
+        this(renter.getUniqueId(), duration, startedAt, untilAt, securityDeposit, price);
     }
 
     /**
      * Deserialize a rent from its comma-separated string form.
      *
-     * @param serialized the serialized
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param serialized Serialized text.
+     * @return Rent from its comma-separated string form.
      */
     public static SeRent deserialize(@NotNull String serialized) {
-        if (serialized == null) {
-            throw new IllegalArgumentException("Parameter 'serialized' must not be null.");
-        }
-
         String[] split = serialized.split(",");
 
         try {
@@ -123,7 +108,7 @@ public final class SeRent {
     /**
      * Returns the renter's UUID.
      *
-     * @return the renter id
+     * @return Renter's UUID.
      */
     public UUID getRenterId() {
         return renterId;
@@ -132,7 +117,7 @@ public final class SeRent {
     /**
      * Sets the renter's UUID.
      *
-     * @param renterId the renter id
+     * @param renterId UUID of the renter.
      */
     public void setRenterId(UUID renterId) {
         this.renterId = renterId;
@@ -142,7 +127,7 @@ public final class SeRent {
      * Clears renter-specific fields while preserving owner configuration (price, duration, deposit); returns
      * the renter who was removed, or {@code null} if there was none.
      *
-     * @return the result
+     * @return Renter-specific fields while preserving owner configuration (price, duration, deposit); returns the renter who was removed, or {@code null} if there was none.
      */
     public synchronized UUID clearRenter() {
         UUID renter = renterId;
@@ -158,37 +143,27 @@ public final class SeRent {
     /**
      * Checks whether the given player is the current renter.
      *
-     * @param player the player
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player Player to check.
+     * @return Whether the given player is the current renter.
      */
     public boolean isRenterer(@NotNull OfflinePlayer player) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
         return isRenterer(player.getUniqueId());
     }
 
     /**
      * Checks whether the given UUID is the current renter.
      *
-     * @param renterId the renter id
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param renterId UUID of the renter.
+     * @return Whether the given UUID is the current renter.
      */
     public boolean isRenterer(@NotNull UUID renterId) {
-        if (renterId == null) {
-            throw new IllegalArgumentException("Parameter 'renterId' must not be null.");
-        }
-
         return this.renterId != null && this.renterId.equals(renterId);
     }
 
     /**
      * Returns the renter as an offline player.
      *
-     * @return the renter
+     * @return Renter as an offline player.
      */
     public @Nullable OfflinePlayer getRenter() {
         if (INSTANCE == null || renterId == null) return null;
@@ -199,7 +174,7 @@ public final class SeRent {
     /**
      * Returns the renter's display name safely.
      *
-     * @return the renter name
+     * @return Renter's display name safely.
      */
     public String getRenterName() {
         OfflinePlayer player = getRenter();
@@ -210,7 +185,7 @@ public final class SeRent {
     /**
      * Whether this rent currently has a renter.
      *
-     * @return the result
+     * @return Whether this rent currently has a renter.
      */
     public boolean hasRenter() {
         return renterId != null;
@@ -219,7 +194,7 @@ public final class SeRent {
     /**
      * Returns the rental duration in milliseconds.
      *
-     * @return the duration
+     * @return Rental duration in milliseconds.
      */
     public long getDuration() {
         return duration;
@@ -228,7 +203,7 @@ public final class SeRent {
     /**
      * Sets the rental duration in milliseconds.
      *
-     * @param duration the duration
+     * @param duration Duration in milliseconds.
      */
     public void setDuration(long duration) {
         this.duration = duration;
@@ -237,7 +212,7 @@ public final class SeRent {
     /**
      * Whether this is a permanent (non-expiring) rental.
      *
-     * @return the result
+     * @return Whether this is a permanent (non-expiring) rental.
      */
     public boolean isPermanent() {
         return duration == -1L;
@@ -246,7 +221,7 @@ public final class SeRent {
     /**
      * Returns the timestamp when the rental started.
      *
-     * @return the started at
+     * @return Timestamp when the rental started.
      */
     public long getStartedAt() {
         return startedAt;
@@ -255,7 +230,7 @@ public final class SeRent {
     /**
      * Sets the timestamp when the rental started.
      *
-     * @param startedAt the started at
+     * @param startedAt Start timestamp in epoch milliseconds.
      */
     public void setStartedAt(long startedAt) {
         this.startedAt = startedAt;
@@ -264,7 +239,7 @@ public final class SeRent {
     /**
      * Returns the timestamp when the rental ends.
      *
-     * @return the until at
+     * @return Timestamp when the rental ends.
      */
     public long getUntilAt() {
         return untilAt;
@@ -273,7 +248,7 @@ public final class SeRent {
     /**
      * Sets the timestamp when the rental ends.
      *
-     * @param untilAt the until at
+     * @param untilAt Expiry timestamp in epoch milliseconds.
      */
     public void setUntilAt(long untilAt) {
         this.untilAt = untilAt;
@@ -282,7 +257,7 @@ public final class SeRent {
     /**
      * Whether the rental has expired.
      *
-     * @return the result
+     * @return Whether the rental has expired.
      */
     public boolean isExpired() {
         if (untilAt == -1L) return false;
@@ -292,7 +267,7 @@ public final class SeRent {
     /**
      * Returns the notice-to-vacate, if any.
      *
-     * @return the notice to vacate
+     * @return Notice-to-vacate, if any.
      */
     public @Nullable SeNoticeToVacate getNoticeToVacate() {
         return noticeToVacate;
@@ -301,7 +276,7 @@ public final class SeRent {
     /**
      * Sets the notice-to-vacate.
      *
-     * @param noticeToVacate the notice to vacate
+     * @param noticeToVacate Notice to vacate the land.
      */
     public void setNoticeToVacate(@Nullable SeNoticeToVacate noticeToVacate) {
         this.noticeToVacate = noticeToVacate;
@@ -310,7 +285,7 @@ public final class SeRent {
     /**
      * Whether a notice-to-vacate has been issued.
      *
-     * @return the result
+     * @return Whether a notice-to-vacate has been issued.
      */
     public boolean hasNoticeToVacate() {
         return noticeToVacate != null;
@@ -319,7 +294,7 @@ public final class SeRent {
     /**
      * Returns the security deposit amount.
      *
-     * @return the security deposit
+     * @return Security deposit amount.
      */
     public double getSecurityDeposit() {
         return securityDeposit;
@@ -328,7 +303,7 @@ public final class SeRent {
     /**
      * Sets the security deposit amount.
      *
-     * @param securityDeposit the security deposit
+     * @param securityDeposit Security deposit amount.
      */
     public void setSecurityDeposit(double securityDeposit) {
         this.securityDeposit = securityDeposit;
@@ -337,7 +312,7 @@ public final class SeRent {
     /**
      * Returns the rental price.
      *
-     * @return the price
+     * @return Rental price.
      */
     public double getPrice() {
         return price;
@@ -346,7 +321,7 @@ public final class SeRent {
     /**
      * Sets the rental price.
      *
-     * @param price the price
+     * @param price New rental price.
      */
     public void setPrice(double price) {
         this.price = price;
@@ -355,7 +330,7 @@ public final class SeRent {
     /**
      * Serialize the rent to a comma-separated string.
      *
-     * @return the result
+     * @return Serialized Rent to a comma-separated string.
      */
     public String serialize() {
         String noticeStr = noticeToVacate != null ? noticeToVacate.serialize() : "null";

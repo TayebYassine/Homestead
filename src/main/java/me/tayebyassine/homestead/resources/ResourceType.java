@@ -8,5 +8,5 @@ public enum ResourceType {
     Flags,
     Levels,
     Limits,
-    Regions
+    Lands
 }

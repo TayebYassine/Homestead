@@ -3,7 +3,7 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
-import me.tayebyassine.homestead.gui.menus.region.PlayerInfoMenu;
+import me.tayebyassine.homestead.gui.menus.land.PlayerInfoMenu;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -21,7 +21,7 @@ public final class PlayerInfoSubCmd extends SubCommandBuilder {
     /* Creates the player info subcommand. */
     public PlayerInfoSubCmd() {
         super("player");
-        setRegionPermission();
+        setLandPermission();
         setUsage("/hs player [player]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }

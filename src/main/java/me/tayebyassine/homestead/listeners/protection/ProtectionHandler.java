@@ -4,10 +4,10 @@ import io.papermc.paper.entity.Leashable;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WildernessFlags;
 import me.tayebyassine.homestead.flags.WorldFlag;
-import me.tayebyassine.homestead.listeners.util.RegionProtection;
+import me.tayebyassine.homestead.listeners.util.LandProtection;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.Chunk;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -17,9 +17,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Base class for region protection handlers providing shared permission checking and material
+ * Base class for land protection handlers providing shared permission checking and material
  * classification helpers.
  */
 public abstract class ProtectionHandler {
@@ -27,83 +28,84 @@ public abstract class ProtectionHandler {
     /**
      * Returns the claim a block stands in, by coordinates, without loading the chunk.
      *
-     * @return the claim, or {@code null} for unclaimed land
-     * @param block the block
+     * @return Claim a block stands in, by coordinates, without loading the chunk.
+     * @param block Target block.
      */
-    protected static LandChunk land(Block block) {
+    protected static Chunk land(Block block) {
         return ChunkManager.findChunk(block.getWorld().getUID(), block.getX() >> 4, block.getZ() >> 4);
     }
 
     /* Returns the claim at the location, without loading the chunk. */
-    protected static LandChunk land(Location location) {
+    protected static Chunk land(Location location) {
         return ChunkManager.findChunk(location.getWorld().getUID(),
                 location.getBlockX() >> 4, location.getBlockZ() >> 4);
     }
 
     /* Returns the claim at the block coordinates. */
-    protected static LandChunk land(World world, int x, int z) {
+    protected static Chunk land(World world, int x, int z) {
         return ChunkManager.findChunk(world.getUID(), x >> 4, z >> 4);
     }
 
     /**
-     * Two places are the same land when both are unclaimed, or when both belong to the same region
-     * or to regions of the same owner. A claim without a region is nobody's: never the same as anything.
+     * Two places are the same land when both are unclaimed, or when both belong to the same land
+     * or to lands of the same owner. A claim without a land is nobody's: never the same as anything.
      *
-     * @param a the a
-     * @param b the b
-     * @return the result
+     * @param a First value.
+     * @param b Second value.
+     * @return Whether both chunks belong to the same land.
      */
-    protected static boolean sameLand(LandChunk a, LandChunk b) {
+    protected static boolean sameLand(Chunk a, Chunk b) {
         if (a == null || b == null) return a == b;
 
-        Land regionA = a.getLand();
-        if (regionA == null) return false;
+        Land landA = a.getLand();
+        if (landA == null) return false;
         if (a.getLandId() == b.getLandId()) return true;
 
-        Land regionB = b.getLand();
-        return regionB != null && regionA.getOwnerId() != null
-                && regionA.getOwnerId().equals(regionB.getOwnerId());
+        Land landB = b.getLand();
+        return landB != null && landA.getOwnerId() != null
+                && landA.getOwnerId().equals(landB.getOwnerId());
     }
 
     /**
      * Returns whether something that starts in one land may change a block or an entity of another.
      *
-     * @param from the from
-     * @param to the to
-     * @param flag the flag
-     * @return the result
+     * @param from Origin chunk.
+     * @param to Destination chunk.
+     * @param flag Flag to check.
+     * @return Whether something that starts in one land may change a block or an entity of another.
      */
-    protected static boolean mayReach(LandChunk from, LandChunk to, WorldFlag flag) {
+    protected static boolean mayReach(Chunk from, Chunk to, WorldFlag flag) {
         if (to == null) return true;
 
-        Land region = to.getLand();
-        if (region == null) return false;
+        Land land = to.getLand();
+        if (land == null) return false;
 
-        return sameLand(from, to) || region.isWorldFlagSet(flag);
+
+        return sameLand(from, to) || land.isWorldFlagSet(flag);
     }
 
     /**
-     * Takes every claimed block out of an explosion that started in another land, or whose region refuses it.
+     * Takes every claimed block out of an explosion that started in another land, or whose land refuses it.
      *
-     * @param blocks the blocks
-     * @param source the source
-     * @param flag the flag
+     * @param blocks Blocks to process.
+     * @param source Source chunk.
+     * @param flag Flag to use.
      */
-    protected static void keepClaimedBlocks(List<Block> blocks, LandChunk source, WorldFlag flag) {
+    protected static void keepClaimedBlocks(List<Block> blocks, Chunk source, WorldFlag flag) {
         blocks.removeIf(block -> {
-            LandChunk land = land(block);
+            Chunk land = land(block);
             if (land == null) return false;
 
-            Land region = land.getLand();
-            return region == null || !region.isWorldFlagSet(flag) || !sameLand(source, land);
+            Land chunkLand = land.getLand();
+            return chunkLand == null || !chunkLand.isWorldFlagSet(flag) || !sameLand(source, land);
         });
     }
 
     /**
      * Returns the player who shot a projectile, or {@code null}.
      *
-     * @param entity the entity
-     * @return the result
+     * @param entity Target entity.
+     * @return Player who shot a projectile, or {@code null}.
      */
     protected static Player shooter(Entity entity) {
         return entity instanceof Projectile projectile && projectile.getShooter() instanceof Player player
@@ -113,9 +115,10 @@ public abstract class ProtectionHandler {
     /**
      * Returns the player who rides an entity, also on top of another passenger, or {@code null}.
      *
-     * @param vehicle the vehicle
-     * @return the result
+     * @param vehicle Vehicle involved in the event.
+     * @return Player who rides an entity, also on top of another passenger, or {@code null}.
      */
+    @Nullable
     protected static Player rider(Entity vehicle) {
         for (Entity passenger : vehicle.getPassengers()) {
             Player player = passenger instanceof Player riding ? riding : rider(passenger);
@@ -129,8 +132,8 @@ public abstract class ProtectionHandler {
     /**
      * Returns the player who holds the lead of an entity, or {@code null}.
      *
-     * @param entity the entity
-     * @return the result
+     * @param entity Target entity.
+     * @return Player who holds the lead of an entity, or {@code null}.
      */
     protected static Player leashHolder(Entity entity) {
         Entity holder = null;
@@ -148,8 +151,8 @@ public abstract class ProtectionHandler {
     /**
      * Returns the player who made an entity be where it is: who shot, rides, leads or threw it, or {@code null}.
      *
-     * @param entity the entity
-     * @return the result
+     * @param entity Target entity.
+     * @return Player who made an entity be where it is: who shot, rides, leads or threw it, or {@code null}.
      */
     protected static Player playerBehind(Entity entity) {
         Player player = shooter(entity);
@@ -162,22 +165,22 @@ public abstract class ProtectionHandler {
     }
 
     /* Checks the player flag. */
-    protected void checkPlayerFlag(Player player, Chunk chunk, Location location, PlayerFlag flag, Runnable deny) {
+    protected void checkPlayerFlag(Player player, org.bukkit.Chunk chunk, Location location, PlayerFlag flag, Runnable deny) {
         if (!ChunkManager.isChunkClaimed(chunk)
                 && !WildernessFlags.isPlayerFlagAllowed(chunk.getWorld(), flag)) {
             deny.run();
             return;
         }
 
-        RegionProtection.hasPermission(player, chunk, location, flag, null, deny);
+        LandProtection.hasPermission(player, chunk, location, flag, null, deny);
     }
 
     /* Checks the world flag. */
-    protected void checkWorldFlag(Chunk chunk, WorldFlag flag, Runnable deny) {
+    protected void checkWorldFlag(org.bukkit.Chunk chunk, WorldFlag flag, Runnable deny) {
         if (ChunkManager.isChunkClaimed(chunk)) {
-            Land region = ChunkManager.getRegionOwnsTheChunk(chunk);
+            Land land = ChunkManager.getLandOwnsTheChunk(chunk);
 
-            if ((region == null || !region.isWorldFlagSet(flag))) {
+            if ((land == null || !land.isWorldFlagSet(flag))) {
                 deny.run();
             }
         } else {
@@ -190,10 +193,10 @@ public abstract class ProtectionHandler {
     /**
      * Like {@link #checkPlayerFlag}, but leaves unclaimed land alone.
      *
-     * @param player the player
-     * @param location the location
-     * @param flag the flag
-     * @param deny the deny
+     * @param player Player to check.
+     * @param location Target location.
+     * @param flag Flag to check.
+     * @param deny {@code true} to deny the action.
      */
     protected void checkClaimedPlayerFlag(Player player, Location location, PlayerFlag flag, Runnable deny) {
         if (land(location) != null) {
@@ -204,12 +207,12 @@ public abstract class ProtectionHandler {
     /**
      * Like {@link #checkWorldFlag}, but leaves unclaimed land alone.
      *
-     * @param location the location
-     * @param flag the flag
-     * @param deny the deny
+     * @param location Target location.
+     * @param flag Flag to check.
+     * @param deny {@code true} to deny the action.
      */
     protected void checkClaimedWorldFlag(Location location, WorldFlag flag, Runnable deny) {
-        LandChunk land = land(location);
+        Chunk land = land(location);
 
         if (land != null && (land.getLand() == null || !land.getLand().isWorldFlagSet(flag))) {
             deny.run();
@@ -219,9 +222,9 @@ public abstract class ProtectionHandler {
     /**
      * Checks a double chest also by its other half, which may stand in another land.
      *
-     * @param player the player
-     * @param block the block
-     * @param deny the deny
+     * @param player Player to check.
+     * @param block Target block.
+     * @param deny {@code true} to deny the action.
      */
     protected void checkOtherHalf(Player player, Block block, Runnable deny) {
         if (block.getBlockData() instanceof Chest chest && chest.getType() != Chest.Type.SINGLE) {
@@ -238,9 +241,9 @@ public abstract class ProtectionHandler {
      * Checks in claims whether a player may damage an entity of any kind. Hanging entities and vehicles have
      * their own events; projectiles and interaction entities have nothing to lose.
      *
-     * @param player the player
-     * @param entity the entity
-     * @param cancel the cancel
+     * @param player Player to check.
+     * @param entity Target entity.
+     * @param cancel Callback to run when the action is cancelled.
      */
     protected void checkClaimedDamage(Player player, Entity entity, Runnable cancel) {
         PlayerFlag flag = flagToHurt(entity);
@@ -251,8 +254,8 @@ public abstract class ProtectionHandler {
     /**
      * Entities that are also judged in unclaimed land.
      *
-     * @param entity the entity
-     * @return the result
+     * @param entity Target entity.
+     * @return Whether the entity is also judged in unclaimed land.
      */
     protected boolean isCommonVictim(Entity entity) {
         return entity instanceof Player || entity instanceof Mob || entity instanceof ArmorStand || isCushion(entity);
@@ -273,9 +276,9 @@ public abstract class ProtectionHandler {
     /**
      * Returns whether a player may hurt an entity where it stands. In claims only.
      *
-     * @param player the player
-     * @param entity the entity
-     * @return the result
+     * @param player Target player.
+     * @param entity Target entity.
+     * @return Whether a player may hurt an entity where it stands. In claims only.
      */
     protected boolean mayHurt(Player player, Entity entity) {
         boolean[] may = {true};

@@ -55,7 +55,7 @@ class RuleTest extends LandFixture {
         assertFalse(Rule.same(this, NEIGHBOUR, OWN));
         assertFalse(Rule.same(this, FREE, OWN));
         assertFalse(Rule.same(this, OWN, FREE));
-        assertFalse(Rule.same(this, LOST, LOST), "a claim without a region is nobody's");
+        assertFalse(Rule.same(this, LOST, LOST), "a claim without a land is nobody's");
         assertFalse(Rule.same(this, LOST, OWN));
         assertFalse(Rule.same(this, OWN, LOST));
         assertFalse(Rule.same(this, LOST, FREE));
@@ -67,19 +67,19 @@ class RuleTest extends LandFixture {
         assertTrue(Rule.reach(this, OWN, OWN));
         assertTrue(Rule.reach(this, OWN, SECOND), "same owner");
         for (int from : new int[]{OWN, NEIGHBOUR, LOST, FREE}) assertTrue(Rule.reach(this, from, FREE2), "to unclaimed");
-        for (int from : new int[]{OWN, NEIGHBOUR, LOST, FREE}) assertFalse(Rule.reach(this, from, LOST), "to a claim without a region");
+        for (int from : new int[]{OWN, NEIGHBOUR, LOST, FREE}) assertFalse(Rule.reach(this, from, LOST), "to a claim without a land");
         for (int from : new int[]{NEIGHBOUR, LOST, FREE}) {
             assertFalse(Rule.reach(this, from, OWN), "flag off");
-            allow(region, WorldFlag.WILDERNESS_PISTONS);
+            allow(land, WorldFlag.WILDERNESS_PISTONS);
             assertTrue(Rule.reach(this, from, OWN), "flag on");
-            allow(region);
+            allow(land);
         }
     }
 
     @Test
     void explosions() {
         assertFalse(Rule.explode(this, OWN, OWN), "flag off");
-        allow(region, WorldFlag.EXPLOSION_DAMAGE);
+        allow(land, WorldFlag.EXPLOSION_DAMAGE);
         allow(second, WorldFlag.EXPLOSION_DAMAGE);
         assertTrue(Rule.explode(this, OWN, OWN));
         assertTrue(Rule.explode(this, SECOND, OWN), "same owner");
@@ -104,7 +104,7 @@ class RuleTest extends LandFixture {
         assertFalse(rule.player(this, stranger, LOST));
         assertFalse(rule.world(this, OWN));
         assertFalse(rule.world(this, LOST));
-        allow(region, WorldFlag.ENTITY_GRIEFING);
+        allow(land, WorldFlag.ENTITY_GRIEFING);
         assertTrue(rule.world(this, OWN));
     }
 }

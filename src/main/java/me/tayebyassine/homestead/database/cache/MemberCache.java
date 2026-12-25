@@ -1,6 +1,8 @@
 package me.tayebyassine.homestead.database.cache;
 
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Member;
+import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,26 +14,25 @@ import java.util.concurrent.ConcurrentHashMap;
  * Members by identifier, with an index by land. The index may hold more than the cache while a
  * member is added, moved or removed, so every lookup also checks the member itself.
  */
-public final class LandMemberCache extends AbstractCache<LandMember> {
-
-    private final ConcurrentHashMap<Long, Map<Long, LandMember>> lands = new ConcurrentHashMap<>();
+public final class MemberCache extends AbstractCache<Member> {
+    private final ConcurrentHashMap<Long, Map<Long, Member>> cache = new ConcurrentHashMap<>();
 
     /* Returns the ID. */
     @Override
-    protected long getId(LandMember model) {
+    protected long getId(Member model) {
         return model.getUniqueId();
     }
 
     /**
      * Get the members of a land, without scanning the members of the others.
      *
-     * @param landId the land ID
-     * @return a new list of its members
+     * @param landId ID of the land.
+     * @return A new list of its members.
      */
-    public List<LandMember> getByLand(long landId) {
-        List<LandMember> members = new ArrayList<>();
+    public List<Member> getByLand(long landId) {
+        List<Member> members = new ArrayList<>();
 
-        for (LandMember member : lands.getOrDefault(landId, Map.of()).values()) {
+        for (Member member : cache.getOrDefault(landId, Map.of()).values()) {
             if (isIn(member, landId)) {
                 members.add(member);
             }
@@ -43,12 +44,12 @@ public final class LandMemberCache extends AbstractCache<LandMember> {
     /**
      * Check whether a player is a member of a land.
      *
-     * @param landId the land ID
-     * @param playerId the player UUID
-     * @return {@code true} if the player is a member
+     * @param landId ID of the land.
+     * @param playerId UUID of the player.
+     * @return {@code true} if the player is a member.
      */
     public boolean isMember(long landId, UUID playerId) {
-        for (LandMember member : lands.getOrDefault(landId, Map.of()).values()) {
+        for (Member member : cache.getOrDefault(landId, Map.of()).values()) {
             if (member.getPlayerId().equals(playerId) && isIn(member, landId)) {
                 return true;
             }
@@ -58,25 +59,25 @@ public final class LandMemberCache extends AbstractCache<LandMember> {
     }
 
     /* Checks whether the member is in the land. */
-    private boolean isIn(LandMember member, long landId) {
+    private boolean isIn(Member member, long landId) {
         return member.getLandId() == landId && get(member.getUniqueId()) == member;
     }
 
     /**
      * List a member under a land, if the member is cached.
      *
-     * @param member   the member
-     * @param landId the land ID
+     * @param member Target member.
+     * @param landId ID of the land.
      */
-    public void index(LandMember member, long landId) {
+    public void index(Member member, long landId) {
         if (get(member.getUniqueId()) == member) {
             addToIndex(member, landId);
         }
     }
 
     /* Adds the member to the index. */
-    private void addToIndex(LandMember member, long landId) {
-        lands.compute(landId, (id, members) -> {
+    private void addToIndex(Member member, long landId) {
+        cache.compute(landId, (id, members) -> {
             if (members == null) {
                 members = new ConcurrentHashMap<>();
             }
@@ -88,11 +89,11 @@ public final class LandMemberCache extends AbstractCache<LandMember> {
     /**
      * Take a member out of the list of a land it is no longer in.
      *
-     * @param member   the member
-     * @param landId the land ID
+     * @param member Target member.
+     * @param landId ID of the land.
      */
-    public void removeFromIndex(LandMember member, long landId) {
-        lands.computeIfPresent(landId, (id, members) -> {
+    public void removeFromIndex(Member member, long landId) {
+        cache.computeIfPresent(landId, (id, members) -> {
             if (!isIn(member, landId)) {
                 members.remove(member.getUniqueId(), member);
             }
@@ -102,10 +103,10 @@ public final class LandMemberCache extends AbstractCache<LandMember> {
 
     /* Stores the member. */
     @Override
-    public LandMember put(Long id, LandMember member) {
+    public Member put(@NonNull Long id, @NonNull Member member) {
         // Before, so that it is never missing; after, in case it was moved meanwhile.
         addToIndex(member, member.getLandId());
-        LandMember old = super.put(id, member);
+        Member old = super.put(id, member);
         addToIndex(member, member.getLandId());
 
         if (old != null && old != member) {
@@ -117,9 +118,9 @@ public final class LandMemberCache extends AbstractCache<LandMember> {
 
     /* Stores the member if absent. */
     @Override
-    public LandMember putIfAbsent(Long id, LandMember member) {
+    public Member putIfAbsent(@NotNull Long id, @NotNull Member member) {
         addToIndex(member, member.getLandId());
-        LandMember old = super.putIfAbsent(id, member);
+        Member old = super.putIfAbsent(id, member);
         addToIndex(member, member.getLandId());
 
         if (old != null && old != member) {
@@ -131,8 +132,8 @@ public final class LandMemberCache extends AbstractCache<LandMember> {
 
     /* Removes the member. */
     @Override
-    public LandMember remove(Object id) {
-        LandMember old = super.remove(id);
+    public Member remove(@NonNull Object id) {
+        Member old = super.remove(id);
 
         if (old != null) {
             removeFromIndex(old, old.getLandId());
@@ -145,7 +146,7 @@ public final class LandMemberCache extends AbstractCache<LandMember> {
     @Override
     public void clear() {
         // The index first: an entry too many is ignored, a missing one would hide a member added meanwhile.
-        lands.clear();
+        cache.clear();
         super.clear();
     }
 }

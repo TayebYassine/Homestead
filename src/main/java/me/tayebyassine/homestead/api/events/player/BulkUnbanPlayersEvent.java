@@ -5,19 +5,15 @@ import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Fired when all banned players are unbanned from a region at once.
+ * Fired when all banned players are unbanned from a land at once.
  */
 public class BulkUnbanPlayersEvent extends me.tayebyassine.homestead.api.events.APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Land region;
+    private final Land land;
 
     /* Creates the bulk unban players event. */
-    public BulkUnbanPlayersEvent(@NotNull Land region) {
-        if (region == null) {
-            throw new IllegalArgumentException("Parameter 'region' must not be null.");
-        }
-
-        this.region = region;
+    public BulkUnbanPlayersEvent(@NotNull Land land) {
+        this.land = land;
     }
 
     /* Returns the handler list of this event. */
@@ -25,9 +21,9 @@ public class BulkUnbanPlayersEvent extends me.tayebyassine.homestead.api.events.
         return HANDLERS;
     }
 
-    /* Returns the region. */
+    /* Returns the land. */
     public @NotNull Land getLand() {
-        return region;
+        return land;
     }
 
     /* Returns the event handlers. */

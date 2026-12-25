@@ -5,9 +5,9 @@ import me.tayebyassine.homestead.api.events.player.RevokePlayerInviteEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.InviteManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandInvite;
+import me.tayebyassine.homestead.database.models.Invite;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -16,15 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs deny}) that rejects a pending region invite.
+ * Sub-command ({@code /hs deny}) that rejects a pending land invite.
  */
 public final class DenyInviteSubCmd extends SubCommandBuilder {
 
     /* Creates the deny invite subcommand. */
     public DenyInviteSubCmd() {
         super("deny");
-        setRegionPermission();
-        setUsage("/hs deny [region]");
+        setLandPermission();
+        setUsage("/hs deny [land]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -41,23 +41,23 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = RegionManager.findRegion(args[0]);
+        Land land = LandManager.findLand(args[0]);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.deny.1");
             return true;
         }
 
-        if (!InviteManager.isInvited(region, player)) {
+        if (!InviteManager.isInvited(land, player)) {
             Messages.send(player, "commands.deny.2");
             return true;
         }
 
-        InviteManager.deleteInvitesOfPlayer(region, player);
+        InviteManager.deleteInvitesOfPlayer(land, player);
 
         Messages.send(player, "commands.deny.3");
 
-        Homestead.callEvent(new RevokePlayerInviteEvent(region, player));
+        Homestead.callEvent(new RevokePlayerInviteEvent(land, player));
 
         return true;
     }
@@ -74,7 +74,7 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
 
         if (args.length == 1) {
             suggestions.addAll(InviteManager.getInvitesOfPlayer(player).stream()
-                    .map(LandInvite::getLandName)
+                    .map(Invite::getLandName)
                     .toList());
         }
 

@@ -1,9 +1,8 @@
 package me.tayebyassine.homestead.util.minecraft.chunks;
 
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.database.models.serialize.SeBlock;
-import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -14,6 +13,7 @@ import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.jetbrains.annotations.Nullable;
 
 /* Helpers for chunks. */
 public final class ChunkUtility {
@@ -22,7 +22,7 @@ public final class ChunkUtility {
     }
 
     /* Returns the chunks in area. */
-    public static List<Chunk> getChunksInArea(SeBlock corner1, SeBlock corner2) {
+    public static List<org.bukkit.Chunk> getChunksInArea(SeBlock corner1, SeBlock corner2) {
         if (corner1 == null || corner2 == null) return new ArrayList<>();
         return getChunksInArea(corner1.toBukkit(), corner2.toBukkit());
     }
@@ -31,11 +31,11 @@ public final class ChunkUtility {
      * Returns the chunks between two blocks, row by row. The list holds no chunks and loads none:
      * each one is named when it is asked for.
      *
-     * @param corner1 the corner1
-     * @param corner2 the corner2
-     * @return the chunks in area
+     * @param corner1 First corner block.
+     * @param corner2 Second corner block.
+     * @return Chunks between two blocks, row by row. The list holds no chunks and loads none: each one is named when it is asked for.
      */
-    public static List<Chunk> getChunksInArea(Block corner1, Block corner2) {
+    public static List<org.bukkit.Chunk> getChunksInArea(Block corner1, Block corner2) {
         if (corner1 == null || corner2 == null) return new ArrayList<>();
 
         World world = corner1.getWorld();
@@ -48,7 +48,7 @@ public final class ChunkUtility {
         return new AbstractList<>() {
             /* Returns the value. */
             @Override
-            public Chunk get(int index) {
+            public org.bukkit.Chunk get(int index) {
                 return world.getChunkAt(minChunkX + index / depth, minChunkZ + index % depth, false);
             }
 
@@ -63,9 +63,9 @@ public final class ChunkUtility {
     /**
      * Returns how many chunks the area between two blocks touches.
      *
-     * @param corner1 the corner1
-     * @param corner2 the corner2
-     * @return the result
+     * @param corner1 First corner block.
+     * @param corner2 Second corner block.
+     * @return Number of chunks the area between two blocks touches.
      */
     public static long countChunksInArea(Block corner1, Block corner2) {
         long width = Math.abs((long) (corner1.getX() >> 4) - (corner2.getX() >> 4)) + 1;
@@ -75,11 +75,12 @@ public final class ChunkUtility {
     }
 
     /* Finds the nearby unclaimed chunk. */
-    public static Chunk findNearbyUnclaimedChunk(Location location, int maxRadius) {
+    @Nullable
+    public static org.bukkit.Chunk findNearbyUnclaimedChunk(Location location, int maxRadius) {
         World world = location.getWorld();
         if (world == null) return null;
         UUID worldId = world.getUID();
-        Chunk startChunk = location.getChunk();
+        org.bukkit.Chunk startChunk = location.getChunk();
         int startX = startChunk.getX();
         int startZ = startChunk.getZ();
 
@@ -99,23 +100,25 @@ public final class ChunkUtility {
     }
 
     /* Returns the identifier string. */
-    public static String getIdentifierString(Chunk chunk) {
+    public static String getIdentifierString(org.bukkit.Chunk chunk) {
         return String.format("%s,%s,%s", chunk.getWorld().getUID(), chunk.getX(), chunk.getZ());
     }
 
     /* Checks whether two chunks are the same. */
-    public static boolean areEqual(Chunk chunk1, Chunk chunk2) {
+    public static boolean areEqual(org.bukkit.Chunk chunk1, org.bukkit.Chunk chunk2) {
         return getIdentifierString(chunk1).equals(getIdentifierString(chunk2));
     }
+
 
     /**
      * Returns a safe teleport location inside the given chunk.
      *
-     * @param player the player
-     * @param chunk the chunk
-     * @return the location
+     * @param player Target player.
+     * @param chunk Target chunk.
+     * @return Safe teleport location inside the given chunk.
      */
-    public static Location getLocation(Player player, LandChunk chunk) {
+    @Nullable
+    public static Location getLocation(Player player, Chunk chunk) {
         if (chunk == null) return null;
         return getLocation(player, chunk.toBukkit());
     }
@@ -123,20 +126,22 @@ public final class ChunkUtility {
     /**
      * Returns a safe teleport location inside the given chunk without yaw and pitch angles.
      *
-     * @param chunk the chunk
-     * @return the location without yaw pitch
+     * @param chunk Target chunk.
+     * @return Safe teleport location inside the given chunk without yaw and pitch angles.
      */
-    public static Location getLocationWithoutYawPitch(LandChunk chunk) {
+    public static Location getLocationWithoutYawPitch(Chunk chunk) {
         return getLocationWithoutYawPitch(chunk.toBukkit());
     }
+
 
     /**
      * Returns a safe teleport location inside the given chunk without yaw and pitch angles.
      *
-     * @param chunk the chunk
-     * @return the location without yaw pitch
+     * @param chunk Target chunk.
+     * @return Safe teleport location inside the given chunk without yaw and pitch angles.
      */
-    public static Location getLocationWithoutYawPitch(Chunk chunk) {
+    @Nullable
+    public static Location getLocationWithoutYawPitch(org.bukkit.Chunk chunk) {
         if (chunk == null) return null;
 
         World world = chunk.getWorld();
@@ -160,11 +165,12 @@ public final class ChunkUtility {
     /**
      * Returns a safe teleport location inside the given chunk.
      *
-     * @param player the player
-     * @param chunk the chunk
-     * @return the location
+     * @param player Target player.
+     * @param chunk Target chunk.
+     * @return Safe teleport location inside the given chunk.
      */
-    public static Location getLocation(Player player, Chunk chunk) {
+    @Nullable
+    public static Location getLocation(Player player, org.bukkit.Chunk chunk) {
         if (chunk == null) return null;
 
         World world = chunk.getWorld();
@@ -192,11 +198,12 @@ public final class ChunkUtility {
     /**
      * Finds a safe standable location in the Nether near (x, z).
      *
-     * @param world the world
-     * @param x the x
-     * @param z the z
-     * @return the result
+     * @param world Target world.
+     * @param x X coordinate.
+     * @param z Z coordinate.
+     * @return Safe standable location in the Nether near (x, z), or {@code null} if none exists.
      */
+    @Nullable
     public static Location findSafeNetherLocation(World world, int x, int z) {
         int minY = 32;
         int maxY = 124;

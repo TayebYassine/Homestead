@@ -3,10 +3,9 @@ package me.tayebyassine.homestead.database.entities;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
-/* Database entity for land invites. */
-@DatabaseTable(tableName = "land_invites")
-public final class LandInviteEntity {
-
+/* Database entity for invites. */
+@DatabaseTable(tableName = "invites")
+public final class InviteEntity {
     @DatabaseField(id = true, columnName = "id")
     public long id;
 
@@ -19,7 +18,7 @@ public final class LandInviteEntity {
     @DatabaseField(columnName = "invitedAt")
     public long invitedAt;
 
-    /* Creates the land invite entity. */
-    public LandInviteEntity() {
+    /* Creates the invite entity. */
+    public InviteEntity() {
     }
 }

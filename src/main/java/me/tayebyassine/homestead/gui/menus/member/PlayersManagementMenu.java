@@ -2,11 +2,11 @@ package me.tayebyassine.homestead.gui.menus.member;
 
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
-import me.tayebyassine.homestead.gui.menus.region.SelectedRegionMainMenu;
+import me.tayebyassine.homestead.gui.menus.land.SelectedLandMainMenu;
 import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.InviteManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
@@ -17,69 +17,69 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import java.util.function.BiConsumer;
 
 /**
- * Player management hub for a region.
+ * Player management hub for a land.
  */
 public final class PlayersManagementMenu {
-    private static final String MENU_KEY = "region_players_management";
+    private static final String MENU_KEY = "land_players_management";
 
     /* Creates the players management menu. */
-    public PlayersManagementMenu(Player player, Land region) {
+    public PlayersManagementMenu(Player player, Land land) {
         Placeholder placeholder = new Placeholder()
-                .add("{region-members}", MemberManager.getMembersOfRegion(region).size())
-                .add("{region-members-max}", Limits.getRegionLimit(region, Limits.LimitType.MEMBERS_PER_REGION))
-                .add("{region-banned-players}", BanManager.getBansOfRegion(region).size())
-                .add("{region-invited-players}", InviteManager.getInvitesOfRegion(region).size());
+                .add("{land-members}", MemberManager.getMembersOfLand(land).size())
+                .add("{land-members-max}", Limits.getLandLimit(land, Limits.LimitType.MEMBERS_PER_LAND))
+                .add("{land-banned-players}", BanManager.getBansOfLand(land).size())
+                .add("{land-invited-players}", InviteManager.getInvitesOfLand(land).size());
 
         Menu.builder(MENU_KEY, 9 * 3)
-                .requires(() -> PlayerUtility.belongsToRegion(region, player))
-                .button(11, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleMembers(player, region))
-                .button(13, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleBanned(player, region))
-                .button(15, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleInvited(player, region))
-                .button(18, MenuButtons.getBackButton(), handleBack(player, region))
+                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .button(11, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleMembers(player, land))
+                .button(13, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleBanned(player, land))
+                .button(15, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleInvited(player, land))
+                .button(18, MenuButtons.getBackButton(), handleBack(player, land))
                 .fillEmptySlots()
                 .build()
                 .open(player);
     }
 
     /* Handles the members action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleMembers(Player player, Land region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleMembers(Player player, Land land) {
         return (_player, event) -> {
-            if (checkRegion(player, region) && event.isLeftClick()) {
-                new TrustedPlayersMenu(player, region);
+            if (checkLand(player, land) && event.isLeftClick()) {
+                new TrustedPlayersMenu(player, land);
             }
         };
     }
 
     /* Handles the banned action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleBanned(Player player, Land region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleBanned(Player player, Land land) {
         return (_player, event) -> {
-            if (checkRegion(player, region) && event.isLeftClick()) {
-                new BannedPlayersMenu(player, region);
+            if (checkLand(player, land) && event.isLeftClick()) {
+                new BannedPlayersMenu(player, land);
             }
         };
     }
 
     /* Handles the invited action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleInvited(Player player, Land region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleInvited(Player player, Land land) {
         return (_player, event) -> {
-            if (checkRegion(player, region) && event.isLeftClick()) {
-                new InvitedPlayersMenu(player, region);
+            if (checkLand(player, land) && event.isLeftClick()) {
+                new InvitedPlayersMenu(player, land);
             }
         };
     }
 
     /* Returns to the previous menu. */
-    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Land region) {
+    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Land land) {
         return (_player, event) -> {
-            if (checkRegion(player, region) && event.isLeftClick()) {
-                new SelectedRegionMainMenu(player, region);
+            if (checkLand(player, land) && event.isLeftClick()) {
+                new SelectedLandMainMenu(player, land);
             }
         };
     }
 
-    /* Checks the region. */
-    private static boolean checkRegion(Player player, Land region) {
-        if (RegionManager.findRegion(region.getUniqueId()) == null) {
+    /* Checks the land. */
+    private static boolean checkLand(Player player, Land land) {
+        if (LandManager.findLand(land.getUniqueId()) == null) {
             player.closeInventory();
             return false;
         }

@@ -26,25 +26,25 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the chat prefix prepended to every plugin message.
      *
-     * @return the prefix
+     * @return Chat prefix prepended to every plugin message.
      */
     public String getPrefix() {
         return getString("prefix");
     }
 
     /**
-     * Returns the default region description used when creating a new region.
+     * Returns the default land description used when creating a new land.
      *
-     * @return the default region description
+     * @return Default land description used when creating a new land.
      */
-    public String getDefaultRegionDescription() {
-        return getString("common.default.region-description");
+    public String getDefaultLandDescription() {
+        return getString("common.default.land-description");
     }
 
     /**
      * Returns the default war description used when a war is declared.
      *
-     * @return the default war description
+     * @return Default war description used when a war is declared.
      */
     public String getDefaultWarDescription() {
         return getString("common.default.war-description");
@@ -53,7 +53,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the default ban reason shown when no reason is provided.
      *
-     * @return the default ban reason
+     * @return Default ban reason shown when no reason is provided.
      */
     public String getDefaultBanReason() {
         return getString("common.default.reason");
@@ -62,8 +62,8 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the list of messages broadcast when a war is declared.
      *
-     * @param type the type
-     * @return the war declaration messages
+     * @param type Message type.
+     * @return List of messages broadcast when a war is declared.
      */
     public List<String> getWarDeclarationMessages(War.WagerType type) {
         return switch (type) {
@@ -75,7 +75,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the star character used for level display.
      *
-     * @return the variable star
+     * @return Star character used for level display.
      */
     public String getVariableStar() {
         return getString("common.variables.star");
@@ -84,8 +84,8 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the star colour for a specific rating level.
      *
-     * @param rate the rate
-     * @return the variable star color
+     * @param rate Rating value.
+     * @return Star colour for a specific rating level.
      */
     public String getVariableStarColor(int rate) {
         return getString("common.variables.star-color." + rate);
@@ -94,7 +94,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the text shown when a value is not applicable.
      *
-     * @return the variable none
+     * @return Text shown when a value is not applicable.
      */
     public String getVariableNone() {
         return getString("common.variables.none");
@@ -103,7 +103,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the text shown when a value is not available.
      *
-     * @return the variable na
+     * @return Text shown when a value is not available.
      */
     public String getVariableNa() {
         return getString("common.variables.na");
@@ -112,7 +112,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the text shown for a permanent (non-expiring) duration.
      *
-     * @return the variable permanent
+     * @return Text shown for a permanent (non-expiring) duration.
      */
     public String getVariablePermanent() {
         return getString("common.variables.permanent");
@@ -121,7 +121,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the text shown for a "never" timestamp.
      *
-     * @return the variable never
+     * @return Text shown for a "never" timestamp.
      */
     public String getVariableNever() {
         return getString("common.variables.never");
@@ -130,7 +130,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Boolean display text for {@code true}.
      *
-     * @return the variable is true
+     * @return Variable is true.
      */
     public String getVariableIsTrue() {
         return getString("common.variables.isTrue");
@@ -139,7 +139,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Boolean display text for {@code false}.
      *
-     * @return the variable is false
+     * @return Variable is false.
      */
     public String getVariableIsFalse() {
         return getString("common.variables.isFalse");
@@ -148,7 +148,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Enabled-state display text.
      *
-     * @return the variable is enabled
+     * @return Variable is enabled.
      */
     public String getVariableIsEnabled() {
         return getString("common.variables.isEnabled");
@@ -157,7 +157,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Disabled-state display text.
      *
-     * @return the variable is disabled
+     * @return Variable is disabled.
      */
     public String getVariableIsDisabled() {
         return getString("common.variables.isDisabled");
@@ -166,7 +166,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Text shown when a flag is set.
      *
-     * @return the variable flag set
+     * @return Variable flag set.
      */
     public String getVariableFlagSet() {
         return getString("common.variables.flagSet");
@@ -175,7 +175,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Text shown when a flag is unset.
      *
-     * @return the variable flag unset
+     * @return Variable flag unset.
      */
     public String getVariableFlagUnset() {
         return getString("common.variables.flagUnset");
@@ -184,7 +184,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the text shown for a banned player status.
      *
-     * @return the variable banned
+     * @return Text shown for a banned player status.
      */
     public String getVariableBanned() {
         return getString("common.variables.banned");
@@ -193,7 +193,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the text shown for an online player status.
      *
-     * @return the variable online
+     * @return Text shown for an online player status.
      */
     public String getVariableOnline() {
         return getString("common.variables.online");
@@ -202,7 +202,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the text shown for an offline player status.
      *
-     * @return the variable offline
+     * @return Text shown for an offline player status.
      */
     public String getVariableOffline() {
         return getString("common.variables.offline");
@@ -211,8 +211,8 @@ public final class LanguageFile extends ResourceFile {
     /**
      * A common variable by its key name.
      *
-     * @param name the name
-     * @return the common variable
+     * @param name Name to look up.
+     * @return Common variable.
      */
     public String getCommonVariable(String name) {
         return getString("common.variables." + name);
@@ -221,7 +221,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the format string for displaying a {@link org.bukkit.Location}.
      *
-     * @return the formatter location
+     * @return Format string for displaying a {@link org.bukkit.Location}.
      */
     public String getFormatterLocation() {
         return getString("formatters.location");
@@ -230,7 +230,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the format string for displaying a {@link org.bukkit.Chunk}.
      *
-     * @return the formatter chunk
+     * @return Format string for displaying a {@link org.bukkit.Chunk}.
      */
     public String getFormatterChunk() {
         return getString("formatters.chunk");
@@ -239,7 +239,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the format string for displaying a currency balance.
      *
-     * @return the formatter balance
+     * @return Format string for displaying a currency balance.
      */
     public String getFormatterBalance() {
         return getString("formatters.balance");
@@ -248,7 +248,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the date / time pattern used by {@link java.text.SimpleDateFormat}.
      *
-     * @return the formatter date format
+     * @return Date / time pattern used by {@link java.text.SimpleDateFormat}.
      */
     public String getFormatterDateFormat() {
         return getString("formatters.date-format");
@@ -257,7 +257,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the format string for displaying a timestamp with "ago" suffix.
      *
-     * @return the formatter date
+     * @return Format string for displaying a timestamp with "ago" suffix.
      */
     public String getFormatterDate() {
         return getString("formatters.date");
@@ -266,7 +266,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the format string for displaying a human-readable duration.
      *
-     * @return the formatter duration
+     * @return Format string for displaying a human-readable duration.
      */
     public String getFormatterDuration() {
         return getString("formatters.duration");
@@ -275,7 +275,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the format string for GUI pagination titles.
      *
-     * @return the formatter gui pagination title
+     * @return Format string for GUI pagination titles.
      */
     public String getFormatterGuiPaginationTitle() {
         return getString("formatters.gui-pagination-title");
@@ -284,70 +284,70 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the format string for private / party chat messages.
      *
-     * @return the formatter private chat
+     * @return Format string for private / party chat messages.
      */
     public String getFormatterPrivateChat() {
         return getString("formatters.private-chat");
     }
 
     /**
-     * Returns the format string for a list of player regions.
+     * Returns the format string for a list of player lands.
      *
-     * @return the formatter player regions
+     * @return Format string for a list of player lands.
      */
-    public String getFormatterPlayerRegions() {
-        return getString("formatters.player-regions");
+    public String getFormatterPlayerLands() {
+        return getString("formatters.player-lands");
     }
 
     /**
-     * Returns the joining string between player region names.
+     * Returns the joining string between player land names.
      *
-     * @return the formatter player regions joining
+     * @return Joining string between player land names.
      */
-    public String getFormatterPlayerRegionsJoining() {
-        return getString("formatters.player-regions-joining");
+    public String getFormatterPlayerLandsJoining() {
+        return getString("formatters.player-lands-joining");
     }
 
     /**
-     * Returns the format string for a list of region members.
+     * Returns the format string for a list of land members.
      *
-     * @return the formatter region members
+     * @return Format string for a list of land members.
      */
-    public String getFormatterRegionMembers() {
-        return getString("formatters.region-members");
+    public String getFormatterLandMembers() {
+        return getString("formatters.land-members");
     }
 
     /**
-     * Returns the joining string between region member names.
+     * Returns the joining string between land member names.
      *
-     * @return the formatter region members joining
+     * @return Joining string between land member names.
      */
-    public String getFormatterRegionMembersJoining() {
-        return getString("formatters.region-members-joining");
+    public String getFormatterLandMembersJoining() {
+        return getString("formatters.land-members-joining");
     }
 
     /**
-     * Returns the format string for a list of war participant regions.
+     * Returns the format string for a list of war participant lands.
      *
-     * @return the formatter war regions
+     * @return Format string for a list of war participant lands.
      */
-    public String getFormatterWarRegions() {
-        return getString("formatters.war-regions");
+    public String getFormatterWarLands() {
+        return getString("formatters.war-lands");
     }
 
     /**
-     * Returns the joining string between war region names.
+     * Returns the joining string between war land names.
      *
-     * @return the formatter war regions joining
+     * @return Joining string between war land names.
      */
-    public String getFormatterWarRegionsJoining() {
-        return getString("formatters.war-regions-joining");
+    public String getFormatterWarLandsJoining() {
+        return getString("formatters.war-lands-joining");
     }
 
     /**
      * Returns the "ago" label for days.
      *
-     * @return the formatter ago days
+     * @return "Ago" label for days.
      */
     public String getFormatterAgoDays() {
         return getString("formatters.ago-days");
@@ -356,7 +356,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the "ago" label for hours.
      *
-     * @return the formatter ago hours
+     * @return "Ago" label for hours.
      */
     public String getFormatterAgoHours() {
         return getString("formatters.ago-hours");
@@ -365,7 +365,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the "ago" label for minutes.
      *
-     * @return the formatter ago minutes
+     * @return "Ago" label for minutes.
      */
     public String getFormatterAgoMinutes() {
         return getString("formatters.ago-minutes");
@@ -374,7 +374,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the "ago" label for seconds.
      *
-     * @return the formatter ago seconds
+     * @return "Ago" label for seconds.
      */
     public String getFormatterAgoSeconds() {
         return getString("formatters.ago-seconds");
@@ -383,7 +383,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * All keys registered under the help command descriptions section.
      *
-     * @return the help command description keys
+     * @return Help command description keys.
      */
     public List<String> getHelpCommandDescriptionKeys() {
         return getKeysUnderPath("command-descriptions");
@@ -392,8 +392,8 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the description text for a specific help command.
      *
-     * @param key the key
-     * @return the help command description
+     * @param key Configuration key.
+     * @return Description text for a specific help command.
      */
     public String getHelpCommandDescription(String key) {
         return getString("command-descriptions." + key);
@@ -402,7 +402,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the format for a single help page entry.
      *
-     * @return the help entry format
+     * @return Format for a single help page entry.
      */
     public String getHelpEntryFormat() {
         return getString("commands.help.entry-format");
@@ -411,7 +411,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the hover text for the "previous page" button.
      *
-     * @return the help prev hover
+     * @return Hover text for the "previous page" button.
      */
     public String getHelpPrevHover() {
         return getString("commands.help.prev-hover");
@@ -420,7 +420,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the label for the "previous page" button.
      *
-     * @return the help prev
+     * @return Label for the "previous page" button.
      */
     public String getHelpPrev() {
         return getString("commands.help.prev");
@@ -429,7 +429,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the label for a disabled "previous page" button.
      *
-     * @return the help prev disabled
+     * @return Label for a disabled "previous page" button.
      */
     public String getHelpPrevDisabled() {
         return getString("commands.help.prev-disabled");
@@ -438,7 +438,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the hover text for the "next page" button.
      *
-     * @return the help next hover
+     * @return Hover text for the "next page" button.
      */
     public String getHelpNextHover() {
         return getString("commands.help.next-hover");
@@ -447,7 +447,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the label for the "next page" button.
      *
-     * @return the help next
+     * @return Label for the "next page" button.
      */
     public String getHelpNext() {
         return getString("commands.help.next");
@@ -456,7 +456,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the label for a disabled "next page" button.
      *
-     * @return the help next disabled
+     * @return Label for a disabled "next page" button.
      */
     public String getHelpNextDisabled() {
         return getString("commands.help.next-disabled");
@@ -465,7 +465,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the footer text shown at the bottom of every help page.
      *
-     * @return the help footer
+     * @return Footer text shown at the bottom of every help page.
      */
     public String getHelpFooter() {
         return getString("commands.help.footer");
@@ -474,8 +474,8 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the title lines shown for a specific input prompt.
      *
-     * @param promptId the prompt id
-     * @return the input prompt title
+     * @param promptId Identifier of the input prompt.
+     * @return Title lines shown for a specific input prompt.
      */
     public List<String> getInputPromptTitle(String promptId) {
         return getStringList("input." + promptId + ".title");
@@ -484,8 +484,8 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the chat message for a specific input prompt.
      *
-     * @param promptId the prompt id
-     * @return the input prompt chat
+     * @param promptId Identifier of the input prompt.
+     * @return Chat message for a specific input prompt.
      */
     public String getInputPromptChat(String promptId) {
         return getString("input." + promptId + ".chat");
@@ -494,8 +494,8 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the action-bar message for a specific input prompt.
      *
-     * @param promptId the prompt id
-     * @return the input prompt actionbar
+     * @param promptId Identifier of the input prompt.
+     * @return Action-bar message for a specific input prompt.
      */
     public String getInputPromptActionbar(String promptId) {
         return getString("input." + promptId + ".actionbar");
@@ -504,8 +504,8 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the log message template for a specific log type.
      *
-     * @param logId the log id
-     * @return the log message
+     * @param logId ID of the log entry.
+     * @return Log message template for a specific log type.
      */
     public String getLogMessage(String logId) {
         return getString("logs." + logId);
@@ -514,7 +514,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the variable placeholder text for the log author.
      *
-     * @return the variable log author
+     * @return Variable placeholder text for the log author.
      */
     public String getVariableLogAuthor() {
         return getString("common.variables.log-author");
@@ -523,7 +523,7 @@ public final class LanguageFile extends ResourceFile {
     /**
      * Returns the variable text for the rent vacate notice period.
      *
-     * @return the variable rent vacate notice
+     * @return Variable text for the rent vacate notice period.
      */
     public String getVariableRentVacateNotice() {
         return getString("common.variables.rent-vacate-notice");

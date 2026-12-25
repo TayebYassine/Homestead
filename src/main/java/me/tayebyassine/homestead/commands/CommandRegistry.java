@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.commands.operator.ForceUnclaimCommand;
 import me.tayebyassine.homestead.commands.operator.HomesteadAdminCommand;
 import me.tayebyassine.homestead.commands.standard.ClaimCommand;
-import me.tayebyassine.homestead.commands.standard.RegionCommand;
+import me.tayebyassine.homestead.commands.standard.LandCommand;
 import me.tayebyassine.homestead.commands.standard.UnclaimCommand;
 import org.bukkit.command.PluginCommand;
 
@@ -21,7 +21,7 @@ public final class CommandRegistry {
      * Registers every top-level command of the plugin.
      */
     public static void registerAll() {
-        register(new RegionCommand());
+        register(new LandCommand());
         register(new ClaimCommand());
         register(new UnclaimCommand());
         register(new HomesteadAdminCommand());

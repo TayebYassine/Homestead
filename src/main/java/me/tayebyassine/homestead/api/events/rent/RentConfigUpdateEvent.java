@@ -14,30 +14,18 @@ import org.jetbrains.annotations.Nullable;
  */
 public class RentConfigUpdateEvent extends APIEvent {
     private static final HandlerList HANDLERS = new HandlerList();
-    private final Land region;
-    private final SubsetArea subArea;
+    private final Land land;
+    private final SubsetArea subsetArea;
     private final SeRent rent;
     private final String field;
     private final Object oldValue;
     private final Object newValue;
 
     /* Creates the rent config update event. */
-    public RentConfigUpdateEvent(@NotNull Land region, @Nullable SubsetArea subArea, @NotNull SeRent rent,
+    public RentConfigUpdateEvent(@NotNull Land land, @Nullable SubsetArea subsetArea, @NotNull SeRent rent,
                                  @NotNull String field, @Nullable Object oldValue, @Nullable Object newValue) {
-                                     if (region == null) {
-                                         throw new IllegalArgumentException("Parameter 'region' must not be null.");
-                                     }
-
-                                     if (rent == null) {
-                                         throw new IllegalArgumentException("Parameter 'rent' must not be null.");
-                                     }
-
-                                     if (field == null) {
-                                         throw new IllegalArgumentException("Parameter 'field' must not be null.");
-                                     }
-
-        this.region = region;
-        this.subArea = subArea;
+        this.land = land;
+        this.subsetArea = subsetArea;
         this.rent = rent;
         this.field = field;
         this.oldValue = oldValue;
@@ -49,14 +37,14 @@ public class RentConfigUpdateEvent extends APIEvent {
         return HANDLERS;
     }
 
-    /* Returns the region. */
+    /* Returns the land. */
     public @NotNull Land getLand() {
-        return region;
+        return land;
     }
 
-    /* Returns the sub area. */
+    /* Returns the subset area. */
     public @Nullable SubsetArea getSubsetArea() {
-        return subArea;
+        return subsetArea;
     }
 
     /* Returns the rent. */

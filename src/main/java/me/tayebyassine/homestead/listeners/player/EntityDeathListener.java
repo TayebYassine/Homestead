@@ -8,7 +8,7 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LevelsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.NumberUtils;
 import me.tayebyassine.homestead.util.java.Placeholder;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
@@ -27,7 +27,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Awards region XP when the region owner kills a rewarded entity inside their own claimed chunks
+ * Awards land XP when the land owner kills a rewarded entity inside their own claimed chunks
  * (or an Ender Dragon anywhere), subject to a configurable cooldown.
  */
 public final class EntityDeathListener implements Listener {
@@ -80,13 +80,13 @@ public final class EntityDeathListener implements Listener {
             return;
         }
 
-        Land region = TargetRegionSession.getLand(killer);
+        Land land = TargetLandSession.getLand(killer);
 
-        if (region == null || !region.isOwner(killer)) {
+        if (land == null || !land.isOwner(killer)) {
             return;
         }
 
-        if (!(entity instanceof EnderDragon) && !ChunkManager.isChunkClaimedByRegion(region, chunk)) {
+        if (!(entity instanceof EnderDragon) && !ChunkManager.isChunkClaimedByLand(land, chunk)) {
             return;
         }
 
@@ -94,10 +94,10 @@ public final class EntityDeathListener implements Listener {
             return;
         }
 
-        long amount = LevelManager.addRandomXp(region.getUniqueId(), xpRange[0], xpRange[1]);
+        long amount = LevelManager.addRandomXp(land.getUniqueId(), xpRange[0], xpRange[1]);
 
         Messages.send(killer, "common.level_entity_kill", new Placeholder()
-                .add("{region}", region.getName())
+                .add("{land}", land.getName())
                 .add("{entity}", getBeautifulName(entity))
                 .add("{xp}", NumberUtils.convertToBalance(amount))
         );

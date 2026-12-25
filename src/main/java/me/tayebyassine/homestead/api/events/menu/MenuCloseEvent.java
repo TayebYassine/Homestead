@@ -15,14 +15,6 @@ public class MenuCloseEvent extends APIEvent {
 
     /* Creates the menu close event. */
     public MenuCloseEvent(@NotNull Player player, @NotNull String menuKey) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
-        if (menuKey == null) {
-            throw new IllegalArgumentException("Parameter 'menuKey' must not be null.");
-        }
-
         this.player = player;
         this.menuKey = menuKey;
     }

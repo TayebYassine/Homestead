@@ -2,10 +2,10 @@ package me.tayebyassine.homestead.discord;
 
 import me.tayebyassine.homestead.api.events.APIEvent;
 import me.tayebyassine.homestead.api.events.communication.PlayerMailEvent;
-import me.tayebyassine.homestead.api.events.communication.RegionChatEvent;
-import me.tayebyassine.homestead.api.events.player.PlayerJoinRegionEvent;
-import me.tayebyassine.homestead.api.events.player.PlayerLeftRegionEvent;
-import me.tayebyassine.homestead.api.events.region.*;
+import me.tayebyassine.homestead.api.events.communication.LandChatEvent;
+import me.tayebyassine.homestead.api.events.player.PlayerJoinLandEvent;
+import me.tayebyassine.homestead.api.events.player.PlayerLeftLandEvent;
+import me.tayebyassine.homestead.api.events.land.*;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
@@ -90,74 +90,74 @@ public class DiscordWebhookClient {
     public void callEventDiscordWebhook(APIEvent event) {
         try {
             switch (event) {
-                case RegionCreateEvent e -> {
-                    if (getEventEnabled("region_create")) {
-                        Land region = e.getLand();
+                case LandCreateEvent e -> {
+                    if (getEventEnabled("land_create")) {
+                        Land land = e.getLand();
 
-                        sendContent(getEventMessage("region_create"), region.getName());
+                        sendContent(getEventMessage("land_create"), land.getName());
                     }
                 }
-                case RegionDeleteEvent e -> {
-                    if (getEventEnabled("region_delete")) {
-                        Land region = e.getLand();
+                case LandDeleteEvent e -> {
+                    if (getEventEnabled("land_delete")) {
+                        Land land = e.getLand();
 
-                        sendContent(getEventMessage("region_delete"), region.getName());
+                        sendContent(getEventMessage("land_delete"), land.getName());
                     }
                 }
-                case RegionNameUpdateEvent e -> {
-                    if (getEventEnabled("region_rename")) {
-                        sendContent(getEventMessage("region_rename"), e.getOldName(), e.getNewName());
+                case LandNameUpdateEvent e -> {
+                    if (getEventEnabled("land_rename")) {
+                        sendContent(getEventMessage("land_rename"), e.getOldName(), e.getNewName());
                     }
                 }
-                case RegionDisplaynameUpdateEvent e -> {
-                    if (getEventEnabled("region_displayname_update")) {
-                        sendContent(getEventMessage("region_displayname_update"), e.getOldDisplayname(), e.getNewDisplayname());
+                case LandDisplaynameUpdateEvent e -> {
+                    if (getEventEnabled("land_displayname_update")) {
+                        sendContent(getEventMessage("land_displayname_update"), e.getOldDisplayname(), e.getNewDisplayname());
                     }
                 }
-                case RegionDescriptionUpdateEvent e -> {
-                    if (getEventEnabled("region_description_update")) {
-                        sendContent(getEventMessage("region_description_update"), e.getOldDescription(), e.getNewDescription());
+                case LandDescriptionUpdateEvent e -> {
+                    if (getEventEnabled("land_description_update")) {
+                        sendContent(getEventMessage("land_description_update"), e.getOldDescription(), e.getNewDescription());
                     }
                 }
-                case RegionChatEvent e -> {
-                    if (getEventEnabled("region_private_chat")) {
-                        Land region = e.getLand();
+                case LandChatEvent e -> {
+                    if (getEventEnabled("land_private_chat")) {
+                        Land land = e.getLand();
                         OfflinePlayer player = e.getPlayer();
 
-                        sendContent(getEventMessage("region_private_chat"), player.getName(), player.getUniqueId(), region.getName(), e.getMessage());
+                        sendContent(getEventMessage("land_private_chat"), player.getName(), player.getUniqueId(), land.getName(), e.getMessage());
                     }
                 }
-                case RegionOwnerUpdateEvent e -> {
-                    if (getEventEnabled("region_owner_transfer")) {
-                        Land region = e.getLand();
+                case LandOwnerUpdateEvent e -> {
+                    if (getEventEnabled("land_owner_transfer")) {
+                        Land land = e.getLand();
                         OfflinePlayer oldOwner = e.getOldOwner();
                         OfflinePlayer newOwner = e.getNewOwner();
 
-                        sendContent(getEventMessage("region_owner_transfer"), oldOwner == null ? "?" : oldOwner.getName(), newOwner.getName(), region.getName());
+                        sendContent(getEventMessage("land_owner_transfer"), oldOwner == null ? "?" : oldOwner.getName(), newOwner.getName(), land.getName());
                     }
                 }
                 case PlayerMailEvent e -> {
                     if (getEventEnabled("player_send_mail")) {
-                        Land region = e.getLand();
+                        Land land = e.getLand();
                         OfflinePlayer player = e.getPlayer();
 
-                        sendContent(getEventMessage("player_send_mail"), player.getName(), player.getUniqueId(), region.getName(), e.getMessage());
+                        sendContent(getEventMessage("player_send_mail"), player.getName(), player.getUniqueId(), land.getName(), e.getMessage());
                     }
                 }
-                case PlayerJoinRegionEvent e -> {
-                    if (getEventEnabled("player_join_region")) {
-                        Land region = e.getLand();
+                case PlayerJoinLandEvent e -> {
+                    if (getEventEnabled("player_join_land")) {
+                        Land land = e.getLand();
                         OfflinePlayer player = e.getPlayer();
 
-                        sendContent(getEventMessage("player_join_region"), player.getName(), player.getUniqueId(), region.getName());
+                        sendContent(getEventMessage("player_join_land"), player.getName(), player.getUniqueId(), land.getName());
                     }
                 }
-                case PlayerLeftRegionEvent e -> {
-                    if (getEventEnabled("player_left_region")) {
-                        Land region = e.getLand();
+                case PlayerLeftLandEvent e -> {
+                    if (getEventEnabled("player_left_land")) {
+                        Land land = e.getLand();
                         OfflinePlayer player = e.getPlayer();
 
-                        sendContent(getEventMessage("player_left_region"), player.getName(), player.getUniqueId(), region.getName());
+                        sendContent(getEventMessage("player_left_land"), player.getName(), player.getUniqueId(), land.getName());
                     }
                 }
                 default -> { /* do nothing */ }

@@ -2,8 +2,9 @@ package me.tayebyassine.homestead.commands.operator.subcommands;
 
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.Chunk;
@@ -16,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Admin sub-command ({@code /hsadmin claim}) that claims a square area of chunks for any region,
+ * Admin sub-command ({@code /hsadmin claim}) that claims a square area of chunks for any land,
  * centered on the player's position or on given chunk coordinates.
  */
 public final class ClaimSubCmd extends SubCommandBuilder {
@@ -27,7 +28,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
     public ClaimSubCmd() {
         super("claim");
         setAdminPermission();
-        setUsage("/hsadmin claim [region] [location] [radius]");
+        setUsage("/hsadmin claim [land] [location] [radius]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -44,9 +45,9 @@ public final class ClaimSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = RegionManager.findRegion(args[0]);
+        Land land = LandManager.findLand(args[0]);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.op_claim.1");
             return true;
         }
@@ -124,16 +125,15 @@ public final class ClaimSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        ChunkManager.Error lastError = null;
+        ChunkException lastError = null;
         int claimedCount = 0;
 
         for (Chunk chunk : toClaim) {
-            ChunkManager.Error error = ChunkManager.claimChunk(region, chunk);
-
-            if (error != null) {
-                lastError = error;
-            } else {
+            try {
+                ChunkManager.claimChunk(land, chunk);
                 claimedCount++;
+            } catch (ChunkException e) {
+                lastError = e;
             }
         }
 
@@ -159,7 +159,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            suggestions.addAll(RegionManager.getRegionNames());
+            suggestions.addAll(LandManager.getLandNames());
         } else if (args.length == 2) {
             suggestions.add("here");
             suggestions.add(String.valueOf(player.getLocation().getChunk().getX()));

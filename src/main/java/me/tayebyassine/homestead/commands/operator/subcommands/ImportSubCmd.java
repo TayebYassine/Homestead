@@ -14,10 +14,11 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.database.Database;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.util.java.ListUtils;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import me.tayebyassine.homestead.util.minecraft.plugins.IntegrationUtility;
@@ -32,7 +33,7 @@ import org.bukkit.command.CommandSender;
 import java.util.*;
 
 /**
- * Admin sub-command ({@code /hsadmin import}) that imports regions and members from another
+ * Admin sub-command ({@code /hsadmin import}) that imports lands and members from another
  * land-claiming plugin.
  */
 public final class ImportSubCmd extends SubCommandBuilder {
@@ -88,11 +89,11 @@ public final class ImportSubCmd extends SubCommandBuilder {
                 continue;
             }
 
-            me.tayebyassine.homestead.database.models.Land region = RegionManager.createRegion(owner.getName(), owner);
+            me.tayebyassine.homestead.database.models.Land land = LandManager.createLand(owner.getName(), owner);
 
             for (Chunk chunk : claim.getChunks()) {
                 if (!ChunkManager.isChunkClaimed(chunk)) {
-                    ChunkManager.claimChunk(region.getUniqueId(), chunk);
+                    tryClaimChunk(land.getUniqueId(), chunk);
                 }
             }
 
@@ -103,12 +104,12 @@ public final class ImportSubCmd extends SubCommandBuilder {
 
                 ClaimPermission permission = claim.getPermission(player.getUniqueId().toString());
 
-                if (!MemberManager.isMemberOfRegion(region, player) && permission != null) {
-                    addMemberWithRegionFlags(player, region);
+                if (!MemberManager.isMemberOfLand(land, player) && permission != null) {
+                    addMemberWithLandFlags(player, land);
                 }
             }
 
-            logImportedRegion(region, owner.getName(), owner.getUniqueId());
+            logImportedLand(land, owner.getName(), owner.getUniqueId());
         }
 
         Logger.info("Done!");
@@ -128,12 +129,12 @@ public final class ImportSubCmd extends SubCommandBuilder {
         for (IOwnedLand chunk : chunks) {
             OfflinePlayer owner = Bukkit.getOfflinePlayer(chunk.getOwner());
 
-            me.tayebyassine.homestead.database.models.Land region = RegionManager.getRegionsOwnedByPlayer(owner).isEmpty()
-                    ? RegionManager.createRegion(owner.getName(), owner)
-                    : RegionManager.getRegionsOwnedByPlayer(owner).getFirst();
+            me.tayebyassine.homestead.database.models.Land land = LandManager.getLandsOwnedByPlayer(owner).isEmpty()
+                    ? LandManager.createLand(owner.getName(), owner)
+                    : LandManager.getLandsOwnedByPlayer(owner).getFirst();
 
             if (!ChunkManager.isChunkClaimed(chunk.getChunk())) {
-                ChunkManager.claimChunk(region.getUniqueId(), chunk.getChunk());
+                tryClaimChunk(land.getUniqueId(), chunk.getChunk());
             }
 
             for (UUID friendUuid : chunk.getFriends()) {
@@ -143,13 +144,13 @@ public final class ImportSubCmd extends SubCommandBuilder {
                     continue;
                 }
 
-                if (!MemberManager.isMemberOfRegion(region, friend)) {
-                    addMemberWithRegionFlags(friend, region);
+                if (!MemberManager.isMemberOfLand(land, friend)) {
+                    addMemberWithLandFlags(friend, land);
                 }
             }
 
-            if (RegionManager.getRegionsOwnedByPlayer(owner).size() == 1) {
-                logImportedRegion(region, owner.getName(), owner.getUniqueId());
+            if (LandManager.getLandsOwnedByPlayer(owner).size() == 1) {
+                logImportedLand(land, owner.getName(), owner.getUniqueId());
             }
         }
 
@@ -178,18 +179,18 @@ public final class ImportSubCmd extends SubCommandBuilder {
                 continue;
             }
 
-            me.tayebyassine.homestead.database.models.Land region = RegionManager.createRegion(offlinePlayer.getName(), offlinePlayer);
+            me.tayebyassine.homestead.database.models.Land land = LandManager.createLand(offlinePlayer.getName(), offlinePlayer);
 
             for (ChunkPos chunkPos : chunkPositions) {
                 Chunk chunk = ChunkManager.getFromLocation(Bukkit.getWorld(chunkPos.world()),
                         chunkPos.x(), chunkPos.z());
 
                 if (!ChunkManager.isChunkClaimed(chunk)) {
-                    ChunkManager.claimChunk(region.getUniqueId(), chunk);
+                    tryClaimChunk(land.getUniqueId(), chunk);
                 }
             }
 
-            logImportedRegion(region, offlinePlayer.getName(), offlinePlayer.getUniqueId());
+            logImportedLand(land, offlinePlayer.getName(), offlinePlayer.getUniqueId());
         }
 
         Logger.info("Done!");
@@ -212,14 +213,14 @@ public final class ImportSubCmd extends SubCommandBuilder {
                 continue;
             }
 
-            me.tayebyassine.homestead.database.models.Land region = RegionManager.createRegion(owner.getName(), owner);
+            me.tayebyassine.homestead.database.models.Land importedLand = LandManager.createLand(owner.getName(), owner);
 
             for (World world : Bukkit.getWorlds()) {
                 for (ChunkCoordinate chunkCoord : Objects.requireNonNull(land.getChunks(world))) {
                     Chunk chunk = ChunkManager.getFromLocation(world, chunkCoord.getX(), chunkCoord.getZ());
 
                     if (!ChunkManager.isChunkClaimed(chunk)) {
-                        ChunkManager.claimChunk(region.getUniqueId(), chunk);
+                        tryClaimChunk(importedLand.getUniqueId(), chunk);
                     }
                 }
             }
@@ -231,12 +232,12 @@ public final class ImportSubCmd extends SubCommandBuilder {
                     continue;
                 }
 
-                if (!MemberManager.isMemberOfRegion(region, trusted)) {
-                    addMemberWithRegionFlags(trusted, region);
+                if (!MemberManager.isMemberOfLand(importedLand, trusted)) {
+                    addMemberWithLandFlags(trusted, importedLand);
                 }
             }
 
-            logImportedRegion(region, owner.getName(), owner.getUniqueId());
+            logImportedLand(importedLand, owner.getName(), owner.getUniqueId());
         }
 
         Logger.info("Done!");
@@ -257,7 +258,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
                 continue;
             }
 
-            me.tayebyassine.homestead.database.models.Land region = RegionManager.createRegion(offlinePlayer.getName(), offlinePlayer);
+            me.tayebyassine.homestead.database.models.Land land = LandManager.createLand(offlinePlayer.getName(), offlinePlayer);
 
             for (World world : Bukkit.getWorlds()) {
                 net.william278.huskclaims.position.World huskWorld = api.getWorld(world.getName());
@@ -268,17 +269,25 @@ public final class ImportSubCmd extends SubCommandBuilder {
                         Chunk chunk = ChunkManager.getFromLocation(world, chunkPos[0], chunkPos[1]);
 
                         if (!ChunkManager.isChunkClaimed(chunk)) {
-                            ChunkManager.claimChunk(region.getUniqueId(), chunk);
+                            tryClaimChunk(land.getUniqueId(), chunk);
                         }
                     });
                 }));
 
-                logImportedRegion(region, offlinePlayer.getName(), offlinePlayer.getUniqueId());
+                logImportedLand(land, offlinePlayer.getName(), offlinePlayer.getUniqueId());
             }
         }
 
         Logger.info("Done!");
         ListUtils.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
+    }
+
+    /* Claims a chunk and ignores chunks that cannot be claimed. */
+    private static void tryClaimChunk(long landId, Chunk chunk) {
+        try {
+            ChunkManager.claimChunk(landId, chunk);
+        } catch (ChunkException ignored) {
+        }
     }
 
     /* Returns tab completion options. */
@@ -293,16 +302,16 @@ public final class ImportSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 
-    /* Adds the member with region flags. */
-    private void addMemberWithRegionFlags(OfflinePlayer player, me.tayebyassine.homestead.database.models.Land region) {
-        MemberManager.addMemberToRegion(player, region);
-        MemberManager.getMemberOfRegion(region, player).setPlayerFlags(region.getPlayerFlags());
+    /* Adds the member with land flags. */
+    private void addMemberWithLandFlags(OfflinePlayer player, me.tayebyassine.homestead.database.models.Land land) {
+        MemberManager.addMemberToLand(player, land);
+        MemberManager.getMemberOfLand(land, player).setPlayerFlags(land.getPlayerFlags());
     }
 
-    /* Logs one imported region. */
-    private void logImportedRegion(me.tayebyassine.homestead.database.models.Land region, String ownerName, UUID ownerId) {
-        Logger.info(String.format("Imported region: Name=%s, ID=%s, Owner=%s (%s)",
-                region.getName(), region.getUniqueId(), ownerName, ownerId));
+    /* Logs one imported land. */
+    private void logImportedLand(me.tayebyassine.homestead.database.models.Land land, String ownerName, UUID ownerId) {
+        Logger.info(String.format("Imported land: Name=%s, ID=%s, Owner=%s (%s)",
+                land.getName(), land.getUniqueId(), ownerName, ownerId));
     }
 
     /* Checks whether the plugin is installed. */

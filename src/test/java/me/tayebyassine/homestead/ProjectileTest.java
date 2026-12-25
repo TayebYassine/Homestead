@@ -78,9 +78,9 @@ class ProjectileTest extends LandFixture {
         for (Player player : List.of(owner, friend, op)) assertTrue(changes(arrow(player, burning), type, OWN), type.name());
         for (Player player : List.of(visitor, stranger)) {
             assertFalse(changes(arrow(player, burning), type, OWN), type.name());
-            allow(region, WorldFlag.ENTITY_GRIEFING);
+            allow(land, WorldFlag.ENTITY_GRIEFING);
             assertFalse(changes(arrow(player, burning), type, OWN), type.name());
-            allow(region);
+            allow(land);
         }
         flags(visitor, flag);
         assertTrue(changes(arrow(visitor, burning), type, OWN));
@@ -118,9 +118,9 @@ class ProjectileTest extends LandFixture {
                 arrow(entity(Skeleton.class, OWN), true), WorldFlag.PROJECTILES);
         changers.forEach((entity, flag) -> {
             assertFalse(changes(entity, Material.TNT, OWN));
-            allow(region, flag);
+            allow(land, flag);
             assertTrue(changes(entity, Material.TNT, OWN));
-            allow(region);
+            allow(land);
         });
     }
 }

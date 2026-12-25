@@ -126,10 +126,10 @@ class ReachTest extends LandFixture {
         }
         assertTrue(change(Enderman.class, FREE));
         assertTrue(change(Wither.class, FREE));
-        allow(region, WorldFlag.ENTITY_GRIEFING);
+        allow(land, WorldFlag.ENTITY_GRIEFING);
         assertTrue(change(Enderman.class, OWN));
         assertFalse(change(Wither.class, OWN));
-        allow(region, WorldFlag.WITHER_DAMAGE);
+        allow(land, WorldFlag.WITHER_DAMAGE);
         assertTrue(change(Wither.class, OWN));
         assertFalse(change(Enderman.class, OWN));
     }
@@ -165,7 +165,7 @@ class ReachTest extends LandFixture {
         assertTrue(portal(stranger, CreateReason.FIRE, OWN), "a frame that is lit is a fire that is lit");
         flags(visitor, PlayerFlag.PLACE_BLOCKS);
         assertTrue(portal(visitor, pair, OWN));
-        allow(region, WorldFlag.ENTITY_GRIEFING);
+        allow(land, WorldFlag.ENTITY_GRIEFING);
         assertTrue(portal(item, pair, OWN));
     }
 }

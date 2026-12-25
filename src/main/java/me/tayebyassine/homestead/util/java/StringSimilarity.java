@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.util.java;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,11 +10,7 @@ import java.util.List;
  */
 public final class StringSimilarity {
     /* Finds the closest string in the list. */
-    public static List<String> find(List<String> list, String comparison) {
-        if (list == null || comparison == null) {
-            throw new IllegalArgumentException("Input list and comparison string cannot be null");
-        }
-
+    public static List<String> find(@NotNull List<String> list, @NotNull String comparison) {
         if (list.size() <= 3) {
             return new ArrayList<>(list);
         }

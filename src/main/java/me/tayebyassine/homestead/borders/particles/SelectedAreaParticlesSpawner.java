@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.minecraft.threads.TaskHandle;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -12,6 +12,7 @@ import org.bukkit.Particle;
 import org.bukkit.Particle.DustOptions;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.UUID;
@@ -34,11 +35,11 @@ public final class SelectedAreaParticlesSpawner {
     /**
      * Creates or updates the particle spawner for the given player using raw {@link Block} corners.
      *
-     * @param player the player
-     * @param firstBlock the first block
-     * @param secondBlock the second block
+     * @param player Target player.
+     * @param firstBlock First corner block.
+     * @param secondBlock Second corner block.
      */
-    public SelectedAreaParticlesSpawner(Player player, Block firstBlock, Block secondBlock) {
+    public SelectedAreaParticlesSpawner(@NotNull Player player, Block firstBlock, Block secondBlock) {
         this(player, new SeBlock(firstBlock), new SeBlock(secondBlock));
     }
 
@@ -46,19 +47,16 @@ public final class SelectedAreaParticlesSpawner {
      * Creates or updates the particle spawner for the given player using {@link SeBlock} corners
      * (serializable block positions).
      *
-     * @param player the player
-     * @param firstBlock the first block
-     * @param secondBlock the second block
+     * @param player Target player.
+     * @param firstBlock First corner block.
+     * @param secondBlock Second corner block.
      */
-    public SelectedAreaParticlesSpawner(Player player, SeBlock firstBlock, SeBlock secondBlock) {
-        if (player == null) {
-            throw new IllegalArgumentException("Player must not be null");
-        }
+    public SelectedAreaParticlesSpawner(@NotNull Player player, SeBlock firstBlock, SeBlock secondBlock) {
         this.player = player;
         this.firstBlock = firstBlock;
         this.secondBlock = secondBlock;
 
-        if (Resources.<RegionsFile>get(ResourceType.Regions).isBordersEnabled()) {
+        if (Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled()) {
             SelectedAreaParticlesSpawner existing = ACTIVE_SPAWNERS.get(player.getUniqueId());
 
             if (existing != null) {
@@ -74,7 +72,7 @@ public final class SelectedAreaParticlesSpawner {
     /**
      * Cancels the particle task for the given player.
      *
-     * @param player the player
+     * @param player Player to check.
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
@@ -87,8 +85,8 @@ public final class SelectedAreaParticlesSpawner {
     /**
      * Checks if a particle task is currently running for the given player.
      *
-     * @param player the player
-     * @return the result
+     * @param player Player to check.
+     * @return Whether a particle task is currently running for the given player.
      */
     public static boolean isTaskRunning(Player player) {
         return player != null && ACTIVE_SPAWNERS.containsKey(player.getUniqueId());
@@ -97,8 +95,8 @@ public final class SelectedAreaParticlesSpawner {
     /**
      * Returns the current spawner instance for a player, if any.
      *
-     * @param player the player
-     * @return the spawner
+     * @param player Target player.
+     * @return Current spawner instance for a player, if any.
      */
     public static SelectedAreaParticlesSpawner getSpawner(Player player) {
         return player != null ? ACTIVE_SPAWNERS.get(player.getUniqueId()) : null;
@@ -107,9 +105,9 @@ public final class SelectedAreaParticlesSpawner {
     /**
      * Updates the selection corners for an existing spawner.
      *
-     * @param player the player
-     * @param firstBlock the first block
-     * @param secondBlock the second block
+     * @param player Target player.
+     * @param firstBlock First corner block.
+     * @param secondBlock Second corner block.
      */
     public static void updateSelection(Player player, SeBlock firstBlock, SeBlock secondBlock) {
         SelectedAreaParticlesSpawner spawner = getSpawner(player);
@@ -137,8 +135,8 @@ public final class SelectedAreaParticlesSpawner {
         int maxZ = Math.max(fb.getZ(), sb.getZ());
 
         DustOptions dustOptions = new DustOptions(
-                Resources.<RegionsFile>get(ResourceType.Regions).getDustColor(RegionsFile.DustColorType.SUB_AREA),
-                Resources.<RegionsFile>get(ResourceType.Regions).getDustSize()
+                Resources.<LandsFile>get(ResourceType.Lands).getDustColor(LandsFile.DustColorType.SUBSET_AREA),
+                Resources.<LandsFile>get(ResourceType.Lands).getDustSize()
         );
 
         // Bottom and top edges along X (4 edges)
@@ -169,10 +167,10 @@ public final class SelectedAreaParticlesSpawner {
     /**
      * Spawns a single dust particle at the given block coordinates.
      *
-     * @param x the x
-     * @param y the y
-     * @param z the z
-     * @param dustOptions the dust options
+     * @param x X coordinate.
+     * @param y Y coordinate.
+     * @param z Z coordinate.
+     * @param dustOptions Dust particle options.
      */
     private void spawnDustParticle(int x, int y, int z, DustOptions dustOptions) {
         Location location = new Location(player.getWorld(), x + 0.5, y + 0.5, z + 0.5);

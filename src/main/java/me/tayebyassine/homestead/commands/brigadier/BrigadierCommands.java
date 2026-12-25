@@ -16,14 +16,14 @@ public final class BrigadierCommands {
     public BrigadierCommands(Commodore commodore) {
         this.commodore = commodore;
 
-        registerRegionCommand();
+        registerLandCommand();
         registerDefaultCommands();
         registerAdminCommand();
     }
 
-    /* Registers the region command. */
-    private void registerRegionCommand() {
-        BrigadierCommandBuilder.create("region")
+    /* Registers the land command. */
+    private void registerLandCommand() {
+        BrigadierCommandBuilder.create("land")
                 .literalSub("auto").end()
                 .literalSub("banlist").end()
                 .literalSub("claimlist").end()
@@ -40,16 +40,16 @@ public final class BrigadierCommands {
                 .literalSub("storage").end()
 
                 .literalSub("accept")
-                .stringArg("region")
+                .stringArg("land")
                 .end()
                 .literalSub("create")
                 .stringArg("name")
                 .end()
                 .literalSub("deny")
-                .stringArg("region")
+                .stringArg("land")
                 .end()
                 .literalSub("merge")
-                .stringArg("region")
+                .stringArg("land")
                 .end()
                 .literalSub("player")
                 .stringArg("player")
@@ -68,13 +68,13 @@ public final class BrigadierCommands {
                 .end()
 
                 .literalSub("balance")
-                .stringArg("region")
+                .stringArg("land")
                 .end()
                 .literalSub("info")
-                .stringArg("region")
+                .stringArg("land")
                 .end()
                 .literalSub("rate")
-                .stringArg("region")
+                .stringArg("land")
                 .end()
 
                 .literalSub("ban")
@@ -103,7 +103,7 @@ public final class BrigadierCommands {
                 .end()
 
                 .literalSub("mail")
-                .stringArg("region")
+                .stringArg("land")
                 .greedyStringArg("message")
                 .end()
 
@@ -136,7 +136,7 @@ public final class BrigadierCommands {
                 .literalSub("setspawn")
                 .end()
                 .literalSub("set")
-                .stringArg("region")
+                .stringArg("land")
                 .end()
 
                 .literalSub("borders")
@@ -145,7 +145,7 @@ public final class BrigadierCommands {
                 .end()
 
                 .literalSub("rent")
-                .stringArg("subarea")
+                .stringArg("subsetarea")
                 .end()
 
                 .literalSub("flags")
@@ -171,7 +171,7 @@ public final class BrigadierCommands {
                 .literalSub("tool")
                 .endNested()
                 .literalSub("conf")
-                .stringArg("subarea")
+                .stringArg("subsetarea")
                 .literalSub("delete")
                 .endNested()
                 .literalSub("rename")
@@ -201,12 +201,12 @@ public final class BrigadierCommands {
 
                 .literalSub("war")
                 .literalSub("declare")
-                .stringArg("region")
+                .stringArg("land")
                 .intArg("prize", 0, Integer.MAX_VALUE)
                 .greedyStringArg("name")
                 .endNested()
                 .literalSub("declare-ownership")
-                .stringArg("region")
+                .stringArg("land")
                 .intArg("kills-to-win", 1, Integer.MAX_VALUE)
                 .intArg("timeout-minutes", 0, Integer.MAX_VALUE)
                 .greedyStringArg("name")
@@ -246,7 +246,7 @@ public final class BrigadierCommands {
                 .end()
 
                 .literalSub("transfer")
-                .stringArg("region")
+                .stringArg("land")
                 .stringArg("player")
                 .end()
 
@@ -267,14 +267,14 @@ public final class BrigadierCommands {
                 .end()
 
                 .literalSub("claim")
-                .stringArg("region")
+                .stringArg("land")
                 .literalSub("here")
                 .intArg("radius", 1, 20)
                 .endNested()
                 .end()
 
                 .literalSub("unclaim")
-                .stringArg("region")
+                .stringArg("land")
                 .literalSub("here")
                 .intArg("radius", 1, 20)
                 .endNested()

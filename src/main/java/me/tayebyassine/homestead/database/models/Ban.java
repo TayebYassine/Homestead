@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.database.models;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -9,11 +9,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Represents a ban issued against a player for a specific region. Bans are capped at 256 characters
+ * Represents a ban issued against a player for a specific land. Bans are capped at 256 characters
  * for the reason string.
  */
-public final class LandBan {
-
+public final class Ban {
     private static final Homestead INSTANCE = Homestead.getInstance();
 
     private final long id;
@@ -25,37 +24,23 @@ public final class LandBan {
     /**
      * Creates a ban from a Bukkit player.
      *
-     * @param landId the region id
-     * @param player the player
-     * @param reason the reason
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param player Player to ban.
+     * @param reason Reason for the ban.
      */
-    public LandBan(long landId, @NotNull OfflinePlayer player, String reason) {
-        this(landId, checkParam(player, "player").getUniqueId(), reason, System.currentTimeMillis());
-    }
-
-    /* Checks that a value is not null and returns it. */
-    private static <T> T checkParam(T value, String name) {
-        if (value == null) {
-            throw new IllegalArgumentException("Parameter '" + name + "' must not be null.");
-        }
-        return value;
+    public Ban(long landId, @NotNull OfflinePlayer player, String reason) {
+        this(landId, player.getUniqueId(), reason, System.currentTimeMillis());
     }
 
     /**
      * Creates a ban with a generated snowflake ID.
      *
-     * @param landId the region id
-     * @param playerId the player id
-     * @param reason the reason
-     * @param bannedAt the banned at
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param playerId UUID of the player.
+     * @param reason Reason for the ban.
+     * @param bannedAt Ban timestamp in epoch milliseconds.
      */
-    public LandBan(long landId, @NotNull UUID playerId, String reason, long bannedAt) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
+    public Ban(long landId, @NotNull UUID playerId, String reason, long bannedAt) {
         this.id = Homestead.getSnowflake().nextId();
         this.landId = landId;
         this.playerId = playerId;
@@ -66,18 +51,13 @@ public final class LandBan {
     /**
      * Creates a ban from pre-existing data (deserialization).
      *
-     * @param id the id
-     * @param landId the region id
-     * @param playerId the player id
-     * @param reason the reason
-     * @param bannedAt the banned at
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the ban.
+     * @param landId ID of the land.
+     * @param playerId UUID of the player.
+     * @param reason Reason for the ban.
+     * @param bannedAt Ban timestamp in epoch milliseconds.
      */
-    public LandBan(long id, long landId, @NotNull UUID playerId, String reason, long bannedAt) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
+    public Ban(long id, long landId, @NotNull UUID playerId, String reason, long bannedAt) {
         this.id = id;
         this.landId = landId;
         this.playerId = playerId;
@@ -88,25 +68,25 @@ public final class LandBan {
     /**
      * Returns the unique snowflake ID.
      *
-     * @return the unique id
+     * @return Unique snowflake ID.
      */
     public long getUniqueId() {
         return id;
     }
 
     /**
-     * Returns the region ID.
+     * Returns the land ID.
      *
-     * @return the region id
+     * @return Land ID.
      */
     public long getLandId() {
         return landId;
     }
 
     /**
-     * Sets the region ID.
+     * Sets the land ID.
      *
-     * @param landId the region id
+     * @param landId ID of the land.
      */
     public void setLandId(long landId) {
         this.landId = landId;
@@ -114,29 +94,29 @@ public final class LandBan {
     }
 
     /**
-     * Returns the parent region from the cache.
+     * Returns the parent land from the cache.
      *
-     * @return the region
+     * @return Parent land from the cache.
      */
     public @Nullable Land getLand() {
-        return RegionManager.findRegion(landId);
+        return LandManager.findLand(landId);
     }
 
     /**
-     * Returns the parent region's name safely.
+     * Returns the parent land's name safely.
      *
-     * @return the region name
+     * @return Parent land's name safely.
      */
     public @NotNull String getLandName() {
-        Land region = getLand();
+        Land land = getLand();
 
-        return region == null ? "?" : region.getName();
+        return land == null ? "?" : land.getName();
     }
 
     /**
      * Returns the banned player's UUID.
      *
-     * @return the player id
+     * @return Banned player's UUID.
      */
     public @NotNull UUID getPlayerId() {
         return playerId;
@@ -145,14 +125,9 @@ public final class LandBan {
     /**
      * Sets the banned player's UUID.
      *
-     * @param playerId the player id
-     * @throws IllegalArgumentException if a parameter is null
+     * @param playerId UUID of the player.
      */
     public void setPlayerId(@NotNull UUID playerId) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("Parameter 'playerId' must not be null.");
-        }
-
         this.playerId = playerId;
         update();
     }
@@ -160,7 +135,7 @@ public final class LandBan {
     /**
      * Returns the banned player as an offline player.
      *
-     * @return the player
+     * @return Banned player as an offline player.
      */
     public @Nullable OfflinePlayer getPlayer() {
         if (INSTANCE == null) return null;
@@ -171,14 +146,9 @@ public final class LandBan {
     /**
      * Sets the banned player.
      *
-     * @param player the player
-     * @throws IllegalArgumentException if a parameter is null
+     * @param player New player.
      */
     public void setPlayer(@NotNull OfflinePlayer player) {
-        if (player == null) {
-            throw new IllegalArgumentException("Parameter 'player' must not be null.");
-        }
-
         this.playerId = player.getUniqueId();
         update();
     }
@@ -186,7 +156,7 @@ public final class LandBan {
     /**
      * Returns the banned player's name safely.
      *
-     * @return the player name
+     * @return Banned player's name safely.
      */
     public @NotNull String getPlayerName() {
         OfflinePlayer player = getPlayer();
@@ -197,7 +167,7 @@ public final class LandBan {
     /**
      * Returns the ban reason.
      *
-     * @return the reason
+     * @return Ban reason.
      */
     public @Nullable String getReason() {
         return reason;
@@ -206,7 +176,7 @@ public final class LandBan {
     /**
      * Sets the ban reason.
      *
-     * @param reason the reason
+     * @param reason Reason for the ban.
      */
     public void setReason(@Nullable String reason) {
         if (reason != null) {
@@ -221,7 +191,7 @@ public final class LandBan {
     /**
      * Returns the ban timestamp.
      *
-     * @return the banned at
+     * @return Ban timestamp.
      */
     public long getBannedAt() {
         return bannedAt;
@@ -230,7 +200,7 @@ public final class LandBan {
     /**
      * Sets the ban timestamp.
      *
-     * @param bannedAt the banned at
+     * @param bannedAt Ban timestamp in epoch milliseconds.
      */
     public void setBannedAt(long bannedAt) {
         this.bannedAt = bannedAt;
@@ -239,6 +209,6 @@ public final class LandBan {
 
     /* Saves the changes to the cache. */
     private void update() {
-        Homestead.LAND_BAN_CACHE.update(this);
+        Homestead.BAN_CACHE.update(this);
     }
 }

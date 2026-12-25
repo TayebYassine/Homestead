@@ -4,16 +4,16 @@ import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.resources.files.LandsFile;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
@@ -65,109 +65,109 @@ public final class PlaceholderAPI extends PlaceholderExpansion {
             return "";
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
         Location location = player.getLocation();
         Chunk chunk = location.getChunk();
-        Land currentRegion = ChunkManager.getRegionOwnsTheChunk(chunk);
+        Land currentLand = ChunkManager.getLandOwnsTheChunk(chunk);
 
         return switch (params.toLowerCase()) {
-            case "region_bank" -> {
-                if (region == null) {
-                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("region_bank");
+            case "land_bank" -> {
+                if (land == null) {
+                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("land_bank");
                 }
 
-                yield Formatter.getBalance(region.getBank());
+                yield Formatter.getBalance(land.getBank());
             }
-            case "region_name" -> {
-                if (region == null) {
-                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("region_name");
+            case "land_name" -> {
+                if (land == null) {
+                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("land_name");
                 }
 
-                yield region.getName();
+                yield land.getName();
             }
-            case "region_rank" -> {
-                if (region == null) {
-                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("region_rank");
+            case "land_rank" -> {
+                if (land == null) {
+                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("land_rank");
                 }
 
-                yield String.valueOf(RegionManager.getGlobalRank(region.getUniqueId()));
+                yield String.valueOf(LandManager.getGlobalRank(land.getUniqueId()));
             }
-            case "region_claimed_chunks" -> {
-                if (region == null) {
-                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("region_claimed_chunks");
+            case "land_claimed_chunks" -> {
+                if (land == null) {
+                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("land_claimed_chunks");
                 }
 
-                yield String.valueOf(ChunkManager.getChunksOfRegion(region).size());
+                yield String.valueOf(ChunkManager.getChunksOfLand(land).size());
             }
-            case "region_max_chunks" -> {
-                if (region == null) {
-                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("region_max_chunks");
+            case "land_max_chunks" -> {
+                if (land == null) {
+                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("land_max_chunks");
                 }
 
-                yield String.valueOf(Limits.getRegionLimit(region, Limits.LimitType.CHUNKS_PER_REGION));
+                yield String.valueOf(Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND));
             }
-            case "region_trusted_members" -> {
-                if (region == null) {
-                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("region_trusted_members");
+            case "land_trusted_members" -> {
+                if (land == null) {
+                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("land_trusted_members");
                 }
 
-                yield String.valueOf(MemberManager.getMembersOfRegion(region).size());
+                yield String.valueOf(MemberManager.getMembersOfLand(land).size());
             }
-            case "region_max_members" -> {
-                if (region == null) {
-                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("region_max_members");
+            case "land_max_members" -> {
+                if (land == null) {
+                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("land_max_members");
                 }
 
-                yield String.valueOf(Limits.getRegionLimit(region, Limits.LimitType.MEMBERS_PER_REGION));
+                yield String.valueOf(Limits.getLandLimit(land, Limits.LimitType.MEMBERS_PER_LAND));
             }
-            case "region_subareas" -> {
-                if (region == null || !Resources.<RegionsFile>get(ResourceType.Regions).isSubAreasEnabled()) {
-                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("region_subareas");
+            case "land_subsetareas" -> {
+                if (land == null || !Resources.<LandsFile>get(ResourceType.Lands).isSubsetAreasEnabled()) {
+                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("land_subsetareas");
                 }
 
-                yield String.valueOf(MemberManager.getMembersOfRegion(region).size());
+                yield String.valueOf(MemberManager.getMembersOfLand(land).size());
             }
-            case "region_max_subareas" -> {
-                if (region == null || !Resources.<RegionsFile>get(ResourceType.Regions).isSubAreasEnabled()) {
-                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("region_max_subareas");
+            case "land_max_subsetareas" -> {
+                if (land == null || !Resources.<LandsFile>get(ResourceType.Lands).isSubsetAreasEnabled()) {
+                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("land_max_subsetareas");
                 }
 
-                yield String.valueOf(Limits.getRegionLimit(region, Limits.LimitType.SUBAREAS_PER_REGION));
+                yield String.valueOf(Limits.getLandLimit(land, Limits.LimitType.SUBSETAREAS_PER_LAND));
             }
-            case "region_current" -> {
-                if (currentRegion == null) {
-                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("region_current");
+            case "land_current" -> {
+                if (currentLand == null) {
+                    yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("land_current");
                 }
 
-                yield currentRegion.getName();
+                yield currentLand.getName();
             }
             case "upkeep_amount" -> {
-                if (region == null || !Resources.<RegionsFile>get(ResourceType.Regions).isUpkeepEnabled()) {
+                if (land == null || !Resources.<LandsFile>get(ResourceType.Lands).isUpkeepEnabled()) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("upkeep_amount");
                 }
 
-                yield Formatter.getBalance(UpkeepUtility.getAmountToPay(region));
+                yield Formatter.getBalance(UpkeepUtility.getAmountToPay(land));
             }
             case "upkeep_at" -> {
-                if (region == null || !Resources.<RegionsFile>get(ResourceType.Regions).isUpkeepEnabled()) {
+                if (land == null || !Resources.<LandsFile>get(ResourceType.Lands).isUpkeepEnabled()) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("upkeep_at");
                 }
 
-                yield Formatter.getRemainingTime(region.getUpkeepAt());
+                yield Formatter.getRemainingTime(land.getUpkeepAt());
             }
             case "tax_amount" -> {
-                if (region == null || !Resources.<RegionsFile>get(ResourceType.Regions).isTaxesEnabled()) {
+                if (land == null || !Resources.<LandsFile>get(ResourceType.Lands).isTaxesEnabled()) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("tax_amount");
                 }
 
-                yield Formatter.getBalance(region.getTaxes());
+                yield Formatter.getBalance(land.getTaxes());
             }
             case "tax_at" -> {
-                if (region == null || !Resources.<RegionsFile>get(ResourceType.Regions).isTaxesEnabled()) {
+                if (land == null || !Resources.<LandsFile>get(ResourceType.Lands).isTaxesEnabled()) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("tax_at_date");
                 }
 
-                LandMember member = MemberManager.getMemberOfRegion(region, player);
+                Member member = MemberManager.getMemberOfLand(land, player);
 
                 if (member == null) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("tax_at_date");
@@ -176,18 +176,18 @@ public final class PlaceholderAPI extends PlaceholderExpansion {
                 yield Formatter.getDuration(member.getTaxesAt());
             }
             case "war_name" -> {
-                War war = region == null ? null : WarManager.findWarByRegion(region.getUniqueId());
+                War war = land == null ? null : WarManager.findWarByLand(land.getUniqueId());
 
-                if (war == null || !Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) {
+                if (war == null || !Resources.<LandsFile>get(ResourceType.Lands).isWarsEnabled()) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("war_name");
                 }
 
                 yield war.getName();
             }
             case "war_prize" -> {
-                War war = region == null ? null : WarManager.findWarByRegion(region.getUniqueId());
+                War war = land == null ? null : WarManager.findWarByLand(land.getUniqueId());
 
-                if (war == null || !Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) {
+                if (war == null || !Resources.<LandsFile>get(ResourceType.Lands).isWarsEnabled()) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("war_prize");
                 }
 

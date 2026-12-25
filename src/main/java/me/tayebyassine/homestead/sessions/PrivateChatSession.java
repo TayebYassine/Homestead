@@ -7,8 +7,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Tracks which players are in private-region-chat mode. When a player has an active session, their
- * chat messages are routed to the region's private chat channel instead of the global chat.
+ * Tracks which players are in private-land-chat mode. When a player has an active session, their
+ * chat messages are routed to the land's private chat channel instead of the global chat.
  */
 public final class PrivateChatSession {
 
@@ -21,7 +21,7 @@ public final class PrivateChatSession {
     /**
      * Enable private chat mode for the given player.
      *
-     * @param player the player
+     * @param player Target player.
      */
     public static void newSession(Player player) {
         SESSIONS.add(player.getUniqueId());
@@ -30,8 +30,8 @@ public final class PrivateChatSession {
     /**
      * Checks whether the given player is in private chat mode.
      *
-     * @param player the player
-     * @return the result
+     * @param player Player to check.
+     * @return Whether the given player is in private chat mode.
      */
     public static boolean hasSession(Player player) {
         return SESSIONS.contains(player.getUniqueId());
@@ -40,7 +40,7 @@ public final class PrivateChatSession {
     /**
      * Disable private chat mode for the given player.
      *
-     * @param player the player
+     * @param player Player to remove.
      */
     public static void removeSession(Player player) {
         SESSIONS.remove(player.getUniqueId());

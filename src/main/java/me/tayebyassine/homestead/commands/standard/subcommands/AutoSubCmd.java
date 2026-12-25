@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -17,9 +17,9 @@ public final class AutoSubCmd extends SubCommandBuilder {
     /* Creates the auto subcommand. */
     public AutoSubCmd() {
         super("auto");
-        setRegionPermission(
-                "homestead.actions.regions.create",
-                "homestead.actions.regions.chunks.claim"
+        setLandPermission(
+                "homestead.actions.lands.create",
+                "homestead.actions.lands.chunks.claim"
         );
         setUsage("/hs auto");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
@@ -33,9 +33,9 @@ public final class AutoSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.auto.2");
             return true;
         }
@@ -47,7 +47,7 @@ public final class AutoSubCmd extends SubCommandBuilder {
         } else {
             AutoClaimSession.newSession(player);
 
-            Messages.send(player, "commands.auto.0", region.getName());
+            Messages.send(player, "commands.auto.0", land.getName());
         }
 
         return true;

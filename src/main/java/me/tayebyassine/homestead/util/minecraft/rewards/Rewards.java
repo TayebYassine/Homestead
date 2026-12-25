@@ -4,7 +4,7 @@ import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
 
@@ -18,28 +18,28 @@ public final class Rewards {
     }
 
     /* Returns the chunks by each member. */
-    public static int getChunksByEachMember(Land region) {
-        if (!Resources.<RegionsFile>get(ResourceType.Regions).isRewardsEnabled()) {
+    public static int getChunksByEachMember(Land land) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands).isRewardsEnabled()) {
             return 0;
         }
 
-        int chunksPerMember = Resources.<RegionsFile>get(ResourceType.Regions).getRewardChunksPerMember();
-        return MemberManager.getMembersOfRegion(region).size() * chunksPerMember;
+        int chunksPerMember = Resources.<LandsFile>get(ResourceType.Lands).getRewardChunksPerMember();
+        return MemberManager.getMembersOfLand(land).size() * chunksPerMember;
     }
 
-    /* Returns the sub areas by each member. */
-    public static int getSubAreasByEachMember(Land region) {
-        if (!Resources.<RegionsFile>get(ResourceType.Regions).isRewardsEnabled()) {
+    /* Returns the subset areas by each member. */
+    public static int getSubsetAreasByEachMember(Land land) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands).isRewardsEnabled()) {
             return 0;
         }
 
-        int subAreasPerMember = Resources.<RegionsFile>get(ResourceType.Regions).getRewardSubAreasPerMember();
-        return MemberManager.getMembersOfRegion(region).size() * subAreasPerMember;
+        int subsetAreasPerMember = Resources.<LandsFile>get(ResourceType.Lands).getRewardSubsetAreasPerMember();
+        return MemberManager.getMembersOfLand(land).size() * subsetAreasPerMember;
     }
 
     /* Returns the chunks by play time. */
     public static int getChunksByPlayTime(OfflinePlayer player) {
-        if (!Resources.<RegionsFile>get(ResourceType.Regions).isRewardsEnabled()) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands).isRewardsEnabled()) {
             return 0;
         }
 
@@ -48,14 +48,14 @@ public final class Rewards {
         }
 
         long playerMinutes = getPlayerMinutes(player);
-        List<Map<?, ?>> rewards = Resources.<RegionsFile>get(ResourceType.Regions).getConfig().getMapList("rewards.by-playtime");
+        List<Map<?, ?>> rewards = Resources.<LandsFile>get(ResourceType.Lands).getConfig().getMapList("rewards.by-playtime");
 
         return getHighestRewardValue(rewards, playerMinutes, "chunks");
     }
 
-    /* Returns the sub areas by play time. */
-    public static int getSubAreasByPlayTime(OfflinePlayer player) {
-        if (!Resources.<RegionsFile>get(ResourceType.Regions).isRewardsEnabled()) {
+    /* Returns the subset areas by play time. */
+    public static int getSubsetAreasByPlayTime(OfflinePlayer player) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands).isRewardsEnabled()) {
             return 0;
         }
 
@@ -64,7 +64,7 @@ public final class Rewards {
         }
 
         long playerMinutes = getPlayerMinutes(player);
-        List<Map<?, ?>> rewards = Resources.<RegionsFile>get(ResourceType.Regions).getConfig().getMapList("rewards.by-playtime");
+        List<Map<?, ?>> rewards = Resources.<LandsFile>get(ResourceType.Lands).getConfig().getMapList("rewards.by-playtime");
 
         return getHighestRewardValue(rewards, playerMinutes, "subset_areas");
     }

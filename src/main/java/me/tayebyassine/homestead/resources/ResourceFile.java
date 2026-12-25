@@ -6,6 +6,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.*;
+import org.jetbrains.annotations.Nullable;
 
 /* Reads values from a YAML resource file. */
 public class ResourceFile {
@@ -120,8 +121,8 @@ public class ResourceFile {
      * Returns every direct child key of the given configuration section, or an empty list if the path is
      * not a section.
      *
-     * @param path the path
-     * @return the keys under path
+     * @param path File path.
+     * @return Every direct child key of the given configuration section, or an empty list if the path is not a section.
      */
     public List<String> getKeysUnderPath(String path) {
         if (!config.isConfigurationSection(path)) return Collections.emptyList();
@@ -130,6 +131,7 @@ public class ResourceFile {
     }
 
     /* Returns the raw value at the path. */
+    @Nullable
     public Object getRaw(String path) {
         if (config == null) return null;
         return config.get(path);

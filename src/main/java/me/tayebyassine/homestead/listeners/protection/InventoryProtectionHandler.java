@@ -14,7 +14,7 @@ import org.bukkit.event.player.PlayerTakeLecternBookEvent;
 import org.bukkit.inventory.InventoryHolder;
 
 /**
- * Handles region protection for inventory/container access: villager trading, chest boats, storage
+ * Handles land protection for inventory/container access: villager trading, chest boats, storage
  * minecarts, and lectern book access.
  */
 public final class InventoryProtectionHandler extends ProtectionHandler implements Listener {

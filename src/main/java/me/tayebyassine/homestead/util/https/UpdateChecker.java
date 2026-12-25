@@ -18,7 +18,7 @@ public final class UpdateChecker {
     /**
      * Fetches the latest version available from the GitHub repository.
      *
-     * @return the result
+     * @return Latest version available from the GitHub repository.
      */
     public static FetchedUpdateData fetch() {
         try {
@@ -42,9 +42,9 @@ public final class UpdateChecker {
     /**
      * Holds the result of an update check against the remote repository.
      *
-     * @param current the current
-     * @param latest the latest
-     * @param errored the errored
+     * @param current Currently installed version.
+     * @param latest Latest available version.
+     * @param errored {@code true} if the update check failed.
      */
     public record FetchedUpdateData(String current, String latest, boolean errored) {
     }

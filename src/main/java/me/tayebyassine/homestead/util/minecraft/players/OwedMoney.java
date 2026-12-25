@@ -28,8 +28,8 @@ public final class OwedMoney {
     /**
      * Pay a player now, or later if that is not possible.
      *
-     * @param playerId the player, or {@code null} for nobody
-     * @param amount   the amount
+     * @param playerId Player, or {@code null} for nobody.
+     * @param amount Amount to pay.
      */
     public static void pay(UUID playerId, double amount) {
         if (playerId == null || !(amount > 0) || !Double.isFinite(amount)) {
@@ -71,8 +71,8 @@ public final class OwedMoney {
     }
 
     /**
-     * @return what a player is owed
-     * @param playerId the player id
+     * @return What a player is owed.
+     * @param playerId UUID of the player.
      */
     public static double get(UUID playerId) {
         synchronized (LOCK) {

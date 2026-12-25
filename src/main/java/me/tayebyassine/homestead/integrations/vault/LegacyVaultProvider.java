@@ -6,6 +6,7 @@ import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.permission.Permission;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.plugin.RegisteredServiceProvider;
+import org.jetbrains.annotations.Nullable;
 
 /* Economy provider for legacy Vault. */
 public class LegacyVaultProvider implements EconomyProvider, PermissionsProvider {
@@ -105,6 +106,7 @@ public class LegacyVaultProvider implements EconomyProvider, PermissionsProvider
 
     /* Returns the primary group of the player. */
     @Override
+    @Nullable
     public String getPrimaryGroup(OfflinePlayer player) {
         if (permissions == null || player.getName() == null) return null;
         return permissions.getPrimaryGroup(null, player);

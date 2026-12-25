@@ -13,14 +13,14 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Sub-command ({@code /hs fly}) that toggles flight while inside the player's region.
+ * Sub-command ({@code /hs fly}) that toggles flight while inside the player's land.
  */
 public final class FlySubCmd extends SubCommandBuilder {
 
     /* Creates the fly subcommand. */
     public FlySubCmd() {
         super("fly");
-        setRegionPermission("homestead.actions.regions.fly");
+        setLandPermission("homestead.actions.lands.fly");
         setUsage("/hs fly");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -34,11 +34,11 @@ public final class FlySubCmd extends SubCommandBuilder {
         }
 
         Chunk chunk = player.getLocation().getChunk();
-        Land region = ChunkManager.getRegionOwnsTheChunk(chunk);
+        Land land = ChunkManager.getLandOwnsTheChunk(chunk);
 
-        if (region == null
+        if (land == null
                 || (!PlayerUtility.isOperator(player)
-                && !(region.isOwner(player) || MemberManager.isMemberOfRegion(region, player)))) {
+                && !(land.isOwner(player) || MemberManager.isMemberOfLand(land, player)))) {
             Messages.send(player, "commands.fly.0");
             return true;
         }

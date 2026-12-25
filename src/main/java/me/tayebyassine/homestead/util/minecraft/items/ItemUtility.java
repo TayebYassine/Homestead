@@ -20,6 +20,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.jetbrains.annotations.Nullable;
 
 /* Helpers for items. */
 public final class ItemUtility {
@@ -28,6 +29,7 @@ public final class ItemUtility {
     }
 
     /* Builds the lore. */
+    @Nullable
     private static List<String> buildLore(List<String> lore) {
         if (lore == null) return null;
         List<String> result = new ArrayList<>();
@@ -51,6 +53,7 @@ public final class ItemUtility {
     }
 
     /* Applies the placeholders. */
+    @Nullable
     private static List<String> applyPlaceholders(List<String> lore, Placeholder placeholder) {
         if (lore == null) return null;
         List<String> copy = new ArrayList<>(lore);

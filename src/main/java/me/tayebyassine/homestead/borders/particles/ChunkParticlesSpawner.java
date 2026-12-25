@@ -3,19 +3,19 @@ package me.tayebyassine.homestead.borders.particles;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.minecraft.threads.TaskHandle;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
 import org.bukkit.Particle;
 import org.bukkit.Particle.DustOptions;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Map;
@@ -23,7 +23,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Handles particle spawning around claimed region chunks for a specific player.
+ * Handles particle spawning around claimed land chunks for a specific player.
  */
 public final class ChunkParticlesSpawner {
 
@@ -35,15 +35,12 @@ public final class ChunkParticlesSpawner {
     /**
      * Creates a new chunk particles spawner for the given player.
      *
-     * @param player the player
+     * @param player Target player.
      */
-    public ChunkParticlesSpawner(Player player) {
-        if (player == null) {
-            throw new IllegalArgumentException("Player must not be null");
-        }
+    public ChunkParticlesSpawner(@NotNull Player player) {
         this.player = player;
 
-        if (Resources.<RegionsFile>get(ResourceType.Regions).isBordersEnabled() && !ACTIVE_TASKS.containsKey(player.getUniqueId())) {
+        if (Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled() && !ACTIVE_TASKS.containsKey(player.getUniqueId())) {
             startRepeatingEffect();
         }
     }
@@ -51,7 +48,7 @@ public final class ChunkParticlesSpawner {
     /**
      * Cancels the active particle task for the given player.
      *
-     * @param player the player
+     * @param player Player to check.
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
@@ -62,8 +59,8 @@ public final class ChunkParticlesSpawner {
     /**
      * Checks if a particle task is currently running for the given player.
      *
-     * @param player the player
-     * @return the result
+     * @param player Player to check.
+     * @return Whether a particle task is currently running for the given player.
      */
     public static boolean isTaskRunning(Player player) {
         return player != null && ACTIVE_TASKS.containsKey(player.getUniqueId());
@@ -72,136 +69,136 @@ public final class ChunkParticlesSpawner {
     /**
      * Returns the current task handle for a player, if any.
      *
-     * @param player the player
-     * @return the task
+     * @param player Target player.
+     * @return Current task handle for a player, if any.
      */
     public static TaskHandle getTask(Player player) {
         return player != null ? ACTIVE_TASKS.get(player.getUniqueId()) : null;
     }
 
     /**
-     * Spawns border particles for all regions in the player's world.
+     * Spawns border particles for all lands in the player's world.
      */
     public void spawnParticles() {
         Homestead.getInstance().runAsyncTask(() -> {
-            for (Land region : RegionManager.getAll()) {
-                if (!isRegionInPlayerWorld(region)) {
+            for (Land land : LandManager.getAll()) {
+                if (!isLandInPlayerWorld(land)) {
                     continue;
                 }
 
-                spawnParticlesForRegionAsync(region);
+                spawnParticlesForLandAsync(land);
             }
         });
     }
 
     /**
-     * Checks if a region has chunks in the player's current world.
+     * Checks if a land has chunks in the player's current world.
      *
-     * @param region the region
-     * @return the result
+     * @param land Target land.
+     * @return Whether a land has chunks in the player's current world.
      */
-    private boolean isRegionInPlayerWorld(Land region) {
-        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
+    private boolean isLandInPlayerWorld(Land land) {
+        List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
         if (chunks.isEmpty()) return false;
         return player.getWorld().getUID().equals(chunks.getFirst().getWorldId());
     }
 
     /**
-     * Spawns particles for a specific region asynchronously.
+     * Spawns particles for a specific land asynchronously.
      *
-     * @param region the region
+     * @param land Target land.
      */
-    private void spawnParticlesForRegionAsync(Land region) {
-        region = RegionManager.findRegion(region.getUniqueId());
-        if (region == null) return;
+    private void spawnParticlesForLandAsync(Land land) {
+        land = LandManager.findLand(land.getUniqueId());
+        if (land == null) return;
 
-        List<LandChunk> chunks = ChunkManager.getChunksOfRegion(region);
+        List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
         World world = player.getWorld();
         double yOffset = player.getLocation().getY() + 1;
-        DustOptions dustOptions = resolveDustOptions(region);
+        DustOptions dustOptions = resolveDustOptions(land);
 
-        for (LandChunk chunk : chunks) {
+        for (Chunk chunk : chunks) {
             if (!world.getUID().equals(chunk.getWorldId())) continue;
 
             int chunkX = chunk.getX();
             int chunkZ = chunk.getZ();
 
             if (IS_FOLIA) {
-                Land finalRegion = region;
+                Land finalLand = land;
                 world.getChunkAtAsync(chunkX, chunkZ, false)
                         .thenAccept(loadedChunk -> {
                             if (loadedChunk == null) return;
                             player.getScheduler().run(
                                     Homestead.getInstance(),
-                                    t -> spawnParticlesForChunk(world, finalRegion, chunkX, chunkZ, yOffset, dustOptions),
+                                    t -> spawnParticlesForChunk(world, finalLand, chunkX, chunkZ, yOffset, dustOptions),
                                     null
                             );
                         });
             } else {
                 if (!world.isChunkLoaded(chunkX, chunkZ)) continue;
-                spawnParticlesForChunk(world, region, chunkX, chunkZ, yOffset, dustOptions);
+                spawnParticlesForChunk(world, land, chunkX, chunkZ, yOffset, dustOptions);
             }
         }
     }
 
     /**
-     * Determines the dust color based on player's relationship to the region.
+     * Determines the dust color based on player's relationship to the land.
      *
-     * @param region the region
-     * @return the result
+     * @param land Target land.
+     * @return Dust color based on player's relationship to the land.
      */
-    private DustOptions resolveDustOptions(Land region) {
-        RegionsFile config = Resources.get(ResourceType.Regions);
+    private DustOptions resolveDustOptions(Land land) {
+        LandsFile config = Resources.get(ResourceType.Lands);
         float size = config.getDustSize();
 
-        if (region.isOwner(player)) {
-            return new DustOptions(config.getDustColor(RegionsFile.DustColorType.OWNER), size);
-        } else if (MemberManager.isMemberOfRegion(region, player)) {
-            return new DustOptions(config.getDustColor(RegionsFile.DustColorType.MEMBER), size);
+        if (land.isOwner(player)) {
+            return new DustOptions(config.getDustColor(LandsFile.DustColorType.OWNER), size);
+        } else if (MemberManager.isMemberOfLand(land, player)) {
+            return new DustOptions(config.getDustColor(LandsFile.DustColorType.MEMBER), size);
         } else {
-            return new DustOptions(config.getDustColor(RegionsFile.DustColorType.VISITOR), size);
+            return new DustOptions(config.getDustColor(LandsFile.DustColorType.VISITOR), size);
         }
     }
 
     /**
      * Spawns particles for all four edges of a chunk.
      *
-     * @param world the world
-     * @param region the region
-     * @param chunkX the chunk x
-     * @param chunkZ the chunk z
-     * @param yOffset the y offset
-     * @param dustOptions the dust options
+     * @param world Target world.
+     * @param land Target land.
+     * @param chunkX X coordinate of the chunk.
+     * @param chunkZ Z coordinate of the chunk.
+     * @param yOffset Vertical offset.
+     * @param dustOptions Dust particle options.
      */
     private void spawnParticlesForChunk(
-            World world, Land region,
+            World world, Land land,
             int chunkX, int chunkZ,
             double yOffset, DustOptions dustOptions
     ) {
         int minX = chunkX * 16;
         int minZ = chunkZ * 16;
 
-        checkAndSpawn(world, region, chunkX, chunkZ - 1, minX, minZ, yOffset, dustOptions, Direction.NORTH);
-        checkAndSpawn(world, region, chunkX, chunkZ + 1, minX, minZ + 16, yOffset, dustOptions, Direction.SOUTH);
-        checkAndSpawn(world, region, chunkX - 1, chunkZ, minX, minZ, yOffset, dustOptions, Direction.WEST);
-        checkAndSpawn(world, region, chunkX + 1, chunkZ, minX + 16, minZ, yOffset, dustOptions, Direction.EAST);
+        checkAndSpawn(world, land, chunkX, chunkZ - 1, minX, minZ, yOffset, dustOptions, Direction.NORTH);
+        checkAndSpawn(world, land, chunkX, chunkZ + 1, minX, minZ + 16, yOffset, dustOptions, Direction.SOUTH);
+        checkAndSpawn(world, land, chunkX - 1, chunkZ, minX, minZ, yOffset, dustOptions, Direction.WEST);
+        checkAndSpawn(world, land, chunkX + 1, chunkZ, minX + 16, minZ, yOffset, dustOptions, Direction.EAST);
     }
 
     /**
      * Checks if a neighboring chunk border should have particles and spawns them.
      *
-     * @param world the world
-     * @param region the region
-     * @param neighborChunkX the neighbor chunk x
-     * @param neighborChunkZ the neighbor chunk z
-     * @param minX the min x
-     * @param minZ the min z
-     * @param yOffset the y offset
-     * @param dustOptions the dust options
-     * @param direction the direction
+     * @param world Target world.
+     * @param land Target land.
+     * @param neighborChunkX X coordinate of the neighboring chunk.
+     * @param neighborChunkZ Z coordinate of the neighboring chunk.
+     * @param minX Minimum X coordinate.
+     * @param minZ Minimum Z coordinate.
+     * @param yOffset Vertical offset.
+     * @param dustOptions Dust particle options.
+     * @param direction Direction of the edge.
      */
     private void checkAndSpawn(
-            World world, Land region,
+            World world, Land land,
             int neighborChunkX, int neighborChunkZ,
             int minX, int minZ,
             double yOffset, DustOptions dustOptions,
@@ -210,7 +207,7 @@ public final class ChunkParticlesSpawner {
         if (IS_FOLIA) {
             world.getChunkAtAsync(neighborChunkX, neighborChunkZ, false).thenAccept(neighbor -> {
                 if (neighbor == null) return;
-                if (ChunkManager.isChunkClaimedByRegion(region, neighbor)) return;
+                if (ChunkManager.isChunkClaimedByLand(land, neighbor)) return;
 
                 player.getScheduler().run(
                         Homestead.getInstance(),
@@ -221,8 +218,8 @@ public final class ChunkParticlesSpawner {
         } else {
             if (!world.isChunkLoaded(neighborChunkX, neighborChunkZ)) return;
 
-            Chunk neighbor = world.getChunkAt(neighborChunkX, neighborChunkZ);
-            if (ChunkManager.isChunkClaimedByRegion(region, neighbor)) return;
+            org.bukkit.Chunk neighbor = world.getChunkAt(neighborChunkX, neighborChunkZ);
+            if (ChunkManager.isChunkClaimedByLand(land, neighbor)) return;
 
             spawnEdgeParticles(minX, minZ, yOffset, dustOptions, direction);
         }
@@ -231,11 +228,11 @@ public final class ChunkParticlesSpawner {
     /**
      * Spawns dust particles along a chunk edge.
      *
-     * @param minX the min x
-     * @param minZ the min z
-     * @param yOffset the y offset
-     * @param dustOptions the dust options
-     * @param direction the direction
+     * @param minX Minimum X coordinate.
+     * @param minZ Minimum Z coordinate.
+     * @param yOffset Vertical offset.
+     * @param dustOptions Dust particle options.
+     * @param direction Direction of the edge.
      */
     private void spawnEdgeParticles(int minX, int minZ, double yOffset, DustOptions dustOptions, Direction direction) {
         if (direction == Direction.NORTH || direction == Direction.SOUTH) {

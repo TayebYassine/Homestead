@@ -9,47 +9,47 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/* Tracks copper golems that belong to regions. */
+/* Tracks copper golems that belong to lands. */
 public final class CopperGolemTracker {
 
-    private static final Map<UUID, Long> GOLEM_SPAWN_REGION = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> GOLEM_SPAWN_LAND = new ConcurrentHashMap<>();
 
-    private static final Long NO_REGION = -1L;
+    private static final Long NO_LAND = -1L;
 
     private CopperGolemTracker() {
         throw new AssertionError("Uninstantiable class");
     }
 
-    /* Records the spawn region. */
-    public static void recordSpawnRegion(CopperGolem golem) {
+    /* Records the spawn land. */
+    public static void recordSpawnLand(CopperGolem golem) {
         Chunk spawnChunk = golem.getLocation().getChunk();
 
         if (ChunkManager.isChunkClaimed(spawnChunk)) {
-            Land region = ChunkManager.getRegionOwnsTheChunk(spawnChunk);
-            if (region != null) {
-                GOLEM_SPAWN_REGION.put(golem.getUniqueId(), region.getUniqueId());
+            Land land = ChunkManager.getLandOwnsTheChunk(spawnChunk);
+            if (land != null) {
+                GOLEM_SPAWN_LAND.put(golem.getUniqueId(), land.getUniqueId());
             } else {
-                GOLEM_SPAWN_REGION.put(golem.getUniqueId(), NO_REGION);
+                GOLEM_SPAWN_LAND.put(golem.getUniqueId(), NO_LAND);
             }
         } else {
-            GOLEM_SPAWN_REGION.put(golem.getUniqueId(), NO_REGION);
+            GOLEM_SPAWN_LAND.put(golem.getUniqueId(), NO_LAND);
         }
     }
 
-    /* Returns the spawn region ID. */
-    public static Long getSpawnRegionId(CopperGolem golem) {
+    /* Returns the spawn land ID. */
+    public static Long getSpawnLandId(CopperGolem golem) {
         // It may have been loaded after the start.
-        if (!GOLEM_SPAWN_REGION.containsKey(golem.getUniqueId())) {
-            recordSpawnRegion(golem);
+        if (!GOLEM_SPAWN_LAND.containsKey(golem.getUniqueId())) {
+            recordSpawnLand(golem);
         }
 
-        Long landId = GOLEM_SPAWN_REGION.get(golem.getUniqueId());
+        Long landId = GOLEM_SPAWN_LAND.get(golem.getUniqueId());
 
-        return landId == null || landId.equals(NO_REGION) ? null : landId;
+        return landId == null || landId.equals(NO_LAND) ? null : landId;
     }
 
     /* Stops tracking the golem. */
     public static void forgetGolem(CopperGolem golem) {
-        GOLEM_SPAWN_REGION.remove(golem.getUniqueId());
+        GOLEM_SPAWN_LAND.remove(golem.getUniqueId());
     }
 }

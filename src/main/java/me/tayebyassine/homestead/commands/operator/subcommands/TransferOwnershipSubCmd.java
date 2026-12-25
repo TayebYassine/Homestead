@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Admin sub-command ({@code /hsadmin transfer}) that transfers the ownership of a region to another
+ * Admin sub-command ({@code /hsadmin transfer}) that transfers the ownership of a land to another
  * player.
  */
 public final class TransferOwnershipSubCmd extends SubCommandBuilder {
@@ -24,7 +24,7 @@ public final class TransferOwnershipSubCmd extends SubCommandBuilder {
     public TransferOwnershipSubCmd() {
         super("transfer");
         setAdminPermission();
-        setUsage("/hsadmin transfer [region] [new-owner]");
+        setUsage("/hsadmin transfer [land] [new-owner]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -41,9 +41,9 @@ public final class TransferOwnershipSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = RegionManager.findRegion(args[0]);
+        Land land = LandManager.findLand(args[0]);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.op_transfer.1");
             return true;
         }
@@ -55,20 +55,20 @@ public final class TransferOwnershipSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (region.isOwner(target)) {
+        if (land.isOwner(target)) {
             Messages.send(player, "commands.op_transfer.3");
             return true;
         }
 
-        BanManager.unbanPlayer(region, target);
-        InviteManager.deleteInvitesOfPlayer(region, target);
-        MemberManager.removeMemberFromRegion(target, region);
+        BanManager.unbanPlayer(land, target);
+        InviteManager.deleteInvitesOfPlayer(land, target);
+        MemberManager.removeMemberFromLand(target, land);
 
-        for (SubsetArea subArea : SubAreaManager.getSubAreasOfRegion(region)) {
-            MemberManager.removeMemberFromSubArea(target, subArea);
+        for (SubsetArea subsetArea : SubsetAreaManager.getSubsetAreasOfLand(land)) {
+            MemberManager.removeMemberFromSubsetArea(target, subsetArea);
         }
 
-        region.setOwner(target);
+        land.setOwner(target);
 
         Messages.send(player, "commands.op_transfer.4");
 
@@ -81,7 +81,7 @@ public final class TransferOwnershipSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            suggestions.addAll(RegionManager.getRegionNames());
+            suggestions.addAll(LandManager.getLandNames());
         } else if (args.length == 2) {
             suggestions.addAll(Homestead.getInstance().getOfflinePlayerNamesSync());
         }

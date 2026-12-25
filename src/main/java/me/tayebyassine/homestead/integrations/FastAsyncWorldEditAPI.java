@@ -14,8 +14,8 @@ public final class FastAsyncWorldEditAPI {
     /**
      * Regenerate chunks with FastAsyncWorldEdit API.
      *
-     * @param world the world
-     * @param chunk the chunk
+     * @param world Target world.
+     * @param chunk Target chunk.
      */
     public static void regenerateChunk(World world, Chunk chunk) {
         regenerateChunk(world, chunk.getX(), chunk.getZ());
@@ -24,9 +24,9 @@ public final class FastAsyncWorldEditAPI {
     /**
      * Regenerate chunks with FastAsyncWorldEdit API.
      *
-     * @param world the world
-     * @param chunkX the chunk x
-     * @param chunkZ the chunk z
+     * @param world Target world.
+     * @param chunkX X coordinate of the chunk.
+     * @param chunkZ Z coordinate of the chunk.
      */
     public static void regenerateChunk(World world, int chunkX, int chunkZ) {
         if (!isAvailable()) {
@@ -42,7 +42,7 @@ public final class FastAsyncWorldEditAPI {
             int maxX = minX + 15;
             int maxZ = minZ + 15;
 
-            CuboidRegion region = new CuboidRegion(
+            CuboidRegion land = new CuboidRegion(
                     BlockVector3.at(minX, weWorld.getMinY(), minZ),
                     BlockVector3.at(maxX, weWorld.getMaxY(), maxZ)
             );
@@ -51,7 +51,7 @@ public final class FastAsyncWorldEditAPI {
 
             EditSession editSession = worldEdit.getEditSessionFactory().getEditSession(weWorld, -1);
 
-            weWorld.regenerate(region, editSession);
+            weWorld.regenerate(land, editSession);
 
             editSession.close();
 

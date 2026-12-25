@@ -2,8 +2,8 @@ package me.tayebyassine.homestead.util.minecraft.limits;
 
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
-import me.tayebyassine.homestead.managers.SubAreaManager;
+import me.tayebyassine.homestead.managers.LandManager;
+import me.tayebyassine.homestead.managers.SubsetAreaManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/* Calculates limits for players and regions. */
+/* Calculates limits for players and lands. */
 public final class Limits {
     /* Creates a new Limits instance. */
     private Limits() {
@@ -28,47 +28,47 @@ public final class Limits {
     /* Returns the player limit. */
     public static int getPlayerLimit(OfflinePlayer player, LimitType limit) {
         return switch (limit) {
-            case REGIONS, MAX_SUBAREA_VOLUME, MAX_FORCE_LOADED_CHUNKS, COMMANDS_COOLDOWN ->
+            case LANDS, MAX_SUBSETAREA_VOLUME, MAX_FORCE_LOADED_CHUNKS, COMMANDS_COOLDOWN ->
                     getBaseLimitValue(player, limit);
             default -> 0;
         };
     }
 
-    /* Returns the region limit. */
-    public static int getRegionLimit(Land region, LimitType limit) {
-        if (region == null) {
+    /* Returns the land limit. */
+    public static int getLandLimit(Land land, LimitType limit) {
+        if (land == null) {
             return 0;
         }
 
-        OfflinePlayer owner = region.getOwner();
+        OfflinePlayer owner = land.getOwner();
         if (owner == null) {
             return 0;
         }
 
         return switch (limit) {
-            case CHUNKS_PER_REGION -> getBaseLimitValue(owner, limit)
-                    + Rewards.getChunksByEachMember(region)
+            case CHUNKS_PER_LAND -> getBaseLimitValue(owner, limit)
+                    + Rewards.getChunksByEachMember(land)
                     + Rewards.getChunksByPlayTime(owner)
-                    + LevelRewards.getChunksByLevel(region);
-            case MEMBERS_PER_REGION -> getBaseLimitValue(owner, limit)
-                    + LevelRewards.getMembersByLevel(region);
-            case SUBAREAS_PER_REGION -> getBaseLimitValue(owner, limit)
-                    + Rewards.getSubAreasByEachMember(region)
-                    + Rewards.getSubAreasByPlayTime(owner)
-                    + LevelRewards.getSubAreasByLevel(region);
-            case MAX_SUBAREA_VOLUME, MAX_BANK_DEPOSIT, MAX_FORCE_LOADED_CHUNKS, COMMANDS_COOLDOWN ->
+                    + LevelRewards.getChunksByLevel(land);
+            case MEMBERS_PER_LAND -> getBaseLimitValue(owner, limit)
+                    + LevelRewards.getMembersByLevel(land);
+            case SUBSETAREAS_PER_LAND -> getBaseLimitValue(owner, limit)
+                    + Rewards.getSubsetAreasByEachMember(land)
+                    + Rewards.getSubsetAreasByPlayTime(owner)
+                    + LevelRewards.getSubsetAreasByLevel(land);
+            case MAX_SUBSETAREA_VOLUME, MAX_BANK_DEPOSIT, MAX_FORCE_LOADED_CHUNKS, COMMANDS_COOLDOWN ->
                     getBaseLimitValue(owner, limit);
             default -> 0;
         };
     }
 
     /* Checks whether the player has reached the limit. */
-    public static boolean hasReachedLimit(OfflinePlayer player, Land region, LimitType limit) {
+    public static boolean hasReachedLimit(OfflinePlayer player, Land land, LimitType limit) {
         return switch (limit) {
-            case REGIONS -> hasReachedRegionsLimit(player);
-            case CHUNKS_PER_REGION -> hasReachedChunksLimit(region);
-            case MEMBERS_PER_REGION -> hasReachedMembersLimit(region);
-            case SUBAREAS_PER_REGION -> hasReachedSubAreasLimit(region);
+            case LANDS -> hasReachedLandsLimit(player);
+            case CHUNKS_PER_LAND -> hasReachedChunksLimit(land);
+            case MEMBERS_PER_LAND -> hasReachedMembersLimit(land);
+            case SUBSETAREAS_PER_LAND -> hasReachedSubsetAreasLimit(land);
             default -> false;
         };
     }
@@ -147,59 +147,59 @@ public final class Limits {
         return 0;
     }
 
-    /* Checks whether the player has reached the regions limit. */
-    private static boolean hasReachedRegionsLimit(OfflinePlayer player) {
+    /* Checks whether the player has reached the lands limit. */
+    private static boolean hasReachedLandsLimit(OfflinePlayer player) {
         if (player == null) {
             return false;
         }
 
-        int current = RegionManager.getRegionsOwnedByPlayer(player).size();
-        int max = getPlayerLimit(player, LimitType.REGIONS);
+        int current = LandManager.getLandsOwnedByPlayer(player).size();
+        int max = getPlayerLimit(player, LimitType.LANDS);
 
         return current >= max;
     }
 
-    /* Checks whether the region has reached the chunks limit. */
-    private static boolean hasReachedChunksLimit(Land region) {
-        if (region == null) {
+    /* Checks whether the land has reached the chunks limit. */
+    private static boolean hasReachedChunksLimit(Land land) {
+        if (land == null) {
             return false;
         }
 
-        int current = ChunkManager.getChunksOfRegion(region).size();
-        int max = getRegionLimit(region, LimitType.CHUNKS_PER_REGION);
+        int current = ChunkManager.getChunksOfLand(land).size();
+        int max = getLandLimit(land, LimitType.CHUNKS_PER_LAND);
         return current >= max;
     }
 
-    /* Checks whether the region has reached the members limit. */
-    private static boolean hasReachedMembersLimit(Land region) {
-        if (region == null) {
+    /* Checks whether the land has reached the members limit. */
+    private static boolean hasReachedMembersLimit(Land land) {
+        if (land == null) {
             return false;
         }
 
-        int current = MemberManager.getMembersOfRegion(region).size();
-        int max = getRegionLimit(region, LimitType.MEMBERS_PER_REGION);
+        int current = MemberManager.getMembersOfLand(land).size();
+        int max = getLandLimit(land, LimitType.MEMBERS_PER_LAND);
         return current >= max;
     }
 
-    /* Checks whether the region has reached the sub areas limit. */
-    private static boolean hasReachedSubAreasLimit(Land region) {
-        if (region == null) {
+    /* Checks whether the land has reached the subset areas limit. */
+    private static boolean hasReachedSubsetAreasLimit(Land land) {
+        if (land == null) {
             return false;
         }
 
-        int current = SubAreaManager.getSubAreasOfRegion(region.getUniqueId()).size();
-        int max = getRegionLimit(region, LimitType.SUBAREAS_PER_REGION);
+        int current = SubsetAreaManager.getSubsetAreasOfLand(land.getUniqueId()).size();
+        int max = getLandLimit(land, LimitType.SUBSETAREAS_PER_LAND);
         return current >= max;
     }
 
     /* Returns the limit config key. */
     private static String getLimitConfigKey(LimitType limit) {
         return switch (limit) {
-            case REGIONS -> "lands";
-            case CHUNKS_PER_REGION -> "chunks-per-region";
-            case MEMBERS_PER_REGION -> "members-per-region";
-            case SUBAREAS_PER_REGION -> "subareas-per-region";
-            case MAX_SUBAREA_VOLUME -> "max-subarea-volume";
+            case LANDS -> "lands";
+            case CHUNKS_PER_LAND -> "chunks-per-land";
+            case MEMBERS_PER_LAND -> "members-per-land";
+            case SUBSETAREAS_PER_LAND -> "subsetareas-per-land";
+            case MAX_SUBSETAREA_VOLUME -> "max-subsetarea-volume";
             case MAX_BANK_DEPOSIT -> "max-bank-deposit";
             case MAX_FORCE_LOADED_CHUNKS -> "max-force-loaded-chunks";
             case COMMANDS_COOLDOWN -> "commands-cooldown";
@@ -219,11 +219,11 @@ public final class Limits {
 
     /* Kinds of limits. */
     public enum LimitType {
-        REGIONS,
-        CHUNKS_PER_REGION,
-        MEMBERS_PER_REGION,
-        SUBAREAS_PER_REGION,
-        MAX_SUBAREA_VOLUME,
+        LANDS,
+        CHUNKS_PER_LAND,
+        MEMBERS_PER_LAND,
+        SUBSETAREAS_PER_LAND,
+        MAX_SUBSETAREA_VOLUME,
         MAX_BANK_DEPOSIT,
         MAX_FORCE_LOADED_CHUNKS,
         COMMANDS_COOLDOWN

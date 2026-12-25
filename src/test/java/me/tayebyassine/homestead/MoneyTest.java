@@ -3,16 +3,17 @@ package me.tayebyassine.homestead;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.standard.ClaimCommand;
 import me.tayebyassine.homestead.commands.standard.UnclaimCommand;
-import me.tayebyassine.homestead.commands.standard.subcommands.DeleteRegionSubCmd;
+import me.tayebyassine.homestead.commands.standard.subcommands.DeleteLandSubCmd;
 import me.tayebyassine.homestead.commands.standard.subcommands.DepositBankSubCmd;
 import me.tayebyassine.homestead.commands.standard.subcommands.WithdrawBankSubCmd;
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.events.MemberTaxes;
-import me.tayebyassine.homestead.events.RegionRent;
+import me.tayebyassine.homestead.events.LandRent;
 import me.tayebyassine.homestead.gui.PaginationMenu;
-import me.tayebyassine.homestead.gui.menus.region.AllRegionsMenu;
-import me.tayebyassine.homestead.gui.menus.region.ClaimedChunksMenu;
-import me.tayebyassine.homestead.gui.menus.region.MiscellaneousSettingsMenu;
+import me.tayebyassine.homestead.gui.menus.land.AllLandsMenu;
+import me.tayebyassine.homestead.gui.menus.land.ClaimedChunksMenu;
+import me.tayebyassine.homestead.gui.menus.land.MiscellaneousSettingsMenu;
 import me.tayebyassine.homestead.gui.menus.rent.RentConfigMenu;
 import me.tayebyassine.homestead.gui.menus.rent.RentConfirmationMenu;
 import me.tayebyassine.homestead.integrations.vault.EconomyProvider;
@@ -21,11 +22,11 @@ import me.tayebyassine.homestead.listeners.player.PlayerDeathListener;
 import me.tayebyassine.homestead.listeners.signs.CustomSignsListener;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandChunk;
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Chunk;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.database.models.serialize.SeBlock;
@@ -33,9 +34,9 @@ import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
@@ -82,16 +83,16 @@ class MoneyTest extends LandFixture {
     private final Map<UUID, Double> balances = new HashMap<>();
     /** Runs once, after the next question for a balance. */
     private Runnable afterQuestion;
-    /** The region must not change hands or renters during a payment. */
+    /** The land must not change hands or renters during a payment. */
     private Object held;
     /** What the economy does with deposits: it pays, refuses or throws. */
     private String economyDoes;
-    private RegionsFile config;
+    private LandsFile config;
     private EconomyProvider economy;
 
     @BeforeEach
     void start() {
-        config = Resources.get(ResourceType.Regions);
+        config = Resources.get(ResourceType.Lands);
         fake(Cooldown.class);
         fake(PlayerSound.class);
         fake(ChunkBorder.class);
@@ -99,7 +100,7 @@ class MoneyTest extends LandFixture {
         fake(me.tayebyassine.homestead.managers.LogManager.class);
         fake(Formatter.class);
         MockedStatic<Limits> limits = fake(Limits.class);
-        limits.when(() -> Limits.getRegionLimit(Mockito.any(), Mockito.any())).thenReturn(1000);
+        limits.when(() -> Limits.getLandLimit(Mockito.any(), Mockito.any())).thenReturn(1000);
         for (Player player : List.of(owner, friend, stranger, visitor)) {
             UUID id = player.getUniqueId();
             Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(player);
@@ -120,14 +121,14 @@ class MoneyTest extends LandFixture {
         });
         Mockito.when(economy.deposit(Mockito.any(), Mockito.anyDouble())).thenAnswer(call -> pay(call.getArgument(0), call.getArgument(1)));
         Mockito.when(economy.withdraw(Mockito.any(), Mockito.anyDouble())).thenAnswer(call -> pay(call.getArgument(0), -call.getArgument(1, Double.class)));
-        TargetRegionSession.SESSIONS.clear();
-        TargetRegionSession.newSession(owner, region);
+        TargetLandSession.SESSIONS.clear();
+        TargetLandSession.newSession(owner, land);
     }
 
     @AfterEach
     void stop() {
         AutoClaimSession.SESSIONS.clear();
-        TargetRegionSession.SESSIONS.clear();
+        TargetLandSession.SESSIONS.clear();
         DelayedTeleport.tasks.clear();
         DelayedTeleport.initialLocations.clear();
         statics.forEach(MockedStatic::close);
@@ -146,7 +147,7 @@ class MoneyTest extends LandFixture {
     private boolean pay(OfflinePlayer player, double amount) {
         if (amount > 0 && "refuse".equals(economyDoes)) return false;
         if (amount > 0 && "throw".equals(economyDoes)) throw new IllegalStateException("test");
-        if (held != null && amount < 0) assertTrue(Thread.holdsLock(held), "paid without the region");
+        if (held != null && amount < 0) assertTrue(Thread.holdsLock(held), "paid without the land");
         if (balance(player) + amount < 0) return false;
         balances.merge(player.getUniqueId(), amount, Double::sum);
         return true;
@@ -190,28 +191,28 @@ class MoneyTest extends LandFixture {
         spends(owner);
         new DepositBankSubCmd().onExecution(owner, new String[]{"40"});
         assertEquals(List.of("commands.deposit.7"), said);
-        assertEquals(0, region.getBank());
+        assertEquals(0, land.getBank());
         has(owner, 100);
         new DepositBankSubCmd().onExecution(owner, new String[]{"40"});
-        assertEquals(40, region.getBank());
+        assertEquals(40, land.getBank());
         assertEquals(60, balance(owner));
     }
 
     @Test
     void taxesThatWereNotPaidAreNone() {
-        Homestead.LAND_MEMBER_CACHE.remove(10000L + visitor.getUniqueId().getLeastSignificantBits());
-        LandMember row = MemberManager.getMemberOfRegion(10, friend);
+        Homestead.MEMBER_CACHE.remove(10000L + visitor.getUniqueId().getLeastSignificantBits());
+        Member row = MemberManager.getMemberOfLand(10, friend);
         row.setTaxesAt(1);
-        region.setTaxes(10);
+        land.setTaxes(10);
         has(friend, 50);
         MemberTaxes.trigger();
-        assertEquals(10, region.getBank());
+        assertEquals(10, land.getBank());
         assertEquals(40, balance(friend));
         row.setTaxesAt(1);
         spends(friend);
         MemberTaxes.trigger();
-        assertEquals(10, region.getBank());
-        assertFalse(MemberManager.isMemberOfRegion(region, friend), "as one who cannot pay");
+        assertEquals(10, land.getBank());
+        assertFalse(MemberManager.isMemberOfLand(land, friend), "as one who cannot pay");
     }
 
     @Test
@@ -271,28 +272,28 @@ class MoneyTest extends LandFixture {
             Mockito.verify(Homestead.getInstance(), Mockito.never().description("what stands there stays")).runAsyncTask(Mockito.any());
             has(owner, 8);
             claim.run();
-            assertTrue(ChunkManager.isChunkClaimedByRegion(10, chunk(FREE)));
+            assertTrue(ChunkManager.isChunkClaimedByLand(10, chunk(FREE)));
             assertEquals(3, balance(owner));
             assertTrue(ChunkManager.undoClaim(10, chunk(FREE)));
         }
     }
 
     @Test
-    void aClaimIsUndoneOnceAndByItsRegion() {
+    void aClaimIsUndoneOnceAndByItsLand() {
         Mockito.when(Resources.<ConfigFile>get(ResourceType.Config).regenerateChunksWithFAWE()).thenReturn(true);
         assertFalse(ChunkManager.undoClaim(12, chunk(OWN)));
         assertFalse(ChunkManager.undoClaim(10, chunk(FREE)));
-        assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.forceUnclaimChunk(neighbour, chunk(OWN)));
-        Mockito.verify(Homestead.getInstance(), Mockito.never().description("the land of another region")).runAsyncTask(Mockito.any());
-        assertTrue(ChunkManager.isChunkClaimedByRegion(10, chunk(OWN)));
-        assertNull(ChunkManager.forceUnclaimChunk(region, chunk(OWN)));
+        assertChunkError(ChunkException.Reason.CHUNK_NOT_FOUND, () -> ChunkManager.forceUnclaimChunk(neighbour, chunk(OWN)));
+        Mockito.verify(Homestead.getInstance(), Mockito.never().description("the land of another land")).runAsyncTask(Mockito.any());
+        assertTrue(ChunkManager.isChunkClaimedByLand(10, chunk(OWN)));
+        ChunkManager.forceUnclaimChunk(land, chunk(OWN));
         Mockito.verify(Homestead.getInstance()).runAsyncTask(Mockito.any());
-        assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.forceUnclaimChunk(region, chunk(OWN)));
+        assertChunkError(ChunkException.Reason.CHUNK_NOT_FOUND, () -> ChunkManager.forceUnclaimChunk(land, chunk(OWN)));
         assertFalse(ChunkManager.undoClaim(10, chunk(OWN)));
 
         // Two threads have found the row.
-        assertNull(ChunkManager.claimChunk(region, chunk(FREE)));
-        LandChunk row = ChunkManager.findChunk(chunk(FREE));
+        ChunkManager.claimChunk(land, chunk(FREE));
+        Chunk row = ChunkManager.findChunk(chunk(FREE));
         assertTrue(ChunkManager.undoClaim(10, chunk(FREE)));
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(row);
         assertFalse(ChunkManager.undoClaim(10, chunk(FREE)));
@@ -311,10 +312,10 @@ class MoneyTest extends LandFixture {
             return null;
         }).when(Homestead.getInstance()).runLocationTask(Mockito.any(), Mockito.any());
         try {
-            Method method = ClaimedChunksMenu.class.getDeclaredMethod("handleUnclaim", Player.class, Land.class, LandChunk.class, PaginationMenu.ClickContext.class);
+            Method method = ClaimedChunksMenu.class.getDeclaredMethod("handleUnclaim", Player.class, Land.class, Chunk.class, PaginationMenu.ClickContext.class);
             method.setAccessible(true);
-            method.invoke(Mockito.mock(ClaimedChunksMenu.class, Mockito.CALLS_REAL_METHODS), owner, region,
-                    new LandChunk(110, 10, WORLD, OWN, 0, 1, false), Mockito.mock(PaginationMenu.ClickContext.class));
+            method.invoke(Mockito.mock(ClaimedChunksMenu.class, Mockito.CALLS_REAL_METHODS), owner, land,
+                    new Chunk(110, 10, WORLD, OWN, 0, 1, false), Mockito.mock(PaginationMenu.ClickContext.class));
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }
@@ -327,20 +328,20 @@ class MoneyTest extends LandFixture {
         for (Runnable unclaim : List.<Runnable>of(this::unclaims, this::unclaimsInMenu)) {
             balances.clear();
             said.clear();
-            // Another member gives up the same chunk at the same moment, and one more of the region.
+            // Another member gives up the same chunk at the same moment, and one more of the land.
             onEvent(event -> {
                 assertTrue(ChunkManager.undoClaim(10, chunk(OWN)));
                 assertTrue(ChunkManager.undoClaim(10, chunk(FREE2)));
             });
-            assertNull(ChunkManager.claimChunk(region, chunk(FREE2)));
-            if (!ChunkManager.isChunkClaimed(chunk(OWN))) assertNull(ChunkManager.claimChunk(region, chunk(OWN)));
+            ChunkManager.claimChunk(land, chunk(FREE2));
+            if (!ChunkManager.isChunkClaimed(chunk(OWN))) ChunkManager.claimChunk(land, chunk(OWN));
             unclaim.run();
             assertEquals(0, balance(owner));
             assertFalse(said.contains("commands.unclaim.5"));
             assertTrue(said.isEmpty() || said.equals(List.of("commands.unclaim.3")), said.toString());
             told |= !said.isEmpty();
             onEvent(event -> { });
-            assertNull(ChunkManager.claimChunk(region, chunk(OWN)));
+            ChunkManager.claimChunk(land, chunk(OWN));
             unclaim.run();
             assertEquals(5, balance(owner));
             assertFalse(ChunkManager.isChunkClaimed(chunk(OWN)));
@@ -352,7 +353,8 @@ class MoneyTest extends LandFixture {
     void whoIsSecondIsToldThatNobodyHasTheChunk() {
         Mockito.when(owner.getLocation()).thenAnswer(call -> at(OWN));
         try (MockedStatic<ChunkManager> chunks = Mockito.mockStatic(ChunkManager.class, Mockito.CALLS_REAL_METHODS)) {
-            chunks.when(() -> ChunkManager.forceUnclaimChunk(Mockito.any(Land.class), Mockito.any())).thenReturn(ChunkManager.Error.CHUNK_NOT_FOUND);
+            chunks.when(() -> ChunkManager.forceUnclaimChunk(Mockito.any(Land.class), Mockito.any()))
+                    .thenThrow(new ChunkException(ChunkException.Reason.CHUNK_NOT_FOUND));
             new me.tayebyassine.homestead.commands.operator.ForceUnclaimCommand().onDefaultExecution(owner, new String[0]);
             assertEquals(List.of("commands.op_forceunclaim.1"), said);
         }
@@ -384,14 +386,14 @@ class MoneyTest extends LandFixture {
     }
 
     @Test
-    void aRegionIsSoldOnce() {
+    void aLandIsSoldOnce() {
         Block sign = sellSign();
-        held = region;
+        held = land;
         has(stranger, 150);
         spends(stranger);
         buys(stranger, sign);
         assertEquals(List.of("signs.6"), said);
-        assertTrue(region.isOwner(owner));
+        assertTrue(land.isOwner(owner));
         assertEquals(0, balance(owner));
         Mockito.verify(sign, Mockito.never()).breakNaturally();
 
@@ -404,7 +406,7 @@ class MoneyTest extends LandFixture {
         afterQuestion = () -> buys(second, sign);
         buys(stranger, sign);
         assertEquals(List.of("signs.10", "signs.12"), said);
-        assertTrue(region.isOwner(second));
+        assertTrue(land.isOwner(second));
         assertEquals(70, balance(second));
         assertEquals(150, balance(stranger));
         assertEquals(100, balance(owner));
@@ -446,7 +448,7 @@ class MoneyTest extends LandFixture {
 
     private List<String> rents(SubsetArea area, SeRent offer) {
         said.clear();
-        click(RentConfirmationMenu.class, "handleAccept", stranger, region, area, offer);
+        click(RentConfirmationMenu.class, "handleAccept", stranger, land, area, offer);
         return said;
     }
 
@@ -455,14 +457,14 @@ class MoneyTest extends LandFixture {
         SubsetArea area = area();
         for (SubsetArea what : new SubsetArea[]{area, null}) {
             balances.clear();
-            region.setRent(offer());
+            land.setRent(offer());
             area.setRent(offer());
-            held = what != null ? what : region;
+            held = what != null ? what : land;
 
             has(stranger, 500);
             spends(stranger);
             assertEquals(List.of("signs.4"), rents(what, offer()));
-            assertFalse(region.getRent().hasRenter() || area.getRent().hasRenter());
+            assertFalse(land.getRent().hasRenter() || area.getRent().hasRenter());
             assertEquals(0, balance(owner));
 
             // A refusal costs nothing.
@@ -471,18 +473,18 @@ class MoneyTest extends LandFixture {
             assertEquals(List.of(), rents(what, offer()));
             assertEquals(500, balance(stranger));
             assertEquals(0, balance(owner));
-            assertFalse(region.getRent().hasRenter() || area.getRent().hasRenter());
+            assertFalse(land.getRent().hasRenter() || area.getRent().hasRenter());
             onEvent(event -> { });
 
             // Another player was faster.
             afterQuestion = () -> {
                 if (what != null) area.setRent(rented(visitor));
-                else region.setRent(rented(visitor));
+                else land.setRent(rented(visitor));
             };
             assertEquals(List.of("commands.rent.13"), rents(what, offer()));
             assertEquals(500, balance(stranger));
-            assertEquals(visitor.getUniqueId(), (what != null ? area.getRent() : region.getRent()).getRenterId());
-            region.setRent(offer());
+            assertEquals(visitor.getUniqueId(), (what != null ? area.getRent() : land.getRent()).getRenterId());
+            land.setRent(offer());
             area.setRent(offer());
 
             // The owner changes the offer during the payment: what is paid is what is received.
@@ -494,11 +496,11 @@ class MoneyTest extends LandFixture {
             rents(what, offer);
             assertEquals(380, balance(stranger));
             assertEquals(100, balance(owner));
-            SeRent rent = what != null ? area.getRent() : region.getRent();
+            SeRent rent = what != null ? area.getRent() : land.getRent();
             assertEquals(stranger.getUniqueId(), rent.getRenterId());
             assertEquals(20, rent.getSecurityDeposit());
             assertEquals(100, rent.getPrice());
-            region.setRent(offer());
+            land.setRent(offer());
             area.setRent(offer());
 
             // It is gone.
@@ -510,7 +512,7 @@ class MoneyTest extends LandFixture {
             afterQuestion = () -> Homestead.LAND_CACHE.remove(10L);
             assertEquals(List.of("commands.rent.13"), rents(what, offer()));
             assertEquals(380, balance(stranger));
-            Homestead.LAND_CACHE.putOrUpdate(region);
+            Homestead.LAND_CACHE.putOrUpdate(land);
             held = null;
         }
     }
@@ -546,14 +548,14 @@ class MoneyTest extends LandFixture {
             for (SubsetArea what : new SubsetArea[]{area, null}) {
                 for (String how : List.of("time", "handleCancelRent", "handleEndRent")) {
                     balances.clear();
-                    region.setRent(offer());
+                    land.setRent(offer());
                     area.setRent(offer());
                     SeRent rent = meanwhile ? endsMeanwhile() : rented(stranger);
                     if (what != null) what.setRent(rent);
-                    else region.setRent(rent);
+                    else land.setRent(rent);
                     try (MockedConstruction<RentConfigMenu> ignored = Mockito.mockConstruction(RentConfigMenu.class)) {
-                        if (how.equals("time")) RegionRent.trigger();
-                        else click(RentConfigMenu.class, how, owner, region, what);
+                        if (how.equals("time")) LandRent.trigger();
+                        else click(RentConfigMenu.class, how, owner, land, what);
                     }
                     assertEquals(20, balance(stranger), how + " " + meanwhile + " " + what);
                     assertFalse(rent.hasRenter());
@@ -568,31 +570,31 @@ class MoneyTest extends LandFixture {
     void aPrizeIsWhatTheLoserHas() {
         War war = new War(50, "w", "w", "", List.of(12L), 100, 1, null, 0, 0, 0, 0);
         for (int bank : new int[]{30, 300}) {
-            region.setBank(bank);
+            land.setBank(bank);
             neighbour.setBank(1);
-            WarManager.payPrize(war, region, neighbour);
+            WarManager.payPrize(war, land, neighbour);
             assertEquals(1 + Math.min(bank, 100), neighbour.getBank());
-            assertEquals(Math.max(0, bank - 100), region.getBank());
+            assertEquals(Math.max(0, bank - 100), land.getBank());
         }
         war.setPrize(0);
-        WarManager.payPrize(war, region, neighbour);
-        assertEquals(200, region.getBank());
+        WarManager.payPrize(war, land, neighbour);
+        assertEquals(200, land.getBank());
 
         // The winner is being deleted.
         war.setPrize(100);
         neighbour.closeBank();
-        WarManager.payPrize(war, region, neighbour);
-        assertEquals(200, region.getBank());
+        WarManager.payPrize(war, land, neighbour);
+        assertEquals(200, land.getBank());
         assertEquals(0, neighbour.getBank());
         assertEquals(0, balance(owner));
     }
 
     @Test
-    void aPrizeOfTwoDeletedRegionsGoesToTheOwner() {
+    void aPrizeOfTwoDeletedLandsGoesToTheOwner() {
         War war = new War(50, "w", "w", "", List.of(12L), 100, 1, null, 0, 0, 0, 0);
-        region.setBank(300);
+        land.setBank(300);
         neighbour.closeBank();
-        Land loser = Mockito.spy(region);
+        Land loser = Mockito.spy(land);
         Mockito.doAnswer(call -> {
             double taken = (double) call.callRealMethod();
             if (taken == 100) loser.closeBank();
@@ -605,7 +607,7 @@ class MoneyTest extends LandFixture {
     @Test
     void aDeathPaysThePrizeTheSameWay() {
         Mockito.when(config.isWarsEnabled()).thenReturn(true);
-        region.setBank(300);
+        land.setBank(300);
         neighbour.closeBank();
         Homestead.WAR_CACHE.putOrUpdate(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
         PlayerDeathEvent event = Mockito.mock(PlayerDeathEvent.class);
@@ -613,23 +615,23 @@ class MoneyTest extends LandFixture {
         new PlayerDeathListener().onPlayerDeath(event);
         assertNull(WarManager.findWar(50));
         assertTrue(said.contains("common.war_player_winner"));
-        assertEquals(300, region.getBank());
+        assertEquals(300, land.getBank());
         assertEquals(0, neighbour.getBank());
-        assertTrue(RegionManager.findRegion(10) == region);
+        assertTrue(LandManager.findLand(10) == land);
     }
 
     @Test
-    void aRegionLeavesAWarOnce() {
+    void aLandLeavesAWarOnce() {
         War war = Mockito.spy(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
         Homestead.WAR_CACHE.putOrUpdate(war);
         Homestead.WAR_CACHE = Mockito.spy(Homestead.WAR_CACHE);
-        assertSame(war, WarManager.removeRegionFromWar(10));
+        assertSame(war, WarManager.removeLandFromWar(10));
         Mockito.verify(Homestead.WAR_CACHE, Mockito.description("stored")).update(war);
         assertEquals(List.of(12L), war.getLandIds());
         assertFalse(war.removeLandId(10));
         // Another thread still saw it there.
         Mockito.when(war.getLandIds()).thenReturn(List.of(10L, 12L));
-        assertNull(WarManager.removeRegionFromWar(10));
+        assertNull(WarManager.removeLandFromWar(10));
     }
 
     private PlayerDeathEvent die() {
@@ -653,10 +655,10 @@ class MoneyTest extends LandFixture {
         War war = Mockito.spy(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
         Homestead.WAR_CACHE.putOrUpdate(war);
         Mockito.doReturn(false).when(war).removeLandId(10);
-        region.setBank(300);
+        land.setBank(300);
         PlayerDeathEvent event = die();
         Mockito.verify(event, Mockito.never()).setKeepInventory(Mockito.anyBoolean());
-        assertEquals(300, region.getBank());
+        assertEquals(300, land.getBank());
         assertFalse(said.contains("common.war_player_death"));
     }
 
@@ -774,17 +776,17 @@ class MoneyTest extends LandFixture {
             double before = owed(owner);
             Mockito.when(config.getChunkPrice()).thenReturn(5.0);
             for (Runnable unclaim : List.<Runnable>of(this::unclaims, this::unclaimsInMenu)) {
-                if (!ChunkManager.isChunkClaimed(chunk(OWN))) assertNull(ChunkManager.claimChunk(region, chunk(OWN)));
+                if (!ChunkManager.isChunkClaimed(chunk(OWN))) ChunkManager.claimChunk(land, chunk(OWN));
                 unclaim.run();
                 before += 5;
                 assertEquals(before, owed(owner));
             }
-            assertNull(ChunkManager.claimChunk(region, chunk(OWN)));
+            ChunkManager.claimChunk(land, chunk(OWN));
 
             // A rent.
             SubsetArea area = area();
             for (SubsetArea what : new SubsetArea[]{area, null}) {
-                region.setRent(offer());
+                land.setRent(offer());
                 has(stranger, 500);
                 rents(what, offer());
                 before += 100;
@@ -795,29 +797,29 @@ class MoneyTest extends LandFixture {
             // The deposit of a rent.
             double renter = owed(stranger);
             assertTrue(area.endRent());
-            assertTrue(region.endRent());
-            assertFalse(area.endRent() || region.endRent());
+            assertTrue(land.endRent());
+            assertFalse(area.endRent() || land.endRent());
             assertEquals(renter + 40, owed(stranger));
 
             // A sale.
             buys(stranger, sellSign());
             before += 100;
             assertEquals(before, owed(owner));
-            assertTrue(region.isOwner(stranger));
+            assertTrue(land.isOwner(stranger));
             assertEquals(280, balance(stranger));
-            region.setOwner(owner);
+            land.setOwner(owner);
 
-            // The region was deleted while the player paid.
+            // The land was deleted while the player paid.
             has(owner, 50);
             Mockito.doAnswer(call -> {
-                region.closeBank();
+                land.closeBank();
                 return pay(call.getArgument(0), -call.getArgument(1, Double.class));
             }).when(economy).withdraw(Mockito.any(), Mockito.anyDouble());
             new DepositBankSubCmd().onExecution(owner, new String[]{"40"});
             assertEquals(before + 40, owed(owner), said.toString());
             assertEquals(10, balance(owner));
             Mockito.doAnswer(call -> pay(call.getArgument(0), -call.getArgument(1, Double.class))).when(economy).withdraw(Mockito.any(), Mockito.anyDouble());
-            region.reopenBank(0);
+            land.reopenBank(0);
         }
     }
 
@@ -826,64 +828,64 @@ class MoneyTest extends LandFixture {
         for (String does : List.of("refuse", "throw")) {
             economyDoes = does;
             said.clear();
-            region.setBank(100);
+            land.setBank(100);
             new WithdrawBankSubCmd().onExecution(owner, new String[]{"40"});
             assertEquals(List.of("commands.withdraw.9"), said);
-            assertEquals(100, region.getBank());
+            assertEquals(100, land.getBank());
             assertEquals(0, owed(owner));
         }
         // Deleted meanwhile.
         Mockito.doAnswer(call -> {
-            region.closeBank();
+            land.closeBank();
             return false;
         }).when(economy).deposit(Mockito.any(), Mockito.anyDouble());
         new WithdrawBankSubCmd().onExecution(owner, new String[]{"40"});
         assertEquals(40, owed(owner));
-        region.reopenBank(0);
-        region.setBank(100);
+        land.reopenBank(0);
+        land.setBank(100);
         Mockito.doReturn(true).when(economy).deposit(Mockito.any(), Mockito.anyDouble());
         said.clear();
         new WithdrawBankSubCmd().onExecution(owner, new String[]{"40"});
         assertEquals(List.of("commands.withdraw.8"), said);
-        assertEquals(60, region.getBank());
+        assertEquals(60, land.getBank());
     }
 
     @Test
-    void aRegionInAWarIsNotDeleted() {
+    void aLandInAWarIsNotDeleted() {
         Mockito.when(config.isWarsEnabled()).thenReturn(true);
         War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
         Homestead.WAR_CACHE.putOrUpdate(war);
-        region.setBank(300);
+        land.setBank(300);
         for (boolean menu : new boolean[]{false, true}) {
             deletes(menu);
             assertTrue(said.contains("commands.delete.5"), said.toString());
             assertFalse(said.contains("commands.delete.3"));
-            assertSame(region, RegionManager.findRegion(10));
-            assertEquals(300, region.getBank());
+            assertSame(land, LandManager.findLand(10));
+            assertEquals(300, land.getBank());
             assertEquals(0, balance(owner));
-            assertSame(war, WarManager.findWarByRegion(10));
+            assertSame(war, WarManager.findWarByLand(10));
         }
     }
 
     @Test
-    void aRegionInAWarIsNotMerged() {
+    void aLandInAWarIsNotMerged() {
         Mockito.when(config.isWarsEnabled()).thenReturn(true);
         War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
         Homestead.WAR_CACHE.putOrUpdate(war);
-        region.setBank(300);
-        // Into another region of the same owner, and the other way round.
-        assertEquals("commands.mergeaccept.6", RegionManager.tryToMerge(region, second, owner.getUniqueId()));
-        assertEquals("commands.mergeaccept.6", RegionManager.tryToMerge(second, region, owner.getUniqueId()));
-        assertSame(region, RegionManager.findRegion(10));
-        assertSame(second, RegionManager.findRegion(11));
-        assertEquals(300, region.getBank());
-        assertFalse(region.isBankClosed());
-        assertEquals(10, ChunkManager.findChunk(region.getUniqueId() + 100).getLandId());
-        assertSame(war, WarManager.findWarByRegion(10));
+        land.setBank(300);
+        // Into another land of the same owner, and the other way round.
+        assertEquals("commands.mergeaccept.6", LandManager.tryToMerge(land, second, owner.getUniqueId()));
+        assertEquals("commands.mergeaccept.6", LandManager.tryToMerge(second, land, owner.getUniqueId()));
+        assertSame(land, LandManager.findLand(10));
+        assertSame(second, LandManager.findLand(11));
+        assertEquals(300, land.getBank());
+        assertFalse(land.isBankClosed());
+        assertEquals(10, ChunkManager.findChunk(land.getUniqueId() + 100).getLandId());
+        assertSame(war, WarManager.findWarByLand(10));
     }
 
     @Test
-    void aMergeWithARegionInAWarIsNotRequested() {
+    void aMergeWithALandInAWarIsNotRequested() {
         Mockito.when(config.isWarsEnabled()).thenReturn(true);
         Homestead.WAR_CACHE.putOrUpdate(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
         for (Player player : List.of(owner, stranger)) {
@@ -891,27 +893,27 @@ class MoneyTest extends LandFixture {
             Mockito.when(player.getPlayer()).thenReturn(player);
         }
         try {
-            // From the region in the war, and into it.
-            for (List<Land> pair : List.of(List.of(region, second), List.of(second, neighbour))) {
+            // From the land in the war, and into it.
+            for (List<Land> pair : List.of(List.of(land, second), List.of(second, neighbour))) {
                 said.clear();
-                TargetRegionSession.newSession(owner, pair.get(0));
-                new me.tayebyassine.homestead.commands.standard.subcommands.MergeRegionSubCmd()
+                TargetLandSession.newSession(owner, pair.get(0));
+                new me.tayebyassine.homestead.commands.standard.subcommands.MergeLandSubCmd()
                         .onExecution(owner, new String[]{pair.get(1).getName()});
                 assertEquals(List.of("commands.mergeaccept.6"), said);
-                assertFalse(me.tayebyassine.homestead.sessions.MergeRegionRequest.isFromHaveRequest(pair.get(0)));
+                assertFalse(me.tayebyassine.homestead.sessions.MergeLandRequest.isFromHaveRequest(pair.get(0)));
             }
         } finally {
-            me.tayebyassine.homestead.sessions.MergeRegionRequest.REQUESTS.clear();
+            me.tayebyassine.homestead.sessions.MergeLandRequest.REQUESTS.clear();
         }
     }
 
     @Test
-    void theUpkeepOfARegionInAWarWaitsForTheEnd() {
+    void theUpkeepOfALandInAWarWaitsForTheEnd() {
         Mockito.when(config.isWarsEnabled()).thenReturn(true);
         War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
         Homestead.WAR_CACHE.putOrUpdate(war);
         second.setUpkeepAt(Long.MAX_VALUE);
-        region.setUpkeepAt(1);
+        land.setUpkeepAt(1);
         try (MockedStatic<me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility> upkeep =
                      Mockito.mockStatic(me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility.class)) {
             upkeep.when(() -> me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility.getAmountToPay(Mockito.any()))
@@ -922,40 +924,40 @@ class MoneyTest extends LandFixture {
                     .thenReturn(Long.MAX_VALUE);
             // Too poor to pay: no land is taken during the war.
             try (MockedStatic<ChunkManager> chunks = Mockito.mockStatic(ChunkManager.class, Mockito.CALLS_REAL_METHODS)) {
-                region.setBank(30);
-                me.tayebyassine.homestead.events.RegionUpkeep.trigger();
-                assertEquals(30, region.getBank());
+                land.setBank(30);
+                me.tayebyassine.homestead.events.LandUpkeep.trigger();
+                assertEquals(30, land.getBank());
                 chunks.verify(() -> ChunkManager.removeRandomChunk(Mockito.anyLong()), Mockito.never());
             }
             // Rich enough: nothing is taken either, the upkeep stays due.
-            region.setBank(100);
-            me.tayebyassine.homestead.events.RegionUpkeep.trigger();
-            assertEquals(100, region.getBank());
-            assertEquals(1, region.getUpkeepAt());
+            land.setBank(100);
+            me.tayebyassine.homestead.events.LandUpkeep.trigger();
+            assertEquals(100, land.getBank());
+            assertEquals(1, land.getUpkeepAt());
             // After the war it is paid once.
             Homestead.WAR_CACHE.remove(war.getUniqueId());
-            me.tayebyassine.homestead.events.RegionUpkeep.trigger();
-            me.tayebyassine.homestead.events.RegionUpkeep.trigger();
-            assertEquals(40, region.getBank());
-            assertEquals(Long.MAX_VALUE, region.getUpkeepAt());
+            me.tayebyassine.homestead.events.LandUpkeep.trigger();
+            me.tayebyassine.homestead.events.LandUpkeep.trigger();
+            assertEquals(40, land.getBank());
+            assertEquals(Long.MAX_VALUE, land.getUpkeepAt());
         }
     }
 
     private void deletes(boolean menu) {
         said.clear();
-        TargetRegionSession.newSession(owner, region);
+        TargetLandSession.newSession(owner, land);
         if (!menu) {
-            new DeleteRegionSubCmd().onExecution(owner, new String[]{"confirm"});
+            new DeleteLandSubCmd().onExecution(owner, new String[]{"confirm"});
             return;
         }
         InventoryClickEvent event = Mockito.mock(InventoryClickEvent.class);
         Mockito.when(event.isRightClick()).thenReturn(true);
         Mockito.when(event.isShiftClick()).thenReturn(true);
-        try (MockedConstruction<AllRegionsMenu> ignored = Mockito.mockConstruction(AllRegionsMenu.class)) {
-            Method method = MiscellaneousSettingsMenu.class.getDeclaredMethod("handleDeleteRegion", Player.class, Land.class);
+        try (MockedConstruction<AllLandsMenu> ignored = Mockito.mockConstruction(AllLandsMenu.class)) {
+            Method method = MiscellaneousSettingsMenu.class.getDeclaredMethod("handleDeleteLand", Player.class, Land.class);
             method.setAccessible(true);
             @SuppressWarnings("unchecked")
-            BiConsumer<Player, InventoryClickEvent> click = (BiConsumer<Player, InventoryClickEvent>) method.invoke(null, owner, region);
+            BiConsumer<Player, InventoryClickEvent> click = (BiConsumer<Player, InventoryClickEvent>) method.invoke(null, owner, land);
             click.accept(owner, event);
             click.accept(owner, event);
         } catch (ReflectiveOperationException e) {
@@ -964,86 +966,86 @@ class MoneyTest extends LandFixture {
     }
 
     @Test
-    void aRegionWhoseMoneyIsRefusedStays() {
+    void aLandWhoseMoneyIsRefusedStays() {
         for (boolean menu : new boolean[]{false, true}) {
-            Homestead.LAND_CACHE.putOrUpdate(region);
-            region.reopenBank(0);
-            region.setBank(300);
+            Homestead.LAND_CACHE.putOrUpdate(land);
+            land.reopenBank(0);
+            land.setBank(300);
             balances.clear();
             double before = owed(owner);
             for (String does : List.of("refuse", "throw")) {
                 economyDoes = does;
                 deletes(menu);
                 assertEquals(List.of("commands.delete.4"), said);
-                assertSame(region, RegionManager.findRegion(10));
-                assertEquals(300, region.getBank());
-                assertFalse(region.isBankClosed());
-                assertTrue(region.addToBank(1, 1000));
-                assertTrue(region.payFromBank(1));
+                assertSame(land, LandManager.findLand(10));
+                assertEquals(300, land.getBank());
+                assertFalse(land.isBankClosed());
+                assertTrue(land.addToBank(1, 1000));
+                assertTrue(land.payFromBank(1));
                 assertEquals(before, owed(owner));
             }
             economyDoes = null;
 
             // Sold after the deletion was allowed.
-            onEvent(event -> region.setOwner(friend));
+            onEvent(event -> land.setOwner(friend));
             deletes(menu);
             assertEquals(List.of("commands.delete.4"), said);
-            assertSame(region, RegionManager.findRegion(10));
-            assertEquals(300, region.getBank());
+            assertSame(land, LandManager.findLand(10));
+            assertEquals(300, land.getBank());
             onEvent(event -> { });
-            region.setOwner(owner);
+            land.setOwner(owner);
 
             // Without an economy the money waits.
             Mockito.when(Homestead.VAULT.isEconomyReady()).thenReturn(false);
             deletes(menu);
             assertFalse(said.contains("commands.delete.4"));
-            assertNull(RegionManager.findRegion(10));
-            assertTrue(region.isBankClosed());
+            assertNull(LandManager.findLand(10));
+            assertTrue(land.isBankClosed());
             assertEquals(before + 300, owed(owner));
             Mockito.when(Homestead.VAULT.isEconomyReady()).thenReturn(true);
 
-            Homestead.LAND_CACHE.putOrUpdate(region);
-            region.reopenBank(0);
-            region.setBank(300);
+            Homestead.LAND_CACHE.putOrUpdate(land);
+            land.reopenBank(0);
+            land.setBank(300);
             deletes(menu);
-            assertNull(RegionManager.findRegion(10));
+            assertNull(LandManager.findLand(10));
             assertEquals(300, balance(owner));
         }
     }
 
     @Test
-    void theMoneyOfARegionDeletedDuringTheRefusalIsOwed() {
-        region.setBank(300);
+    void theMoneyOfALandDeletedDuringTheRefusalIsOwed() {
+        land.setBank(300);
         Mockito.doAnswer(call -> {
             // The second click, which finds the bank empty.
-            assertTrue(RegionManager.payBankToOwner(region, owner.getUniqueId()));
-            RegionManager.deleteRegion(10);
+            assertTrue(LandManager.payBankToOwner(land, owner.getUniqueId()));
+            LandManager.deleteLand(10);
             return false;
         }).when(economy).deposit(Mockito.any(), Mockito.anyDouble());
-        RegionManager.payBankToOwner(region, owner.getUniqueId());
+        LandManager.payBankToOwner(land, owner.getUniqueId());
         assertEquals(300, owed(owner));
-        assertEquals(0, region.getBank());
+        assertEquals(0, land.getBank());
     }
 
     @Test
     void theMoneyOfAnUnknownOwnerWaits() {
-        region.setBank(300);
+        land.setBank(300);
         UUID id = owner.getUniqueId();
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(null);
-        assertTrue(RegionManager.payBankToOwner(region, id));
+        assertTrue(LandManager.payBankToOwner(land, id));
         assertEquals(300, owed(owner));
-        assertTrue(region.isBankClosed());
+        assertTrue(land.isBankClosed());
     }
 
     @Test
-    void aRegionThatIsDeletedIsNotSold() {
+    void aLandThatIsDeletedIsNotSold() {
         Block sign = sellSign();
         has(stranger, 150);
-        region.closeBank();
+        land.closeBank();
         buys(stranger, sign);
         assertEquals(List.of("signs.12"), said);
         assertEquals(150, balance(stranger));
-        assertTrue(region.isOwner(owner));
+        assertTrue(land.isOwner(owner));
     }
 
     @Test
@@ -1053,12 +1055,12 @@ class MoneyTest extends LandFixture {
         assertEquals(rent, SeRent.deserialize(rent.serialize()));
         for (String how : List.of("time", "handleCancelRent", "handleEndRent")) {
             double before = OwedMoney.get(unknown);
-            region.setRent(SeRent.deserialize(rent.serialize()));
+            land.setRent(SeRent.deserialize(rent.serialize()));
             try (MockedConstruction<RentConfigMenu> ignored = Mockito.mockConstruction(RentConfigMenu.class)) {
-                if (how.equals("time")) RegionRent.trigger();
-                else click(RentConfigMenu.class, how, owner, region, null);
+                if (how.equals("time")) LandRent.trigger();
+                else click(RentConfigMenu.class, how, owner, land, null);
             }
-            assertFalse(region.getRent().hasRenter(), how);
+            assertFalse(land.getRent().hasRenter(), how);
             assertEquals(before + 20, OwedMoney.get(unknown));
         }
     }
@@ -1067,27 +1069,27 @@ class MoneyTest extends LandFixture {
     void aRentStartsOnlyWhenThereIsNone() throws Exception {
         SubsetArea area = area();
         for (SubsetArea what : new SubsetArea[]{area, null}) {
-            region.setRent(offer());
+            land.setRent(offer());
             area.setRent(offer());
-            held = what != null ? what : region;
+            held = what != null ? what : land;
             // Rented by another player between the question and the payment.
-            afterQuestion = () -> assertTrue(what != null ? area.startRent(rented(visitor)) : region.startRent(rented(visitor)));
+            afterQuestion = () -> assertTrue(what != null ? area.startRent(rented(visitor)) : land.startRent(rented(visitor)));
             has(stranger, 500);
             assertEquals(List.of("commands.rent.13"), rents(what, offer()));
             assertEquals(500, balance(stranger));
-            assertEquals(visitor.getUniqueId(), (what != null ? area.getRent() : region.getRent()).getRenterId());
+            assertEquals(visitor.getUniqueId(), (what != null ? area.getRent() : land.getRent()).getRenterId());
             assertTrue(Modifier.isSynchronized((what != null ? SubsetArea.class : Land.class).getMethod("startRent", SeRent.class).getModifiers()));
 
             // Set before the money is taken.
-            region.setRent(offer());
+            land.setRent(offer());
             area.setRent(offer());
             Mockito.doAnswer(call -> {
-                assertEquals(stranger.getUniqueId(), (what != null ? area.getRent() : region.getRent()).getRenterId());
+                assertEquals(stranger.getUniqueId(), (what != null ? area.getRent() : land.getRent()).getRenterId());
                 return false;
             }).when(economy).withdraw(Mockito.any(), Mockito.anyDouble());
             SeRent offer = offer();
             assertEquals(List.of("signs.4"), rents(what, offer));
-            assertFalse(region.getRent().hasRenter() || area.getRent().hasRenter());
+            assertFalse(land.getRent().hasRenter() || area.getRent().hasRenter());
             Mockito.doAnswer(call -> pay(call.getArgument(0), -call.getArgument(1, Double.class))).when(economy).withdraw(Mockito.any(), Mockito.anyDouble());
         }
     }

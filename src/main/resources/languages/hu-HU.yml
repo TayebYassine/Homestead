@@ -9,7 +9,7 @@ common:
   no_permission: '&cNincs jogosultságod.'
   no_flag_permission:
     - '&cSajnáljuk, de nincs jogosultságod ehhez.'
-    - '&cFlag: &7{flag}&c, Régió: &2{region}'
+    - '&cFlag: &7{flag}&c, Régió: &2{land}'
   economy_disabled: '&cA gazdasági integráció le van tiltva.'
   cooldown: '&cVárakozási időn vagy {0} miatt!'
   cooldown_command: '&cTúl gyors! Kérjük, próbáld újra néhány másodperc múlva.'
@@ -19,12 +19,12 @@ common:
   teleport_error_player_moved: '&cElmozdultál, a teleportálás megszakadt.'
   teleport_success: '&7Teleportálva lettél a következő helyszínre: {0}'
   upkeep_error_cannot_pay:
-    - '&cNem sikerült kifizetni {amount} összeget a &2{region}&c régió fenntartására.'
+    - '&cNem sikerült kifizetni {amount} összeget a &2{land}&c régió fenntartására.'
     - '&cEltávolított chunkok száma: &7{chunks} chunk'
   upkeep_success:
-    - '&7Sikeresen kifizetted &c{amount} &7összeget a &2{region}&7 régió fenntartására.'
+    - '&7Sikeresen kifizetted &c{amount} &7összeget a &2{land}&7 régió fenntartására.'
     - '&7A régió bankja most &c{bank}&7.'
-  level_entity_kill: '&7Megölted &3{entity}&7-et, és &6{xp} XP-t &7szereztél a &2{region}&7 régiónak!'
+  level_entity_kill: '&7Megölted &3{entity}&7-et, és &6{xp} XP-t &7szereztél a &2{land}&7 régiónak!'
   level_up: '&aGratulálunk, feloldottad a &6{0}&a. szintet!'
   war_declaration:
     money:
@@ -32,7 +32,7 @@ common:
       - '&c&l >> HÁBORÚT HIRDETTEK <<'
       - '&c&l-------------------------------'
       - '&cHáború: &7{war-name}'
-      - '&cRégiók: &7{regionplayer} &cés &7{regiontarget}'
+      - '&cRégiók: &7{landplayer} &cés &7{landtarget}'
       - '&cNyeremény: &7{prize}'
       - '&c&l-------------------------------'
       - ' '
@@ -41,7 +41,7 @@ common:
       - '&c&l >> HÁBORÚT HIRDETTEK <<'
       - '&c&l-------------------------------'
       - '&cHáború: &7{war-name}'
-      - '&cRégiók: &7{regionplayer} &cés &7{regiontarget}'
+      - '&cRégiók: &7{landplayer} &cés &7{landtarget}'
       - '&cÖlések a győzelemhez: &7{kills}'
       - '&cIdőkorlát: &7{timeout}'
       - '&c&l-------------------------------'
@@ -52,16 +52,16 @@ common:
   war_ownership_transfer: '&c&l >> TULAJDONJOG ÁTADVA << &7A &2{0} &erégió most &2{1}&7 tulajdona.'
   war_ownership_kill: '&7[Háború] &2{0} &7megölte &2{1}-t &c{2} &7(&c{3}&7/&c{4}&7 ölések)'
   rent_end: '&eA szerződés lejárt. Eltávolítottak a &2{0}&e régióból.'
-  rent_subarea_end: '&eA szerződés lejárt. Eltávolítottak a &2{0}&e alrégióból, amely a &2{1}&e régió része.'
-  region_ban:
+  rent_subsetarea_end: '&eA szerződés lejárt. Eltávolítottak a &2{0}&e alrégióból, amely a &2{1}&e régió része.'
+  land_ban:
     - '&cKi vagy tiltva a &2{0}&c régióból, és áthaladsz rajta.'
     - '&cIndok: &7{1}'
   member_tax_error_cannot_pay: '&cKirúgtak a &2{0}&c régióból. Nem tudod megfizetni az adót.'
   member_tax_success:
-    - '&7Sikeresen befizetted &c{amount} &7összeget a &2{region}&7 régiónak.'
+    - '&7Sikeresen befizetted &c{amount} &7összeget a &2{land}&7 régiónak.'
     - '&7A jelenlegi egyenleged &c{balance}&7.'
   default:
-    region-description: 'Tulajdonos: %owner%'
+    land-description: 'Tulajdonos: %owner%'
     war-description: Nincs megadva leírás
     reason: Nincs megadva indok
   variables:
@@ -378,7 +378,7 @@ commands:
     1: '{__prefix__} &7Nincs kiválasztott régiód. Használd: &e/hs set [régió]'
     2: '{__prefix__} &cNem vagy tagja ennek a régiónak. Nem férhetsz hozzá a tárolóhoz.'
     3: '{__prefix__} &cA tároló egy részét nem sikerült beolvasni. Megmaradt, kérjük, szólj egy adminisztrátornak.'
-  subareas:
+  subsetareas:
     0: '{__prefix__} &7Nincs kiválasztott régiód. Használd: &e/hs set [régió]'
     1: '{__prefix__} &7Nincs elegendő argumentum, használat: &2{0}'
     2: '{__prefix__} &cKérjük, válassz ki két sarkot a kijelölő eszközzel.'
@@ -480,7 +480,7 @@ commands:
     18: '{__prefix__} &cAz öléseknek érvényes pozitív egész számnak kell lenniük.'
     19: '{__prefix__} &cAz időkorlátnak érvényes nem negatív egész számnak kell lennie.'
     20: '{__prefix__} &cA tulajdonjogi háborúk jelenleg le vannak tiltva.'
-    21: '{__prefix__} &7Ölés: &2{killer} &7(&c{killer-region}&7) &7megölte &2{victim}-t &7(&c{victim-region}&7) &7[&c{kills}&7/&c{goal}&7]'
+    21: '{__prefix__} &7Ölés: &2{killer} &7(&c{killer-land}&7) &7megölte &2{victim}-t &7(&c{victim-land}&7) &7[&c{kills}&7/&c{goal}&7]'
     22: '{__prefix__} &cA tulajdonjogi háború lejárt!'
     23: '{__prefix__} &7A &2{0} &erégió nyert, mivel több ölése volt (&c{1}&7 vs &c{2}&7).'
   withdraw:
@@ -589,7 +589,7 @@ command-descriptions:
   hs_settime: Régió időjének frissítése. Ez egy kliensoldali funkció.
   hs_setweather: Régió időjárásának frissítése. Ez egy kliensoldali funkció.
   hs_storage: Régió tárolójának megtekintése, csak a tulajdonos és a megbízható játékosok férhetnek hozzá.
-  hs_subareas: Régió alrégióinak kezelése.
+  hs_subsetareas: Régió alrégióinak kezelése.
   hs_top: A kiválasztott régió összehasonlítása más régiókkal.
   hs_trust: Játékos meghívása egy régióba.
   hs_unban: Játékos kitiltásának feloldása egy régióból.
@@ -696,16 +696,16 @@ formatters:
   balance: ${balance}
   location: '&6{world} &7(X: &6{x} &7Y: &6{y} &7Z: &6{z}&7)'
   chunk: '&6{world} &7(X: &6{x} &7Z: &6{z}&7)'
-  player-regions: '&7• &2{region}'
-  player-regions-joining: |2+
+  player-lands: '&7• &2{land}'
+  player-lands-joining: |2+
 
-  region-members: '&7• &3{playername}'
-  region-members-joining: |2+
+  land-members: '&7• &3{playername}'
+  land-members-joining: |2+
 
   gui-pagination-title: '&r{title} &r| &3{current-page}&r/&c{total-pages}'
-  war-regions: '&2{region}'
-  war-regions-joining: ', '
-  private-chat: '&2{region} &7- &e{sender}&7: &r{message}'
+  war-lands: '&2{land}'
+  war-lands-joining: ', '
+  private-chat: '&2{land} &7- &e{sender}&7: &r{message}'
 flags-info:
   break-blocks:
     description:
@@ -1036,11 +1036,11 @@ flags-info:
     description:
       - '&7Engedélyezed a játékosnak a régió helyszínének beállítását?'
     type: ENDER_EYE
-  manage-subareas:
+  manage-subsetareas:
     description:
       - '&7Engedélyezed a játékosnak az alrégiók kezelését?'
     type: GOLDEN_HOE
-  rename-region:
+  rename-land:
     description:
       - '&7Engedélyezed a játékosnak a régió átnevezését?'
     type: NAME_TAG

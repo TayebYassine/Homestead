@@ -10,6 +10,7 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
 import java.math.BigDecimal;
+import org.jetbrains.annotations.Nullable;
 
 /* Economy provider for VaultUnlocked. */
 public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvider {
@@ -111,6 +112,7 @@ public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvid
 
     /* Returns the primary group of the player. */
     @Override
+    @Nullable
     public String getPrimaryGroup(OfflinePlayer player) {
         if (permissions == null) return null;
         return permissions.primaryGroup(Context.GLOBAL, Subject.player(player.getUniqueId(), player.getName()));

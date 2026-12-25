@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Tracks which players are in claim-fly mode. When a player has an active session, they are allowed to
- * fly within their claimed regions.
+ * fly within their claimed lands.
  */
 public final class ClaimFlySession {
 
@@ -40,7 +40,7 @@ public final class ClaimFlySession {
     /**
      * Enable claim-fly mode for the given player.
      *
-     * @param player the player
+     * @param player Target player.
      */
     public static void newSession(Player player) {
         SESSIONS.add(player.getUniqueId());
@@ -49,8 +49,8 @@ public final class ClaimFlySession {
     /**
      * Checks whether the given player is in claim-fly mode.
      *
-     * @param player the player
-     * @return the result
+     * @param player Player to check.
+     * @return Whether the given player is in claim-fly mode.
      */
     public static boolean hasSession(Player player) {
         return SESSIONS.contains(player.getUniqueId());
@@ -59,7 +59,7 @@ public final class ClaimFlySession {
     /**
      * Disable claim-fly mode for the given player and revoke their flight ability.
      *
-     * @param player the player
+     * @param player Player to remove.
      */
     public static void removeSession(Player player) {
         SESSIONS.remove(player.getUniqueId());
@@ -69,7 +69,7 @@ public final class ClaimFlySession {
     /**
      * Ends the session of a player who leaves the server.
      *
-     * @param player the player
+     * @param player Target player.
      */
     public static void leave(Player player) {
         FALLING.remove(player.getUniqueId());
@@ -83,8 +83,8 @@ public final class ClaimFlySession {
     /**
      * Ends what is left of a session of the last visit, whose place may have changed hands since.
      *
-     * @param player the player who joins
-     * @return {@code true} if there was one
+     * @param player Player who joins.
+     * @return {@code true} if there was one.
      */
     public static boolean rejoin(Player player) {
         boolean left = LEFT.remove(player.getUniqueId());
@@ -99,7 +99,7 @@ public final class ClaimFlySession {
     /**
      * Ends the protection of a player who stands or swims again.
      *
-     * @param player the player
+     * @param player Player to check.
      */
     public static void checkLanding(Player player) {
         if (!FALLING.isEmpty() && (player.isOnGround() || player.isInWater())) {
@@ -111,8 +111,8 @@ public final class ClaimFlySession {
     /**
      * Returns whether a player falls because his flight ended. The next fall is not protected any more.
      *
-     * @param player the player who would take fall damage
-     * @return {@code true} if he must not
+     * @param player Player who would take fall damage.
+     * @return {@code true} if he must not.
      */
     public static boolean endFall(Player player) {
         Long until = FALLING.remove(player.getUniqueId());
@@ -139,7 +139,7 @@ public final class ClaimFlySession {
     /**
      * Flight that comes with the game mode is not the session's to take.
      *
-     * @param player the player
+     * @param player Target player.
      */
     private static void revokeFlight(Player player) {
         if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {

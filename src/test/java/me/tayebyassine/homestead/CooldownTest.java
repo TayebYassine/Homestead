@@ -2,15 +2,16 @@ package me.tayebyassine.homestead;
 
 import me.tayebyassine.homestead.commands.operator.subcommands.ClaimSubCmd;
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.listeners.player.CommandsCooldownListener;
 import me.tayebyassine.homestead.listeners.player.EntityDeathListener;
 import me.tayebyassine.homestead.listeners.player.PlayerAutoClaimListener;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
@@ -36,11 +37,11 @@ class CooldownTest extends LandFixture {
 
     private final List<Runnable> tasks = new ArrayList<>();
     private final List<String> said = new ArrayList<>();
-    private RegionsFile config;
+    private LandsFile config;
 
     @BeforeEach
     void start() {
-        config = Resources.get(ResourceType.Regions);
+        config = Resources.get(ResourceType.Lands);
         Mockito.when(config.getCooldownValue(Mockito.anyString())).thenReturn(60);
         Mockito.doAnswer(call -> {
             tasks.add(call.getArgument(0));
@@ -52,15 +53,15 @@ class CooldownTest extends LandFixture {
         }).when(Homestead.getInstance()).runAsyncTaskLater(Mockito.any(), Mockito.anyInt());
         messages.when(() -> Messages.send(Mockito.any(Player.class), Mockito.anyString())).thenAnswer(call -> said.add(call.getArgument(1)));
         Cooldown.removePlayerCooldown(owner.getUniqueId());
-        TargetRegionSession.SESSIONS.clear();
-        TargetRegionSession.newSession(owner, region);
+        TargetLandSession.SESSIONS.clear();
+        TargetLandSession.newSession(owner, land);
     }
 
     @AfterEach
     void stop() {
         Cooldown.removePlayerCooldown(owner.getUniqueId());
         AutoClaimSession.SESSIONS.clear();
-        TargetRegionSession.SESSIONS.clear();
+        TargetLandSession.SESSIONS.clear();
     }
 
     private static Set<?> cooldowns(Class<?> listener) throws Exception {
@@ -104,7 +105,7 @@ class CooldownTest extends LandFixture {
     }
 
     @Test
-    void whatRegionsAndTasksUseTogetherIsConcurrent() throws Exception {
+    void whatLandsAndTasksUseTogetherIsConcurrent() throws Exception {
         for (Class<?> listener : List.of(CommandsCooldownListener.class, EntityDeathListener.class)) {
             Set<?> cooldowns = cooldowns(listener);
             assertTrue(cooldowns.getClass().getName().startsWith("java.util.concurrent."), listener + " " + cooldowns.getClass());
@@ -117,25 +118,25 @@ class CooldownTest extends LandFixture {
         Player player = Mockito.mock(Player.class);
         Mockito.when(player.getUniqueId()).thenReturn(new UUID(7, 7));
         assertFalse(Cooldown.hasCooldown(player));
-        assertFalse(Cooldown.hasCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM));
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM);
+        assertFalse(Cooldown.hasCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM));
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM);
         assertTrue(Cooldown.hasCooldown(player));
-        assertTrue(Cooldown.hasCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM));
-        assertFalse(Cooldown.hasCooldown(player, Cooldown.Type.REGION_TELEPORT));
+        assertTrue(Cooldown.hasCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM));
+        assertFalse(Cooldown.hasCooldown(player, Cooldown.Type.LAND_TELEPORT));
         tasks.removeFirst().run();
         assertFalse(Cooldown.hasCooldown(player));
     }
 
     @Test
     void aLaterCooldownEndsWithItsOwnTime() throws Exception {
-        Cooldown.startCooldown(owner, Cooldown.Type.REGION_CHUNK_CLAIM);
+        Cooldown.startCooldown(owner, Cooldown.Type.LAND_CHUNK_CLAIM);
         Cooldown.removePlayerCooldown(owner.getUniqueId());
         Mockito.when(config.getCooldownValue(Mockito.anyString())).thenReturn(90);
-        Cooldown.startCooldown(owner, Cooldown.Type.REGION_CHUNK_CLAIM);
+        Cooldown.startCooldown(owner, Cooldown.Type.LAND_CHUNK_CLAIM);
         tasks.removeFirst().run();
-        assertTrue(Cooldown.hasCooldown(owner, Cooldown.Type.REGION_CHUNK_CLAIM));
+        assertTrue(Cooldown.hasCooldown(owner, Cooldown.Type.LAND_CHUNK_CLAIM));
         tasks.removeFirst().run();
-        assertFalse(Cooldown.hasCooldown(owner, Cooldown.Type.REGION_CHUNK_CLAIM));
+        assertFalse(Cooldown.hasCooldown(owner, Cooldown.Type.LAND_CHUNK_CLAIM));
     }
 
     /** Another player claims the chunk between the check and the claim. */
@@ -144,7 +145,7 @@ class CooldownTest extends LandFixture {
         Mockito.when(config.isAdjacentChunksRuleEnabled()).thenAnswer(call -> {
             if (!done[0]) {
                 done[0] = true;
-                assertNull(ChunkManager.claimChunk(neighbour, chunk(land)));
+                ChunkManager.claimChunk(neighbour, chunk(land));
             }
             return false;
         });
@@ -156,25 +157,25 @@ class CooldownTest extends LandFixture {
         UUID id = new UUID(7, 8);
         for (boolean kind : new boolean[]{false, true}) {
             Mockito.when(player.getUniqueId()).thenReturn(id);
-            Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM);
+            Cooldown.startCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM);
             // Whoever looks a second time finds nothing.
             int[] reads = {0};
             Mockito.when(player.getUniqueId()).thenAnswer(call -> {
                 if (++reads[0] == 2) Cooldown.removePlayerCooldown(id);
                 return id;
             });
-            assertTrue(kind ? Cooldown.hasCooldown(player, Cooldown.Type.REGION_CHUNK_CLAIM) : Cooldown.hasCooldown(player));
+            assertTrue(kind ? Cooldown.hasCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM) : Cooldown.hasCooldown(player));
             Cooldown.removePlayerCooldown(id);
         }
     }
 
     @Test
     void everyErrorOfAClaimHasItsSentence() {
-        Map<ChunkManager.Error, List<String>> sentences = Map.of(
-                ChunkManager.Error.REGION_NOT_FOUND, List.of("9", "9"),
-                ChunkManager.Error.CHUNK_NOT_ADJACENT_TO_REGION, List.of("10", "10"),
-                ChunkManager.Error.CHUNK_IN_DISABLED_WORLD, List.of("14", "1"),
-                ChunkManager.Error.CHUNK_ALREADY_CLAIMED, List.of("16", "3"));
+        Map<ChunkException.Reason, List<String>> sentences = Map.of(
+                ChunkException.Reason.LAND_NOT_FOUND, List.of("9", "9"),
+                ChunkException.Reason.CHUNK_NOT_ADJACENT_TO_LAND, List.of("10", "10"),
+                ChunkException.Reason.CHUNK_IN_DISABLED_WORLD, List.of("14", "1"),
+                ChunkException.Reason.CHUNK_ALREADY_CLAIMED, List.of("16", "3"));
         sentences.forEach((error, keys) -> {
             assertEquals("commands.claim." + keys.getFirst(), error.getClaimMessage(true));
             assertEquals("commands.claim." + keys.getLast(), error.getClaimMessage(false));
@@ -196,7 +197,7 @@ class CooldownTest extends LandFixture {
             listener.onPlayerMove(move);
             assertEquals(List.of("commands.claim.3"), said);
             assertTrue(((Map<?, ?>) attempts.get(listener)).isEmpty(), "he may try the next chunk at once");
-            assertTrue(ChunkManager.isChunkClaimedByRegion(12, chunk(FREE)));
+            assertTrue(ChunkManager.isChunkClaimedByLand(12, chunk(FREE)));
 
             said.clear();
             Homestead.LAND_INDEXED_CHUNK_CACHE.add(ChunkManager.findChunk(chunk(OWN)));

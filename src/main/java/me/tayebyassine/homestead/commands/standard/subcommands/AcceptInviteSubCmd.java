@@ -1,12 +1,12 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.api.events.player.PlayerJoinRegionEvent;
+import me.tayebyassine.homestead.api.events.player.PlayerJoinLandEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.*;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandInvite;
+import me.tayebyassine.homestead.database.models.Invite;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
 import org.bukkit.command.CommandSender;
@@ -16,15 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs accept}) that lets a player accept a pending region invite.
+ * Sub-command ({@code /hs accept}) that lets a player accept a pending land invite.
  */
 public final class AcceptInviteSubCmd extends SubCommandBuilder {
 
     /* Creates the accept invite subcommand. */
     public AcceptInviteSubCmd() {
         super("accept");
-        setRegionPermission();
-        setUsage("/hs accept [region]");
+        setLandPermission();
+        setUsage("/hs accept [land]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -41,39 +41,39 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = RegionManager.findRegion(args[0]);
+        Land land = LandManager.findLand(args[0]);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.accept.1", args[0]);
             return true;
         }
 
-        if (MemberManager.isMemberOfRegion(region, player)) {
+        if (MemberManager.isMemberOfLand(land, player)) {
             Messages.send(player, "commands.accept.2");
             return true;
         }
 
-        if (!InviteManager.isInvited(region, player)) {
+        if (!InviteManager.isInvited(land, player)) {
             Messages.send(player, "commands.accept.3");
             return true;
         }
 
-        if (BanManager.isBanned(region, player)) {
+        if (BanManager.isBanned(land, player)) {
             Messages.send(player, "commands.accept.4");
             return true;
         }
 
-        if (Limits.hasReachedLimit(null, region, Limits.LimitType.MEMBERS_PER_REGION)) {
+        if (Limits.hasReachedLimit(null, land, Limits.LimitType.MEMBERS_PER_LAND)) {
             Messages.send(player, "commands.accept.5");
             return true;
         }
 
-        MemberManager.addMemberToRegion(player, region);
-        LogManager.addLog(region, player, LogManager.PredefinedLog.JOIN_REGION);
+        MemberManager.addMemberToLand(player, land);
+        LogManager.addLog(land, player, LogManager.PredefinedLog.JOIN_LAND);
 
         Messages.send(player, "commands.accept.6", args[0]);
 
-        Homestead.callEvent(new PlayerJoinRegionEvent(region, player));
+        Homestead.callEvent(new PlayerJoinLandEvent(land, player));
 
         return true;
     }
@@ -90,7 +90,7 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
 
         if (args.length == 1) {
             suggestions.addAll(InviteManager.getInvitesOfPlayer(player).stream()
-                    .map(LandInvite::getLandName)
+                    .map(Invite::getLandName)
                     .toList());
         }
 

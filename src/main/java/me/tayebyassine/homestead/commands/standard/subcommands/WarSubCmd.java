@@ -6,14 +6,14 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.logs.Logger;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.resources.files.LandsFile;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.java.NumberUtils;
 import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
@@ -28,7 +28,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs war}) that manages wars between regions: declare, surrender, or inspect the
+ * Sub-command ({@code /hs war}) that manages wars between lands: declare, surrender, or inspect the
  * current war.
  */
 public final class WarSubCmd extends SubCommandBuilder {
@@ -36,7 +36,7 @@ public final class WarSubCmd extends SubCommandBuilder {
     /* Creates the war subcommand. */
     public WarSubCmd() {
         super("war");
-        setRegionPermission("homestead.actions.regions.war");
+        setLandPermission("homestead.actions.lands.war");
         setUsage("/hs war [action] (params)");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -49,7 +49,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        if (!Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()) {
+        if (!Resources.<LandsFile>get(ResourceType.Lands).isWarsEnabled()) {
             Messages.send(player, "commands.war.1");
             return true;
         }
@@ -87,7 +87,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 2 && (args[0].equalsIgnoreCase("declare") || args[0].equalsIgnoreCase("declare-ownership"))) {
-            suggestions.addAll(RegionManager.getAll().stream().map(Land::getName).toList());
+            suggestions.addAll(LandManager.getAll().stream().map(Land::getName).toList());
         }
 
         return suggestions;
@@ -95,14 +95,14 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Declares the war. */
     private boolean declareWar(Player player, String[] args) {
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.war.4");
             return true;
         }
 
-        if (WarManager.isRegionInWar(region.getUniqueId())) {
+        if (WarManager.isLandInWar(land.getUniqueId())) {
             Messages.send(player, "commands.war.5");
             return true;
         }
@@ -112,30 +112,30 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land targetRegion = RegionManager.findRegion(args[1]);
+        Land targetLand = LandManager.findLand(args[1]);
 
-        if (targetRegion == null) {
+        if (targetLand == null) {
             Messages.send(player, "commands.war.6");
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
+        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "commands.war.7");
             return true;
         }
 
-        if (region.getUniqueId() == targetRegion.getUniqueId()
-                || region.isOwner(targetRegion.getOwnerId())) {
+        if (land.getUniqueId() == targetLand.getUniqueId()
+                || land.isOwner(targetLand.getOwnerId())) {
             Messages.send(player, "commands.war.8");
             return true;
         }
 
-        if (!(region.isWorldFlagSet(WorldFlag.WARS.getBitmask()) && targetRegion.isWorldFlagSet(WorldFlag.WARS.getBitmask()))) {
+        if (!(land.isWorldFlagSet(WorldFlag.WARS.getBitmask()) && targetLand.isWorldFlagSet(WorldFlag.WARS.getBitmask()))) {
             Messages.send(player, "commands.war.9");
             return true;
         }
 
-        if (WarManager.isRegionInWar(targetRegion.getUniqueId())) {
+        if (WarManager.isLandInWar(targetLand.getUniqueId())) {
             Messages.send(player, "commands.war.10");
             return true;
         }
@@ -149,15 +149,15 @@ public final class WarSubCmd extends SubCommandBuilder {
 
         double prize = Double.parseDouble(prizeInput);
 
-        double minPrize = Resources.<RegionsFile>get(ResourceType.Regions).getMinWarPrize();
-        double maxPrize = Resources.<RegionsFile>get(ResourceType.Regions).getMaxWarPrize();
+        double minPrize = Resources.<LandsFile>get(ResourceType.Lands).getMinWarPrize();
+        double maxPrize = Resources.<LandsFile>get(ResourceType.Lands).getMaxWarPrize();
 
         if (prize < minPrize || prize > maxPrize) {
             Messages.send(player, "commands.war.12", Formatter.getBalance(minPrize), Formatter.getBalance(maxPrize));
             return true;
         }
 
-        if (!(targetRegion.getBank() >= prize && region.getBank() >= prize)) {
+        if (!(targetLand.getBank() >= prize && land.getBank() >= prize)) {
             Messages.send(player, "commands.war.13");
             return true;
         }
@@ -173,7 +173,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        War war = WarManager.declareWar(name, prize, region, targetRegion);
+        War war = WarManager.declareWar(name, prize, land, targetLand);
 
         WarManager.broadcastDeclarationOfWar(war);
 
@@ -182,14 +182,14 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Declares the ownership war. */
     private boolean declareOwnershipWar(Player player, String[] args) {
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.war.4");
             return true;
         }
 
-        if (WarManager.isRegionInWar(region.getUniqueId())) {
+        if (WarManager.isLandInWar(land.getUniqueId())) {
             Messages.send(player, "commands.war.5");
             return true;
         }
@@ -199,30 +199,30 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land targetRegion = RegionManager.findRegion(args[1]);
+        Land targetLand = LandManager.findLand(args[1]);
 
-        if (targetRegion == null) {
+        if (targetLand == null) {
             Messages.send(player, "commands.war.6");
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
+        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "commands.war.7");
             return true;
         }
 
-        if (region.getUniqueId() == targetRegion.getUniqueId()
-                || region.isOwner(targetRegion.getOwnerId())) {
+        if (land.getUniqueId() == targetLand.getUniqueId()
+                || land.isOwner(targetLand.getOwnerId())) {
             Messages.send(player, "commands.war.8");
             return true;
         }
 
-        if (!(region.isWorldFlagSet(WorldFlag.WARS.getBitmask()) && targetRegion.isWorldFlagSet(WorldFlag.WARS.getBitmask()))) {
+        if (!(land.isWorldFlagSet(WorldFlag.WARS.getBitmask()) && targetLand.isWorldFlagSet(WorldFlag.WARS.getBitmask()))) {
             Messages.send(player, "commands.war.9");
             return true;
         }
 
-        if (WarManager.isRegionInWar(targetRegion.getUniqueId())) {
+        if (WarManager.isLandInWar(targetLand.getUniqueId())) {
             Messages.send(player, "commands.war.10");
             return true;
         }
@@ -252,7 +252,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        War war = WarManager.declareOwnershipWar(name, region, targetRegion, killsToWin, timeoutMinutes);
+        War war = WarManager.declareOwnershipWar(name, land, targetLand, killsToWin, timeoutMinutes);
 
         WarManager.broadcastDeclarationOfWar(war);
 
@@ -261,19 +261,19 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Surrenders the war. */
     private boolean surrender(Player player) {
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.war.4");
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
+        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             return true;
         }
 
-        War war = WarManager.findWarByRegion(region.getUniqueId());
+        War war = WarManager.findWarByLand(land.getUniqueId());
 
         if (war == null) {
             Messages.send(player, "commands.war.15");
@@ -282,13 +282,13 @@ public final class WarSubCmd extends SubCommandBuilder {
 
         final List<OfflinePlayer> warMembers = List.copyOf(WarManager.getMembersOfWar(war.getUniqueId()));
 
-        war = WarManager.removeRegionFromWar(region.getUniqueId());
+        war = WarManager.removeLandFromWar(land.getUniqueId());
 
         if (war != null) {
             Land winner = war.getWinner();
 
             if (winner != null) {
-                WarManager.payPrize(war, region, winner);
+                WarManager.payPrize(war, land, winner);
 
                 Player owner = getOnlineOwner(winner);
 
@@ -299,7 +299,7 @@ public final class WarSubCmd extends SubCommandBuilder {
                 }
             }
 
-            Player owner = getOnlineOwner(region);
+            Player owner = getOnlineOwner(land);
 
             if (owner != null) {
                 Cooldown.startCooldown(owner, Cooldown.Type.WAR_FLAG_DISABLED);
@@ -317,28 +317,28 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Shows information about a war. */
     private boolean warInfo(Player player) {
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.war.4");
             return true;
         }
 
-        War war = WarManager.findWarByRegion(region.getUniqueId());
+        War war = WarManager.findWarByLand(land.getUniqueId());
 
         if (war == null) {
             Messages.send(player, "commands.war.15");
             return true;
         }
 
-        Messages.send(player, "commands.war.17", Formatter.getRegionsOfWar(war), Formatter.getBalance(war.getPrize()));
+        Messages.send(player, "commands.war.17", Formatter.getLandsOfWar(war), Formatter.getBalance(war.getPrize()));
 
         return true;
     }
 
     /* Returns the online owner. */
-    private Player getOnlineOwner(Land region) {
-        OfflinePlayer offlineOwner = region.getOwner();
+    private Player getOnlineOwner(Land land) {
+        OfflinePlayer offlineOwner = land.getOwner();
 
         return offlineOwner != null && offlineOwner.isOnline() ? offlineOwner.getPlayer() : null;
     }

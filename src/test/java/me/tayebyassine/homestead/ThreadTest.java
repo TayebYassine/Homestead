@@ -5,15 +5,16 @@ import me.tayebyassine.homestead.listeners.player.CommandsCooldownListener;
 import me.tayebyassine.homestead.listeners.player.EntityDeathListener;
 import me.tayebyassine.homestead.listeners.player.PlayerAutoClaimListener;
 import me.tayebyassine.homestead.integrations.FastAsyncWorldEditAPI;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
 import me.tayebyassine.homestead.sessions.ClaimFlySession;
-import me.tayebyassine.homestead.sessions.MergeRegionRequest;
+import me.tayebyassine.homestead.sessions.MergeLandRequest;
 import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.commands.standard.subcommands.*;
@@ -21,7 +22,7 @@ import me.tayebyassine.homestead.events.*;
 import me.tayebyassine.homestead.integrations.vault.EconomyProvider;
 import me.tayebyassine.homestead.managers.LevelManager;
 import me.tayebyassine.homestead.resources.*;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
 import me.tayebyassine.homestead.util.minecraft.limits.Limits;
@@ -38,14 +39,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.gui.InventoryManager;
-import me.tayebyassine.homestead.gui.menus.region.MiscellaneousSettingsMenu;
+import me.tayebyassine.homestead.gui.menus.land.MiscellaneousSettingsMenu;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.sessions.PrivateChatSession;
 import me.tayebyassine.homestead.sessions.SessionQuitListener;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapIcon;
 import org.bukkit.NamespacedKey;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -72,7 +72,7 @@ class ThreadTest {
 
     private World world;
     private Player owner;
-    private Land region;
+    private Land land;
 
     @FunctionalInterface
     interface Step {
@@ -85,7 +85,7 @@ class ThreadTest {
         world = Fixture.world(WORLD);
         Mockito.when(world.getName()).thenReturn("world");
         owner = player(1);
-        region = region(10);
+        land = land(10);
     }
 
     private Player player(int id) {
@@ -95,15 +95,15 @@ class ThreadTest {
         return player;
     }
 
-    private Land region(long id) {
-        Land region = new Land(id, "r" + id, owner.getUniqueId(), 1);
-        region.setRent(new SeRent());
-        Homestead.LAND_CACHE.putOrUpdate(region);
-        return region;
+    private Land land(long id) {
+        Land land = new Land(id, "r" + id, owner.getUniqueId(), 1);
+        land.setRent(new SeRent());
+        Homestead.LAND_CACHE.putOrUpdate(land);
+        return land;
     }
 
-    private Chunk chunk(int x) {
-        Chunk chunk = Mockito.mock(Chunk.class, Mockito.withSettings().stubOnly());
+    private org.bukkit.Chunk chunk(int x) {
+        org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class, Mockito.withSettings().stubOnly());
         Mockito.when(chunk.getWorld()).thenReturn(world);
         Mockito.when(chunk.getX()).thenReturn(x);
         return chunk;
@@ -167,68 +167,71 @@ class ThreadTest {
 
     @Test
     void changesOfChunksWaitForEachOther() throws Exception {
-        assertNull(ChunkManager.claimChunk(10, chunk(1)));
-        region(20);
-        LandChunk row = ChunkManager.findChunk(chunk(1));
-        waitsFor(Homestead.LAND_CHUNK_CACHE, () -> row.setLandId(20), () -> assertEquals(10, row.getLandId()));
+        ChunkManager.claimChunk(10, chunk(1));
+        land(20);
+        Chunk row = ChunkManager.findChunk(chunk(1));
+        waitsFor(Homestead.CHUNK_CACHE, () -> row.setLandId(20), () -> assertEquals(10, row.getLandId()));
         assertOneRow(row);
-        Chunk chunk = chunk(1);
-        waitsFor(Homestead.LAND_CHUNK_CACHE, () -> ChunkManager.forceUnclaimChunk(20, chunk), () -> assertOneRow(row));
+        org.bukkit.Chunk chunk = chunk(1);
+        waitsFor(Homestead.CHUNK_CACHE, () -> ChunkManager.forceUnclaimChunk(20, chunk), () -> assertOneRow(row));
         assertTrue(ChunkManager.getAll().isEmpty());
-        // A row without its region, cleaned up at the start.
-        Homestead.LAND_CHUNK_CACHE.putOrUpdate(new LandChunk(9999, 99, WORLD, 5, 0, 1, false));
-        waitsFor(Homestead.LAND_CHUNK_CACHE, ChunkManager::cleanupInvalidChunks, () -> assertNotNull(Homestead.LAND_CHUNK_CACHE.get(9999L)));
+        // A row without its land, cleaned up at the start.
+        Homestead.CHUNK_CACHE.putOrUpdate(new Chunk(9999, 99, WORLD, 5, 0, 1, false));
+        waitsFor(Homestead.CHUNK_CACHE, ChunkManager::cleanupInvalidChunks, () -> assertNotNull(Homestead.CHUNK_CACHE.get(9999L)));
         assertTrue(ChunkManager.getAll().isEmpty());
     }
 
     @Test
     void changesOfABankWaitForEachOther() throws Exception {
         assertTrue(java.lang.reflect.Modifier.isVolatile(Land.class.getDeclaredField("bank").getModifiers()));
-        waitsFor(region, () -> region.setBank(5), () -> assertEquals(0, region.getBank()));
-        assertEquals(5, region.getBank());
-        waitsFor(region, () -> region.payFromBank(6), () -> { });
-        waitsFor(region, region::closeBank, () -> assertDoesNotThrow(() -> assertEquals(false, field(region, Land.class, "bankClosed"))));
-        assertEquals(0, region.getBank());
+        waitsFor(land, () -> land.setBank(5), () -> assertEquals(0, land.getBank()));
+        assertEquals(5, land.getBank());
+        waitsFor(land, () -> land.payFromBank(6), () -> { });
+        waitsFor(land, land::closeBank, () -> assertDoesNotThrow(() -> assertEquals(false, field(land, Land.class, "bankClosed"))));
+        assertEquals(0, land.getBank());
     }
 
     @Test
     void nothingIsMovedForNothing() {
-        region.setBank(5);
+        land.setBank(5);
         for (double none : new double[]{0, -3, Double.NaN, Double.NEGATIVE_INFINITY}) {
-            assertFalse(region.addToBank(none, 100));
-            assertEquals(0, region.takeFromBank(none));
-            if (Double.isNaN(none)) assertFalse(region.payFromBank(none));
-            assertEquals(5, region.getBank());
+            assertFalse(land.addToBank(none, 100));
+            assertEquals(0, land.takeFromBank(none));
+            if (Double.isNaN(none)) assertFalse(land.payFromBank(none));
+            assertEquals(5, land.getBank());
         }
         EconomyProvider economy = economy();
         Player member = player(2);
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(Mockito.any(UUID.class))).thenReturn(member);
-        Homestead.LAND_MEMBER_CACHE.putOrUpdate(new LandMember(11, member.getUniqueId(), LandMember.LinkageType.LAND, 10, 0, 0, 1, 1));
-        region = Mockito.spy(region);
-        Homestead.LAND_CACHE.putOrUpdate(region);
-        Mockito.when(region.getTaxes()).thenReturn(-5d);
+        Homestead.MEMBER_CACHE.putOrUpdate(new Member(11, member.getUniqueId(), Member.LinkageType.LAND, 10, 0, 0, 1, 1));
+        land = Mockito.spy(land);
+        Homestead.LAND_CACHE.putOrUpdate(land);
+        Mockito.when(land.getTaxes()).thenReturn(-5d);
         MemberTaxes.trigger();
         Mockito.verify(economy, Mockito.never()).withdraw(Mockito.any(), Mockito.anyDouble());
         Mockito.verify(economy, Mockito.never()).deposit(Mockito.any(), Mockito.anyDouble());
-        Mockito.verify(region, Mockito.atLeastOnce()).getTaxes();
-        assertNotNull(Homestead.LAND_MEMBER_CACHE.get(11L), "nobody is put out for a tax of nothing");
+        Mockito.verify(land, Mockito.atLeastOnce()).getTaxes();
+        assertNotNull(Homestead.MEMBER_CACHE.get(11L), "nobody is put out for a tax of nothing");
     }
 
-    private static void assertOneRow(LandChunk expected) {
+    private static void assertOneRow(Chunk expected) {
         assertEquals(List.of(expected), ChunkManager.getAll());
-        assertEquals(1, ChunkManager.getChunksOfRegion(expected.getLandId()).size());
+        assertEquals(1, ChunkManager.getChunksOfLand(expected.getLandId()).size());
         assertSame(expected, ChunkManager.findChunk(WORLD, expected.getX(), expected.getZ()));
     }
 
     @Test
     void aChunkIsClaimedOnce() throws Exception {
-        Chunk chunk = chunk(1);
-        for (int i = 11; i <= 10 + THREADS; i++) region(i);
+        org.bukkit.Chunk chunk = chunk(1);
+        for (int i = 11; i <= 10 + THREADS; i++) land(i);
         AtomicInteger claimed = new AtomicInteger();
         together(THREADS, ROUNDS, (thread, round) -> {
-            ChunkManager.Error error = ChunkManager.claimChunk(11 + thread, chunk);
-            if (error == null) claimed.incrementAndGet();
-            else assertEquals(ChunkManager.Error.CHUNK_ALREADY_CLAIMED, error);
+            try {
+                ChunkManager.claimChunk(11 + thread, chunk);
+                claimed.incrementAndGet();
+            } catch (ChunkException e) {
+                assertEquals(ChunkException.Reason.CHUNK_ALREADY_CLAIMED, e.getReason());
+            }
         }, () -> {
             assertEquals(1, claimed.getAndSet(0));
             assertOneRow(ChunkManager.getAll().getFirst());
@@ -238,7 +241,7 @@ class ThreadTest {
     }
 
     /** What a thread said, with the statics of the claim command replaced in this thread. */
-    private static List<String> claims(Player player, Land region, Chunk chunk) throws Exception {
+    private static List<String> claims(Player player, Land land, org.bukkit.Chunk chunk) throws Exception {
         List<String> sent = new ArrayList<>();
         java.lang.reflect.Method claim = me.tayebyassine.homestead.commands.standard.ClaimCommand.class
                 .getDeclaredMethod("validateAndClaim", Player.class, Land.class, List.class);
@@ -251,22 +254,22 @@ class ThreadTest {
                  if (call.getMethod().getName().equals("send")) sent.add(call.getArgument(1).toString());
                  return null;
              })) {
-            claim.invoke(new me.tayebyassine.homestead.commands.standard.ClaimCommand(), player, region, List.of(chunk));
+            claim.invoke(new me.tayebyassine.homestead.commands.standard.ClaimCommand(), player, land, List.of(chunk));
         }
         return sent;
     }
 
     @Test
     void whoIsSecondAtAClaimPaysNothing() throws Exception {
-        Mockito.when(Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice()).thenReturn(5.0);
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice()).thenReturn(5.0);
         EconomyProvider economy = economy();
         Player[] players = {player(1), player(2)};
-        Land[] regions = {new Land(10, "a", players[0].getUniqueId(), 1), new Land(11, "b", players[1].getUniqueId(), 1)};
+        Land[] lands = {new Land(10, "a", players[0].getUniqueId(), 1), new Land(11, "b", players[1].getUniqueId(), 1)};
         for (int i = 0; i < 2; i++) {
             Player player = players[i];
             UUID id = player.getUniqueId();
-            Homestead.LAND_CACHE.putOrUpdate(regions[i]);
-            regions[i].setLocation(new SeLocation(WORLD, 1, 64, 1, 0, 0));
+            Homestead.LAND_CACHE.putOrUpdate(lands[i]);
+            lands[i].setLocation(new SeLocation(WORLD, 1, 64, 1, 0, 0));
             Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(player);
         }
         Map<UUID, Double> money = new ConcurrentHashMap<>();
@@ -275,7 +278,7 @@ class ThreadTest {
             money.merge(id(call), -call.getArgument(1, Double.class), Double::sum);
             return true;
         }).when(economy).withdraw(Mockito.any(), Mockito.anyDouble());
-        Chunk chunk = chunk(1);
+        org.bukkit.Chunk chunk = chunk(1);
         // Both have seen that nobody has the chunk.
         CyclicBarrier seen = new CyclicBarrier(2);
         org.bukkit.plugin.PluginManager plugins = org.bukkit.Bukkit.getServer().getPluginManager();
@@ -285,7 +288,7 @@ class ThreadTest {
         }).when(plugins).callEvent(Mockito.any(me.tayebyassine.homestead.api.events.chunk.ChunkClaimEvent.class));
         List<List<String>> said = java.util.Collections.synchronizedList(new ArrayList<>(Arrays.asList(null, null)));
         for (Player player : players) money.put(player.getUniqueId(), 100d);
-        together(2, 40, (thread, round) -> said.set(thread, claims(players[thread], regions[thread], chunk)), () -> {
+        together(2, 40, (thread, round) -> said.set(thread, claims(players[thread], lands[thread], chunk)), () -> {
             int winner = (int) ChunkManager.getAll().getFirst().getLandId() - 10;
             assertOneRow(ChunkManager.getAll().getFirst());
             assertEquals(List.of("commands.claim.11"), said.get(winner));
@@ -299,103 +302,112 @@ class ThreadTest {
 
     @Test
     void aClaimedChunkIsRefused() {
-        assertNull(ChunkManager.claimChunk(10, chunk(1)));
-        region(20);
-        assertEquals(ChunkManager.Error.CHUNK_ALREADY_CLAIMED, ChunkManager.claimChunk(20, chunk(1)));
-        assertEquals(ChunkManager.Error.CHUNK_ALREADY_CLAIMED, ChunkManager.claimChunk(10, chunk(1)));
-        // Its region is gone, the row is not.
+        ChunkManager.claimChunk(10, chunk(1));
+        land(20);
+        assertChunkError(ChunkException.Reason.CHUNK_ALREADY_CLAIMED, () -> ChunkManager.claimChunk(20, chunk(1)));
+        assertChunkError(ChunkException.Reason.CHUNK_ALREADY_CLAIMED, () -> ChunkManager.claimChunk(10, chunk(1)));
+        // Its land is gone, the row is not.
         Homestead.LAND_CACHE.remove(10L);
-        assertEquals(ChunkManager.Error.CHUNK_ALREADY_CLAIMED, ChunkManager.claimChunk(20, chunk(1)));
+        assertChunkError(ChunkException.Reason.CHUNK_ALREADY_CLAIMED, () -> ChunkManager.claimChunk(20, chunk(1)));
         assertOneRow(ChunkManager.getAll().getFirst());
-        assertNull(ChunkManager.claimChunk(20, chunk(2)));
+        ChunkManager.claimChunk(20, chunk(2));
     }
 
     @Test
-    void aChunkIsNotClaimedForARegionThatIsDeleted() throws Exception {
-        Chunk chunk = chunk(1);
+    void aChunkIsNotClaimedForALandThatIsDeleted() throws Exception {
+        org.bukkit.Chunk chunk = chunk(1);
         together(2, ROUNDS, (thread, round) -> {
-            if (thread == 0) ChunkManager.claimChunk(10, chunk);
-            else RegionManager.deleteRegion(10);
+            if (thread == 0) {
+                try {
+                    ChunkManager.claimChunk(10, chunk);
+                } catch (ChunkException ignored) {
+                }
+            } else LandManager.deleteLand(10);
         }, () -> {
             assertTrue(ChunkManager.getAll().isEmpty());
             assertNull(ChunkManager.findChunk(chunk));
-            region(10);
+            land(10);
         });
     }
 
     @Test
     void aChunkThatWasRemovedStaysRemoved() throws Exception {
-        Chunk chunk = chunk(1);
-        AtomicReference<LandChunk> row = new AtomicReference<>();
-        region(20);
-        assertNull(ChunkManager.claimChunk(10, chunk));
+        org.bukkit.Chunk chunk = chunk(1);
+        AtomicReference<Chunk> row = new AtomicReference<>();
+        land(20);
+        ChunkManager.claimChunk(10, chunk);
         row.set(ChunkManager.findChunk(chunk));
         together(3, ROUNDS, (thread, round) -> {
             switch (thread) {
                 case 0 -> row.get().setForceLoaded(round % 2 == 0);
                 case 1 -> row.get().setLandId(20);
-                default -> ChunkManager.forceUnclaimChunk(10, chunk);
+                default -> {
+                    try {
+                        ChunkManager.forceUnclaimChunk(10, chunk);
+                    } catch (ChunkException ignored) {
+                    }
+                }
             }
         }, () -> {
-            for (LandChunk left : ChunkManager.getAll()) {
+            for (Chunk left : ChunkManager.getAll()) {
                 ChunkManager.forceUnclaimChunk(left.getLandId(), chunk);
             }
             assertNull(ChunkManager.findChunk(chunk));
-            assertTrue(ChunkManager.getChunksOfRegion(10).isEmpty());
-            assertTrue(ChunkManager.getChunksOfRegion(20).isEmpty());
-            assertNull(ChunkManager.claimChunk(10, chunk));
+            assertTrue(ChunkManager.getChunksOfLand(10).isEmpty());
+            assertTrue(ChunkManager.getChunksOfLand(20).isEmpty());
+            ChunkManager.claimChunk(10, chunk);
             row.set(ChunkManager.findChunk(chunk));
         });
     }
 
     @Test
     void changesOfARemovedChunkDoNotBringItBack() {
-        assertNull(ChunkManager.claimChunk(10, chunk(1)));
-        LandChunk old = ChunkManager.findChunk(chunk(1));
+        ChunkManager.claimChunk(10, chunk(1));
+        Chunk old = ChunkManager.findChunk(chunk(1));
         ChunkManager.forceUnclaimChunk(10, chunk(1));
         old.setForceLoaded(true);
         old.setClaimedAt(3);
         old.setLandId(20);
         assertTrue(ChunkManager.getAll().isEmpty());
         assertNull(ChunkManager.findChunk(chunk(1)));
-        assertTrue(ChunkManager.getChunksOfRegion(20).isEmpty());
+        assertTrue(ChunkManager.getChunksOfLand(20).isEmpty());
 
         // Nor do they take the place of the chunk that is there now.
-        assertNull(ChunkManager.claimChunk(10, chunk(1)));
-        LandChunk now = ChunkManager.findChunk(chunk(1));
+        ChunkManager.claimChunk(10, chunk(1));
+        Chunk now = ChunkManager.findChunk(chunk(1));
         old.setLandId(10);
         old.setForceLoaded(false);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(old);
         Homestead.LAND_INDEXED_CHUNK_CACHE.remove(old);
-        Homestead.LAND_INDEXED_CHUNK_CACHE.removeFromRegion(old, 10);
+        Homestead.LAND_INDEXED_CHUNK_CACHE.removeFromLand(old, 10);
         assertOneRow(now);
-        assertSame(now, ChunkManager.getChunksOfRegion(10).getFirst());
+        assertSame(now, ChunkManager.getChunksOfLand(10).getFirst());
     }
 
     @Test
-    void aMovedChunkIsInItsNewRegionOnly() {
-        assertNull(ChunkManager.claimChunk(10, chunk(1)));
-        LandChunk row = ChunkManager.findChunk(chunk(1));
+    void aMovedChunkIsInItsNewLandOnly() {
+        ChunkManager.claimChunk(10, chunk(1));
+        Chunk row = ChunkManager.findChunk(chunk(1));
         row.setLandId(20);
-        assertTrue(ChunkManager.getChunksOfRegion(10).isEmpty());
+        assertTrue(ChunkManager.getChunksOfLand(10).isEmpty());
         assertOneRow(row);
     }
 
     @Test
-    void autoClaimRefusesAChunkWithoutRegion() {
-        assertNull(ChunkManager.claimChunk(10, chunk(1)));
+    void autoClaimRefusesAChunkWithoutLand() {
+        ChunkManager.claimChunk(10, chunk(1));
         Homestead.LAND_CACHE.remove(10L);
-        region(20);
-        Chunk chunk = chunk(1);
+        land(20);
+        org.bukkit.Chunk chunk = chunk(1);
         Location location = Mockito.mock(Location.class);
         Mockito.when(location.getChunk()).thenReturn(chunk);
         Mockito.when(owner.getLocation()).thenReturn(location);
         PlayerMoveEvent event = Mockito.mock(PlayerMoveEvent.class);
         Mockito.when(event.getPlayer()).thenReturn(owner);
         AutoClaimSession.newSession(owner);
-        try (MockedStatic<TargetRegionSession> target = Mockito.mockStatic(TargetRegionSession.class);
+        try (MockedStatic<TargetLandSession> target = Mockito.mockStatic(TargetLandSession.class);
              MockedStatic<Messages> messages = Mockito.mockStatic(Messages.class)) {
-            target.when(() -> TargetRegionSession.getLand(owner)).thenReturn(Homestead.LAND_CACHE.get(20L));
+            target.when(() -> TargetLandSession.getLand(owner)).thenReturn(Homestead.LAND_CACHE.get(20L));
             new PlayerAutoClaimListener().onPlayerMove(event);
             messages.verify(() -> Messages.send(owner, "commands.claim.3"));
         }
@@ -433,18 +445,18 @@ class ThreadTest {
         return balances.getOrDefault(owner.getUniqueId(), 0d);
     }
 
-    /** Run a command of the owner whose target is the region, and return the messages he got. */
+    /** Run a command of the owner whose target is the land, and return the messages he got. */
     private List<String> command(SubCommandBuilder command, Player player, String... args) {
         List<String> sent = new ArrayList<>();
-        try (MockedStatic<TargetRegionSession> target = Mockito.mockStatic(TargetRegionSession.class);
+        try (MockedStatic<TargetLandSession> target = Mockito.mockStatic(TargetLandSession.class);
              MockedStatic<Limits> limits = Mockito.mockStatic(Limits.class);
              MockedStatic<Formatter> ignored = Mockito.mockStatic(Formatter.class);
              MockedStatic<Messages> ignored2 = Mockito.mockStatic(Messages.class, call -> {
                  if (call.getMethod().getName().equals("send")) sent.add(call.getArgument(1).toString());
                  return null;
              })) {
-            target.when(() -> TargetRegionSession.getLand(player)).thenReturn(region);
-            limits.when(() -> Limits.getRegionLimit(region, Limits.LimitType.MAX_BANK_DEPOSIT)).thenReturn(1000);
+            target.when(() -> TargetLandSession.getLand(player)).thenReturn(land);
+            limits.when(() -> Limits.getLandLimit(land, Limits.LimitType.MAX_BANK_DEPOSIT)).thenReturn(1000);
             command.onExecution(player, args);
         }
         return sent;
@@ -455,21 +467,21 @@ class ThreadTest {
         economy();
         for (String amount : new String[]{"all", "100"}) {
             balances.clear();
-            region.setBank(100);
+            land.setBank(100);
             double[] seen = {-1};
-            afterPayment = () -> seen[0] = region.getBank();
+            afterPayment = () -> seen[0] = land.getBank();
             assertEquals(List.of("commands.withdraw.8"), command(new WithdrawBankSubCmd(), owner, amount));
             assertEquals(0, seen[0]);
             assertEquals(100, balance());
             assertEquals(List.of(amount.equals("all") ? "commands.withdraw.6" : "commands.withdraw.7"), command(new WithdrawBankSubCmd(), owner, amount));
             assertEquals(100, balance());
         }
-        region.setBank(100);
+        land.setBank(100);
         assertEquals(List.of("commands.withdraw.7"), command(new WithdrawBankSubCmd(), owner, "101"));
-        assertEquals(100, region.getBank());
+        assertEquals(100, land.getBank());
         for (String bad : new String[]{"0", "-5", "NaN", "Infinity", "x"}) {
             command(new WithdrawBankSubCmd(), owner, bad);
-            assertEquals(100, region.getBank());
+            assertEquals(100, land.getBank());
         }
     }
 
@@ -479,106 +491,106 @@ class ThreadTest {
         together(THREADS, ROUNDS, (thread, round) -> {
             for (int i = 0; i < 50; i++) {
                 switch (round % 3) {
-                    case 0 -> taken[thread] += region.payFromBank(3) ? 3 : 0;
-                    case 1 -> taken[thread] += region.takeFromBank(3);
-                    default -> taken[thread] -= region.addToBank(1, 100) ? 1 : 0;
+                    case 0 -> taken[thread] += land.payFromBank(3) ? 3 : 0;
+                    case 1 -> taken[thread] += land.takeFromBank(3);
+                    default -> taken[thread] -= land.addToBank(1, 100) ? 1 : 0;
                 }
             }
-            if (thread == 0 && round % 3 == 1) taken[0] += region.takeFromBank(Double.POSITIVE_INFINITY);
+            if (thread == 0 && round % 3 == 1) taken[0] += land.takeFromBank(Double.POSITIVE_INFINITY);
         }, () -> {
-            assertEquals(0, region.getBank() + Arrays.stream(taken).sum(), 0.001);
-            assertTrue(region.getBank() >= 0 && region.getBank() < 100, "bank " + region.getBank());
-            region.depositBank(31);
+            assertEquals(0, land.getBank() + Arrays.stream(taken).sum(), 0.001);
+            assertTrue(land.getBank() >= 0 && land.getBank() < 100, "bank " + land.getBank());
+            land.depositBank(31);
             taken[0] -= 31;
-            if (region.getBank() >= 100) taken[0] += region.takeFromBank(Double.POSITIVE_INFINITY);
+            if (land.getBank() >= 100) taken[0] += land.takeFromBank(Double.POSITIVE_INFINITY);
         });
     }
 
     @Test
     void depositsAndWithdrawalsOfOtherThreadsAreNotLost() throws Exception {
-        region.setBank(1000);
+        land.setBank(1000);
         together(THREADS, ROUNDS, (thread, round) -> {
             for (int i = 0; i < 50; i++) {
-                if (thread % 2 == 0) region.depositBank(1);
-                else region.withdrawBank(1);
+                if (thread % 2 == 0) land.depositBank(1);
+                else land.withdrawBank(1);
             }
-        }, () -> assertEquals(1000, region.getBank()));
+        }, () -> assertEquals(1000, land.getBank()));
     }
 
     @Test
     void aBankThatWasFilledMeanwhileGivesTheMoneyBack() {
         economy();
         balances.put(owner.getUniqueId(), 500d);
-        afterPayment = () -> region.depositBank(600);
+        afterPayment = () -> land.depositBank(600);
         assertEquals(List.of("commands.deposit.8"), command(new DepositBankSubCmd(), owner, "400"));
         assertEquals(500, balance());
-        assertEquals(600, region.getBank());
+        assertEquals(600, land.getBank());
         assertEquals(List.of("commands.deposit.9"), command(new DepositBankSubCmd(), owner, "399"));
         assertEquals(101, balance());
-        assertEquals(999, region.getBank());
+        assertEquals(999, land.getBank());
     }
 
     @Test
-    void aDepositIntoARegionThatIsDeletedComesBack() {
+    void aDepositIntoALandThatIsDeletedComesBack() {
         economy();
         balances.put(owner.getUniqueId(), 500d);
-        afterPayment = () -> RegionManager.deleteRegion(10);
+        afterPayment = () -> LandManager.deleteLand(10);
         assertEquals(List.of("commands.deposit.8"), command(new DepositBankSubCmd(), owner, "all"));
         assertEquals(500, balance());
-        assertEquals(0, region.getBank());
+        assertEquals(0, land.getBank());
     }
 
     @Test
-    void theBankOfADeletedRegionIsPaidOnce() {
+    void theBankOfADeletedLandIsPaidOnce() {
         economy();
-        region.setBank(100);
+        land.setBank(100);
         double[] seen = {-1};
         afterPayment = () -> {
-            seen[0] = region.getBank();
+            seen[0] = land.getBank();
             // Two more at the same moment.
-            RegionManager.payBankToOwner(region, region.getOwnerId());
-            region.depositBank(7);
+            LandManager.payBankToOwner(land, land.getOwnerId());
+            land.depositBank(7);
         };
-        command(new DeleteRegionSubCmd(), owner, "confirm");
+        command(new DeleteLandSubCmd(), owner, "confirm");
         assertEquals(0, seen[0]);
         assertEquals(100, balance());
-        assertNull(RegionManager.findRegion(10));
-        assertEquals(0, region.getBank());
-        command(new DeleteRegionSubCmd(), owner, "confirm");
+        assertNull(LandManager.findLand(10));
+        assertEquals(0, land.getBank());
+        command(new DeleteLandSubCmd(), owner, "confirm");
         assertEquals(List.of(), command(new WithdrawBankSubCmd(), owner, "all"));
         assertEquals(100, balance());
     }
 
     @Test
-    void theBankOfAMergedRegionIsMovedOnce() throws Exception {
+    void theBankOfAMergedLandIsMovedOnce() throws Exception {
         economy();
-        Land to = region(20);
-        region.setBank(100);
-        RegionManager.mergeRegions(region, to);
+        Land to = land(20);
+        land.setBank(100);
+        LandManager.mergeLands(land, to);
         assertEquals(100, to.getBank());
-        assertEquals(0, region.getBank());
-        assertEquals(0, region.takeFromBank(100));
+        assertEquals(0, land.getBank());
+        assertEquals(0, land.takeFromBank(100));
 
         // The other one is being deleted.
-        region = region(10);
-        region.setBank(30);
+        land = land(10);
+        land.setBank(30);
         to.closeBank();
-        assertEquals("commands.mergeaccept.3", RegionManager.tryToMerge(region, to, region.getOwnerId()));
-        assertEquals(30, region.getBank());
-        assertSame(region, RegionManager.findRegion(10));
+        assertEquals("commands.mergeaccept.3", LandManager.tryToMerge(land, to, land.getOwnerId()));
+        assertEquals(30, land.getBank());
+        assertSame(land, LandManager.findLand(10));
         // Or is deleted after that was asked.
-        Land late = Mockito.spy(region(20));
+        Land late = Mockito.spy(land(20));
         Mockito.doReturn(false).when(late).addToBank(Mockito.anyDouble(), Mockito.anyDouble());
         Homestead.LAND_CACHE.putOrUpdate(late);
-        RegionManager.mergeRegions(region, late);
+        LandManager.mergeLands(land, late);
         assertEquals(30, balance());
 
-        AtomicReference<Land> from = new AtomicReference<>(region(10));
-        AtomicReference<Land> into = new AtomicReference<>(region(20));
+        AtomicReference<Land> from = new AtomicReference<>(land(10));
+        AtomicReference<Land> into = new AtomicReference<>(land(20));
         from.get().setBank(100);
         balances.clear();
         together(2, 1000, (thread, round) -> {
-            if (thread == 0) RegionManager.mergeRegions(from.get(), into.get());
+            if (thread == 0) LandManager.mergeLands(from.get(), into.get());
             else if (round % 2 == 0) pay(owner.getUniqueId(), from.get().takeFromBank(40));
             else from.get().depositBank(5);
         }, () -> {
@@ -586,82 +598,82 @@ class ThreadTest {
             // A late deposit is refused as a whole.
             assertTrue(sum == 100 || sum == 105, "sum " + sum);
             balances.clear();
-            from.set(region(10));
-            into.set(region(20));
+            from.set(land(10));
+            into.set(land(20));
             from.get().setBank(100);
         });
     }
 
     @Test
     void upkeepIsPaidExactlyOrNotAtAll() {
-        RegionsFile regions = Resources.get(ResourceType.Regions);
-        Mockito.when(regions.isUpkeepEnabled()).thenReturn(true);
+        LandsFile lands = Resources.get(ResourceType.Lands);
+        Mockito.when(lands.isUpkeepEnabled()).thenReturn(true);
         economy();
-        region = Mockito.spy(region);
-        Homestead.LAND_CACHE.putOrUpdate(region);
-        region.setBank(100);
+        land = Mockito.spy(land);
+        Homestead.LAND_CACHE.putOrUpdate(land);
+        land.setBank(100);
         try (MockedStatic<UpkeepUtility> upkeep = Mockito.mockStatic(UpkeepUtility.class)) {
-            upkeep.when(() -> UpkeepUtility.getAmountToPay(region)).thenReturn(60d);
+            upkeep.when(() -> UpkeepUtility.getAmountToPay(land)).thenReturn(60d);
             upkeep.when(UpkeepUtility::getNewUpkeepAt).thenReturn(5L);
             // The owner withdraws between the check and the payment.
-            Mockito.when(region.getBank()).thenAnswer(call -> {
+            Mockito.when(land.getBank()).thenAnswer(call -> {
                 double seen = (double) call.callRealMethod();
-                region.takeFromBank(90);
+                land.takeFromBank(90);
                 return seen;
             });
-            RegionUpkeep.trigger();
+            LandUpkeep.trigger();
         }
-        Mockito.doCallRealMethod().when(region).getBank();
-        assertEquals(40, region.getBank());
+        Mockito.doCallRealMethod().when(land).getBank();
+        assertEquals(40, land.getBank());
     }
 
     @Test
-    void taxesForADeletedRegionComeBack() {
+    void taxesForADeletedLandComeBack() {
         economy();
-        region.setTaxes(10);
+        land.setTaxes(10);
         Player member = player(2);
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(Mockito.any(UUID.class))).thenReturn(member);
         balances.put(member.getUniqueId(), 50d);
-        LandMember row = new LandMember(11, member.getUniqueId(), LandMember.LinkageType.LAND, 10, 0, 0, 1, 1);
-        Homestead.LAND_MEMBER_CACHE.putOrUpdate(row);
-        afterPayment = region::closeBank;
+        Member row = new Member(11, member.getUniqueId(), Member.LinkageType.LAND, 10, 0, 0, 1, 1);
+        Homestead.MEMBER_CACHE.putOrUpdate(row);
+        afterPayment = land::closeBank;
         MemberTaxes.trigger();
         assertEquals(50, balances.get(member.getUniqueId()));
         assertEquals(1, row.getTaxesAt());
 
-        region = region(10);
-        region.setTaxes(10);
+        land = land(10);
+        land.setTaxes(10);
         MemberTaxes.trigger();
         assertEquals(40, balances.get(member.getUniqueId()));
-        assertEquals(10, region.getBank());
+        assertEquals(10, land.getBank());
     }
 
     @Test
     void aSurrenderPaysNoMoreThanTheBankHas() {
-        Mockito.when(Resources.<RegionsFile>get(ResourceType.Regions).isWarsEnabled()).thenReturn(true);
-        Land winner = region(20);
+        Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).isWarsEnabled()).thenReturn(true);
+        Land winner = land(20);
         for (int bank : new int[]{30, 300}) {
-            region.setBank(bank);
+            land.setBank(bank);
             winner.setBank(0);
             War war = new War(50, "w", "w", "", List.of(10L, 20L), 100, 1, null, 0, 0, 0, 0);
             Homestead.WAR_CACHE.putOrUpdate(war);
             assertEquals("commands.war.16", command(new WarSubCmd(), owner, "surrender").getLast());
             assertEquals(Math.min(bank, 100), winner.getBank());
-            assertEquals(Math.max(0, bank - 100), region.getBank());
+            assertEquals(Math.max(0, bank - 100), land.getBank());
             Homestead.WAR_CACHE.clear();
         }
 
         // The winner is being deleted.
-        region.setBank(300);
+        land.setBank(300);
         winner.closeBank();
         Homestead.WAR_CACHE.putOrUpdate(new War(50, "w", "w", "", List.of(10L, 20L), 100, 1, null, 0, 0, 0, 0));
         assertEquals("commands.war.16", command(new WarSubCmd(), owner, "surrender").getLast());
-        assertEquals(300, region.getBank());
+        assertEquals(300, land.getBank());
         Homestead.WAR_CACHE.clear();
     }
 
     @Test
-    void aRegionHasOneLevel() throws Exception {
+    void aLandHasOneLevel() throws Exception {
         together(THREADS, ROUNDS, (thread, round) -> assertNotNull(LevelManager.getOrCreateLevel(10)), () -> {
             assertEquals(1, LevelManager.getLevelCount());
             Homestead.LEVEL_CACHE.clear();
@@ -683,7 +695,7 @@ class ThreadTest {
             Homestead.LEVEL_CACHE.putOrUpdate(level);
             // Deleted by another thread while it is changed.
             org.mockito.stubbing.Answer<Object> gone = call -> {
-                LevelManager.deleteLevelByRegion(10);
+                LevelManager.deleteLevelByLand(10);
                 return call.callRealMethod();
             };
             Mockito.doAnswer(gone).when(level).addXp(Mockito.anyLong());
@@ -699,22 +711,22 @@ class ThreadTest {
 
     private static final UUID AWAY = new UUID(8, 8);
 
-    private static LandChunk row(long id, UUID world, int x) {
-        LandChunk row = new LandChunk(id, 10, world, x, 0, 1, true);
-        Homestead.LAND_CHUNK_CACHE.putOrUpdate(row);
+    private static Chunk row(long id, UUID world, int x) {
+        Chunk row = new Chunk(id, 10, world, x, 0, 1, true);
+        Homestead.CHUNK_CACHE.putOrUpdate(row);
         Homestead.LAND_INDEXED_CHUNK_CACHE.add(row);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(row);
         return row;
     }
 
     @Test
-    void aDeletedRegionLeavesNoRowInAWorldThatIsNotLoaded() {
+    void aDeletedLandLeavesNoRowInAWorldThatIsNotLoaded() {
         row(30, AWAY, 1);
         row(31, WORLD, 2);
         // An older row at the same place, which no index knows.
         row(33, AWAY, 1);
-        RegionManager.deleteRegion(10);
-        assertNull(RegionManager.findRegion(10));
+        LandManager.deleteLand(10);
+        assertNull(LandManager.findLand(10));
         assertTrue(ChunkManager.getAll().isEmpty());
         assertNull(ChunkManager.findChunk(AWAY, 1, 0));
         // No chunk is loaded for it.
@@ -735,19 +747,19 @@ class ThreadTest {
     }
 
     @Test
-    void anUnclaimedChunkTakesItsHomeAndItsSubAreasWithIt() {
+    void anUnclaimedChunkTakesItsHomeAndItsSubsetAreasWithIt() {
         Mockito.when(world.getChunkAt(Mockito.anyInt(), Mockito.anyInt())).thenAnswer(call -> chunk(call.getArgument(0)));
         for (int x : new int[]{-1, 0, 1}) {
             row(30, WORLD, 0);
-            region.setLocation(new SeLocation(WORLD, x * 16 + 15.5, 64, 0.5, 0, 0));
+            land.setLocation(new SeLocation(WORLD, x * 16 + 15.5, 64, 0.5, 0, 0));
             Homestead.SUBSET_AREA_CACHE.clear();
             Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(40, 10, "in", WORLD, new SeBlock(WORLD, x * 16 + 15, 0, 3), new SeBlock(WORLD, x * 16, 9, 3), 0, new SeRent(), 1));
             Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(41, 10, "away", AWAY, new SeBlock(AWAY, 0, 0, 0), new SeBlock(AWAY, 5, 9, 5), 0, new SeRent(), 1));
             Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(42, 10, "z", WORLD, new SeBlock(WORLD, 0, 0, -1), new SeBlock(WORLD, 5, 9, -5), 0, new SeRent(), 1));
             Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(44, 10, "z2", WORLD, new SeBlock(WORLD, 0, 0, 16), new SeBlock(WORLD, 5, 9, 20), 0, new SeRent(), 1));
             Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(43, 10, "over", WORLD, new SeBlock(WORLD, -40, 0, -40), new SeBlock(WORLD, 40, 9, 40), 0, new SeRent(), 1));
-            assertNull(ChunkManager.forceUnclaimChunk(10, chunk(0)));
-            assertEquals(x == 0, region.getLocation() == null, "home " + x);
+            ChunkManager.forceUnclaimChunk(10, chunk(0));
+            assertEquals(x == 0, land.getLocation() == null, "home " + x);
             assertEquals(x != 0, Homestead.SUBSET_AREA_CACHE.containsKey(40L), "area " + x);
             assertEquals(Set.of(41L, 42L, 44L), new HashSet<>(Homestead.SUBSET_AREA_CACHE.keySet()).stream().filter(id -> id != 40).collect(java.util.stream.Collectors.toSet()));
         }
@@ -757,105 +769,105 @@ class ThreadTest {
     void theHomeInAnotherChunkStays() {
         for (SeLocation home : List.of(new SeLocation(AWAY, 1, 64, 1, 0, 0), new SeLocation(WORLD, 1, 64, 16.5, 0, 0), new SeLocation(WORLD, 1, 64, -0.5, 0, 0))) {
             row(30, WORLD, 0);
-            region.setLocation(home);
-            assertNull(ChunkManager.forceUnclaimChunk(10, chunk(0)));
-            assertSame(home, region.getStoredLocation());
+            land.setLocation(home);
+            ChunkManager.forceUnclaimChunk(10, chunk(0));
+            assertSame(home, land.getStoredLocation());
         }
     }
 
     @Test
-    void aChunkOfAnotherRegionIsNotUnclaimed() {
-        region(20);
-        LandChunk row = row(30, WORLD, 1);
-        region.setLocation(new SeLocation(WORLD, 16, 64, 0, 0, 0));
-        assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.forceUnclaimChunk(20, chunk(1)));
-        assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.unclaimChunk(20, chunk(1)));
-        assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.forceUnclaimChunk(10, chunk(2)));
+    void aChunkOfAnotherLandIsNotUnclaimed() {
+        land(20);
+        Chunk row = row(30, WORLD, 1);
+        land.setLocation(new SeLocation(WORLD, 16, 64, 0, 0, 0));
+        assertChunkError(ChunkException.Reason.CHUNK_NOT_FOUND, () -> ChunkManager.forceUnclaimChunk(20, chunk(1)));
+        assertChunkError(ChunkException.Reason.CHUNK_NOT_FOUND, () -> ChunkManager.unclaimChunk(20, chunk(1)));
+        assertChunkError(ChunkException.Reason.CHUNK_NOT_FOUND, () -> ChunkManager.forceUnclaimChunk(10, chunk(2)));
         assertOneRow(row);
-        assertNotNull(region.getLocation());
+        assertNotNull(land.getLocation());
         Mockito.verify(world, Mockito.never()).removePluginChunkTicket(Mockito.anyInt(), Mockito.anyInt(), Mockito.any());
     }
 
     @Test
-    void nothingIsAddedToARegionThatIsDeleted() {
-        Land to = region(20);
-        LandChunk row = row(30, WORLD, 1);
+    void nothingIsAddedToALandThatIsDeleted() {
+        Land to = land(20);
+        Chunk row = row(30, WORLD, 1);
         to.closeBank();
         row.setLandId(20);
         assertOneRow(row);
         assertEquals(10, row.getLandId());
         assertFalse(ChunkManager.transferChunk(chunk(1), 10, 20));
-        assertEquals(0, ChunkManager.mergeRegions(10, 20));
-        assertEquals(ChunkManager.Error.REGION_NOT_FOUND, ChunkManager.claimChunk(20, chunk(2)));
+        assertEquals(0, ChunkManager.mergeLands(10, 20));
+        assertChunkError(ChunkException.Reason.LAND_NOT_FOUND, () -> ChunkManager.claimChunk(20, chunk(2)));
         assertOneRow(row);
         to.reopenBank(0);
-        assertNull(ChunkManager.claimChunk(20, chunk(2)));
+        ChunkManager.claimChunk(20, chunk(2));
         assertTrue(ChunkManager.transferChunk(chunk(1), 10, 20));
-        assertEquals(2, ChunkManager.mergeRegions(20, 10));
+        assertEquals(2, ChunkManager.mergeLands(20, 10));
     }
 
     @Test
     void aMergeIsOneStep() throws Exception {
-        Land to = region(20);
+        Land to = land(20);
         row(30, WORLD, 1);
         row(31, WORLD, 2);
-        waitsFor(Homestead.LAND_CHUNK_CACHE, () -> RegionManager.mergeRegions(region, to), () -> {
-            assertEquals(2, ChunkManager.getChunksOfRegion(10).size());
-            assertFalse(region.isBankClosed());
+        waitsFor(Homestead.CHUNK_CACHE, () -> LandManager.mergeLands(land, to), () -> {
+            assertEquals(2, ChunkManager.getChunksOfLand(10).size());
+            assertFalse(land.isBankClosed());
         });
-        assertEquals(2, ChunkManager.getChunksOfRegion(20).size());
-        assertNull(RegionManager.findRegion(10));
+        assertEquals(2, ChunkManager.getChunksOfLand(20).size());
+        assertNull(LandManager.findLand(10));
 
-        Land again = region(10);
-        LandChunk row = row(32, WORLD, 3);
-        MemberManager.addMemberToRegion(player(2), again);
+        Land again = land(10);
+        Chunk row = row(32, WORLD, 3);
+        MemberManager.addMemberToLand(player(2), again);
         // Between the rows nobody claims, unclaims or deletes.
-        LandChunk spy = Mockito.spy(row);
-        Homestead.LAND_CHUNK_CACHE.putOrUpdate(spy);
-        Homestead.LAND_INDEXED_CHUNK_CACHE.removeFromRegion(row, 10);
+        Chunk spy = Mockito.spy(row);
+        Homestead.CHUNK_CACHE.putOrUpdate(spy);
+        Homestead.LAND_INDEXED_CHUNK_CACHE.removeFromLand(row, 10);
         Homestead.LAND_INDEXED_CHUNK_CACHE.add(spy);
         Mockito.doAnswer(call -> {
-            assertTrue(Thread.holdsLock(Homestead.LAND_CHUNK_CACHE));
+            assertTrue(Thread.holdsLock(Homestead.CHUNK_CACHE));
             assertTrue(again.isBankClosed());
             return call.callRealMethod();
         }).when(spy).setLandId(Mockito.anyLong());
-        assertNull(RegionManager.tryToMerge(again, to, owner.getUniqueId()));
+        assertNull(LandManager.tryToMerge(again, to, owner.getUniqueId()));
         Mockito.verify(spy).setLandId(20);
-        assertEquals(1, MemberManager.getMembersOfRegion(20).size());
+        assertEquals(1, MemberManager.getMembersOfLand(20).size());
     }
 
     @Test
     void aMergeThatIsRefusedChangesNothing() throws Exception {
         storages();
-        Land to = region(20);
-        LandChunk row = row(30, WORLD, 1);
-        region.setBank(9);
+        Land to = land(20);
+        Chunk row = row(30, WORLD, 1);
+        land.setBank(9);
         UUID id = owner.getUniqueId();
         List<java.util.concurrent.Callable<String>> refused = List.of(
-                () -> RegionManager.tryToMerge(region, to, new UUID(9, 9)),
-                () -> RegionManager.tryToMerge(region, region, id),
-                () -> RegionManager.tryToMerge(region, new Land(99, "x", id, 1), id),
-                () -> RegionManager.tryToMerge(new Land(99, "x", id, 1), to, id),
+                () -> LandManager.tryToMerge(land, to, new UUID(9, 9)),
+                () -> LandManager.tryToMerge(land, land, id),
+                () -> LandManager.tryToMerge(land, new Land(99, "x", id, 1), id),
+                () -> LandManager.tryToMerge(new Land(99, "x", id, 1), to, id),
                 () -> {
                     to.closeBank();
-                    String answer = RegionManager.tryToMerge(region, to, id);
+                    String answer = LandManager.tryToMerge(land, to, id);
                     to.reopenBank(0);
                     return answer;
                 },
                 () -> {
-                    region.closeBank();
-                    String answer = RegionManager.tryToMerge(region, to, id);
-                    region.reopenBank(9);
+                    land.closeBank();
+                    String answer = LandManager.tryToMerge(land, to, id);
+                    land.reopenBank(9);
                     return answer;
                 });
         for (java.util.concurrent.Callable<String> each : refused) {
             StorageManager.createStorage(10, 9);
             assertEquals("commands.mergeaccept.3", each.call());
-            assertSame(region, RegionManager.findRegion(10));
+            assertSame(land, LandManager.findLand(10));
             assertOneRow(row);
             assertEquals(10, row.getLandId());
-            assertEquals(9, region.getBank());
-            assertFalse(region.isBankClosed());
+            assertEquals(9, land.getBank());
+            assertFalse(land.isBankClosed());
             assertTrue(StorageManager.hasStorage(10));
         }
         // Something is in the storage.
@@ -864,13 +876,13 @@ class ThreadTest {
         Mockito.when(item.getType()).thenReturn(org.bukkit.Material.STONE);
         Mockito.when(item.clone()).thenReturn(item);
         storage.setItem(1, item);
-        assertEquals("commands.mergeaccept.5", RegionManager.tryToMerge(region, to, id));
-        assertEquals(9, region.getBank());
-        assertFalse(region.isBankClosed());
+        assertEquals("commands.mergeaccept.5", LandManager.tryToMerge(land, to, id));
+        assertEquals(9, land.getBank());
+        assertFalse(land.isBankClosed());
         assertOneRow(row);
         assertSame(storage, StorageManager.getStorage(10));
         storage.setItem(1, null);
-        assertNull(RegionManager.tryToMerge(region, to, id));
+        assertNull(LandManager.tryToMerge(land, to, id));
         assertFalse(StorageManager.hasStorage(10));
         assertEquals(20, row.getLandId());
         assertEquals(9, to.getBank());
@@ -878,30 +890,35 @@ class ThreadTest {
 
     @Test
     void theAnswerOfAMergeIsTold() {
-        MergeRegionRequest.newMergeRequest(region(20), region);
-        try (MockedStatic<RegionManager> regions = Mockito.mockStatic(RegionManager.class, Mockito.CALLS_REAL_METHODS)) {
-            regions.when(() -> RegionManager.tryToMerge(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn("commands.mergeaccept.5");
-            assertEquals(List.of("commands.mergeaccept.5"), command(new MergeAcceptRegionSubCmd(), owner));
+        MergeLandRequest.newMergeRequest(land(20), land);
+        try (MockedStatic<LandManager> lands = Mockito.mockStatic(LandManager.class, Mockito.CALLS_REAL_METHODS)) {
+            lands.when(() -> LandManager.tryToMerge(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn("commands.mergeaccept.5");
+            assertEquals(List.of("commands.mergeaccept.5"), command(new MergeAcceptLandSubCmd(), owner));
         }
     }
 
     @Test
-    void aMergeAndADeletionLeaveNoChunkWithoutARegion() throws Exception {
+    void aMergeAndADeletionLeaveNoChunkWithoutALand() throws Exception {
         for (boolean source : new boolean[]{true, false}) {
             AtomicReference<Land> from = new AtomicReference<>();
             AtomicReference<Land> to = new AtomicReference<>();
             Runnable fill = () -> {
-                from.set(region(10));
-                to.set(region(20));
+                from.set(land(10));
+                to.set(land(20));
                 for (int i = 0; i < 10; i++) row(30 + i, WORLD, i);
             };
             fill.run();
             together(3, 700, (thread, round) -> {
-                if (thread == 0) RegionManager.mergeRegions(from.get(), to.get());
-                else if (thread == 1) RegionManager.deleteRegion(source ? 10 : 20);
-                else ChunkManager.claimChunk(source ? 10 : 20, chunk(50));
+                if (thread == 0) LandManager.mergeLands(from.get(), to.get());
+                else if (thread == 1) LandManager.deleteLand(source ? 10 : 20);
+                else {
+                    try {
+                        ChunkManager.claimChunk(source ? 10 : 20, chunk(50));
+                    } catch (ChunkException ignored) {
+                    }
+                }
             }, () -> {
-                for (LandChunk row : ChunkManager.getAll()) assertNotNull(RegionManager.findRegion(row.getLandId()), "row of no region");
+                for (Chunk row : ChunkManager.getAll()) assertNotNull(LandManager.findLand(row.getLandId()), "row of no land");
                 ChunkManager.getAll().forEach(row -> ChunkManager.forceUnclaimChunk(row.getLandId(), chunk(row.getX())));
                 Homestead.LAND_CACHE.clear();
                 assertTrue(ChunkManager.getAll().isEmpty());
@@ -911,12 +928,19 @@ class ThreadTest {
         }
     }
 
+    /** Runs a chunk operation and checks why it failed. */
+    private static ChunkException assertChunkError(ChunkException.Reason reason, org.junit.jupiter.api.function.Executable operation) {
+        ChunkException error = assertThrows(ChunkException.class, operation);
+        assertEquals(reason, error.getReason());
+        return error;
+    }
+
     /** The way of the upkeep and of a deletion. */
-    private static void forceUnclaim(Land region, LandChunk row) {
+    private static void forceUnclaim(Land land, Chunk row) {
         try {
-            java.lang.reflect.Method method = ChunkManager.class.getDeclaredMethod("forceUnclaimChunk", Land.class, LandChunk.class);
+            java.lang.reflect.Method method = ChunkManager.class.getDeclaredMethod("forceUnclaimChunk", Land.class, Chunk.class);
             method.setAccessible(true);
-            method.invoke(null, region, row);
+            method.invoke(null, land, row);
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }
@@ -931,40 +955,40 @@ class ThreadTest {
             later.add(call.getArgument(0));
             return null;
         }).when(Homestead.getInstance()).runAsyncTask(Mockito.any());
-        region.setLocation(new SeLocation(WORLD, 16.5, 64, 0.5, 0, 0));
+        land.setLocation(new SeLocation(WORLD, 16.5, 64, 0.5, 0, 0));
         try (MockedStatic<FastAsyncWorldEditAPI> fawe = Mockito.mockStatic(FastAsyncWorldEditAPI.class)) {
             // Somebody removed the row before, and somebody else claimed the chunk.
-            LandChunk row = row(30, WORLD, 1);
+            Chunk row = row(30, WORLD, 1);
             assertTrue(ChunkManager.undoClaim(10, chunk(1)));
-            region(20);
-            assertNull(ChunkManager.claimChunk(20, chunk(1)));
-            forceUnclaim(region, row);
-            assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.forceUnclaimChunk(region, chunk(1)));
-            assertEquals(ChunkManager.Error.CHUNK_NOT_FOUND, ChunkManager.unclaimChunk(region, chunk(1)));
+            land(20);
+            ChunkManager.claimChunk(20, chunk(1));
+            forceUnclaim(land, row);
+            assertChunkError(ChunkException.Reason.CHUNK_NOT_FOUND, () -> ChunkManager.forceUnclaimChunk(land, chunk(1)));
+            assertChunkError(ChunkException.Reason.CHUNK_NOT_FOUND, () -> ChunkManager.unclaimChunk(land, chunk(1)));
 
-            // Moved into another region at the same moment.
-            LandChunk moved = row(31, WORLD, 2);
-            waitsFor(Homestead.LAND_CHUNK_CACHE, () -> forceUnclaim(region, moved), () -> moved.setLandId(20));
+            // Moved into another land at the same moment.
+            Chunk moved = row(31, WORLD, 2);
+            waitsFor(Homestead.CHUNK_CACHE, () -> forceUnclaim(land, moved), () -> moved.setLandId(20));
             assertSame(moved, ChunkManager.findChunk(WORLD, 2, 0));
             assertEquals(20, moved.getLandId());
 
             Mockito.verify(world, Mockito.never()).removePluginChunkTicket(Mockito.anyInt(), Mockito.anyInt(), Mockito.any());
-            assertNotNull(region.getLocation());
+            assertNotNull(land.getLocation());
             assertTrue(later.isEmpty());
 
             // Really unclaimed. Claimed again before the regeneration: not regenerated.
-            forceUnclaim(RegionManager.findRegion(20), moved);
+            forceUnclaim(LandManager.findLand(20), moved);
             Mockito.verify(world).removePluginChunkTicket(2, 0, Homestead.getInstance());
-            assertNull(ChunkManager.claimChunk(20, chunk(2)));
+            ChunkManager.claimChunk(20, chunk(2));
             later.forEach(Runnable::run);
             fawe.verifyNoInteractions();
             assertTrue(ChunkManager.undoClaim(20, chunk(2)));
             later.forEach(Runnable::run);
             fawe.verify(() -> FastAsyncWorldEditAPI.regenerateChunk(world, 2, 0));
-            RegionManager.deleteRegion(20);
+            LandManager.deleteLand(20);
             later.clear();
             row(33, WORLD, 5);
-            RegionManager.deleteRegion(10);
+            LandManager.deleteLand(10);
             later.forEach(Runnable::run);
             fawe.verify(() -> FastAsyncWorldEditAPI.regenerateChunk(world, 5, 0));
         }
@@ -989,7 +1013,7 @@ class ThreadTest {
         Mockito.verify(world, Mockito.never()).removePluginChunkTicket(Mockito.anyInt(), Mockito.anyInt(), Mockito.any());
         assertEquals(Set.of(3, 4), where.stream().map(place -> place.getBlockX() >> 4).collect(java.util.stream.Collectors.toSet()));
         // Claimed again, and kept loaded.
-        assertNull(ChunkManager.claimChunk(10, chunk(3)));
+        ChunkManager.claimChunk(10, chunk(3));
         later.forEach(Runnable::run);
         Mockito.verify(world).removePluginChunkTicket(4, 0, Homestead.getInstance());
         Mockito.verify(world, Mockito.never()).removePluginChunkTicket(Mockito.eq(3), Mockito.anyInt(), Mockito.any());
@@ -997,18 +1021,18 @@ class ThreadTest {
     }
 
     @Test
-    void theDepositsOfADeletedRegionComeBack() {
+    void theDepositsOfADeletedLandComeBack() {
         economy();
         Player renter = player(2);
         UUID id = renter.getUniqueId();
         UUID unknown = new UUID(5, 5);
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(renter);
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(unknown)).thenReturn(null);
-        region.setRent(new SeRent(id, 1000, 1, 2, 30, 5));
+        land.setRent(new SeRent(id, 1000, 1, 2, 30, 5));
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(40, 10, "a", WORLD, new SeBlock(WORLD, 0, 0, 0), new SeBlock(WORLD, 5, 9, 5), 0, new SeRent(id, 1000, 1, 2, 4, 5), 1));
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(41, 10, "b", WORLD, new SeBlock(WORLD, 0, 0, 0), new SeBlock(WORLD, 5, 9, 5), 0, new SeRent(unknown, 1000, 1, 2, 7, 5), 1));
-        RegionManager.deleteRegion(10);
-        RegionManager.deleteRegion(10);
+        LandManager.deleteLand(10);
+        LandManager.deleteLand(10);
         assertEquals(34, balances.get(id));
         assertEquals(7, OwedMoney.get(unknown));
         assertTrue(Homestead.SUBSET_AREA_CACHE.isEmpty());
@@ -1038,13 +1062,13 @@ class ThreadTest {
         storages();
         StorageManager.createStorage(10, 9);
         Mockito.doReturn(List.of(owner)).when(org.bukkit.Bukkit.getServer()).getOnlinePlayers();
-        try (MockedStatic<TargetRegionSession> target = Mockito.mockStatic(TargetRegionSession.class)) {
-            target.when(() -> TargetRegionSession.hasSession(owner)).thenAnswer(call -> {
+        try (MockedStatic<TargetLandSession> target = Mockito.mockStatic(TargetLandSession.class)) {
+            target.when(() -> TargetLandSession.hasSession(owner)).thenAnswer(call -> {
                 assertFalse(StorageManager.hasStorage(10));
                 StorageManager.createStorage(10, 9);
                 return false;
             });
-            RegionManager.deleteRegion(10);
+            LandManager.deleteLand(10);
         }
         assertFalse(StorageManager.hasStorage(10));
     }
@@ -1052,14 +1076,14 @@ class ThreadTest {
     @Test
     void theDeletionEndsWhenATargetIsLostMeanwhile() {
         Mockito.doReturn(List.of(owner)).when(org.bukkit.Bukkit.getServer()).getOnlinePlayers();
-        try (MockedStatic<TargetRegionSession> target = Mockito.mockStatic(TargetRegionSession.class)) {
-            target.when(() -> TargetRegionSession.hasSession(owner)).thenReturn(true);
-            RegionManager.deleteRegion(10);
-            assertNull(RegionManager.findRegion(10));
-            region(10);
-            target.when(() -> TargetRegionSession.getLand(owner)).thenReturn(Homestead.LAND_CACHE.get(10L));
-            RegionManager.deleteRegion(10);
-            target.verify(() -> TargetRegionSession.randomizeRegion(owner));
+        try (MockedStatic<TargetLandSession> target = Mockito.mockStatic(TargetLandSession.class)) {
+            target.when(() -> TargetLandSession.hasSession(owner)).thenReturn(true);
+            LandManager.deleteLand(10);
+            assertNull(LandManager.findLand(10));
+            land(10);
+            target.when(() -> TargetLandSession.getLand(owner)).thenReturn(Homestead.LAND_CACHE.get(10L));
+            LandManager.deleteLand(10);
+            target.verify(() -> TargetLandSession.randomizeLand(owner));
         }
     }
 
@@ -1183,12 +1207,12 @@ class ThreadTest {
         Map<String, Object> all = new LinkedHashMap<>();
         all.put("auto claim", AutoClaimSession.SESSIONS);
         all.put("chat", PrivateChatSession.SESSIONS);
-        all.put("target", TargetRegionSession.SESSIONS);
+        all.put("target", TargetLandSession.SESSIONS);
         for (String name : List.of("PLAYER_MENUS", "CLICK_COOLDOWNS", "CLICK_TIMESTAMPS", "BAN_EXPIRY")) {
             all.put(name, field(null, InventoryManager.class, name));
         }
         for (String name : List.of("lastChunks", "lastClaimAttempt")) all.put(name, field(listener, PlayerAutoClaimListener.class, name));
-        for (String name : List.of("DELETE_CONFIRM_REGION", "DELETE_CONFIRM_TIME")) all.put(name, field(null, MiscellaneousSettingsMenu.class, name));
+        for (String name : List.of("DELETE_CONFIRM_LAND", "DELETE_CONFIRM_TIME")) all.put(name, field(null, MiscellaneousSettingsMenu.class, name));
         all.put("icons", field(null, MapIcon.class, "ICONS"));
         all.put("command cooldown", field(null, CommandsCooldownListener.class, "COOLDOWN"));
         all.put("kill cooldown", field(null, EntityDeathListener.class, "COOLDOWN"));
@@ -1206,14 +1230,14 @@ class ThreadTest {
         Mockito.when(owner.getPersistentDataContainer()).thenReturn(data);
         PlayerAutoClaimListener listener = new PlayerAutoClaimListener();
         Location location = Mockito.mock(Location.class);
-        Chunk chunk = chunk(1);
+        org.bukkit.Chunk chunk = chunk(1);
         Mockito.when(location.getChunk()).thenReturn(chunk);
         Map<?, ?>[] maps = {(Map<?, ?>) field(listener, PlayerAutoClaimListener.class, "lastChunks"),
                 (Map<?, ?>) field(listener, PlayerAutoClaimListener.class, "lastClaimAttempt"),
-                TargetRegionSession.SESSIONS, (Map<?, ?>) field(null, InventoryManager.class, "PLAYER_MENUS"),
+                TargetLandSession.SESSIONS, (Map<?, ?>) field(null, InventoryManager.class, "PLAYER_MENUS"),
                 (Map<?, ?>) field(null, InventoryManager.class, "CLICK_COOLDOWNS"),
                 (Map<?, ?>) field(null, InventoryManager.class, "CLICK_TIMESTAMPS"),
-                (Map<?, ?>) field(null, MiscellaneousSettingsMenu.class, "DELETE_CONFIRM_REGION"),
+                (Map<?, ?>) field(null, MiscellaneousSettingsMenu.class, "DELETE_CONFIRM_LAND"),
                 (Map<?, ?>) field(null, MiscellaneousSettingsMenu.class, "DELETE_CONFIRM_TIME")};
         for (Map<?, ?> map : maps) map.clear();
         for (Player player : List.of(owner, other)) {
@@ -1225,7 +1249,7 @@ class ThreadTest {
             Database.setExportFailing(true);
             listener.onPlayerMove(move);
             Database.setExportFailing(false);
-            TargetRegionSession.SESSIONS.put(player.getUniqueId(), 10L);
+            TargetLandSession.SESSIONS.put(player.getUniqueId(), 10L);
             InventoryManager.register(player, Mockito.mock(me.tayebyassine.homestead.gui.Menu.class));
             InventoryManager.updateCooldown(player);
             InventoryManager.recordAndCheckClick(player);
@@ -1297,10 +1321,10 @@ class ThreadTest {
     @Test
     void aTargetCanBeTakenAway() {
         Homestead.LAND_CACHE.clear();
-        TargetRegionSession.SESSIONS.put(owner.getUniqueId(), 10L);
-        TargetRegionSession.randomizeRegion(owner);
-        assertFalse(TargetRegionSession.SESSIONS.containsKey(owner.getUniqueId()));
-        assertNull(TargetRegionSession.getLand(owner));
+        TargetLandSession.SESSIONS.put(owner.getUniqueId(), 10L);
+        TargetLandSession.randomizeLand(owner);
+        assertFalse(TargetLandSession.SESSIONS.containsKey(owner.getUniqueId()));
+        assertNull(TargetLandSession.getLand(owner));
     }
 
     @Test
@@ -1334,7 +1358,7 @@ class ThreadTest {
     }
 
     @Test
-    void theRegionsOfAWarAreOneList() throws Exception {
+    void theLandsOfAWarAreOneList() throws Exception {
         War war = new War("w", List.of(1L, 2L));
         together(THREADS, ROUNDS, (thread, round) -> {
             war.addLandId(100 + round);

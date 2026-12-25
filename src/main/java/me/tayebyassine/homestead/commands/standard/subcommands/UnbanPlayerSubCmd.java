@@ -8,8 +8,8 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandBan;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.database.models.Ban;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.OfflinePlayer;
@@ -20,14 +20,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs unban}) that unbans a player from the current region.
+ * Sub-command ({@code /hs unban}) that unbans a player from the current land.
  */
 public final class UnbanPlayerSubCmd extends SubCommandBuilder {
 
     /* Creates the unban player subcommand. */
     public UnbanPlayerSubCmd() {
         super("unban");
-        setRegionPermission("homestead.actions.regions.players.unban");
+        setLandPermission("homestead.actions.lands.players.unban");
         setUsage("/hs unban [player]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -45,14 +45,14 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.unban.1");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.UNBAN_PLAYERS, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNBAN_PLAYERS, true)) {
             return true;
         }
 
@@ -65,20 +65,20 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!BanManager.isBanned(region, target)) {
+        if (!BanManager.isBanned(land, target)) {
             Messages.send(player, "commands.unban.3");
             return true;
         }
 
-        UnbanPlayerEvent unbanEvent = new UnbanPlayerEvent(region, target);
+        UnbanPlayerEvent unbanEvent = new UnbanPlayerEvent(land, target);
         Homestead.callEvent(unbanEvent);
         if (unbanEvent.isCancelled()) return true;
 
-        BanManager.unbanPlayer(region, target);
+        BanManager.unbanPlayer(land, target);
 
         Messages.send(player, "commands.unban.4");
 
-        LogManager.addLog(region, player, LogManager.PredefinedLog.UNBAN_PLAYER, target.getName());
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UNBAN_PLAYER, target.getName());
 
         return true;
     }
@@ -94,10 +94,10 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            Land region = TargetRegionSession.getLand(player);
+            Land land = TargetLandSession.getLand(player);
 
-            if (region != null) {
-                for (LandBan ban : BanManager.getBansOfRegion(region)) {
+            if (land != null) {
+                for (Ban ban : BanManager.getBansOfLand(land)) {
                     suggestions.add(ban.getPlayerName());
                 }
             }

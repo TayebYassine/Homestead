@@ -3,7 +3,7 @@ package me.tayebyassine.homestead;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.protection.*;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandChunk;
+import me.tayebyassine.homestead.database.models.Chunk;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -24,25 +24,25 @@ import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Claimed land whose region is missing is closed; a region that allows it still allows it. */
+/** Claimed land whose land is missing is closed; a land that allows it still allows it. */
 class WorldFlagTest {
 
     private static final UUID WORLD = new UUID(0, 99);
 
     private World world;
-    private Chunk claimed;
-    private Chunk free;
+    private org.bukkit.Chunk claimed;
+    private org.bukkit.Chunk free;
     private BlockProtectionHandler blocks;
     private EntityProtectionHandler entities;
 
-    private Chunk chunk(int x) {
-        Chunk chunk = Mockito.mock(Chunk.class);
+    private org.bukkit.Chunk chunk(int x) {
+        org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class);
         Mockito.when(chunk.getWorld()).thenReturn(world);
         Mockito.when(chunk.getX()).thenReturn(x);
         return chunk;
     }
 
-    private Location location(Chunk chunk) {
+    private Location location(org.bukkit.Chunk chunk) {
         Location location = Mockito.mock(Location.class);
         Mockito.when(location.getChunk()).thenReturn(chunk);
         Mockito.when(location.getWorld()).thenReturn(world);
@@ -51,7 +51,7 @@ class WorldFlagTest {
         return location;
     }
 
-    private Block block(Chunk chunk) {
+    private Block block(org.bukkit.Chunk chunk) {
         Location location = location(chunk);
         Block block = Mockito.mock(Block.class);
         Mockito.when(block.getChunk()).thenReturn(chunk);
@@ -81,8 +81,8 @@ class WorldFlagTest {
         free = chunk(1);
         blocks = new BlockProtectionHandler();
         entities = new EntityProtectionHandler();
-        LandChunk data = new LandChunk(30, 10, WORLD, 0, 0, 1, false);
-        Homestead.LAND_CHUNK_CACHE.putOrUpdate(data);
+        Chunk data = new Chunk(30, 10, WORLD, 0, 0, 1, false);
+        Homestead.CHUNK_CACHE.putOrUpdate(data);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
     }
 
@@ -161,7 +161,7 @@ class WorldFlagTest {
     }
 
     @TestFactory
-    List<DynamicTest> missingRegion() {
+    List<DynamicTest> missingLand() {
         Map<String, BooleanSupplier> actions = new LinkedHashMap<>();
         actions.put("piston extends", () -> piston(false));
         actions.put("piston retracts", () -> piston(true));
@@ -174,14 +174,14 @@ class WorldFlagTest {
         List<DynamicTest> tests = new ArrayList<>();
         actions.forEach((name, action) -> tests.add(DynamicTest.dynamicTest(name, () -> {
             Homestead.LAND_CACHE.remove(10L);
-            assertFalse(action.getAsBoolean(), "region missing");
+            assertFalse(action.getAsBoolean(), "land missing");
             long all = 0;
             for (WorldFlag flag : WorldFlag.values()) all |= flag.getBitmask();
-            Land region = new Land(10, "a", new UUID(1, 1), 1);
-            Homestead.LAND_CACHE.putOrUpdate(region);
-            region.setWorldFlags(all);
+            Land land = new Land(10, "a", new UUID(1, 1), 1);
+            Homestead.LAND_CACHE.putOrUpdate(land);
+            land.setWorldFlags(all);
             assertTrue(action.getAsBoolean(), "flag on");
-            region.setWorldFlags(0);
+            land.setWorldFlags(0);
             assertFalse(action.getAsBoolean(), "flag off");
         })));
         return tests;

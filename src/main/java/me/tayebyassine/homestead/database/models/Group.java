@@ -1,7 +1,7 @@
 package me.tayebyassine.homestead.database.models;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,7 +11,6 @@ import org.jetbrains.annotations.Nullable;
  * with the lowest priority.
  */
 public final class Group implements Comparable<Group> {
-
     private final long id;
     private final long createdAt;
     private final long landId;
@@ -23,10 +22,9 @@ public final class Group implements Comparable<Group> {
     /**
      * Creates a new group with a generated snowflake ID.
      *
-     * @param landId the land id
-     * @param name the name
-     * @param priority the priority
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param name Name of the new group.
+     * @param priority Priority value.
      */
     public Group(long landId, @NotNull String name, int priority) {
         this(landId, name, priority, 0L, 0L);
@@ -35,18 +33,13 @@ public final class Group implements Comparable<Group> {
     /**
      * Creates a new group with flags and a generated snowflake ID.
      *
-     * @param landId the land id
-     * @param name the name
-     * @param priority the priority
-     * @param playerFlags the player flags
-     * @param controlFlags the control flags
-     * @throws IllegalArgumentException if a parameter is null
+     * @param landId ID of the land.
+     * @param name Name of the new group.
+     * @param priority Priority value.
+     * @param playerFlags Player flag bitmask.
+     * @param controlFlags Control flag bitmask.
      */
     public Group(long landId, @NotNull String name, int priority, long playerFlags, long controlFlags) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
         this.id = Homestead.getSnowflake().nextId();
         this.createdAt = System.currentTimeMillis();
         this.landId = landId;
@@ -59,20 +52,15 @@ public final class Group implements Comparable<Group> {
     /**
      * Restores a group from stored data.
      *
-     * @param id the id
-     * @param landId the land id
-     * @param name the name
-     * @param priority the priority
-     * @param playerFlags the player flags
-     * @param controlFlags the control flags
-     * @param createdAt the created at
-     * @throws IllegalArgumentException if a parameter is null
+     * @param id ID of the group.
+     * @param landId ID of the land.
+     * @param name Name of the new group.
+     * @param priority Priority value.
+     * @param playerFlags Player flag bitmask.
+     * @param controlFlags Control flag bitmask.
+     * @param createdAt Creation timestamp in epoch milliseconds.
      */
     public Group(long id, long landId, @NotNull String name, int priority, long playerFlags, long controlFlags, long createdAt) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
         this.id = id;
         this.createdAt = createdAt;
         this.landId = landId;
@@ -85,7 +73,7 @@ public final class Group implements Comparable<Group> {
     /**
      * Returns the group's snowflake ID.
      *
-     * @return the unique id
+     * @return Group's snowflake ID.
      */
     public long getUniqueId() {
         return id;
@@ -94,7 +82,7 @@ public final class Group implements Comparable<Group> {
     /**
      * Returns the creation timestamp in epoch millis.
      *
-     * @return the created at
+     * @return Creation timestamp in epoch millis.
      */
     public long getCreatedAt() {
         return createdAt;
@@ -103,7 +91,7 @@ public final class Group implements Comparable<Group> {
     /**
      * Returns the owning land ID.
      *
-     * @return the land id
+     * @return Owning land ID.
      */
     public long getLandId() {
         return landId;
@@ -112,16 +100,16 @@ public final class Group implements Comparable<Group> {
     /**
      * Returns the owning land, or {@code null} if not found.
      *
-     * @return the land
+     * @return Owning land, or {@code null} if not found.
      */
     public @Nullable Land getLand() {
-        return RegionManager.findRegion(landId);
+        return LandManager.findLand(landId);
     }
 
     /**
      * Returns the owning land's name, or {@code "?"} if not found.
      *
-     * @return the land name
+     * @return Owning land's name, or {@code "?"} if not found.
      */
     public @NotNull String getLandName() {
         Land land = getLand();
@@ -132,7 +120,7 @@ public final class Group implements Comparable<Group> {
     /**
      * Returns the group name.
      *
-     * @return the name
+     * @return Group name.
      */
     public @NotNull String getName() {
         return name;
@@ -141,14 +129,9 @@ public final class Group implements Comparable<Group> {
     /**
      * Sets the group name.
      *
-     * @param name the name
-     * @throws IllegalArgumentException if a parameter is null
+     * @param name New name.
      */
     public void setName(@NotNull String name) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
         this.name = name;
         update();
     }
@@ -156,7 +139,7 @@ public final class Group implements Comparable<Group> {
     /**
      * Returns the priority. A smaller priority is a lower rank.
      *
-     * @return the priority
+     * @return Priority. A smaller priority is a lower rank.
      */
     public int getPriority() {
         return priority;
@@ -165,7 +148,7 @@ public final class Group implements Comparable<Group> {
     /**
      * Sets the priority. A smaller priority is a lower rank.
      *
-     * @param priority the priority
+     * @param priority Priority value.
      */
     public void setPriority(int priority) {
         this.priority = priority;
@@ -175,22 +158,17 @@ public final class Group implements Comparable<Group> {
     /**
      * Checks whether this group is a lower rank than another one.
      *
-     * @param other the other group
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param other Other group to compare.
+     * @return Whether this group is a lower rank than another one.
      */
     public boolean isLowerThan(@NotNull Group other) {
-        if (other == null) {
-            throw new IllegalArgumentException("Parameter 'other' must not be null.");
-        }
-
         return priority < other.priority;
     }
 
     /**
      * Returns the player flags bitmask of this group.
      *
-     * @return the player flags
+     * @return Player flags bitmask of this group.
      */
     public long getPlayerFlags() {
         return playerFlags;
@@ -199,7 +177,7 @@ public final class Group implements Comparable<Group> {
     /**
      * Sets the player flags bitmask of this group.
      *
-     * @param playerFlags the player flags
+     * @param playerFlags Player flag bitmask.
      */
     public void setPlayerFlags(long playerFlags) {
         this.playerFlags = playerFlags;
@@ -209,7 +187,7 @@ public final class Group implements Comparable<Group> {
     /**
      * Returns the control flags bitmask of this group.
      *
-     * @return the control flags
+     * @return Control flags bitmask of this group.
      */
     public long getControlFlags() {
         return controlFlags;
@@ -218,7 +196,7 @@ public final class Group implements Comparable<Group> {
     /**
      * Sets the control flags bitmask of this group.
      *
-     * @param controlFlags the control flags
+     * @param controlFlags Control flag bitmask.
      */
     public void setControlFlags(long controlFlags) {
         this.controlFlags = controlFlags;

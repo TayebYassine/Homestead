@@ -9,15 +9,15 @@ import me.tayebyassine.homestead.flags.FlagCalculator;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.gui.menus.flag.GlobalPlayerFlagsMenu;
-import me.tayebyassine.homestead.gui.menus.flag.RegionWorldFlagsMenu;
+import me.tayebyassine.homestead.gui.menus.flag.LandWorldFlagsMenu;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
@@ -29,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs flags}) that manages player, global, and world flags of the current region.
+ * Sub-command ({@code /hs flags}) that manages player, global, and world flags of the current land.
  */
 public final class FlagsSubCmd extends SubCommandBuilder {
 
@@ -41,7 +41,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     /* Creates the flags subcommand. */
     public FlagsSubCmd() {
         super("flags");
-        setRegionPermission();
+        setLandPermission();
         setUsage("/hs flags [global/world/member] {member} [flag] (allow/deny)");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -59,17 +59,17 @@ public final class FlagsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.flags.1");
             return true;
         }
 
         switch (args[0].toLowerCase()) {
-            case "member" -> handleMemberFlags(player, region, args);
-            case "global" -> handleGlobalFlags(player, region, args);
-            case "world" -> handleWorldFlags(player, region, args);
+            case "member" -> handleMemberFlags(player, land, args);
+            case "global" -> handleGlobalFlags(player, land, args);
+            case "world" -> handleWorldFlags(player, land, args);
             default -> Messages.send(player, "commands.flags.4", getUsage());
         }
 
@@ -114,8 +114,8 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     }
 
     /* Handles the member flags action. */
-    private void handleMemberFlags(Player player, Land region, String[] args) {
-        if (!checkPermission(player, region, "homestead.actions.regions.update.flags.members", ControlFlag.SET_MEMBER_FLAGS)) {
+    private void handleMemberFlags(Player player, Land land, String[] args) {
+        if (!checkPermission(player, land, "homestead.actions.lands.update.flags.members", ControlFlag.SET_MEMBER_FLAGS)) {
             return;
         }
 
@@ -130,14 +130,14 @@ public final class FlagsSubCmd extends SubCommandBuilder {
             return;
         }
 
-        LandMember member = MemberManager.getMemberOfRegion(region, target);
+        Member member = MemberManager.getMemberOfLand(land, target);
 
         if (member == null) {
             Messages.send(player, "commands.flags.6");
             return;
         }
 
-        if (!canModifyMemberFlags(player, region, target)) {
+        if (!canModifyMemberFlags(player, land, target)) {
             Messages.send(player, "commands.flags.7");
             return;
         }
@@ -154,20 +154,20 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         member.setPlayerFlags(applyFlag(member.getPlayerFlags(), flag, newState));
 
         Messages.send(player, "commands.flags.10", flagInput, Formatter.getFlagState(newState),
-                target.getName(), region.getName());
+                target.getName(), land.getName());
 
-        LogManager.addLog(region, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE,
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE,
                 flagInput, member.getPlayerName(), Formatter.getFlagState(newState));
     }
 
     /* Handles the global flags action. */
-    private void handleGlobalFlags(Player player, Land region, String[] args) {
-        if (!checkPermission(player, region, "homestead.actions.regions.update.flags.global", ControlFlag.SET_GLOBAL_FLAGS)) {
+    private void handleGlobalFlags(Player player, Land land, String[] args) {
+        if (!checkPermission(player, land, "homestead.actions.lands.update.flags.global", ControlFlag.SET_GLOBAL_FLAGS)) {
             return;
         }
 
         if (args.length == 1) {
-            new GlobalPlayerFlagsMenu(player, region);
+            new GlobalPlayerFlagsMenu(player, land);
             return;
         }
 
@@ -178,24 +178,24 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         }
 
         long flag = PlayerFlag.parse(flagInput);
-        boolean newState = toggleFlag(region.getPlayerFlags(), flag, args, 2);
+        boolean newState = toggleFlag(land.getPlayerFlags(), flag, args, 2);
 
-        region.setPlayerFlags(applyFlag(region.getPlayerFlags(), flag, newState));
+        land.setPlayerFlags(applyFlag(land.getPlayerFlags(), flag, newState));
 
-        Messages.send(player, "commands.flags.11", flagInput, Formatter.getFlagState(newState), region.getName());
+        Messages.send(player, "commands.flags.11", flagInput, Formatter.getFlagState(newState), land.getName());
 
-        LogManager.addLog(region, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE,
-                flagInput, region.getName(), Formatter.getFlagState(newState));
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE,
+                flagInput, land.getName(), Formatter.getFlagState(newState));
     }
 
     /* Handles the world flags action. */
-    private void handleWorldFlags(Player player, Land region, String[] args) {
-        if (!checkPermission(player, region, "homestead.actions.regions.update.flags.world", ControlFlag.SET_WORLD_FLAGS)) {
+    private void handleWorldFlags(Player player, Land land, String[] args) {
+        if (!checkPermission(player, land, "homestead.actions.lands.update.flags.world", ControlFlag.SET_WORLD_FLAGS)) {
             return;
         }
 
         if (args.length == 1) {
-            new RegionWorldFlagsMenu(player, region);
+            new LandWorldFlagsMenu(player, land);
             return;
         }
 
@@ -212,25 +212,25 @@ public final class FlagsSubCmd extends SubCommandBuilder {
             return;
         }
 
-        boolean newState = toggleFlag(region.getWorldFlags(), flag, args, 2);
+        boolean newState = toggleFlag(land.getWorldFlags(), flag, args, 2);
 
-        region.setWorldFlags(applyFlag(region.getWorldFlags(), flag, newState));
+        land.setWorldFlags(applyFlag(land.getWorldFlags(), flag, newState));
 
-        Messages.send(player, "commands.flags.12", flagInput, Formatter.getFlagState(newState), region.getName());
+        Messages.send(player, "commands.flags.12", flagInput, Formatter.getFlagState(newState), land.getName());
 
-        LogManager.addLog(region, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE,
-                flagInput, region.getName(), Formatter.getFlagState(newState));
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE,
+                flagInput, land.getName(), Formatter.getFlagState(newState));
     }
 
     /* Checks the permission. */
-    private boolean checkPermission(Player player, Land region, String permission, ControlFlag flag) {
+    private boolean checkPermission(Player player, Land land, String permission, ControlFlag flag) {
         if (!player.hasPermission(permission)) {
             // TODO remove this in the future
             // Messages.send(player, "commands.flags.2");
             return false;
         }
 
-        return PlayerUtility.hasControlPermissionFlag(region, player, flag, true);
+        return PlayerUtility.hasControlPermissionFlag(land, player, flag, true);
     }
 
     /* Resolves the target. */
@@ -245,8 +245,8 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     }
 
     /* Checks whether the player can modify member flags. */
-    private boolean canModifyMemberFlags(Player player, Land region, OfflinePlayer target) {
-        return PlayerUtility.isOperator(player) || region.isOwner(player) || !PlayerUtility.equals(player, target);
+    private boolean canModifyMemberFlags(Player player, Land land, OfflinePlayer target) {
+        return PlayerUtility.isOperator(player) || land.isOwner(player) || !PlayerUtility.equals(player, target);
     }
 
     /* Checks whether the player flag is valid. */
@@ -307,13 +307,13 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     private List<String> getMemberNames(Player player) {
         List<String> names = new ArrayList<>();
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             return names;
         }
 
-        for (LandMember member : MemberManager.getMembersOfRegion(region)) {
+        for (Member member : MemberManager.getMembersOfLand(land)) {
             OfflinePlayer bukkitMember = member.getPlayer();
 
             if (bukkitMember != null) {

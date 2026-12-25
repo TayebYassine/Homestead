@@ -5,10 +5,10 @@ import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.BanManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
@@ -21,14 +21,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs kick}) that kicks a player out of the current region.
+ * Sub-command ({@code /hs kick}) that kicks a player out of the current land.
  */
 public final class KickPlayerSubCmd extends SubCommandBuilder {
 
     /* Creates the kick player subcommand. */
     public KickPlayerSubCmd() {
         super("kick");
-        setRegionPermission("homestead.actions.regions.kick");
+        setLandPermission("homestead.actions.lands.kick");
         setUsage("/hs kick [player]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -46,14 +46,14 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.kick.1");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.KICK_PLAYERS, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.KICK_PLAYERS, true)) {
             return true;
         }
 
@@ -65,24 +65,24 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (BanManager.isBanned(region, target)) {
+        if (BanManager.isBanned(land, target)) {
             Messages.send(player, "commands.kick.4");
             return true;
         }
 
-        if (region.isOwner(target) || PlayerUtility.equals(player, target)) {
+        if (land.isOwner(target) || PlayerUtility.equals(player, target)) {
             Messages.send(player, "commands.kick.5");
             return true;
         }
 
-        SeRent rent = region.getRent();
+        SeRent rent = land.getRent();
 
         if (rent != null && rent.isRenterer(target)) {
             Messages.send(player, "commands.kick.6");
             return true;
         }
 
-        if (!RegionManager.isPlayerInsideRegion(target, region)) {
+        if (!LandManager.isPlayerInsideLand(target, land)) {
             Messages.send(player, "commands.kick.7");
             return true;
         }

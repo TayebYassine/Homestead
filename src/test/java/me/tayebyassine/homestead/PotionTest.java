@@ -108,10 +108,10 @@ class PotionTest extends LandFixture {
             assertFalse(reaches(source, FREE, entity(Cow.class, LOST), HARM));
             assertTrue(reaches(source, FREE, entity(Cow.class, OWN), GOOD));
             assertTrue(reaches(source, FREE, entity(Cow.class, FREE2), HARM));
-            allow(region, WorldFlag.PROJECTILES);
+            allow(land, WorldFlag.PROJECTILES);
             assertTrue(reaches(source, FREE, entity(Cow.class, OWN), HARM));
             assertTrue(reaches(source, OWN, entity(Cow.class, SECOND), HARM), "the same owner");
-            allow(region);
+            allow(land);
         }
     }
 }

@@ -4,7 +4,7 @@ import io.papermc.paper.entity.TeleportFlag;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.listeners.util.Explosives;
-import me.tayebyassine.homestead.listeners.util.RegionProtection;
+import me.tayebyassine.homestead.listeners.util.LandProtection;
 import me.tayebyassine.homestead.sessions.ClaimFlySession;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
@@ -38,7 +38,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * Handles region protection for player-initiated actions: block interactions, item usage, bucket
+ * Handles land protection for player-initiated actions: block interactions, item usage, bucket
  * operations, vehicles, elytra, fall damage, potions, and more.
  */
 public final class PlayerActionHandler extends ProtectionHandler implements Listener {
@@ -73,7 +73,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /**
      * Handles most player interactions with blocks and placeable items in (claimed) chunks.
      *
-     * @param event the event
+     * @param event Event to handle.
      */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteract(PlayerInteractEvent event) {
@@ -167,10 +167,10 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
      * Returns whether a block without a check of its own reacts to this click. Where it does not, the item in
      * hand is used on it, and that has its own events.
      *
-     * @param block the block
-     * @param item the item
-     * @param player the player
-     * @return the result
+     * @param block Target block.
+     * @param item Item to handle.
+     * @param player Target player.
+     * @return Whether a block without a check of its own reacts to this click. Where it does not, the item in hand is used on it, and that has its own events.
      */
     private boolean reactsToClick(Block block, ItemStack item, Player player) {
         Material type = block.getType();
@@ -203,8 +203,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /**
      * Checks a click on a block that has no check of its own, in claims only.
      *
-     * @param event the event
-     * @param block the block
+     * @param event Event to handle.
+     * @param block Target block.
      */
     private void checkOtherBlock(PlayerInteractEvent event, Block block) {
         Player player = event.getPlayer();
@@ -487,10 +487,10 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
      * Checks in claims who or what may damage a vehicle. Without an attacker only explosions are checked:
      * cactus and lava are part of the land the vehicle is in.
      *
-     * @param vehicle the vehicle
-     * @param attacker the attacker
-     * @param source the source
-     * @param cancel the cancel
+     * @param vehicle Vehicle involved in the event.
+     * @param attacker Entity that attacked.
+     * @param source Supplier of the damage source.
+     * @param cancel Callback to run when the action is cancelled.
      */
     private void checkVehicleDamage(Vehicle vehicle, Entity attacker, Supplier<DamageSource> source, Runnable cancel) {
         Location location = vehicle.getLocation();
@@ -542,7 +542,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
         Player rider = rider(cart);
 
         if (rider == null
-                || !RegionProtection.hasPermission(rider, to.getChunk(), to, PlayerFlag.VEHICLES)) {
+                || !LandProtection.hasPermission(rider, to.getChunk(), to, PlayerFlag.VEHICLES)) {
             cart.setVelocity(new Vector());
             putBack(cart, from);
         }

@@ -16,8 +16,8 @@ public final class WorldEditAPI {
      * Regenerate chunks with WorldEdit API.
      *
      * @deprecated Use {@link FastAsyncWorldEditAPI} instead.
-     * @param world the world
-     * @param chunk the chunk
+     * @param world Target world.
+     * @param chunk Target chunk.
      */
     @Deprecated
     public static void regenerateChunk(World world, Chunk chunk) {
@@ -28,21 +28,21 @@ public final class WorldEditAPI {
      * Regenerate chunks with WorldEdit API.
      *
      * @deprecated Use {@link FastAsyncWorldEditAPI} instead.
-     * @param world the world
-     * @param chunkX the chunk x
-     * @param chunkZ the chunk z
+     * @param world Target world.
+     * @param chunkX X coordinate of the chunk.
+     * @param chunkZ Z coordinate of the chunk.
      */
     @Deprecated
     public static void regenerateChunk(World world, int chunkX, int chunkZ) {
         Bukkit.getScheduler().runTaskAsynchronously(Homestead.getInstance(), () -> {
             com.sk89q.worldedit.world.World weWorld = BukkitAdapter.adapt(world);
-            CuboidRegion region = new CuboidRegion(BlockVector3.at(chunkX << 4, weWorld.getMinY(), chunkZ << 4),
+            CuboidRegion land = new CuboidRegion(BlockVector3.at(chunkX << 4, weWorld.getMinY(), chunkZ << 4),
                     BlockVector3.at((chunkX << 4) + 15, weWorld.getMaxY(), (chunkZ << 4) + 15));
             WorldEdit worldEdit = WorldEdit.getInstance();
 
             @SuppressWarnings("deprecation")
             EditSession editSession = worldEdit.getEditSessionFactory().getEditSession(weWorld, -1);
-            weWorld.regenerate(region, editSession);
+            weWorld.regenerate(land, editSession);
 
             editSession.close();
         });

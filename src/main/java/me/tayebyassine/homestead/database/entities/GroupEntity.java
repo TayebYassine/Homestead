@@ -3,10 +3,9 @@ package me.tayebyassine.homestead.database.entities;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
-/* Database entity for groups of trusted players. */
-@DatabaseTable(tableName = "land_groups")
+/* Database entity for groups. */
+@DatabaseTable(tableName = "groups")
 public final class GroupEntity {
-
     @DatabaseField(id = true, columnName = "id")
     public long id;
 

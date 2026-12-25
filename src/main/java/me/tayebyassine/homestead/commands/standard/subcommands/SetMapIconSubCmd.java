@@ -3,12 +3,12 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
-import me.tayebyassine.homestead.gui.menus.region.MapIconMenu;
+import me.tayebyassine.homestead.gui.menus.land.MapIconMenu;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import me.tayebyassine.homestead.util.minecraft.plugins.MapIcon;
@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs setmapicon}) that changes the map icon of the current region, or opens the
+ * Sub-command ({@code /hs setmapicon}) that changes the map icon of the current land, or opens the
  * icon menu when no icon is specified.
  */
 public final class SetMapIconSubCmd extends SubCommandBuilder {
@@ -27,7 +27,7 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
     /* Creates the set map icon subcommand. */
     public SetMapIconSubCmd() {
         super("setmapicon");
-        setRegionPermission("homestead.actions.regions.update.map_icon");
+        setLandPermission("homestead.actions.lands.update.map_icon");
         setUsage("/hs setmapicon [icon]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -40,14 +40,14 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.setmapicon.0");
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !region.isOwner(player)) {
+        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             return true;
         }
@@ -58,13 +58,13 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_DYNAMIC_MAP_SETTINGS_CHANGE)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_DYNAMIC_MAP_SETTINGS_CHANGE)) {
             Cooldown.sendCooldownMessage(player);
             return true;
         }
 
         if (args.length < 1) {
-            new MapIconMenu(player, region);
+            new MapIconMenu(player, land);
 
             return true;
         }
@@ -72,7 +72,7 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
         String iconInput = args[0];
 
         if (iconInput.equals("Default")) {
-            region.setMapIcon(iconInput);
+            land.setMapIcon(iconInput);
 
             Messages.send(player, "commands.setmapicon.4");
 
@@ -84,14 +84,14 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (region.getMapIcon() != null && region.getMapIcon().equals(iconInput)) {
+        if (land.getMapIcon() != null && land.getMapIcon().equals(iconInput)) {
             Messages.send(player, "commands.setmapicon.3");
             return true;
         }
 
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_DYNAMIC_MAP_SETTINGS_CHANGE);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_DYNAMIC_MAP_SETTINGS_CHANGE);
 
-        region.setMapIcon(iconInput);
+        land.setMapIcon(iconInput);
 
         Messages.send(player, "commands.setmapicon.5");
 

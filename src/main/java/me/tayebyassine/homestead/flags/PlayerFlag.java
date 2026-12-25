@@ -2,18 +2,19 @@ package me.tayebyassine.homestead.flags;
 
 import org.jetbrains.annotations.NotNull;
 import java.util.*;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Enum representing player flags that control individual player permissions within a region.
+ * Enum representing player flags that control individual player permissions within a land.
  */
 public enum PlayerFlag {
     /**
-     * Allows breaking blocks in the region.
+     * Allows breaking blocks in the land.
      */
     BREAK_BLOCKS(1L, "break-blocks"),
 
     /**
-     * Allows placing blocks in the region.
+     * Allows placing blocks in the land.
      */
     PLACE_BLOCKS(1L << 1, "place-blocks"),
 
@@ -133,57 +134,57 @@ public enum PlayerFlag {
     VEHICLES(1L << 24, "vehicles"),
 
     /**
-     * Allows teleporting to the region's spawn point.
+     * Allows teleporting to the land's spawn point.
      */
     TELEPORT_SPAWN(1L << 25, "teleport-spawn"),
 
     /**
-     * Allows passing through region borders without permission checks.
+     * Allows passing through land borders without permission checks.
      */
     PASSTHROUGH(1L << 26, "passthrough"),
 
     /**
-     * Allows PvP combat with other players in the region.
+     * Allows PvP combat with other players in the land.
      */
     PVP(1L << 27, "pvp"),
 
     /**
-     * Allows taking fall damage in the region.
+     * Allows taking fall damage in the land.
      */
     TAKE_FALL_DAMAGE(1L << 28, "take-fall-damage"),
 
     /**
-     * Allows teleporting in the region.
+     * Allows teleporting in the land.
      */
     TELEPORT(1L << 29, "teleport"),
 
     /**
-     * Allows throwing splash/lingering potions in the region.
+     * Allows throwing splash/lingering potions in the land.
      */
     THROW_POTIONS(1L << 30, "throw-potions"),
 
     /**
-     * Allows picking up items from the ground in the region.
+     * Allows picking up items from the ground in the land.
      */
     PICKUP_ITEMS(1L << 31, "pickup-items"),
 
     /**
-     * Allows sleeping in beds in the region.
+     * Allows sleeping in beds in the land.
      */
     SLEEP(1L << 32, "sleep"),
 
     /**
-     * Allows triggering raid events in the region.
+     * Allows triggering raid events in the land.
      */
     TRIGGER_RAID(1L << 33, "trigger-raid"),
 
     /**
-     * Allows using elytra for gliding in the region.
+     * Allows using elytra for gliding in the land.
      */
     ELYTRA(1L << 34, "elytra"),
 
     /**
-     * Allows spawning entities in the region.
+     * Allows spawning entities in the land.
      */
     SPAWN_ENTITIES(1L << 35, "spawn-entities"),
 
@@ -223,7 +224,7 @@ public enum PlayerFlag {
     /**
      * Returns a sorted list of all player flag config names.
      *
-     * @return the flags
+     * @return Sorted list of all player flag config names.
      */
     public static List<String> getFlags() {
         List<String> flags = new ArrayList<>(BY_NAME.keySet());
@@ -234,15 +235,10 @@ public enum PlayerFlag {
     /**
      * Parses a flag name and returns its bitmask value.
      *
-     * @param name the name
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param name Name to use.
+     * @return Bitmask value of the flag.
      */
     public static long parse(@NotNull String name) {
-        if (name == null) {
-            throw new IllegalArgumentException("Parameter 'name' must not be null.");
-        }
-
         PlayerFlag flag = BY_NAME.get(name.toLowerCase());
         return flag != null ? flag.bitmask : 0;
     }
@@ -250,9 +246,10 @@ public enum PlayerFlag {
     /**
      * Returns the config name of a flag given its bitmask value.
      *
-     * @param flag the flag
-     * @return the result
+     * @param flag Flag bitmask.
+     * @return Config name of a flag given its bitmask value.
      */
+    @Nullable
     public static String from(long flag) {
         for (PlayerFlag f : values()) {
             if (f.bitmask == flag) return f.name;
@@ -263,8 +260,8 @@ public enum PlayerFlag {
     /**
      * Returns a list of flag names that are set (enabled) in the given bitmask.
      *
-     * @param flags the flags
-     * @return the set
+     * @param flags Combined flag bitmask.
+     * @return List of flag names that are set (enabled) in the given bitmask.
      */
     public static List<String> getSet(long flags) {
         List<String> enabled = new ArrayList<>();
@@ -279,8 +276,8 @@ public enum PlayerFlag {
     /**
      * Returns a list of flag names that are not set (disabled) in the given bitmask.
      *
-     * @param flags the flags
-     * @return the unset
+     * @param flags Combined flag bitmask.
+     * @return List of flag names that are not set (disabled) in the given bitmask.
      */
     public static List<String> getUnset(long flags) {
         List<String> disabled = new ArrayList<>();
@@ -295,7 +292,7 @@ public enum PlayerFlag {
     /**
      * Returns the bitmask value of this flag.
      *
-     * @return the bitmask
+     * @return Bitmask value of this flag.
      */
     public long getBitmask() {
         return bitmask;
@@ -304,7 +301,7 @@ public enum PlayerFlag {
     /**
      * Returns the configuration name of this flag (lowercase with hyphens).
      *
-     * @return the name
+     * @return Configuration name of this flag (lowercase with hyphens).
      */
     public String getName() {
         return name;

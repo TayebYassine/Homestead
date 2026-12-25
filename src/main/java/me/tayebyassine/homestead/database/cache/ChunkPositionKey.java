@@ -4,7 +4,6 @@ import java.util.UUID;
 
 /* Key that identifies a chunk position. */
 public record ChunkPositionKey(UUID worldId, int x, int z) {
-
     /* Checks whether this object equals another one. */
     @Override
     public boolean equals(Object obj) {
@@ -13,5 +12,4 @@ public record ChunkPositionKey(UUID worldId, int x, int z) {
         }
         return false;
     }
-
 }

@@ -5,10 +5,10 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.util.minecraft.time.RegionTime;
+import me.tayebyassine.homestead.util.minecraft.time.LandTime;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -16,14 +16,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs settime}) that sets the time of the current region.
+ * Sub-command ({@code /hs settime}) that sets the time of the current land.
  */
 public final class SetTimeSubCmd extends SubCommandBuilder {
 
     /* Creates the set time subcommand. */
     public SetTimeSubCmd() {
         super("settime");
-        setRegionPermission("homestead.actions.regions.update.time");
+        setLandPermission("homestead.actions.lands.update.time");
         setUsage("/hs settime [time]");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
@@ -36,14 +36,14 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.settime.0");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.SET_WEATHER_AND_TIME, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_WEATHER_AND_TIME, true)) {
             return true;
         }
 
@@ -53,18 +53,18 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
         }
 
         String timeInput = args[0];
-        int time = RegionTime.parse(timeInput);
+        int time = LandTime.parse(timeInput);
 
         if (time == -1) {
             Messages.send(player, "commands.settime.2");
             return true;
         }
 
-        region.setTime(time);
+        land.setTime(time);
 
         Messages.send(player, "commands.settime.3", timeInput);
 
-        LogManager.addLog(region, player, LogManager.PredefinedLog.UPDATE_TIME, RegionTime.from(time));
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_TIME, LandTime.from(time));
 
         return true;
     }
@@ -80,7 +80,7 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            suggestions.addAll(RegionTime.getAll());
+            suggestions.addAll(LandTime.getAll());
         }
 
         return suggestions;

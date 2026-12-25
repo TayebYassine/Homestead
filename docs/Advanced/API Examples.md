@@ -15,11 +15,11 @@ Create a new region owned by a player:
 ```java
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.models.Region;
 
 Player player = Bukkit.getPlayer("TFA_Gaming");
-Region region = RegionManager.createRegion("ExampleRegion", player);
+Region region = LandManager.createLand("ExampleRegion", player);
 ```
 
 ---
@@ -29,14 +29,14 @@ Region region = RegionManager.createRegion("ExampleRegion", player);
 Look up a region by name (case-insensitive) or by its numeric ID:
 
 ```java
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.models.Region;
 
 // By name (case-insensitive)
-Region region = RegionManager.findRegion("ExampleRegion");
+Region region = LandManager.findLand("ExampleRegion");
 
 // By ID
-Region region = RegionManager.findRegion(309031393541763072L);
+Region region = LandManager.findLand(309031393541763072L);
 ```
 
 ---
@@ -46,14 +46,14 @@ Region region = RegionManager.findRegion(309031393541763072L);
 Delete a region by ID after confirming it exists:
 
 ```java
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.models.Region;
 
 long regionId = 309031393541763072L;
 
-Region region = RegionManager.findRegion(regionId);
+Region region = LandManager.findLand(regionId);
 if (region != null) {
-    RegionManager.deleteRegion(regionId);
+    LandManager.deleteLand(regionId);
 }
 ```
 
@@ -61,26 +61,25 @@ if (region != null) {
 
 ## Claiming a Chunk
 
-Claim a chunk for a region. The return value is a `ChunkManager.Error`. `null` means success:
+Claim a chunk for a region. A `ChunkException` is thrown when it fails:
 
 ```java
 import org.bukkit.Chunk;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
 
 Region region = ...;
 Chunk chunk = ...;
 
-ChunkManager.Error error = ChunkManager.claimChunk(region.getUniqueId(), chunk);
-
-if (error == null) {
-    // Success
-} else {
-    // Handle error (e.g. error == ChunkManager.Error.CHUNK_NOT_ADJACENT_TO_REGION)
+try {
+    ChunkManager.claimChunk(region.getUniqueId(), chunk);
+} catch (ChunkException e) {
+    // Handle error (e.g. e.getReason() == ChunkException.Reason.CHUNK_NOT_ADJACENT_TO_LAND)
 }
 ```
 
-Possible errors: `REGION_NOT_FOUND`, `CHUNK_NOT_FOUND`, `CHUNK_IN_DISABLED_WORLD`, `CHUNK_NOT_ADJACENT_TO_REGION`, `CHUNK_WOULD_SPLIT_REGION`.
+Possible reasons: `LAND_NOT_FOUND`, `CHUNK_NOT_FOUND`, `CHUNK_IN_DISABLED_WORLD`, `CHUNK_NOT_ADJACENT_TO_LAND`, `CHUNK_WOULD_SPLIT_LAND`, `CHUNK_ALREADY_CLAIMED`.
 
 ---
 
@@ -90,16 +89,17 @@ Remove a chunk from a region:
 
 ```java
 import org.bukkit.Chunk;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.models.Region;
 
 Region region = ...;
 Chunk chunk = ...;
 
-ChunkManager.Error error = ChunkManager.unclaimChunk(region.getUniqueId(), chunk);
-
-if (error == null) {
-    // Success
+try {
+    ChunkManager.unclaimChunk(region.getUniqueId(), chunk);
+} catch (ChunkException e) {
+    // Handle error
 }
 ```
 

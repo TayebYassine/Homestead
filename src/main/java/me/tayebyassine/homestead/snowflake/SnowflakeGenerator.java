@@ -34,7 +34,7 @@ public final class SnowflakeGenerator {
     /**
      * Creates a generator with a specific worker ID.
      *
-     * @param workerId the worker id
+     * @param workerId ID of the worker.
      */
     public SnowflakeGenerator(long workerId) {
         if (workerId < 0 || workerId > MAX_WORKER_ID) {
@@ -54,8 +54,8 @@ public final class SnowflakeGenerator {
     /**
      * Extracts the timestamp (as epoch millis) from a Snowflake ID.
      *
-     * @param snowflakeId the snowflake id
-     * @return the result
+     * @param snowflakeId Snowflake ID to decode.
+     * @return Timestamp (as epoch millis) from a Snowflake ID.
      */
     public static long extractTimestamp(long snowflakeId) {
         return (snowflakeId >> TIMESTAMP_SHIFT) + CUSTOM_EPOCH;
@@ -64,8 +64,8 @@ public final class SnowflakeGenerator {
     /**
      * Extracts the worker ID from a Snowflake ID.
      *
-     * @param snowflakeId the snowflake id
-     * @return the result
+     * @param snowflakeId Snowflake ID to decode.
+     * @return Worker ID from a Snowflake ID.
      */
     public static long extractWorkerId(long snowflakeId) {
         return (snowflakeId >> WORKER_ID_SHIFT) & MAX_WORKER_ID;
@@ -74,8 +74,8 @@ public final class SnowflakeGenerator {
     /**
      * Extracts the sequence number from a Snowflake ID.
      *
-     * @param snowflakeId the snowflake id
-     * @return the result
+     * @param snowflakeId Snowflake ID to decode.
+     * @return Sequence number from a Snowflake ID.
      */
     public static long extractSequence(long snowflakeId) {
         return snowflakeId & MAX_SEQUENCE;
@@ -84,8 +84,8 @@ public final class SnowflakeGenerator {
     /**
      * Converts a Snowflake ID to an Instant.
      *
-     * @param snowflakeId the snowflake id
-     * @return the result
+     * @param snowflakeId Snowflake ID to decode.
+     * @return Instant represented by the Snowflake ID.
      */
     public static Instant toInstant(long snowflakeId) {
         return Instant.ofEpochMilli(extractTimestamp(snowflakeId));
@@ -125,7 +125,7 @@ public final class SnowflakeGenerator {
     /**
      * Generates the next unique Snowflake ID.
      *
-     * @return the result
+     * @return Next unique Snowflake ID.
      */
     public long nextId() {
         lock.lock();
@@ -163,7 +163,7 @@ public final class SnowflakeGenerator {
     /**
      * Generates the next unique Snowflake ID.
      *
-     * @return the result
+     * @return Next unique Snowflake ID as a string.
      */
     public String nextIdString() {
         return Long.toUnsignedString(nextId());
@@ -172,7 +172,7 @@ public final class SnowflakeGenerator {
     /**
      * Returns the worker ID of this generator instance.
      *
-     * @return the worker id
+     * @return Worker ID of this generator instance.
      */
     public long getWorkerId() {
         return workerId;
@@ -181,7 +181,7 @@ public final class SnowflakeGenerator {
     /**
      * Returns a 64-bit long value representing the number of milliseconds elapsed since the Unix epoch.
      *
-     * @return the current timestamp
+     * @return 64-Bit long value representing the number of milliseconds elapsed since the Unix epoch.
      */
     private long getCurrentTimestamp() {
         return System.currentTimeMillis();

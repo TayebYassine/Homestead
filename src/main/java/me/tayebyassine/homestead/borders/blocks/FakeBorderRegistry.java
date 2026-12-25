@@ -14,9 +14,9 @@ import java.util.concurrent.ConcurrentMap;
 public final class FakeBorderRegistry {
 
     /**
-     * Maps region ID to the set of fake border blocks for that region.
+     * Maps land ID to the set of fake border blocks for that land.
      */
-    private static final ConcurrentMap<Long, Set<FakeBorderBlock>> REGION_MAP = new ConcurrentHashMap<>();
+    private static final ConcurrentMap<Long, Set<FakeBorderBlock>> LAND_MAP = new ConcurrentHashMap<>();
 
     /**
      * Maps location to the fake border block at that location.
@@ -28,67 +28,67 @@ public final class FakeBorderRegistry {
     }
 
     /**
-     * Registers a fake border block for a specific viewer and region.
+     * Registers a fake border block for a specific viewer and land.
      *
-     * @param block the block
+     * @param block Target block.
      */
     public static void add(FakeBorderBlock block) {
-        REGION_MAP.computeIfAbsent(block.landId(), k -> ConcurrentHashMap.newKeySet())
+        LAND_MAP.computeIfAbsent(block.landId(), k -> ConcurrentHashMap.newKeySet())
                 .add(block);
         LOCATION_MAP.put(block.loc(), block);
     }
 
     /**
-     * Retrieves all fake border blocks for a given region.
+     * Retrieves all fake border blocks for a given land.
      *
-     * @param region the region
-     * @return the region blocks
+     * @param land Target land.
+     * @return All fake border blocks for a given land.
      */
-    public static Set<FakeBorderBlock> getRegionBlocks(Land region) {
-        return getRegionBlocks(region.getUniqueId());
+    public static Set<FakeBorderBlock> getLandBlocks(Land land) {
+        return getLandBlocks(land.getUniqueId());
     }
 
     /**
-     * Retrieves all fake border blocks for a given region.
+     * Retrieves all fake border blocks for a given land.
      *
-     * @param landId the region id
-     * @return the region blocks
+     * @param landId ID of the land.
+     * @return All fake border blocks for a given land.
      */
-    public static Set<FakeBorderBlock> getRegionBlocks(long landId) {
-        Set<FakeBorderBlock> blocks = REGION_MAP.get(landId);
+    public static Set<FakeBorderBlock> getLandBlocks(long landId) {
+        Set<FakeBorderBlock> blocks = LAND_MAP.get(landId);
         return blocks != null ? Collections.unmodifiableSet(blocks) : Collections.emptySet();
     }
 
     /**
      * Retrieves the fake border block at a specific location.
      *
-     * @param loc the loc
-     * @return the by location
+     * @param loc Target location.
+     * @return Fake border block at a specific location.
      */
     public static FakeBorderBlock getByLocation(Location loc) {
         return LOCATION_MAP.get(loc);
     }
 
     /**
-     * Removes all fake border blocks for a region and sends block restoration packets to the associated
+     * Removes all fake border blocks for a land and sends block restoration packets to the associated
      * viewers.
      *
-     * @param region the region
-     * @return the result
+     * @param land Land to remove.
+     * @return Removed fake border blocks.
      */
-    public static Set<FakeBorderBlock> removeRegion(Land region) {
-        return removeRegion(region.getUniqueId());
+    public static Set<FakeBorderBlock> removeLand(Land land) {
+        return removeLand(land.getUniqueId());
     }
 
     /**
-     * Removes all fake border blocks for a region and sends block restoration packets to the associated
+     * Removes all fake border blocks for a land and sends block restoration packets to the associated
      * viewers.
      *
-     * @param landId the region id
-     * @return the result
+     * @param landId ID of the land.
+     * @return Removed fake border blocks.
      */
-    public static Set<FakeBorderBlock> removeRegion(long landId) {
-        Set<FakeBorderBlock> set = REGION_MAP.remove(landId);
+    public static Set<FakeBorderBlock> removeLand(long landId) {
+        Set<FakeBorderBlock> set = LAND_MAP.remove(landId);
         if (set != null) {
             set.forEach(b -> LOCATION_MAP.remove(b.loc()));
         }
@@ -98,17 +98,17 @@ public final class FakeBorderRegistry {
     /**
      * Removes a specific fake border block for a viewer.
      *
-     * @param block the block
-     * @return the result
+     * @param block Target block.
+     * @return Whether the removal succeeded.
      */
     public static boolean remove(FakeBorderBlock block) {
         boolean removed = LOCATION_MAP.remove(block.loc(), block);
         if (removed) {
-            Set<FakeBorderBlock> regionBlocks = REGION_MAP.get(block.landId());
-            if (regionBlocks != null) {
-                regionBlocks.remove(block);
-                if (regionBlocks.isEmpty()) {
-                    REGION_MAP.remove(block.landId());
+            Set<FakeBorderBlock> landBlocks = LAND_MAP.get(block.landId());
+            if (landBlocks != null) {
+                landBlocks.remove(block);
+                if (landBlocks.isEmpty()) {
+                    LAND_MAP.remove(block.landId());
                 }
             }
         }
@@ -119,19 +119,19 @@ public final class FakeBorderRegistry {
      * Clears all registered fake border blocks.
      */
     public static void clear() {
-        REGION_MAP.clear();
+        LAND_MAP.clear();
         LOCATION_MAP.clear();
     }
 
     /**
-     * Retrieves all fake border blocks for a specific viewer across all regions.
+     * Retrieves all fake border blocks for a specific viewer across all lands.
      *
-     * @param viewerId the viewer id
-     * @return the viewer blocks
+     * @param viewerId UUID of the viewer.
+     * @return All fake border blocks for a specific viewer across all lands.
      */
     public static List<FakeBorderBlock> getViewerBlocks(UUID viewerId) {
         List<FakeBorderBlock> result = new ArrayList<>();
-        REGION_MAP.values().forEach(set -> set.forEach(b -> {
+        LAND_MAP.values().forEach(set -> set.forEach(b -> {
             if (b.viewerId().equals(viewerId)) result.add(b);
         }));
         return result;
@@ -140,10 +140,10 @@ public final class FakeBorderRegistry {
     /**
      * Record representing a fake border block shown to a specific viewer.
      *
-     * @param loc the loc
-     * @param originalData the original data
-     * @param landId the region id
-     * @param viewerId the viewer id
+     * @param loc Target location.
+     * @param originalData Original block data to restore.
+     * @param landId ID of the land.
+     * @param viewerId UUID of the viewer.
      */
     public record FakeBorderBlock(
             Location loc,
@@ -154,7 +154,7 @@ public final class FakeBorderRegistry {
         /**
          * Creates a location copy to prevent external modification.
          *
-         * @return the result
+         * @return Location copy to prevent external modification.
          */
         public Location loc() {
             return loc.clone();

@@ -6,14 +6,15 @@ import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandBuilder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.RegionsFile;
-import me.tayebyassine.homestead.sessions.TargetRegionSession;
+import me.tayebyassine.homestead.resources.files.LandsFile;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
 import me.tayebyassine.homestead.util.java.Formatter;
 import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
@@ -34,7 +35,7 @@ public final class UnclaimCommand extends CommandBuilder {
         super("unclaim");
         setPermission(List.of(
                 "homestead.commands.unclaim",
-                "homestead.actions.regions.chunks.unclaim"
+                "homestead.actions.lands.chunks.unclaim"
         ));
         setUsage("/unclaim");
         setAllowedCommandSenders(CommandSenderType.PLAYER);
@@ -48,7 +49,7 @@ public final class UnclaimCommand extends CommandBuilder {
             return false;
         }
 
-        if (Cooldown.hasCooldown(player, Cooldown.Type.REGION_CHUNK_UNCLAIM)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_CHUNK_UNCLAIM)) {
             Cooldown.sendCooldownMessage(player);
             return true;
         }
@@ -60,56 +61,59 @@ public final class UnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        Land region = TargetRegionSession.getLand(player);
+        Land land = TargetLandSession.getLand(player);
 
-        if (region == null) {
+        if (land == null) {
             Messages.send(player, "commands.unclaim.1");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(region, player, ControlFlag.UNCLAIM_CHUNKS, true)) {
+        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNCLAIM_CHUNKS, true)) {
             return true;
         }
 
-        Land regionOwnsThisChunk = ChunkManager.getRegionOwnsTheChunk(chunk);
+        Land landOwnsThisChunk = ChunkManager.getLandOwnsTheChunk(chunk);
 
-        if (regionOwnsThisChunk == null) {
+        if (landOwnsThisChunk == null) {
             Messages.send(player, "commands.unclaim.3");
             return true;
         }
 
-        if (regionOwnsThisChunk.getUniqueId() != region.getUniqueId()) {
-            Messages.send(player, "commands.unclaim.4", region.getName());
+        if (landOwnsThisChunk.getUniqueId() != land.getUniqueId()) {
+            Messages.send(player, "commands.unclaim.4", land.getName());
             return true;
         }
 
-        ChunkUnclaimEvent unclaimEvent = new ChunkUnclaimEvent(region, chunk);
+        ChunkUnclaimEvent unclaimEvent = new ChunkUnclaimEvent(land, chunk);
         Homestead.callEvent(unclaimEvent);
         if (unclaimEvent.isCancelled()) return true;
 
-        Cooldown.startCooldown(player, Cooldown.Type.REGION_CHUNK_UNCLAIM);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_CHUNK_UNCLAIM);
 
-        ChunkManager.Error error = ChunkManager.unclaimChunk(region, chunk);
-
-        if (error == null) {
-            double chunkPrice = Resources.<RegionsFile>get(ResourceType.Regions).getChunkPrice();
-
-            if (chunkPrice > 0) {
-                OwedMoney.pay(region.getOwnerId(), chunkPrice);
-            }
-
-            Messages.send(player, "commands.unclaim.5", region.getName(), Formatter.getBalance(chunkPrice));
-
-            LogManager.addLog(region, player, LogManager.PredefinedLog.UNCLAIM_CHUNK);
-
-            ChunkBorder.show(player);
-        } else {
-            switch (error) {
-                case REGION_NOT_FOUND -> Messages.send(player, "commands.unclaim.6");
+        try {
+            ChunkManager.unclaimChunk(land, chunk);
+        } catch (ChunkException e) {
+            switch (e.getReason()) {
+                case LAND_NOT_FOUND -> Messages.send(player, "commands.unclaim.6");
                 case CHUNK_NOT_FOUND -> Messages.send(player, "commands.unclaim.3");
-                case CHUNK_WOULD_SPLIT_REGION -> Messages.send(player, "commands.unclaim.7");
+                case CHUNK_WOULD_SPLIT_LAND -> Messages.send(player, "commands.unclaim.7");
+                default -> Messages.send(player, "commands.unclaim.3");
             }
+
+            return true;
         }
+
+        double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
+
+        if (chunkPrice > 0) {
+            OwedMoney.pay(land.getOwnerId(), chunkPrice);
+        }
+
+        Messages.send(player, "commands.unclaim.5", land.getName(), Formatter.getBalance(chunkPrice));
+
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UNCLAIM_CHUNK);
+
+        ChunkBorder.show(player);
 
         return true;
     }

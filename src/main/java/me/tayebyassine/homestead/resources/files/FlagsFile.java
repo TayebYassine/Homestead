@@ -24,8 +24,8 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Returns whether a flag is disabled by the server admin.
      *
-     * @param flag the flag
-     * @return the result
+     * @param flag Name of the flag.
+     * @return Whether a flag is disabled by the server admin.
      */
     public boolean isFlagDisabled(String flag) {
         return getStringList("disabled-flags").contains(flag);
@@ -34,7 +34,7 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Returns whether disabled flags are hidden from flag menus.
      *
-     * @return the result
+     * @return Whether disabled flags are hidden from flag menus.
      */
     public boolean hideDisabledFlags() {
         return getBoolean("flags-configuration.hide-disabled-flags", false);
@@ -43,8 +43,8 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Removes disabled flags from a menu list when hiding is enabled.
      *
-     * @param flags the flags
-     * @return the menu flags
+     * @param flags Flags to filter.
+     * @return Menu flags.
      */
     public List<String> getMenuFlags(List<String> flags) {
         if (!hideDisabledFlags()) return flags;
@@ -56,7 +56,7 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Returns whether spawners ignore the spawn-limit flag.
      *
-     * @return the result
+     * @return Whether spawners ignore the spawn-limit flag.
      */
     public boolean doSpawnersIgnoreSpawnFlags() {
         return getBoolean("flags-configuration.exclude-spawners", true);
@@ -65,7 +65,7 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Returns whether trusted members are automatically granted all flags.
      *
-     * @return the result
+     * @return Whether trusted members are automatically granted all flags.
      */
     public boolean allowFlagsOnPlayerTrust() {
         return getBoolean("flags-configuration.allow-all-flags-for-trusted-players", true);
@@ -74,7 +74,7 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Returns the bitmask of default player flags.
      *
-     * @return the default player flags
+     * @return Bitmask of default player flags.
      */
     public long getDefaultPlayerFlags() {
         List<String> keys = getKeysUnderPath("default-players-flags");
@@ -95,7 +95,7 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Computes the bitmask of every player flag that is not disabled.
      *
-     * @return the all allowed player flags exclude disabled ones
+     * @return All allowed player flags excluding disabled ones.
      */
     public long getAllAllowedPlayerFlagsExcludeDisabledOnes() {
         List<String> keys = PlayerFlag.getFlags();
@@ -113,7 +113,7 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Computes the bitmask of default world flags defined in the config.
      *
-     * @return the default world flags
+     * @return Default world flags.
      */
     public long getDefaultWorldFlags() {
         List<String> keys = getKeysUnderPath("default-world-flags");
@@ -134,7 +134,7 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Computes the bitmask of every world flag that is not disabled.
      *
-     * @return the all allowed world flags exclude disabled ones
+     * @return All allowed world flags excluding disabled ones.
      */
     public long getAllAllowedWorldFlagsExcludeDisabledOnes() {
         List<String> keys = WorldFlag.getFlags();
@@ -152,7 +152,7 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Whether the wilderness-flags override system is enabled.
      *
-     * @return the result
+     * @return Whether the wilderness-flags override system is enabled.
      */
     public boolean isWildernessFlagsEnabled() {
         return getBoolean("wilderness-flags.enabled");
@@ -161,8 +161,8 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Returns the player-flags bitmask for a specific world, or {@code -1L} if the world has no override.
      *
-     * @param worldName the world name
-     * @return the world player flags
+     * @param worldName Name of the world.
+     * @return Player-flags bitmask for a specific world, or {@code -1L} if the world has no override.
      */
     public long getWorldPlayerFlags(String worldName) {
         return getLong("wilderness-flags.worlds." + worldName + ".player_flags", -1L);
@@ -171,8 +171,8 @@ public final class FlagsFile extends ResourceFile {
     /**
      * Returns the world-flags bitmask for a specific world, or {@code -1L} if the world has no override.
      *
-     * @param worldName the world name
-     * @return the world world flags
+     * @param worldName Name of the world.
+     * @return World-flags bitmask for a specific world, or {@code -1L} if the world has no override.
      */
     public long getWorldWorldFlags(String worldName) {
         return getLong("wilderness-flags.worlds." + worldName + ".world_flags", -1L);

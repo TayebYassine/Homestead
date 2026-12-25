@@ -3,11 +3,10 @@ package me.tayebyassine.homestead.database.models.serialize;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Serializable representation of a notice-to-vacate for rented regions. Tracks when the notice was
+ * Serializable representation of a notice-to-vacate for rented lands. Tracks when the notice was
  * issued, how many days the renter has to vacate, and whether the renter has acknowledged the notice.
  */
 public final class SeNoticeToVacate {
-
     private long noticeAt;
     private int daysToVacate;
     private boolean acknowledged;
@@ -15,8 +14,8 @@ public final class SeNoticeToVacate {
     /**
      * Creates a new notice to vacate.
      *
-     * @param noticeAt the notice at
-     * @param daysToVacate the days to vacate
+     * @param noticeAt Notice timestamp in epoch milliseconds.
+     * @param daysToVacate Number of days before the renter must vacate.
      */
     public SeNoticeToVacate(long noticeAt, int daysToVacate) {
         this.noticeAt = noticeAt;
@@ -27,15 +26,10 @@ public final class SeNoticeToVacate {
     /**
      * Deserialize a notice from its semicolon-separated string form.
      *
-     * @param serialized the serialized
-     * @return the result
-     * @throws IllegalArgumentException if a parameter is null
+     * @param serialized Serialized text.
+     * @return Notice from its semicolon-separated string form.
      */
     public static SeNoticeToVacate deserialize(@NotNull String serialized) {
-        if (serialized == null) {
-            throw new IllegalArgumentException("Parameter 'serialized' must not be null.");
-        }
-
         String[] split = serialized.split(";");
 
         try {
@@ -54,7 +48,7 @@ public final class SeNoticeToVacate {
     /**
      * Returns the timestamp when the notice was issued.
      *
-     * @return the notice at
+     * @return Timestamp when the notice was issued.
      */
     public long getNoticeAt() {
         return noticeAt;
@@ -63,7 +57,7 @@ public final class SeNoticeToVacate {
     /**
      * Sets the timestamp when the notice was issued.
      *
-     * @param noticeAt the notice at
+     * @param noticeAt Notice timestamp in epoch milliseconds.
      */
     public void setNoticeAt(long noticeAt) {
         this.noticeAt = noticeAt;
@@ -72,7 +66,7 @@ public final class SeNoticeToVacate {
     /**
      * Returns the number of days the renter has to vacate.
      *
-     * @return the days to vacate
+     * @return Number of days the renter has to vacate.
      */
     public int getDaysToVacate() {
         return daysToVacate;
@@ -81,7 +75,7 @@ public final class SeNoticeToVacate {
     /**
      * Sets the number of days the renter has to vacate.
      *
-     * @param daysToVacate the days to vacate
+     * @param daysToVacate Number of days before the renter must vacate.
      */
     public void setDaysToVacate(int daysToVacate) {
         this.daysToVacate = daysToVacate;
@@ -90,7 +84,7 @@ public final class SeNoticeToVacate {
     /**
      * Calculates the absolute timestamp by which the renter must vacate.
      *
-     * @return the vacate at
+     * @return Vacate timestamp in epoch milliseconds.
      */
     public long getVacateAt() {
         return noticeAt + (daysToVacate * 24L * 60 * 60 * 1000);
@@ -99,7 +93,7 @@ public final class SeNoticeToVacate {
     /**
      * Whether the renter has acknowledged the notice.
      *
-     * @return the result
+     * @return Whether the renter has acknowledged the notice.
      */
     public boolean isAcknowledged() {
         return acknowledged;
@@ -108,16 +102,16 @@ public final class SeNoticeToVacate {
     /**
      * Sets whether the renter has acknowledged the notice.
      *
-     * @param acknowledged the acknowledged
+     * @param acknowledged New acknowledged state.
      */
     public void setAcknowledged(boolean acknowledged) {
         this.acknowledged = acknowledged;
     }
 
     /**
-     * Serialise the notice to a semicolon-separated string.
+     * Serialize the notice to a semicolon-separated string.
      *
-     * @return the result
+     * @return Serialized Notice to a semicolon-separated string.
      */
     public String serialize() {
         return String.format("%s;%s;%s", noticeAt, daysToVacate, acknowledged);

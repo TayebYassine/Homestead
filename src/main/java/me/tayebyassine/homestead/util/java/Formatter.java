@@ -1,9 +1,9 @@
 package me.tayebyassine.homestead.util.java;
 
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.managers.RegionManager;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.LandMember;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
@@ -23,9 +23,9 @@ public final class Formatter {
     /**
      * Applys placeholders to a string.
      *
-     * @param string the string
-     * @param placeholder the placeholder
-     * @return the result
+     * @param string Input string.
+     * @param placeholder Placeholder values to apply.
+     * @return String with placeholders applied.
      */
     public static String applyPlaceholders(String string, Placeholder placeholder) {
         if (placeholder == null) placeholder = new Placeholder();
@@ -51,8 +51,8 @@ public final class Formatter {
     /**
      * Returns a readable {@link Location} string.
      *
-     * @param location the location
-     * @return the location
+     * @param location Target location.
+     * @return Readable {@link Location} string.
      */
     public static String getLocation(Location location) {
         World world = location.getWorld();
@@ -70,8 +70,8 @@ public final class Formatter {
     /**
      * Returns a readable {@link Chunk} string.
      *
-     * @param chunk the chunk
-     * @return the location chunk
+     * @param chunk Target chunk.
+     * @return Readable {@link Chunk} string.
      */
     public static String getLocationChunk(Chunk chunk) {
         World world = chunk.getWorld();
@@ -88,8 +88,8 @@ public final class Formatter {
     /**
      * Returns a readable balance string.
      *
-     * @param amount the amount
-     * @return the balance
+     * @param amount Balance amount.
+     * @return Readable balance string.
      */
     public static String getBalance(double amount) {
         String balance = NumberUtils.convertToBalance(amount);
@@ -101,8 +101,8 @@ public final class Formatter {
     /**
      * Returns a readable date/timestamp string.
      *
-     * @param date the date
-     * @return the date
+     * @param date Date to format.
+     * @return Readable date/timestamp string.
      */
     public static String getDate(long date) {
         String pattern = Resources.<LanguageFile>get(ResourceType.Language).getFormatterDateFormat();
@@ -121,8 +121,8 @@ public final class Formatter {
     /**
      * Returns a readable rate string.
      *
-     * @param rate the rate
-     * @return the rating
+     * @param rate Rating value.
+     * @return Readable rate string.
      */
     public static String getRating(double rate) {
         return getRating(Math.round((float) rate));
@@ -131,8 +131,8 @@ public final class Formatter {
     /**
      * Returns a readable rate string.
      *
-     * @param rate the rate
-     * @return the rating
+     * @param rate Rating value.
+     * @return Readable rate string.
      */
     public static String getRating(int rate) {
         if (rate == 0 || rate > 5) {
@@ -152,8 +152,8 @@ public final class Formatter {
     /**
      * Returns a readable remaining time string.
      *
-     * @param time the time
-     * @return the remaining time
+     * @param time Timestamp in milliseconds.
+     * @return Readable remaining time string.
      */
     public static String getRemainingTime(long time) {
         long currentTime = System.currentTimeMillis();
@@ -183,8 +183,8 @@ public final class Formatter {
     /**
      * Returns a readable duration string from milliseconds.
      *
-     * @param millis the millis
-     * @return the duration
+     * @param millis Duration in milliseconds.
+     * @return Readable duration string from milliseconds.
      */
     public static String getDuration(long millis) {
         if (millis <= 0) {
@@ -215,8 +215,8 @@ public final class Formatter {
     /**
      * Returns a readable {@link OfflinePlayer}'s playtime string.
      *
-     * @param player the player
-     * @return the player playtime
+     * @param player Target player.
+     * @return Readable {@link OfflinePlayer}'s playtime string.
      */
     public static String getPlayerPlaytime(OfflinePlayer player) {
         long totalMinutes = getPlayerMinutes(player);
@@ -258,27 +258,27 @@ public final class Formatter {
     }
 
     /**
-     * Format a private region chat message.
+     * Format a private land chat message.
      *
-     * @param region the region
-     * @param sender the sender
-     * @param message the message
-     * @return the result
+     * @param land Target land.
+     * @param sender Player who sent the message.
+     * @param message Message to format.
+     * @return Formatted Private land chat message.
      */
-    public static String formatPrivateChat(Land region, Player sender, String message) {
+    public static String formatPrivateChat(Land land, Player sender, String message) {
         String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPrivateChat();
 
         if (format != null && IntegrationUtility.isEnabled(IntegrationUtility.Integration.PAPI)) {
             format = ColorTranslator.sectionToAmpersand(me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(sender, format));
         }
 
-        String displayName = region.getDisplayName();
+        String displayName = land.getDisplayName();
 
         format = applyPlaceholders(
                 format,
                 new Placeholder()
-                        .add("{region}", region.getName())
-                        .add("{region-displayname}", displayName == null || displayName.isEmpty() ? region.getName() : displayName)
+                        .add("{land}", land.getName())
+                        .add("{land-displayname}", displayName == null || displayName.isEmpty() ? land.getName() : displayName)
                         .add("{sender}", sender.getName())
         );
 
@@ -286,86 +286,86 @@ public final class Formatter {
     }
 
     /**
-     * Returns a readable list of regions that a player owns.
+     * Returns a readable list of lands that a player owns.
      *
-     * @param player the player
-     * @return the player owned regions
+     * @param player Target player.
+     * @return Readable list of lands that a player owns.
      */
-    public static String getPlayerOwnedRegions(OfflinePlayer player) {
-        List<Land> regions = RegionManager.getRegionsOwnedByPlayer(player);
+    public static String getPlayerOwnedLands(OfflinePlayer player) {
+        List<Land> lands = LandManager.getLandsOwnedByPlayer(player);
 
-        if (regions.isEmpty()) {
+        if (lands.isEmpty()) {
             return getNone();
         }
 
-        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerRegions();
+        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLands();
 
-        return regions.stream()
-                .map((region) -> format.replace("{region}", region.getName()))
-                .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerRegionsJoining()));
+        return lands.stream()
+                .map((land) -> format.replace("{land}", land.getName()))
+                .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLandsJoining()));
     }
 
     /**
-     * Returns a readable list of regions trusting a player.
+     * Returns a readable list of lands trusting a player.
      *
-     * @param player the player
-     * @return the player trusted regions
+     * @param player Target player.
+     * @return Readable list of lands trusting a player.
      */
-    public static String getPlayerTrustedRegions(OfflinePlayer player) {
-        List<Land> regions = RegionManager.getRegionsHasPlayerAsMember(player);
+    public static String getPlayerTrustedLands(OfflinePlayer player) {
+        List<Land> lands = LandManager.getLandsHasPlayerAsMember(player);
 
-        if (regions.isEmpty()) {
+        if (lands.isEmpty()) {
             return getNone();
         }
 
-        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerRegions();
+        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLands();
 
-        return regions.stream()
-                .map((region) -> format.replace("{region}", region.getName()))
-                .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerRegionsJoining()));
+        return lands.stream()
+                .map((land) -> format.replace("{land}", land.getName()))
+                .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLandsJoining()));
     }
 
     /**
-     * Returns a readable list of members of a region.
+     * Returns a readable list of members of a land.
      *
-     * @param region the region
-     * @return the members of region
+     * @param land Target land.
+     * @return Readable list of members of a land.
      */
-    public static String getMembersOfRegion(Land region) {
-        List<LandMember> members = MemberManager.getMembersOfRegion(region);
+    public static String getMembersOfLand(Land land) {
+        List<Member> members = MemberManager.getMembersOfLand(land);
 
         if (members.isEmpty()) {
             return getNone();
         }
 
-        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterRegionMembers();
+        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterLandMembers();
 
         return members.stream()
                 .map((member) -> format.replace("{playername}",
                                 member.getPlayerName()
                         )
                 )
-                .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterRegionMembersJoining()));
+                .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterLandMembersJoining()));
     }
 
     /**
-     * Returns a readable list of regions in a war.
+     * Returns a readable list of lands in a war.
      *
-     * @param war the war
-     * @return the regions of war
+     * @param war Target war.
+     * @return Readable list of lands in a war.
      */
-    public static String getRegionsOfWar(War war) {
-        List<Land> regions = war.getLands();
+    public static String getLandsOfWar(War war) {
+        List<Land> lands = war.getLands();
 
-        if (regions.isEmpty()) {
+        if (lands.isEmpty()) {
             return getNone();
         }
 
-        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterWarRegions();
+        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterWarLands();
 
-        return regions.stream()
-                .map((region) -> format.replace("{region}", region.getName()))
-                .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterWarRegionsJoining()));
+        return lands.stream()
+                .map((land) -> format.replace("{land}", land.getName()))
+                .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterWarLandsJoining()));
     }
 
     /* Returns the text for an empty value. */
@@ -406,8 +406,8 @@ public final class Formatter {
     /**
      * Returns the player status; Online , Offline , or server Banned .
      *
-     * @param player the player
-     * @return the player status
+     * @param player Target player.
+     * @return Player status; Online , Offline , or server Banned .
      */
     public static String getPlayerStatus(OfflinePlayer player) {
         return Bukkit.getBannedPlayers().contains(player) ? Resources.<LanguageFile>get(ResourceType.Language).getVariableBanned()
@@ -418,8 +418,8 @@ public final class Formatter {
     /**
      * Returns a readable duration "ago" string.
      *
-     * @param time the time
-     * @return the ago
+     * @param time Timestamp in milliseconds.
+     * @return Readable duration "ago" string.
      */
     public static String getAgo(long time) {
         long currentTime = System.currentTimeMillis();

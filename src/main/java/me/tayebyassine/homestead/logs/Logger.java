@@ -30,7 +30,7 @@ public class Logger {
     /**
      * Log a predefined info message.
      *
-     * @param message the message
+     * @param message Message to log.
      */
     public static void info(PredefinedMessage message) {
         for (String each : message.getStrings()) {
@@ -41,7 +41,7 @@ public class Logger {
     /**
      * Log an info-level message.
      *
-     * @param message the message
+     * @param message Message to log.
      */
     public static void info(String... message) {
         logger.info(String.join(" ", message));
@@ -51,7 +51,7 @@ public class Logger {
     /**
      * Log a predefined warning message.
      *
-     * @param message the message
+     * @param message Message to log.
      */
     public static void warning(PredefinedMessage message) {
         for (String each : message.getStrings()) {
@@ -62,7 +62,7 @@ public class Logger {
     /**
      * Log a warning-level message.
      *
-     * @param message the message
+     * @param message Message to log.
      */
     public static void warning(String... message) {
         logger.warning(String.join(" ", message));
@@ -72,7 +72,7 @@ public class Logger {
     /**
      * Checks whether debug mode is currently enabled.
      *
-     * @return the result
+     * @return Whether debug mode is currently enabled.
      */
     private static boolean isDebugEnabled() {
         try {
@@ -86,7 +86,7 @@ public class Logger {
     /**
      * Append a line to the persistent log file.
      *
-     * @param line the line
+     * @param line Line index.
      */
     private static void saveLog(String line) {
         if (logs != null) {
@@ -97,7 +97,7 @@ public class Logger {
     /**
      * Log a predefined debug message.
      *
-     * @param message the message
+     * @param message Message to log.
      */
     public static void debug(PredefinedMessage message) {
         for (String each : message.getStrings()) {
@@ -108,7 +108,7 @@ public class Logger {
     /**
      * Log a debug-level message.
      *
-     * @param message the message
+     * @param message Message to log.
      */
     public static void debug(String... message) {
         if (isDebugEnabled()) {
@@ -120,7 +120,7 @@ public class Logger {
     /**
      * Log a debug-level message composed of arbitrary objects.
      *
-     * @param message the message
+     * @param message Message to log.
      */
     public static void debug(Object... message) {
         if (isDebugEnabled()) {
@@ -138,7 +138,7 @@ public class Logger {
     /**
      * Log a predefined error message.
      *
-     * @param message the message
+     * @param message Message to log.
      */
     public static void error(PredefinedMessage message) {
         for (String each : message.getStrings()) {
@@ -149,7 +149,7 @@ public class Logger {
     /**
      * Log an error-level message.
      *
-     * @param message the message
+     * @param message Message to log.
      */
     public static void error(String... message) {
         logger.severe(String.join(" ", message));
@@ -159,7 +159,7 @@ public class Logger {
     /**
      * Log an error-level message and print the full stack trace.
      *
-     * @param error the error
+     * @param error Error to log.
      */
     public static void error(Throwable error) {
         Logger.error("An unexpected error occurred while running Homestead. The plugin could be disabled at any time to avoid any exploits or data corruption.");
@@ -265,7 +265,7 @@ public class Logger {
         /**
          * Returns the message lines.
          *
-         * @return the strings
+         * @return Message lines.
          */
         public String[] getStrings() {
             return strings;
