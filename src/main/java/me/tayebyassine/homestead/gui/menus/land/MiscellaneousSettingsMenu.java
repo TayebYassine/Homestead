@@ -1,0 +1,492 @@
+package me.tayebyassine.homestead.gui.menus.land;
+
+import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.api.events.land.*;
+import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.flags.ControlFlag;
+import me.tayebyassine.homestead.gui.Menu;
+import me.tayebyassine.homestead.gui.helpers.MenuButtons;
+import me.tayebyassine.homestead.managers.*;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.resources.ResourceType;
+import me.tayebyassine.homestead.resources.Resources;
+import me.tayebyassine.homestead.resources.files.ConfigFile;
+import me.tayebyassine.homestead.sessions.PlayerInputSession;
+import me.tayebyassine.homestead.sessions.TargetLandSession;
+import me.tayebyassine.homestead.util.java.Formatter;
+import me.tayebyassine.homestead.util.java.Placeholder;
+import me.tayebyassine.homestead.util.java.StringUtils;
+import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
+import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
+import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
+
+/**
+ * Land miscellaneous settings menu.
+ */
+public final class MiscellaneousSettingsMenu {
+    private static final String MENU_KEY = "miscellaneous_settings";
+
+    private static final Map<UUID, Long> DELETE_CONFIRM_LAND = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> DELETE_CONFIRM_TIME = new ConcurrentHashMap<>();
+    private static final long DELETE_CONFIRM_WINDOW_MS = 6000L;
+
+    /* Creates the miscellaneous settings menu. */
+    public MiscellaneousSettingsMenu(Player player, Land land) {
+        Placeholder placeholder = new Placeholder()
+                .add("{land}", land.getName())
+                .add("{land-displayname}", land.getDisplayName() == null ? Formatter.getNone() : land.getDisplayName())
+                .add("{land-description}", land.getDescription() == null ? Formatter.getNone() : land.getDescription());
+
+        Menu.builder(MENU_KEY, 9 * 3)
+                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleRename(player, land))
+                .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleDisplayName(player, land))
+                .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleDescription(player, land))
+                .button(13, MenuButtons.getButton(MENU_KEY, 3, placeholder), handleSetSpawn(player, land))
+                .button(14, MenuButtons.getButton(MENU_KEY, 4, placeholder), handleTransferOwnership(player, land))
+                .button(15, MenuButtons.getButton(MENU_KEY, 5, placeholder), handleDynamicMapConfig(player, land))
+                .button(16, MenuButtons.getButton(MENU_KEY, 6, placeholder), handleDeleteLand(player, land))
+                .button(18, MenuButtons.getBackButton(), handleBack(player, land))
+                .fillEmptySlots()
+                .build()
+                .open(player);
+    }
+
+    /* Handles the rename action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleRename(Player player, Land land) {
+        return (_player, event) -> {
+            if (LandManager.findLand(land.getUniqueId()) == null) {
+                player.closeInventory();
+                return;
+            }
+            if (!event.isLeftClick()) return;
+            if (onCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE)) return;
+
+            if (!player.hasPermission("homestead.actions.lands.update.name")) {
+                Messages.send(player, "common.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.RENAME_LAND, true)) {
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            player.closeInventory();
+
+            PlayerInputSession.builder(Homestead.getInstance(), player)
+                    .prompt(1)
+                    .validator(msg -> validateRename(player, land, msg))
+                    .requires(() -> PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.RENAME_LAND, true))
+                    .callback((p, input) -> {
+                        String oldName = land.getName();
+                        Cooldown.startCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE);
+                        LandManager.renameLand(land, input);
+                        PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
+
+                        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_NAME, input);
+
+                        Homestead.callEvent(new LandNameUpdateEvent(land, oldName, input));
+
+                        Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land));
+                    })
+                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land)))
+                    .build();
+        };
+    }
+
+    /* Handles the display name action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleDisplayName(Player player, Land land) {
+        return (_player, event) -> {
+            if (LandManager.findLand(land.getUniqueId()) == null) {
+                player.closeInventory();
+                return;
+            }
+            if (!event.isLeftClick()) return;
+            if (onCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE)) return;
+
+            if (!player.hasPermission("homestead.actions.lands.update.displayname")) {
+                Messages.send(player, "common.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.RENAME_LAND, true)) {
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            player.closeInventory();
+
+            PlayerInputSession.builder(Homestead.getInstance(), player)
+                    .prompt(2)
+                    .validator(msg -> validateDisplayName(player, land, msg))
+                    .requires(() -> PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.RENAME_LAND, true))
+                    .callback((p, input) -> {
+                        String oldDisplayname = land.getDisplayName();
+                        Cooldown.startCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE);
+                        land.setDisplayName(input);
+                        PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
+
+                        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_DISPLAYNAME, input);
+
+                        Homestead.callEvent(new LandDisplaynameUpdateEvent(land, oldDisplayname, input));
+
+                        Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land));
+                    })
+                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land)))
+                    .build();
+        };
+    }
+
+    /* Handles the description action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleDescription(Player player, Land land) {
+        return (_player, event) -> {
+            if (LandManager.findLand(land.getUniqueId()) == null) {
+                player.closeInventory();
+                return;
+            }
+            if (!event.isLeftClick()) return;
+            if (onCooldown(player, Cooldown.Type.LAND_DESCRIPTION_CHANGE)) return;
+
+            if (!player.hasPermission("homestead.actions.lands.update.description")) {
+                Messages.send(player, "common.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_DESCRIPTION, true)) {
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            player.closeInventory();
+
+            PlayerInputSession.builder(Homestead.getInstance(), player)
+                    .prompt(3)
+                    .validator(msg -> validateDescription(player, land, msg))
+                    .requires(() -> PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_DESCRIPTION, true))
+                    .callback((p, input) -> {
+                        String oldDescription = land.getDescription();
+                        Cooldown.startCooldown(player, Cooldown.Type.LAND_DESCRIPTION_CHANGE);
+                        land.setDescription(input);
+                        PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
+
+                        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_DESCRIPTION, input);
+
+                        Homestead.callEvent(new LandDescriptionUpdateEvent(land, oldDescription, input));
+
+                        Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land));
+                    })
+                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land)))
+                    .build();
+        };
+    }
+
+    /* Handles the set spawn action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleSetSpawn(Player player, Land land) {
+        return (_player, event) -> {
+            if (LandManager.findLand(land.getUniqueId()) == null) {
+                player.closeInventory();
+                return;
+            }
+            if (!event.isLeftClick()) return;
+            if (onCooldown(player, Cooldown.Type.LAND_SPAWN_CHANGE)) return;
+
+            if (!player.hasPermission("homestead.actions.lands.update.spawn")) {
+                Messages.send(player, "common.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_SPAWN, true)) {
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            Location location = player.getLocation();
+            Chunk chunk = location.getChunk();
+
+            if (!ChunkManager.isChunkClaimedByLand(land, chunk)) {
+                Messages.send(player, "commands.setspawn.2");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            Cooldown.startCooldown(player, Cooldown.Type.LAND_SPAWN_CHANGE);
+
+            final Location oldLocation = land.getLocation() == null ? null : land.getLocation().toBukkit();
+
+            land.setLocation(location);
+
+            LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_SPAWN);
+
+            PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
+
+            Homestead.callEvent(new LandLocationUpdateEvent(land, oldLocation, location));
+        };
+    }
+
+    /* Handles the transfer ownership action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleTransferOwnership(Player player, Land land) {
+        return (_player, event) -> {
+            if (LandManager.findLand(land.getUniqueId()) == null) {
+                player.closeInventory();
+                return;
+            }
+            if (!event.isLeftClick()) return;
+            if (onCooldown(player, Cooldown.Type.LAND_TRANSFER_OWNERSHIP)) return;
+
+            if (!player.hasPermission("homestead.actions.lands.change_owner")) {
+                Messages.send(player, "common.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+                Messages.send(player, "common.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            player.closeInventory();
+
+            PlayerInputSession.builder(Homestead.getInstance(), player)
+                    .prompt(4)
+                    .validator(msg -> validateTransferOwnership(player, land, msg))
+                    .requires(() -> LandManager.findLand(land.getUniqueId()) != null
+                            && (PlayerUtility.isOperator(player) || land.isOwner(player)))
+                    .callback((p, input) -> {
+                        OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
+
+                        if (targetPlayer == null) return;
+
+                        final OfflinePlayer oldOwner = land.getOwner();
+
+                        Cooldown.startCooldown(player, Cooldown.Type.LAND_TRANSFER_OWNERSHIP);
+
+                        land.setOwner(targetPlayer);
+
+                        PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
+
+                        if (MemberManager.isMemberOfLand(land, targetPlayer)) {
+                            MemberManager.removeMemberFromLand(targetPlayer, land);
+                        }
+
+                        if (InviteManager.isInvited(land, targetPlayer)) {
+                            InviteManager.deleteInvitesOfPlayer(land, targetPlayer);
+                        }
+
+                        Homestead.callEvent(new LandOwnerUpdateEvent(land, oldOwner, targetPlayer));
+
+                        Homestead.getInstance().runSyncTask(() -> new AllLandsMenu(player));
+                    })
+                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land)))
+                    .build();
+        };
+    }
+
+    /* Handles the dynamic map config action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleDynamicMapConfig(Player player, Land land) {
+        return (_player, event) -> {
+            if (LandManager.findLand(land.getUniqueId()) == null) {
+                player.closeInventory();
+                return;
+            }
+            if (!PlayerUtility.isOperator(_player) && !land.isOwner(_player)) {
+                Messages.send(player, "common.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            if (!Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsEnabled()) {
+                Messages.send(player, "commands.setmapcolor.1");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            if (event.isRightClick()) {
+                new MapColorMenu(player, land);
+            } else if (event.isLeftClick()) {
+                if (!Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsIconsEnabled()) {
+                    PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                    Messages.send(player, "commands.setmapicon.1");
+                    return;
+                }
+
+                new MapIconMenu(player, land);
+            }
+        };
+    }
+
+    /**
+     * Forgets the pending confirmation of a player who left.
+     *
+     * @param player Target player.
+     */
+    public static void forget(Player player) {
+        DELETE_CONFIRM_LAND.remove(player.getUniqueId());
+        DELETE_CONFIRM_TIME.remove(player.getUniqueId());
+    }
+
+    /* Handles the delete land action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleDeleteLand(Player player, Land land) {
+        return (_player, event) -> {
+            if (LandManager.findLand(land.getUniqueId()) == null) {
+                player.closeInventory();
+                return;
+            }
+            if (!(event.isRightClick() && event.isShiftClick())) return;
+
+            final UUID ownerId = land.getOwnerId();
+
+            if (!PlayerUtility.isOperator(_player) && !land.isOwner(_player)) {
+                Messages.send(player, "common.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            if (WarManager.isLandInWar(land)) {
+                Messages.send(player, "commands.delete.5");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            UUID pid = _player.getUniqueId();
+            long now = System.currentTimeMillis();
+            long pendingLandId = (DELETE_CONFIRM_LAND.get(pid) == null ? -1L : DELETE_CONFIRM_LAND.get(pid));
+            Long ts = DELETE_CONFIRM_TIME.get(pid);
+
+            if (pendingLandId == land.getUniqueId()
+                    && ts != null && (now - ts) <= DELETE_CONFIRM_WINDOW_MS) {
+                DELETE_CONFIRM_LAND.remove(pid);
+                DELETE_CONFIRM_TIME.remove(pid);
+
+                LandDeleteEvent deleteEvent = new LandDeleteEvent(land);
+                Homestead.callEvent(deleteEvent);
+                if (deleteEvent.isCancelled()) return;
+
+                if (!LandManager.payBankToOwner(land, ownerId)) {
+                    Messages.send(player, "commands.delete.4");
+                    PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                    return;
+                }
+                LandManager.deleteLand(land.getUniqueId());
+
+                PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
+
+                TargetLandSession.randomizeLand(player);
+
+                new AllLandsMenu(_player);
+
+                return;
+            }
+
+            DELETE_CONFIRM_LAND.put(pid, land.getUniqueId());
+            DELETE_CONFIRM_TIME.put(pid, now);
+        };
+    }
+
+    /* Returns to the previous menu. */
+    private static BiConsumer<Player, InventoryClickEvent> handleBack(Player player, Land land) {
+        return (_player, event) -> {
+            if (!event.isLeftClick()) return;
+            new SelectedLandMainMenu(player, land);
+        };
+    }
+
+    /* Validates the new land name. */
+    private static boolean validateRename(Player player, Land land, String message) {
+        if (!StringUtils.isValidLandName(message)) {
+            Messages.send(player, "commands.rename.3");
+            return false;
+        }
+        if (message.equalsIgnoreCase(land.getName())) {
+            Messages.send(player, "commands.rename.4");
+            return false;
+        }
+        if (LandManager.isNameUsed(message)) {
+            Messages.send(player, "commands.rename.5");
+            return false;
+        }
+        if (ColorTranslator.containsMiniMessageTag(message)) {
+            Messages.send(player, "commands.rename.6");
+            return false;
+        }
+        return true;
+    }
+
+    /* Validates the display name. */
+    private static boolean validateDisplayName(Player player, Land land, String message) {
+        if (!StringUtils.isValidLandDisplayName(message)) {
+            Messages.send(player, "commands.setdisplayname.3");
+            return false;
+        }
+        if (land.getDisplayName() != null && land.getDisplayName().equals(message)) {
+            Messages.send(player, "commands.setdisplayname.4");
+            return false;
+        }
+        if (ColorTranslator.containsMiniMessageTag(message)) {
+            Messages.send(player, "commands.setdisplayname.5");
+            return false;
+        }
+        return true;
+    }
+
+    /* Validates the description. */
+    private static boolean validateDescription(Player player, Land land, String message) {
+        if (!StringUtils.isValidLandDescription(message)) {
+            Messages.send(player, "commands.setdescription.3");
+            return false;
+        }
+        if (land.getDescription() != null && land.getDescription().equals(message)) {
+            Messages.send(player, "commands.setdescription.4");
+            return false;
+        }
+        if (ColorTranslator.containsMiniMessageTag(message)) {
+            Messages.send(player, "commands.setdescription.5");
+            return false;
+        }
+        return true;
+    }
+
+    /* Validates the new owner. */
+    private static boolean validateTransferOwnership(Player player, Land land, String message) {
+        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
+        if (target == null) {
+            Messages.send(player, "commands.player.0", message);
+            return false;
+        }
+        if (BanManager.isBanned(land, target)) {
+            Messages.send(player, "commands.trust.3");
+            return false;
+        }
+        if (land.isOwner(target)) {
+            Messages.send(player, "common.no_permission");
+            return false;
+        }
+        return true;
+    }
+
+    /* Checks whether the player has a cooldown. */
+    private static boolean onCooldown(Player player, Cooldown.Type type) {
+        if (Cooldown.hasCooldown(player, type)) {
+            Cooldown.sendCooldownMessage(player);
+            PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+            return true;
+        }
+        return false;
+    }
+}
