@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.land.Rewards;
@@ -21,7 +23,7 @@ public final class RewardsSubCmd extends SubCommandBuilder {
     public RewardsSubCmd() {
         super("rewards");
         setLandPermission();
-        setUsage("/hs rewards");
+        setUsages(List.of("/hs rewards"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

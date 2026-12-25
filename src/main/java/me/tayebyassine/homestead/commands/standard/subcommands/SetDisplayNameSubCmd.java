@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.land.LandDisplaynameUpdateEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
@@ -28,7 +30,7 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
     public SetDisplayNameSubCmd() {
         super("setdisplayname");
         setLandPermission("homestead.actions.lands.update.displayname");
-        setUsage("/hs setdisplayname [name]");
+        setUsages(List.of("/hs setdisplayname [name]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

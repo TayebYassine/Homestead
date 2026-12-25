@@ -23,7 +23,7 @@ public final class BalanceSubCmd extends SubCommandBuilder {
     public BalanceSubCmd() {
         super("balance");
         setLandPermission();
-        setUsage("/hs balance (land)");
+        setUsages(List.of("/hs balance (land)"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

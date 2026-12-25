@@ -17,7 +17,7 @@ public abstract class SubCommandBuilder {
     private final String name;
     private final String[] aliases;
 
-    private String usage = "";
+    private List<String> usages = new ArrayList<>();
     private List<String> permissions = new ArrayList<>();
     private Set<CommandSenderType> allowedCommandSenders = EnumSet.of(CommandSenderType.PLAYER);
 
@@ -155,17 +155,17 @@ public abstract class SubCommandBuilder {
     }
 
     /**
-     * Returns the sub-command usage string.
+     * Returns the sub-command usages string list.
      */
-    public String getUsage() {
-        return usage;
+    public List<String> getUsages() {
+        return usages;
     }
 
     /**
-     * Sets the usage string shown to the player.
+     * Sets the usages string list shown to the player.
      */
-    public SubCommandBuilder setUsage(String usage) {
-        this.usage = usage;
+    public SubCommandBuilder setUsages(List<String> usages) {
+        this.usages = usages;
         return this;
     }
 

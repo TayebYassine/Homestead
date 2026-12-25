@@ -148,7 +148,7 @@ public final class Database {
             this.landTableConfig = tableConfig(LandEntity.class, "lands");
             this.memberTableConfig = tableConfig(MemberEntity.class, "members");
             this.chunkTableConfig = tableConfig(ChunkEntity.class, "chunks");
-            this.auditLogTableConfig = tableConfig(AuditLogEntity.class, "logs");
+            this.auditLogTableConfig = tableConfig(AuditLogEntity.class, "audit_logs");
             this.rateTableConfig = tableConfig(RateEntity.class, "rates");
             this.inviteTableConfig = tableConfig(InviteEntity.class, "invites");
             this.banTableConfig = tableConfig(BanEntity.class, "bans");

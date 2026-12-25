@@ -9,6 +9,8 @@ import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 /**
  * Sub-command ({@code /hs logs}) that opens the action log of the current land.
  */
@@ -18,7 +20,7 @@ public final class LogsSubCmd extends SubCommandBuilder {
     public LogsSubCmd() {
         super("logs");
         setLandPermission();
-        setUsage("/hs logs");
+        setUsages(List.of("/hs logs"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

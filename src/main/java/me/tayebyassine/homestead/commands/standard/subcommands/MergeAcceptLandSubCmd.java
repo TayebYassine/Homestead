@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.LandManager;
@@ -22,7 +24,7 @@ public final class MergeAcceptLandSubCmd extends SubCommandBuilder {
     public MergeAcceptLandSubCmd() {
         super("mergeaccept");
         setLandPermission("homestead.actions.lands.merge");
-        setUsage("/hs mergeaccept");
+        setUsages(List.of("/hs mergeaccept"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

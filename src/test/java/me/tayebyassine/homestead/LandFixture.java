@@ -1,5 +1,6 @@
 package me.tayebyassine.homestead;
 
+import me.tayebyassine.homestead.database.models.Group;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.database.models.Member;
@@ -106,16 +107,24 @@ abstract class LandFixture {
 
     Member member(Player player, long landId) {
         Member member = new Member(landId * 1000 + player.getUniqueId().getLeastSignificantBits(),
-                player.getUniqueId(), LinkageType.LAND, landId, 0, 0, 0, 1);
+                player.getUniqueId(), LinkageType.LAND, landId, -1L, 0, 1);
         Homestead.MEMBER_CACHE.putOrUpdate(member);
         return member;
+    }
+
+    /** Gives the member a group with the given flags. */
+    Group group(Member member, long playerFlags, long controlFlags) {
+        Group group = new Group(member.getLandId(), "g" + member.getUniqueId(), 0, playerFlags, controlFlags);
+        Homestead.GROUP_CACHE.putOrUpdate(group);
+        member.setGroupId(group.getUniqueId());
+        return group;
     }
 
     /** The flags a member has in the owner's land, and nothing else. */
     void flags(Player player, PlayerFlag... flags) {
         long mask = 0;
         for (PlayerFlag flag : flags) mask |= flag.getBitmask();
-        me.tayebyassine.homestead.managers.MemberManager.getMemberOfLand(10, player).setPlayerFlags(mask);
+        group(me.tayebyassine.homestead.managers.MemberManager.getMemberOfLand(10, player), mask, 0);
     }
 
     /** The world flags of a land, and nothing else. */

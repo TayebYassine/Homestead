@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.land.LandDescriptionUpdateEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
@@ -28,7 +30,7 @@ public final class SetDescriptionSubCmd extends SubCommandBuilder {
     public SetDescriptionSubCmd() {
         super("setdescription");
         setLandPermission("homestead.actions.lands.update.description");
-        setUsage("/hs setdescription [description]");
+        setUsages(List.of("/hs setdescription [description]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

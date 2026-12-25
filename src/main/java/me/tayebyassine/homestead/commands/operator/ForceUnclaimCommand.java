@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.operator;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandBuilder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
@@ -21,7 +23,7 @@ public final class ForceUnclaimCommand extends CommandBuilder {
     public ForceUnclaimCommand() {
         super("forceunclaim");
         setPermission("homestead.admin.forceunclaim");
-        setUsage("/forceunclaim");
+        setUsages(List.of("/forceunclaim"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

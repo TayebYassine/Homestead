@@ -28,7 +28,7 @@ public final class RentSubCmd extends SubCommandBuilder {
     public RentSubCmd() {
         super("rent");
         setLandPermission();
-        setUsage("/hs rent [subsetarea-name]");
+        setUsages(List.of("/hs rent [subsetarea-name]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

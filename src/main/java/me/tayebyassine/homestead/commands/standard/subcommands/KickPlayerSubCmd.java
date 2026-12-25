@@ -29,7 +29,7 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
     public KickPlayerSubCmd() {
         super("kick");
         setLandPermission("homestead.actions.lands.kick");
-        setUsage("/hs kick [player]");
+        setUsages(List.of("/hs kick [player]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

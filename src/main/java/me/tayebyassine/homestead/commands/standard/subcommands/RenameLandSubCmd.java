@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.land.LandNameUpdateEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
@@ -26,7 +28,7 @@ public final class RenameLandSubCmd extends SubCommandBuilder {
     public RenameLandSubCmd() {
         super("rename");
         setLandPermission("homestead.actions.lands.update.name");
-        setUsage("/hs rename [new-name]");
+        setUsages(List.of("/hs rename [new-name]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

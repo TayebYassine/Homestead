@@ -251,6 +251,8 @@ permissions:
     default: true
   homestead.commands.land.flags:
     default: true
+  homestead.commands.land.groups:
+    default: true
   homestead.commands.land.fly:
     default: true
   homestead.commands.land.help:
@@ -337,6 +339,7 @@ permissions:
       homestead.commands.land.deny: true
       homestead.commands.land.deposit: true
       homestead.commands.land.flags: true
+      homestead.commands.land.groups: true
       homestead.commands.land.fly: true
       homestead.commands.land.help: true
       homestead.commands.land.home: true

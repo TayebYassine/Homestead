@@ -83,7 +83,7 @@ class MenuRightsTest extends LandFixture {
 
     private Member inArea(Player player) {
         Member row = new Member(900 + player.getUniqueId().getLeastSignificantBits(), player.getUniqueId(),
-                Member.LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1);
+                Member.LinkageType.SUBSET_AREA, 12, -1L, 0, 1);
         Homestead.MEMBER_CACHE.putOrUpdate(row);
         return row;
     }
@@ -105,7 +105,7 @@ class MenuRightsTest extends LandFixture {
         logs.verifyNoInteractions();
         row = inArea(visitor);
         assertFalse(removes(friend, row), "without the control flag");
-        MemberManager.getMemberOfLand(10, friend).setControlFlags(ControlFlag.MANAGE_SUBSETAREAS.getBitmask());
+        group(MemberManager.getMemberOfLand(10, friend), 0, ControlFlag.MANAGE_SUBSETAREAS.getBitmask());
         assertTrue(removes(friend, row), "with it");
         row = inArea(visitor);
         assertTrue(removes(op, row));

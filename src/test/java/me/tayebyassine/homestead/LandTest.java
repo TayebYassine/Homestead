@@ -49,7 +49,7 @@ class LandTest {
     }
 
     private static Member member(long id, int player, long land) {
-        return new Member(id, new UUID(1, player), LinkageType.LAND, land, 0, 0, 0, 1);
+        return new Member(id, new UUID(1, player), LinkageType.LAND, land, -1L, 0, 1);
     }
 
     private static Set<Long> ids(long land) {
@@ -169,7 +169,7 @@ class LandTest {
         Member a = member(1, 1, 10);
         Homestead.MEMBER_CACHE.putOrUpdate(a);
         Homestead.MEMBER_CACHE.putAll(List.of(member(2, 2, 10), member(3, 3, 20)));
-        Homestead.MEMBER_CACHE.putOrUpdate(new Member(4, new UUID(1, 4), LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1));
+        Homestead.MEMBER_CACHE.putOrUpdate(new Member(4, new UUID(1, 4), LinkageType.SUBSET_AREA, 12, -1L, 0, 1));
         assertEquals(Set.of(1L, 2L), ids(10));
         assertEquals(Set.of(4L), ids(-1));
 

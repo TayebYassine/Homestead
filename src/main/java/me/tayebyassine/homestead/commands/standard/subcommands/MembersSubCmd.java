@@ -9,6 +9,8 @@ import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 /**
  * Sub-command ({@code /hs members}) that opens the member overview of the current land.
  */
@@ -18,7 +20,7 @@ public final class MembersSubCmd extends SubCommandBuilder {
     public MembersSubCmd() {
         super("members");
         setLandPermission();
-        setUsage("/hs members");
+        setUsages(List.of("/hs members"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

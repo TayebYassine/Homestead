@@ -24,7 +24,7 @@ public final class LeaveLandSubCmd extends SubCommandBuilder {
     public LeaveLandSubCmd() {
         super("leave");
         setLandPermission();
-        setUsage("/hs leave [confirm]");
+        setUsages(List.of("/hs leave [confirm]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

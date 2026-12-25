@@ -214,6 +214,26 @@ commands:
     0: '{__prefix__} &cSolo puedes volar en una región donde eres de confianza o el dueño.'
     1: '{__prefix__} &7Modo de vuelo ha sido &aactivado&7.'
     2: '{__prefix__} &7Modo de vuelo ha sido &cdesactivado&7.'
+  groups:
+    0: '{__prefix__} &7No tienes una región seleccionada. Usa: &e/hs set [región]'
+    1: '{__prefix__} &cSolo el dueño de la región puede gestionar los grupos.'
+    2: '{__prefix__} &7Argumentos insuficientes, uso: &e{0}'
+    3: '{__prefix__} &cNombre de grupo inválido.'
+    4: '{__prefix__} &cEste nombre de grupo ya está en uso.'
+    5: '{__prefix__} &7Grupo &2{0}&7 creado.'
+    6: '{__prefix__} &cNo se encontró ningún grupo con el nombre ''&2{0}&c''.'
+    7: '{__prefix__} &7Grupo &2{0}&7 eliminado.'
+    8: '{__prefix__} &cFlag inválida proporcionada.'
+    9: '{__prefix__} &6{0} &7-> {1} &7(&9Grupo: &3{2}&7)'
+    10: '{__prefix__} &cEste grupo ya tiene el rango más alto.'
+    11: '{__prefix__} &cEste grupo ya tiene el rango más bajo.'
+    12: '{__prefix__} &7La prioridad del grupo &2{0}&7 ha sido actualizada.'
+    13: '{__prefix__} &cNombre de jugador inválido ''&3{0}&c'', probablemente un error tipográfico o están actualmente desconectados?'
+    14: '{__prefix__} &cEse jugador no es miembro de la región.'
+    15: '{__prefix__} &7Ese jugador no está en este grupo.'
+    16: '{__prefix__} &7Jugador &3{0} &7asignado al grupo &2{1}&7.'
+    17: '{__prefix__} &7Jugador &3{0} &7desasignado del grupo &2{1}&7.'
+    18: '{__prefix__} &7Esa flag está actualmente desactivada.'
   help:
     0: '{__prefix__} &7El comando de ayuda está actualmente no disponible.'
     header: '&7&m-------------- &r&8[&3{0}&7/&c{1}&8] &r&7&m--------------'
@@ -563,6 +583,7 @@ command-descriptions:
   hs_deny: Denegar una invitación que fue enviada por una región.
   hs_deposit: Transferir una cantidad de dinero de tu billetera a la cuenta bancaria de una región.
   hs_flags: Actualizar el estado de una flag.
+  hs_groups: Gestionar los grupos de una región.
   hs_fly: Alternar sesión de modo de vuelo. Cuando está activado, solo puedes volar dentro de los bordes de una región.
   hs_help: Ver lista de comandos.
   hs_home: Teletransportarte al spawn de una región seleccionada, más rápido que /hs visit.

@@ -12,6 +12,7 @@ import me.tayebyassine.homestead.gui.menus.flag.GlobalPlayerFlagsMenu;
 import me.tayebyassine.homestead.gui.menus.flag.LandWorldFlagsMenu;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
+import me.tayebyassine.homestead.database.models.Group;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.resources.ResourceType;
@@ -42,7 +43,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     public FlagsSubCmd() {
         super("flags");
         setLandPermission();
-        setUsage("/hs flags [global/world/member] {member} [flag] (allow/deny)");
+        setUsages(List.of("/hs flags [global/world/member] {member} [flag] (allow/deny)"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -70,7 +71,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
             case "member" -> handleMemberFlags(player, land, args);
             case "global" -> handleGlobalFlags(player, land, args);
             case "world" -> handleWorldFlags(player, land, args);
-            default -> Messages.send(player, "commands.flags.4", getUsage());
+            default -> Messages.send(player, "commands.flags.4", getUsages());
         }
 
         return true;
@@ -120,7 +121,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 3) {
-            Messages.send(player, "commands.flags.4", getUsage());
+            Messages.send(player, "commands.flags.4", getUsages());
             return;
         }
 
@@ -148,10 +149,17 @@ public final class FlagsSubCmd extends SubCommandBuilder {
             return;
         }
 
-        long flag = PlayerFlag.parse(flagInput);
-        boolean newState = toggleFlag(member.getPlayerFlags(), flag, args, 3);
+        Group group = member.getGroup();
 
-        member.setPlayerFlags(applyFlag(member.getPlayerFlags(), flag, newState));
+        if (group == null) {
+            Messages.send(player, "common.no_permission");
+            return;
+        }
+
+        long flag = PlayerFlag.parse(flagInput);
+        boolean newState = toggleFlag(group.getPlayerFlags(), flag, args, 3);
+
+        group.setPlayerFlags(applyFlag(group.getPlayerFlags(), flag, newState));
 
         Messages.send(player, "commands.flags.10", flagInput, Formatter.getFlagState(newState),
                 target.getName(), land.getName());

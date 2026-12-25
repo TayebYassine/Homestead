@@ -10,6 +10,7 @@ import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.LandManager;
+import me.tayebyassine.homestead.database.models.Group;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.resources.ResourceType;
@@ -95,7 +96,11 @@ public final class MemberPlayerFlagsMenu {
         boolean disableAll = context.event().isRightClick();
         if (!enableAll && !disableAll) return;
 
-        long newFlags = member.getPlayerFlags();
+        Group group = member.getGroup();
+
+        if (group == null) return;
+
+        long newFlags = group.getPlayerFlags();
         int changed = 0;
 
         for (String flagString : PlayerFlag.getFlags()) {
@@ -118,7 +123,7 @@ public final class MemberPlayerFlagsMenu {
             return;
         }
 
-        member.setPlayerFlags(newFlags);
+        group.setPlayerFlags(newFlags);
         PlayerSound.play(player, PlayerSound.PredefinedSound.CLICK);
         context.instance().setItems(buildItemsList(member));
         Cooldown.startCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE);
@@ -141,13 +146,17 @@ public final class MemberPlayerFlagsMenu {
 
         if (!context.event().isLeftClick()) return;
 
-        long flags = member.getPlayerFlags();
+        Group group = member.getGroup();
+
+        if (group == null) return;
+
+        long flags = group.getPlayerFlags();
         long flag = PlayerFlag.parse(flagString);
         boolean isSet = FlagCalculator.isFlagSet(flags, flag);
 
         Cooldown.startCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE);
 
-        member.setPlayerFlags(isSet
+        group.setPlayerFlags(isSet
                 ? FlagCalculator.removeFlag(flags, flag)
                 : FlagCalculator.addFlag(flags, flag));
 
@@ -162,8 +171,11 @@ public final class MemberPlayerFlagsMenu {
         List<ItemStack> items = new ArrayList<>();
         items.add(MenuButtons.getButton(MENU_KEY, 0));
 
+        Group group = member.getGroup();
+        long flags = group == null ? 0L : group.getPlayerFlags();
+
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags())) {
-            boolean value = FlagCalculator.isFlagSet(member.getPlayerFlags(), PlayerFlag.parse(flagString));
+            boolean value = FlagCalculator.isFlagSet(flags, PlayerFlag.parse(flagString));
             items.add(MenuButtons.getFlagButton(MENU_KEY, 1, flagString, value));
         }
 

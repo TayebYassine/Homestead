@@ -21,7 +21,7 @@ public final class RateLandSubCmd extends SubCommandBuilder {
     public RateLandSubCmd() {
         super("rate");
         setLandPermission("homestead.actions.lands.rate");
-        setUsage("/hs rate [land]");
+        setUsages(List.of("/hs rate [land]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

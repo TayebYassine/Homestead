@@ -203,7 +203,7 @@ class ThreadTest {
         EconomyProvider economy = economy();
         Player member = player(2);
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(Mockito.any(UUID.class))).thenReturn(member);
-        Homestead.MEMBER_CACHE.putOrUpdate(new Member(11, member.getUniqueId(), Member.LinkageType.LAND, 10, 0, 0, 1, 1));
+        Homestead.MEMBER_CACHE.putOrUpdate(new Member(11, member.getUniqueId(), Member.LinkageType.LAND, 10, -1L, 1, 1));
         land = Mockito.spy(land);
         Homestead.LAND_CACHE.putOrUpdate(land);
         Mockito.when(land.getTaxes()).thenReturn(-5d);
@@ -634,7 +634,7 @@ class ThreadTest {
         Player member = player(2);
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(Mockito.any(UUID.class))).thenReturn(member);
         balances.put(member.getUniqueId(), 50d);
-        Member row = new Member(11, member.getUniqueId(), Member.LinkageType.LAND, 10, 0, 0, 1, 1);
+        Member row = new Member(11, member.getUniqueId(), Member.LinkageType.LAND, 10, -1L, 1, 1);
         Homestead.MEMBER_CACHE.putOrUpdate(row);
         afterPayment = land::closeBank;
         MemberTaxes.trigger();

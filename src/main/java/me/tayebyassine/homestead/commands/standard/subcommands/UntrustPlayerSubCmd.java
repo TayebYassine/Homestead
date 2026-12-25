@@ -32,7 +32,7 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
     public UntrustPlayerSubCmd() {
         super("untrust");
         setLandPermission("homestead.actions.lands.players.untrust");
-        setUsage("/hs untrust [player]");
+        setUsages(List.of("/hs untrust [player]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

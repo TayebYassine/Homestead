@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.land.LandCreateEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
@@ -22,7 +24,7 @@ public final class CreateLandSubCmd extends SubCommandBuilder {
     public CreateLandSubCmd() {
         super("create");
         setLandPermission("homestead.actions.lands.create");
-        setUsage("/hs create [name]");
+        setUsages(List.of("/hs create [name]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

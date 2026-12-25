@@ -28,7 +28,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
     public ClaimSubCmd() {
         super("claim");
         setAdminPermission();
-        setUsage("/hsadmin claim [land] [location] [radius]");
+        setUsages(List.of("/hsadmin claim [land] [location] [radius]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -41,7 +41,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 2) {
-            Messages.send(player, "commands.op_claim.0", getUsage());
+            Messages.send(player, "commands.op_claim.0", getUsages());
             return true;
         }
 
@@ -72,7 +72,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
             }
         } else {
             if (args.length < 3) {
-                Messages.send(player, "commands.op_claim.0", getUsage());
+                Messages.send(player, "commands.op_claim.0", getUsages());
                 return true;
             }
 

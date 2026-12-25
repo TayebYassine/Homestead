@@ -32,7 +32,7 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
     public DepositBankSubCmd() {
         super("deposit");
         setLandPermission("homestead.actions.lands.deposit_bank");
-        setUsage("/hs deposit [amount/all]");
+        setUsages(List.of("/hs deposit [amount/all]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

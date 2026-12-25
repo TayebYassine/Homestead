@@ -28,7 +28,7 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
     public SetMapIconSubCmd() {
         super("setmapicon");
         setLandPermission("homestead.actions.lands.update.map_icon");
-        setUsage("/hs setmapicon [icon]");
+        setUsages(List.of("/hs setmapicon [icon]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

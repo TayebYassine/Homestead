@@ -23,7 +23,7 @@ public final class LandInfoSubCmd extends SubCommandBuilder {
     public LandInfoSubCmd() {
         super("info");
         setLandPermission();
-        setUsage("/hs info (land)");
+        setUsages(List.of("/hs info (land)"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

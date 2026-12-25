@@ -22,7 +22,7 @@ public final class HelpSubCmd extends SubCommandBuilder {
     public HelpSubCmd() {
         super("help");
         setLandPermission();
-        setUsage("/hs help [page]");
+        setUsages(List.of("/hs help [page]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

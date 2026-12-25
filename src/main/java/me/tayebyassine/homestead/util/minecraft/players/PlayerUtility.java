@@ -167,7 +167,8 @@ public final class PlayerUtility {
             response = true;
         } else if (MemberManager.isMemberOfLand(landId, player)) {
             Member member = MemberManager.getMemberOfLand(landId, player);
-            response = FlagCalculator.isFlagSet(member.getPlayerFlags(), flag);
+            Group group = member == null ? null : member.getGroup();
+            response = group != null && FlagCalculator.isFlagSet(group.getPlayerFlags(), flag);
         } else {
             response = FlagCalculator.isFlagSet(land.getPlayerFlags(), flag);
         }
@@ -216,7 +217,8 @@ public final class PlayerUtility {
 
             if (MemberManager.isMemberOfSubsetArea(subsetAreaId, player)) {
                 Member member = MemberManager.getMemberOfSubsetArea(subsetAreaId, player);
-                return FlagCalculator.isFlagSet(member.getPlayerFlags(), flag);
+                Group group = member == null ? null : member.getGroup();
+                return group != null && FlagCalculator.isFlagSet(group.getPlayerFlags(), flag);
             }
 
             return FlagCalculator.isFlagSet(subsetArea.getPlayerFlags(), flag);
@@ -285,7 +287,8 @@ public final class PlayerUtility {
 
             if (MemberManager.isMemberOfLand(land, player)) {
                 Member member = MemberManager.getMemberOfLand(land, player);
-                response = FlagCalculator.isFlagSet(member.getControlFlags(), flag);
+                Group group = member == null ? null : member.getGroup();
+                response = group != null && FlagCalculator.isFlagSet(group.getControlFlags(), flag);
             }
 
             if (!response && !COOLDOWN.contains(player.getUniqueId())) {

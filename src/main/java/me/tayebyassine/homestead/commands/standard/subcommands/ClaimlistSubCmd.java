@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.land.ClaimedChunksMenu;
@@ -20,7 +22,7 @@ public final class ClaimlistSubCmd extends SubCommandBuilder {
     public ClaimlistSubCmd() {
         super("claimlist");
         setLandPermission();
-        setUsage("/hs claimlist");
+        setUsages(List.of("/hs claimlist"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

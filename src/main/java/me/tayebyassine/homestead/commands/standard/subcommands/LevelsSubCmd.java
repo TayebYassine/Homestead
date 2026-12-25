@@ -13,6 +13,8 @@ import me.tayebyassine.homestead.util.minecraft.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 /**
  * Sub-command ({@code /hs levels}) that opens the level overview of the current land.
  */
@@ -22,7 +24,7 @@ public final class LevelsSubCmd extends SubCommandBuilder {
     public LevelsSubCmd() {
         super("levels");
         setLandPermission();
-        setUsage("/hs levels");
+        setUsages(List.of("/hs levels"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

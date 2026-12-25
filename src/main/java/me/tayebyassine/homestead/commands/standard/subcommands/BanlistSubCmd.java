@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.member.BannedPlayersMenu;
@@ -20,7 +22,7 @@ public final class BanlistSubCmd extends SubCommandBuilder {
     public BanlistSubCmd() {
         super("banlist");
         setLandPermission();
-        setUsage("/hs banlist");
+        setUsages(List.of("/hs banlist"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

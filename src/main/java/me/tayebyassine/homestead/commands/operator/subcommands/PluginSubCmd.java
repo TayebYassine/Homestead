@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.operator.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.logs.Logger;
@@ -16,7 +18,7 @@ public final class PluginSubCmd extends SubCommandBuilder {
     public PluginSubCmd() {
         super("plugin");
         setAdminPermission();
-        setUsage("/hsadmin plugin");
+        setUsages(List.of("/hsadmin plugin"));
         setAllowedCommandSenders(CommandSenderType.CONSOLE);
     }
 

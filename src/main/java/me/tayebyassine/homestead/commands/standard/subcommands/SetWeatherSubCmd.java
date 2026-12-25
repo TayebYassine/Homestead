@@ -24,7 +24,7 @@ public final class SetWeatherSubCmd extends SubCommandBuilder {
     public SetWeatherSubCmd() {
         super("setweather");
         setLandPermission("homestead.actions.lands.update.weather");
-        setUsage("/hs setweather [weather]");
+        setUsages(List.of("/hs setweather [weather]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

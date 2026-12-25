@@ -22,7 +22,7 @@ public final class BordersSubCmd extends SubCommandBuilder {
     public BordersSubCmd() {
         super("borders");
         setLandPermission();
-        setUsage("/hs borders (stop)");
+        setUsages(List.of("/hs borders (stop)"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

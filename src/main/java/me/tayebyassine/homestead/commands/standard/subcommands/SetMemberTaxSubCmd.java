@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
@@ -25,7 +27,7 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
     public SetMemberTaxSubCmd() {
         super("setmembertax");
         setLandPermission();
-        setUsage("/hs setmembertax [tax amount]");
+        setUsages(List.of("/hs setmembertax [tax amount]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

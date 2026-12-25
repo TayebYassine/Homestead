@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.operator;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandBuilder;
 import me.tayebyassine.homestead.commands.operator.subcommands.*;
 import me.tayebyassine.homestead.util.java.StringSimilarity;
@@ -17,7 +19,7 @@ public final class HomesteadAdminCommand extends CommandBuilder {
         super("homesteadadmin", "hsadmin");
 
         setPermission("homestead.commands.homesteadadmin");
-        setUsage("/hsadmin [sub-command]");
+        setUsages(List.of("/hsadmin [sub-command]"));
 
         registerSubCommand(new ExportSubCmd());
         registerSubCommand(new PluginSubCmd());

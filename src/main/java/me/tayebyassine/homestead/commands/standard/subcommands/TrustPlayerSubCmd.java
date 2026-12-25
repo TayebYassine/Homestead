@@ -36,7 +36,7 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
     public TrustPlayerSubCmd() {
         super("trust");
         setLandPermission("homestead.actions.lands.players.trust");
-        setUsage("/hs trust [player]");
+        setUsages(List.of("/hs trust [player]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

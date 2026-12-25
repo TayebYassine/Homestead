@@ -2,13 +2,11 @@ package me.tayebyassine.homestead.managers;
 
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.listeners.player.PlayerLandEnterAndExitListener;
+import me.tayebyassine.homestead.database.models.Group;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.database.models.Member.LinkageType;
 import me.tayebyassine.homestead.database.models.SubsetArea;
-import me.tayebyassine.homestead.resources.ResourceType;
-import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.FlagsFile;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -57,41 +55,13 @@ public final class MemberManager {
     public static Member addMember(@NotNull OfflinePlayer player, @NotNull LinkageType type, long linkageId) {
         Member member = new Member(player, type, linkageId);
 
-        switch (type) {
-            case LAND -> {
-                InviteManager.deleteInvitesOfPlayer(linkageId, player);
-
-                if (getFlagsConfig().allowFlagsOnPlayerTrust()) {
-                    member.setPlayerFlags(getFlagsConfig().getAllAllowedPlayerFlagsExcludeDisabledOnes());
-                } else {
-                    Land land = LandManager.findLand(linkageId);
-
-                    if (land != null) member.setPlayerFlags(land.getPlayerFlags());
-                }
-            }
-            case SUBSET_AREA -> {
-                if (getFlagsConfig().allowFlagsOnPlayerTrust()) {
-                    member.setPlayerFlags(getFlagsConfig().getAllAllowedPlayerFlagsExcludeDisabledOnes());
-                } else {
-                    SubsetArea subsetArea = SubsetAreaManager.findSubsetArea(linkageId);
-
-                    if (subsetArea != null) member.setPlayerFlags(subsetArea.getPlayerFlags());
-                }
-            }
+        if (type == LinkageType.LAND) {
+            InviteManager.deleteInvitesOfPlayer(linkageId, player);
         }
 
         Homestead.MEMBER_CACHE.putOrUpdate(member);
 
         return member;
-    }
-
-    /**
-     * Returns the flags configuration file.
-     *
-     * @return Flags configuration file.
-     */
-    private static FlagsFile getFlagsConfig() {
-        return Resources.get(ResourceType.Flags);
     }
 
     /**
@@ -656,7 +626,11 @@ public final class MemberManager {
     public static boolean setPlayerFlags(long landId, @NotNull OfflinePlayer player, long flags) {
         Member member = getMemberOfLand(landId, player);
         if (member == null) return false;
-        member.setPlayerFlags(flags);
+
+        Group group = member.getGroup();
+        if (group == null) return false;
+
+        group.setPlayerFlags(flags);
         return true;
     }
 
@@ -683,7 +657,11 @@ public final class MemberManager {
     public static boolean setControlFlags(long landId, @NotNull OfflinePlayer player, long flags) {
         Member member = getMemberOfLand(landId, player);
         if (member == null) return false;
-        member.setControlFlags(flags);
+
+        Group group = member.getGroup();
+        if (group == null) return false;
+
+        group.setControlFlags(flags);
         return true;
     }
 
@@ -709,7 +687,10 @@ public final class MemberManager {
      */
     public static boolean hasPlayerFlag(long landId, @NotNull OfflinePlayer player, long flag) {
         Member member = getMemberOfLand(landId, player);
-        return member != null && (member.getPlayerFlags() & flag) != 0;
+        if (member == null) return false;
+
+        Group group = member.getGroup();
+        return group != null && (group.getPlayerFlags() & flag) != 0;
     }
 
     /**
@@ -734,7 +715,10 @@ public final class MemberManager {
      */
     public static boolean hasControlFlag(long landId, @NotNull OfflinePlayer player, long flag) {
         Member member = getMemberOfLand(landId, player);
-        return member != null && (member.getControlFlags() & flag) != 0;
+        if (member == null) return false;
+
+        Group group = member.getGroup();
+        return group != null && (group.getControlFlags() & flag) != 0;
     }
 
 

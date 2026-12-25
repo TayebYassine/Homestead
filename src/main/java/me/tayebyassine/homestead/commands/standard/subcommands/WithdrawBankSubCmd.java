@@ -31,7 +31,7 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
     public WithdrawBankSubCmd() {
         super("withdraw");
         setLandPermission("homestead.actions.lands.withdraw_bank");
-        setUsage("/hs withdraw [amount/all]");
+        setUsages(List.of("/hs withdraw [amount/all]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

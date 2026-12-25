@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.operator.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.database.Database;
@@ -16,7 +18,7 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
     public ProtectionModeSubCmd() {
         super("protectionmode");
         setAdminPermission();
-        setUsage("/hsadmin protectionmode [true|false]");
+        setUsages(List.of("/hsadmin protectionmode [true|false]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER, CommandSenderType.CONSOLE);
     }
 
@@ -33,7 +35,7 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
         Boolean target = parse(args[0]);
 
         if (target == null) {
-            Messages.send(sender, "commands.op_protectionmode.0", getUsage());
+            Messages.send(sender, "commands.op_protectionmode.0", getUsages());
             return true;
         }
 

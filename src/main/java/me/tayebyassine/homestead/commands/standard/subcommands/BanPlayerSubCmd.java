@@ -37,7 +37,7 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
     public BanPlayerSubCmd() {
         super("ban");
         setLandPermission("homestead.actions.lands.players.ban");
-        setUsage("/hs ban [player] (reason)");
+        setUsages(List.of("/hs ban [player] (reason)"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

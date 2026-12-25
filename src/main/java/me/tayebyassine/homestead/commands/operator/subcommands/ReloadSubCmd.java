@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.operator.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
@@ -19,7 +21,7 @@ public final class ReloadSubCmd extends SubCommandBuilder {
     public ReloadSubCmd() {
         super("reload");
         setAdminPermission();
-        setUsage("/hsadmin reload");
+        setUsages(List.of("/hsadmin reload"));
         setAllowedCommandSenders(CommandSenderType.PLAYER, CommandSenderType.CONSOLE);
     }
 

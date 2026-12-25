@@ -133,11 +133,13 @@ class MenuAccessTest {
         land = new Land(10, "a", owner.getUniqueId(), 1);
         land.setRent(new SeRent());
         Homestead.LAND_CACHE.putOrUpdate(land);
-        row = new Member(11, member.getUniqueId(), Member.LinkageType.LAND, 10, 0, ALL, 0, 1);
+        Group group = new Group(10, "members", 0, 0, ALL);
+        Homestead.GROUP_CACHE.putOrUpdate(group);
+        row = new Member(11, member.getUniqueId(), Member.LinkageType.LAND, 10, group.getUniqueId(), 0, 1);
         Homestead.MEMBER_CACHE.putOrUpdate(row);
         subsetArea = new SubsetArea(12, 10, "s", WORLD, Mockito.mock(SeBlock.class), Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(subsetArea);
-        areaRow = new Member(13, member.getUniqueId(), Member.LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1);
+        areaRow = new Member(13, member.getUniqueId(), Member.LinkageType.SUBSET_AREA, 12, -1L, 0, 1);
         Homestead.MEMBER_CACHE.putOrUpdate(areaRow);
         TargetLandSession.SESSIONS.clear();
         PlayerInputSession.SESSIONS.clear();
@@ -207,8 +209,8 @@ class MenuAccessTest {
             if (!present) {
                 Homestead.MEMBER_CACHE.clear();
                 // Trusted again: a new row of the same player.
-                Homestead.MEMBER_CACHE.putOrUpdate(new Member(21, member.getUniqueId(), Member.LinkageType.LAND, 10, 0, 0, 0, 1));
-                Homestead.MEMBER_CACHE.putOrUpdate(new Member(23, member.getUniqueId(), Member.LinkageType.SUBSET_AREA, 12, 0, 0, 0, 1));
+                Homestead.MEMBER_CACHE.putOrUpdate(new Member(21, member.getUniqueId(), Member.LinkageType.LAND, 10, -1L, 0, 1));
+                Homestead.MEMBER_CACHE.putOrUpdate(new Member(23, member.getUniqueId(), Member.LinkageType.SUBSET_AREA, 12, -1L, 0, 1));
             }
             menus.forEach((name, menu) -> {
                 InventoryManager.unregister(owner);
@@ -358,7 +360,7 @@ class MenuAccessTest {
     @Test
     void invitesNeedTheTrustFlag() {
         for (boolean allowed : new boolean[]{false, true}) {
-            row.setControlFlags(allowed ? ALL : 0);
+            row.getGroup().setControlFlags(allowed ? ALL : 0);
             Invite invite = new Invite(40, 10, new UUID(1, 1), 1);
             Homestead.INVITE_CACHE.putOrUpdate(invite);
             new InvitedPlayersMenu(member, land);
@@ -379,7 +381,7 @@ class MenuAccessTest {
         MockedStatic<LogManager> logs = fake(LogManager.class);
         logs.when(() -> LogManager.getLogs(land)).thenReturn(List.of(log));
         for (boolean allowed : new boolean[]{false, true}) {
-            row.setControlFlags(allowed ? ALL : 0);
+            row.getGroup().setControlFlags(allowed ? ALL : 0);
             new LandLogsMenu(member, land);
             click(member, 39, ClickType.LEFT);
             logs.verify(() -> LogManager.markAllAsRead(land), Mockito.times(allowed ? 1 : 0));
@@ -391,7 +393,9 @@ class MenuAccessTest {
         Land second = new Land(20, "b", owner.getUniqueId(), 1);
         second.setRent(new SeRent());
         Homestead.LAND_CACHE.putOrUpdate(second);
-        Member otherRow = new Member(51, member.getUniqueId(), Member.LinkageType.LAND, 20, 0, ALL, 0, 1);
+        Group otherGroup = new Group(20, "other", 0, 0, ALL);
+        Homestead.GROUP_CACHE.putOrUpdate(otherGroup);
+        Member otherRow = new Member(51, member.getUniqueId(), Member.LinkageType.LAND, 20, otherGroup.getUniqueId(), 0, 1);
         for (ClickType type : List.of(ClickType.LEFT, ClickType.SHIFT_LEFT)) {
             for (boolean keeps : new boolean[]{false, true}) {
                 Homestead.MEMBER_CACHE.putOrUpdate(row);

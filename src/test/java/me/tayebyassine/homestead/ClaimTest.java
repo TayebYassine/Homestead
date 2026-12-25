@@ -234,7 +234,7 @@ class ClaimTest extends LandFixture {
     void friendsClaimWithTheirFlag() {
         assertEquals(0, select(friend, block(9), block(9)));
         assertEquals(0, radius(friend, 9, 1));
-        Homestead.MEMBER_CACHE.get(10002L).setControlFlags(ControlFlag.CLAIM_CHUNKS.getBitmask());
+        group(Homestead.MEMBER_CACHE.get(10002L), 0, ControlFlag.CLAIM_CHUNKS.getBitmask());
         assertEquals(1, select(friend, block(9), block(9)));
         assertEquals(1, radius(friend, 10, 1));
         assertEquals(10, ChunkManager.findChunk(WORLD, 9, 0).getLandId());

@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead;
 
+import com.j256.ormlite.logger.LogBackendType;
+import com.j256.ormlite.logger.LoggerFactory;
 import me.lucko.commodore.Commodore;
 import me.lucko.commodore.CommodoreProvider;
 import me.tayebyassine.homestead.api.events.APIEvent;
@@ -210,6 +212,8 @@ public class Homestead extends JavaPlugin {
 
         Homestead.IS_FOLIA = checkSoftwareIfFolia();
         Homestead.IS_PAPER = checkSoftwareIfPaper();
+
+        LoggerFactory.setLogBackendFactory(LogBackendType.NULL);
 
         new Logger();
 

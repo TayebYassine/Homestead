@@ -24,7 +24,7 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
     public AcceptInviteSubCmd() {
         super("accept");
         setLandPermission();
-        setUsage("/hs accept [land]");
+        setUsages(List.of("/hs accept [land]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

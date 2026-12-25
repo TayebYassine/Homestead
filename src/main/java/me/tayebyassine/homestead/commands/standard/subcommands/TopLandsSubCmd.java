@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.land.TopLandsMenu;
@@ -15,7 +17,7 @@ public final class TopLandsSubCmd extends SubCommandBuilder {
     public TopLandsSubCmd() {
         super("top");
         setLandPermission();
-        setUsage("/hs top");
+        setUsages(List.of("/hs top"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

@@ -24,7 +24,7 @@ public final class TransferOwnershipSubCmd extends SubCommandBuilder {
     public TransferOwnershipSubCmd() {
         super("transfer");
         setAdminPermission();
-        setUsage("/hsadmin transfer [land] [new-owner]");
+        setUsages(List.of("/hsadmin transfer [land] [new-owner]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -37,7 +37,7 @@ public final class TransferOwnershipSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 2) {
-            Messages.send(player, "commands.op_transfer.0", getUsage());
+            Messages.send(player, "commands.op_transfer.0", getUsages());
             return true;
         }
 

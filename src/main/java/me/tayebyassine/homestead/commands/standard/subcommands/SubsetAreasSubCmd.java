@@ -16,6 +16,7 @@ import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.SubsetAreaManager;
+import me.tayebyassine.homestead.database.models.Group;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.database.models.SubsetArea;
@@ -50,7 +51,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
     public SubsetAreasSubCmd() {
         super("subset_areas");
         setLandPermission();
-        setUsage("/hs subsetareas [create|conf] [args]");
+        setUsages(List.of("/hs subsetareas [create|conf] [args]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -83,7 +84,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             case "tool" -> executeTool(player);
             case "conf" -> executeConfig(player, land, args);
             default -> {
-                Messages.send(player, "commands.subsetareas.1", getUsage());
+                Messages.send(player, "commands.subsetareas.1", getUsages());
                 yield true;
             }
         };
@@ -526,13 +527,20 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        long flags = member.getPlayerFlags();
+        Group group = member.getGroup();
+
+        if (group == null) {
+            Messages.send(player, "commands.subsetareas.24");
+            return true;
+        }
+
+        long flags = group.getPlayerFlags();
         long flag = PlayerFlag.parse(flagInput);
 
         boolean denyState = resolveDenyState(FlagCalculator.isFlagSet(flags, flag),
                 args.length > 6 ? args[6] : null);
 
-        member.setPlayerFlags(denyState ? FlagCalculator.removeFlag(flags, flag)
+        group.setPlayerFlags(denyState ? FlagCalculator.removeFlag(flags, flag)
                 : FlagCalculator.addFlag(flags, flag));
 
         Messages.send(player, "commands.subsetareas.18", flagInput, Formatter.getFlagState(!denyState),

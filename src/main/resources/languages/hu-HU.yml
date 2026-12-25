@@ -212,6 +212,26 @@ commands:
     0: '{__prefix__} &cCsak olyan régióban repülhetsz, ahol megbízható vagy vagy a tulajdonos vagy.'
     1: '{__prefix__} &7A repülési mód &aengedélyezve&7 lett.'
     2: '{__prefix__} &7A repülési mód &cletiltva&7 lett.'
+  groups:
+    0: '{__prefix__} &7Nincs kiválasztott régiód. Használd: &e/hs set [régió]'
+    1: '{__prefix__} &cCsak a régió tulajdonosa kezelheti a csoportokat.'
+    2: '{__prefix__} &7Nincs elegendő argumentum, használat: &e{0}'
+    3: '{__prefix__} &cÉrvénytelen csoportnév.'
+    4: '{__prefix__} &cEz a csoportnév már használatban van.'
+    5: '{__prefix__} &7A &2{0}&7 csoport létrejött.'
+    6: '{__prefix__} &cNem található csoport ''&2{0}&c'' néven.'
+    7: '{__prefix__} &7A &2{0}&7 csoport törölve.'
+    8: '{__prefix__} &7Érvénytelen flag megadva.'
+    9: '{__prefix__} &6{0} &7-> {1} &7(&9Csoport: &3{2}&7)'
+    10: '{__prefix__} &cEz a csoport már a legmagasabb rangú.'
+    11: '{__prefix__} &cEz a csoport már a legalacsonyabb rangú.'
+    12: '{__prefix__} &7A &2{0}&7 csoport prioritása frissítve.'
+    13: '{__prefix__} &cÉrvénytelen játékosnév ''&3{0}&c'', talán elírás vagy jelenleg offline?'
+    14: '{__prefix__} &7Ez a játékos nem tagja a régiónak.'
+    15: '{__prefix__} &7Ez a játékos nem tagja ennek a csoportnak.'
+    16: '{__prefix__} &7A &3{0} &7játékos hozzárendelve a &2{1}&7 csoporthoz.'
+    17: '{__prefix__} &7A &3{0} &7játékos eltávolítva a &2{1}&7 csoportból.'
+    18: '{__prefix__} &7Ez a flag jelenleg le van tiltva.'
   help:
     0: '{__prefix__} &7A súgó parancs jelenleg nem elérhető.'
     header: '&7&m-------------- &r&8[&3{0}&7/&c{1}&8] &r&7&m--------------'
@@ -561,6 +581,7 @@ command-descriptions:
   hs_deny: Régió által küldött meghívás elutasítása.
   hs_deposit: Pénz átutalása a pénztárcádból egy régió bankszámlájára.
   hs_flags: Flag állapotának frissítése.
+  hs_groups: Régió csoportjainak kezelése.
   hs_fly: Repülési mód munkamenet be-/kikapcsolása. Bekapcsolva csak a régió határain belül repülhetsz.
   hs_help: Parancsok listájának megtekintése.
   hs_home: Teleportálás a kiválasztott régió spawnjára, gyorsabb mint a /hs visit.

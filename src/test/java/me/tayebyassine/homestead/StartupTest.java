@@ -888,10 +888,10 @@ class StartupTest {
     void peopleWhoseNameIsNotKnownAreKept() throws Exception {
         reconnect();
         UUID id = new UUID(6, 6);
-        Homestead.MEMBER_CACHE.putOrUpdate(new Member(1, id, Member.LinkageType.LAND, 1000, 0, 0, 1, 1));
+        Homestead.MEMBER_CACHE.putOrUpdate(new Member(1, id, Member.LinkageType.LAND, 1000, -1L, 1, 1));
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(40, 1000, "a", new UUID(3, 3),
                 new SeBlock(WORLD, 0, 0, 0), new SeBlock(WORLD, 5, 9, 5), 0, null, 1));
-        Homestead.MEMBER_CACHE.putOrUpdate(new Member(2, id, Member.LinkageType.SUBSET_AREA, 40, 0, 0, 1, 1));
+        Homestead.MEMBER_CACHE.putOrUpdate(new Member(2, id, Member.LinkageType.SUBSET_AREA, 40, -1L, 1, 1));
         Homestead.BAN_CACHE.putOrUpdate(new Ban(3, 1000, id, "", 1));
         Homestead.INVITE_CACHE.putOrUpdate(new Invite(4, 1000, id, 1));
         Homestead.RATE_CACHE.putOrUpdate(new Rate(5, 1000, id, 3, 1));

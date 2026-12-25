@@ -24,7 +24,7 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
     public DenyInviteSubCmd() {
         super("deny");
         setLandPermission();
-        setUsage("/hs deny [land]");
+        setUsages(List.of("/hs deny [land]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

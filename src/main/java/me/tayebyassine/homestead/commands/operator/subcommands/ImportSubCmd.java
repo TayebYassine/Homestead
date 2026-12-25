@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.operator.subcommands;
 
+import java.util.List;
+
 import biz.princeps.landlord.api.ILandLord;
 import biz.princeps.landlord.api.IOwnedLand;
 import com.cjburkey.claimchunk.ClaimChunk;
@@ -42,7 +44,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
     public ImportSubCmd() {
         super("import");
         setAdminPermission();
-        setUsage("/hsadmin import [plugin]");
+        setUsages(List.of("/hsadmin import [plugin]"));
         setAllowedCommandSenders(CommandSenderType.CONSOLE);
     }
 
@@ -54,7 +56,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Logger.error("Insufficient arguments, usage: ", getUsage());
+            Logger.error("Insufficient arguments, usage: ", String.join(", ", getUsages()));
             return true;
         }
 
@@ -302,10 +304,9 @@ public final class ImportSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 
-    /* Adds the member with land flags. */
+    /* Adds the member to the land. */
     private void addMemberWithLandFlags(OfflinePlayer player, me.tayebyassine.homestead.database.models.Land land) {
         MemberManager.addMemberToLand(player, land);
-        MemberManager.getMemberOfLand(land, player).setPlayerFlags(land.getPlayerFlags());
     }
 
     /* Logs one imported land. */

@@ -25,7 +25,7 @@ public final class MergeLandSubCmd extends SubCommandBuilder {
     public MergeLandSubCmd() {
         super("merge");
         setLandPermission("homestead.actions.lands.merge");
-        setUsage("/hs merge [land]");
+        setUsages(List.of("/hs merge [land]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

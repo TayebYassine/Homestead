@@ -32,7 +32,7 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
     public VisitLandSubCmd() {
         super("visit");
         setLandPermission("homestead.actions.lands.teleport");
-        setUsage("/hs visit [land/playername] (index)");
+        setUsages(List.of("/hs visit [land/playername] (index)"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

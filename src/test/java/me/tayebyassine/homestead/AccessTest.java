@@ -63,7 +63,9 @@ class AccessTest {
     }
 
     private Member member(Player player, long landId, long controlFlags) {
-        Member member = new Member(Homestead.getSnowflake().nextId(), player.getUniqueId(), LinkageType.LAND, landId, 0, controlFlags, 0, 1);
+        Group group = new Group(landId, "g" + player.getName(), 0, 0, controlFlags);
+        Homestead.GROUP_CACHE.putOrUpdate(group);
+        Member member = new Member(Homestead.getSnowflake().nextId(), player.getUniqueId(), LinkageType.LAND, landId, group.getUniqueId(), 0, 1);
         Homestead.MEMBER_CACHE.putOrUpdate(member);
         return member;
     }
@@ -160,7 +162,9 @@ class AccessTest {
         land.setRent(new SeRent(renter.getUniqueId(), 1, 1, Long.MAX_VALUE, 0, 0));
         assertTrue(PlayerUtility.hasPermissionFlag(land, renter, flag, false));
         land.setRent(new SeRent());
-        Homestead.MEMBER_CACHE.putOrUpdate(new Member(13, renter.getUniqueId(), LinkageType.SUBSET_AREA, 12, flag.getBitmask(), 0, 0, 1));
+        Group group = new Group(12, "renter", 0, flag.getBitmask(), 0);
+        Homestead.GROUP_CACHE.putOrUpdate(group);
+        Homestead.MEMBER_CACHE.putOrUpdate(new Member(13, renter.getUniqueId(), LinkageType.SUBSET_AREA, 12, group.getUniqueId(), 0, 1));
         assertTrue(PlayerUtility.hasPermissionFlag(land, area, renter, flag, false));
         assertFalse(PlayerUtility.hasPermissionFlag(land, renter, flag, false));
         assertFalse(PlayerUtility.belongsToLand(land, renter));
@@ -374,7 +378,7 @@ class AccessTest {
     void removedObjectsStayRemoved() {
         Member member = member(p("former"), 10, 0);
         Homestead.MEMBER_CACHE.remove(member.getUniqueId());
-        member.setControlFlags(~0L);
+        member.getGroup().setControlFlags(~0L);
         assertFalse(Homestead.MEMBER_CACHE.containsKey(member.getUniqueId()));
         Homestead.LAND_CACHE.remove(10L);
         land.setName("back");

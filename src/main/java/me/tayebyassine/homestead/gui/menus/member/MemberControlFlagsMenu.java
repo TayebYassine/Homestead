@@ -8,6 +8,7 @@ import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.LandManager;
+import me.tayebyassine.homestead.database.models.Group;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.resources.ResourceType;
@@ -32,9 +33,11 @@ public final class MemberControlFlagsMenu {
     /* Creates the member control flags menu. */
     public MemberControlFlagsMenu(Player player, Land land, Member member) {
         List<ItemStack> items = new ArrayList<>();
+        Group group = member.getGroup();
+        long flags = group == null ? 0L : group.getControlFlags();
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(ControlFlag.getFlags())) {
-            boolean value = FlagCalculator.isFlagSet(member.getControlFlags(), ControlFlag.parse(flagString));
+            boolean value = FlagCalculator.isFlagSet(flags, ControlFlag.parse(flagString));
             items.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
         }
 
@@ -87,13 +90,17 @@ public final class MemberControlFlagsMenu {
 
         if (!context.event().isLeftClick()) return;
 
-        long flags = member.getControlFlags();
+        Group group = member.getGroup();
+
+        if (group == null) return;
+
+        long flags = group.getControlFlags();
         long flag = ControlFlag.parse(flagString);
         boolean isSet = FlagCalculator.isFlagSet(flags, flag);
 
         Cooldown.startCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE);
 
-        member.setControlFlags(isSet
+        group.setControlFlags(isSet
                 ? FlagCalculator.removeFlag(flags, flag)
                 : FlagCalculator.addFlag(flags, flag));
 

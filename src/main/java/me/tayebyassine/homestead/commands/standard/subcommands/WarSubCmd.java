@@ -37,7 +37,7 @@ public final class WarSubCmd extends SubCommandBuilder {
     public WarSubCmd() {
         super("war");
         setLandPermission("homestead.actions.lands.war");
-        setUsage("/hs war [action] (params)");
+        setUsages(List.of("/hs war [action] (params)"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -55,7 +55,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.war.2", getUsage());
+            Messages.send(player, "commands.war.2", getUsages());
             return true;
         }
 

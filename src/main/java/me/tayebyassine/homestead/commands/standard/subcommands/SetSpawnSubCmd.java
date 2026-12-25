@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.land.LandLocationUpdateEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
@@ -26,7 +28,7 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
     public SetSpawnSubCmd() {
         super("setspawn");
         setLandPermission("homestead.actions.lands.update.spawn");
-        setUsage("/hs setspawn");
+        setUsages(List.of("/hs setspawn"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

@@ -24,7 +24,7 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
     public SetTimeSubCmd() {
         super("settime");
         setLandPermission("homestead.actions.lands.update.time");
-        setUsage("/hs settime [time]");
+        setUsages(List.of("/hs settime [time]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

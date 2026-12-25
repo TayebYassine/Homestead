@@ -26,7 +26,7 @@ public final class DeleteLandSubCmd extends SubCommandBuilder {
     public DeleteLandSubCmd() {
         super("delete");
         setLandPermission("homestead.actions.lands.delete");
-        setUsage("/hs delete [confirm]");
+        setUsages(List.of("/hs delete [confirm]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

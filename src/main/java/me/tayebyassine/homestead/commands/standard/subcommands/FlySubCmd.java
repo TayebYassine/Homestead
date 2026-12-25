@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.ChunkManager;
@@ -21,7 +23,7 @@ public final class FlySubCmd extends SubCommandBuilder {
     public FlySubCmd() {
         super("fly");
         setLandPermission("homestead.actions.lands.fly");
-        setUsage("/hs fly");
+        setUsages(List.of("/hs fly"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

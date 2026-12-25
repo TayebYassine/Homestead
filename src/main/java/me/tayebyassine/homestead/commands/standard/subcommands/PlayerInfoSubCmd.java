@@ -22,7 +22,7 @@ public final class PlayerInfoSubCmd extends SubCommandBuilder {
     public PlayerInfoSubCmd() {
         super("player");
         setLandPermission();
-        setUsage("/hs player [player]");
+        setUsages(List.of("/hs player [player]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

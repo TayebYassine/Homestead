@@ -51,7 +51,7 @@ public final class ClaimCommand extends CommandBuilder {
                 "homestead.actions.lands.create",
                 "homestead.actions.lands.chunks.claim"
         ));
-        setUsage("/claim radius [radius]");
+        setUsages(List.of("/claim radius [radius]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

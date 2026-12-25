@@ -22,8 +22,6 @@ public final class Member {
     private volatile long landId = -1L;
     private long subsetAreaId = -1L;
     private long groupId = -1L;
-    private long playerFlags = 0L;
-    private long controlFlags = 0L;
     private long joinedAt;
     private long taxesAt;
 
@@ -107,24 +105,6 @@ public final class Member {
         this.groupId = groupId;
         this.taxesAt = taxesAt;
         this.joinedAt = joinedAt;
-    }
-
-    /**
-     * Creates a member from stored data without a group.
-     *
-     * @param id ID of the member.
-     * @param playerId UUID of the player.
-     * @param type Kind of membership link.
-     * @param linkageId ID of the linked land or subset-area.
-     * @param playerFlags Player flag bitmask.
-     * @param controlFlags Control flag bitmask.
-     * @param taxesAt Tax timestamp in epoch milliseconds.
-     * @param joinedAt Join timestamp in epoch milliseconds.
-     */
-    public Member(long id, @NotNull UUID playerId, @NotNull LinkageType type, long linkageId, long playerFlags, long controlFlags, long taxesAt, long joinedAt) {
-        this(id, playerId, type, linkageId, -1L, taxesAt, joinedAt);
-        this.playerFlags = playerFlags;
-        this.controlFlags = controlFlags;
     }
 
     /**
@@ -318,58 +298,6 @@ public final class Member {
         Group group = getGroup();
 
         return group == null ? "?" : group.getName();
-    }
-
-    /**
-     * Returns the player flags of the group of the member.
-     *
-     * @return Player flags of the group of the member.
-     */
-    public long getPlayerFlags() {
-        Group group = getGroup();
-
-        return group == null ? playerFlags : group.getPlayerFlags();
-    }
-
-    /**
-     * Sets the player flags of the group of the member. Nothing changes without a group.
-     *
-     * @param playerFlags Player flag bitmask.
-     */
-    public void setPlayerFlags(long playerFlags) {
-        this.playerFlags = playerFlags;
-
-        Group group = getGroup();
-
-        if (group != null) {
-            group.setPlayerFlags(playerFlags);
-        }
-    }
-
-    /**
-     * Returns the control flags of the group of the member.
-     *
-     * @return Control flags of the group of the member.
-     */
-    public long getControlFlags() {
-        Group group = getGroup();
-
-        return group == null ? controlFlags : group.getControlFlags();
-    }
-
-    /**
-     * Sets the control flags of the group of the member. Nothing changes without a group.
-     *
-     * @param controlFlags Control flag bitmask.
-     */
-    public void setControlFlags(long controlFlags) {
-        this.controlFlags = controlFlags;
-
-        Group group = getGroup();
-
-        if (group != null) {
-            group.setControlFlags(controlFlags);
-        }
     }
 
     /**

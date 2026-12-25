@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.database.models.Land;
@@ -21,7 +23,7 @@ public final class AutoSubCmd extends SubCommandBuilder {
                 "homestead.actions.lands.create",
                 "homestead.actions.lands.chunks.claim"
         );
-        setUsage("/hs auto");
+        setUsages(List.of("/hs auto"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

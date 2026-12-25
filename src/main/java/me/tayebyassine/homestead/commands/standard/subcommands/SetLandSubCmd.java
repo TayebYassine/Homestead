@@ -23,7 +23,7 @@ public final class SetLandSubCmd extends SubCommandBuilder {
     public SetLandSubCmd() {
         super("set");
         setLandPermission();
-        setUsage("/hs set [land]");
+        setUsages(List.of("/hs set [land]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

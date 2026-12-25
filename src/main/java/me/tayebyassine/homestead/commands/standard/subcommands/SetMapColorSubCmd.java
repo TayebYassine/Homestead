@@ -28,7 +28,7 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
     public SetMapColorSubCmd() {
         super("setmapcolor");
         setLandPermission("homestead.actions.lands.update.map_color");
-        setUsage("/hs setmapcolor [color]");
+        setUsages(List.of("/hs setmapcolor [color]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

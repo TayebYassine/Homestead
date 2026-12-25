@@ -12,6 +12,8 @@ import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 /**
  * Sub-command ({@code /hs home}) that teleports the player to the current land's spawn point.
  */
@@ -21,7 +23,7 @@ public final class HomeSubCmd extends SubCommandBuilder {
     public HomeSubCmd() {
         super("home");
         setLandPermission("homestead.actions.lands.teleport");
-        setUsage("/hs home");
+        setUsages(List.of("/hs home"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

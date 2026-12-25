@@ -134,7 +134,7 @@ class EntryTest extends LandFixture {
 
     @Test
     void otherLandsAreNotForgotten() {
-        member(friend, 12).setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
+        group(member(friend, 12), PlayerFlag.PASSTHROUGH.getBitmask(), 0);
         assertTrue(step(friend, NEIGHBOUR));
         ClaimFlySession.newSession(friend);
         MemberManager.removeMemberFromLand(friend, 10);
@@ -411,15 +411,15 @@ class EntryTest extends LandFixture {
     void everyEndOfAMembershipIsJudgedAgain() {
         land.setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
         judgedAgain(() -> MemberManager.removeMember(member(stranger, 10).getUniqueId()));
-        member(stranger, 10).setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
+        group(member(stranger, 10), PlayerFlag.PASSTHROUGH.getBitmask(), 0);
         judgedAgain(() -> MemberManager.removeAllMembersOfLand(10));
-        member(stranger, 10).setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
+        group(member(stranger, 10), PlayerFlag.PASSTHROUGH.getBitmask(), 0);
         judgedAgain(() -> MemberManager.removeAllMembersOfPlayer(stranger));
         SubsetArea area = new SubsetArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(area);
         judgedAgain(() -> {
             Homestead.MEMBER_CACHE.putOrUpdate(new Member(77, stranger.getUniqueId(),
-                    Member.LinkageType.SUBSET_AREA, 50, 0, 0, 0, 1));
+                    Member.LinkageType.SUBSET_AREA, 50, -1L, 0, 1));
             MemberManager.removeAllMembersOfSubsetArea(50);
         });
         judgedAgain(() -> BanManager.banPlayer(10, stranger, "reason"));

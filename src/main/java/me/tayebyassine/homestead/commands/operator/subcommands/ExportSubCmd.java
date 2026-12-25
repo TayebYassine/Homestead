@@ -22,7 +22,7 @@ public final class ExportSubCmd extends SubCommandBuilder {
     public ExportSubCmd() {
         super("export");
         setAdminPermission();
-        setUsage("/hsadmin export [provider]");
+        setUsages(List.of("/hsadmin export [provider]"));
         setAllowedCommandSenders(CommandSenderType.CONSOLE);
     }
 
@@ -30,7 +30,7 @@ public final class ExportSubCmd extends SubCommandBuilder {
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         if (args.length < 1) {
-            Logger.error("Insufficient arguments, usage: ", getUsage());
+            Logger.error("Insufficient arguments, usage: ", String.join(", ", getUsages()));
             return true;
         }
 

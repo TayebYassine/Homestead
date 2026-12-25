@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandBuilder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.standard.subcommands.*;
@@ -19,7 +21,7 @@ public final class LandCommand extends CommandBuilder {
     public LandCommand() {
         super("land", "rg", "hs", "homestead");
         setPermission("homestead.commands.land");
-        setUsage("/land [sub-command]");
+        setUsages(List.of("/land [sub-command]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
 
         registerSubCommand(new CreateLandSubCmd());
@@ -71,6 +73,7 @@ public final class LandCommand extends CommandBuilder {
         registerSubCommand(new SetMapIconSubCmd());
         registerSubCommand(new SetMemberTaxSubCmd());
         registerSubCommand(new SetSpawnSubCmd());
+        registerSubCommand(new GroupsSubCmd());
     }
 
     /* Runs the default command logic. */

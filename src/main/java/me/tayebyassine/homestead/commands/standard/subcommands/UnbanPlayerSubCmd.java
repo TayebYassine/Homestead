@@ -28,7 +28,7 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
     public UnbanPlayerSubCmd() {
         super("unban");
         setLandPermission("homestead.actions.lands.players.unban");
-        setUsage("/hs unban [player]");
+        setUsages(List.of("/hs unban [player]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

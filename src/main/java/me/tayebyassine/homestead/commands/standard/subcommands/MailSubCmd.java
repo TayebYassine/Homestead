@@ -27,7 +27,7 @@ public final class MailSubCmd extends SubCommandBuilder {
     public MailSubCmd() {
         super("mail");
         setLandPermission("homestead.actions.lands.mail");
-        setUsage("/hs mail [land] [message]");
+        setUsages(List.of("/hs mail [land] [message]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -40,7 +40,7 @@ public final class MailSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 2) {
-            Messages.send(player, "commands.mail.0", getUsage());
+            Messages.send(player, "commands.mail.0", getUsages());
             return true;
         }
 

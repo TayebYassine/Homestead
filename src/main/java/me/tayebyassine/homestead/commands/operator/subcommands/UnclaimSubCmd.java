@@ -28,7 +28,7 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
     public UnclaimSubCmd() {
         super("unclaim");
         setAdminPermission();
-        setUsage("/hsadmin unclaim [land] [location] [radius]");
+        setUsages(List.of("/hsadmin unclaim [land] [location] [radius]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
@@ -41,7 +41,7 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 2) {
-            Messages.send(player, "commands.op_unclaim.0", getUsage());
+            Messages.send(player, "commands.op_unclaim.0", getUsages());
             return true;
         }
 
@@ -72,7 +72,7 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
             }
         } else {
             if (args.length < 3) {
-                Messages.send(player, "commands.op_unclaim.0", getUsage());
+                Messages.send(player, "commands.op_unclaim.0", getUsages());
                 return true;
             }
 

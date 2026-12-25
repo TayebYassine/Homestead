@@ -8,6 +8,7 @@ import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.LandManager;
+import me.tayebyassine.homestead.database.models.Group;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.util.java.Formatter;
@@ -29,7 +30,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
     public OverrideFlagSubCmd() {
         super("overrideflag");
         setAdminPermission();
-        setUsage("/hsadmin overrideflag [global/world/member] {member} [flag] (allow/deny)");
+        setUsages(List.of("/hsadmin overrideflag [global/world/member] {member} [flag] (allow/deny)"));
         setAllowedCommandSenders(CommandSenderType.PLAYER, CommandSenderType.CONSOLE);
     }
 
@@ -37,7 +38,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         if (args.length < 1) {
-            Messages.send(sender, "commands.op_overrideflag.0", getUsage());
+            Messages.send(sender, "commands.op_overrideflag.0", getUsages());
             return true;
         }
 
@@ -45,7 +46,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
             case "member" -> handleMemberFlags(sender, args);
             case "global" -> handleGlobalFlags(sender, args);
             case "world" -> handleWorldFlags(sender, args);
-            default -> Messages.send(sender, "commands.op_overrideflag.0", getUsage());
+            default -> Messages.send(sender, "commands.op_overrideflag.0", getUsages());
         }
 
         return true;
@@ -54,7 +55,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
     /* Handles the member flags action. */
     private void handleMemberFlags(CommandSender sender, String[] args) {
         if (args.length < 3) {
-            Messages.send(sender, "commands.op_overrideflag.0", getUsage());
+            Messages.send(sender, "commands.op_overrideflag.0", getUsages());
             return;
         }
 
@@ -80,10 +81,16 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
                 continue;
             }
 
-            long flags = member.getPlayerFlags();
+            Group group = member.getGroup();
+
+            if (group == null) {
+                continue;
+            }
+
+            long flags = group.getPlayerFlags();
             boolean targetState = resolveTargetState(FlagCalculator.isFlagSet(flags, flag), stateInput);
 
-            member.setPlayerFlags(targetState
+            group.setPlayerFlags(targetState
                     ? FlagCalculator.addFlag(flags, flag)
                     : FlagCalculator.removeFlag(flags, flag));
 
@@ -97,7 +104,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
     /* Handles the global flags action. */
     private void handleGlobalFlags(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            Messages.send(sender, "commands.op_overrideflag.0", getUsage());
+            Messages.send(sender, "commands.op_overrideflag.0", getUsages());
             return;
         }
 
@@ -126,7 +133,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
     /* Handles the world flags action. */
     private void handleWorldFlags(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            Messages.send(sender, "commands.op_overrideflag.0", getUsage());
+            Messages.send(sender, "commands.op_overrideflag.0", getUsages());
             return;
         }
 

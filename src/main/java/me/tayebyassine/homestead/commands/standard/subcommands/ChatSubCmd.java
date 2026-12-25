@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.communication.LandChatEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
@@ -25,7 +27,7 @@ public final class ChatSubCmd extends SubCommandBuilder {
     public ChatSubCmd() {
         super("chat");
         setLandPermission("homestead.actions.lands.chat");
-        setUsage("/hs chat [message]");
+        setUsages(List.of("/hs chat [message]"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

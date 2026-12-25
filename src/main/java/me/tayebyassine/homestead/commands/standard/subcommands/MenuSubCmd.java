@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.land.AllLandsMenu;
@@ -19,7 +21,7 @@ public final class MenuSubCmd extends SubCommandBuilder {
     public MenuSubCmd() {
         super("menu");
         setLandPermission();
-        setUsage("/hs menu");
+        setUsages(List.of("/hs menu"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

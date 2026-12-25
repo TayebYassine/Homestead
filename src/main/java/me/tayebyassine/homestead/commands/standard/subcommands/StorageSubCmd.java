@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import java.util.List;
+
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.MemberManager;
@@ -23,7 +25,7 @@ public final class StorageSubCmd extends SubCommandBuilder {
     public StorageSubCmd() {
         super("storage");
         setLandPermission("homestead.actions.lands.storage");
-        setUsage("/hs storage");
+        setUsages(List.of("/hs storage"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 

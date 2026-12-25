@@ -25,7 +25,7 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
     private final String[] aliases;
     private final Map<String, SubCommandBuilder> subCommands = new HashMap<>();
 
-    private String usage = "";
+    private List<String> usages = new ArrayList<>();
     private List<String> permissions = new ArrayList<>();
     private Set<CommandSenderType> allowedCommandSenders = EnumSet.of(CommandSenderType.PLAYER, CommandSenderType.CONSOLE);
 
@@ -250,17 +250,17 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
     }
 
     /**
-     * Returns the command usage string.
+     * Returns the command usages string list.
      */
-    public String getUsage() {
-        return usage;
+    public List<String> getUsages() {
+        return usages;
     }
 
     /**
-     * Sets the usage string shown to the player.
+     * Sets the usages string list shown to the player.
      */
-    public CommandBuilder setUsage(String usage) {
-        this.usage = usage;
+    public CommandBuilder setUsages(List<String> usages) {
+        this.usages = usages;
         return this;
     }
 

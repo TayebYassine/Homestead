@@ -37,7 +37,7 @@ public final class UnclaimCommand extends CommandBuilder {
                 "homestead.commands.unclaim",
                 "homestead.actions.lands.chunks.unclaim"
         ));
-        setUsage("/unclaim");
+        setUsages(List.of("/unclaim"));
         setAllowedCommandSenders(CommandSenderType.PLAYER);
     }
 
