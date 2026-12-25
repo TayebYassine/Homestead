@@ -685,21 +685,21 @@ public final class LandsFile extends ResourceFile {
     }
 
     /**
-     * Returns the list of world names that are completely excluded from land actions.
+     * Returns whether the per-world toggle uses the {@code allow} mode.
      *
-     * @return List of world names that are completely excluded from land actions.
+     * @return {@code true} when the mode is {@code allow}, {@code false} otherwise.
      */
-    public List<String> getDisabledWorldsExact() {
-        return getStringList("disabled-worlds-exact");
+    public boolean isPerWorldToggleAllowMode() {
+        return "allow".equalsIgnoreCase(getString("per-world-toggle.mode", "disallow"));
     }
 
     /**
-     * Returns the list of regex patterns matching world names excluded from land actions.
+     * Returns the world names and patterns of the per-world toggle list.
      *
-     * @return List of regex patterns matching world names excluded from land actions.
+     * @return World names and patterns of the per-world toggle list.
      */
-    public List<String> getDisabledWorldsPattern() {
-        return getStringList("disabled-worlds-pattern");
+    public List<String> getPerWorldToggleWorlds() {
+        return getStringList("per-world-toggle.worlds");
     }
 
     /* Particle colors for land borders. */

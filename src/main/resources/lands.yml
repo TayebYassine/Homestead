@@ -39,23 +39,26 @@ chunk-price: 0.0
 # true = Yes, false = No
 autoset-target-land: true
 
-# Disabled Worlds (Exact Names)
-# List exact world names where claiming is disabled (case-sensitive)
-# If there are no disabled worlds, make this an empty array:
-# disabled-worlds-exact: []
-disabled-worlds-exact:
-  - "world_the_end"
-  - "factions"
-  - "pvp_arena"
+# Per-World Claim Toggle
+# Choose in which worlds players can claim chunks
+per-world-toggle:
+  # Toggle mode:
+  # - disallow: Players cannot claim in the listed worlds. Other worlds are allowed.
+  # - allow: Players can claim only in the listed worlds. Other worlds are blocked.
+  mode: disallow
 
-# Disabled Worlds (Pattern Matching)
-# Wildcard patterns for worlds where claiming is disabled
-# * = any characters
-# If there are no disabled worlds, make this an empty array:
-# disabled-worlds-pattern: []
-disabled-worlds-pattern:
-  - "em_*"
-  - "minigame_*_end"
+  # List of worlds for the selected mode
+  # A name can be an exact world name or a pattern:
+  # - "*" matches any text
+  # - "?" matches one character
+  # Example: "em_*" matches all worlds that start with "em_".
+  # To list no worlds, use an empty array: worlds: []
+  worlds:
+    - "world_the_end"
+    - "factions"
+    - "pvp_arena"
+    - "em_*"
+    - "minigame_*_end"
 
 # Land Borders Visualization
 borders:
@@ -346,7 +349,7 @@ special-feat:
   # true = Yes, false = No
   tnt-explodes-only-below-sea-level: false
 
-  # Disable land protection in disabled-worlds (recommended: true)
+  # Ignore land protection for actions in worlds where players cannot claim (recommended: true)
   # true = Yes, false = No
   ignore-land-protection-if-action-in-disabled-world: true
 

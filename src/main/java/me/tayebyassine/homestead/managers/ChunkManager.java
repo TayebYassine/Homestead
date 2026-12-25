@@ -460,33 +460,41 @@ public final class ChunkManager {
     }
 
     /**
-     * Returns true if the chunk's world is on the exact list OR matches any configured glob-style pattern
-     * (supports * and ?).
+     * Returns true if the chunk's world is blocked by the per-world toggle.
+     * <p>
+     * In {@code disallow} mode, a listed world is blocked. In {@code allow} mode, a world that is not listed is blocked.
+     * Each entry is an exact world name or a pattern using * and ?.
      *
      * @param chunk Target chunk.
-     * @return {@code true} if the chunk's world is on the exact list OR matches any configured glob-style pattern (supports * and ?).
+     * @return {@code true} if claiming is blocked in the chunk's world.
      */
     public static boolean isChunkInDisabledWorld(@NotNull org.bukkit.Chunk chunk) {
         String worldName = chunk.getWorld().getName();
 
-        List<String> exact = Resources.<LandsFile>get(ResourceType.Lands).getDisabledWorldsExact();
-        if (exact.contains(worldName)) {
-            return true;
+        LandsFile landsFile = Resources.<LandsFile>get(ResourceType.Lands);
+        boolean allowMode = landsFile.isPerWorldToggleAllowMode();
+        boolean listed = false;
+
+        for (String entry : landsFile.getPerWorldToggleWorlds()) {
+            if (matchesWorld(entry, worldName)) {
+                listed = true;
+                break;
+            }
         }
 
-        List<String> patterns = Resources.<LandsFile>get(ResourceType.Lands).getDisabledWorldsPattern();
-        for (String pat : patterns) {
-            if (!pat.contains("*") && !pat.contains("?")) {
-                if (pat.equals(worldName)) return true;
-                continue;
-            }
-            String regex = "\\Q" + pat.replace("*", "\\E.*\\Q")
-                    .replace("?", "\\E.\\Q") + "\\E";
-            if (worldName.matches(regex)) {
-                return true;
-            }
+        return allowMode != listed;
+    }
+
+    /* Checks if a world name matches an exact name or a pattern with * and ?. */
+    private static boolean matchesWorld(String entry, String worldName) {
+        if (!entry.contains("*") && !entry.contains("?")) {
+            return entry.equals(worldName);
         }
-        return false;
+
+        String regex = "\\Q" + entry.replace("*", "\\E.*\\Q")
+                .replace("?", "\\E.\\Q") + "\\E";
+
+        return worldName.matches(regex);
     }
 
     /**
