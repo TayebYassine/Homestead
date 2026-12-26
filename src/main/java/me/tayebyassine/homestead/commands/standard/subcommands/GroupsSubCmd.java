@@ -14,11 +14,10 @@ import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.StringUtils;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -55,19 +54,19 @@ public final class GroupsSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.groups.0");
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+        if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "commands.groups.1");
             return true;
         }
@@ -93,13 +92,13 @@ public final class GroupsSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
-        Land land = TargetLandSession.getLand(player);
+        final List<String> suggestions = new ArrayList<>();
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             return suggestions;
@@ -145,9 +144,9 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String name = args[1];
+        final String name = args[1];
 
-        if (!StringUtils.isValidGroupName(name)) {
+        if (!GroupManager.isValidGroupName(name)) {
             Messages.send(player, "commands.groups.3");
             return true;
         }
@@ -157,8 +156,8 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Group highest = GroupManager.getHighestGroup(land);
-        int priority = highest == null ? 0 : highest.getPriority() + 1;
+        final Group highest = GroupManager.getHighestGroup(land);
+        final int priority = highest == null ? 0 : highest.getPriority() + 1;
 
         GroupManager.createGroup(land, name, priority);
 
@@ -174,7 +173,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Group group = GroupManager.findGroup(land, args[1]);
+        final Group group = GroupManager.findGroup(land, args[1]);
 
         if (group == null) {
             Messages.send(player, "commands.groups.6", args[1]);
@@ -195,7 +194,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Group group = GroupManager.findGroup(land, args[1]);
+        final Group group = GroupManager.findGroup(land, args[1]);
 
         if (group == null) {
             Messages.send(player, "commands.groups.6", args[1]);
@@ -219,10 +218,10 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String type = args[3].toLowerCase();
-        String flagInput = args[4];
-        String stateInput = args.length > 5 ? args[5] : null;
-        boolean state;
+        final String type = args[3].toLowerCase();
+        final String flagInput = args[4];
+        final String stateInput = args.length > 5 ? args[5] : null;
+        final boolean state;
 
         if (type.equals("players")) {
             if (!PlayerFlag.getFlags().contains(flagInput)) {
@@ -235,8 +234,8 @@ public final class GroupsSubCmd extends SubCommandBuilder {
                 return true;
             }
 
-            long flag = PlayerFlag.parse(flagInput);
-            long flags = group.getPlayerFlags();
+            final long flag = PlayerFlag.parse(flagInput);
+            final long flags = group.getPlayerFlags();
 
             state = resolveState(flags, flag, stateInput);
 
@@ -247,8 +246,8 @@ public final class GroupsSubCmd extends SubCommandBuilder {
                 return true;
             }
 
-            long flag = ControlFlag.parse(flagInput);
-            long flags = group.getControlFlags();
+            final long flag = ControlFlag.parse(flagInput);
+            final long flags = group.getControlFlags();
 
             state = resolveState(flags, flag, stateInput);
 
@@ -265,7 +264,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
 
     /* Runs the group priority command. */
     private boolean configurePriority(Player player, Land land, Group group, String[] args) {
-        int direction = switch (args[3].toLowerCase()) {
+        final int direction = switch (args[3].toLowerCase()) {
             case "up" -> 1;
             case "down" -> -1;
             default -> 0;
@@ -276,7 +275,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        List<Group> groups = GroupManager.getGroupsOfLand(land);
+        final List<Group> groups = GroupManager.getGroupsOfLand(land);
         int index = -1;
 
         for (int i = 0; i < groups.size(); i++) {
@@ -291,7 +290,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        int targetIndex = index + direction;
+        final int targetIndex = index + direction;
 
         if (targetIndex < 0) {
             Messages.send(player, "commands.groups.11");
@@ -307,7 +306,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         groups.add(targetIndex, group);
 
         for (int i = 0; i < groups.size(); i++) {
-            Group current = groups.get(i);
+            final Group current = groups.get(i);
 
             if (current.getPriority() != i) {
                 current.setPriority(i);
@@ -326,21 +325,21 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[1]);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[1]);
 
         if (target == null) {
             Messages.send(player, "commands.groups.13", args[1]);
             return true;
         }
 
-        Group group = GroupManager.findGroup(land, args[2]);
+        final Group group = GroupManager.findGroup(land, args[2]);
 
         if (group == null) {
             Messages.send(player, "commands.groups.6", args[2]);
             return true;
         }
 
-        Member member = MemberManager.getMemberOfLand(land, target);
+        final Member member = MemberManager.getMemberOfLand(land, target);
 
         if (member == null) {
             Messages.send(player, "commands.groups.14");
@@ -361,15 +360,15 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[1]);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[1]);
 
         if (target == null) {
             Messages.send(player, "commands.groups.13", args[1]);
             return true;
         }
 
-        Member member = MemberManager.getMemberOfLand(land, target);
-        Group group = member == null ? null : member.getGroup();
+        final Member member = MemberManager.getMemberOfLand(land, target);
+        final Group group = member == null ? null : member.getGroup();
 
         if (group == null) {
             Messages.send(player, "commands.groups.15");
@@ -381,7 +380,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String groupName = group.getName();
+        final String groupName = group.getName();
 
         member.setGroupId(-1L);
 
@@ -401,7 +400,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return !FlagCalculator.isFlagSet(flags, flag);
         }
 
-        String input = stateInput.toLowerCase();
+        final String input = stateInput.toLowerCase();
 
         if (ALLOW_INPUTS.contains(input)) {
             return true;
@@ -421,10 +420,10 @@ public final class GroupsSubCmd extends SubCommandBuilder {
 
     /* Returns the member names. */
     private List<String> getMemberNames(Land land) {
-        List<String> names = new ArrayList<>();
+        final List<String> names = new ArrayList<>();
 
         for (Member member : MemberManager.getMembersOfLand(land)) {
-            OfflinePlayer bukkitMember = member.getPlayer();
+            final OfflinePlayer bukkitMember = member.getPlayer();
 
             if (bukkitMember != null) {
                 names.add(bukkitMember.getName());

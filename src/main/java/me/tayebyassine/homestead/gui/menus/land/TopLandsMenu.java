@@ -7,11 +7,11 @@ import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.RateManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.ListUtils;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.ListUtility;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -39,7 +39,7 @@ public final class TopLandsMenu {
         this.isPublicLandsOnly = isPublic;
 
         this.lands = new ArrayList<>(LandManager.sortLands(sortMode.sorting));
-        this.lands = ListUtils.removeDuplications(lands);
+        this.lands = ListUtility.removeDuplications(lands);
 
         PaginationMenu.Builder builder = PaginationMenu.builder(MENU_KEY, 9 * 5)
                 .nextPageItem(MenuButtons.getNextPageButton())
@@ -52,7 +52,7 @@ public final class TopLandsMenu {
                 .actionButton(2, MenuButtons.getButton(MENU_KEY, 6, new Placeholder()
                         .add("{is-public-lands}", Formatter.getToggle(this.isPublicLandsOnly))), handleTogglePublic(player, sortMode));
 
-        Land selected = TargetLandSession.getLand(player);
+        Land selected = SelectedLandSession.get(player);
 
         if (selected != null) {
             builder.actionButton(1, MenuButtons.getButton(MENU_KEY, 7, new Placeholder()

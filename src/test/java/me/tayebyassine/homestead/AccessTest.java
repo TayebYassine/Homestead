@@ -17,8 +17,7 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.*;
 import me.tayebyassine.homestead.sessions.*;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -39,6 +38,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 class AccessTest {
 
@@ -78,7 +78,7 @@ class AccessTest {
     void setUp() {
         Fixture.reset();
         messages = Mockito.mockStatic(Messages.class);
-        TargetLandSession.SESSIONS.clear();
+        SelectedLandSession.SESSIONS.clear();
         MergeLandRequest.REQUESTS.clear();
         player("owner", 1, false);
         player("with", 2, false);
@@ -107,11 +107,11 @@ class AccessTest {
     @Test
     void controlFlagsAreDeniedByDefault() {
         for (ControlFlag flag : ControlFlag.values()) {
-            assertTrue(PlayerUtility.hasControlPermissionFlag(land, p("owner"), flag, true), flag.name());
-            assertTrue(PlayerUtility.hasControlPermissionFlag(land, p("op"), flag, true), flag.name());
-            assertTrue(PlayerUtility.hasControlPermissionFlag(land, p("with"), flag, true), flag.name());
-            assertFalse(PlayerUtility.hasControlPermissionFlag(land, p("without"), flag, true), flag.name());
-            assertFalse(PlayerUtility.hasControlPermissionFlag(land, p("stranger"), flag, true), flag.name());
+            assertTrue(PlayerPermissions.hasControlFlagPermission(land, p("owner"), flag), flag.name());
+            assertTrue(PlayerPermissions.hasControlFlagPermission(land, p("op"), flag), flag.name());
+            assertTrue(PlayerPermissions.hasControlFlagPermission(land, p("with"), flag), flag.name());
+            assertFalse(PlayerPermissions.hasControlFlagPermission(land, p("without"), flag), flag.name());
+            assertFalse(PlayerPermissions.hasControlFlagPermission(land, p("stranger"), flag), flag.name());
         }
     }
 
@@ -119,31 +119,31 @@ class AccessTest {
     void controlFlagsEndWithTheMembership() {
         Player former = p("former");
         member(former, 10, ~0L);
-        assertTrue(PlayerUtility.hasControlPermissionFlag(land, former, ControlFlag.CLAIM_CHUNKS, true));
+        assertTrue(PlayerPermissions.hasControlFlagPermission(land, former, ControlFlag.CLAIM_CHUNKS));
         MemberManager.removeMemberFromLand(former, 10);
-        assertFalse(PlayerUtility.hasControlPermissionFlag(land, former, ControlFlag.CLAIM_CHUNKS, true));
+        assertFalse(PlayerPermissions.hasControlFlagPermission(land, former, ControlFlag.CLAIM_CHUNKS));
     }
 
     @Test
     void controlFlagsEndWithTheOwnership() {
         land.setOwner(p("stranger"));
-        assertFalse(PlayerUtility.hasControlPermissionFlag(land, p("owner"), ControlFlag.CLAIM_CHUNKS, true));
-        assertTrue(PlayerUtility.hasControlPermissionFlag(land, p("stranger"), ControlFlag.CLAIM_CHUNKS, true));
+        assertFalse(PlayerPermissions.hasControlFlagPermission(land, p("owner"), ControlFlag.CLAIM_CHUNKS));
+        assertTrue(PlayerPermissions.hasControlFlagPermission(land, p("stranger"), ControlFlag.CLAIM_CHUNKS));
     }
 
     @Test
     void controlFlagsOfAMissingLandAreDenied() {
         for (String name : List.of("owner", "with", "stranger")) {
-            assertFalse(PlayerUtility.hasControlPermissionFlag(404L, p(name), ControlFlag.CLAIM_CHUNKS, true), name);
+            assertFalse(PlayerPermissions.hasControlFlagPermission(404L, p(name), ControlFlag.CLAIM_CHUNKS), name);
         }
     }
 
     @Test
     void playerFlagsOfAMissingLandAreForOperators() {
-        assertFalse(PlayerUtility.hasPermissionFlag(404L, p("stranger"), PlayerFlag.BREAK_BLOCKS, false));
-        assertTrue(PlayerUtility.hasPermissionFlag(404L, p("op"), PlayerFlag.BREAK_BLOCKS, false));
-        assertFalse(PlayerUtility.hasPermissionFlag(404L, 1L, p("stranger"), PlayerFlag.BREAK_BLOCKS, false));
-        assertTrue(PlayerUtility.hasPermissionFlag(404L, 1L, p("op"), PlayerFlag.BREAK_BLOCKS, false));
+        assertFalse(PlayerPermissions.hasPlayerFlagPermission(404L, p("stranger"), PlayerFlag.BREAK_BLOCKS));
+        assertTrue(PlayerPermissions.hasPlayerFlagPermission(404L, p("op"), PlayerFlag.BREAK_BLOCKS));
+        assertFalse(PlayerPermissions.hasPlayerFlagPermission(404L, 1L, p("stranger"), PlayerFlag.BREAK_BLOCKS));
+        assertTrue(PlayerPermissions.hasPlayerFlagPermission(404L, 1L, p("op"), PlayerFlag.BREAK_BLOCKS));
     }
 
     @Test
@@ -154,30 +154,30 @@ class AccessTest {
                 Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(area);
         land.setPlayerFlags(0);
-        assertFalse(PlayerUtility.hasPermissionFlag(land, renter, flag, false));
-        assertFalse(PlayerUtility.hasPermissionFlag(land, area, renter, flag, false));
+        assertFalse(PlayerPermissions.hasPlayerFlagPermission(land, renter, flag));
+        assertFalse(PlayerPermissions.hasPlayerFlagPermission(land, area, renter, flag));
         area.setRent(new SeRent(renter.getUniqueId(), 1, 1, Long.MAX_VALUE, 0, 0));
-        assertTrue(PlayerUtility.hasPermissionFlag(land, area, renter, flag, false));
+        assertTrue(PlayerPermissions.hasPlayerFlagPermission(land, area, renter, flag));
         area.setRent(new SeRent());
         land.setRent(new SeRent(renter.getUniqueId(), 1, 1, Long.MAX_VALUE, 0, 0));
-        assertTrue(PlayerUtility.hasPermissionFlag(land, renter, flag, false));
+        assertTrue(PlayerPermissions.hasPlayerFlagPermission(land, renter, flag));
         land.setRent(new SeRent());
         Group group = new Group(12, "renter", 0, flag.getBitmask(), 0);
         Homestead.GROUP_CACHE.putOrUpdate(group);
         Homestead.MEMBER_CACHE.putOrUpdate(new Member(13, renter.getUniqueId(), LinkageType.SUBSET_AREA, 12, group.getUniqueId(), 0, 1));
-        assertTrue(PlayerUtility.hasPermissionFlag(land, area, renter, flag, false));
-        assertFalse(PlayerUtility.hasPermissionFlag(land, renter, flag, false));
-        assertFalse(PlayerUtility.belongsToLand(land, renter));
+        assertTrue(PlayerPermissions.hasPlayerFlagPermission(land, area, renter, flag));
+        assertFalse(PlayerPermissions.hasPlayerFlagPermission(land, renter, flag));
+        assertFalse(PlayerPermissions.hasPermissionToManageLand(land, renter));
     }
 
     @Test
     void nobodyBelongsToARemovedLand() {
         for (String name : List.of("owner", "op", "with")) {
-            assertTrue(PlayerUtility.belongsToLand(land, p(name)), name);
+            assertTrue(PlayerPermissions.hasPermissionToManageLand(land, p(name)), name);
         }
         Homestead.LAND_CACHE.remove(10L);
         for (String name : List.of("owner", "op", "with")) {
-            assertFalse(PlayerUtility.belongsToLand(land, p(name)), name);
+            assertFalse(PlayerPermissions.hasPermissionToManageLand(land, p(name)), name);
         }
     }
 
@@ -196,7 +196,7 @@ class AccessTest {
     }
 
     private void run(SubCommandBuilder command, String player, String... args) {
-        TargetLandSession.SESSIONS.put(p(player).getUniqueId(), 10L);
+        SelectedLandSession.SESSIONS.put(p(player).getUniqueId(), 10L);
         command.onExecution(p(player), args);
     }
 
@@ -301,75 +301,75 @@ class AccessTest {
     @Test
     void targetNeedsAccess() {
         for (Player player : players.values()) {
-            TargetLandSession.SESSIONS.put(player.getUniqueId(), 10L);
+            SelectedLandSession.SESSIONS.put(player.getUniqueId(), 10L);
         }
         for (String name : List.of("owner", "with", "without", "op")) {
-            assertSame(land, TargetLandSession.getLand(p(name)), name);
+            assertSame(land, SelectedLandSession.get(p(name)), name);
         }
-        assertNull(TargetLandSession.getLand(p("former")));
-        assertNull(TargetLandSession.getLand(p("stranger")));
+        assertNull(SelectedLandSession.get(p("former")));
+        assertNull(SelectedLandSession.get(p("stranger")));
     }
 
     @Test
     void targetEndsWithTheMembershipAndIsNotForgotten() {
         Player player = p("with");
-        TargetLandSession.SESSIONS.put(player.getUniqueId(), 10L);
+        SelectedLandSession.SESSIONS.put(player.getUniqueId(), 10L);
         MemberManager.removeMemberFromLand(player, 10);
-        assertNull(TargetLandSession.getLand(player));
-        assertEquals(10L, TargetLandSession.SESSIONS.get(player.getUniqueId()));
+        assertNull(SelectedLandSession.get(player));
+        assertEquals(10L, SelectedLandSession.SESSIONS.get(player.getUniqueId()));
         member(player, 10, 0);
-        assertSame(land, TargetLandSession.getLand(player));
+        assertSame(land, SelectedLandSession.get(player));
     }
 
     @Test
     void targetEndsWithTheOwnership() {
         Player owner = p("owner");
-        TargetLandSession.SESSIONS.put(owner.getUniqueId(), 10L);
+        SelectedLandSession.SESSIONS.put(owner.getUniqueId(), 10L);
         land.setOwner(p("stranger"));
-        assertNull(TargetLandSession.getLand(owner));
+        assertNull(SelectedLandSession.get(owner));
     }
 
     @Test
     void targetOfAnOperatorByPermissionStays() {
         Player staff = p("former");
         Mockito.when(staff.hasPermission("homestead.operator")).thenReturn(true);
-        TargetLandSession.SESSIONS.put(staff.getUniqueId(), 10L);
-        assertSame(land, TargetLandSession.getLand(staff));
+        SelectedLandSession.SESSIONS.put(staff.getUniqueId(), 10L);
+        assertSame(land, SelectedLandSession.get(staff));
     }
 
     @Test
     void noTargetIsChosenBeforeTheImport() {
         LandsFile config = Resources.get(ResourceType.Lands);
         Mockito.when(config.isAutomaticTargetEnabled()).thenReturn(true);
-        TargetLandSession.SESSIONS.put(p("stranger").getUniqueId(), 30L);
+        SelectedLandSession.SESSIONS.put(p("stranger").getUniqueId(), 30L);
         Fixture.imported(false);
-        assertNull(TargetLandSession.getLand(p("stranger")));
-        assertEquals(30L, TargetLandSession.SESSIONS.get(p("stranger").getUniqueId()));
+        assertNull(SelectedLandSession.get(p("stranger")));
+        assertEquals(30L, SelectedLandSession.SESSIONS.get(p("stranger").getUniqueId()));
         Fixture.imported(true);
-        assertSame(other, TargetLandSession.getLand(p("stranger")));
+        assertSame(other, SelectedLandSession.get(p("stranger")));
     }
 
     @Test
     void storedTargetNeedsAccess() {
         Player stranger = p("stranger");
         Mockito.when(stranger.getPersistentDataContainer().get(Mockito.any(), Mockito.any())).thenReturn(10L);
-        assertNull(TargetLandSession.getLand(stranger));
+        assertNull(SelectedLandSession.get(stranger));
     }
 
     @Test
     void targetOfAFormerOperatorEnds() {
         Player op = p("op");
-        TargetLandSession.SESSIONS.put(op.getUniqueId(), 10L);
+        SelectedLandSession.SESSIONS.put(op.getUniqueId(), 10L);
         Mockito.when(op.isOp()).thenReturn(false);
-        assertNull(TargetLandSession.getLand(op));
+        assertNull(SelectedLandSession.get(op));
     }
 
     @Test
     void invalidTargetFallsBackToAnOwnLand() {
         LandsFile config = Resources.get(ResourceType.Lands);
         Mockito.when(config.isAutomaticTargetEnabled()).thenReturn(true);
-        TargetLandSession.SESSIONS.put(p("stranger").getUniqueId(), 10L);
-        assertSame(other, TargetLandSession.getLand(p("stranger")));
+        SelectedLandSession.SESSIONS.put(p("stranger").getUniqueId(), 10L);
+        assertSame(other, SelectedLandSession.get(p("stranger")));
     }
 
     // ---- removed objects ----
@@ -478,7 +478,7 @@ class AccessTest {
     }
 
     private void acceptMerge() {
-        TargetLandSession.SESSIONS.put(p("owner").getUniqueId(), 10L);
+        SelectedLandSession.SESSIONS.put(p("owner").getUniqueId(), 10L);
         new MergeAcceptLandSubCmd().onExecution(p("owner"), new String[0]);
     }
 

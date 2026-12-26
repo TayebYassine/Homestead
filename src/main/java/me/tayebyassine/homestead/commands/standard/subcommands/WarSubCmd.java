@@ -13,12 +13,11 @@ import me.tayebyassine.homestead.database.models.War;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.NumberUtils;
-import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.NumberUtility;
+import me.tayebyassine.homestead.utility.chat.ColorTranslator;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -26,6 +25,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs war}) that manages wars between lands: declare, surrender, or inspect the
@@ -95,7 +95,7 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Declares the war. */
     private boolean declareWar(Player player, String[] args) {
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.war.4");
@@ -119,7 +119,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+        if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "commands.war.7");
             return true;
         }
@@ -142,7 +142,7 @@ public final class WarSubCmd extends SubCommandBuilder {
 
         String prizeInput = args[2];
 
-        if (!NumberUtils.isValidDouble(prizeInput) || Double.parseDouble(prizeInput) > Integer.MAX_VALUE) {
+        if (!NumberUtility.isValidDouble(prizeInput) || Double.parseDouble(prizeInput) > Integer.MAX_VALUE) {
             Messages.send(player, "commands.war.11");
             return true;
         }
@@ -182,7 +182,7 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Declares the ownership war. */
     private boolean declareOwnershipWar(Player player, String[] args) {
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.war.4");
@@ -206,7 +206,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+        if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "commands.war.7");
             return true;
         }
@@ -227,14 +227,14 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!NumberUtils.isValidInteger(args[2]) || Integer.parseInt(args[2]) <= 0) {
+        if (!NumberUtility.isValidInteger(args[2]) || Integer.parseInt(args[2]) <= 0) {
             Messages.send(player, "commands.war.18");
             return true;
         }
 
         int killsToWin = Integer.parseInt(args[2]);
 
-        if (!NumberUtils.isValidInteger(args[3]) || Integer.parseInt(args[3]) < 0) {
+        if (!NumberUtility.isValidInteger(args[3]) || Integer.parseInt(args[3]) < 0) {
             Messages.send(player, "commands.war.19");
             return true;
         }
@@ -261,14 +261,14 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Surrenders the war. */
     private boolean surrender(Player player) {
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.war.4");
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+        if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             return true;
         }
@@ -317,7 +317,7 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Shows information about a war. */
     private boolean warInfo(Player player) {
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.war.4");

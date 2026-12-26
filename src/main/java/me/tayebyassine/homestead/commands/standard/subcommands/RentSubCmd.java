@@ -10,8 +10,8 @@ import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -40,7 +40,7 @@ public final class RentSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.rent.0");
@@ -90,7 +90,7 @@ public final class RentSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            Land land = TargetLandSession.getLand(player);
+            Land land = SelectedLandSession.get(player);
             if (land != null) {
                 suggestions.addAll(SubsetAreaManager.getSubsetAreasOfLand(land).stream().map(SubsetArea::getName).toList());
             }

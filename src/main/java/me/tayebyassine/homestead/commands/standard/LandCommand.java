@@ -6,8 +6,8 @@ import me.tayebyassine.homestead.commands.CommandBuilder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.standard.subcommands.*;
 import me.tayebyassine.homestead.gui.menus.land.AllLandsMenu;
-import me.tayebyassine.homestead.util.java.StringSimilarity;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.utility.java.StringSimilarity;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 

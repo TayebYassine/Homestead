@@ -9,12 +9,12 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
 import me.tayebyassine.homestead.storage.LandStorage;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs storage}) that opens the storage of the current land.
@@ -42,14 +42,14 @@ public final class StorageSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.storage.1");
             return true;
         }
 
-        if (!(PlayerUtility.isOperator(player) || land.isOwner(player) || MemberManager.isMemberOfLand(land, player))) {
+        if (!(PlayerPermissions.isOperator(player) || land.isOwner(player) || MemberManager.isMemberOfLand(land, player))) {
             Messages.send(player, "commands.storage.2");
             return true;
         }

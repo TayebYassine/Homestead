@@ -36,16 +36,16 @@ import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.DelayedTeleport;
-import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.threads.TaskHandle;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.chunk.PersistentChunkTicket;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.DelayedTeleport;
+import me.tayebyassine.homestead.utility.player.OwedMoney;
+import me.tayebyassine.homestead.utility.player.PlayerBank;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
+import me.tayebyassine.homestead.utility.thread.TaskHandle;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -121,14 +121,14 @@ class MoneyTest extends LandFixture {
         });
         Mockito.when(economy.deposit(Mockito.any(), Mockito.anyDouble())).thenAnswer(call -> pay(call.getArgument(0), call.getArgument(1)));
         Mockito.when(economy.withdraw(Mockito.any(), Mockito.anyDouble())).thenAnswer(call -> pay(call.getArgument(0), -call.getArgument(1, Double.class)));
-        TargetLandSession.SESSIONS.clear();
-        TargetLandSession.newSession(owner, land);
+        SelectedLandSession.SESSIONS.clear();
+        SelectedLandSession.set(owner, land);
     }
 
     @AfterEach
     void stop() {
         AutoClaimSession.SESSIONS.clear();
-        TargetLandSession.SESSIONS.clear();
+        SelectedLandSession.SESSIONS.clear();
         DelayedTeleport.tasks.clear();
         DelayedTeleport.initialLocations.clear();
         statics.forEach(MockedStatic::close);
@@ -896,7 +896,7 @@ class MoneyTest extends LandFixture {
             // From the land in the war, and into it.
             for (List<Land> pair : List.of(List.of(land, second), List.of(second, neighbour))) {
                 said.clear();
-                TargetLandSession.newSession(owner, pair.get(0));
+                SelectedLandSession.set(owner, pair.get(0));
                 new me.tayebyassine.homestead.commands.standard.subcommands.MergeLandSubCmd()
                         .onExecution(owner, new String[]{pair.get(1).getName()});
                 assertEquals(List.of("commands.mergeaccept.6"), said);
@@ -914,13 +914,13 @@ class MoneyTest extends LandFixture {
         Homestead.WAR_CACHE.putOrUpdate(war);
         second.setUpkeepAt(Long.MAX_VALUE);
         land.setUpkeepAt(1);
-        try (MockedStatic<me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility> upkeep =
-                     Mockito.mockStatic(me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility.class)) {
-            upkeep.when(() -> me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility.getAmountToPay(Mockito.any()))
+        try (MockedStatic<me.tayebyassine.homestead.utility.economy.UpkeepUtility> upkeep =
+                     Mockito.mockStatic(me.tayebyassine.homestead.utility.economy.UpkeepUtility.class)) {
+            upkeep.when(() -> me.tayebyassine.homestead.utility.economy.UpkeepUtility.getAmountToPay(Mockito.any()))
                     .thenReturn(60d);
-            upkeep.when(() -> me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility.getChunksToRemove(Mockito.any()))
+            upkeep.when(() -> me.tayebyassine.homestead.utility.economy.UpkeepUtility.getChunksToRemove(Mockito.any()))
                     .thenReturn(1);
-            upkeep.when(me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility::getNewUpkeepAt)
+            upkeep.when(me.tayebyassine.homestead.utility.economy.UpkeepUtility::getNewUpkeepAt)
                     .thenReturn(Long.MAX_VALUE);
             // Too poor to pay: no land is taken during the war.
             try (MockedStatic<ChunkManager> chunks = Mockito.mockStatic(ChunkManager.class, Mockito.CALLS_REAL_METHODS)) {
@@ -945,7 +945,7 @@ class MoneyTest extends LandFixture {
 
     private void deletes(boolean menu) {
         said.clear();
-        TargetLandSession.newSession(owner, land);
+        SelectedLandSession.set(owner, land);
         if (!menu) {
             new DeleteLandSubCmd().onExecution(owner, new String[]{"confirm"});
             return;

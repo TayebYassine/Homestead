@@ -16,17 +16,16 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.PlayerInputSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.java.StringUtils;
-import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.ColorTranslator;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.function.BiConsumer;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Subset-area management hub menu.
@@ -47,7 +46,7 @@ public final class SubsetAreaMenu {
                 .add("{rent-enabled}", Formatter.getToggle(isRentEnabled));
 
         Menu.builder(MENU_KEY, new Placeholder().add("{subsetarea}", subsetArea.getName()), 9 * 3)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .button(11, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleRename(player, land, subsetArea))
                 .button(12, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleFlags(player, land, subsetArea))
                 .button(13, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleMembers(player, land, subsetArea))
@@ -81,7 +80,7 @@ public final class SubsetAreaMenu {
                     .prompt(7)
                     .validator(msg -> validateRename(player, land, subsetArea, msg))
                     .requires(() -> checkValid(player, land, subsetArea)
-                            && PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true))
+                            && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
                     .callback((p, input) -> {
                         subsetArea.setName(input);
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
@@ -115,7 +114,7 @@ public final class SubsetAreaMenu {
         return (_player, event) -> {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
-            if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+            if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -135,7 +134,7 @@ public final class SubsetAreaMenu {
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
                 return;
             }
 
@@ -160,10 +159,10 @@ public final class SubsetAreaMenu {
 
     /* Validates the new name. */
     private static boolean validateRename(Player player, Land land, SubsetArea subsetArea, String message) {
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
             return false;
         }
-        if (!StringUtils.isValidSubsetAreaName(message)) {
+        if (!SubsetAreaManager.isValidSubsetAreaName(message)) {
             Messages.send(player, "commands.subsetareas.5");
             return false;
         }

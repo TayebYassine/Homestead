@@ -8,15 +8,15 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.util.minecraft.plugins.MapColor;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.plugin.MapColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs setmapcolor}) that changes the map color of the current land, or opens the
@@ -40,14 +40,14 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.setmapcolor.0");
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+        if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             return true;
         }

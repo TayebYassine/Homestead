@@ -3,9 +3,9 @@ package me.tayebyassine.homestead.gui.menus.land;
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.LandManager;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.player.PlayerBank;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 

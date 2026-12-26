@@ -8,7 +8,7 @@ import me.tayebyassine.homestead.managers.InviteManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Invite;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -31,7 +31,7 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -41,7 +41,7 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = LandManager.findLand(args[0]);
+        final Land land = LandManager.findLand(args[0]);
 
         if (land == null) {
             Messages.send(player, "commands.deny.1");
@@ -55,9 +55,9 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
 
         InviteManager.deleteInvitesOfPlayer(land, player);
 
-        Messages.send(player, "commands.deny.3");
-
         Homestead.callEvent(new RevokePlayerInviteEvent(land, player));
+
+        Messages.send(player, "commands.deny.3");
 
         return true;
     }
@@ -65,12 +65,12 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(InviteManager.getInvitesOfPlayer(player).stream()
@@ -81,6 +81,3 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

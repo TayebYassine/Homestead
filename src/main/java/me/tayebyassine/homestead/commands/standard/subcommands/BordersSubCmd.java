@@ -1,12 +1,14 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
+import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
+import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -29,13 +31,18 @@ public final class BordersSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
         if (!Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled()) {
             Messages.send(player, "commands.borders.0");
+            return true;
+        }
+
+        if (Homestead.CLAIM_TYPE == LandType.AREA) {
+            Messages.send(player, "commands.borders.3");
             return true;
         }
 
@@ -57,12 +64,12 @@ public final class BordersSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.add("stop");
@@ -71,6 +78,3 @@ public final class BordersSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

@@ -2,11 +2,13 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
+import me.tayebyassine.homestead.database.models.Area;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.gui.menus.land.LandInfoMenu;
+import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LandManager;
-import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -30,15 +32,15 @@ public final class LandInfoSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
         if (args.length > 0) {
-            String landName = args[0];
+            final String landName = args[0];
 
-            Land land = LandManager.findLand(landName);
+            final Land land = LandManager.findLand(landName);
 
             if (land == null) {
                 Messages.send(player, "commands.info.0", landName);
@@ -48,6 +50,14 @@ public final class LandInfoSubCmd extends SubCommandBuilder {
             new LandInfoMenu(player, land, player::closeInventory);
         } else {
             Land land = ChunkManager.getLandOwnsTheChunk(player.getLocation().getChunk());
+
+            if (land == null) {
+                final Area area = AreaManager.findAreaAt(player.getLocation());
+
+                if (area != null) {
+                    land = area.getLand();
+                }
+            }
 
             if (land == null) {
                 Messages.send(player, "commands.info.1");
@@ -63,12 +73,12 @@ public final class LandInfoSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(LandManager.getLandNames());
@@ -77,6 +87,3 @@ public final class LandInfoSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

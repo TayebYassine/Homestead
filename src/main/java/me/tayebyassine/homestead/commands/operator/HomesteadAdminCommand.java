@@ -4,8 +4,8 @@ import java.util.List;
 
 import me.tayebyassine.homestead.commands.CommandBuilder;
 import me.tayebyassine.homestead.commands.operator.subcommands.*;
-import me.tayebyassine.homestead.util.java.StringSimilarity;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.utility.java.StringSimilarity;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 
 /**

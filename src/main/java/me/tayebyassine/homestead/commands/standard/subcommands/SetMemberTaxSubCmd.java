@@ -10,13 +10,13 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.NumberUtils;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.NumberUtility;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs setmembertax}) that sets the member tax of the current land.
@@ -39,14 +39,14 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.setmembertax.0");
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+        if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             return true;
         }
@@ -72,7 +72,7 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
 
         String taxInput = args[0];
 
-        if (!NumberUtils.isValidDouble(taxInput)) {
+        if (!NumberUtility.isValidDouble(taxInput)) {
             Messages.send(player, "commands.setmembertax.4");
             return true;
         }

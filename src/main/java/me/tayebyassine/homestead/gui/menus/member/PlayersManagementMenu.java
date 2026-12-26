@@ -8,13 +8,13 @@ import me.tayebyassine.homestead.managers.InviteManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.limit.Limits;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.function.BiConsumer;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Player management hub for a land.
@@ -31,7 +31,7 @@ public final class PlayersManagementMenu {
                 .add("{land-invited-players}", InviteManager.getInvitesOfLand(land).size());
 
         Menu.builder(MENU_KEY, 9 * 3)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .button(11, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleMembers(player, land))
                 .button(13, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleBanned(player, land))
                 .button(15, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleInvited(player, land))

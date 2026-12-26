@@ -4,14 +4,14 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.entity.Player;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /* Manages per player cooldowns. */
 public final class Cooldown {
@@ -44,7 +44,7 @@ public final class Cooldown {
         CooldownData data = COOLDOWNS.get(player.getUniqueId());
 
         if (data != null) {
-            return !(data.type().ignoreOperators() && PlayerUtility.isOperator(player));
+            return !(data.type().ignoreOperators() && PlayerPermissions.isOperator(player));
         }
 
         return false;
@@ -58,7 +58,7 @@ public final class Cooldown {
             int cooldown = type.getCooldown();
             if (data.type() == type && cooldown <= 1) return false;
 
-            return data.type() == type && !(type.ignoreOperators() && PlayerUtility.isOperator(player));
+            return data.type() == type && !(type.ignoreOperators() && PlayerPermissions.isOperator(player));
         }
 
         return false;
@@ -101,8 +101,8 @@ public final class Cooldown {
         LAND_DESCRIPTION_CHANGE("land-description-change"),
         LAND_TRANSFER_OWNERSHIP("land-transfer-ownership"),
         LAND_DYNAMIC_MAP_SETTINGS_CHANGE("land-dynamic-map-settings-change"),
-        LAND_CHUNK_CLAIM("land-chunk-claim"),
-        LAND_CHUNK_UNCLAIM("land-chunk-unclaim"),
+        LAND_CLAIM("land-claim"),
+        LAND_UNCLAIM("land-unclaim"),
         LAND_TELEPORT("land-teleport"),
         SELECTION_TOOL("selection-tool"),
         WAR_FLAG_DISABLED("war-flag-disabled");

@@ -8,7 +8,7 @@ import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
 import me.tayebyassine.homestead.database.models.Member.LinkageType;
 import me.tayebyassine.homestead.exceptions.ChunkException;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;

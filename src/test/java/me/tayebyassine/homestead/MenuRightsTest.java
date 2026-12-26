@@ -12,7 +12,7 @@ import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.*;
 import org.mockito.MockedStatic;

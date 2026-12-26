@@ -19,12 +19,12 @@ import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LevelsFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
-import me.tayebyassine.homestead.util.minecraft.rewards.LevelRewards;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chunk.PersistentChunkTicket;
+import me.tayebyassine.homestead.utility.reward.LevelRewards;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -63,8 +63,8 @@ class RefusalTest extends LandFixture {
         }
         Mockito.when(config.isWarsEnabled()).thenReturn(true);
         Mockito.when(config.isWarKeepInventory()).thenReturn(true);
-        TargetLandSession.SESSIONS.clear();
-        TargetLandSession.newSession(owner, land);
+        SelectedLandSession.SESSIONS.clear();
+        SelectedLandSession.set(owner, land);
         Database.setExportFailing(true);
     }
 
@@ -72,7 +72,7 @@ class RefusalTest extends LandFixture {
     void stop() {
         Database.setExportFailing(false);
         AutoClaimSession.SESSIONS.clear();
-        TargetLandSession.SESSIONS.clear();
+        SelectedLandSession.SESSIONS.clear();
         statics.forEach(MockedStatic::close);
     }
 

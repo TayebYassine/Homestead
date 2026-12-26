@@ -9,15 +9,15 @@ import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Ban;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs unban}) that unbans a player from the current land.
@@ -45,14 +45,14 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.unban.1");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNBAN_PLAYERS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.UNBAN_PLAYERS)) {
             return true;
         }
 
@@ -94,7 +94,7 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            Land land = TargetLandSession.getLand(player);
+            Land land = SelectedLandSession.get(player);
 
             if (land != null) {
                 for (Ban ban : BanManager.getBansOfLand(land)) {

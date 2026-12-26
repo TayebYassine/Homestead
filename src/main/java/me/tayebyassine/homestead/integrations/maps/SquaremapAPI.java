@@ -5,8 +5,7 @@ import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Chunk;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.util.minecraft.plugins.MapIcon;
+import me.tayebyassine.homestead.utility.plugin.MapIcon;
 import org.bukkit.Location;
 import org.bukkit.World;
 import xyz.jpenilla.squaremap.api.*;
@@ -20,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.jetbrains.annotations.Nullable;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /* Integration with squaremap. */
 public final class SquaremapAPI extends AbstractMapIntegration {
@@ -68,7 +68,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         SimpleLayerProvider layer = getOrCreateLayer(world);
         if (layer == null) return;
 
-        boolean isOperator = PlayerUtility.isOperator(land.getOwner());
+        boolean isOperator = PlayerPermissions.isOperator(land.getOwner());
         String hoverText = resolveHoverText(land, isOperator);
         int chunkColor = resolveChunkColor(land, isOperator);
 

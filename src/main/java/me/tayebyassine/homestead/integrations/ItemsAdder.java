@@ -1,9 +1,9 @@
 package me.tayebyassine.homestead.integrations;
 
 import dev.lone.itemsadder.api.CustomStack;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.items.ItemUtility;
-import me.tayebyassine.homestead.util.minecraft.plugins.IntegrationUtility;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.item.ItemUtility;
+import me.tayebyassine.homestead.utility.plugin.IntegrationUtility;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 

@@ -9,12 +9,11 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.util.minecraft.plugins.MapIcon;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.ColorTranslator;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
+import me.tayebyassine.homestead.utility.plugin.MapIcon;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -24,6 +23,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Paginated map icon picker for lands with dynamic map support.
@@ -38,7 +38,7 @@ public final class MapIconMenu {
         this.icons = MapIcon.getAllIcons();
 
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 4)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, land))
@@ -63,7 +63,7 @@ public final class MapIconMenu {
             return;
         }
 
-        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+        if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;

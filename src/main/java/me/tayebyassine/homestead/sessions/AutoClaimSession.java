@@ -23,7 +23,7 @@ public final class AutoClaimSession {
      *
      * @param player Target player.
      */
-    public static void newSession(Player player) {
+    public static void set(Player player) {
         SESSIONS.add(player.getUniqueId());
     }
 
@@ -33,7 +33,7 @@ public final class AutoClaimSession {
      * @param player Player to check.
      * @return Whether the given player is in auto-claim mode.
      */
-    public static boolean hasSession(Player player) {
+    public static boolean has(Player player) {
         return SESSIONS.contains(player.getUniqueId());
     }
 
@@ -42,7 +42,7 @@ public final class AutoClaimSession {
      *
      * @param player Player to remove.
      */
-    public static void removeSession(Player player) {
+    public static void remove(Player player) {
         SESSIONS.remove(player.getUniqueId());
     }
 }

@@ -5,15 +5,15 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.util.minecraft.weather.LandWeather;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.weather.LandWeather;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs setweather}) that sets the weather of the current land.
@@ -36,14 +36,14 @@ public final class SetWeatherSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.setweather.0");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_WEATHER_AND_TIME, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.SET_WEATHER_AND_TIME)) {
             return true;
         }
 

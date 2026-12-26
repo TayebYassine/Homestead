@@ -9,7 +9,7 @@ import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.util.minecraft.threads.TaskHandle;
+import me.tayebyassine.homestead.utility.thread.TaskHandle;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
 import org.bukkit.Particle.DustOptions;

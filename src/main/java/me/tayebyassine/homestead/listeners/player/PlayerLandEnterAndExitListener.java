@@ -14,14 +14,13 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.ClaimFlySession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
-import me.tayebyassine.homestead.util.minecraft.platform.PlatformBridge;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.util.minecraft.time.LandTime;
-import me.tayebyassine.homestead.util.minecraft.weather.LandWeather;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.chunk.ChunkUtility;
+import me.tayebyassine.homestead.utility.platform.PlatformBridge;
+import me.tayebyassine.homestead.utility.time.LandTime;
+import me.tayebyassine.homestead.utility.weather.LandWeather;
 import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -39,6 +38,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Tracks when players enter and leave claimed lands.
@@ -65,7 +65,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
     private static Ban findBan(Land land, Player player) {
         Ban ban = BanManager.getBannedPlayer(land, player);
 
-        return ban == null || PlayerUtility.isOperator(player) || player.hasPermission("homestead.admin.bypass.ban")
+        return ban == null || PlayerPermissions.isOperator(player) || player.hasPermission("homestead.admin.bypass.ban")
                 || land.isOwner(player)
                 || WarManager.isPlayerInWar(player, WarManager.findWarByLand(land.getUniqueId())) ? null : ban;
     }
@@ -100,7 +100,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
 
     /* Stops the temporary claim flight. */
     private static void endClaimFly(Player player) {
-        if (!PlayerUtility.isOperator(player) && ClaimFlySession.hasSession(player)) {
+        if (!PlayerPermissions.isOperator(player) && ClaimFlySession.hasSession(player)) {
             ClaimFlySession.removeSession(player);
 
             Messages.send(player, "commands.fly.2");
@@ -249,8 +249,8 @@ public final class PlayerLandEnterAndExitListener implements Listener {
                 return false;
             }
 
-            if (!PlayerUtility.isOperator(player) && !land.isOwner(player)
-                    && !PlayerUtility.hasPermissionFlag(land, player, PlayerFlag.PASSTHROUGH, true) && !WarManager.isLandInWar(land)) {
+            if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)
+                    && !PlayerPermissions.hasPlayerFlagPermission(land, player, PlayerFlag.PASSTHROUGH) && !WarManager.isLandInWar(land)) {
                 sendOut(player, land);
 
                 return false;
@@ -308,9 +308,9 @@ public final class PlayerLandEnterAndExitListener implements Listener {
             }
 
             // Checking if player has an elytra
-            if (player.isGliding() && isWearingElytra(player) && !PlayerUtility.isOperator(player)) {
+            if (player.isGliding() && isWearingElytra(player) && !PlayerPermissions.isOperator(player)) {
                 if (!land.isOwner(player)
-                        && !PlayerUtility.hasPermissionFlag(land, player, PlayerFlag.ELYTRA, true)) {
+                        && !PlayerPermissions.hasPlayerFlagPermission(land, player, PlayerFlag.ELYTRA)) {
                     player.setGliding(false);
                 }
             }

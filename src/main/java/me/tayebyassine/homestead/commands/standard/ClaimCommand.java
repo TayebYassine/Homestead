@@ -7,37 +7,40 @@ import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandBuilder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.database.models.Area;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.integrations.WorldGuardAPI;
 import me.tayebyassine.homestead.listeners.selection.SelectionToolListener;
 import me.tayebyassine.homestead.listeners.selection.SelectionToolListener.Selection;
+import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
-import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.LandManager;
-import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.chunk.ChunkUtility;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.PlayerBank;
 import org.bukkit.Chunk;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
- * Player command ({@code /claim}) that claims chunks, either from a wand selection or around the
- * player with an optional radius.
+ * Player command ({@code /claim}) that claims chunks or areas, depending on the claim type.
  */
 public final class ClaimCommand extends CommandBuilder {
 
@@ -63,32 +66,67 @@ public final class ClaimCommand extends CommandBuilder {
             return false;
         }
 
-        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_CLAIM)) {
             Cooldown.sendCooldownMessage(player);
             return true;
         }
 
-        Selection session = SelectionToolListener.getPlayerSession(player);
+        if (Homestead.CLAIM_TYPE == LandType.CHUNK) {
+            Selection session = SelectionToolListener.getPlayerSession(player);
 
-        if (session != null) {
-            return claimWithSelection(player, session);
+            if (session != null) {
+                return claimChunksWithSelection(player, session);
+            }
+
+            return claimChunksWithRadius(player, args);
         }
 
-        return claimWithRadius(player, args);
+        return claimArea(player);
+    }
+
+    /* Returns the selected land, or creates a new one when the player has none. */
+    private Land getOrCreateLand(Player player) {
+        Land land = SelectedLandSession.get(player);
+
+        if (land != null) {
+            return land;
+        }
+
+        if (!player.hasPermission("homestead.actions.lands.create")) {
+            Messages.send(player, "commands.claim.0");
+            return null;
+        }
+
+        if (Limits.hasReachedLimit(player, Limits.LimitType.LANDS)) {
+            Messages.send(player, "commands.claim.13");
+            return null;
+        }
+
+        land = LandManager.createLand(player.getName(), player);
+
+        LandCreateEvent createEvent = new LandCreateEvent(land, player);
+        Homestead.callEvent(createEvent);
+        if (createEvent.isCancelled()) {
+            LandManager.deleteLand(land.getUniqueId());
+            return null;
+        }
+
+        SelectedLandSession.set(player, land);
+
+        return land;
     }
 
     /* Claims the chunks inside the current selection. */
-    private boolean claimWithSelection(Player player, Selection session) {
+    private boolean claimChunksWithSelection(Player player, Selection session) {
         Land land = getOrCreateLand(player);
         if (land == null) {
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(
+        if (!PlayerPermissions.hasControlFlagPermission(
                 land,
                 player,
-                ControlFlag.CLAIM_CHUNKS,
-                true)) {
+                ControlFlag.CLAIM_CHUNKS)) {
             return true;
         }
 
@@ -96,7 +134,7 @@ public final class ClaimCommand extends CommandBuilder {
         Block secondCorner = session.getSecondPosition();
 
         if (!firstCorner.getWorld().equals(secondCorner.getWorld())) {
-            Messages.send(player, "commands.claim.0");
+            Messages.send(player, "commands.claim.18");
             return true;
         }
 
@@ -104,7 +142,7 @@ public final class ClaimCommand extends CommandBuilder {
             return true;
         }
 
-        Cooldown.startCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_CLAIM);
 
         List<Chunk> chunksToClaim = new ArrayList<>();
 
@@ -143,7 +181,7 @@ public final class ClaimCommand extends CommandBuilder {
     }
 
     /* Claims the chunks around the player in a radius. */
-    private boolean claimWithRadius(Player player, String[] args) {
+    private boolean claimChunksWithRadius(Player player, String[] args) {
         int radius = 1;
 
         if (args.length > 1 && args[0].equalsIgnoreCase("radius")) {
@@ -160,7 +198,7 @@ public final class ClaimCommand extends CommandBuilder {
             }
         }
 
-        Cooldown.startCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_CLAIM);
 
         Chunk centerChunk = player.getLocation().getChunk();
         int centerX = centerChunk.getX();
@@ -196,17 +234,158 @@ public final class ClaimCommand extends CommandBuilder {
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(
+        if (!PlayerPermissions.hasControlFlagPermission(
                 land,
                 player,
-                ControlFlag.CLAIM_CHUNKS,
-                true)) {
+                ControlFlag.CLAIM_CHUNKS)) {
             return true;
         }
 
         validateAndClaim(player, land, chunksToClaim);
 
         return true;
+    }
+
+    /* Claims the selected area, or the default area around the player, for the land. */
+    private boolean claimArea(Player player) {
+        Selection session = SelectionToolListener.getPlayerSession(player);
+
+        World world;
+        int minX;
+        int minZ;
+        int maxX;
+        int maxZ;
+
+        if (session != null) {
+            Block firstCorner = session.getFirstPosition();
+            Block secondCorner = session.getSecondPosition();
+
+            if (!firstCorner.getWorld().equals(secondCorner.getWorld())) {
+                Messages.send(player, "commands.claim.18");
+                return true;
+            }
+
+            world = firstCorner.getWorld();
+            minX = Math.min(firstCorner.getX(), secondCorner.getX());
+            minZ = Math.min(firstCorner.getZ(), secondCorner.getZ());
+            maxX = Math.max(firstCorner.getX(), secondCorner.getX());
+            maxZ = Math.max(firstCorner.getZ(), secondCorner.getZ());
+        } else {
+            world = player.getWorld();
+
+            int[] size = Resources.<LandsFile>get(ResourceType.Lands).getDefaultAreaClaim();
+            minX = player.getLocation().getBlockX() - size[0] / 2;
+            minZ = player.getLocation().getBlockZ() - size[1] / 2;
+            maxX = minX + size[0] - 1;
+            maxZ = minZ + size[1] - 1;
+        }
+
+        if (ChunkManager.isChunkInDisabledWorld(world.getBlockAt(minX, 0, minZ).getChunk())) {
+            Messages.send(player, "commands.claim.1");
+            return true;
+        }
+
+        if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()
+                && (WorldGuardAPI.isChunkInLand(world.getBlockAt(minX, 0, minZ).getChunk())
+                || WorldGuardAPI.isChunkInLand(world.getBlockAt(maxX, 0, maxZ).getChunk()))) {
+            Messages.send(player, "commands.claim.2");
+            return true;
+        }
+
+        if (overlapsArea(world, minX, minZ, maxX, maxZ)) {
+            Messages.send(player, "commands.claim.20");
+            return true;
+        }
+
+        Land land = getOrCreateLand(player);
+        if (land == null) {
+            return true;
+        }
+
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.CLAIM_CHUNKS)) {
+            return true;
+        }
+
+        long coveredChunks = countCoveredChunks(minX, minZ, maxX, maxZ);
+        int maxChunks = Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND);
+
+        if (countCoveredChunks(land) + coveredChunks > maxChunks) {
+            Messages.send(player, "commands.claim.8");
+            return true;
+        }
+
+        double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
+        double totalPrice = chunkPrice * coveredChunks;
+
+        if (totalPrice > 0 && PlayerBank.get(land.getOwner()) < totalPrice) {
+            Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
+            return true;
+        }
+
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_CLAIM);
+
+        Area area = AreaManager.createArea(land, world, minX, minZ, maxX, maxZ);
+
+        if (totalPrice > 0 && !PlayerBank.withdraw(land.getOwner(), totalPrice)) {
+            AreaManager.deleteArea(area.getUniqueId());
+            Cooldown.removePlayerCooldown(player.getUniqueId());
+            Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
+            return true;
+        }
+
+        if (session != null) {
+            SelectionToolListener.cancelPlayerSession(player);
+        }
+
+        Messages.send(player, "commands.claim.19", land.getName(), Formatter.getBalance(totalPrice));
+
+        LogManager.addLog(land, player, LogManager.PredefinedLog.CLAIM_AREA);
+
+        if (land.getLocation() == null) {
+            land.setLocation(player.getLocation());
+        }
+
+        return true;
+    }
+
+    /* Checks whether the rectangle overlaps an existing area. */
+    private boolean overlapsArea(World world, int minX, int minZ, int maxX, int maxZ) {
+        for (Area area : AreaManager.getAll()) {
+            if (!area.getWorldId().equals(world.getUID())) {
+                continue;
+            }
+
+            if (minX <= area.getMaxX() && maxX >= area.getMinX()
+                    && minZ <= area.getMaxZ() && maxZ >= area.getMinZ()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /* Returns how many chunks the areas of a land touch. */
+    private long countCoveredChunks(Land land) {
+        long total = 0;
+
+        for (Area area : land.getAreas()) {
+            total += countCoveredChunks(area);
+        }
+
+        return total;
+    }
+
+    /* Returns how many chunks an area touches. */
+    private long countCoveredChunks(Area area) {
+        return countCoveredChunks(area.getMinX(), area.getMinZ(), area.getMaxX(), area.getMaxZ());
+    }
+
+    /* Returns how many chunks a rectangle touches. */
+    private long countCoveredChunks(int minX, int minZ, int maxX, int maxZ) {
+        long width = ((long) maxX >> 4) - ((long) minX >> 4) + 1;
+        long depth = ((long) maxZ >> 4) - ((long) minZ >> 4) + 1;
+
+        return width * depth;
     }
 
     /* Checks whether the claim fits the limit. */
@@ -298,40 +477,6 @@ public final class ClaimCommand extends CommandBuilder {
         }
     }
 
-    /* Returns the land, or creates it when missing. */
-    private Land getOrCreateLand(Player player) {
-        Land land = TargetLandSession.getLand(player);
-
-        if (land == null) {
-            if (!LandManager.getLandsOwnedByPlayer(player).isEmpty()) {
-                TargetLandSession.randomizeLand(player);
-                land = TargetLandSession.getLand(player);
-            } else {
-                if (!player.hasPermission("homestead.actions.lands.create")) {
-                    return null;
-                }
-
-                if (Limits.hasReachedLimit(player, null, Limits.LimitType.LANDS)) {
-                    Messages.send(player, "commands.claim.13");
-                    return null;
-                }
-
-                land = LandManager.createLand(player.getName(), player);
-
-                LandCreateEvent createEvent = new LandCreateEvent(land, player);
-                Homestead.callEvent(createEvent);
-                if (createEvent.isCancelled()) {
-                    LandManager.deleteLand(land.getUniqueId());
-                    return null;
-                }
-
-                TargetLandSession.newSession(player, land);
-            }
-        }
-
-        return land;
-    }
-
     /* Provides the default tab completion. */
     @Override
     public List<String> onDefaultTabComplete(CommandSender sender, String[] args) {
@@ -346,7 +491,3 @@ public final class ClaimCommand extends CommandBuilder {
         return suggestions;
     }
 }
-
-
-
-

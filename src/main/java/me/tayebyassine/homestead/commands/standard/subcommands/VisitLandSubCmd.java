@@ -11,16 +11,16 @@ import me.tayebyassine.homestead.database.models.serialize.SeLocation;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.util.java.NumberUtils;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.DelayedTeleport;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.NumberUtility;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.DelayedTeleport;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs visit}) that teleports to a land's welcome sign or spawn, or opens the
@@ -65,7 +65,7 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
             if (Resources.<LandsFile>get(ResourceType.Lands).isWelcomeSignEnabled()) {
                 suggestions.addAll(LandManager.getPlayersWithLandsHasWelcomeSigns().stream()
                         .map(OfflinePlayer::getName).toList());
-            } else if (PlayerUtility.isOperator(player)) {
+            } else if (PlayerPermissions.isOperator(player)) {
                 suggestions.addAll(LandManager.getLandNames());
             } else {
                 suggestions.addAll(LandManager.getPublicLands().stream().map(Land::getName).toList());
@@ -98,7 +98,7 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
 
         String indexInput = args.length >= 2 ? args[1] : "0";
 
-        if (!NumberUtils.isValidInteger(indexInput)) {
+        if (!NumberUtility.isValidInteger(indexInput)) {
             Messages.send(player, "commands.visit.1");
             return true;
         }
@@ -151,10 +151,10 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player)
+        if (!PlayerPermissions.isOperator(player)
                 && !land.isOwner(player)
-                && !(PlayerUtility.hasPermissionFlag(land, player, PlayerFlag.TELEPORT_SPAWN, false)
-                && PlayerUtility.hasPermissionFlag(land, player, PlayerFlag.PASSTHROUGH, false))) {
+                && !(PlayerPermissions.hasPlayerFlagPermission(land, player, PlayerFlag.TELEPORT_SPAWN)
+                && PlayerPermissions.hasPlayerFlagPermission(land, player, PlayerFlag.PASSTHROUGH))) {
             Messages.send(player, "commands.visit.7");
             return true;
         }

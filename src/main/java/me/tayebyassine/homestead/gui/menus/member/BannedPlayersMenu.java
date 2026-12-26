@@ -12,11 +12,10 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Ban;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.sessions.PlayerInputSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -25,6 +24,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
+import me.tayebyassine.homestead.utility.player.PlayerIdentity;
 
 /**
  * Paginated banned players list for a land.
@@ -38,7 +39,7 @@ public final class BannedPlayersMenu {
         this.bannedPlayers = BanManager.getBansOfLand(land);
 
         PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 4)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, land))
@@ -116,7 +117,7 @@ public final class BannedPlayersMenu {
                 return;
             }
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNBAN_PLAYERS, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.UNBAN_PLAYERS)) {
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -148,7 +149,7 @@ public final class BannedPlayersMenu {
             Messages.send(player, "commands.ban.3", message);
             return false;
         }
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.BAN_PLAYERS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.BAN_PLAYERS)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return false;
         }
@@ -156,7 +157,7 @@ public final class BannedPlayersMenu {
             Messages.send(player, "commands.ban.5", target.getName());
             return false;
         }
-        if (land.isOwner(target) || PlayerUtility.equals(player, target)) {
+        if (land.isOwner(target) || PlayerIdentity.equals(player, target)) {
             Messages.send(player, "commands.ban.4");
             return false;
         }
@@ -187,7 +188,7 @@ public final class BannedPlayersMenu {
         if (!context.event().isLeftClick()) return;
         if (!BanManager.isBanned(land, bannedPlayer.getPlayer())) return;
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNBAN_PLAYERS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.UNBAN_PLAYERS)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }

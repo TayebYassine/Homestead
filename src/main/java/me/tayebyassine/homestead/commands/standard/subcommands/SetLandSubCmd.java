@@ -5,14 +5,14 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs set}) that selects a land as the current target.
@@ -49,19 +49,19 @@ public final class SetLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!PlayerUtility.isOperator(player)
+        if (!PlayerPermissions.isOperator(player)
                 && !(land.isOwner(player) || MemberManager.isMemberOfLand(land, player))) {
             Messages.send(player, "commands.set.2");
             return true;
         }
 
-        if (TargetLandSession.hasSession(player)
-                && TargetLandSession.getLand(player).getUniqueId() == land.getUniqueId()) {
+        if (SelectedLandSession.has(player)
+                && SelectedLandSession.get(player).getUniqueId() == land.getUniqueId()) {
             Messages.send(player, "commands.set.3");
             return true;
         }
 
-        TargetLandSession.newSession(player, land);
+        SelectedLandSession.set(player, land);
 
         Messages.send(player, "commands.set.4", landName);
 
@@ -79,7 +79,7 @@ public final class SetLandSubCmd extends SubCommandBuilder {
         List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            if (PlayerUtility.isOperator(player)) {
+            if (PlayerPermissions.isOperator(player)) {
                 suggestions.addAll(LandManager.getLandNames());
             } else {
                 suggestions.addAll(

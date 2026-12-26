@@ -15,10 +15,9 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.sessions.PlayerInputSession;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -27,6 +26,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
+import me.tayebyassine.homestead.utility.player.PlayerIdentity;
 
 /**
  * Paginated member list for a subset-area.
@@ -40,7 +41,7 @@ public final class SubsetAreaMembers {
         this.members = MemberManager.getMembersOfSubsetArea(subsetArea);
 
         PaginationMenu.builder(MENU_KEY, 9 * 4)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, land, subsetArea))
@@ -101,10 +102,10 @@ public final class SubsetAreaMembers {
             Messages.send(player, "commands.trust.2", message);
             return false;
         }
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
             return false;
         }
-        if (land.isOwner(target) || PlayerUtility.equals(player, target)) {
+        if (land.isOwner(target) || PlayerIdentity.equals(player, target)) {
             Messages.send(player, "commands.trust.6");
             return false;
         }
@@ -159,7 +160,7 @@ public final class SubsetAreaMembers {
             return;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
             return;
         }
 

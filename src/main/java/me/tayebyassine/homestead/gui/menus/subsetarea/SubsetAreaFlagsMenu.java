@@ -14,15 +14,15 @@ import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Subset-area player flag configuration menu.
@@ -40,7 +40,7 @@ public final class SubsetAreaFlagsMenu {
         }
 
         PaginationMenu.builder(MENU_KEY, 9 * 5)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(items)
@@ -66,7 +66,7 @@ public final class SubsetAreaFlagsMenu {
             return;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }

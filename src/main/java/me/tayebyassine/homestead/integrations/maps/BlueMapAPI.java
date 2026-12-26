@@ -17,7 +17,6 @@ import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.bukkit.Location;
 import org.bukkit.World;
 
@@ -27,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import org.jetbrains.annotations.Nullable;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /* Integration with BlueMap. */
 public final class BlueMapAPI extends AbstractMapIntegration {
@@ -75,7 +75,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
         MarkerSet markerSet = getOrCreateMarkerSet(world);
         if (markerSet == null) return;
 
-        boolean isOperator = PlayerUtility.isOperator(land.getOwner());
+        boolean isOperator = PlayerPermissions.isOperator(land.getOwner());
         String hoverText = resolveHoverText(land, isOperator)
                 .replaceAll("&lt;", "<")
                 .replaceAll("&gt;", ">");

@@ -206,9 +206,9 @@ class BorderTest extends LandFixture {
     @Test
     void aRefusedRiderIsToldOnceInAWhile() {
         for (int i = 0; i < 4; i++) ride(FREE, OWN, stranger);
-        messages.verify(() -> me.tayebyassine.homestead.util.minecraft.chat.Messages.send(Mockito.any(Player.class),
-                Mockito.eq("common.no_flag_permission"), Mockito.any(me.tayebyassine.homestead.util.java.Placeholder.class)), Mockito.atMost(1));
-        messages.verify(() -> me.tayebyassine.homestead.util.minecraft.chat.Messages.send(Mockito.any(Player.class),
+        messages.verify(() -> me.tayebyassine.homestead.utility.chat.Messages.send(Mockito.any(Player.class),
+                Mockito.eq("common.no_flag_permission"), Mockito.any(me.tayebyassine.homestead.utility.java.Placeholder.class)), Mockito.atMost(1));
+        messages.verify(() -> me.tayebyassine.homestead.utility.chat.Messages.send(Mockito.any(Player.class),
                 Mockito.eq("common.no_flag_permission"), Mockito.any(Object[].class)), Mockito.atMost(1));
     }
 

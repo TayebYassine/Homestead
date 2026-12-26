@@ -7,15 +7,15 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs delete}) that deletes the current land after confirmation.
@@ -33,12 +33,12 @@ public final class DeleteLandSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.delete.0");
@@ -52,7 +52,7 @@ public final class DeleteLandSubCmd extends SubCommandBuilder {
 
         final UUID ownerId = land.getOwnerId();
 
-        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+        if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "commands.delete.2");
             return true;
         }
@@ -80,9 +80,9 @@ public final class DeleteLandSubCmd extends SubCommandBuilder {
 
         LandManager.deleteLand(land.getUniqueId());
 
-        Messages.send(player, "commands.delete.3", landName);
+        SelectedLandSession.randomize(player);
 
-        TargetLandSession.randomizeLand(player);
+        Messages.send(player, "commands.delete.3", landName);
 
         return true;
     }
@@ -90,12 +90,12 @@ public final class DeleteLandSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.add("confirm");
@@ -104,6 +104,3 @@ public final class DeleteLandSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

@@ -4,11 +4,11 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.player.PlayerJoinLandEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
-import me.tayebyassine.homestead.managers.*;
-import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Invite;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.managers.*;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.limit.Limits;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -31,7 +31,7 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -41,7 +41,7 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = LandManager.findLand(args[0]);
+        final Land land = LandManager.findLand(args[0]);
 
         if (land == null) {
             Messages.send(player, "commands.accept.1", args[0]);
@@ -63,17 +63,18 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (Limits.hasReachedLimit(null, land, Limits.LimitType.MEMBERS_PER_LAND)) {
+        if (Limits.hasReachedLimit(land, Limits.LimitType.MEMBERS_PER_LAND)) {
             Messages.send(player, "commands.accept.5");
             return true;
         }
 
         MemberManager.addMemberToLand(player, land);
+
+        Homestead.callEvent(new PlayerJoinLandEvent(land, player));
+
         LogManager.addLog(land, player, LogManager.PredefinedLog.JOIN_LAND);
 
         Messages.send(player, "commands.accept.6", args[0]);
-
-        Homestead.callEvent(new PlayerJoinLandEvent(land, player));
 
         return true;
     }
@@ -81,12 +82,12 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(InviteManager.getInvitesOfPlayer(player).stream()
@@ -97,6 +98,3 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

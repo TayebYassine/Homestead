@@ -37,15 +37,15 @@ import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.*;
 import me.tayebyassine.homestead.snowflake.SnowflakeGenerator;
 import me.tayebyassine.homestead.storage.StorageManager;
-import me.tayebyassine.homestead.util.https.UpdateChecker;
-import me.tayebyassine.homestead.util.java.ListUtils;
-import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.DelayedTeleport;
-import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
-import me.tayebyassine.homestead.util.minecraft.plugins.IntegrationUtility;
-import me.tayebyassine.homestead.util.minecraft.plugins.MapIcon;
-import me.tayebyassine.homestead.util.minecraft.threads.TaskHandle;
+import me.tayebyassine.homestead.utility.http.UpdateChecker;
+import me.tayebyassine.homestead.utility.java.ListUtility;
+import me.tayebyassine.homestead.utility.chunk.ProtectionMode;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.DelayedTeleport;
+import me.tayebyassine.homestead.utility.player.OwedMoney;
+import me.tayebyassine.homestead.utility.plugin.IntegrationUtility;
+import me.tayebyassine.homestead.utility.plugin.MapIcon;
+import me.tayebyassine.homestead.utility.thread.TaskHandle;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
@@ -363,7 +363,7 @@ public class Homestead extends JavaPlugin {
                         {"SubsetAreas", subsetareas},
                 };
 
-                ListUtils.printTable(headers, data);
+                ListUtility.printTable(headers, data);
             }
         }
 
@@ -490,7 +490,7 @@ public class Homestead extends JavaPlugin {
         MergeLandRequest.REQUESTS.clear();
         PlayerInputSession.SESSIONS.clear();
         PrivateChatSession.SESSIONS.clear();
-        TargetLandSession.SESSIONS.clear();
+        SelectedLandSession.SESSIONS.clear();
 
         DelayedTeleport.cleanup();
 
@@ -593,6 +593,7 @@ public class Homestead extends JavaPlugin {
         registerEvent(new PlayerLandEnterAndExitListener());
         registerEvent(new PrivateLandChatListener());
         registerEvent(new SessionQuitListener());
+        registerEvent(new SelectedLandQuitListener());
 
         if (EntityPushListener.isClassFound()) {
             registerEvent(new EntityPushListener());

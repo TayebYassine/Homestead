@@ -4,11 +4,11 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.communication.PlayerMailEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
-import me.tayebyassine.homestead.managers.LogManager;
-import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.managers.LandManager;
+import me.tayebyassine.homestead.managers.MailManager;
+import me.tayebyassine.homestead.utility.chat.ColorTranslator;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -34,7 +34,7 @@ public final class MailSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -44,15 +44,15 @@ public final class MailSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = LandManager.findLand(args[0]);
+        final Land land = LandManager.findLand(args[0]);
 
         if (land == null) {
             Messages.send(player, "commands.mail.1", args[0]);
             return true;
         }
 
-        long playerMails = LogManager.getUnreadLogs(land).stream()
-                .filter(log -> log.getAuthor().equals(player.getName()))
+        final long playerMails = MailManager.getUnreadMails(land).stream()
+                .filter(mail -> mail.getAuthor().equals(player.getName()))
                 .count();
 
         if (playerMails >= MAX_MAILS_PER_PLAYER) {
@@ -60,18 +60,18 @@ public final class MailSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String message = String.join(" ", Arrays.asList(args).subList(1, args.length));
+        final String message = String.join(" ", Arrays.asList(args).subList(1, args.length));
 
         if (ColorTranslator.containsMiniMessageTag(message)) {
             Messages.send(player, "commands.mail.3");
             return true;
         }
 
-        LogManager.addLog(land, player.getName(), message);
-
-        Messages.send(player, "commands.mail.4");
+        MailManager.sendMail(land, player.getName(), message);
 
         Homestead.callEvent(new PlayerMailEvent(land, player, message));
+
+        Messages.send(player, "commands.mail.4");
 
         return true;
     }
@@ -79,12 +79,12 @@ public final class MailSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(LandManager.getLandNames());

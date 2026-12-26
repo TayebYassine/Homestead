@@ -1,7 +1,9 @@
 package me.tayebyassine.homestead.listeners.player;
 
+import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.database.Database;
+import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.integrations.WorldGuardAPI;
@@ -13,12 +15,11 @@ import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.PlayerBank;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -30,6 +31,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Listener that manages automatic chunk claiming when a player moves between chunks.
@@ -54,7 +56,7 @@ public final class PlayerAutoClaimListener implements Listener {
         Location location = player.getLocation();
         Chunk currentChunk = location.getChunk();
 
-        if (!AutoClaimSession.hasSession(player)) {
+        if (!AutoClaimSession.hasSession(player) || Homestead.CLAIM_TYPE != LandType.CHUNK) {
             return;
         }
 
@@ -95,29 +97,29 @@ public final class PlayerAutoClaimListener implements Listener {
             return;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
         if (land == null) {
             if (!LandManager.getLandsOwnedByPlayer(player).isEmpty()) {
-                TargetLandSession.randomizeLand(player);
-                land = TargetLandSession.getLand(player);
+                SelectedLandSession.randomize(player);
+                land = SelectedLandSession.get(player);
             } else {
                 if (!player.hasPermission("homestead.actions.lands.create")) {
                     Messages.send(player, "common.no_permission");
                     return;
                 }
 
-                if (Limits.hasReachedLimit(player, null, Limits.LimitType.LANDS)) {
+                if (Limits.hasReachedLimit(player, Limits.LimitType.LANDS)) {
                     Messages.send(player, "commands.claim.13");
                     return;
                 }
 
                 land = LandManager.createLand(player.getName(), player);
 
-                TargetLandSession.newSession(player, land);
+                SelectedLandSession.set(player, land);
             }
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.CLAIM_CHUNKS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.CLAIM_CHUNKS)) {
             return;
         }
 
@@ -126,7 +128,7 @@ public final class PlayerAutoClaimListener implements Listener {
             return;
         }
 
-        if (Limits.hasReachedLimit(null, land, Limits.LimitType.CHUNKS_PER_LAND)) {
+        if (Limits.hasReachedLimit(land, Limits.LimitType.CHUNKS_PER_LAND)) {
             Messages.send(player, "commands.claim.8");
             return;
         }

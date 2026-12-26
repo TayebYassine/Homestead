@@ -4,8 +4,7 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -22,6 +21,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import me.tayebyassine.homestead.utility.player.PlayerTeleport;
 
 /**
  * Solution to {@link PlayerPortalEvent} since it doesn't emit when a player enters the Exit Portal,
@@ -77,7 +77,7 @@ public final class PlayerEnterEndExitPortalListener implements Listener {
             return;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null || land.getLocation() == null) {
             return;
@@ -85,7 +85,7 @@ public final class PlayerEnterEndExitPortalListener implements Listener {
 
         Location targetLocation = land.getLocation().toBukkit();
 
-        PlayerUtility.teleportPlayer(player, targetLocation);
+        PlayerTeleport.teleportPlayer(player, targetLocation);
     }
 
     /* Handles the player quit event. */

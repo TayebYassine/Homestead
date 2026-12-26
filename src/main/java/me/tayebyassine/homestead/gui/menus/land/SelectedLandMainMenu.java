@@ -16,20 +16,20 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.util.minecraft.time.LandTime;
-import me.tayebyassine.homestead.util.minecraft.weather.LandWeather;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.economy.UpkeepUtility;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
+import me.tayebyassine.homestead.utility.time.LandTime;
+import me.tayebyassine.homestead.utility.weather.LandWeather;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.function.BiConsumer;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * The main land management hub menu.
@@ -71,7 +71,7 @@ public final class SelectedLandMainMenu {
                 .add("{rent-enabled}", Formatter.getToggle(isRentEnabled));
 
         Menu.Builder<?> builder = Menu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 4)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handlePlayersManagement(player, land))
                 .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleClaimedChunks(player, land))
                 .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleFlags(player, land))
@@ -158,7 +158,7 @@ public final class SelectedLandMainMenu {
         return (_player, event) -> {
             if (!checkLandExists(player, land) || !event.isLeftClick()) return;
 
-            if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+            if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -191,7 +191,7 @@ public final class SelectedLandMainMenu {
         return (_player, event) -> {
             if (!checkLandExists(player, land)) return;
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_WEATHER_AND_TIME, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.SET_WEATHER_AND_TIME)) {
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -247,7 +247,7 @@ public final class SelectedLandMainMenu {
 
             LogManager.addLog(land, player, LogManager.PredefinedLog.UNTRUST_PLAYER, player.getName());
 
-            TargetLandSession.randomizeLand(player);
+            SelectedLandSession.randomize(player);
 
             Homestead.callEvent(new PlayerLeftLandEvent(land, player));
 

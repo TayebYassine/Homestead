@@ -34,6 +34,11 @@ adjacent-chunks: true
 # Requires economy plugin
 chunk-price: 0.0
 
+# Default Area Claim Size
+# Size of the area claimed by /claim when the player has no selection (claim-type: area)
+# Format: [width, depth] in blocks
+default-area-claim: [64, 64] # 64 x 64 area
+
 # Automatic Target Land
 # Set a target land for players who have no target, for example after leaving or a server restart
 automatic-target:
@@ -436,12 +441,12 @@ cooldown:
     value: 43200 # 12 hours
 
   # Land claim a chunk
-  land-chunk-claim:
+  land-claim:
     ignore-operators: true
     value: 5 # 5 seconds
 
   # Land unclaim a chunk
-  land-chunk-unclaim:
+  land-unclaim:
     ignore-operators: true
     value: 5 # 5 seconds
 

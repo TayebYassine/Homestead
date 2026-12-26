@@ -8,10 +8,9 @@ import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.chunk.ChunkUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.command.CommandSender;
@@ -19,6 +18,9 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
+import me.tayebyassine.homestead.utility.player.PlayerTeleport;
+import me.tayebyassine.homestead.utility.player.PlayerIdentity;
 
 /**
  * Sub-command ({@code /hs kick}) that kicks a player out of the current land.
@@ -36,7 +38,7 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -46,19 +48,19 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.kick.1");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.KICK_PLAYERS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.KICK_PLAYERS)) {
             return true;
         }
 
-        String targetName = args[0];
-        Player target = Bukkit.getPlayer(targetName);
+        final String targetName = args[0];
+        final Player target = Bukkit.getPlayer(targetName);
 
         if (target == null) {
             Messages.send(player, "commands.kick.3", targetName);
@@ -70,14 +72,14 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (land.isOwner(target) || PlayerUtility.equals(player, target)) {
+        if (land.isOwner(target) || PlayerIdentity.equals(player, target)) {
             Messages.send(player, "commands.kick.5");
             return true;
         }
 
-        SeRent rent = land.getRent();
+        final SeRent rent = land.getRent();
 
-        if (rent != null && rent.isRenterer(target)) {
+        if (rent.hasRenter() && rent.isRenterer(target)) {
             Messages.send(player, "commands.kick.6");
             return true;
         }
@@ -87,10 +89,10 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Chunk chunk = ChunkUtility.findNearbyUnclaimedChunk(target.getLocation(), 64);
+        final Chunk chunk = ChunkUtility.findNearbyUnclaimedChunk(target.getLocation(), 64);
 
         if (chunk != null) {
-            PlayerUtility.teleportPlayerToChunk(target, chunk);
+            PlayerTeleport.teleportPlayerToChunk(target, chunk);
         }
 
         Messages.send(player, "commands.kick.8", targetName);
@@ -101,12 +103,12 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(Homestead.getInstance().getOnlinePlayerNamesSync());
@@ -115,7 +117,3 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-
-

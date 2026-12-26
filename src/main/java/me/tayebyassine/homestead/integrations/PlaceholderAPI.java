@@ -13,10 +13,10 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.economy.UpkeepUtility;
+import me.tayebyassine.homestead.utility.limit.Limits;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -65,7 +65,7 @@ public final class PlaceholderAPI extends PlaceholderExpansion {
             return "";
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
         Location location = player.getLocation();
         Chunk chunk = location.getChunk();
         Land currentLand = ChunkManager.getLandOwnsTheChunk(chunk);

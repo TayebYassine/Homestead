@@ -5,7 +5,7 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -29,20 +29,20 @@ public final class HelpSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        LanguageFile lang = Resources.get(ResourceType.Language);
-        List<String> commandKeys = lang.getHelpCommandDescriptionKeys();
+        final LanguageFile lang = Resources.get(ResourceType.Language);
+        final List<String> commandKeys = lang.getHelpCommandDescriptionKeys();
 
         if (commandKeys.isEmpty()) {
             Messages.send(player, "commands.help.0");
             return true;
         }
 
-        int totalPages = (int) Math.ceil((double) commandKeys.size() / COMMANDS_PER_PAGE);
+        final int totalPages = (int) Math.ceil((double) commandKeys.size() / COMMANDS_PER_PAGE);
         int page = 1;
 
         if (args.length > 0) {
@@ -61,8 +61,8 @@ public final class HelpSubCmd extends SubCommandBuilder {
             page = totalPages;
         }
 
-        int start = (page - 1) * COMMANDS_PER_PAGE;
-        int end = Math.min(start + COMMANDS_PER_PAGE, commandKeys.size());
+        final int start = (page - 1) * COMMANDS_PER_PAGE;
+        final int end = Math.min(start + COMMANDS_PER_PAGE, commandKeys.size());
 
         Messages.send(player, "commands.help.header", page, totalPages);
 
@@ -78,8 +78,8 @@ public final class HelpSubCmd extends SubCommandBuilder {
             Messages.sendString(player, entry, "");
         }
 
-        boolean hasPrev = page > 1;
-        boolean hasNext = page < totalPages;
+        final boolean hasPrev = page > 1;
+        final boolean hasNext = page < totalPages;
 
         String prevTag = hasPrev
                 ? "<click:run_command:/hs help " + (page - 1) + "><hover:show_text:'"
@@ -102,4 +102,3 @@ public final class HelpSubCmd extends SubCommandBuilder {
         return true;
     }
 }
-

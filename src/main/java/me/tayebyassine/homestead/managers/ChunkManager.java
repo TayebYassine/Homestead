@@ -12,7 +12,7 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
+import me.tayebyassine.homestead.utility.chunk.PersistentChunkTicket;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;

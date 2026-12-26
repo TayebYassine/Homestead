@@ -20,14 +20,13 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.MenusFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.chunk.PersistentChunkTicket;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.OwedMoney;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -35,6 +34,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
+import me.tayebyassine.homestead.utility.player.PlayerTeleport;
 
 /**
  * Paginated claimed chunks manager for a land.
@@ -49,7 +50,7 @@ public final class ClaimedChunksMenu {
         this.chunks = ChunkManager.getChunksOfLand(land);
 
         PaginationMenu.builder(MENU_KEY, 9 * 5)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, land))
@@ -106,22 +107,22 @@ public final class ClaimedChunksMenu {
             return;
         }
 
-        if (!PlayerUtility.isOperator(player)
+        if (!PlayerPermissions.isOperator(player)
                 && !land.isOwner(player)
                 && !(MemberManager.isMemberOfLand(land, player)
-                && PlayerUtility.hasPermissionFlag(land, player, PlayerFlag.TELEPORT_SPAWN, true))) {
+                && PlayerPermissions.hasPlayerFlagPermission(land, player, PlayerFlag.TELEPORT_SPAWN))) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
 
         player.closeInventory();
 
-        PlayerUtility.teleportPlayerToChunkSafely(player, chunk, null);
+        PlayerTeleport.teleportPlayerToChunkSafely(player, chunk, null);
     }
 
     /* Handles the toggle force load action. */
     private void handleToggleForceLoad(Player player, Land land, Chunk chunk, PaginationMenu.ClickContext context) {
-        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+        if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
@@ -168,7 +169,7 @@ public final class ClaimedChunksMenu {
 
     /* Handles the unclaim action. */
     private void handleUnclaim(Player player, Land land, Chunk chunk, PaginationMenu.ClickContext context) {
-        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_CHUNK_UNCLAIM)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_UNCLAIM)) {
             Cooldown.sendCooldownMessage(player);
             return;
         }
@@ -194,12 +195,12 @@ public final class ClaimedChunksMenu {
                 return;
             }
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNCLAIM_CHUNKS, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.UNCLAIM_CHUNKS)) {
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
-            Cooldown.startCooldown(player, Cooldown.Type.LAND_CHUNK_UNCLAIM);
+            Cooldown.startCooldown(player, Cooldown.Type.LAND_UNCLAIM);
 
             ChunkUnclaimEvent unclaimEvent = new ChunkUnclaimEvent(land, bukkitChunk);
             Homestead.callEvent(unclaimEvent);

@@ -5,14 +5,13 @@ import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.ListUtils;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.DelayedTeleport;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.ListUtility;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.DelayedTeleport;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -21,6 +20,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Paginated list of all lands visible to the player.
@@ -51,19 +51,19 @@ public final class AllLandsMenu {
 
     /* Checks whether the show all toggle is enabled. */
     private static boolean isShowAllEnabled(Player p) {
-        return PlayerUtility.isOperator(p) && ADMIN_SHOW_ALL.contains(p.getUniqueId());
+        return PlayerPermissions.isOperator(p) && ADMIN_SHOW_ALL.contains(p.getUniqueId());
     }
 
     /* Toggles whether all lands are shown. */
     private static void toggleShowAll(Player p) {
-        if (!PlayerUtility.isOperator(p)) return;
+        if (!PlayerPermissions.isOperator(p)) return;
         if (!ADMIN_SHOW_ALL.add(p.getUniqueId())) ADMIN_SHOW_ALL.remove(p.getUniqueId());
         PlayerSound.play(p, PlayerSound.PredefinedSound.CLICK);
     }
 
     /* Handles the land click action. */
     private void handleLandClick(Player clicker, Player menuPlayer, PaginationMenu.ClickContext context) {
-        boolean hasToggle = PlayerUtility.isOperator(clicker);
+        boolean hasToggle = PlayerPermissions.isOperator(clicker);
         int index = context.index();
 
         if (hasToggle && index == 0) {
@@ -118,10 +118,10 @@ public final class AllLandsMenu {
             return;
         }
 
-        boolean allowed = PlayerUtility.isOperator(clicker)
+        boolean allowed = PlayerPermissions.isOperator(clicker)
                 || land.isOwner(menuPlayer)
-                || (PlayerUtility.hasPermissionFlag(land, clicker, PlayerFlag.TELEPORT_SPAWN, false)
-                && PlayerUtility.hasPermissionFlag(land, clicker, PlayerFlag.PASSTHROUGH, false))
+                || (PlayerPermissions.hasPlayerFlagPermission(land, clicker, PlayerFlag.TELEPORT_SPAWN)
+                && PlayerPermissions.hasPlayerFlagPermission(land, clicker, PlayerFlag.PASSTHROUGH))
                 && clicker.hasPermission("homestead.actions.lands.teleport");
 
         if (!allowed) {
@@ -141,15 +141,15 @@ public final class AllLandsMenu {
             return;
         }
 
-        if (!PlayerUtility.belongsToLand(land, clicker)) {
+        if (!PlayerPermissions.hasPermissionToManageLand(land, clicker)) {
             menuPlayer.closeInventory();
             return;
         }
 
-        Land current = TargetLandSession.getLand(clicker);
+        Land current = SelectedLandSession.get(clicker);
         if (current != null && current.getUniqueId() == land.getUniqueId()) return;
 
-        TargetLandSession.newSession(clicker, land);
+        SelectedLandSession.set(clicker, land);
 
         PlayerSound.play(menuPlayer, PlayerSound.PredefinedSound.CLICK);
 
@@ -164,7 +164,7 @@ public final class AllLandsMenu {
             return;
         }
 
-        if (!PlayerUtility.belongsToLand(land, clicker)) {
+        if (!PlayerPermissions.hasPermissionToManageLand(land, clicker)) {
             menuPlayer.closeInventory();
             return;
         }
@@ -179,18 +179,18 @@ public final class AllLandsMenu {
         List<Land> list = new ArrayList<>();
         list.addAll(LandManager.getLandsOwnedByPlayer(player));
         list.addAll(LandManager.getLandsHasPlayerAsMember(player));
-        return ListUtils.removeDuplications(list);
+        return ListUtility.removeDuplications(list);
     }
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player) {
         List<ItemStack> items = new ArrayList<>();
 
-        if (PlayerUtility.isOperator(player)) {
+        if (PlayerPermissions.isOperator(player)) {
             items.add(isShowAllEnabled(player) ? MenuButtons.getButton(MENU_KEY, 2) : MenuButtons.getButton(MENU_KEY, 3));
         }
 
-        Land targetLand = TargetLandSession.getLand(player);
+        Land targetLand = SelectedLandSession.get(player);
 
         for (Land land : lands) {
             Placeholder placeholder = new Placeholder()

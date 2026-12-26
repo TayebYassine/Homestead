@@ -14,17 +14,17 @@ import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Paginated list of land members.
@@ -39,7 +39,7 @@ public final class TrustedPlayersMenu {
         this.members = MemberManager.getMembersOfLand(land);
 
         PaginationMenu.builder(MENU_KEY, 9 * 4)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, land))
@@ -100,7 +100,7 @@ public final class TrustedPlayersMenu {
             return;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNTRUST_PLAYERS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.UNTRUST_PLAYERS)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }

@@ -21,9 +21,8 @@ import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.LandManager;
-import me.tayebyassine.homestead.util.java.ListUtils;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.util.minecraft.plugins.IntegrationUtility;
+import me.tayebyassine.homestead.utility.java.ListUtility;
+import me.tayebyassine.homestead.utility.plugin.IntegrationUtility;
 import net.william278.huskclaims.api.BukkitHuskClaimsAPI;
 import net.william278.huskclaims.claim.ClaimWorld;
 import org.bukkit.Bukkit;
@@ -33,6 +32,7 @@ import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 
 import java.util.*;
+import me.tayebyassine.homestead.utility.player.PlayerIdentity;
 
 /**
  * Admin sub-command ({@code /hsadmin import}) that imports lands and members from another
@@ -100,7 +100,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
             }
 
             for (OfflinePlayer player : Homestead.getInstance().getOfflinePlayersSync()) {
-                if (PlayerUtility.equals(player, owner)) {
+                if (PlayerIdentity.equals(player, owner)) {
                     continue;
                 }
 
@@ -115,7 +115,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         }
 
         Logger.info("Done!");
-        ListUtils.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
+        ListUtility.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
     }
 
     /* Imports data from LandLord. */
@@ -142,7 +142,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
             for (UUID friendUuid : chunk.getFriends()) {
                 OfflinePlayer friend = Homestead.getInstance().getOfflinePlayerSync(friendUuid);
 
-                if (friend == null || PlayerUtility.equals(friend, owner)) {
+                if (friend == null || PlayerIdentity.equals(friend, owner)) {
                     continue;
                 }
 
@@ -157,7 +157,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         }
 
         Logger.info("Done!");
-        ListUtils.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
+        ListUtility.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
     }
 
     /* Imports data from ClaimChunk. */
@@ -196,7 +196,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         }
 
         Logger.info("Done!");
-        ListUtils.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
+        ListUtility.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
     }
 
     /* Imports data from Lands. */
@@ -230,7 +230,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
             for (UUID trustedUuid : land.getTrustedPlayers()) {
                 OfflinePlayer trusted = Homestead.getInstance().getOfflinePlayerSync(trustedUuid);
 
-                if (trusted == null || PlayerUtility.equals(trusted, owner)) {
+                if (trusted == null || PlayerIdentity.equals(trusted, owner)) {
                     continue;
                 }
 
@@ -243,7 +243,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         }
 
         Logger.info("Done!");
-        ListUtils.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
+        ListUtility.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
     }
 
     /* Imports data from HuskClaims. */
@@ -281,7 +281,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
         }
 
         Logger.info("Done!");
-        ListUtils.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
+        ListUtility.printTable(new String[]{"Model", "Imported"}, DataStats.dataRows());
     }
 
     /* Claims a chunk and ignores chunks that cannot be claimed. */

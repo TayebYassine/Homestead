@@ -7,7 +7,7 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.gui.menus.land.AllLandsMenu;
 import me.tayebyassine.homestead.gui.menus.land.SelectedLandMainMenu;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -33,7 +33,7 @@ public final class MenuSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             new AllLandsMenu(player);

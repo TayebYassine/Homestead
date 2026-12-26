@@ -6,7 +6,7 @@ import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -49,6 +49,11 @@ public final class ClaimSubCmd extends SubCommandBuilder {
 
         if (land == null) {
             Messages.send(player, "commands.op_claim.1");
+            return true;
+        }
+
+        if (land.isArea()) {
+            Messages.send(player, "commands.op_claim.7");
             return true;
         }
 

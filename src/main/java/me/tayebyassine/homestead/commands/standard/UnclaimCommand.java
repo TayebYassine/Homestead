@@ -6,27 +6,31 @@ import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandBuilder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.database.models.Area;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.exceptions.ChunkException;
 import me.tayebyassine.homestead.flags.ControlFlag;
+import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
-import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.OwedMoney;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
- * Player command ({@code /unclaim}) that unclaims the chunk the player is standing on.
+ * Player command ({@code /unclaim}) that unclaims the chunk or the area the player is standing in.
  */
 public final class UnclaimCommand extends CommandBuilder {
 
@@ -49,9 +53,13 @@ public final class UnclaimCommand extends CommandBuilder {
             return false;
         }
 
-        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_CHUNK_UNCLAIM)) {
+        if (Cooldown.hasCooldown(player, Cooldown.Type.LAND_UNCLAIM)) {
             Cooldown.sendCooldownMessage(player);
             return true;
+        }
+
+        if (Homestead.CLAIM_TYPE == LandType.AREA) {
+            return unclaimArea(player);
         }
 
         Chunk chunk = player.getLocation().getChunk();
@@ -61,14 +69,14 @@ public final class UnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.unclaim.1");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.UNCLAIM_CHUNKS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.UNCLAIM_CHUNKS)) {
             return true;
         }
 
@@ -88,7 +96,7 @@ public final class UnclaimCommand extends CommandBuilder {
         Homestead.callEvent(unclaimEvent);
         if (unclaimEvent.isCancelled()) return true;
 
-        Cooldown.startCooldown(player, Cooldown.Type.LAND_CHUNK_UNCLAIM);
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_UNCLAIM);
 
         try {
             ChunkManager.unclaimChunk(land, chunk);
@@ -117,5 +125,64 @@ public final class UnclaimCommand extends CommandBuilder {
 
         return true;
     }
-}
 
+    /* Unclaims the area the player is standing in. */
+    private boolean unclaimArea(Player player) {
+        Location location = player.getLocation();
+
+        if (ChunkManager.isChunkInDisabledWorld(location.getChunk())) {
+            Messages.send(player, "commands.unclaim.0");
+            return true;
+        }
+
+        Land land = SelectedLandSession.get(player);
+
+        if (land == null) {
+            Messages.send(player, "commands.unclaim.1");
+            return true;
+        }
+
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.UNCLAIM_CHUNKS)) {
+            return true;
+        }
+
+        Area area = AreaManager.findAreaAt(location);
+
+        if (area == null) {
+            Messages.send(player, "commands.unclaim.8");
+            return true;
+        }
+
+        if (area.getLandId() != land.getUniqueId()) {
+            Messages.send(player, "commands.unclaim.4", land.getName());
+            return true;
+        }
+
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_UNCLAIM);
+
+        long coveredChunks = countCoveredChunks(area);
+
+        AreaManager.deleteArea(area.getUniqueId());
+
+        double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
+        double refund = chunkPrice * coveredChunks;
+
+        if (refund > 0) {
+            OwedMoney.pay(land.getOwnerId(), refund);
+        }
+
+        Messages.send(player, "commands.unclaim.9", land.getName(), Formatter.getBalance(refund));
+
+        LogManager.addLog(land, player, LogManager.PredefinedLog.UNCLAIM_AREA);
+
+        return true;
+    }
+
+    /* Returns how many chunks an area touches. */
+    private long countCoveredChunks(Area area) {
+        long width = ((long) area.getMaxX() >> 4) - ((long) area.getMinX() >> 4) + 1;
+        long depth = ((long) area.getMaxZ() >> 4) - ((long) area.getMinZ() >> 4) + 1;
+
+        return width * depth;
+    }
+}

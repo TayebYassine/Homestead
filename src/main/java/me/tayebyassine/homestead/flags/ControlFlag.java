@@ -138,6 +138,15 @@ public enum ControlFlag {
     }
 
     /**
+     * Returns whether the flag exist.
+     * @param flag The flag.
+     * @return Whether the flag exist.
+     */
+    public static boolean hasFlag(String flag) {
+        return getFlags().contains(flag);
+    }
+
+    /**
      * Returns the config name of a flag given its bitmask value.
      *
      * @param flag Flag bitmask.

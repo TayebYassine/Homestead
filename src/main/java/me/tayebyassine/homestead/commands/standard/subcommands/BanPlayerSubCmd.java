@@ -14,11 +14,10 @@ import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.ColorTranslator;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.chunk.ChunkUtility;
 import org.bukkit.Chunk;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -27,6 +26,9 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
+import me.tayebyassine.homestead.utility.player.PlayerTeleport;
+import me.tayebyassine.homestead.utility.player.PlayerIdentity;
 
 /**
  * Sub-command ({@code /hs ban}) that bans a player from the current land, with an optional reason.
@@ -44,7 +46,7 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -54,40 +56,41 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.ban.1");
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.BAN_PLAYERS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.BAN_PLAYERS)) {
+            Messages.send(player, "commands.ban.2");
             return true;
         }
 
-        String targetName = args[0];
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
+        final String targetName = args[0];
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
 
         if (target == null) {
             Messages.send(player, "commands.ban.3", targetName);
             return true;
         }
 
-        if (land.isOwner(target) || PlayerUtility.equals(player, target)) {
+        if (land.isOwner(target) || PlayerIdentity.equals(player, target)) {
             Messages.send(player, "commands.ban.4");
             return true;
         }
 
-        Ban ban = BanManager.getBannedPlayer(land, target);
+        final Ban ban = BanManager.getBannedPlayer(land, target);
 
         if (ban != null) {
             Messages.send(player, "commands.ban.5", targetName, ban.getReason());
             return true;
         }
 
-        SeRent rent = land.getRent();
+        final SeRent rent = land.getRent();
 
-        if (rent != null && rent.isRenterer(target)) {
+        if (rent.hasRenter() && rent.isRenterer(target)) {
             Messages.send(player, "commands.ban.6");
             return true;
         }
@@ -107,18 +110,19 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
         Homestead.callEvent(banEvent);
         if (banEvent.isCancelled()) return true;
 
-        Player targetOnline = target.isOnline() ? target.getPlayer() : null;
+        final Player targetOnline = target.isOnline() ? target.getPlayer() : null;
 
         if (targetOnline != null && LandManager.isPlayerInsideLand(targetOnline, land)) {
-            Chunk chunk = ChunkUtility.findNearbyUnclaimedChunk(targetOnline.getLocation(), 64);
+            final Chunk chunk = ChunkUtility.findNearbyUnclaimedChunk(targetOnline.getLocation(), 64);
 
             if (chunk != null) {
-                PlayerUtility.teleportPlayerToChunk(targetOnline, chunk);
+                PlayerTeleport.teleportPlayerToChunk(targetOnline, chunk);
             }
         }
 
         BanManager.banPlayer(land, target, reason);
-        LogManager.addLog(land, player, LogManager.PredefinedLog.BAN_PLAYER, target.getName());
+
+        LogManager.addLog(land, player, LogManager.PredefinedLog.BAN_PLAYER, target.getName() != null ? target.getName() : targetName);
 
         Messages.send(player, "commands.ban.8", targetName, land.getName(), reason);
 
@@ -128,12 +132,12 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(Homestead.getInstance().getOnlinePlayerNamesSync());
@@ -142,7 +146,3 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-
-

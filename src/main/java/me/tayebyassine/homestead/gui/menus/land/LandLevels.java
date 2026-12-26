@@ -9,10 +9,10 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.MenusFile;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.NumberUtils;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.rewards.LevelRewards;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.NumberUtility;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.reward.LevelRewards;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -45,7 +45,7 @@ public final class LandLevels {
                 })
                 .actionButton(1, MenuButtons.getButton(MENU_KEY, 0, new Placeholder()
                         .add("{level}", lvl == null ? 0 : lvl.getLevel())
-                        .add("{xp}", NumberUtils.convertToBalance(lvl == null ? 0 : lvl.getExperience()))
+                        .add("{xp}", NumberUtility.convertToBalance(lvl == null ? 0 : lvl.getExperience()))
                         .add("{reward-chunks}", LevelRewards.getChunksByLevel(land))
                         .add("{reward-members}", LevelRewards.getMembersByLevel(land))
                         .add("{reward-subsetareas}", LevelRewards.getSubsetAreasByLevel(land))
@@ -73,9 +73,9 @@ public final class LandLevels {
         Placeholder placeholder = new Placeholder()
                 .add("{level}", current)
                 .add("{next-lvl}", current + 1)
-                .add("{xp}", NumberUtils.convertToBalance(xp))
-                .add("{next-lvl-xp}", NumberUtils.convertToBalance(needed))
-                .add("{next-lvl-percentage}", NumberUtils.truncate(percentage));
+                .add("{xp}", NumberUtility.convertToBalance(xp))
+                .add("{next-lvl-xp}", NumberUtility.convertToBalance(needed))
+                .add("{next-lvl-percentage}", NumberUtility.truncate(percentage));
 
         ItemStack bluePane = MenuButtons.getButton(MENU_KEY, 1, placeholder);
         ItemStack grayPane = MenuButtons.getButton(MENU_KEY, 2, placeholder);
@@ -95,8 +95,8 @@ public final class LandLevels {
         for (int l = 0; l <= MAX_LEVEL; l++) {
             Placeholder placeholder = new Placeholder()
                     .add("{level}", l)
-                    .add("{xp}", NumberUtils.convertToBalance(Level.getXpForLevel(l)))
-                    .add("{current-xp}", NumberUtils.convertToBalance(currentXp))
+                    .add("{xp}", NumberUtility.convertToBalance(Level.getXpForLevel(l)))
+                    .add("{current-xp}", NumberUtility.convertToBalance(currentXp))
                     .add("{level-rewards}", getLevelRewardInfo(l));
 
             list.add(MenuButtons.getButton(MENU_KEY, l <= unlocked ? 3 : 4, placeholder));

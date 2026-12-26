@@ -3,7 +3,7 @@ package me.tayebyassine.homestead.resources;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.resources.files.*;
-import me.tayebyassine.homestead.util.validator.ResourceValidator;
+import me.tayebyassine.homestead.utility.validator.ResourceValidator;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;

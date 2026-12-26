@@ -247,6 +247,17 @@ public final class GroupManager {
         return findGroup(landId, name) != null;
     }
 
+    /* Checks whether the group name is valid. */
+    public static boolean isValidGroupName(String name) {
+        if (name.length() < 2 || name.length() > 16) {
+            return false;
+        }
+
+        String regex = "^[a-zA-Z0-9-_]+$";
+
+        return name.matches(regex);
+    }
+
     /**
      * Safely renames a group, ensuring uniqueness within the land.
      *

@@ -5,22 +5,21 @@ import me.tayebyassine.homestead.api.events.economy.BankDepositEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.ControlFlag;
-import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.WarManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.NumberUtils;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.NumberUtility;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.OwedMoney;
+import me.tayebyassine.homestead.utility.player.PlayerBank;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs deposit}) that deposits money from the player's balance into the current
@@ -39,7 +38,7 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -51,13 +50,10 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
 
         if (!Homestead.VAULT.isEconomyReady()) {
             Messages.send(player, "commands.deposit.1");
-
-            Logger.warning(Logger.PredefinedMessage.ECONOMY_INTEGRATION_DISABLED);
-
             return true;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.deposit.2");
@@ -69,18 +65,19 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.DEPOSIT_MONEY, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.DEPOSIT_MONEY)) {
+            Messages.send(player, "commands.deposit.10");
             return true;
         }
 
-        String amountInput = args[0];
+        final String amountInput = args[0];
 
-        if (!amountInput.equalsIgnoreCase("all") && !NumberUtils.isValidDouble(amountInput)) {
+        if (!amountInput.equalsIgnoreCase("all") && !NumberUtility.isValidDouble(amountInput)) {
             Messages.send(player, "commands.deposit.5");
             return true;
         }
 
-        double amount = amountInput.equalsIgnoreCase("all")
+        final double amount = amountInput.equalsIgnoreCase("all")
                 ? PlayerBank.get(player)
                 : Double.parseDouble(amountInput);
 
@@ -94,7 +91,7 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        double limit = Limits.getLandLimit(land, Limits.LimitType.MAX_BANK_DEPOSIT);
+        final double limit = Limits.getLandLimit(land, Limits.LimitType.MAX_BANK_DEPOSIT);
 
         if ((amount + land.getBank()) >= limit) {
             Messages.send(player, "commands.deposit.8");
@@ -109,13 +106,15 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
         // Another player filled the bank, or the land is being deleted.
         if (!land.addToBank(amount, limit)) {
             OwedMoney.pay(player.getUniqueId(), amount);
+
             Messages.send(player, "commands.deposit.8");
+
             return true;
         }
 
-        Messages.send(player, "commands.deposit.9", Formatter.getBalance(amount), land.getName());
-
         Homestead.callEvent(new BankDepositEvent(land, amount));
+
+        Messages.send(player, "commands.deposit.9", Formatter.getBalance(amount), land.getName());
 
         return true;
     }
@@ -123,12 +122,12 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.add("all");
@@ -137,7 +136,3 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-
-

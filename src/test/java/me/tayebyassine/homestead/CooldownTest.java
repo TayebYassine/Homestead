@@ -11,10 +11,10 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.limit.Limits;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
@@ -53,15 +53,15 @@ class CooldownTest extends LandFixture {
         }).when(Homestead.getInstance()).runAsyncTaskLater(Mockito.any(), Mockito.anyInt());
         messages.when(() -> Messages.send(Mockito.any(Player.class), Mockito.anyString())).thenAnswer(call -> said.add(call.getArgument(1)));
         Cooldown.removePlayerCooldown(owner.getUniqueId());
-        TargetLandSession.SESSIONS.clear();
-        TargetLandSession.newSession(owner, land);
+        SelectedLandSession.SESSIONS.clear();
+        SelectedLandSession.set(owner, land);
     }
 
     @AfterEach
     void stop() {
         Cooldown.removePlayerCooldown(owner.getUniqueId());
         AutoClaimSession.SESSIONS.clear();
-        TargetLandSession.SESSIONS.clear();
+        SelectedLandSession.SESSIONS.clear();
     }
 
     private static Set<?> cooldowns(Class<?> listener) throws Exception {
@@ -118,10 +118,10 @@ class CooldownTest extends LandFixture {
         Player player = Mockito.mock(Player.class);
         Mockito.when(player.getUniqueId()).thenReturn(new UUID(7, 7));
         assertFalse(Cooldown.hasCooldown(player));
-        assertFalse(Cooldown.hasCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM));
-        Cooldown.startCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM);
+        assertFalse(Cooldown.hasCooldown(player, Cooldown.Type.LAND_CLAIM));
+        Cooldown.startCooldown(player, Cooldown.Type.LAND_CLAIM);
         assertTrue(Cooldown.hasCooldown(player));
-        assertTrue(Cooldown.hasCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM));
+        assertTrue(Cooldown.hasCooldown(player, Cooldown.Type.LAND_CLAIM));
         assertFalse(Cooldown.hasCooldown(player, Cooldown.Type.LAND_TELEPORT));
         tasks.removeFirst().run();
         assertFalse(Cooldown.hasCooldown(player));
@@ -129,14 +129,14 @@ class CooldownTest extends LandFixture {
 
     @Test
     void aLaterCooldownEndsWithItsOwnTime() throws Exception {
-        Cooldown.startCooldown(owner, Cooldown.Type.LAND_CHUNK_CLAIM);
+        Cooldown.startCooldown(owner, Cooldown.Type.LAND_CLAIM);
         Cooldown.removePlayerCooldown(owner.getUniqueId());
         Mockito.when(config.getCooldownValue(Mockito.anyString())).thenReturn(90);
-        Cooldown.startCooldown(owner, Cooldown.Type.LAND_CHUNK_CLAIM);
+        Cooldown.startCooldown(owner, Cooldown.Type.LAND_CLAIM);
         tasks.removeFirst().run();
-        assertTrue(Cooldown.hasCooldown(owner, Cooldown.Type.LAND_CHUNK_CLAIM));
+        assertTrue(Cooldown.hasCooldown(owner, Cooldown.Type.LAND_CLAIM));
         tasks.removeFirst().run();
-        assertFalse(Cooldown.hasCooldown(owner, Cooldown.Type.LAND_CHUNK_CLAIM));
+        assertFalse(Cooldown.hasCooldown(owner, Cooldown.Type.LAND_CLAIM));
     }
 
     /** Another player claims the chunk between the check and the claim. */
@@ -157,14 +157,14 @@ class CooldownTest extends LandFixture {
         UUID id = new UUID(7, 8);
         for (boolean kind : new boolean[]{false, true}) {
             Mockito.when(player.getUniqueId()).thenReturn(id);
-            Cooldown.startCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM);
+            Cooldown.startCooldown(player, Cooldown.Type.LAND_CLAIM);
             // Whoever looks a second time finds nothing.
             int[] reads = {0};
             Mockito.when(player.getUniqueId()).thenAnswer(call -> {
                 if (++reads[0] == 2) Cooldown.removePlayerCooldown(id);
                 return id;
             });
-            assertTrue(kind ? Cooldown.hasCooldown(player, Cooldown.Type.LAND_CHUNK_CLAIM) : Cooldown.hasCooldown(player));
+            assertTrue(kind ? Cooldown.hasCooldown(player, Cooldown.Type.LAND_CLAIM) : Cooldown.hasCooldown(player));
             Cooldown.removePlayerCooldown(id);
         }
     }

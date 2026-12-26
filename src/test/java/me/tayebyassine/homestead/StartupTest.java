@@ -10,7 +10,7 @@ import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.integrations.Vault;
-import me.tayebyassine.homestead.util.minecraft.plugins.IntegrationUtility;
+import me.tayebyassine.homestead.utility.plugin.IntegrationUtility;
 import me.tayebyassine.homestead.listeners.player.PlayerAutoClaimListener;
 import me.tayebyassine.homestead.logs.Logger;
 import me.tayebyassine.homestead.managers.ChunkManager;
@@ -18,10 +18,10 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.*;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
-import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.chunk.PersistentChunkTicket;
+import me.tayebyassine.homestead.utility.chunk.ProtectionMode;
+import me.tayebyassine.homestead.utility.limit.Limits;
 import com.j256.ormlite.support.ConnectionSource;
 import org.bukkit.*;
 import org.bukkit.command.Command;
@@ -970,7 +970,7 @@ class StartupTest {
         new ProtectionModeSubCmd().onExecution(sender, new String[]{"off"});
         assertTrue(ProtectionMode.isEnabled());
         Mockito.verify(sender).sendMessage(Database.NOT_IMPORTED_MESSAGE);
-        messages.verify(() -> me.tayebyassine.homestead.util.minecraft.chat.Messages.send(sender, "commands.op_protectionmode.2"), Mockito.times(1));
+        messages.verify(() -> me.tayebyassine.homestead.utility.chat.Messages.send(sender, "commands.op_protectionmode.2"), Mockito.times(1));
     }
 
     @Test

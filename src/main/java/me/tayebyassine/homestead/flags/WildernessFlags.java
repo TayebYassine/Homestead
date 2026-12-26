@@ -3,7 +3,7 @@ package me.tayebyassine.homestead.flags;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
-import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
+import me.tayebyassine.homestead.utility.chunk.ProtectionMode;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 

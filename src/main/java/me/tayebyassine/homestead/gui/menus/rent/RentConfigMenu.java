@@ -20,17 +20,17 @@ import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.PlayerInputSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.Objects;
 import java.util.function.BiConsumer;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Rent configuration menu for a land or subset-area.
@@ -68,7 +68,7 @@ public final class RentConfigMenu {
                         : Formatter.getNone());
 
         Menu.builder(MENU_KEY, new Placeholder().add("{land-or-subsetarea}", subsetArea != null ? subsetArea.getName() : land.getName()), 9 * 3)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handlePrice(player, land, subsetArea, placeholder))
                 .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleDuration(player, land, subsetArea, placeholder))
                 .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleSetPermanent(player, land, subsetArea))
@@ -87,7 +87,7 @@ public final class RentConfigMenu {
         return (_player, event) -> {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -103,7 +103,7 @@ public final class RentConfigMenu {
                     .prompt(10, placeholder)
                     .validator(msg -> validatePrice(player, msg, min, max))
                     .requires(() -> checkValid(player, land, subsetArea)
-                            && PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true))
+                            && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
                     .callback((p, input) -> {
                         double price = Double.parseDouble(input);
                         SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
@@ -123,7 +123,7 @@ public final class RentConfigMenu {
         return (_player, event) -> {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -139,7 +139,7 @@ public final class RentConfigMenu {
                     .prompt(11, placeholder)
                     .validator(msg -> validateDuration(player, msg, minDays, maxDays))
                     .requires(() -> checkValid(player, land, subsetArea)
-                            && PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true))
+                            && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
                     .callback((p, input) -> {
                         long days = Long.parseLong(input);
                         long duration = days == -1 ? -1L : days * 24L * 60 * 60 * 1000;
@@ -174,7 +174,7 @@ public final class RentConfigMenu {
         return (_player, event) -> {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -190,7 +190,7 @@ public final class RentConfigMenu {
                     .prompt(12, placeholder)
                     .validator(msg -> validatePrice(player, msg, min, max))
                     .requires(() -> checkValid(player, land, subsetArea)
-                            && PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true))
+                            && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
                     .callback((p, input) -> {
                         double deposit = Double.parseDouble(input);
                         SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
@@ -210,7 +210,7 @@ public final class RentConfigMenu {
         return (_player, event) -> {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -249,7 +249,7 @@ public final class RentConfigMenu {
                     .prompt(13)
                     .validator(msg -> validateNoticeDays(player, msg, 1, 30))
                     .requires(() -> checkValid(player, land, subsetArea)
-                            && PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true))
+                            && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
                     .callback((p, input) -> {
                         int days = input.isEmpty() ? noticeDays : Integer.parseInt(input);
                         long noticeAt = System.currentTimeMillis();
@@ -276,7 +276,7 @@ public final class RentConfigMenu {
         return (_player, event) -> {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -310,7 +310,7 @@ public final class RentConfigMenu {
         return (_player, event) -> {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true) && !PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS) && !PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -344,7 +344,7 @@ public final class RentConfigMenu {
         return (_player, event) -> {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;

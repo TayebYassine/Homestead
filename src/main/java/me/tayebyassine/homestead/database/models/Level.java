@@ -2,7 +2,7 @@ package me.tayebyassine.homestead.database.models;
 
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.managers.LandManager;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 

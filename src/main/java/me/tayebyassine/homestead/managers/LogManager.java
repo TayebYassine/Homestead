@@ -6,8 +6,8 @@ import me.tayebyassine.homestead.database.models.AuditLog;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.NotNull;
@@ -536,7 +536,9 @@ public final class LogManager {
         CREATE_SUBSETAREA(16, 0),
         DELETE_SUBSETAREA(17, 0),
         PURGE_INVITES(18, 0),
-        JOIN_LAND(19, 0);
+        JOIN_LAND(19, 0),
+        CLAIM_AREA(20, 0),
+        UNCLAIM_AREA(21, 0);
 
         public final int id;
         public final int args;

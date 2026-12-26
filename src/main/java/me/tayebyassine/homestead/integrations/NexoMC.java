@@ -2,9 +2,9 @@ package me.tayebyassine.homestead.integrations;
 
 import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.items.ItemBuilder;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.items.ItemUtility;
-import me.tayebyassine.homestead.util.minecraft.plugins.IntegrationUtility;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.item.ItemUtility;
+import me.tayebyassine.homestead.utility.plugin.IntegrationUtility;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 

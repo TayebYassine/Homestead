@@ -12,12 +12,12 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.chunk.ChunkUtility;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.PlayerBank;
 import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -67,10 +67,10 @@ class ClaimTest extends LandFixture {
                 return chunk;
             });
         });
-        TargetLandSession.SESSIONS.clear();
-        TargetLandSession.newSession(owner, land);
-        TargetLandSession.newSession(friend, land);
-        TargetLandSession.newSession(stranger, neighbour);
+        SelectedLandSession.SESSIONS.clear();
+        SelectedLandSession.set(owner, land);
+        SelectedLandSession.set(friend, land);
+        SelectedLandSession.set(stranger, neighbour);
         cooldowns.when(() -> Cooldown.startCooldown(Mockito.any(), Mockito.any())).thenAnswer(call ->
                 cooldownStarts.add(call.getArgument(0)));
         messages.when(() -> Messages.send(Mockito.any(Player.class), Mockito.anyString())).thenAnswer(call ->

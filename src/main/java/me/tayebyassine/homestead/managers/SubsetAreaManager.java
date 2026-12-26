@@ -608,6 +608,17 @@ public final class SubsetAreaManager {
                 .anyMatch(a -> a.getLandId() == landId && a.getName().equalsIgnoreCase(name));
     }
 
+    /* Checks whether the subset area name is valid. */
+    public static boolean isValidSubsetAreaName(String name) {
+        if (name.length() < 2 || name.length() > 16) {
+            return false;
+        }
+
+        String regex = "^[a-zA-Z0-9-_]+$";
+
+        return name.matches(regex);
+    }
+
     /**
      * Removes all subset-areas whose land no longer exists. A world that is not loaded now may be loaded later:
      * its subset-areas stay.

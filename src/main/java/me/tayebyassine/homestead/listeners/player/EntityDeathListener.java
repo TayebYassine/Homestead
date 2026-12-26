@@ -8,11 +8,11 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LevelsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.NumberUtils;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.rewards.LevelRewards;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.NumberUtility;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.reward.LevelRewards;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -80,7 +80,7 @@ public final class EntityDeathListener implements Listener {
             return;
         }
 
-        Land land = TargetLandSession.getLand(killer);
+        Land land = SelectedLandSession.get(killer);
 
         if (land == null || !land.isOwner(killer)) {
             return;
@@ -99,7 +99,7 @@ public final class EntityDeathListener implements Listener {
         Messages.send(killer, "common.level_entity_kill", new Placeholder()
                 .add("{land}", land.getName())
                 .add("{entity}", getBeautifulName(entity))
-                .add("{xp}", NumberUtils.convertToBalance(amount))
+                .add("{xp}", NumberUtility.convertToBalance(amount))
         );
 
         killer.playSound(killer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1.2f);

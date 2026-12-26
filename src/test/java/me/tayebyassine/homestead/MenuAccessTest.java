@@ -20,13 +20,13 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.*;
 import me.tayebyassine.homestead.sessions.PlayerInputSession;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.chunks.PersistentChunkTicket;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.ColorTranslator;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.chunk.PersistentChunkTicket;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -141,7 +141,7 @@ class MenuAccessTest {
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(subsetArea);
         areaRow = new Member(13, member.getUniqueId(), Member.LinkageType.SUBSET_AREA, 12, -1L, 0, 1);
         Homestead.MEMBER_CACHE.putOrUpdate(areaRow);
-        TargetLandSession.SESSIONS.clear();
+        SelectedLandSession.SESSIONS.clear();
         PlayerInputSession.SESSIONS.clear();
     }
 
@@ -400,7 +400,7 @@ class MenuAccessTest {
             for (boolean keeps : new boolean[]{false, true}) {
                 Homestead.MEMBER_CACHE.putOrUpdate(row);
                 Homestead.MEMBER_CACHE.putOrUpdate(otherRow);
-                TargetLandSession.SESSIONS.clear();
+                SelectedLandSession.SESSIONS.clear();
                 InventoryManager.unregister(member);
                 new AllLandsMenu(member);
                 Object list = InventoryManager.getMenu(member);
@@ -415,7 +415,7 @@ class MenuAccessTest {
                 if (type == ClickType.LEFT) {
                     assertEquals(keeps, InventoryManager.getMenu(member) instanceof Menu, "menu");
                 } else {
-                    assertEquals(keeps, TargetLandSession.SESSIONS.containsKey(member.getUniqueId()), "target");
+                    assertEquals(keeps, SelectedLandSession.SESSIONS.containsKey(member.getUniqueId()), "target");
                 }
             }
         }
@@ -506,7 +506,7 @@ class MenuAccessTest {
         land.setBank(40);
         new MiscellaneousSettingsMenu(owner, land);
         double[] paid = new double[1];
-        try (MockedStatic<me.tayebyassine.homestead.util.minecraft.players.PlayerBank> bank = Mockito.mockStatic(me.tayebyassine.homestead.util.minecraft.players.PlayerBank.class, call -> {
+        try (MockedStatic<me.tayebyassine.homestead.utility.player.PlayerBank> bank = Mockito.mockStatic(me.tayebyassine.homestead.utility.player.PlayerBank.class, call -> {
             if (call.getMethod().getName().equals("deposit")) {
                 paid[0] += call.getArgument(1, Double.class);
                 return true;

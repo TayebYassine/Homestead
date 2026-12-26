@@ -118,7 +118,7 @@ public final class Fixture {
     /** Without reading the file of another test. */
     private static void nothingOwed() {
         try {
-            Field field = Class.forName("me.tayebyassine.homestead.util.minecraft.players.OwedMoney").getDeclaredField("owed");
+            Field field = Class.forName("me.tayebyassine.homestead.utility.player.OwedMoney").getDeclaredField("owed");
             field.setAccessible(true);
             field.set(null, new org.bukkit.configuration.file.YamlConfiguration());
         } catch (ClassNotFoundException e) {

@@ -12,24 +12,24 @@ import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.gui.menus.subsetarea.SubsetAreasMenu;
 import me.tayebyassine.homestead.listeners.selection.SelectionToolListener;
 import me.tayebyassine.homestead.listeners.selection.SelectionToolListener.Selection;
+import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.SubsetAreaManager;
+import me.tayebyassine.homestead.database.models.Area;
 import me.tayebyassine.homestead.database.models.Group;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.database.models.serialize.SeBlock;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.StringUtils;
-import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.chunks.ChunkUtility;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import me.tayebyassine.homestead.util.minecraft.subsetareas.SubsetAreaUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.ColorTranslator;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.chunk.ChunkUtility;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.subsetarea.SubsetAreaUtility;
 import org.bukkit.Chunk;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
@@ -40,6 +40,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs subsetareas}) that manages the subset-areas of the current land: create,
@@ -63,7 +64,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.subsetareas.0");
@@ -75,7 +76,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_SUBSETAREAS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
             return true;
         }
 
@@ -103,7 +104,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
         if (args.length == 1) {
             suggestions.addAll(List.of("create", "conf", "tool"));
         } else if (args.length == 2 && args[0].equals("conf")) {
-            Land land = TargetLandSession.getLand(player);
+            Land land = SelectedLandSession.get(player);
 
             if (land != null) {
                 suggestions.addAll(SubsetAreaManager.getSubsetAreasOfLand(land.getUniqueId()).stream()
@@ -156,11 +157,9 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
         Block firstCorner = session.getFirstPosition();
         Block secondCorner = session.getSecondPosition();
 
-        for (Chunk chunk : ChunkUtility.getChunksInArea(firstCorner, secondCorner)) {
-            if (!ChunkManager.isChunkClaimedByLand(land, chunk)) {
-                Messages.send(player, "commands.subsetareas.3");
-                return true;
-            }
+        if (!isSelectionInsideLand(land, firstCorner, secondCorner)) {
+            Messages.send(player, "commands.subsetareas.3");
+            return true;
         }
 
         if (SubsetAreaUtility.isIntersectingOtherSubsetArea(land.getUniqueId(), new SeBlock(firstCorner),
@@ -171,7 +170,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
 
         String name = args[1];
 
-        if (!StringUtils.isValidSubsetAreaName(name)) {
+        if (!SubsetAreaManager.isValidSubsetAreaName(name)) {
             Messages.send(player, "commands.subsetareas.5");
             return true;
         }
@@ -181,7 +180,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (Limits.hasReachedLimit(null, land, Limits.LimitType.SUBSETAREAS_PER_LAND)) {
+        if (Limits.hasReachedLimit(land, Limits.LimitType.SUBSETAREAS_PER_LAND)) {
             Messages.send(player, "commands.subsetareas.7");
             return true;
         }
@@ -285,7 +284,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
 
         String newName = args[3];
 
-        if (!StringUtils.isValidSubsetAreaName(newName)) {
+        if (!SubsetAreaManager.isValidSubsetAreaName(newName)) {
             Messages.send(player, "commands.subsetareas.5");
             return true;
         }
@@ -331,12 +330,10 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
         Block firstCorner = session.getFirstPosition();
         Block secondCorner = session.getSecondPosition();
 
-        for (Chunk chunk : ChunkUtility.getChunksInArea(firstCorner, secondCorner)) {
-            if (!(ChunkManager.isChunkClaimedByLand(land, chunk)
-                    && firstCorner.getWorld().getUID().equals(subsetArea.getWorldId()))) {
-                Messages.send(player, "commands.subsetareas.3");
-                return true;
-            }
+        if (!firstCorner.getWorld().getUID().equals(subsetArea.getWorldId())
+                || !isSelectionInsideLand(land, firstCorner, secondCorner)) {
+            Messages.send(player, "commands.subsetareas.3");
+            return true;
         }
 
         SubsetArea intersectedSubsetArea = SubsetAreaUtility.getIntersectedSubsetArea(land.getUniqueId(),
@@ -565,9 +562,35 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
         };
     }
 
+    /* Checks whether the selection is inside the land. */
+    private boolean isSelectionInsideLand(Land land, Block firstCorner, Block secondCorner) {
+        if (!firstCorner.getWorld().getUID().equals(secondCorner.getWorld().getUID())) {
+            return false;
+        }
+
+        if (land.isArea()) {
+            return isBlockInsideLandArea(land, firstCorner) && isBlockInsideLandArea(land, secondCorner);
+        }
+
+        for (Chunk chunk : ChunkUtility.getChunksInArea(firstCorner, secondCorner)) {
+            if (!ChunkManager.isChunkClaimedByLand(land, chunk)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /* Checks whether a block column is inside an area of the land. */
+    private boolean isBlockInsideLandArea(Land land, Block block) {
+        Area area = AreaManager.findAreaAt(block.getWorld(), block.getX(), block.getZ());
+
+        return area != null && area.getLandId() == land.getUniqueId();
+    }
+
     /* Returns the member names. */
     private List<String> getMemberNames(Player player) {
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             return new ArrayList<>();

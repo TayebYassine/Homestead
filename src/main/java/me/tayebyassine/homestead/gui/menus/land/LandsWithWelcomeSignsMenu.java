@@ -6,12 +6,12 @@ import me.tayebyassine.homestead.managers.RateManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.serialize.SeLocation;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.ListUtils;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.DelayedTeleport;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.ListUtility;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.DelayedTeleport;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -29,7 +29,7 @@ public final class LandsWithWelcomeSignsMenu {
 
     /* Creates the lands with welcome signs menu. */
     public LandsWithWelcomeSignsMenu(Player player) {
-        this.lands = ListUtils.removeDuplications(
+        this.lands = ListUtility.removeDuplications(
                 new ArrayList<>(LandManager.getLandsWithWelcomeSigns()));
 
         PaginationMenu.builder(MENU_KEY, 9 * 5)

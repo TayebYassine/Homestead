@@ -162,6 +162,13 @@ public abstract class SubCommandBuilder {
     }
 
     /**
+     * Returns the sub-command usage by index.
+     */
+    public String getUsage(int index) {
+        return usages.get(index);
+    }
+
+    /**
      * Sets the usages string list shown to the player.
      */
     public SubCommandBuilder setUsages(List<String> usages) {

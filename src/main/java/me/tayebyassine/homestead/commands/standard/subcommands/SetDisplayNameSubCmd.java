@@ -10,16 +10,16 @@ import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.StringUtils;
-import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.ColorTranslator;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
+import me.tayebyassine.homestead.managers.LandManager;
 
 /**
  * Sub-command ({@code /hs setdisplayname}) that sets the display name of the current land.
@@ -42,7 +42,7 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.setdisplayname.0");
@@ -61,11 +61,11 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
 
         String landDisplayName = String.join(" ", Arrays.asList(args));
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.RENAME_LAND, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND)) {
             return true;
         }
 
-        if (!StringUtils.isValidLandDisplayName(landDisplayName)) {
+        if (!LandManager.isValidLandDisplayName(landDisplayName)) {
             Messages.send(player, "commands.setdisplayname.3");
             return true;
         }

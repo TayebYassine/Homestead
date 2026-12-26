@@ -3,7 +3,7 @@ package me.tayebyassine.homestead.storage;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.gui.InventoryManager;
 import me.tayebyassine.homestead.gui.Menu;
-import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
+import me.tayebyassine.homestead.utility.chat.ColorTranslator;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

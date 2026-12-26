@@ -10,13 +10,14 @@ import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.FlagsFile;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
 import me.tayebyassine.homestead.storage.StorageManager;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
-import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerBank;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.chat.ColorTranslator;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.economy.UpkeepUtility;
+import me.tayebyassine.homestead.utility.player.OwedMoney;
+import me.tayebyassine.homestead.utility.player.PlayerBank;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -53,7 +54,7 @@ public final class LandManager {
             counter++;
         }
 
-        Land land = new Land(newName, player);
+        Land land = new Land(newName, player.getUniqueId(), Homestead.CLAIM_TYPE);
         land.setDisplayName(newName);
         land.setDescription(Resources.<LanguageFile>get(ResourceType.Language).getDefaultLandDescription());
         land.setPlayerFlags(Resources.<FlagsFile>get(ResourceType.Flags).getDefaultPlayerFlags());
@@ -273,6 +274,9 @@ public final class LandManager {
             ChunkManager.forceUnclaimChunk(land, chunk);
         }
 
+        // Delete related areas
+        AreaManager.deleteAreasOfLand(id);
+
         // Delete related members
         MemberManager.removeAllMembersOfLand(id);
 
@@ -296,10 +300,10 @@ public final class LandManager {
 
         // Clear player sessions
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            Land target = TargetLandSession.hasSession(onlinePlayer) ? TargetLandSession.getLand(onlinePlayer) : null;
+            Land target = SelectedLandSession.has(onlinePlayer) ? SelectedLandSession.get(onlinePlayer) : null;
 
             if (target != null && target.getUniqueId() == id) {
-                TargetLandSession.randomizeLand(onlinePlayer);
+                SelectedLandSession.randomize(onlinePlayer);
             }
         }
 
@@ -368,11 +372,16 @@ public final class LandManager {
     /* Moves the chunks, subset areas and members to the target land. */
     private static void moveRows(Land from, Land to) {
         final List<Chunk> chunks = new ArrayList<>(ChunkManager.getChunksOfLand(from.getUniqueId()));
+        final List<Area> areas = new ArrayList<>(AreaManager.getAreasOfLand(from.getUniqueId()));
         final List<SubsetArea> subsetAreas = SubsetAreaManager.getSubsetAreasOfLand(from.getUniqueId());
         final List<Member> members = MemberManager.getMembersOfLand(from.getUniqueId());
 
         for (Chunk chunk : chunks) {
             chunk.setLandId(to.getUniqueId());
+        }
+
+        for (Area area : areas) {
+            area.setLandId(to.getUniqueId());
         }
 
         for (SubsetArea subsetArea : subsetAreas) {
@@ -603,7 +612,16 @@ public final class LandManager {
     @Nullable
     public static Land getLandAtLocation(@NotNull Location location) {
         if (location.getWorld() == null) return null;
-        return getLandAtChunk(location.getChunk());
+
+        Land land = getLandAtChunk(location.getChunk());
+
+        if (land != null) {
+            return land;
+        }
+
+        Area area = AreaManager.findAreaAt(location);
+
+        return area == null ? null : findLand(area.getLandId());
     }
 
     /**
@@ -850,6 +868,31 @@ public final class LandManager {
      */
     public static boolean isNameUsed(@NotNull String name) {
         return findLand(name) != null;
+    }
+
+    /* Checks whether the land name is valid. */
+    public static boolean isValidLandName(String name) {
+        if (name.length() < 2 || name.length() > 32) {
+            return false;
+        }
+
+        String regex = "^[a-zA-Z0-9-_]+$";
+
+        return name.matches(regex);
+    }
+
+    /* Checks whether the land display name is valid. */
+    public static boolean isValidLandDisplayName(String name) {
+        int length = ColorTranslator.lengthWithoutColorCodes(name);
+
+        return length >= 2 && length <= 96;
+    }
+
+    /* Checks whether the land description is valid. */
+    public static boolean isValidLandDescription(String description) {
+        int length = ColorTranslator.lengthWithoutColorCodes(description);
+
+        return length >= 6 && length <= 256;
     }
 
     /**

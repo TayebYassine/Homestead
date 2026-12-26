@@ -275,7 +275,7 @@ class EntryTest extends LandFixture {
     }
 
     private void banTold(int times) {
-        messages.verify(() -> me.tayebyassine.homestead.util.minecraft.chat.Messages.send(Mockito.any(Player.class),
+        messages.verify(() -> me.tayebyassine.homestead.utility.chat.Messages.send(Mockito.any(Player.class),
                 Mockito.eq("common.land_ban"), Mockito.any(Object[].class)), Mockito.times(times));
     }
 
@@ -496,7 +496,7 @@ class EntryTest extends LandFixture {
         Mockito.verify(owner).setAllowFlight(false);
         messages.verifyNoInteractions();
         entry.onPlayerJoin(new PlayerJoinEvent(owner, ""));
-        messages.verify(() -> me.tayebyassine.homestead.util.minecraft.chat.Messages.send(owner, "commands.fly.2"));
+        messages.verify(() -> me.tayebyassine.homestead.utility.chat.Messages.send(owner, "commands.fly.2"));
         assertFalse(hurtByFall(owner), "he joined in the air");
         messages.clearInvocations();
         entry.onPlayerJoin(new PlayerJoinEvent(owner, ""));

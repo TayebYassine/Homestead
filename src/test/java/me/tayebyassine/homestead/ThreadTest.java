@@ -13,9 +13,9 @@ import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
 import me.tayebyassine.homestead.sessions.ClaimFlySession;
 import me.tayebyassine.homestead.sessions.MergeLandRequest;
-import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.utility.player.OwedMoney;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.commands.standard.subcommands.*;
 import me.tayebyassine.homestead.events.*;
@@ -23,9 +23,9 @@ import me.tayebyassine.homestead.integrations.vault.EconomyProvider;
 import me.tayebyassine.homestead.managers.LevelManager;
 import me.tayebyassine.homestead.resources.*;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.minecraft.economy.UpkeepUtility;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.economy.UpkeepUtility;
+import me.tayebyassine.homestead.utility.limit.Limits;
 import org.bukkit.OfflinePlayer;
 import org.mockito.invocation.InvocationOnMock;
 import java.util.*;
@@ -43,7 +43,7 @@ import me.tayebyassine.homestead.gui.menus.land.MiscellaneousSettingsMenu;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.sessions.PrivateChatSession;
 import me.tayebyassine.homestead.sessions.SessionQuitListener;
-import me.tayebyassine.homestead.util.minecraft.plugins.MapIcon;
+import me.tayebyassine.homestead.utility.plugin.MapIcon;
 import org.bukkit.NamespacedKey;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.Location;
@@ -405,9 +405,9 @@ class ThreadTest {
         PlayerMoveEvent event = Mockito.mock(PlayerMoveEvent.class);
         Mockito.when(event.getPlayer()).thenReturn(owner);
         AutoClaimSession.newSession(owner);
-        try (MockedStatic<TargetLandSession> target = Mockito.mockStatic(TargetLandSession.class);
+        try (MockedStatic<SelectedLandSession> target = Mockito.mockStatic(SelectedLandSession.class);
              MockedStatic<Messages> messages = Mockito.mockStatic(Messages.class)) {
-            target.when(() -> TargetLandSession.getLand(owner)).thenReturn(Homestead.LAND_CACHE.get(20L));
+            target.when(() -> SelectedLandSession.get(owner)).thenReturn(Homestead.LAND_CACHE.get(20L));
             new PlayerAutoClaimListener().onPlayerMove(event);
             messages.verify(() -> Messages.send(owner, "commands.claim.3"));
         }
@@ -448,14 +448,14 @@ class ThreadTest {
     /** Run a command of the owner whose target is the land, and return the messages he got. */
     private List<String> command(SubCommandBuilder command, Player player, String... args) {
         List<String> sent = new ArrayList<>();
-        try (MockedStatic<TargetLandSession> target = Mockito.mockStatic(TargetLandSession.class);
+        try (MockedStatic<SelectedLandSession> target = Mockito.mockStatic(SelectedLandSession.class);
              MockedStatic<Limits> limits = Mockito.mockStatic(Limits.class);
              MockedStatic<Formatter> ignored = Mockito.mockStatic(Formatter.class);
              MockedStatic<Messages> ignored2 = Mockito.mockStatic(Messages.class, call -> {
                  if (call.getMethod().getName().equals("send")) sent.add(call.getArgument(1).toString());
                  return null;
              })) {
-            target.when(() -> TargetLandSession.getLand(player)).thenReturn(land);
+            target.when(() -> SelectedLandSession.get(player)).thenReturn(land);
             limits.when(() -> Limits.getLandLimit(land, Limits.LimitType.MAX_BANK_DEPOSIT)).thenReturn(1000);
             command.onExecution(player, args);
         }
@@ -1062,8 +1062,8 @@ class ThreadTest {
         storages();
         StorageManager.createStorage(10, 9);
         Mockito.doReturn(List.of(owner)).when(org.bukkit.Bukkit.getServer()).getOnlinePlayers();
-        try (MockedStatic<TargetLandSession> target = Mockito.mockStatic(TargetLandSession.class)) {
-            target.when(() -> TargetLandSession.hasSession(owner)).thenAnswer(call -> {
+        try (MockedStatic<SelectedLandSession> target = Mockito.mockStatic(SelectedLandSession.class)) {
+            target.when(() -> SelectedLandSession.has(owner)).thenAnswer(call -> {
                 assertFalse(StorageManager.hasStorage(10));
                 StorageManager.createStorage(10, 9);
                 return false;
@@ -1076,14 +1076,14 @@ class ThreadTest {
     @Test
     void theDeletionEndsWhenATargetIsLostMeanwhile() {
         Mockito.doReturn(List.of(owner)).when(org.bukkit.Bukkit.getServer()).getOnlinePlayers();
-        try (MockedStatic<TargetLandSession> target = Mockito.mockStatic(TargetLandSession.class)) {
-            target.when(() -> TargetLandSession.hasSession(owner)).thenReturn(true);
+        try (MockedStatic<SelectedLandSession> target = Mockito.mockStatic(SelectedLandSession.class)) {
+            target.when(() -> SelectedLandSession.has(owner)).thenReturn(true);
             LandManager.deleteLand(10);
             assertNull(LandManager.findLand(10));
             land(10);
-            target.when(() -> TargetLandSession.getLand(owner)).thenReturn(Homestead.LAND_CACHE.get(10L));
+            target.when(() -> SelectedLandSession.get(owner)).thenReturn(Homestead.LAND_CACHE.get(10L));
             LandManager.deleteLand(10);
-            target.verify(() -> TargetLandSession.randomizeLand(owner));
+            target.verify(() -> SelectedLandSession.randomize(owner));
         }
     }
 
@@ -1207,7 +1207,7 @@ class ThreadTest {
         Map<String, Object> all = new LinkedHashMap<>();
         all.put("auto claim", AutoClaimSession.SESSIONS);
         all.put("chat", PrivateChatSession.SESSIONS);
-        all.put("target", TargetLandSession.SESSIONS);
+        all.put("target", SelectedLandSession.SESSIONS);
         for (String name : List.of("PLAYER_MENUS", "CLICK_COOLDOWNS", "CLICK_TIMESTAMPS", "BAN_EXPIRY")) {
             all.put(name, field(null, InventoryManager.class, name));
         }
@@ -1234,7 +1234,7 @@ class ThreadTest {
         Mockito.when(location.getChunk()).thenReturn(chunk);
         Map<?, ?>[] maps = {(Map<?, ?>) field(listener, PlayerAutoClaimListener.class, "lastChunks"),
                 (Map<?, ?>) field(listener, PlayerAutoClaimListener.class, "lastClaimAttempt"),
-                TargetLandSession.SESSIONS, (Map<?, ?>) field(null, InventoryManager.class, "PLAYER_MENUS"),
+                SelectedLandSession.SESSIONS, (Map<?, ?>) field(null, InventoryManager.class, "PLAYER_MENUS"),
                 (Map<?, ?>) field(null, InventoryManager.class, "CLICK_COOLDOWNS"),
                 (Map<?, ?>) field(null, InventoryManager.class, "CLICK_TIMESTAMPS"),
                 (Map<?, ?>) field(null, MiscellaneousSettingsMenu.class, "DELETE_CONFIRM_LAND"),
@@ -1249,7 +1249,7 @@ class ThreadTest {
             Database.setExportFailing(true);
             listener.onPlayerMove(move);
             Database.setExportFailing(false);
-            TargetLandSession.SESSIONS.put(player.getUniqueId(), 10L);
+            SelectedLandSession.SESSIONS.put(player.getUniqueId(), 10L);
             InventoryManager.register(player, Mockito.mock(me.tayebyassine.homestead.gui.Menu.class));
             InventoryManager.updateCooldown(player);
             InventoryManager.recordAndCheckClick(player);
@@ -1288,7 +1288,7 @@ class ThreadTest {
         Map tasks = (Map) field(null, listener.getClass(), "TASKS");
         Set<UUID> cooldown = (Set<UUID>) field(null, listener.getClass(), "COOLDOWN");
         var selection = Mockito.mock(me.tayebyassine.homestead.listeners.selection.SelectionToolListener.Selection.class);
-        var task = Mockito.mock(me.tayebyassine.homestead.util.minecraft.threads.TaskHandle.class);
+        var task = Mockito.mock(me.tayebyassine.homestead.utility.thread.TaskHandle.class);
         UUID id = owner.getUniqueId(), other = new UUID(0, 99);
         for (UUID each : List.of(id, other)) {
             sessions.put(each, selection);
@@ -1321,10 +1321,10 @@ class ThreadTest {
     @Test
     void aTargetCanBeTakenAway() {
         Homestead.LAND_CACHE.clear();
-        TargetLandSession.SESSIONS.put(owner.getUniqueId(), 10L);
-        TargetLandSession.randomizeLand(owner);
-        assertFalse(TargetLandSession.SESSIONS.containsKey(owner.getUniqueId()));
-        assertNull(TargetLandSession.getLand(owner));
+        SelectedLandSession.SESSIONS.put(owner.getUniqueId(), 10L);
+        SelectedLandSession.randomize(owner);
+        assertFalse(SelectedLandSession.SESSIONS.containsKey(owner.getUniqueId()));
+        assertNull(SelectedLandSession.get(owner));
     }
 
     @Test

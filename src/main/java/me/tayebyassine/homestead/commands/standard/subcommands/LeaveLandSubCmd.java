@@ -4,11 +4,11 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.player.PlayerLeftLandEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
+import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -31,7 +31,7 @@ public final class LeaveLandSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -41,7 +41,7 @@ public final class LeaveLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.leave.1");
@@ -65,13 +65,13 @@ public final class LeaveLandSubCmd extends SubCommandBuilder {
 
         MemberManager.removeMemberFromLand(player, land);
 
+        Homestead.callEvent(new PlayerLeftLandEvent(land, player));
+
         LogManager.addLog(land, player, LogManager.PredefinedLog.UNTRUST_PLAYER, player.getName());
 
+        SelectedLandSession.randomize(player);
+
         Messages.send(player, "commands.leave.4", land.getName());
-
-        TargetLandSession.randomizeLand(player);
-
-        Homestead.callEvent(new PlayerLeftLandEvent(land, player));
 
         return true;
     }
@@ -93,6 +93,3 @@ public final class LeaveLandSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

@@ -15,11 +15,10 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.PlayerInputSession;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.limits.Limits;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.limit.Limits;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -28,6 +27,9 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
+import me.tayebyassine.homestead.utility.player.PlayerIdentity;
+import me.tayebyassine.homestead.managers.LandManager;
 
 /**
  * Paginated invited players list for a land.
@@ -41,7 +43,7 @@ public final class InvitedPlayersMenu {
         this.invites = InviteManager.getInvitesOfLand(land);
 
         PaginationMenu.builder(MENU_KEY, 9 * 4)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, land))
@@ -113,7 +115,7 @@ public final class InvitedPlayersMenu {
             }
             if (!event.isLeftClick()) return;
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.TRUST_PLAYERS, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.TRUST_PLAYERS)) {
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -144,7 +146,7 @@ public final class InvitedPlayersMenu {
             Messages.send(player, "commands.trust.2", message);
             return false;
         }
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.TRUST_PLAYERS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.TRUST_PLAYERS)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return false;
         }
@@ -160,7 +162,7 @@ public final class InvitedPlayersMenu {
             Messages.send(player, "commands.trust.5");
             return false;
         }
-        if (land.isOwner(target) || PlayerUtility.equals(player, target)) {
+        if (land.isOwner(target) || PlayerIdentity.equals(player, target)) {
             Messages.send(player, "commands.trust.6");
             return false;
         }
@@ -170,7 +172,7 @@ public final class InvitedPlayersMenu {
             Messages.send(player, "commands.trust.7");
             return false;
         }
-        if (Limits.hasReachedLimit(null, land, Limits.LimitType.MEMBERS_PER_LAND)) {
+        if (Limits.hasReachedLimit(land, Limits.LimitType.MEMBERS_PER_LAND)) {
             Messages.send(player, "commands.trust.8");
             return false;
         }
@@ -185,7 +187,7 @@ public final class InvitedPlayersMenu {
         if (!context.event().isLeftClick()) return;
         if (!InviteManager.isInvited(land, invite.getPlayer())) return;
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.TRUST_PLAYERS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.TRUST_PLAYERS)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }

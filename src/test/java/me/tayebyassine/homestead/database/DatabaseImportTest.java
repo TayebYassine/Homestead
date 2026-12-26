@@ -10,7 +10,7 @@ import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.jdbc.DataSourceConnectionSource;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
-import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
+import me.tayebyassine.homestead.utility.chunk.ProtectionMode;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;

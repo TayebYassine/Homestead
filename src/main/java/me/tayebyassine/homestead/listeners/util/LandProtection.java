@@ -8,11 +8,11 @@ import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.util.minecraft.chunks.ProtectionMode;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.chunk.ProtectionMode;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /* Shared checks for land protection. */
 public final class LandProtection {
@@ -32,7 +32,7 @@ public final class LandProtection {
 
         if (player == null) return true;
 
-        if (PlayerUtility.isOperator(player)) return true;
+        if (PlayerPermissions.isOperator(player)) return true;
 
         if (!ChunkManager.isChunkClaimed(chunk)) return true;
 
@@ -44,8 +44,8 @@ public final class LandProtection {
         SubsetArea subsetArea = SubsetAreaManager.findSubsetAreaHasLocationInside(location);
 
         return subsetArea != null
-                ? PlayerUtility.hasPermissionFlag(land, subsetArea, player, flag, true)
-                : PlayerUtility.hasPermissionFlag(land, player, flag, true);
+                ? PlayerPermissions.hasPlayerFlagPermission(land, subsetArea, player, flag)
+                : PlayerPermissions.hasPlayerFlagPermission(land, player, flag);
     }
 
     /* Checks whether the player has the permission flag. */

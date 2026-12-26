@@ -7,16 +7,18 @@ import me.tayebyassine.homestead.api.events.land.LandLocationUpdateEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
+import me.tayebyassine.homestead.database.models.Area;
 import me.tayebyassine.homestead.flags.ControlFlag;
+import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Sub-command ({@code /hs setspawn}) that sets the spawn location of the current land to the
@@ -40,7 +42,7 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
             return false;
         }
 
-        Land land = TargetLandSession.getLand(player);
+        Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.setspawn.0");
@@ -52,13 +54,22 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_SPAWN, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.SET_SPAWN)) {
             return true;
         }
 
         Location location = player.getLocation();
 
-        if (!ChunkManager.isChunkClaimedByLand(land, location.getChunk())) {
+        boolean insideLand;
+
+        if (land.isArea()) {
+            Area area = AreaManager.findAreaAt(location);
+            insideLand = area != null && area.getLandId() == land.getUniqueId();
+        } else {
+            insideLand = ChunkManager.isChunkClaimedByLand(land, location.getChunk());
+        }
+
+        if (!insideLand) {
             Messages.send(player, "commands.setspawn.2", land.getName());
             return true;
         }

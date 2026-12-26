@@ -5,8 +5,8 @@ import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
@@ -24,14 +24,14 @@ public final class Rewards {
                 .item(12, MenuButtons.getButton(MENU_KEY, 0, new Placeholder()
                         .add("{land}", land.getName())
                         .add("{members}", MemberManager.getMembersOfLand(land).size())
-                        .add("{chunks}", me.tayebyassine.homestead.util.minecraft.rewards.Rewards.getChunksByEachMember(land))
-                        .add("{subsetareas}", me.tayebyassine.homestead.util.minecraft.rewards.Rewards.getSubsetAreasByEachMember(land))))
+                        .add("{chunks}", me.tayebyassine.homestead.utility.reward.Rewards.getChunksByEachMember(land))
+                        .add("{subsetareas}", me.tayebyassine.homestead.utility.reward.Rewards.getSubsetAreasByEachMember(land))))
                 .item(14, MenuButtons.getButton(MENU_KEY, 1, new Placeholder()
                         .add("{land}", land.getName())
                         .add("{members}", MemberManager.getMembersOfLand(land).size())
                         .add("{player-playtime}", Formatter.getPlayerPlaytime(player))
-                        .add("{chunks}", me.tayebyassine.homestead.util.minecraft.rewards.Rewards.getChunksByPlayTime(player))
-                        .add("{subsetareas}", me.tayebyassine.homestead.util.minecraft.rewards.Rewards.getSubsetAreasByPlayTime(player))))
+                        .add("{chunks}", me.tayebyassine.homestead.utility.reward.Rewards.getChunksByPlayTime(player))
+                        .add("{subsetareas}", me.tayebyassine.homestead.utility.reward.Rewards.getSubsetAreasByPlayTime(player))))
                 .button(18, MenuButtons.getBackButton(), handleBack(player, land, backButton))
                 .fillEmptySlots()
                 .build()

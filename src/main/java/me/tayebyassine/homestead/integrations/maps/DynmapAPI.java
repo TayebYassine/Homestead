@@ -6,10 +6,10 @@ import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Chunk;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
 import org.dynmap.DynmapCommonAPIListener;
 import org.dynmap.markers.AreaMarker;
 import org.dynmap.markers.MarkerSet;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /* Integration with Dynmap. */
 public final class DynmapAPI extends AbstractMapIntegration {
@@ -64,7 +64,7 @@ public final class DynmapAPI extends AbstractMapIntegration {
 
         if (areaMarker == null) return;
 
-        boolean isOperator = PlayerUtility.isOperator(land.getOwner());
+        boolean isOperator = PlayerPermissions.isOperator(land.getOwner());
         int chunkColor = resolveChunkColor(land, isOperator);
 
         areaMarker.setLineStyle(1, (double) getTransparencyFill() / 100, chunkColor);

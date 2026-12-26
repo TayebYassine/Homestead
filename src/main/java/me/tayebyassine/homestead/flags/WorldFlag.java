@@ -162,6 +162,15 @@ public enum WorldFlag {
     }
 
     /**
+     * Returns whether the flag exist.
+     * @param flag The flag.
+     * @return Whether the flag exist.
+     */
+    public static boolean hasFlag(String flag) {
+        return getFlags().contains(flag);
+    }
+
+    /**
      * Parses a flag name and returns its bitmask value.
      *
      * @param name Name to use.

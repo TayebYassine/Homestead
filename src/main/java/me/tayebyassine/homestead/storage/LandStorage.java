@@ -5,9 +5,9 @@ import me.tayebyassine.homestead.gui.helpers.MenuTitles;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.entity.Player;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * High-level, land-aware facade for the storage system.
@@ -101,7 +101,7 @@ public final class LandStorage {
      * @return Whether the given player can access the land's storage.
      */
     public static boolean canAccess(Land land, Player player) {
-        if (PlayerUtility.isOperator(player)) return true;
+        if (PlayerPermissions.isOperator(player)) return true;
 
         if (land.isOwner(player)) return true;
 

@@ -6,7 +6,7 @@ import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.database.Database;
 import me.tayebyassine.homestead.database.Driver;
 import me.tayebyassine.homestead.logs.Logger;
-import me.tayebyassine.homestead.util.java.ListUtils;
+import me.tayebyassine.homestead.utility.java.ListUtility;
 import org.bukkit.command.CommandSender;
 
 import java.util.ArrayList;
@@ -84,7 +84,7 @@ public final class ExportSubCmd extends SubCommandBuilder {
 
             Logger.info("Done!");
 
-            ListUtils.printTable(new String[]{"Model", "Exported"}, DataStats.dataRows());
+            ListUtility.printTable(new String[]{"Model", "Exported"}, DataStats.dataRows());
         } catch (Exception | Error e) {
             Logger.error("The data could not be exported.");
             Logger.error(e);

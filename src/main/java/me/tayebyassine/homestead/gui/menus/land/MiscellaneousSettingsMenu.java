@@ -7,20 +7,18 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.*;
+import me.tayebyassine.homestead.database.models.Area;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.sessions.PlayerInputSession;
-import me.tayebyassine.homestead.sessions.TargetLandSession;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.java.StringUtils;
-import me.tayebyassine.homestead.util.minecraft.chat.ColorTranslator;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
-import org.bukkit.Chunk;
+import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.ColorTranslator;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -30,6 +28,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
+import me.tayebyassine.homestead.managers.LandManager;
 
 /**
  * Land miscellaneous settings menu.
@@ -49,7 +49,7 @@ public final class MiscellaneousSettingsMenu {
                 .add("{land-description}", land.getDescription() == null ? Formatter.getNone() : land.getDescription());
 
         Menu.builder(MENU_KEY, 9 * 3)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleRename(player, land))
                 .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleDisplayName(player, land))
                 .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleDescription(player, land))
@@ -79,7 +79,7 @@ public final class MiscellaneousSettingsMenu {
                 return;
             }
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.RENAME_LAND, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND)) {
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -89,7 +89,7 @@ public final class MiscellaneousSettingsMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(1)
                     .validator(msg -> validateRename(player, land, msg))
-                    .requires(() -> PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.RENAME_LAND, true))
+                    .requires(() -> PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND))
                     .callback((p, input) -> {
                         String oldName = land.getName();
                         Cooldown.startCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE);
@@ -123,7 +123,7 @@ public final class MiscellaneousSettingsMenu {
                 return;
             }
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.RENAME_LAND, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND)) {
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -133,7 +133,7 @@ public final class MiscellaneousSettingsMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(2)
                     .validator(msg -> validateDisplayName(player, land, msg))
-                    .requires(() -> PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.RENAME_LAND, true))
+                    .requires(() -> PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND))
                     .callback((p, input) -> {
                         String oldDisplayname = land.getDisplayName();
                         Cooldown.startCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE);
@@ -167,7 +167,7 @@ public final class MiscellaneousSettingsMenu {
                 return;
             }
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_DESCRIPTION, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.SET_DESCRIPTION)) {
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -177,7 +177,7 @@ public final class MiscellaneousSettingsMenu {
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(3)
                     .validator(msg -> validateDescription(player, land, msg))
-                    .requires(() -> PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_DESCRIPTION, true))
+                    .requires(() -> PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.SET_DESCRIPTION))
                     .callback((p, input) -> {
                         String oldDescription = land.getDescription();
                         Cooldown.startCooldown(player, Cooldown.Type.LAND_DESCRIPTION_CHANGE);
@@ -211,15 +211,23 @@ public final class MiscellaneousSettingsMenu {
                 return;
             }
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.SET_SPAWN, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.SET_SPAWN)) {
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             Location location = player.getLocation();
-            Chunk chunk = location.getChunk();
 
-            if (!ChunkManager.isChunkClaimedByLand(land, chunk)) {
+            boolean insideLand;
+
+            if (land.isArea()) {
+                Area area = AreaManager.findAreaAt(location);
+                insideLand = area != null && area.getLandId() == land.getUniqueId();
+            } else {
+                insideLand = ChunkManager.isChunkClaimedByLand(land, location.getChunk());
+            }
+
+            if (!insideLand) {
                 Messages.send(player, "commands.setspawn.2");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -255,7 +263,7 @@ public final class MiscellaneousSettingsMenu {
                 return;
             }
 
-            if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+            if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -267,7 +275,7 @@ public final class MiscellaneousSettingsMenu {
                     .prompt(4)
                     .validator(msg -> validateTransferOwnership(player, land, msg))
                     .requires(() -> LandManager.findLand(land.getUniqueId()) != null
-                            && (PlayerUtility.isOperator(player) || land.isOwner(player)))
+                            && (PlayerPermissions.isOperator(player) || land.isOwner(player)))
                     .callback((p, input) -> {
                         OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
 
@@ -305,7 +313,7 @@ public final class MiscellaneousSettingsMenu {
                 player.closeInventory();
                 return;
             }
-            if (!PlayerUtility.isOperator(_player) && !land.isOwner(_player)) {
+            if (!PlayerPermissions.isOperator(_player) && !land.isOwner(_player)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -352,7 +360,7 @@ public final class MiscellaneousSettingsMenu {
 
             final UUID ownerId = land.getOwnerId();
 
-            if (!PlayerUtility.isOperator(_player) && !land.isOwner(_player)) {
+            if (!PlayerPermissions.isOperator(_player) && !land.isOwner(_player)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -387,7 +395,7 @@ public final class MiscellaneousSettingsMenu {
 
                 PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
 
-                TargetLandSession.randomizeLand(player);
+                SelectedLandSession.randomize(player);
 
                 new AllLandsMenu(_player);
 
@@ -409,7 +417,7 @@ public final class MiscellaneousSettingsMenu {
 
     /* Validates the new land name. */
     private static boolean validateRename(Player player, Land land, String message) {
-        if (!StringUtils.isValidLandName(message)) {
+        if (!LandManager.isValidLandName(message)) {
             Messages.send(player, "commands.rename.3");
             return false;
         }
@@ -430,7 +438,7 @@ public final class MiscellaneousSettingsMenu {
 
     /* Validates the display name. */
     private static boolean validateDisplayName(Player player, Land land, String message) {
-        if (!StringUtils.isValidLandDisplayName(message)) {
+        if (!LandManager.isValidLandDisplayName(message)) {
             Messages.send(player, "commands.setdisplayname.3");
             return false;
         }
@@ -447,7 +455,7 @@ public final class MiscellaneousSettingsMenu {
 
     /* Validates the description. */
     private static boolean validateDescription(Player player, Land land, String message) {
-        if (!StringUtils.isValidLandDescription(message)) {
+        if (!LandManager.isValidLandDescription(message)) {
             Messages.send(player, "commands.setdescription.3");
             return false;
         }

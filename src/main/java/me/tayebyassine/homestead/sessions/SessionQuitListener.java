@@ -9,8 +9,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 /**
- * Removes what is kept in memory for a player who left. The target land
- * stays in the player's persistent data.
+ * Removes what is kept in memory for a player who left.
  */
 public final class SessionQuitListener implements Listener {
 
@@ -21,7 +20,6 @@ public final class SessionQuitListener implements Listener {
 
         AutoClaimSession.removeSession(player);
         PrivateChatSession.removeSession(player);
-        TargetLandSession.SESSIONS.remove(player.getUniqueId());
         InventoryManager.forget(player);
         MiscellaneousSettingsMenu.forget(player);
     }

@@ -73,6 +73,21 @@ public final class LandsFile extends ResourceFile {
     }
 
     /**
+     * Returns the default area claim size as width and depth in blocks.
+     *
+     * @return Default area claim size as width and depth in blocks.
+     */
+    public int[] getDefaultAreaClaim() {
+        List<Integer> size = getIntegerList("default-area-claim");
+
+        if (size.size() == 2 && size.getFirst() > 0 && size.get(1) > 0) {
+            return new int[]{size.getFirst(), size.get(1)};
+        }
+
+        return new int[]{64, 64};
+    }
+
+    /**
      * Returns whether the join welcome message is enabled.
      *
      * @return Whether the join welcome message is enabled.

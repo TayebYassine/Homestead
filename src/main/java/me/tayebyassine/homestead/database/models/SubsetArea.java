@@ -6,7 +6,7 @@ import me.tayebyassine.homestead.database.models.serialize.SeLocation;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.listeners.player.PlayerLandEnterAndExitListener;
 import me.tayebyassine.homestead.managers.LandManager;
-import me.tayebyassine.homestead.util.minecraft.players.OwedMoney;
+import me.tayebyassine.homestead.utility.player.OwedMoney;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.block.Block;

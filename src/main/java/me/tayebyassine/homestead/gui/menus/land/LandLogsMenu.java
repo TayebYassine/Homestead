@@ -8,11 +8,10 @@ import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.AuditLog;
-import me.tayebyassine.homestead.util.java.Formatter;
-import me.tayebyassine.homestead.util.java.Placeholder;
-import me.tayebyassine.homestead.util.minecraft.chat.Messages;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerSound;
-import me.tayebyassine.homestead.util.minecraft.players.PlayerUtility;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
+import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -20,6 +19,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Paginated land activity log viewer.
@@ -34,7 +34,7 @@ public final class LandLogsMenu {
         this.logs = LogManager.getLogs(land);
 
         PaginationMenu.builder(MENU_KEY, 9 * 5)
-                .requires(() -> PlayerUtility.belongsToLand(land, player))
+                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, land))
@@ -62,7 +62,7 @@ public final class LandLogsMenu {
                 return;
             }
 
-            if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_LOGS, true)) {
+            if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_LOGS)) {
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -79,7 +79,7 @@ public final class LandLogsMenu {
         return (_player, event) -> {
             if (!event.isLeftClick()) return;
 
-            if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+            if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
                 Messages.send(player, "common.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
@@ -112,7 +112,7 @@ public final class LandLogsMenu {
             return;
         }
 
-        if (!PlayerUtility.hasControlPermissionFlag(land, player, ControlFlag.MANAGE_LOGS, true)) {
+        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_LOGS)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -129,7 +129,7 @@ public final class LandLogsMenu {
 
     /* Handles the delete log action. */
     private void handleDeleteLog(Player player, Land land, AuditLog log, PaginationMenu.ClickContext context) {
-        if (!PlayerUtility.isOperator(player) && !land.isOwner(player)) {
+        if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
             Messages.send(player, "common.no_permission");
             return;
         }
