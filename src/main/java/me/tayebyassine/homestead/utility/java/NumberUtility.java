@@ -16,20 +16,49 @@ public final class NumberUtility {
 
     /* Converts the number to a short balance text (US format). */
     public static String convertToBalance(double number) {
-        final NumberFormat formatter = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
+        return convertToBalance(number, Locale.US);
+    }
+
+    /* Converts the number to a short balance text (US format). */
+    public static String convertToBalance(long number) {
+        return convertToBalance(number, Locale.US);
+    }
+
+    /* Converts the number to a short balance text with the given locale. */
+    public static String convertToBalance(double number, Locale locale) {
+        final NumberFormat formatter = NumberFormat.getCompactNumberInstance(locale, NumberFormat.Style.SHORT);
 
         formatter.setMaximumFractionDigits(2);
 
         return formatter.format(number);
     }
 
-    /* Converts the number to a short balance text (US format). */
-    public static String convertToBalance(long number) {
-        final NumberFormat formatter = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
+    /* Converts the number to a short balance text with the given locale. */
+    public static String convertToBalance(long number, Locale locale) {
+        final NumberFormat formatter = NumberFormat.getCompactNumberInstance(locale, NumberFormat.Style.SHORT);
 
         formatter.setMaximumFractionDigits(2);
 
         return formatter.format(number);
+    }
+
+    /* Converts a locale text, such as "US" or "en_US", to a locale. */
+    public static Locale parseLocale(String text) {
+        if (text == null || text.isBlank()) {
+            return Locale.US;
+        }
+
+        final String trimmed = text.trim();
+
+        if (trimmed.contains("_") || trimmed.contains("-")) {
+            return Locale.forLanguageTag(trimmed.replace('_', '-'));
+        }
+
+        if (trimmed.length() == 2) {
+            return new Locale("", trimmed.toUpperCase());
+        }
+
+        return Locale.forLanguageTag(trimmed);
     }
 
     /* Checks whether the text is a valid double. */

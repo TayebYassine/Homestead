@@ -224,7 +224,7 @@ public final class LanguageFile extends ResourceFile {
      * @return Format string for displaying a {@link org.bukkit.Location}.
      */
     public String getFormatterLocation() {
-        return getString("formatters.location");
+        return getString("formatters.location.position");
     }
 
     /**
@@ -233,7 +233,7 @@ public final class LanguageFile extends ResourceFile {
      * @return Format string for displaying a {@link org.bukkit.Chunk}.
      */
     public String getFormatterChunk() {
-        return getString("formatters.chunk");
+        return getString("formatters.location.chunk");
     }
 
     /**
@@ -242,7 +242,16 @@ public final class LanguageFile extends ResourceFile {
      * @return Format string for displaying a currency balance.
      */
     public String getFormatterBalance() {
-        return getString("formatters.balance");
+        return getString("formatters.bank.format");
+    }
+
+    /**
+     * Returns the locale used to format a currency balance.
+     *
+     * @return Locale used to format a currency balance.
+     */
+    public String getFormatterBankLocale() {
+        return getString("formatters.bank.locale");
     }
 
     /**
@@ -251,25 +260,91 @@ public final class LanguageFile extends ResourceFile {
      * @return Date / time pattern used by {@link java.text.SimpleDateFormat}.
      */
     public String getFormatterDateFormat() {
-        return getString("formatters.date-format");
+        return getString("formatters.date.format");
     }
 
     /**
-     * Returns the format string for displaying a timestamp with "ago" suffix.
+     * Returns the use mode of the relative time format.
      *
-     * @return Format string for displaying a timestamp with "ago" suffix.
+     * @return Use mode of the relative time format.
      */
-    public String getFormatterDate() {
-        return getString("formatters.date");
+    public String getFormatterRelativeUse() {
+        return getString("formatters.date.relative.use");
     }
 
     /**
-     * Returns the format string for displaying a human-readable duration.
+     * Returns the full relative time format.
      *
-     * @return Format string for displaying a human-readable duration.
+     * @return Full relative time format.
      */
-    public String getFormatterDuration() {
-        return getString("formatters.duration");
+    public String getFormatterRelativeFull() {
+        return getString("formatters.date.relative.full");
+    }
+
+    /**
+     * Returns the short relative time format for one unit.
+     *
+     * @param unit Time unit, for example {@code days}.
+     * @return Short relative time format for one unit.
+     */
+    public String getFormatterRelativeShort(String unit) {
+        return getString("formatters.date.relative.short." + unit);
+    }
+
+    /**
+     * Returns the use mode of the upcoming time format.
+     *
+     * @return Use mode of the upcoming time format.
+     */
+    public String getFormatterUpcomingUse() {
+        return getString("formatters.date.upcoming.use");
+    }
+
+    /**
+     * Returns the full upcoming time format.
+     *
+     * @return Full upcoming time format.
+     */
+    public String getFormatterUpcomingFull() {
+        return getString("formatters.date.upcoming.full");
+    }
+
+    /**
+     * Returns the short upcoming time format for one unit.
+     *
+     * @param unit Time unit, for example {@code days}.
+     * @return Short upcoming time format for one unit.
+     */
+    public String getFormatterUpcomingShort(String unit) {
+        return getString("formatters.date.upcoming.short." + unit);
+    }
+
+    /**
+     * Returns the use mode of the duration format.
+     *
+     * @return Use mode of the duration format.
+     */
+    public String getFormatterDurationUse() {
+        return getString("formatters.date.duration.use");
+    }
+
+    /**
+     * Returns the full duration format.
+     *
+     * @return Full duration format.
+     */
+    public String getFormatterDurationFull() {
+        return getString("formatters.date.duration.full");
+    }
+
+    /**
+     * Returns the short duration format for one unit.
+     *
+     * @param unit Time unit, for example {@code days}.
+     * @return Short duration format for one unit.
+     */
+    public String getFormatterDurationShort(String unit) {
+        return getString("formatters.date.duration.short." + unit);
     }
 
     /**
@@ -278,7 +353,7 @@ public final class LanguageFile extends ResourceFile {
      * @return Format string for GUI pagination titles.
      */
     public String getFormatterGuiPaginationTitle() {
-        return getString("formatters.gui-pagination-title");
+        return getString("formatters.gui.pagination-title");
     }
 
     /**
@@ -296,7 +371,7 @@ public final class LanguageFile extends ResourceFile {
      * @return Format string for a list of player lands.
      */
     public String getFormatterPlayerLands() {
-        return getString("formatters.player-lands");
+        return getString("formatters.list-lands.format");
     }
 
     /**
@@ -305,7 +380,7 @@ public final class LanguageFile extends ResourceFile {
      * @return Joining string between player land names.
      */
     public String getFormatterPlayerLandsJoining() {
-        return getString("formatters.player-lands-joining");
+        return getString("formatters.list-lands.delimiter");
     }
 
     /**
@@ -314,7 +389,7 @@ public final class LanguageFile extends ResourceFile {
      * @return Format string for a list of land members.
      */
     public String getFormatterLandMembers() {
-        return getString("formatters.land-members");
+        return getString("formatters.list-members.format");
     }
 
     /**
@@ -323,7 +398,7 @@ public final class LanguageFile extends ResourceFile {
      * @return Joining string between land member names.
      */
     public String getFormatterLandMembersJoining() {
-        return getString("formatters.land-members-joining");
+        return getString("formatters.list-members.delimiter");
     }
 
     /**
@@ -332,7 +407,7 @@ public final class LanguageFile extends ResourceFile {
      * @return Format string for a list of war participant lands.
      */
     public String getFormatterWarLands() {
-        return getString("formatters.war-lands");
+        return getString("formatters.list-lands.format");
     }
 
     /**
@@ -341,44 +416,9 @@ public final class LanguageFile extends ResourceFile {
      * @return Joining string between war land names.
      */
     public String getFormatterWarLandsJoining() {
-        return getString("formatters.war-lands-joining");
+        return getString("formatters.list-lands.delimiter");
     }
 
-    /**
-     * Returns the "ago" label for days.
-     *
-     * @return "Ago" label for days.
-     */
-    public String getFormatterAgoDays() {
-        return getString("formatters.ago-days");
-    }
-
-    /**
-     * Returns the "ago" label for hours.
-     *
-     * @return "Ago" label for hours.
-     */
-    public String getFormatterAgoHours() {
-        return getString("formatters.ago-hours");
-    }
-
-    /**
-     * Returns the "ago" label for minutes.
-     *
-     * @return "Ago" label for minutes.
-     */
-    public String getFormatterAgoMinutes() {
-        return getString("formatters.ago-minutes");
-    }
-
-    /**
-     * Returns the "ago" label for seconds.
-     *
-     * @return "Ago" label for seconds.
-     */
-    public String getFormatterAgoSeconds() {
-        return getString("formatters.ago-seconds");
-    }
 
     /**
      * All keys registered under the help command descriptions section.

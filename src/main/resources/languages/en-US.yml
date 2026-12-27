@@ -100,6 +100,94 @@ common:
     permanent: "&6Permanent"
     rent-vacate-notice: "&aActive &7({days} days)"
 
+formatters:
+  # Date and time displays.
+  date:
+    # Java date pattern for the date text.
+    format: "dd/M/yyyy hh:mm a"
+
+    relative:
+      # Types of use:
+      # - full: Full relative time, e.g. "4 days, 14 hours, 23 minutes, and 45 seconds ago"
+      # - short: Shorten relative time, e.g.: "14 minutes ago", "8 days ago" (Recommended)
+      use: short
+
+      full: "{d} days, {h} hours, {m} minutes, and {s} seconds ago"
+
+      short:
+        days: "{x} days ago"
+        hours: "{x} hours ago"
+        minutes: "{x} minutes ago"
+        seconds: "{x} seconds ago"
+
+    # Time in the future, e.g. time left on upkeep, taxes or rent.
+    upcoming:
+      # Types of use:
+      # - full: Full upcoming time, e.g. "in 4 days, 14 hours, 23 minutes, and 45 seconds"
+      # - short: Shorten upcoming time, e.g.: "in 14 minutes", "in 8 days" (Recommended)
+      use: short
+
+      full: "in {d} days, {h} hours, {m} minutes, and {s} seconds"
+
+      short:
+        days: "in {x} days"
+        hours: "in {x} hours"
+        minutes: "in {x} minutes"
+        seconds: "in {x} seconds"
+    # Plain duration, e.g. cooldown time, rent duration or playtime.
+    duration:
+      # Types of use:
+      # - full: Full duration, e.g. "4 days, 14 hours, 23 minutes, and 45 seconds"
+      # - short: Shorten duration, e.g.: "14 minutes", "8 days" (Recommended)
+      use: short
+
+      full: "{d} days, {h} hours, {m} minutes, and {s} seconds"
+
+      short:
+        days: "{x} days"
+        hours: "{x} hours"
+        minutes: "{x} minutes"
+        seconds: "{x} seconds"
+
+  # Money displays.
+  bank:
+    # Number locale, for example "US" or "en_US".
+    locale: US
+    # {x} is the formatted amount.
+    format: "${x}"
+
+  # Location displays.
+  location:
+    # {world}, {x}, {y} and {z} are the location values.
+    position: "&6{world} &7(X: &6{x} &7Y: &6{y} &7Z: &6{z}&7)"
+
+    # {world}, {x} and {z} are the chunk values.
+    chunk: "&6{world} &7(X: &6{x} &7Z: &6{z}&7)"
+
+  # Lists of lands, such as owned lands, trusted lands and war lands.
+  list-lands:
+    # {x} is the land name.
+    format: "&7• &2{x}"
+
+    # Text added between each land.
+    delimiter: "\n"
+
+  # List of the members of a land.
+  list-members:
+    # {group} is the member's group name and {x} is the player name.
+    format: "&7• &d{group} &3{x}"
+
+    # Text added between each member.
+    delimiter: "\n"
+
+  # Menu texts.
+  gui:
+    # {title}, {current-page} and {total-pages} are the page values.
+    pagination-title: "&r{title} &r| &3{current-page}&r/&c{total-pages}"
+
+  # Private land chat line. {land}, {land-displayname}, {sender} and {message} are the message values.
+  private-chat: "&2{land} &7- &e{sender}&7: &r{message}"
+
 prefix: "&8[&6Homestead&8]&r"
 
 commands:
@@ -744,33 +832,6 @@ input:
     title: [ "&eNotice to Vacate", "&7Please enter notice days!" ]
     actionbar: "&eEnter notice days!"
     chat: "&eEnter notice days!"
-
-formatters:
-  date-format: "dd/M/yyyy hh:mm a"
-  date: "{date} &7({time-ago} ago)"
-  duration: "{d}d {h}h {m}m" # Removed "{s}" for seconds, you can add it
-
-  ago-days: "{v} days"
-  ago-hours: "{v} hours"
-  ago-minutes: "{v} minutes"
-  ago-seconds: "{v} seconds"
-
-  balance: "${balance}"
-  location: "&6{world} &7(X: &6{x} &7Y: &6{y} &7Z: &6{z}&7)"
-  chunk: "&6{world} &7(X: &6{x} &7Z: &6{z}&7)"
-
-  player-lands: "&7• &2{land}"
-  player-lands-joining: "\n"
-
-  land-members: "&7• &3{playername}"
-  land-members-joining: "\n"
-
-  gui-pagination-title: "&r{title} &r| &3{current-page}&r/&c{total-pages}"
-
-  war-lands: "&2{land}"
-  war-lands-joining: ", "
-
-  private-chat: "&2{land} &7- &e{sender}&7: &r{message}"
 
 flags-info:
   # PLAYER FLAGS

@@ -15,6 +15,7 @@ import org.bukkit.entity.Player;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -96,10 +97,11 @@ public final class Formatter {
      * @return Readable balance string.
      */
     public static String getBalance(double amount) {
-        final String balance = NumberUtility.convertToBalance(amount);
-        final String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterBalance();
+        final LanguageFile language = Resources.<LanguageFile>get(ResourceType.Language);
+        final Locale locale = NumberUtility.parseLocale(language.getFormatterBankLocale());
+        final String balance = NumberUtility.convertToBalance(amount, locale);
 
-        return format.replace("{balance}", balance);
+        return language.getFormatterBalance().replace("{x}", balance);
     }
 
     /**
@@ -112,14 +114,7 @@ public final class Formatter {
         final String pattern = Resources.<LanguageFile>get(ResourceType.Language).getFormatterDateFormat();
         final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
 
-        final String formatted = simpleDateFormat.format(date);
-        final String dateWithAgo = Resources.<LanguageFile>get(ResourceType.Language).getFormatterDate();
-
-        final Placeholder placeholder = new Placeholder()
-                .add("{date}", formatted)
-                .add("{time-ago}", getAgo(date));
-
-        return applyPlaceholders(dateWithAgo, placeholder);
+        return simpleDateFormat.format(date);
     }
 
     /**
@@ -160,28 +155,7 @@ public final class Formatter {
      * @return Readable remaining time string.
      */
     public static String getRemainingTime(long time) {
-        final long currentTime = System.currentTimeMillis();
-
-        final long differenceMillis = time - currentTime;
-        final long totalSeconds = differenceMillis / 1000;
-
-        final long days = totalSeconds / 86400;
-        long remaining = totalSeconds % 86400;
-
-        final long hours = remaining / 3600;
-        remaining = remaining % 3600;
-
-        final long minutes = remaining / 60;
-        final long seconds = remaining % 60;
-
-        return applyPlaceholders(
-                Resources.<LanguageFile>get(ResourceType.Language).getFormatterDuration(),
-                new Placeholder()
-                        .add("{d}", days)
-                        .add("{h}", hours)
-                        .add("{m}", minutes)
-                        .add("{s}", seconds)
-        );
+        return formatTime(time - System.currentTimeMillis(), TimeStyle.UPCOMING);
     }
 
     /**
@@ -195,25 +169,7 @@ public final class Formatter {
             return getPermanent();
         }
 
-        final long totalSeconds = millis / 1000;
-
-        final long days = totalSeconds / 86400;
-        long remaining = totalSeconds % 86400;
-
-        final long hours = remaining / 3600;
-        remaining = remaining % 3600;
-
-        final long minutes = remaining / 60;
-        final long seconds = remaining % 60;
-
-        return applyPlaceholders(
-                Resources.<LanguageFile>get(ResourceType.Language).getFormatterDuration(),
-                new Placeholder()
-                        .add("{d}", days)
-                        .add("{h}", hours)
-                        .add("{m}", minutes)
-                        .add("{s}", seconds)
-        );
+        return formatTime(millis, TimeStyle.DURATION);
     }
 
     /**
@@ -223,26 +179,9 @@ public final class Formatter {
      * @return Readable {@link OfflinePlayer}'s playtime string.
      */
     public static String getPlayerPlaytime(OfflinePlayer player) {
-        final long totalMinutes = getPlayerMinutes(player);
-        final long totalSeconds = totalMinutes * 60;
+        final long totalSeconds = getPlayerMinutes(player) * 60;
 
-        final long days = totalSeconds / 86400;
-        long remainingSeconds = totalSeconds % 86400;
-
-        final long hours = remainingSeconds / 3600;
-        remainingSeconds %= 3600;
-
-        final long minutes = remainingSeconds / 60;
-        final long seconds = remainingSeconds % 60;
-
-        return applyPlaceholders(
-                Resources.<LanguageFile>get(ResourceType.Language).getFormatterDuration(),
-                new Placeholder()
-                        .add("{d}", days)
-                        .add("{h}", hours)
-                        .add("{m}", minutes)
-                        .add("{s}", seconds)
-        );
+        return formatTime(totalSeconds * 1000, TimeStyle.DURATION);
     }
 
     /* Returns the player minutes. */
@@ -305,7 +244,7 @@ public final class Formatter {
         final String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLands();
 
         return lands.stream()
-                .map((land) -> format.replace("{land}", land.getName()))
+                .map((land) -> format.replace("{x}", land.getName()))
                 .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLandsJoining()));
     }
 
@@ -325,7 +264,7 @@ public final class Formatter {
         final String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLands();
 
         return lands.stream()
-                .map((land) -> format.replace("{land}", land.getName()))
+                .map((land) -> format.replace("{x}", land.getName()))
                 .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLandsJoining()));
     }
 
@@ -345,9 +284,9 @@ public final class Formatter {
         final String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterLandMembers();
 
         return members.stream()
-                .map((member) -> format.replace("{playername}",
-                                member.getPlayerName()
-                        )
+                .map((member) -> format
+                        .replace("{group}", member.getGroupName())
+                        .replace("{x}", member.getPlayerName())
                 )
                 .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterLandMembersJoining()));
     }
@@ -368,7 +307,7 @@ public final class Formatter {
         final String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterWarLands();
 
         return lands.stream()
-                .map((land) -> format.replace("{land}", land.getName()))
+                .map((land) -> format.replace("{x}", land.getName()))
                 .collect(Collectors.joining(Resources.<LanguageFile>get(ResourceType.Language).getFormatterWarLandsJoining()));
     }
 
@@ -426,10 +365,19 @@ public final class Formatter {
      * @return Readable duration "ago" string.
      */
     public static String getAgo(long time) {
-        final long currentTime = System.currentTimeMillis();
+        return formatTime(System.currentTimeMillis() - time, TimeStyle.RELATIVE);
+    }
 
-        final long differenceMillis = currentTime - time;
-        final long totalSeconds = differenceMillis / 1000;
+    /* Time style used to choose the correct formatter section. */
+    private enum TimeStyle {
+        RELATIVE,
+        UPCOMING,
+        DURATION
+    }
+
+    /* Formats a time length with the configured formatter section. */
+    private static String formatTime(long milliseconds, TimeStyle style) {
+        final long totalSeconds = Math.abs(milliseconds) / 1000;
 
         final long days = totalSeconds / 86400;
         long remaining = totalSeconds % 86400;
@@ -440,18 +388,54 @@ public final class Formatter {
         final long minutes = remaining / 60;
         final long seconds = remaining % 60;
 
-        if (days != 0) {
-            return Resources.<LanguageFile>get(ResourceType.Language).getFormatterAgoDays().replace("{v}", String.valueOf(Math.abs(days)));
+        final LanguageFile language = Resources.<LanguageFile>get(ResourceType.Language);
+
+        final boolean useFull = switch (style) {
+            case RELATIVE -> language.getFormatterRelativeUse().equalsIgnoreCase("full");
+            case UPCOMING -> language.getFormatterUpcomingUse().equalsIgnoreCase("full");
+            case DURATION -> language.getFormatterDurationUse().equalsIgnoreCase("full");
+        };
+
+        if (useFull) {
+            final String full = switch (style) {
+                case RELATIVE -> language.getFormatterRelativeFull();
+                case UPCOMING -> language.getFormatterUpcomingFull();
+                case DURATION -> language.getFormatterDurationFull();
+            };
+
+            return applyPlaceholders(
+                    full,
+                    new Placeholder()
+                            .add("{d}", days)
+                            .add("{h}", hours)
+                            .add("{m}", minutes)
+                            .add("{s}", seconds)
+            );
         }
 
-        if (hours != 0) {
-            return Resources.<LanguageFile>get(ResourceType.Language).getFormatterAgoHours().replace("{v}", String.valueOf(Math.abs(hours)));
+        final String unit;
+        final long value;
+
+        if (days > 0) {
+            unit = "days";
+            value = days;
+        } else if (hours > 0) {
+            unit = "hours";
+            value = hours;
+        } else if (minutes > 0) {
+            unit = "minutes";
+            value = minutes;
+        } else {
+            unit = "seconds";
+            value = seconds;
         }
 
-        if (minutes != 0) {
-            return Resources.<LanguageFile>get(ResourceType.Language).getFormatterAgoMinutes().replace("{v}", String.valueOf(Math.abs(minutes)));
-        }
+        final String format = switch (style) {
+            case RELATIVE -> language.getFormatterRelativeShort(unit);
+            case UPCOMING -> language.getFormatterUpcomingShort(unit);
+            case DURATION -> language.getFormatterDurationShort(unit);
+        };
 
-        return Resources.<LanguageFile>get(ResourceType.Language).getFormatterAgoSeconds().replace("{v}", String.valueOf(Math.abs(seconds)));
+        return format.replace("{x}", String.valueOf(value));
     }
 }
