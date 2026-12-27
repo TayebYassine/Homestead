@@ -36,7 +36,7 @@ public final class BalanceSubCmd extends SubCommandBuilder {
         }
 
         if (!Homestead.VAULT.isEconomyReady()) {
-            Messages.send(player, "commands.balance.0");
+            Messages.send(player, "commands.balance.economy_disabled");
             return true;
         }
 
@@ -46,19 +46,19 @@ public final class BalanceSubCmd extends SubCommandBuilder {
             land = LandManager.findLand(args[0]);
 
             if (land == null) {
-                Messages.send(player, "commands.balance.1", args[0]);
+                Messages.send(player, "commands.balance.land_not_found", args[0]);
                 return true;
             }
         } else {
             land = SelectedLandSession.get(player);
 
             if (land == null) {
-                Messages.send(player, "commands.balance.2");
+                Messages.send(player, "commands.balance.no_selected_land");
                 return true;
             }
         }
 
-        Messages.send(player, "commands.balance.3", land.getName(), Formatter.getBalance(land.getBank()));
+        Messages.send(player, "commands.balance.land_balance", land.getName(), Formatter.getBalance(land.getBank()));
 
         return true;
     }

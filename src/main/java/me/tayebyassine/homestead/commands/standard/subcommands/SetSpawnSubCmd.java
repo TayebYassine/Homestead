@@ -45,7 +45,7 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.setspawn.0");
+            Messages.send(player, "commands.setspawn.no_selected_land");
             return true;
         }
 
@@ -70,7 +70,7 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
         }
 
         if (!insideLand) {
-            Messages.send(player, "commands.setspawn.2", land.getName());
+            Messages.send(player, "commands.setspawn.spawn_outside_land", land.getName());
             return true;
         }
 
@@ -80,7 +80,7 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
 
         land.setLocation(location);
 
-        Messages.send(player, "commands.setspawn.3");
+        Messages.send(player, "commands.setspawn.spawn_updated");
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_SPAWN);
 

@@ -37,7 +37,7 @@ public final class BanlistSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.banlist.0");
+            Messages.send(player, "commands.banlist.no_selected_land");
             return true;
         }
 
@@ -46,7 +46,7 @@ public final class BanlistSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Messages.send(player, "commands.banlist.1", land.getName(), BanManager.getBanCount(land));
+        Messages.send(player, "commands.banlist.banlist_summary", land.getName(), BanManager.getBanCount(land));
 
         return true;
     }

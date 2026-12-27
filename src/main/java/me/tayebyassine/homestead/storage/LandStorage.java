@@ -128,7 +128,7 @@ public final class LandStorage {
         }
 
         if (StorageManager.isUnreadable(land.getUniqueId())) {
-            Messages.send(player, "commands.storage.3");
+            Messages.send(player, "commands.storage.storage_read_error");
         }
 
         final String title = MenuTitles.getTitle("land_storage").replace("{land}", land.getName());

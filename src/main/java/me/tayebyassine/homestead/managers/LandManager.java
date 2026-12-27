@@ -342,15 +342,15 @@ public final class LandManager {
                 if (from.getUniqueId() == to.getUniqueId()
                         || findLand(from.getUniqueId()) != from || findLand(to.getUniqueId()) != to
                         || from.isBankClosed() || to.isBankClosed() || !from.getOwnerId().equals(ownerId)) {
-                    return "commands.mergeaccept.3";
+                    return "commands.mergeaccept.requesting_land_not_found";
                 }
 
                 if (WarManager.isLandInWar(from.getUniqueId()) || WarManager.isLandInWar(to.getUniqueId())) {
-                    return "commands.mergeaccept.6";
+                    return "commands.mergeaccept.land_in_war";
                 }
 
                 if (!StorageManager.deleteStorageIfEmpty(from.getUniqueId())) {
-                    return "commands.mergeaccept.5";
+                    return "commands.mergeaccept.other_storage_not_empty";
                 }
 
                 bank = from.closeBank();

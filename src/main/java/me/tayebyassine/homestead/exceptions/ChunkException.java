@@ -26,10 +26,10 @@ public final class ChunkException extends RuntimeException {
          */
         public String getClaimMessage(boolean single) {
             return switch (this) {
-                case CHUNK_IN_DISABLED_WORLD -> single ? "commands.claim.14" : "commands.claim.1";
-                case CHUNK_ALREADY_CLAIMED -> single ? "commands.claim.16" : "commands.claim.3";
-                case CHUNK_NOT_ADJACENT_TO_LAND -> "commands.claim.10";
-                default -> "commands.claim.9";
+                case CHUNK_IN_DISABLED_WORLD -> single ? "commands.claim.single_chunk_world_disabled" : "commands.claim.world_disabled";
+                case CHUNK_ALREADY_CLAIMED -> single ? "commands.claim.single_chunk_already_claimed" : "commands.claim.chunks_already_claimed";
+                case CHUNK_NOT_ADJACENT_TO_LAND -> "commands.claim.chunk_not_adjacent";
+                default -> "commands.claim.chunk_claim_failed";
             };
         }
     }

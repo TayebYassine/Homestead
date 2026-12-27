@@ -38,7 +38,7 @@ public final class HelpSubCmd extends SubCommandBuilder {
         final List<String> commandKeys = lang.getHelpCommandDescriptionKeys();
 
         if (commandKeys.isEmpty()) {
-            Messages.send(player, "commands.help.0");
+            Messages.send(player, "commands.help.help_unavailable");
             return true;
         }
 

@@ -26,7 +26,7 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         if (args.length == 0) {
-            Messages.send(sender, "commands.op_protectionmode.4", ProtectionMode.isEnabled() ? "enabled" : "disabled");
+            Messages.send(sender, "commands.op_protectionmode.current_status", ProtectionMode.isEnabled() ? "enabled" : "disabled");
             // Also without protection mode, changes may be refused.
             Database.refusesChanges(sender);
             return true;
@@ -35,7 +35,7 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
         final Boolean target = parse(args[0]);
 
         if (target == null) {
-            Messages.send(sender, "commands.op_protectionmode.0", getUsages());
+            Messages.send(sender, "commands.op_protectionmode.missing_arguments", getUsages());
             return true;
         }
 
@@ -45,7 +45,7 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
                 ProtectionMode.setEnabled(true);
             }
 
-            Messages.send(sender, "commands.op_protectionmode.3", target ? "enabled" : "disabled");
+            Messages.send(sender, "commands.op_protectionmode.already_status", target ? "enabled" : "disabled");
             return true;
         }
 
@@ -57,9 +57,9 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
         ProtectionMode.setEnabled(target);
 
         if (target) {
-            Messages.send(sender, "commands.op_protectionmode.1");
+            Messages.send(sender, "commands.op_protectionmode.enabled");
         } else {
-            Messages.send(sender, "commands.op_protectionmode.2");
+            Messages.send(sender, "commands.op_protectionmode.disabled");
             Database.refusesChanges(sender);
         }
 

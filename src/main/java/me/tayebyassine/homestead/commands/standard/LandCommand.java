@@ -94,7 +94,7 @@ public final class LandCommand extends CommandBuilder {
                 StringSimilarity.find(getSubCommandNames(), attempted)
         );
 
-        Messages.send(player, "commands.homestead.0", similarity);
+        Messages.send(player, "commands.homestead.subcommand_not_found", similarity);
 
         return true;
     }

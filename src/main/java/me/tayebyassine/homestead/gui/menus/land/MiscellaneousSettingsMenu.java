@@ -228,7 +228,7 @@ public final class MiscellaneousSettingsMenu {
             }
 
             if (!insideLand) {
-                Messages.send(player, "commands.setspawn.2");
+                Messages.send(player, "commands.setspawn.spawn_outside_land");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -320,7 +320,7 @@ public final class MiscellaneousSettingsMenu {
             }
 
             if (!Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsEnabled()) {
-                Messages.send(player, "commands.setmapcolor.1");
+                Messages.send(player, "commands.setmapcolor.feature_disabled");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -330,7 +330,7 @@ public final class MiscellaneousSettingsMenu {
             } else if (event.isLeftClick()) {
                 if (!Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsIconsEnabled()) {
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
-                    Messages.send(player, "commands.setmapicon.1");
+                    Messages.send(player, "commands.setmapicon.feature_disabled");
                     return;
                 }
 
@@ -367,7 +367,7 @@ public final class MiscellaneousSettingsMenu {
             }
 
             if (WarManager.isLandInWar(land)) {
-                Messages.send(player, "commands.delete.5");
+                Messages.send(player, "commands.delete.land_in_war");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -387,7 +387,7 @@ public final class MiscellaneousSettingsMenu {
                 if (deleteEvent.isCancelled()) return;
 
                 if (!LandManager.payBankToOwner(land, ownerId)) {
-                    Messages.send(player, "commands.delete.4");
+                    Messages.send(player, "commands.delete.bank_payout_failed");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
@@ -418,19 +418,19 @@ public final class MiscellaneousSettingsMenu {
     /* Validates the new land name. */
     private static boolean validateRename(Player player, Land land, String message) {
         if (!LandManager.isValidLandName(message)) {
-            Messages.send(player, "commands.rename.3");
+            Messages.send(player, "commands.rename.invalid_name");
             return false;
         }
         if (message.equalsIgnoreCase(land.getName())) {
-            Messages.send(player, "commands.rename.4");
+            Messages.send(player, "commands.rename.name_unchanged");
             return false;
         }
         if (LandManager.isNameUsed(message)) {
-            Messages.send(player, "commands.rename.5");
+            Messages.send(player, "commands.rename.name_in_use");
             return false;
         }
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            Messages.send(player, "commands.rename.6");
+            Messages.send(player, "commands.rename.minimessage_forbidden");
             return false;
         }
         return true;
@@ -439,15 +439,15 @@ public final class MiscellaneousSettingsMenu {
     /* Validates the display name. */
     private static boolean validateDisplayName(Player player, Land land, String message) {
         if (!LandManager.isValidLandDisplayName(message)) {
-            Messages.send(player, "commands.setdisplayname.3");
+            Messages.send(player, "commands.setdisplayname.invalid_display_name");
             return false;
         }
         if (land.getDisplayName() != null && land.getDisplayName().equals(message)) {
-            Messages.send(player, "commands.setdisplayname.4");
+            Messages.send(player, "commands.setdisplayname.no_changes");
             return false;
         }
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            Messages.send(player, "commands.setdisplayname.5");
+            Messages.send(player, "commands.setdisplayname.minimessage_forbidden");
             return false;
         }
         return true;
@@ -456,15 +456,15 @@ public final class MiscellaneousSettingsMenu {
     /* Validates the description. */
     private static boolean validateDescription(Player player, Land land, String message) {
         if (!LandManager.isValidLandDescription(message)) {
-            Messages.send(player, "commands.setdescription.3");
+            Messages.send(player, "commands.setdescription.invalid_description");
             return false;
         }
         if (land.getDescription() != null && land.getDescription().equals(message)) {
-            Messages.send(player, "commands.setdescription.4");
+            Messages.send(player, "commands.setdescription.no_changes");
             return false;
         }
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            Messages.send(player, "commands.setdescription.5");
+            Messages.send(player, "commands.setdescription.minimessage_forbidden");
             return false;
         }
         return true;
@@ -474,11 +474,11 @@ public final class MiscellaneousSettingsMenu {
     private static boolean validateTransferOwnership(Player player, Land land, String message) {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
         if (target == null) {
-            Messages.send(player, "commands.player.0", message);
+            Messages.send(player, "commands.player.player_not_found", message);
             return false;
         }
         if (BanManager.isBanned(land, target)) {
-            Messages.send(player, "commands.trust.3");
+            Messages.send(player, "commands.trust.player_banned");
             return false;
         }
         if (land.isOwner(target)) {

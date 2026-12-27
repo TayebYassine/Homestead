@@ -496,7 +496,7 @@ class EntryTest extends LandFixture {
         Mockito.verify(owner).setAllowFlight(false);
         messages.verifyNoInteractions();
         entry.onPlayerJoin(new PlayerJoinEvent(owner, ""));
-        messages.verify(() -> me.tayebyassine.homestead.utility.chat.Messages.send(owner, "commands.fly.2"));
+        messages.verify(() -> me.tayebyassine.homestead.utility.chat.Messages.send(owner, "commands.fly.flight_disabled"));
         assertFalse(hurtByFall(owner), "he joined in the air");
         messages.clearInvocations();
         entry.onPlayerJoin(new PlayerJoinEvent(owner, ""));

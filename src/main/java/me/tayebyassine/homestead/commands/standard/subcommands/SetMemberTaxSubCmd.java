@@ -42,7 +42,7 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.setmembertax.0");
+            Messages.send(player, "commands.setmembertax.no_selected_land");
             return true;
         }
 
@@ -52,12 +52,12 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.setmembertax.1");
+            Messages.send(player, "commands.setmembertax.amount_required");
             return true;
         }
 
         if (!Homestead.VAULT.isEconomyReady()) {
-            Messages.send(player, "commands.setmembertax.2");
+            Messages.send(player, "commands.setmembertax.economy_disabled");
 
             Logger.warning(Logger.PredefinedMessage.ECONOMY_INTEGRATION_DISABLED);
 
@@ -65,7 +65,7 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
         }
 
         if (!Resources.<LandsFile>get(ResourceType.Lands).isTaxesEnabled()) {
-            Messages.send(player, "commands.setmembertax.3");
+            Messages.send(player, "commands.setmembertax.taxes_disabled");
 
             return true;
         }
@@ -73,7 +73,7 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
         final String taxInput = args[0];
 
         if (!NumberUtility.isValidDouble(taxInput)) {
-            Messages.send(player, "commands.setmembertax.4");
+            Messages.send(player, "commands.setmembertax.invalid_number");
             return true;
         }
 
@@ -83,13 +83,13 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
         final double maxTax = Resources.<LandsFile>get(ResourceType.Lands).getMaxTax();
 
         if (taxAmount <= minTax || taxAmount > maxTax) {
-            Messages.send(player, "commands.setmembertax.5", Formatter.getBalance(maxTax), Formatter.getBalance(maxTax));
+            Messages.send(player, "commands.setmembertax.out_of_range", Formatter.getBalance(maxTax), Formatter.getBalance(maxTax));
             return true;
         }
 
         land.setTaxes(taxAmount);
 
-        Messages.send(player, "commands.setmembertax.6");
+        Messages.send(player, "commands.setmembertax.member_tax_updated");
 
         return true;
     }

@@ -163,19 +163,19 @@ public final class SubsetAreaMenu {
             return false;
         }
         if (!SubsetAreaManager.isValidSubsetAreaName(message)) {
-            Messages.send(player, "commands.subsetareas.5");
+            Messages.send(player, "commands.subsetareas.invalid_subset_area_name");
             return false;
         }
         if (subsetArea.getName().equalsIgnoreCase(message)) {
-            Messages.send(player, "commands.subsetareas.12");
+            Messages.send(player, "commands.subsetareas.no_changes");
             return false;
         }
         if (SubsetAreaManager.isNameUsed(land.getUniqueId(), message)) {
-            Messages.send(player, "commands.subsetareas.6");
+            Messages.send(player, "commands.subsetareas.subset_area_name_in_use");
             return false;
         }
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            Messages.send(player, "commands.subsetareas.13");
+            Messages.send(player, "commands.subsetareas.minimessage_forbidden");
             return false;
         }
         return true;

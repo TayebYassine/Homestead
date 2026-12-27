@@ -49,14 +49,14 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.trust.0");
+            Messages.send(player, "commands.trust.player_name_required");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.trust.1");
+            Messages.send(player, "commands.trust.no_selected_land");
             return true;
         }
 
@@ -69,39 +69,39 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
 
         if (target == null) {
-            Messages.send(player, "commands.trust.2", targetName);
+            Messages.send(player, "commands.trust.invalid_player_name", targetName);
             return true;
         }
 
         if (BanManager.isBanned(land, target)) {
-            Messages.send(player, "commands.trust.3");
+            Messages.send(player, "commands.trust.player_banned");
             return true;
         }
 
         if (MemberManager.isMemberOfLand(land, target)) {
-            Messages.send(player, "commands.trust.4");
+            Messages.send(player, "commands.trust.already_member");
             return true;
         }
 
         if (InviteManager.isInvited(land, target)) {
-            Messages.send(player, "commands.trust.5");
+            Messages.send(player, "commands.trust.already_invited");
             return true;
         }
 
         if (land.isOwner(target)) {
-            Messages.send(player, "commands.trust.6");
+            Messages.send(player, "commands.trust.cannot_target_self");
             return true;
         }
 
         final SeRent rent = land.getRent();
 
         if (rent != null && rent.isRenterer(target)) {
-            Messages.send(player, "commands.trust.7");
+            Messages.send(player, "commands.trust.cannot_trust_renter");
             return true;
         }
 
         if (Limits.hasReachedLimit(land, Limits.LimitType.MEMBERS_PER_LAND)) {
-            Messages.send(player, "commands.trust.8");
+            Messages.send(player, "commands.trust.member_limit_reached");
             return true;
         }
 
@@ -110,7 +110,7 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
 
             LogManager.addLog(land, target, LogManager.PredefinedLog.JOIN_LAND);
 
-            Messages.send(player, "commands.trust.9");
+            Messages.send(player, "commands.trust.player_joined");
 
             Homestead.callEvent(new PlayerJoinLandEvent(land, target));
         } else {
@@ -118,10 +118,10 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
 
             LogManager.addLog(land, player, LogManager.PredefinedLog.INVITE_PLAYER, target.getName());
 
-            Messages.send(player, "commands.trust.10");
+            Messages.send(player, "commands.trust.invitation_sent");
 
             if (target.isOnline()) {
-                Messages.send(target.getPlayer(), "commands.trust.11", land.getName());
+                Messages.send(target.getPlayer(), "commands.trust.invitation_received", land.getName());
             }
 
             Homestead.callEvent(new InvitePlayerEvent(land, target));

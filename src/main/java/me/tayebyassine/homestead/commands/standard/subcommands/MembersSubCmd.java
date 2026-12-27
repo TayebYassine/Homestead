@@ -35,7 +35,7 @@ public final class MembersSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.members.0");
+            Messages.send(player, "commands.members.no_selected_land");
             return true;
         }
 

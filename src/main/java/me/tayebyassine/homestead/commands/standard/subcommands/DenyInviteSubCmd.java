@@ -37,19 +37,19 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.deny.0");
+            Messages.send(player, "commands.deny.land_name_required");
             return true;
         }
 
         final Land land = LandManager.findLand(args[0]);
 
         if (land == null) {
-            Messages.send(player, "commands.deny.1");
+            Messages.send(player, "commands.deny.land_not_found");
             return true;
         }
 
         if (!InviteManager.isInvited(land, player)) {
-            Messages.send(player, "commands.deny.2");
+            Messages.send(player, "commands.deny.not_invited");
             return true;
         }
 
@@ -57,7 +57,7 @@ public final class DenyInviteSubCmd extends SubCommandBuilder {
 
         Homestead.callEvent(new RevokePlayerInviteEvent(land, player));
 
-        Messages.send(player, "commands.deny.3");
+        Messages.send(player, "commands.deny.invitation_denied");
 
         return true;
     }

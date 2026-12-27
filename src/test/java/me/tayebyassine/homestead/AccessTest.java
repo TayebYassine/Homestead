@@ -286,7 +286,7 @@ class AccessTest {
             // It was there when somebody asked a moment before.
             wars.when(() -> WarManager.isLandInWar(Mockito.anyLong())).thenReturn(true);
             run(new WarSubCmd(), "owner", "surrender");
-            messages.verify(() -> Messages.send(p("owner"), "commands.war.15"));
+            messages.verify(() -> Messages.send(p("owner"), "commands.war.not_in_war"));
 
             final org.bukkit.event.entity.PlayerDeathEvent death = Mockito.mock(org.bukkit.event.entity.PlayerDeathEvent.class);
             final Player dead = p("owner");

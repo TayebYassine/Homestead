@@ -50,17 +50,17 @@ public final class WarSubCmd extends SubCommandBuilder {
         }
 
         if (!Resources.<LandsFile>get(ResourceType.Lands).isWarsEnabled()) {
-            Messages.send(player, "commands.war.1");
+            Messages.send(player, "commands.war.feature_disabled");
             return true;
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.war.2", getUsages());
+            Messages.send(player, "commands.war.missing_arguments", getUsages());
             return true;
         }
 
         if (!Homestead.VAULT.isEconomyReady()) {
-            Messages.send(player, "commands.war.3");
+            Messages.send(player, "commands.war.economy_disabled");
 
             Logger.warning(Logger.PredefinedMessage.ECONOMY_INTEGRATION_DISABLED);
 
@@ -98,52 +98,52 @@ public final class WarSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.war.4");
+            Messages.send(player, "commands.war.no_selected_land");
             return true;
         }
 
         if (WarManager.isLandInWar(land.getUniqueId())) {
-            Messages.send(player, "commands.war.5");
+            Messages.send(player, "commands.war.already_in_war");
             return true;
         }
 
         if (args.length < 4) {
-            Messages.send(player, "commands.war.2", "/hs war declare [target] [prize] (war name)");
+            Messages.send(player, "commands.war.missing_arguments", "/hs war declare [target] [prize] (war name)");
             return true;
         }
 
         final Land targetLand = LandManager.findLand(args[1]);
 
         if (targetLand == null) {
-            Messages.send(player, "commands.war.6");
+            Messages.send(player, "commands.war.invalid_land_name");
             return true;
         }
 
         if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-            Messages.send(player, "commands.war.7");
+            Messages.send(player, "commands.war.only_owner_can_declare");
             return true;
         }
 
         if (land.getUniqueId() == targetLand.getUniqueId()
                 || land.isOwner(targetLand.getOwnerId())) {
-            Messages.send(player, "commands.war.8");
+            Messages.send(player, "commands.war.cannot_declare_on_self");
             return true;
         }
 
         if (!(land.isWorldFlagSet(WorldFlag.WARS.getBitmask()) && targetLand.isWorldFlagSet(WorldFlag.WARS.getBitmask()))) {
-            Messages.send(player, "commands.war.9");
+            Messages.send(player, "commands.war.peace_flag_denied");
             return true;
         }
 
         if (WarManager.isLandInWar(targetLand.getUniqueId())) {
-            Messages.send(player, "commands.war.10");
+            Messages.send(player, "commands.war.other_land_in_war");
             return true;
         }
 
         final String prizeInput = args[2];
 
         if (!NumberUtility.isValidDouble(prizeInput) || Double.parseDouble(prizeInput) > Integer.MAX_VALUE) {
-            Messages.send(player, "commands.war.11");
+            Messages.send(player, "commands.war.invalid_prize");
             return true;
         }
 
@@ -153,12 +153,12 @@ public final class WarSubCmd extends SubCommandBuilder {
         final double maxPrize = Resources.<LandsFile>get(ResourceType.Lands).getMaxWarPrize();
 
         if (prize < minPrize || prize > maxPrize) {
-            Messages.send(player, "commands.war.12", Formatter.getBalance(minPrize), Formatter.getBalance(maxPrize));
+            Messages.send(player, "commands.war.prize_out_of_range", Formatter.getBalance(minPrize), Formatter.getBalance(maxPrize));
             return true;
         }
 
         if (!(targetLand.getBank() >= prize && land.getBank() >= prize)) {
-            Messages.send(player, "commands.war.13");
+            Messages.send(player, "commands.war.insufficient_funds");
             return true;
         }
 
@@ -169,7 +169,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         }
 
         if (name.length() > 128 || ColorTranslator.containsMiniMessageTag(name)) {
-            Messages.send(player, "commands.war.14");
+            Messages.send(player, "commands.war.invalid_war_name");
             return true;
         }
 
@@ -185,57 +185,57 @@ public final class WarSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.war.4");
+            Messages.send(player, "commands.war.no_selected_land");
             return true;
         }
 
         if (WarManager.isLandInWar(land.getUniqueId())) {
-            Messages.send(player, "commands.war.5");
+            Messages.send(player, "commands.war.already_in_war");
             return true;
         }
 
         if (args.length < 4) {
-            Messages.send(player, "commands.war.2", "/hs war declare-ownership [target] [kills-to-win] [timeout-minutes] (war name)");
+            Messages.send(player, "commands.war.missing_arguments", "/hs war declare-ownership [target] [kills-to-win] [timeout-minutes] (war name)");
             return true;
         }
 
         final Land targetLand = LandManager.findLand(args[1]);
 
         if (targetLand == null) {
-            Messages.send(player, "commands.war.6");
+            Messages.send(player, "commands.war.invalid_land_name");
             return true;
         }
 
         if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-            Messages.send(player, "commands.war.7");
+            Messages.send(player, "commands.war.only_owner_can_declare");
             return true;
         }
 
         if (land.getUniqueId() == targetLand.getUniqueId()
                 || land.isOwner(targetLand.getOwnerId())) {
-            Messages.send(player, "commands.war.8");
+            Messages.send(player, "commands.war.cannot_declare_on_self");
             return true;
         }
 
         if (!(land.isWorldFlagSet(WorldFlag.WARS.getBitmask()) && targetLand.isWorldFlagSet(WorldFlag.WARS.getBitmask()))) {
-            Messages.send(player, "commands.war.9");
+            Messages.send(player, "commands.war.peace_flag_denied");
             return true;
         }
 
         if (WarManager.isLandInWar(targetLand.getUniqueId())) {
-            Messages.send(player, "commands.war.10");
+            Messages.send(player, "commands.war.other_land_in_war");
             return true;
         }
 
         if (!NumberUtility.isValidInteger(args[2]) || Integer.parseInt(args[2]) <= 0) {
-            Messages.send(player, "commands.war.18");
+            Messages.send(player, "commands.war.invalid_kills_to_win");
             return true;
         }
 
         final int killsToWin = Integer.parseInt(args[2]);
 
         if (!NumberUtility.isValidInteger(args[3]) || Integer.parseInt(args[3]) < 0) {
-            Messages.send(player, "commands.war.19");
+            Messages.send(player, "commands.war.invalid_timeout");
             return true;
         }
 
@@ -248,7 +248,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         }
 
         if (name.length() > 128 || ColorTranslator.containsMiniMessageTag(name)) {
-            Messages.send(player, "commands.war.14");
+            Messages.send(player, "commands.war.invalid_war_name");
             return true;
         }
 
@@ -264,7 +264,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.war.4");
+            Messages.send(player, "commands.war.no_selected_land");
             return true;
         }
 
@@ -276,7 +276,7 @@ public final class WarSubCmd extends SubCommandBuilder {
         War war = WarManager.findWarByLand(land.getUniqueId());
 
         if (war == null) {
-            Messages.send(player, "commands.war.15");
+            Messages.send(player, "commands.war.not_in_war");
             return true;
         }
 
@@ -310,7 +310,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             WarManager.endWar(war.getUniqueId());
         }
 
-        Messages.send(player, "commands.war.16");
+        Messages.send(player, "commands.war.surrendered");
 
         return true;
     }
@@ -320,18 +320,18 @@ public final class WarSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.war.4");
+            Messages.send(player, "commands.war.no_selected_land");
             return true;
         }
 
         final War war = WarManager.findWarByLand(land.getUniqueId());
 
         if (war == null) {
-            Messages.send(player, "commands.war.15");
+            Messages.send(player, "commands.war.not_in_war");
             return true;
         }
 
-        Messages.send(player, "commands.war.17", Formatter.getLandsOfWar(war), Formatter.getBalance(war.getPrize()));
+        Messages.send(player, "commands.war.war_info", Formatter.getLandsOfWar(war), Formatter.getBalance(war.getPrize()));
 
         return true;
     }

@@ -38,14 +38,14 @@ public final class HomeSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.home.0");
+            Messages.send(player, "commands.home.no_selected_land");
             return true;
         }
 
         final SeLocation loc = land.getLocation();
 
         if (loc == null) {
-            Messages.send(player, "commands.home.1");
+            Messages.send(player, "commands.home.spawn_not_set");
             return true;
         }
 
@@ -55,7 +55,7 @@ public final class HomeSubCmd extends SubCommandBuilder {
                 PlayerPermissions.hasPlayerFlagPermission(land, player, PlayerFlag.TELEPORT_SPAWN)
                         && PlayerPermissions.hasPlayerFlagPermission(land, player, PlayerFlag.PASSTHROUGH)
         )) {
-            Messages.send(player, "commands.home.2");
+            Messages.send(player, "commands.home.no_teleport_permission");
             return true;
         }
 

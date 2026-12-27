@@ -43,12 +43,12 @@ public final class RentSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.rent.0");
+            Messages.send(player, "commands.rent.not_rented");
             return true;
         }
 
         if (!land.isOwner(player)) {
-            Messages.send(player, "commands.rent.15");
+            Messages.send(player, "commands.rent.only_owner");
             return true;
         }
 
@@ -58,7 +58,7 @@ public final class RentSubCmd extends SubCommandBuilder {
         }
 
         if (!Resources.<LandsFile>get(ResourceType.Lands).isRentingEnabled()) {
-            Messages.send(player, "commands.rent.1");
+            Messages.send(player, "commands.rent.renting_disabled");
             return true;
         }
 
@@ -71,7 +71,7 @@ public final class RentSubCmd extends SubCommandBuilder {
         final SubsetArea subsetArea = SubsetAreaManager.findSubsetArea(land.getUniqueId(), subsetAreaName);
 
         if (subsetArea == null) {
-            Messages.send(player, "commands.rent.2", subsetAreaName);
+            Messages.send(player, "commands.rent.subset_area_not_found", subsetAreaName);
             return true;
         }
 

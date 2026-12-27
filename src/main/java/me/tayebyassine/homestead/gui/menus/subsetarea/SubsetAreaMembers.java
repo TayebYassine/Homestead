@@ -99,22 +99,22 @@ public final class SubsetAreaMembers {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
         if (target == null) {
-            Messages.send(player, "commands.trust.2", message);
+            Messages.send(player, "commands.trust.invalid_player_name", message);
             return false;
         }
         if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
             return false;
         }
         if (land.isOwner(target) || PlayerIdentity.equals(player, target)) {
-            Messages.send(player, "commands.trust.6");
+            Messages.send(player, "commands.trust.cannot_target_self");
             return false;
         }
         if (!MemberManager.isMemberOfLand(land, target)) {
-            Messages.send(player, "commands.trust.13");
+            Messages.send(player, "commands.trust.must_be_trusted_for_subset_area");
             return false;
         }
         if (MemberManager.isMemberOfSubsetArea(subsetArea, target)) {
-            Messages.send(player, "commands.trust.14");
+            Messages.send(player, "commands.trust.already_in_subset_area");
             return false;
         }
         return true;

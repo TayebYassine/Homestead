@@ -43,7 +43,7 @@ public final class LandInfoSubCmd extends SubCommandBuilder {
             final Land land = LandManager.findLand(landName);
 
             if (land == null) {
-                Messages.send(player, "commands.info.0", landName);
+                Messages.send(player, "commands.info.land_not_found", landName);
                 return true;
             }
 
@@ -60,7 +60,7 @@ public final class LandInfoSubCmd extends SubCommandBuilder {
             }
 
             if (land == null) {
-                Messages.send(player, "commands.info.1");
+                Messages.send(player, "commands.info.wilderness");
                 return true;
             }
 

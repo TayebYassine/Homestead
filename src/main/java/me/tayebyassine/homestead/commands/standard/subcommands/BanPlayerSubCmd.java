@@ -52,19 +52,19 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.ban.0");
+            Messages.send(player, "commands.ban.player_name_required");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.ban.1");
+            Messages.send(player, "commands.ban.no_selected_land");
             return true;
         }
 
         if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.BAN_PLAYERS)) {
-            Messages.send(player, "commands.ban.2");
+            Messages.send(player, "commands.ban.no_ban_permission");
             return true;
         }
 
@@ -72,26 +72,26 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
 
         if (target == null) {
-            Messages.send(player, "commands.ban.3", targetName);
+            Messages.send(player, "commands.ban.invalid_player_name", targetName);
             return true;
         }
 
         if (land.isOwner(target) || PlayerIdentity.equals(player, target)) {
-            Messages.send(player, "commands.ban.4");
+            Messages.send(player, "commands.ban.cannot_ban_self_or_owner");
             return true;
         }
 
         final Ban ban = BanManager.getBannedPlayer(land, target);
 
         if (ban != null) {
-            Messages.send(player, "commands.ban.5", targetName, ban.getReason());
+            Messages.send(player, "commands.ban.already_banned", targetName, ban.getReason());
             return true;
         }
 
         final SeRent rent = land.getRent();
 
         if (rent.hasRenter() && rent.isRenterer(target)) {
-            Messages.send(player, "commands.ban.6");
+            Messages.send(player, "commands.ban.renter_cannot_be_banned");
             return true;
         }
 
@@ -102,7 +102,7 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
         }
 
         if (ColorTranslator.containsMiniMessageTag(reason)) {
-            Messages.send(player, "commands.ban.7");
+            Messages.send(player, "commands.ban.minimessage_forbidden");
             return true;
         }
 
@@ -124,7 +124,7 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.BAN_PLAYER, target.getName() != null ? target.getName() : targetName);
 
-        Messages.send(player, "commands.ban.8", targetName, land.getName(), reason);
+        Messages.send(player, "commands.ban.player_banned", targetName, land.getName(), reason);
 
         return true;
     }

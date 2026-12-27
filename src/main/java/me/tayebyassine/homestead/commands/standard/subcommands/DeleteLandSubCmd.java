@@ -41,29 +41,29 @@ public final class DeleteLandSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.delete.0");
+            Messages.send(player, "commands.delete.no_selected_land");
             return true;
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.delete.1");
+            Messages.send(player, "commands.delete.confirm_delete");
             return true;
         }
 
         final UUID ownerId = land.getOwnerId();
 
         if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-            Messages.send(player, "commands.delete.2");
+            Messages.send(player, "commands.delete.only_owner_can_delete");
             return true;
         }
 
         if (!args[0].equalsIgnoreCase("confirm")) {
-            Messages.send(player, "commands.delete.1");
+            Messages.send(player, "commands.delete.confirm_delete");
             return true;
         }
 
         if (WarManager.isLandInWar(land)) {
-            Messages.send(player, "commands.delete.5");
+            Messages.send(player, "commands.delete.land_in_war");
             return true;
         }
 
@@ -74,7 +74,7 @@ public final class DeleteLandSubCmd extends SubCommandBuilder {
         final String landName = land.getName();
 
         if (!LandManager.payBankToOwner(land, ownerId)) {
-            Messages.send(player, "commands.delete.4");
+            Messages.send(player, "commands.delete.bank_payout_failed");
             return true;
         }
 
@@ -82,7 +82,7 @@ public final class DeleteLandSubCmd extends SubCommandBuilder {
 
         SelectedLandSession.randomize(player);
 
-        Messages.send(player, "commands.delete.3", landName);
+        Messages.send(player, "commands.delete.land_deleted", landName);
 
         return true;
     }

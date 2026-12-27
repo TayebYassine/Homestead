@@ -39,7 +39,7 @@ public final class SetWeatherSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.setweather.0");
+            Messages.send(player, "commands.setweather.no_selected_land");
             return true;
         }
 
@@ -48,7 +48,7 @@ public final class SetWeatherSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.setweather.1");
+            Messages.send(player, "commands.setweather.weather_required");
             return true;
         }
 
@@ -56,13 +56,13 @@ public final class SetWeatherSubCmd extends SubCommandBuilder {
         final int weather = LandWeather.parse(weatherInput);
 
         if (weather == -1) {
-            Messages.send(player, "commands.setweather.2");
+            Messages.send(player, "commands.setweather.invalid_weather");
             return true;
         }
 
         land.setWeather(weather);
 
-        Messages.send(player, "commands.setweather.3", weatherInput);
+        Messages.send(player, "commands.setweather.weather_updated", weatherInput);
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_WEATHER, LandWeather.from(weather));
 

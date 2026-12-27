@@ -45,14 +45,14 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.untrust.0");
+            Messages.send(player, "commands.untrust.player_name_required");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.untrust.1");
+            Messages.send(player, "commands.untrust.no_selected_land");
             return true;
         }
 
@@ -65,26 +65,26 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
 
         if (target == null) {
-            Messages.send(player, "commands.untrust.3", targetName);
+            Messages.send(player, "commands.untrust.invalid_player_name", targetName);
             return true;
         }
 
         if (InviteManager.isInvited(land, target)) {
             InviteManager.deleteInvitesOfPlayer(land, target);
 
-            Messages.send(player, "commands.untrust.4");
+            Messages.send(player, "commands.untrust.invitation_revoked");
 
             Homestead.callEvent(new RevokePlayerInviteEvent(land, target));
         } else if (MemberManager.isMemberOfLand(land, target)) {
             MemberManager.removeMemberFromLand(target, land);
 
-            Messages.send(player, "commands.untrust.5");
+            Messages.send(player, "commands.untrust.player_untrusted");
 
             LogManager.addLog(land, player, LogManager.PredefinedLog.UNTRUST_PLAYER, target.getName());
 
             Homestead.callEvent(new PlayerLeftLandEvent(land, target));
         } else {
-            Messages.send(player, "commands.untrust.6");
+            Messages.send(player, "commands.untrust.not_trusted_or_invited");
         }
 
         return true;

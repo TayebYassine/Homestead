@@ -44,12 +44,12 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.withdraw.0");
+            Messages.send(player, "commands.withdraw.amount_required");
             return true;
         }
 
         if (!Homestead.VAULT.isEconomyReady()) {
-            Messages.send(player, "commands.withdraw.1");
+            Messages.send(player, "commands.withdraw.economy_disabled");
 
             Logger.warning(Logger.PredefinedMessage.ECONOMY_INTEGRATION_DISABLED);
 
@@ -59,12 +59,12 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.withdraw.2");
+            Messages.send(player, "commands.withdraw.no_selected_land");
             return true;
         }
 
         if (WarManager.isLandInWar(land)) {
-            Messages.send(player, "commands.withdraw.3");
+            Messages.send(player, "commands.withdraw.in_war");
             return true;
         }
 
@@ -75,7 +75,7 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
         final String amountInput = args[0];
 
         if (!amountInput.equalsIgnoreCase("all") && !NumberUtility.isValidDouble(amountInput)) {
-            Messages.send(player, "commands.withdraw.5");
+            Messages.send(player, "commands.withdraw.invalid_number");
             return true;
         }
 
@@ -87,12 +87,12 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
                 : Double.parseDouble(amountInput);
 
         if (!Double.isFinite(amount) || amount <= 0) {
-            Messages.send(player, "commands.withdraw.6");
+            Messages.send(player, "commands.withdraw.cannot_withdraw_nothing");
             return true;
         }
 
         if (!all && !land.payFromBank(amount)) {
-            Messages.send(player, "commands.withdraw.7");
+            Messages.send(player, "commands.withdraw.insufficient_funds");
             return true;
         }
 
@@ -102,11 +102,11 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
                 OwedMoney.pay(land.getOwnerId(), amount);
             }
 
-            Messages.send(player, "commands.withdraw.9");
+            Messages.send(player, "commands.withdraw.payment_refused");
             return true;
         }
 
-        Messages.send(player, "commands.withdraw.8", Formatter.getBalance(amount), land.getName());
+        Messages.send(player, "commands.withdraw.withdraw_success", Formatter.getBalance(amount), land.getName());
 
         Homestead.callEvent(new BankWithdrawEvent(land, amount));
 

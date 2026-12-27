@@ -291,8 +291,8 @@ class ThreadTest {
         together(2, 40, (thread, round) -> said.set(thread, claims(players[thread], lands[thread], chunk)), () -> {
             final int winner = (int) ChunkManager.getAll().getFirst().getLandId() - 10;
             assertOneRow(ChunkManager.getAll().getFirst());
-            assertEquals(List.of("commands.claim.11"), said.get(winner));
-            assertEquals(List.of("commands.claim.16"), said.get(1 - winner));
+            assertEquals(List.of("commands.claim.chunk_claimed"), said.get(winner));
+            assertEquals(List.of("commands.claim.single_chunk_already_claimed"), said.get(1 - winner));
             assertEquals(95, money.get(players[winner].getUniqueId()));
             assertEquals(100, money.get(players[1 - winner].getUniqueId()));
             money.put(players[winner].getUniqueId(), 100d);
@@ -409,7 +409,7 @@ class ThreadTest {
              MockedStatic<Messages> messages = Mockito.mockStatic(Messages.class)) {
             target.when(() -> SelectedLandSession.get(owner)).thenReturn(Homestead.LAND_CACHE.get(20L));
             new PlayerAutoClaimListener().onPlayerMove(event);
-            messages.verify(() -> Messages.send(owner, "commands.claim.3"));
+            messages.verify(() -> Messages.send(owner, "commands.claim.chunks_already_claimed"));
         }
         AutoClaimSession.removeSession(owner);
         assertOneRow(Objects.requireNonNull(ChunkManager.findChunk(chunk)));
@@ -470,14 +470,14 @@ class ThreadTest {
             land.setBank(100);
             final double[] seen = {-1};
             afterPayment = () -> seen[0] = land.getBank();
-            assertEquals(List.of("commands.withdraw.8"), command(new WithdrawBankSubCmd(), owner, amount));
+            assertEquals(List.of("commands.withdraw.withdraw_success"), command(new WithdrawBankSubCmd(), owner, amount));
             assertEquals(0, seen[0]);
             assertEquals(100, balance());
-            assertEquals(List.of(amount.equals("all") ? "commands.withdraw.6" : "commands.withdraw.7"), command(new WithdrawBankSubCmd(), owner, amount));
+            assertEquals(List.of(amount.equals("all") ? "commands.withdraw.cannot_withdraw_nothing" : "commands.withdraw.insufficient_funds"), command(new WithdrawBankSubCmd(), owner, amount));
             assertEquals(100, balance());
         }
         land.setBank(100);
-        assertEquals(List.of("commands.withdraw.7"), command(new WithdrawBankSubCmd(), owner, "101"));
+        assertEquals(List.of("commands.withdraw.insufficient_funds"), command(new WithdrawBankSubCmd(), owner, "101"));
         assertEquals(100, land.getBank());
         for (String bad : new String[]{"0", "-5", "NaN", "Infinity", "x"}) {
             command(new WithdrawBankSubCmd(), owner, bad);
@@ -522,10 +522,10 @@ class ThreadTest {
         economy();
         balances.put(owner.getUniqueId(), 500d);
         afterPayment = () -> land.depositBank(600);
-        assertEquals(List.of("commands.deposit.8"), command(new DepositBankSubCmd(), owner, "400"));
+        assertEquals(List.of("commands.deposit.bank_full"), command(new DepositBankSubCmd(), owner, "400"));
         assertEquals(500, balance());
         assertEquals(600, land.getBank());
-        assertEquals(List.of("commands.deposit.9"), command(new DepositBankSubCmd(), owner, "399"));
+        assertEquals(List.of("commands.deposit.deposit_success"), command(new DepositBankSubCmd(), owner, "399"));
         assertEquals(101, balance());
         assertEquals(999, land.getBank());
     }
@@ -535,7 +535,7 @@ class ThreadTest {
         economy();
         balances.put(owner.getUniqueId(), 500d);
         afterPayment = () -> LandManager.deleteLand(10);
-        assertEquals(List.of("commands.deposit.8"), command(new DepositBankSubCmd(), owner, "all"));
+        assertEquals(List.of("commands.deposit.bank_full"), command(new DepositBankSubCmd(), owner, "all"));
         assertEquals(500, balance());
         assertEquals(0, land.getBank());
     }
@@ -575,7 +575,7 @@ class ThreadTest {
         land = land(10);
         land.setBank(30);
         to.closeBank();
-        assertEquals("commands.mergeaccept.3", LandManager.tryToMerge(land, to, land.getOwnerId()));
+        assertEquals("commands.mergeaccept.requesting_land_not_found", LandManager.tryToMerge(land, to, land.getOwnerId()));
         assertEquals(30, land.getBank());
         assertSame(land, LandManager.findLand(10));
         // Or is deleted after that was asked.
@@ -657,7 +657,7 @@ class ThreadTest {
             winner.setBank(0);
             final War war = new War(50, "w", "w", "", List.of(10L, 20L), 100, 1, null, 0, 0, 0, 0);
             Homestead.WAR_CACHE.putOrUpdate(war);
-            assertEquals("commands.war.16", command(new WarSubCmd(), owner, "surrender").getLast());
+            assertEquals("commands.war.surrendered", command(new WarSubCmd(), owner, "surrender").getLast());
             assertEquals(Math.min(bank, 100), winner.getBank());
             assertEquals(Math.max(0, bank - 100), land.getBank());
             Homestead.WAR_CACHE.clear();
@@ -667,7 +667,7 @@ class ThreadTest {
         land.setBank(300);
         winner.closeBank();
         Homestead.WAR_CACHE.putOrUpdate(new War(50, "w", "w", "", List.of(10L, 20L), 100, 1, null, 0, 0, 0, 0));
-        assertEquals("commands.war.16", command(new WarSubCmd(), owner, "surrender").getLast());
+        assertEquals("commands.war.surrendered", command(new WarSubCmd(), owner, "surrender").getLast());
         assertEquals(300, land.getBank());
         Homestead.WAR_CACHE.clear();
     }
@@ -862,7 +862,7 @@ class ThreadTest {
                 });
         for (java.util.concurrent.Callable<String> each : refused) {
             StorageManager.createStorage(10, 9);
-            assertEquals("commands.mergeaccept.3", each.call());
+            assertEquals("commands.mergeaccept.requesting_land_not_found", each.call());
             assertSame(land, LandManager.findLand(10));
             assertOneRow(row);
             assertEquals(10, row.getLandId());
@@ -876,7 +876,7 @@ class ThreadTest {
         Mockito.when(item.getType()).thenReturn(org.bukkit.Material.STONE);
         Mockito.when(item.clone()).thenReturn(item);
         storage.setItem(1, item);
-        assertEquals("commands.mergeaccept.5", LandManager.tryToMerge(land, to, id));
+        assertEquals("commands.mergeaccept.other_storage_not_empty", LandManager.tryToMerge(land, to, id));
         assertEquals(9, land.getBank());
         assertFalse(land.isBankClosed());
         assertOneRow(row);
@@ -892,8 +892,8 @@ class ThreadTest {
     void theAnswerOfAMergeIsTold() {
         MergeLandRequest.newMergeRequest(land(20), land);
         try (MockedStatic<LandManager> lands = Mockito.mockStatic(LandManager.class, Mockito.CALLS_REAL_METHODS)) {
-            lands.when(() -> LandManager.tryToMerge(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn("commands.mergeaccept.5");
-            assertEquals(List.of("commands.mergeaccept.5"), command(new MergeAcceptLandSubCmd(), owner));
+            lands.when(() -> LandManager.tryToMerge(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn("commands.mergeaccept.other_storage_not_empty");
+            assertEquals(List.of("commands.mergeaccept.other_storage_not_empty"), command(new MergeAcceptLandSubCmd(), owner));
         }
     }
 

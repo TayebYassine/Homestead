@@ -43,7 +43,7 @@ public final class HomesteadAdminCommand extends CommandBuilder {
         final String attempted = args[0].toLowerCase();
         final String similarity = String.join(", ", StringSimilarity.find(getSubCommandNames(), attempted));
 
-        Messages.send(sender, "commands.op_hsadmin.0", similarity);
+        Messages.send(sender, "commands.op_hsadmin.subcommand_not_found", similarity);
 
         return true;
     }

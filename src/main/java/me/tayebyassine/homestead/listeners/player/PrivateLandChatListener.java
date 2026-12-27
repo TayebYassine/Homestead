@@ -54,14 +54,14 @@ public final class PrivateLandChatListener implements Listener {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            sendMessage(player, "chat.0");
+            sendMessage(player, "chat.no_selected_land");
             return;
         }
 
         final String message = event.getMessage();
 
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            sendMessage(player, "chat.3");
+            sendMessage(player, "chat.minimessage_forbidden");
             return;
         }
 

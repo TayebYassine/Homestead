@@ -44,36 +44,36 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.deposit.0");
+            Messages.send(player, "commands.deposit.amount_required");
             return true;
         }
 
         if (!Homestead.VAULT.isEconomyReady()) {
-            Messages.send(player, "commands.deposit.1");
+            Messages.send(player, "commands.deposit.economy_disabled");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.deposit.2");
+            Messages.send(player, "commands.deposit.no_selected_land");
             return true;
         }
 
         if (WarManager.isLandInWar(land)) {
-            Messages.send(player, "commands.deposit.3");
+            Messages.send(player, "commands.deposit.in_war");
             return true;
         }
 
         if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.DEPOSIT_MONEY)) {
-            Messages.send(player, "commands.deposit.10");
+            Messages.send(player, "commands.deposit.no_deposit_permission");
             return true;
         }
 
         final String amountInput = args[0];
 
         if (!amountInput.equalsIgnoreCase("all") && !NumberUtility.isValidDouble(amountInput)) {
-            Messages.send(player, "commands.deposit.5");
+            Messages.send(player, "commands.deposit.invalid_amount");
             return true;
         }
 
@@ -82,24 +82,24 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
                 : Double.parseDouble(amountInput);
 
         if (!Double.isFinite(amount) || amount <= 0) {
-            Messages.send(player, "commands.deposit.6");
+            Messages.send(player, "commands.deposit.cannot_deposit_nothing");
             return true;
         }
 
         if (amount > PlayerBank.get(player)) {
-            Messages.send(player, "commands.deposit.7");
+            Messages.send(player, "commands.deposit.insufficient_funds");
             return true;
         }
 
         final double limit = Limits.getLandLimit(land, Limits.LimitType.MAX_BANK_DEPOSIT);
 
         if ((amount + land.getBank()) >= limit) {
-            Messages.send(player, "commands.deposit.8");
+            Messages.send(player, "commands.deposit.bank_full");
             return true;
         }
 
         if (!PlayerBank.withdraw(player, amount)) {
-            Messages.send(player, "commands.deposit.7");
+            Messages.send(player, "commands.deposit.insufficient_funds");
             return true;
         }
 
@@ -107,14 +107,14 @@ public final class DepositBankSubCmd extends SubCommandBuilder {
         if (!land.addToBank(amount, limit)) {
             OwedMoney.pay(player.getUniqueId(), amount);
 
-            Messages.send(player, "commands.deposit.8");
+            Messages.send(player, "commands.deposit.bank_full");
 
             return true;
         }
 
         Homestead.callEvent(new BankDepositEvent(land, amount));
 
-        Messages.send(player, "commands.deposit.9", Formatter.getBalance(amount), land.getName());
+        Messages.send(player, "commands.deposit.deposit_success", Formatter.getBalance(amount), land.getName());
 
         return true;
     }

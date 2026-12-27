@@ -30,7 +30,7 @@ public final class ReloadSubCmd extends SubCommandBuilder {
     public boolean onExecution(CommandSender sender, String[] args) {
         final Homestead instance = Homestead.getInstance();
 
-        Messages.send(sender, "commands.op_reload.0");
+        Messages.send(sender, "commands.op_reload.reload_started");
 
         try {
             Resources.load(instance);
@@ -41,9 +41,9 @@ public final class ReloadSubCmd extends SubCommandBuilder {
 
             instance.restartPeriodicTasks();
 
-            Messages.send(sender, "commands.op_reload.1");
+            Messages.send(sender, "commands.op_reload.reload_done");
         } catch (Exception e) {
-            Messages.send(sender, "commands.op_reload.2");
+            Messages.send(sender, "commands.op_reload.reload_error");
 
             Logger.error(e);
         }

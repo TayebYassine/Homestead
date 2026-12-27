@@ -146,7 +146,7 @@ public final class RentConfigMenu {
                         final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
                         if (rent.hasRenter() && rent.hasNoticeToVacate()) {
-                            Messages.send(player, "commands.rent.15");
+                            Messages.send(player, "commands.rent.only_owner");
                             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                             return;
                         }
@@ -219,13 +219,13 @@ public final class RentConfigMenu {
             final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (!rent.hasRenter()) {
-                Messages.send(player, "commands.rent.3");
+                Messages.send(player, "commands.rent.no_renter_to_vacate");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             if (rent.isPermanent()) {
-                Messages.send(player, "commands.rent.4");
+                Messages.send(player, "commands.rent.cannot_vacate_permanent");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -234,7 +234,7 @@ public final class RentConfigMenu {
                 rent.setNoticeToVacate(null);
                 rent.setUntilAt(rent.getStartedAt() + rent.getDuration());
                 Homestead.callEvent(new RentNoticeEvent(land, subsetArea, rent, true));
-                Messages.send(player, "commands.rent.5");
+                Messages.send(player, "commands.rent.notice_cancelled");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
                 new RentConfigMenu(player, land, subsetArea);
                 return;
@@ -262,7 +262,7 @@ public final class RentConfigMenu {
                         rent.setNoticeToVacate(new SeNoticeToVacate(noticeAt, days));
                         rent.setUntilAt(vacateAt);
                         Homestead.callEvent(new RentNoticeEvent(land, subsetArea, rent, false));
-                        Messages.send(player, "commands.rent.6", days);
+                        Messages.send(player, "commands.rent.notice_issued", days);
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
                         Homestead.getInstance().runSyncTask(() -> new RentConfigMenu(player, land, subsetArea));
                     })
@@ -285,7 +285,7 @@ public final class RentConfigMenu {
             final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (!rent.hasRenter()) {
-                Messages.send(player, "commands.rent.0");
+                Messages.send(player, "commands.rent.not_rented");
                 return;
             }
 
@@ -299,7 +299,7 @@ public final class RentConfigMenu {
 
             if (!(subsetArea != null ? subsetArea.endRent() : land.endRent())) return;
 
-            Messages.send(player, "commands.rent.7");
+            Messages.send(player, "commands.rent.rent_cancelled_successfully");
             PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
             new RentConfigMenu(player, land, subsetArea);
         };
@@ -319,7 +319,7 @@ public final class RentConfigMenu {
             final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (!rent.hasRenter()) {
-                Messages.send(player, "commands.rent.0");
+                Messages.send(player, "commands.rent.not_rented");
                 return;
             }
 
@@ -333,7 +333,7 @@ public final class RentConfigMenu {
 
             if (!(subsetArea != null ? subsetArea.endRent() : land.endRent())) return;
 
-            Messages.send(player, "commands.rent.7");
+            Messages.send(player, "commands.rent.rent_cancelled_successfully");
             PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
             new RentConfigMenu(player, land, subsetArea);
         };
@@ -353,7 +353,7 @@ public final class RentConfigMenu {
             final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (rent.hasRenter()) {
-                Messages.send(player, "commands.rent.16");
+                Messages.send(player, "commands.rent.rented_cannot_change");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -365,7 +365,7 @@ public final class RentConfigMenu {
 
             Homestead.callEvent(new RentConfigUpdateEvent(land, subsetArea, rent, "duration", oldDuration, -1L));
 
-            Messages.send(player, "commands.rent.8");
+            Messages.send(player, "commands.rent.rent_set_permanent");
             PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
             new RentConfigMenu(player, land, subsetArea);
         };
@@ -389,12 +389,12 @@ public final class RentConfigMenu {
         try {
             final double value = Double.parseDouble(input);
             if (value < min || value > max) {
-                Messages.send(player, "commands.rent.9", Formatter.getBalance(min), Formatter.getBalance(max));
+                Messages.send(player, "commands.rent.invalid_price_range", Formatter.getBalance(min), Formatter.getBalance(max));
                 return false;
             }
             return true;
         } catch (NumberFormatException e) {
-            Messages.send(player, "commands.rent.10");
+            Messages.send(player, "commands.rent.invalid_number");
             return false;
         }
     }
@@ -404,12 +404,12 @@ public final class RentConfigMenu {
         try {
             final long days = Long.parseLong(input);
             if (days != -1 && (days < minDays || days > maxDays)) {
-                Messages.send(player, "commands.rent.11", minDays, maxDays);
+                Messages.send(player, "commands.rent.invalid_duration_range", minDays, maxDays);
                 return false;
             }
             return true;
         } catch (NumberFormatException e) {
-            Messages.send(player, "commands.rent.10");
+            Messages.send(player, "commands.rent.invalid_number");
             return false;
         }
     }
@@ -420,12 +420,12 @@ public final class RentConfigMenu {
         try {
             final int value = Integer.parseInt(input);
             if (value < min || value > max) {
-                Messages.send(player, "commands.rent.12", min, max);
+                Messages.send(player, "commands.rent.invalid_notice_range", min, max);
                 return false;
             }
             return true;
         } catch (NumberFormatException e) {
-            Messages.send(player, "commands.rent.10");
+            Messages.send(player, "commands.rent.invalid_number");
             return false;
         }
     }

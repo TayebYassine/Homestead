@@ -970,7 +970,7 @@ class StartupTest {
         new ProtectionModeSubCmd().onExecution(sender, new String[]{"off"});
         assertTrue(ProtectionMode.isEnabled());
         Mockito.verify(sender).sendMessage(Database.NOT_IMPORTED_MESSAGE);
-        messages.verify(() -> me.tayebyassine.homestead.utility.chat.Messages.send(sender, "commands.op_protectionmode.2"), Mockito.times(1));
+        messages.verify(() -> me.tayebyassine.homestead.utility.chat.Messages.send(sender, "commands.op_protectionmode.disabled"), Mockito.times(1));
     }
 
     @Test

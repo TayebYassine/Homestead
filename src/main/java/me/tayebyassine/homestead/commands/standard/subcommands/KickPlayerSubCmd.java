@@ -44,14 +44,14 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.kick.0");
+            Messages.send(player, "commands.kick.player_name_required");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.kick.1");
+            Messages.send(player, "commands.kick.no_selected_land");
             return true;
         }
 
@@ -63,29 +63,29 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
         final Player target = Bukkit.getPlayer(targetName);
 
         if (target == null) {
-            Messages.send(player, "commands.kick.3", targetName);
+            Messages.send(player, "commands.kick.invalid_player_name", targetName);
             return true;
         }
 
         if (BanManager.isBanned(land, target)) {
-            Messages.send(player, "commands.kick.4");
+            Messages.send(player, "commands.kick.already_banned");
             return true;
         }
 
         if (land.isOwner(target) || PlayerIdentity.equals(player, target)) {
-            Messages.send(player, "commands.kick.5");
+            Messages.send(player, "commands.kick.cannot_target_self");
             return true;
         }
 
         final SeRent rent = land.getRent();
 
         if (rent.hasRenter() && rent.isRenterer(target)) {
-            Messages.send(player, "commands.kick.6");
+            Messages.send(player, "commands.kick.cannot_kick_renter");
             return true;
         }
 
         if (!LandManager.isPlayerInsideLand(target, land)) {
-            Messages.send(player, "commands.kick.7");
+            Messages.send(player, "commands.kick.player_not_inside");
             return true;
         }
 
@@ -95,7 +95,7 @@ public final class KickPlayerSubCmd extends SubCommandBuilder {
             PlayerTeleport.teleportPlayerToChunk(target, chunk);
         }
 
-        Messages.send(player, "commands.kick.8", targetName);
+        Messages.send(player, "commands.kick.player_kicked", targetName);
 
         return true;
     }

@@ -37,14 +37,14 @@ public final class LevelsSubCmd extends SubCommandBuilder {
         }
 
         if (!Resources.<LevelsFile>get(ResourceType.Levels).isEnabled()) {
-            Messages.send(player, "commands.levels.0");
+            Messages.send(player, "commands.levels.feature_disabled");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.levels.1");
+            Messages.send(player, "commands.levels.no_selected_land");
             return true;
         }
 

@@ -40,7 +40,7 @@ public final class RenameLandSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.rename.0");
+            Messages.send(player, "commands.rename.name_required");
             return true;
         }
 
@@ -52,7 +52,7 @@ public final class RenameLandSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.rename.1");
+            Messages.send(player, "commands.rename.no_selected_land");
             return true;
         }
 
@@ -63,22 +63,22 @@ public final class RenameLandSubCmd extends SubCommandBuilder {
         final String landName = args[0];
 
         if (!LandManager.isValidLandName(landName)) {
-            Messages.send(player, "commands.rename.3");
+            Messages.send(player, "commands.rename.invalid_name");
             return true;
         }
 
         if (landName.equalsIgnoreCase(land.getName())) {
-            Messages.send(player, "commands.rename.4");
+            Messages.send(player, "commands.rename.name_unchanged");
             return true;
         }
 
         if (LandManager.isNameUsed(landName)) {
-            Messages.send(player, "commands.rename.5");
+            Messages.send(player, "commands.rename.name_in_use");
             return true;
         }
 
         if (ColorTranslator.containsMiniMessageTag(landName)) {
-            Messages.send(player, "commands.rename.6");
+            Messages.send(player, "commands.rename.minimessage_forbidden");
             return true;
         }
 
@@ -90,7 +90,7 @@ public final class RenameLandSubCmd extends SubCommandBuilder {
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_NAME, landName);
 
-        Messages.send(player, "commands.rename.7", oldName, landName);
+        Messages.send(player, "commands.rename.land_renamed", oldName, landName);
 
         Homestead.callEvent(new LandNameUpdateEvent(land, oldName, landName));
 

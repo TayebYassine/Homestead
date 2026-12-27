@@ -43,7 +43,7 @@ public final class ForceUnclaimCommand extends CommandBuilder {
         final Chunk chunk = player.getLocation().getChunk();
 
         if (ChunkManager.isChunkInDisabledWorld(chunk)) {
-            Messages.send(player, "commands.op_forceunclaim.0");
+            Messages.send(player, "commands.op_forceunclaim.world_disabled");
             return true;
         }
 
@@ -51,25 +51,25 @@ public final class ForceUnclaimCommand extends CommandBuilder {
             final Area area = AreaManager.findAreaAt(player.getLocation());
 
             if (area == null) {
-                Messages.send(player, "commands.op_forceunclaim.1");
+                Messages.send(player, "commands.op_forceunclaim.chunk_not_claimed");
                 return true;
             }
 
             if (LandManager.findLand(area.getLandId()) == null) {
-                Messages.send(player, "commands.op_forceunclaim.3");
+                Messages.send(player, "commands.op_forceunclaim.land_not_found");
                 return true;
             }
 
             AreaManager.deleteArea(area.getUniqueId());
 
-            Messages.send(player, "commands.op_forceunclaim.2");
+            Messages.send(player, "commands.op_forceunclaim.done");
             return true;
         }
 
         final Land owningLand = ChunkManager.getLandOwnsTheChunk(chunk);
 
         if (owningLand == null) {
-            Messages.send(player, "commands.op_forceunclaim.1");
+            Messages.send(player, "commands.op_forceunclaim.chunk_not_claimed");
             return true;
         }
 
@@ -77,16 +77,16 @@ public final class ForceUnclaimCommand extends CommandBuilder {
             ChunkManager.forceUnclaimChunk(owningLand, chunk);
         } catch (ChunkException e) {
             switch (e.getReason()) {
-                case CHUNK_NOT_FOUND -> Messages.send(player, "commands.op_forceunclaim.1");
-                case LAND_NOT_FOUND -> Messages.send(player, "commands.op_forceunclaim.3");
-                case CHUNK_WOULD_SPLIT_LAND -> Messages.send(player, "commands.op_forceunclaim.4");
-                default -> Messages.send(player, "commands.op_forceunclaim.1");
+                case CHUNK_NOT_FOUND -> Messages.send(player, "commands.op_forceunclaim.chunk_not_claimed");
+                case LAND_NOT_FOUND -> Messages.send(player, "commands.op_forceunclaim.land_not_found");
+                case CHUNK_WOULD_SPLIT_LAND -> Messages.send(player, "commands.op_forceunclaim.adjacent_rule");
+                default -> Messages.send(player, "commands.op_forceunclaim.chunk_not_claimed");
             }
 
             return true;
         }
 
-        Messages.send(player, "commands.op_forceunclaim.2");
+        Messages.send(player, "commands.op_forceunclaim.done");
         ChunkBorder.show(player);
 
         return true;

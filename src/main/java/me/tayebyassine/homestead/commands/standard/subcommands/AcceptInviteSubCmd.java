@@ -37,34 +37,34 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.accept.0");
+            Messages.send(player, "commands.accept.land_name_required");
             return true;
         }
 
         final Land land = LandManager.findLand(args[0]);
 
         if (land == null) {
-            Messages.send(player, "commands.accept.1", args[0]);
+            Messages.send(player, "commands.accept.land_not_found", args[0]);
             return true;
         }
 
         if (MemberManager.isMemberOfLand(land, player)) {
-            Messages.send(player, "commands.accept.2");
+            Messages.send(player, "commands.accept.already_trusted");
             return true;
         }
 
         if (!InviteManager.isInvited(land, player)) {
-            Messages.send(player, "commands.accept.3");
+            Messages.send(player, "commands.accept.not_invited");
             return true;
         }
 
         if (BanManager.isBanned(land, player)) {
-            Messages.send(player, "commands.accept.4");
+            Messages.send(player, "commands.accept.banned_from_land");
             return true;
         }
 
         if (Limits.hasReachedLimit(land, Limits.LimitType.MEMBERS_PER_LAND)) {
-            Messages.send(player, "commands.accept.5");
+            Messages.send(player, "commands.accept.member_limit_reached");
             return true;
         }
 
@@ -74,7 +74,7 @@ public final class AcceptInviteSubCmd extends SubCommandBuilder {
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.JOIN_LAND);
 
-        Messages.send(player, "commands.accept.6", args[0]);
+        Messages.send(player, "commands.accept.invitation_accepted", args[0]);
 
         return true;
     }

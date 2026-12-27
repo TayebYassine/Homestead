@@ -54,14 +54,14 @@ public final class RentConfirmationMenu {
             if (subsetArea != null) {
                 final SeRent currentRent = subsetArea.getRent();
                 if (currentRent.hasRenter()) {
-                    Messages.send(player, "commands.rent.13");
+                    Messages.send(player, "commands.rent.already_rented");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
             } else {
                 final SeRent currentRent = land.getRent();
                 if (currentRent.hasRenter()) {
-                    Messages.send(player, "commands.rent.13");
+                    Messages.send(player, "commands.rent.already_rented");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
@@ -98,7 +98,7 @@ public final class RentConfirmationMenu {
                 if (LandManager.findLand(land.getUniqueId()) == null
                         || (subsetArea != null && SubsetAreaManager.findSubsetArea(subsetArea.getUniqueId()) == null)
                         || !(subsetArea != null ? subsetArea.startRent(newRent) : land.startRent(newRent))) {
-                    Messages.send(player, "commands.rent.13");
+                    Messages.send(player, "commands.rent.already_rented");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
@@ -137,7 +137,7 @@ public final class RentConfirmationMenu {
 
             player.closeInventory();
 
-            Messages.send(player, "commands.rent.14");
+            Messages.send(player, "commands.rent.rent_cancelled");
             PlayerSound.play(player, PlayerSound.PredefinedSound.CLICK);
         };
     }

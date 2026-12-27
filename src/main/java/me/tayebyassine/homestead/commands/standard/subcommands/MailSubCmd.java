@@ -40,14 +40,14 @@ public final class MailSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 2) {
-            Messages.send(player, "commands.mail.0", getUsages());
+            Messages.send(player, "commands.mail.missing_arguments", getUsages());
             return true;
         }
 
         final Land land = LandManager.findLand(args[0]);
 
         if (land == null) {
-            Messages.send(player, "commands.mail.1", args[0]);
+            Messages.send(player, "commands.mail.land_not_found", args[0]);
             return true;
         }
 
@@ -56,14 +56,14 @@ public final class MailSubCmd extends SubCommandBuilder {
                 .count();
 
         if (playerMails >= MAX_MAILS_PER_PLAYER) {
-            Messages.send(player, "commands.mail.2");
+            Messages.send(player, "commands.mail.unread_mail_limit");
             return true;
         }
 
         final String message = String.join(" ", Arrays.asList(args).subList(1, args.length));
 
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            Messages.send(player, "commands.mail.3");
+            Messages.send(player, "commands.mail.minimessage_forbidden");
             return true;
         }
 
@@ -71,7 +71,7 @@ public final class MailSubCmd extends SubCommandBuilder {
 
         Homestead.callEvent(new PlayerMailEvent(land, player, message));
 
-        Messages.send(player, "commands.mail.4");
+        Messages.send(player, "commands.mail.mail_sent");
 
         return true;
     }

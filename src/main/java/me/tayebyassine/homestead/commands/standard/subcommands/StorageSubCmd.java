@@ -38,19 +38,19 @@ public final class StorageSubCmd extends SubCommandBuilder {
         }
 
         if (!Resources.<LandsFile>get(ResourceType.Lands).isLandStorageEnabled()) {
-            Messages.send(player, "commands.storage.0");
+            Messages.send(player, "commands.storage.feature_disabled");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.storage.1");
+            Messages.send(player, "commands.storage.no_selected_land");
             return true;
         }
 
         if (!(PlayerPermissions.isOperator(player) || land.isOwner(player) || MemberManager.isMemberOfLand(land, player))) {
-            Messages.send(player, "commands.storage.2");
+            Messages.send(player, "commands.storage.not_member");
             return true;
         }
 

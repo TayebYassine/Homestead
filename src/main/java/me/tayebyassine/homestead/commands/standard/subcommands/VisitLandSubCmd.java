@@ -92,14 +92,14 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(playerName);
 
         if (target == null) {
-            Messages.send(player, "commands.visit.0", playerName);
+            Messages.send(player, "commands.visit.invalid_player_name", playerName);
             return true;
         }
 
         final String indexInput = args.length >= 2 ? args[1] : "0";
 
         if (!NumberUtility.isValidInteger(indexInput)) {
-            Messages.send(player, "commands.visit.1");
+            Messages.send(player, "commands.visit.invalid_index");
             return true;
         }
 
@@ -110,12 +110,12 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
                 .toList();
 
         if (filteredLands.isEmpty()) {
-            Messages.send(player, "commands.visit.2");
+            Messages.send(player, "commands.visit.no_lands_with_welcome_signs");
             return true;
         }
 
         if (index < 0 || index > filteredLands.size() - 1) {
-            Messages.send(player, "commands.visit.3");
+            Messages.send(player, "commands.visit.invalid_index_out_of_range");
             return true;
         }
 
@@ -133,7 +133,7 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
     /* Teleports the player to the land spawn. */
     private boolean visitBySpawn(Player player, String[] args) {
         if (args.length < 1) {
-            Messages.send(player, "commands.visit.4");
+            Messages.send(player, "commands.visit.land_name_required");
             return true;
         }
 
@@ -142,12 +142,12 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
         final Land land = LandManager.findLand(landName);
 
         if (land == null) {
-            Messages.send(player, "commands.visit.5", landName);
+            Messages.send(player, "commands.visit.land_not_found", landName);
             return true;
         }
 
         if (land.getLocation() == null) {
-            Messages.send(player, "commands.visit.6");
+            Messages.send(player, "commands.visit.location_not_set");
             return true;
         }
 
@@ -155,7 +155,7 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
                 && !land.isOwner(player)
                 && !(PlayerPermissions.hasPlayerFlagPermission(land, player, PlayerFlag.TELEPORT_SPAWN)
                 && PlayerPermissions.hasPlayerFlagPermission(land, player, PlayerFlag.PASSTHROUGH))) {
-            Messages.send(player, "commands.visit.7");
+            Messages.send(player, "commands.visit.no_visit_permission");
             return true;
         }
 

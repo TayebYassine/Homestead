@@ -103,7 +103,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
         if (!PlayerPermissions.isOperator(player) && ClaimFlySession.hasSession(player)) {
             ClaimFlySession.removeSession(player);
 
-            Messages.send(player, "commands.fly.2");
+            Messages.send(player, "commands.fly.flight_disabled");
         }
     }
 
@@ -382,7 +382,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         if (ClaimFlySession.rejoin(event.getPlayer())) {
-            Messages.send(event.getPlayer(), "commands.fly.2");
+            Messages.send(event.getPlayer(), "commands.fly.flight_disabled");
         }
     }
 

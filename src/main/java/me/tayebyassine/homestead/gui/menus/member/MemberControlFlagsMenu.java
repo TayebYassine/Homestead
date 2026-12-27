@@ -83,7 +83,7 @@ public final class MemberControlFlagsMenu {
         final String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(ControlFlag.getFlags()).get(context.index());
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
-            Messages.send(player, "commands.flags.9");
+            Messages.send(player, "commands.flags.flag_disabled");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }

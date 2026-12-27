@@ -41,19 +41,19 @@ public final class ClaimSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 2) {
-            Messages.send(player, "commands.op_claim.0", getUsages());
+            Messages.send(player, "commands.op_claim.missing_arguments", getUsages());
             return true;
         }
 
         final Land land = LandManager.findLand(args[0]);
 
         if (land == null) {
-            Messages.send(player, "commands.op_claim.1");
+            Messages.send(player, "commands.op_claim.land_not_found");
             return true;
         }
 
         if (land.isArea()) {
-            Messages.send(player, "commands.op_claim.7");
+            Messages.send(player, "commands.op_claim.chunk_lands_only");
             return true;
         }
 
@@ -77,7 +77,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
             }
         } else {
             if (args.length < 3) {
-                Messages.send(player, "commands.op_claim.0", getUsages());
+                Messages.send(player, "commands.op_claim.missing_arguments", getUsages());
                 return true;
             }
 
@@ -87,7 +87,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
                 centreChunkX = Integer.parseInt(args[1]);
                 centreChunkZ = Integer.parseInt(args[2]);
             } catch (NumberFormatException e) {
-                Messages.send(player, "commands.op_claim.2");
+                Messages.send(player, "commands.op_claim.invalid_integer");
                 return true;
             }
 
@@ -101,7 +101,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
         }
 
         if (world == null) {
-            Messages.send(player, "commands.op_claim.4");
+            Messages.send(player, "commands.op_claim.world_not_found");
             return true;
         }
 
@@ -126,7 +126,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
         }
 
         if (toClaim.isEmpty()) {
-            Messages.send(player, "commands.op_claim.5");
+            Messages.send(player, "commands.op_claim.no_chunks_to_claim");
             return true;
         }
 
@@ -147,7 +147,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
         }
 
         if (claimedCount > 0) {
-            Messages.send(player, "commands.op_claim.6");
+            Messages.send(player, "commands.op_claim.done");
         }
 
         return true;
@@ -186,12 +186,12 @@ public final class ClaimSubCmd extends SubCommandBuilder {
         try {
             radius = Integer.parseInt(input);
         } catch (NumberFormatException e) {
-            Messages.send(player, "commands.op_claim.2");
+            Messages.send(player, "commands.op_claim.invalid_integer");
             return null;
         }
 
         if (radius < 1 || radius > MAX_RADIUS) {
-            Messages.send(player, "commands.op_claim.3");
+            Messages.send(player, "commands.op_claim.out_of_range");
             return null;
         }
 

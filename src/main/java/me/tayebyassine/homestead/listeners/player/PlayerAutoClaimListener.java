@@ -88,12 +88,12 @@ public final class PlayerAutoClaimListener implements Listener {
         }
 
         if (ChunkManager.isChunkInDisabledWorld(chunk)) {
-            Messages.send(player, "commands.claim.1");
+            Messages.send(player, "commands.claim.world_disabled");
             return;
         }
 
         if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands() && WorldGuardAPI.isChunkInLand(chunk)) {
-            Messages.send(player, "commands.claim.2");
+            Messages.send(player, "commands.claim.protected_by_worldguard");
             return;
         }
 
@@ -109,7 +109,7 @@ public final class PlayerAutoClaimListener implements Listener {
                 }
 
                 if (Limits.hasReachedLimit(player, Limits.LimitType.LANDS)) {
-                    Messages.send(player, "commands.claim.13");
+                    Messages.send(player, "commands.claim.land_limit_reached");
                     return;
                 }
 
@@ -124,19 +124,19 @@ public final class PlayerAutoClaimListener implements Listener {
         }
 
         if (ChunkManager.isChunkClaimed(chunk)) {
-            Messages.send(player, "commands.claim.3");
+            Messages.send(player, "commands.claim.chunks_already_claimed");
             return;
         }
 
         if (Limits.hasReachedLimit(land, Limits.LimitType.CHUNKS_PER_LAND)) {
-            Messages.send(player, "commands.claim.8");
+            Messages.send(player, "commands.claim.chunk_limit_reached");
             return;
         }
 
         final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
 
         if (chunkPrice > 0 && PlayerBank.get(land.getOwner()) < chunkPrice) {
-            Messages.send(player, "commands.claim.7", Formatter.getBalance(chunkPrice));
+            Messages.send(player, "commands.claim.cannot_afford", Formatter.getBalance(chunkPrice));
             return;
         }
 
@@ -157,12 +157,12 @@ public final class PlayerAutoClaimListener implements Listener {
 
         if (chunkPrice > 0 && !PlayerBank.withdraw(land.getOwner(), chunkPrice)) {
             ChunkManager.undoClaim(land.getUniqueId(), chunk);
-            Messages.send(player, "commands.claim.7", Formatter.getBalance(chunkPrice));
+            Messages.send(player, "commands.claim.cannot_afford", Formatter.getBalance(chunkPrice));
             return;
         }
 
         if (after > before) {
-            Messages.send(player, "commands.claim.11", land.getName(), Formatter.getBalance(chunkPrice));
+            Messages.send(player, "commands.claim.chunk_claimed", land.getName(), Formatter.getBalance(chunkPrice));
         }
 
         if (land.getLocation() == null) {

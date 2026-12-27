@@ -41,14 +41,14 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.unban.0");
+            Messages.send(player, "commands.unban.player_name_required");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.unban.1");
+            Messages.send(player, "commands.unban.no_selected_land");
             return true;
         }
 
@@ -61,12 +61,12 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
 
         if (target == null) {
-            Messages.send(player, "commands.unban.2", targetName);
+            Messages.send(player, "commands.unban.invalid_player_name", targetName);
             return true;
         }
 
         if (!BanManager.isBanned(land, target)) {
-            Messages.send(player, "commands.unban.3");
+            Messages.send(player, "commands.unban.not_banned");
             return true;
         }
 
@@ -76,7 +76,7 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
 
         BanManager.unbanPlayer(land, target);
 
-        Messages.send(player, "commands.unban.4");
+        Messages.send(player, "commands.unban.player_unbanned");
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UNBAN_PLAYER, target.getName());
 

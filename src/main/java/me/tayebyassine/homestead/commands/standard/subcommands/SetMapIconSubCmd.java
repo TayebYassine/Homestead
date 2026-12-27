@@ -43,7 +43,7 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.setmapicon.0");
+            Messages.send(player, "commands.setmapicon.no_selected_land");
             return true;
         }
 
@@ -54,7 +54,7 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
 
         if (!(Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsEnabled()
                 && Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsIconsEnabled())) {
-            Messages.send(player, "commands.setmapicon.1");
+            Messages.send(player, "commands.setmapicon.feature_disabled");
             return true;
         }
 
@@ -74,18 +74,18 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
         if (iconInput.equals("Default")) {
             land.setMapIcon(iconInput);
 
-            Messages.send(player, "commands.setmapicon.4");
+            Messages.send(player, "commands.setmapicon.map_icon_reset");
 
             return true;
         }
 
         if (!MapIcon.isValidIcon(iconInput)) {
-            Messages.send(player, "commands.setmapicon.2");
+            Messages.send(player, "commands.setmapicon.invalid_map_icon");
             return true;
         }
 
         if (land.getMapIcon() != null && land.getMapIcon().equals(iconInput)) {
-            Messages.send(player, "commands.setmapicon.3");
+            Messages.send(player, "commands.setmapicon.no_changes");
             return true;
         }
 
@@ -93,7 +93,7 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
 
         land.setMapIcon(iconInput);
 
-        Messages.send(player, "commands.setmapicon.5");
+        Messages.send(player, "commands.setmapicon.map_icon_updated");
 
         return true;
     }

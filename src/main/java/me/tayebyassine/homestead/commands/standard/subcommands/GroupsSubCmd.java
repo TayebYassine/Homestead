@@ -62,12 +62,12 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.groups.0");
+            Messages.send(player, "commands.groups.no_selected_land");
             return true;
         }
 
         if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-            Messages.send(player, "commands.groups.1");
+            Messages.send(player, "commands.groups.owner_only");
             return true;
         }
 
@@ -147,12 +147,12 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         final String name = args[1];
 
         if (!GroupManager.isValidGroupName(name)) {
-            Messages.send(player, "commands.groups.3");
+            Messages.send(player, "commands.groups.invalid_group_name");
             return true;
         }
 
         if (GroupManager.isNameUsed(land.getUniqueId(), name)) {
-            Messages.send(player, "commands.groups.4");
+            Messages.send(player, "commands.groups.group_name_in_use");
             return true;
         }
 
@@ -161,7 +161,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
 
         GroupManager.createGroup(land, name, priority);
 
-        Messages.send(player, "commands.groups.5", name);
+        Messages.send(player, "commands.groups.group_created", name);
 
         return true;
     }
@@ -176,13 +176,13 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         final Group group = GroupManager.findGroup(land, args[1]);
 
         if (group == null) {
-            Messages.send(player, "commands.groups.6", args[1]);
+            Messages.send(player, "commands.groups.group_not_found", args[1]);
             return true;
         }
 
         GroupManager.deleteGroup(group.getUniqueId());
 
-        Messages.send(player, "commands.groups.7", group.getName());
+        Messages.send(player, "commands.groups.group_deleted", group.getName());
 
         return true;
     }
@@ -197,7 +197,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         final Group group = GroupManager.findGroup(land, args[1]);
 
         if (group == null) {
-            Messages.send(player, "commands.groups.6", args[1]);
+            Messages.send(player, "commands.groups.group_not_found", args[1]);
             return true;
         }
 
@@ -225,12 +225,12 @@ public final class GroupsSubCmd extends SubCommandBuilder {
 
         if (type.equals("players")) {
             if (!PlayerFlag.getFlags().contains(flagInput)) {
-                Messages.send(player, "commands.groups.8");
+                Messages.send(player, "commands.groups.invalid_flag");
                 return true;
             }
 
             if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagInput)) {
-                Messages.send(player, "commands.groups.18");
+                Messages.send(player, "commands.groups.flag_disabled");
                 return true;
             }
 
@@ -242,7 +242,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             group.setPlayerFlags(applyFlag(flags, flag, state));
         } else if (type.equals("control")) {
             if (!ControlFlag.getFlags().contains(flagInput)) {
-                Messages.send(player, "commands.groups.8");
+                Messages.send(player, "commands.groups.invalid_flag");
                 return true;
             }
 
@@ -257,7 +257,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Messages.send(player, "commands.groups.9", flagInput, Formatter.getFlagState(state), group.getName());
+        Messages.send(player, "commands.groups.group_flag_updated", flagInput, Formatter.getFlagState(state), group.getName());
 
         return true;
     }
@@ -286,19 +286,19 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         }
 
         if (index < 0) {
-            Messages.send(player, "commands.groups.6", group.getName());
+            Messages.send(player, "commands.groups.group_not_found", group.getName());
             return true;
         }
 
         final int targetIndex = index + direction;
 
         if (targetIndex < 0) {
-            Messages.send(player, "commands.groups.11");
+            Messages.send(player, "commands.groups.group_already_lowest_rank");
             return true;
         }
 
         if (targetIndex >= groups.size()) {
-            Messages.send(player, "commands.groups.10");
+            Messages.send(player, "commands.groups.group_already_highest_rank");
             return true;
         }
 
@@ -313,7 +313,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             }
         }
 
-        Messages.send(player, "commands.groups.12", group.getName());
+        Messages.send(player, "commands.groups.group_priority_updated", group.getName());
 
         return true;
     }
@@ -328,27 +328,27 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[1]);
 
         if (target == null) {
-            Messages.send(player, "commands.groups.13", args[1]);
+            Messages.send(player, "commands.groups.invalid_player_name", args[1]);
             return true;
         }
 
         final Group group = GroupManager.findGroup(land, args[2]);
 
         if (group == null) {
-            Messages.send(player, "commands.groups.6", args[2]);
+            Messages.send(player, "commands.groups.group_not_found", args[2]);
             return true;
         }
 
         final Member member = MemberManager.getMemberOfLand(land, target);
 
         if (member == null) {
-            Messages.send(player, "commands.groups.14");
+            Messages.send(player, "commands.groups.player_not_member");
             return true;
         }
 
         member.setGroupId(group.getUniqueId());
 
-        Messages.send(player, "commands.groups.16", target.getName(), group.getName());
+        Messages.send(player, "commands.groups.player_assigned_to_group", target.getName(), group.getName());
 
         return true;
     }
@@ -363,7 +363,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[1]);
 
         if (target == null) {
-            Messages.send(player, "commands.groups.13", args[1]);
+            Messages.send(player, "commands.groups.invalid_player_name", args[1]);
             return true;
         }
 
@@ -371,12 +371,12 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         final Group group = member == null ? null : member.getGroup();
 
         if (group == null) {
-            Messages.send(player, "commands.groups.15");
+            Messages.send(player, "commands.groups.player_not_in_group");
             return true;
         }
 
         if (args.length > 2 && !group.getName().equalsIgnoreCase(args[2])) {
-            Messages.send(player, "commands.groups.15");
+            Messages.send(player, "commands.groups.player_not_in_group");
             return true;
         }
 
@@ -384,14 +384,14 @@ public final class GroupsSubCmd extends SubCommandBuilder {
 
         member.setGroupId(-1L);
 
-        Messages.send(player, "commands.groups.17", target.getName(), groupName);
+        Messages.send(player, "commands.groups.player_unassigned_from_group", target.getName(), groupName);
 
         return true;
     }
 
     /* Sends the command usage. */
     private void sendUsage(Player player) {
-        Messages.send(player, "commands.groups.2", String.join(", ", getUsages()));
+        Messages.send(player, "commands.groups.missing_arguments", String.join(", ", getUsages()));
     }
 
     /* Resolves the new state of a flag. */

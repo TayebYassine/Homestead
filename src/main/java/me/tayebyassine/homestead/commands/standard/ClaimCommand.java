@@ -93,12 +93,12 @@ public final class ClaimCommand extends CommandBuilder {
         }
 
         if (!player.hasPermission("homestead.actions.lands.create")) {
-            Messages.send(player, "commands.claim.0");
+            Messages.send(player, "commands.claim.no_create_permission");
             return null;
         }
 
         if (Limits.hasReachedLimit(player, Limits.LimitType.LANDS)) {
-            Messages.send(player, "commands.claim.13");
+            Messages.send(player, "commands.claim.land_limit_reached");
             return null;
         }
 
@@ -134,7 +134,7 @@ public final class ClaimCommand extends CommandBuilder {
         final Block secondCorner = session.getSecondPosition();
 
         if (!firstCorner.getWorld().equals(secondCorner.getWorld())) {
-            Messages.send(player, "commands.claim.18");
+            Messages.send(player, "commands.claim.corners_different_worlds");
             return true;
         }
 
@@ -148,18 +148,18 @@ public final class ClaimCommand extends CommandBuilder {
 
         for (Chunk chunk : ChunkUtility.getChunksInArea(firstCorner, secondCorner)) {
             if (ChunkManager.isChunkInDisabledWorld(chunk)) {
-                Messages.send(player, "commands.claim.1");
+                Messages.send(player, "commands.claim.world_disabled");
                 return true;
             }
 
             if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()
                     && WorldGuardAPI.isChunkInLand(chunk)) {
-                Messages.send(player, "commands.claim.2");
+                Messages.send(player, "commands.claim.protected_by_worldguard");
                 return true;
             }
 
             if (ChunkManager.findChunk(chunk) != null) {
-                Messages.send(player, "commands.claim.3");
+                Messages.send(player, "commands.claim.chunks_already_claimed");
                 return true;
             }
 
@@ -167,7 +167,7 @@ public final class ClaimCommand extends CommandBuilder {
         }
 
         if (chunksToClaim.isEmpty()) {
-            Messages.send(player, "commands.claim.4");
+            Messages.send(player, "commands.claim.no_chunks_to_claim");
             return true;
         }
 
@@ -189,11 +189,11 @@ public final class ClaimCommand extends CommandBuilder {
                 radius = Integer.parseInt(args[1]);
 
                 if (radius < 1 || radius > MAX_RADIUS) {
-                    Messages.send(player, "commands.claim.5");
+                    Messages.send(player, "commands.claim.radius_out_of_range");
                     return true;
                 }
             } catch (NumberFormatException e) {
-                Messages.send(player, "commands.claim.6");
+                Messages.send(player, "commands.claim.invalid_radius");
                 return true;
             }
         }
@@ -210,18 +210,18 @@ public final class ClaimCommand extends CommandBuilder {
                 final Chunk chunk = centerChunk.getWorld().getChunkAt(x, z, false);
 
                 if (ChunkManager.isChunkInDisabledWorld(chunk)) {
-                    Messages.send(player, radius == 1 ? "commands.claim.14" : "commands.claim.1");
+                    Messages.send(player, radius == 1 ? "commands.claim.single_chunk_world_disabled" : "commands.claim.world_disabled");
                     return true;
                 }
 
                 if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()
                         && WorldGuardAPI.isChunkInLand(chunk)) {
-                    Messages.send(player, radius == 1 ? "commands.claim.15" : "commands.claim.2");
+                    Messages.send(player, radius == 1 ? "commands.claim.single_chunk_protected_by_worldguard" : "commands.claim.protected_by_worldguard");
                     return true;
                 }
 
                 if (ChunkManager.findChunk(chunk) != null) {
-                    Messages.send(player, radius == 1 ? "commands.claim.16" : "commands.claim.3");
+                    Messages.send(player, radius == 1 ? "commands.claim.single_chunk_already_claimed" : "commands.claim.chunks_already_claimed");
                     return true;
                 }
 
@@ -261,7 +261,7 @@ public final class ClaimCommand extends CommandBuilder {
             final Block secondCorner = session.getSecondPosition();
 
             if (!firstCorner.getWorld().equals(secondCorner.getWorld())) {
-                Messages.send(player, "commands.claim.18");
+                Messages.send(player, "commands.claim.corners_different_worlds");
                 return true;
             }
 
@@ -281,19 +281,19 @@ public final class ClaimCommand extends CommandBuilder {
         }
 
         if (ChunkManager.isChunkInDisabledWorld(world.getBlockAt(minX, 0, minZ).getChunk())) {
-            Messages.send(player, "commands.claim.1");
+            Messages.send(player, "commands.claim.world_disabled");
             return true;
         }
 
         if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()
                 && (WorldGuardAPI.isChunkInLand(world.getBlockAt(minX, 0, minZ).getChunk())
                 || WorldGuardAPI.isChunkInLand(world.getBlockAt(maxX, 0, maxZ).getChunk()))) {
-            Messages.send(player, "commands.claim.2");
+            Messages.send(player, "commands.claim.protected_by_worldguard");
             return true;
         }
 
         if (overlapsArea(world, minX, minZ, maxX, maxZ)) {
-            Messages.send(player, "commands.claim.20");
+            Messages.send(player, "commands.claim.area_overlaps_claim");
             return true;
         }
 
@@ -310,7 +310,7 @@ public final class ClaimCommand extends CommandBuilder {
         final int maxChunks = Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND);
 
         if (countCoveredChunks(land) + coveredChunks > maxChunks) {
-            Messages.send(player, "commands.claim.8");
+            Messages.send(player, "commands.claim.chunk_limit_reached");
             return true;
         }
 
@@ -318,7 +318,7 @@ public final class ClaimCommand extends CommandBuilder {
         final double totalPrice = chunkPrice * coveredChunks;
 
         if (totalPrice > 0 && PlayerBank.get(land.getOwner()) < totalPrice) {
-            Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
+            Messages.send(player, "commands.claim.cannot_afford", Formatter.getBalance(totalPrice));
             return true;
         }
 
@@ -329,7 +329,7 @@ public final class ClaimCommand extends CommandBuilder {
         if (totalPrice > 0 && !PlayerBank.withdraw(land.getOwner(), totalPrice)) {
             AreaManager.deleteArea(area.getUniqueId());
             Cooldown.removePlayerCooldown(player.getUniqueId());
-            Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
+            Messages.send(player, "commands.claim.cannot_afford", Formatter.getBalance(totalPrice));
             return true;
         }
 
@@ -337,7 +337,7 @@ public final class ClaimCommand extends CommandBuilder {
             SelectionToolListener.cancelPlayerSession(player);
         }
 
-        Messages.send(player, "commands.claim.19", land.getName(), Formatter.getBalance(totalPrice));
+        Messages.send(player, "commands.claim.area_claimed", land.getName(), Formatter.getBalance(totalPrice));
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.CLAIM_AREA);
 
@@ -393,7 +393,7 @@ public final class ClaimCommand extends CommandBuilder {
         final int maxChunks = Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND);
 
         if (ChunkManager.getChunkCount(land) + count > maxChunks) {
-            Messages.send(player, "commands.claim.8");
+            Messages.send(player, "commands.claim.chunk_limit_reached");
             return false;
         }
 
@@ -410,7 +410,7 @@ public final class ClaimCommand extends CommandBuilder {
         final double totalPrice = chunkPrice * chunksToClaim.size();
 
         if (totalPrice > 0 && PlayerBank.get(land.getOwner()) < totalPrice) {
-            Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
+            Messages.send(player, "commands.claim.cannot_afford", Formatter.getBalance(totalPrice));
             return false;
         }
 
@@ -447,14 +447,14 @@ public final class ClaimCommand extends CommandBuilder {
         if (claimedCount > 0) {
             if (totalPrice > 0 && !PlayerBank.withdraw(land.getOwner(), totalPrice)) {
                 rollbackClaimedChunks(land, chunksToClaim, claimedCount);
-                Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
+                Messages.send(player, "commands.claim.cannot_afford", Formatter.getBalance(totalPrice));
                 return false;
             }
 
             if (claimedCount == 1) {
-                Messages.send(player, "commands.claim.11", land.getName(), Formatter.getBalance(totalPrice));
+                Messages.send(player, "commands.claim.chunk_claimed", land.getName(), Formatter.getBalance(totalPrice));
             } else {
-                Messages.send(player, "commands.claim.12",
+                Messages.send(player, "commands.claim.chunks_claimed",
                         claimedCount, chunksToClaim.size(), land.getName(), Formatter.getBalance(totalPrice));
             }
 

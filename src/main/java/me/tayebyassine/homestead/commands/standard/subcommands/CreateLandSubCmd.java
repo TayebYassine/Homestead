@@ -36,24 +36,24 @@ public final class CreateLandSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.create.0", getUsage(0));
+            Messages.send(player, "commands.create.missing_arguments", getUsage(0));
             return true;
         }
 
         final String name = args[0];
 
         if (!LandManager.isValidLandName(name)) {
-            Messages.send(player, "commands.create.1");
+            Messages.send(player, "commands.create.invalid_land_name");
             return true;
         }
 
         if (LandManager.isNameUsed(name)) {
-            Messages.send(player, "commands.create.2");
+            Messages.send(player, "commands.create.land_name_not_unique");
             return true;
         }
 
         if (Limits.hasReachedLimit(player, Limits.LimitType.LANDS)) {
-            Messages.send(player, "commands.create.3");
+            Messages.send(player, "commands.create.land_limit_reached");
             return true;
         }
 
@@ -69,7 +69,7 @@ public final class CreateLandSubCmd extends SubCommandBuilder {
 
         SelectedLandSession.set(player, land);
 
-        Messages.send(player, "commands.create.4", name);
+        Messages.send(player, "commands.create.land_created", name);
 
         return true;
     }

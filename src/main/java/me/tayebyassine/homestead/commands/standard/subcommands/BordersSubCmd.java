@@ -37,26 +37,26 @@ public final class BordersSubCmd extends SubCommandBuilder {
         }
 
         if (!Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled()) {
-            Messages.send(player, "commands.borders.0");
+            Messages.send(player, "commands.borders.feature_disabled");
             return true;
         }
 
         if (Homestead.CLAIM_TYPE == LandType.AREA) {
-            Messages.send(player, "commands.borders.3");
+            Messages.send(player, "commands.borders.chunk_lands_only");
             return true;
         }
 
         if (args.length == 1 && args[0].equalsIgnoreCase("stop")) {
             ChunkBorder.stop(player);
 
-            Messages.send(player, "commands.borders.1");
+            Messages.send(player, "commands.borders.border_viewer_disabled");
 
             return true;
         }
 
         ChunkBorder.show(player);
 
-        Messages.send(player, "commands.borders.2");
+        Messages.send(player, "commands.borders.border_viewer_enabled");
 
         return true;
     }

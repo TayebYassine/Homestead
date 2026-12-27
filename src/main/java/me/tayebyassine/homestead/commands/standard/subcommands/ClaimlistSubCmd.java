@@ -38,17 +38,17 @@ public final class ClaimlistSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.claimlist.0");
+            Messages.send(player, "commands.claimlist.no_selected_land");
             return true;
         }
 
         if (land.isArea()) {
             if (args.length == 1 && args[0].equals("gui")) {
-                Messages.send(player, "commands.claimlist.4");
+                Messages.send(player, "commands.claimlist.chunks_menu_only_chunk_lands");
                 return true;
             }
 
-            Messages.send(player, "commands.claimlist.3", land.getName(), AreaManager.getAreaCount(land));
+            Messages.send(player, "commands.claimlist.areas_summary", land.getName(), AreaManager.getAreaCount(land));
             return true;
         }
 
@@ -57,7 +57,7 @@ public final class ClaimlistSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Messages.send(player, "commands.claimlist.2", land.getName(), ChunkManager.getChunkCount(land));
+        Messages.send(player, "commands.claimlist.chunks_summary", land.getName(), ChunkManager.getChunkCount(land));
 
         return true;
     }

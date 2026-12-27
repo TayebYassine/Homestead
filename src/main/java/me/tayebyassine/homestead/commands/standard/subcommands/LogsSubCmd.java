@@ -35,7 +35,7 @@ public final class LogsSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.logs.0");
+            Messages.send(player, "commands.logs.no_selected_land");
             return true;
         }
 

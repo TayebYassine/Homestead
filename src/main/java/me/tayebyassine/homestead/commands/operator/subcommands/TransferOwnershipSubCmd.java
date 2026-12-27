@@ -37,26 +37,26 @@ public final class TransferOwnershipSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 2) {
-            Messages.send(player, "commands.op_transfer.0", getUsages());
+            Messages.send(player, "commands.op_transfer.missing_arguments", getUsages());
             return true;
         }
 
         final Land land = LandManager.findLand(args[0]);
 
         if (land == null) {
-            Messages.send(player, "commands.op_transfer.1");
+            Messages.send(player, "commands.op_transfer.land_not_found");
             return true;
         }
 
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[1]);
 
         if (target == null) {
-            Messages.send(player, "commands.op_transfer.2");
+            Messages.send(player, "commands.op_transfer.invalid_player");
             return true;
         }
 
         if (land.isOwner(target)) {
-            Messages.send(player, "commands.op_transfer.3");
+            Messages.send(player, "commands.op_transfer.already_owner");
             return true;
         }
 
@@ -70,7 +70,7 @@ public final class TransferOwnershipSubCmd extends SubCommandBuilder {
 
         land.setOwner(target);
 
-        Messages.send(player, "commands.op_transfer.4");
+        Messages.send(player, "commands.op_transfer.owner_changed");
 
         return true;
     }

@@ -40,14 +40,14 @@ public final class FlySubCmd extends SubCommandBuilder {
         final Land land = ChunkManager.getLandOwnsTheChunk(chunk);
 
         if (land == null || (!PlayerPermissions.isOperator(player) && !(land.isOwner(player) || MemberManager.isMemberOfLand(land, player)))) {
-            Messages.send(player, "commands.fly.0");
+            Messages.send(player, "commands.fly.not_trusted");
             return true;
         }
 
         if (ClaimFlySession.has(player)) {
             ClaimFlySession.remove(player);
 
-            Messages.send(player, "commands.fly.2");
+            Messages.send(player, "commands.fly.flight_disabled");
         } else {
             ClaimFlySession.set(player);
 
@@ -56,7 +56,7 @@ public final class FlySubCmd extends SubCommandBuilder {
                 player.setFlying(true);
             }
 
-            Messages.send(player, "commands.fly.1");
+            Messages.send(player, "commands.fly.flight_enabled");
         }
 
         return true;

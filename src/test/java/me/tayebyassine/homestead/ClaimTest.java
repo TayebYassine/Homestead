@@ -123,7 +123,7 @@ class ClaimTest extends LandFixture {
     @Test
     void ownersClaimWhatIsFree() {
         assertEquals(2, select(owner, block(FREE), block(FREE2)));
-        assertTrue(said.contains("commands.claim.12"));
+        assertTrue(said.contains("commands.claim.chunks_claimed"));
         assertTrue(cooldown(owner));
         assertEquals(10, ChunkManager.findChunk(WORLD, FREE, 0).getLandId());
         assertEquals(10, ChunkManager.findChunk(WORLD, FREE2, 0).getLandId());
@@ -161,7 +161,7 @@ class ClaimTest extends LandFixture {
                 if (most != 5 && second.getX() == 160) continue;
                 final Block first = second.getX() == 160 ? block(10 * 16, Y, 0) : block(-second.getX(), Y, -second.getZ());
                 assertEquals(0, select(owner, first, second));
-                assertEquals(List.of("commands.claim.8"), said);
+                assertEquals(List.of("commands.claim.chunk_limit_reached"), said);
                 assertEquals(0, named, "no chunk was even named");
                 assertFalse(cooldown(owner), "nothing was done");
             }
@@ -174,11 +174,11 @@ class ClaimTest extends LandFixture {
         assertEquals(2, select(owner, block(9), block(10)));
         limit = 3;
         assertEquals(0, select(owner, block(11), block(12)));
-        assertEquals(List.of("commands.claim.8"), said);
+        assertEquals(List.of("commands.claim.chunk_limit_reached"), said);
         assertEquals(1, select(owner, block(11), block(11)));
         limit = 11;
         assertEquals(0, radius(owner, 20, 2));
-        assertEquals(List.of("commands.claim.8"), said);
+        assertEquals(List.of("commands.claim.chunk_limit_reached"), said);
         limit = 12;
         assertEquals(9, radius(owner, 20, 2));
     }
@@ -188,16 +188,16 @@ class ClaimTest extends LandFixture {
         limit = 100;
         for (int land : new int[]{OWN, SECOND, NEIGHBOUR, LOST}) {
             assertEquals(0, select(owner, block(land), block(land)));
-            assertEquals(List.of("commands.claim.3"), said);
+            assertEquals(List.of("commands.claim.chunks_already_claimed"), said);
             assertTrue(cooldown(owner), "refused, but it did work");
             assertEquals(0, radius(owner, land, 1));
-            assertEquals(List.of("commands.claim.16"), said);
+            assertEquals(List.of("commands.claim.single_chunk_already_claimed"), said);
             assertTrue(cooldown(owner), "refused, but it did work");
             cooldowns.verify(() -> Cooldown.removePlayerCooldown(owner.getUniqueId()), Mockito.never().description("refused before anything is claimed"));
         }
         assertEquals(0, select(owner, block(LOST), block(FREE)));
         assertEquals(0, radius(owner, FREE, 2));
-        assertEquals(List.of("commands.claim.3"), said);
+        assertEquals(List.of("commands.claim.chunks_already_claimed"), said);
         assertEquals(13, ChunkManager.findChunk(WORLD, LOST, 0).getLandId());
     }
 
@@ -206,27 +206,27 @@ class ClaimTest extends LandFixture {
         Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).isPerWorldToggleAllowMode()).thenReturn(false);
         Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getPerWorldToggleWorlds()).thenReturn(List.of("world"));
         assertEquals(0, select(owner, block(9), block(9)));
-        assertEquals(List.of("commands.claim.1"), said);
+        assertEquals(List.of("commands.claim.world_disabled"), said);
         assertEquals(0, radius(owner, 9, 1));
-        assertEquals(List.of("commands.claim.14"), said);
+        assertEquals(List.of("commands.claim.single_chunk_world_disabled"), said);
         Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getPerWorldToggleWorlds()).thenReturn(List.of());
         Mockito.when(Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()).thenReturn(true);
         guard.when(() -> WorldGuardAPI.isChunkInLand(Mockito.any())).thenReturn(true);
         assertEquals(0, select(owner, block(9), block(9)));
-        assertEquals(List.of("commands.claim.2"), said);
+        assertEquals(List.of("commands.claim.protected_by_worldguard"), said);
         assertEquals(0, radius(owner, 9, 1));
-        assertEquals(List.of("commands.claim.15"), said);
+        assertEquals(List.of("commands.claim.single_chunk_protected_by_worldguard"), said);
         guard.when(() -> WorldGuardAPI.isChunkInLand(Mockito.any())).thenReturn(false);
         Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice()).thenReturn(5.0);
         assertEquals(0, select(owner, block(9), block(9)));
-        assertEquals(List.of("commands.claim.7"), said);
+        assertEquals(List.of("commands.claim.cannot_afford"), said);
         Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice()).thenReturn(0.0);
         final World other = Fixture.world(new UUID(0, 98));
         final Block elsewhere = Mockito.mock(Block.class);
         Mockito.when(elsewhere.getWorld()).thenReturn(other);
         cooldown(owner);
         assertEquals(0, select(owner, block(9), elsewhere));
-        assertEquals(List.of("commands.claim.0"), said);
+        assertEquals(List.of("commands.claim.no_create_permission"), said);
         assertFalse(cooldown(owner), "nothing was done");
         assertEquals(1, select(owner, block(9), block(9)));
     }
@@ -260,7 +260,7 @@ class ClaimTest extends LandFixture {
     void whoIsTooLateIsToldAndMayClaimAtOnce() {
         claimedMeanwhile(FREE);
         assertEquals(1, select(owner, block(FREE), block(FREE)), "the neighbour's");
-        assertEquals(List.of("commands.claim.16"), said);
+        assertEquals(List.of("commands.claim.single_chunk_already_claimed"), said);
         cooldowns.verify(() -> Cooldown.removePlayerCooldown(owner.getUniqueId()));
         assertEquals(12, ChunkManager.findChunk(WORLD, FREE, 0).getLandId());
     }
@@ -269,7 +269,7 @@ class ClaimTest extends LandFixture {
     void whoIsTooLateForOneChunkGetsNone() {
         claimedMeanwhile(FREE2);
         assertEquals(1, select(owner, block(FREE), block(FREE2)), "the neighbour's");
-        assertEquals(List.of("commands.claim.3"), said);
+        assertEquals(List.of("commands.claim.chunks_already_claimed"), said);
         cooldowns.verify(() -> Cooldown.removePlayerCooldown(owner.getUniqueId()));
         assertNull(ChunkManager.findChunk(WORLD, FREE, 0));
         assertEquals(12, ChunkManager.findChunk(WORLD, FREE2, 0).getLandId());
@@ -281,7 +281,7 @@ class ClaimTest extends LandFixture {
         final LandsFile config = Resources.get(ResourceType.Lands);
         Mockito.when(config.isAdjacentChunksRuleEnabled()).thenReturn(true);
         assertEquals(0, select(owner, block(FREE2), block(FREE2)));
-        assertEquals(List.of("commands.claim.10"), said);
+        assertEquals(List.of("commands.claim.chunk_not_adjacent"), said);
         cooldowns.verify(() -> Cooldown.removePlayerCooldown(owner.getUniqueId()), Mockito.never());
     }
 
@@ -290,7 +290,7 @@ class ClaimTest extends LandFixture {
         Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice()).thenReturn(5.0);
         bank.when(() -> PlayerBank.get(Mockito.any())).thenReturn(100.0);
         assertEquals(0, select(owner, block(FREE), block(FREE2)));
-        assertEquals(List.of("commands.claim.7"), said);
+        assertEquals(List.of("commands.claim.cannot_afford"), said);
         selections.verify(() -> SelectionToolListener.cancelPlayerSession(owner), Mockito.never());
     }
 }

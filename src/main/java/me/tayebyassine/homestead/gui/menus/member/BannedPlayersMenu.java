@@ -124,7 +124,7 @@ public final class BannedPlayersMenu {
 
             final int bannedCount = BanManager.getBansOfLand(land).size();
             if (bannedCount == 0) {
-                Messages.send(player, "commands.unban.5");
+                Messages.send(player, "commands.unban.no_bans_to_purge");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -146,7 +146,7 @@ public final class BannedPlayersMenu {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
         if (target == null) {
-            Messages.send(player, "commands.ban.3", message);
+            Messages.send(player, "commands.ban.invalid_player_name", message);
             return false;
         }
         if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.BAN_PLAYERS)) {
@@ -154,16 +154,16 @@ public final class BannedPlayersMenu {
             return false;
         }
         if (BanManager.isBanned(land, target)) {
-            Messages.send(player, "commands.ban.5", target.getName());
+            Messages.send(player, "commands.ban.already_banned", target.getName());
             return false;
         }
         if (land.isOwner(target) || PlayerIdentity.equals(player, target)) {
-            Messages.send(player, "commands.ban.4");
+            Messages.send(player, "commands.ban.cannot_ban_self_or_owner");
             return false;
         }
         final SeRent rent = land.getRent();
         if (rent != null && rent.isRenterer(target)) {
-            Messages.send(player, "commands.ban.6", target.getName());
+            Messages.send(player, "commands.ban.renter_cannot_be_banned", target.getName());
             return false;
         }
         return true;

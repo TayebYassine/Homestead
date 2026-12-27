@@ -41,19 +41,19 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 2) {
-            Messages.send(player, "commands.op_unclaim.0", getUsages());
+            Messages.send(player, "commands.op_unclaim.missing_arguments", getUsages());
             return true;
         }
 
         final Land land = LandManager.findLand(args[0]);
 
         if (land == null) {
-            Messages.send(player, "commands.op_unclaim.1");
+            Messages.send(player, "commands.op_unclaim.land_not_found");
             return true;
         }
 
         if (land.isArea()) {
-            Messages.send(player, "commands.op_unclaim.7");
+            Messages.send(player, "commands.op_unclaim.chunk_lands_only");
             return true;
         }
 
@@ -77,7 +77,7 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
             }
         } else {
             if (args.length < 3) {
-                Messages.send(player, "commands.op_unclaim.0", getUsages());
+                Messages.send(player, "commands.op_unclaim.missing_arguments", getUsages());
                 return true;
             }
 
@@ -87,7 +87,7 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
                 centreChunkX = Integer.parseInt(args[1]);
                 centreChunkZ = Integer.parseInt(args[2]);
             } catch (NumberFormatException e) {
-                Messages.send(player, "commands.op_unclaim.2");
+                Messages.send(player, "commands.op_unclaim.invalid_integer");
                 return true;
             }
 
@@ -101,7 +101,7 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
         }
 
         if (world == null) {
-            Messages.send(player, "commands.op_unclaim.4");
+            Messages.send(player, "commands.op_unclaim.world_not_found");
             return true;
         }
 
@@ -127,7 +127,7 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
         }
 
         if (toUnclaim.isEmpty()) {
-            Messages.send(player, "commands.op_unclaim.5");
+            Messages.send(player, "commands.op_unclaim.no_chunks_to_unclaim");
             return true;
         }
 
@@ -138,7 +138,7 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
             }
         }
 
-        Messages.send(player, "commands.op_unclaim.6");
+        Messages.send(player, "commands.op_unclaim.done");
 
         return true;
     }
@@ -176,12 +176,12 @@ public final class UnclaimSubCmd extends SubCommandBuilder {
         try {
             radius = Integer.parseInt(input);
         } catch (NumberFormatException e) {
-            Messages.send(player, "commands.op_unclaim.2");
+            Messages.send(player, "commands.op_unclaim.invalid_integer");
             return null;
         }
 
         if (radius < 1 || radius > MAX_RADIUS) {
-            Messages.send(player, "commands.op_unclaim.3");
+            Messages.send(player, "commands.op_unclaim.out_of_range");
             return null;
         }
 

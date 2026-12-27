@@ -38,25 +38,25 @@ public final class AutoSubCmd extends SubCommandBuilder {
         }
 
         if (Homestead.CLAIM_TYPE != LandType.CHUNK) {
-            Messages.send(player, "commands.auto.3");
+            Messages.send(player, "commands.auto.claim_type_incompatible");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.auto.2");
+            Messages.send(player, "commands.auto.no_selected_land");
             return true;
         }
 
         if (AutoClaimSession.has(player)) {
             AutoClaimSession.remove(player);
 
-            Messages.send(player, "commands.auto.1");
+            Messages.send(player, "commands.auto.auto_claim_disabled");
         } else {
             AutoClaimSession.set(player);
 
-            Messages.send(player, "commands.auto.0", land.getName());
+            Messages.send(player, "commands.auto.auto_claim_enabled", land.getName());
         }
 
         return true;

@@ -34,7 +34,7 @@ public final class RateLandSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.rate.0");
+            Messages.send(player, "commands.rate.land_name_required");
             return true;
         }
 
@@ -43,7 +43,7 @@ public final class RateLandSubCmd extends SubCommandBuilder {
         final Land land = LandManager.findLand(landName);
 
         if (land == null) {
-            Messages.send(player, "commands.rate.1", landName);
+            Messages.send(player, "commands.rate.land_not_found", landName);
             return true;
         }
 

@@ -39,7 +39,7 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.settime.0");
+            Messages.send(player, "commands.settime.no_selected_land");
             return true;
         }
 
@@ -48,7 +48,7 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.settime.1");
+            Messages.send(player, "commands.settime.time_required");
             return true;
         }
 
@@ -56,13 +56,13 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
         final int time = LandTime.parse(timeInput);
 
         if (time == -1) {
-            Messages.send(player, "commands.settime.2");
+            Messages.send(player, "commands.settime.invalid_time");
             return true;
         }
 
         land.setTime(time);
 
-        Messages.send(player, "commands.settime.3", timeInput);
+        Messages.send(player, "commands.settime.time_updated", timeInput);
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_TIME, LandTime.from(time));
 

@@ -37,29 +37,29 @@ public final class LeaveLandSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.leave.0");
+            Messages.send(player, "commands.leave.confirm_leave");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.leave.1");
+            Messages.send(player, "commands.leave.no_selected_land");
             return true;
         }
 
         if (land.isOwner(player)) {
-            Messages.send(player, "commands.leave.3");
+            Messages.send(player, "commands.leave.cannot_target_self");
             return true;
         }
 
         if (!MemberManager.isMemberOfLand(land, player)) {
-            Messages.send(player, "commands.leave.2");
+            Messages.send(player, "commands.leave.not_member");
             return true;
         }
 
         if (!args[0].equalsIgnoreCase("confirm")) {
-            Messages.send(player, "commands.leave.0");
+            Messages.send(player, "commands.leave.confirm_leave");
             return true;
         }
 
@@ -71,7 +71,7 @@ public final class LeaveLandSubCmd extends SubCommandBuilder {
 
         SelectedLandSession.randomize(player);
 
-        Messages.send(player, "commands.leave.4", land.getName());
+        Messages.send(player, "commands.leave.left_land", land.getName());
 
         return true;
     }

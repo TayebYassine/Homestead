@@ -36,7 +36,7 @@ public final class SetLandSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.set.0");
+            Messages.send(player, "commands.set.land_name_required");
             return true;
         }
 
@@ -45,25 +45,25 @@ public final class SetLandSubCmd extends SubCommandBuilder {
         final Land land = LandManager.findLand(landName);
 
         if (land == null) {
-            Messages.send(player, "commands.set.1", landName);
+            Messages.send(player, "commands.set.land_not_found", landName);
             return true;
         }
 
         if (!PlayerPermissions.isOperator(player)
                 && !(land.isOwner(player) || MemberManager.isMemberOfLand(land, player))) {
-            Messages.send(player, "commands.set.2");
+            Messages.send(player, "commands.set.not_owner_or_member");
             return true;
         }
 
         if (SelectedLandSession.has(player)
                 && SelectedLandSession.get(player).getUniqueId() == land.getUniqueId()) {
-            Messages.send(player, "commands.set.3");
+            Messages.send(player, "commands.set.no_changes");
             return true;
         }
 
         SelectedLandSession.set(player, land);
 
-        Messages.send(player, "commands.set.4", landName);
+        Messages.send(player, "commands.set.land_selected", landName);
 
         return true;
     }

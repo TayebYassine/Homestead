@@ -43,7 +43,7 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.setmapcolor.0");
+            Messages.send(player, "commands.setmapcolor.no_selected_land");
             return true;
         }
 
@@ -53,7 +53,7 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
         }
 
         if (!Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsEnabled()) {
-            Messages.send(player, "commands.setmapcolor.1");
+            Messages.send(player, "commands.setmapcolor.feature_disabled");
             return true;
         }
 
@@ -71,14 +71,14 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
         final String colorInput = args[0].toLowerCase();
 
         if (!MapColor.getAll().contains(colorInput)) {
-            Messages.send(player, "commands.setmapcolor.2");
+            Messages.send(player, "commands.setmapcolor.invalid_map_color");
             return true;
         }
 
         final int color = MapColor.parseFromString(colorInput);
 
         if (land.getMapColor() == color) {
-            Messages.send(player, "commands.setmapcolor.3");
+            Messages.send(player, "commands.setmapcolor.no_changes");
             return true;
         }
 
@@ -88,7 +88,7 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
 
         land.setMapColor(color);
 
-        Messages.send(player, "commands.setmapcolor.4", MapColor.toString(oldColor), MapColor.toString(color));
+        Messages.send(player, "commands.setmapcolor.map_color_updated", MapColor.toString(oldColor), MapColor.toString(color));
 
         return true;
     }

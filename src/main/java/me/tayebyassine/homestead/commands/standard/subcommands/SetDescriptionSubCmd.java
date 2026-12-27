@@ -45,12 +45,12 @@ public final class SetDescriptionSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.setdescription.0");
+            Messages.send(player, "commands.setdescription.no_selected_land");
             return true;
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.setdescription.1");
+            Messages.send(player, "commands.setdescription.description_required");
             return true;
         }
 
@@ -66,19 +66,19 @@ public final class SetDescriptionSubCmd extends SubCommandBuilder {
         }
 
         if (!LandManager.isValidLandDescription(description)) {
-            Messages.send(player, "commands.setdescription.3");
+            Messages.send(player, "commands.setdescription.invalid_description");
             return true;
         }
 
         final String oldDescription = land.getDescription();
 
         if (oldDescription != null && oldDescription.equals(description)) {
-            Messages.send(player, "commands.setdescription.4");
+            Messages.send(player, "commands.setdescription.no_changes");
             return true;
         }
 
         if (ColorTranslator.containsMiniMessageTag(description)) {
-            Messages.send(player, "commands.setdescription.5");
+            Messages.send(player, "commands.setdescription.minimessage_forbidden");
             return true;
         }
 
@@ -88,7 +88,7 @@ public final class SetDescriptionSubCmd extends SubCommandBuilder {
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_DESCRIPTION, description);
 
-        Messages.send(player, "commands.setdescription.6");
+        Messages.send(player, "commands.setdescription.description_updated");
 
         Homestead.callEvent(new LandDescriptionUpdateEvent(land,
                 oldDescription == null ? Formatter.getNone() : oldDescription, description));

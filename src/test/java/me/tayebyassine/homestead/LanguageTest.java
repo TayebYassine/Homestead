@@ -54,7 +54,7 @@ class LanguageTest {
     void everySentenceTheCodeAsksForExists() throws Exception {
         final Set<String> keys = asked();
         assertTrue(keys.size() > 440, "keys: " + keys.size());
-        assertTrue(keys.contains("commands.unclaim.7"));
+        assertTrue(keys.contains("commands.unclaim.adjacent_rule"));
         for (String name : new String[]{"en-US", "es-ES", "hu-HU"}) {
             final YamlConfiguration language = language(name);
             assertEquals(List.of(), keys.stream().filter(key -> !language.isSet(key)).toList(), name);

@@ -29,14 +29,14 @@ public final class CheckUpdatesSubCmd extends SubCommandBuilder {
             final UpdateChecker.FetchedUpdateData data = UpdateChecker.fetch();
 
             if (data.errored()) {
-                Messages.send(sender, "commands.op_updates.2");
+                Messages.send(sender, "commands.op_updates.fetch_failed");
                 return;
             }
 
             if (data.current().equals(data.latest())) {
-                Messages.send(sender, "commands.op_updates.0");
+                Messages.send(sender, "commands.op_updates.latest_version");
             } else {
-                Messages.send(sender, "commands.op_updates.1", data.current(), data.latest());
+                Messages.send(sender, "commands.op_updates.outdated_version", data.current(), data.latest());
             }
         });
 

@@ -38,7 +38,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         if (args.length < 1) {
-            Messages.send(sender, "commands.op_overrideflag.0", getUsages());
+            Messages.send(sender, "commands.op_overrideflag.missing_arguments", getUsages());
             return true;
         }
 
@@ -46,7 +46,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
             case "member" -> handleMemberFlags(sender, args);
             case "global" -> handleGlobalFlags(sender, args);
             case "world" -> handleWorldFlags(sender, args);
-            default -> Messages.send(sender, "commands.op_overrideflag.0", getUsages());
+            default -> Messages.send(sender, "commands.op_overrideflag.missing_arguments", getUsages());
         }
 
         return true;
@@ -55,7 +55,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
     /* Handles the member flags action. */
     private void handleMemberFlags(CommandSender sender, String[] args) {
         if (args.length < 3) {
-            Messages.send(sender, "commands.op_overrideflag.0", getUsages());
+            Messages.send(sender, "commands.op_overrideflag.missing_arguments", getUsages());
             return;
         }
 
@@ -63,7 +63,7 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
 
         if (target == null) {
-            Messages.send(sender, "commands.op_overrideflag.1");
+            Messages.send(sender, "commands.op_overrideflag.invalid_player");
             return;
         }
 
@@ -94,17 +94,17 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
                     ? FlagCalculator.addFlag(flags, flag)
                     : FlagCalculator.removeFlag(flags, flag));
 
-            Messages.send(sender, "commands.op_overrideflag.4",
+            Messages.send(sender, "commands.op_overrideflag.member_flag_updated",
                     args[2], Formatter.getFlagState(targetState), targetName, land.getName());
         }
 
-        Messages.send(sender, "commands.op_overrideflag.3");
+        Messages.send(sender, "commands.op_overrideflag.done");
     }
 
     /* Handles the global flags action. */
     private void handleGlobalFlags(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            Messages.send(sender, "commands.op_overrideflag.0", getUsages());
+            Messages.send(sender, "commands.op_overrideflag.missing_arguments", getUsages());
             return;
         }
 
@@ -123,24 +123,24 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
                     ? FlagCalculator.addFlag(flags, flag)
                     : FlagCalculator.removeFlag(flags, flag));
 
-            Messages.send(sender, "commands.op_overrideflag.5",
+            Messages.send(sender, "commands.op_overrideflag.global_flag_updated",
                     args[1], Formatter.getFlagState(targetState), land.getName());
         }
 
-        Messages.send(sender, "commands.op_overrideflag.3");
+        Messages.send(sender, "commands.op_overrideflag.done");
     }
 
     /* Handles the world flags action. */
     private void handleWorldFlags(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            Messages.send(sender, "commands.op_overrideflag.0", getUsages());
+            Messages.send(sender, "commands.op_overrideflag.missing_arguments", getUsages());
             return;
         }
 
         final String flagInput = args[1];
 
         if (!WorldFlag.getFlags().contains(flagInput)) {
-            Messages.send(sender, "commands.op_overrideflag.2");
+            Messages.send(sender, "commands.op_overrideflag.invalid_flag");
             return;
         }
 
@@ -155,17 +155,17 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
                     ? FlagCalculator.addFlag(flags, flag)
                     : FlagCalculator.removeFlag(flags, flag));
 
-            Messages.send(sender, "commands.op_overrideflag.6",
+            Messages.send(sender, "commands.op_overrideflag.world_flag_updated",
                     flagInput, Formatter.getFlagState(targetState), land.getName());
         }
 
-        Messages.send(sender, "commands.op_overrideflag.3");
+        Messages.send(sender, "commands.op_overrideflag.done");
     }
 
     /* Parses the player flag. */
     private long parsePlayerFlag(CommandSender sender, String flagInput) {
         if (!PlayerFlag.getFlags().contains(flagInput)) {
-            Messages.send(sender, "commands.op_overrideflag.2");
+            Messages.send(sender, "commands.op_overrideflag.invalid_flag");
             return -1;
         }
         return PlayerFlag.parse(flagInput);

@@ -65,14 +65,14 @@ public final class UnclaimCommand extends CommandBuilder {
         final Chunk chunk = player.getLocation().getChunk();
 
         if (ChunkManager.isChunkInDisabledWorld(chunk)) {
-            Messages.send(player, "commands.unclaim.0");
+            Messages.send(player, "commands.unclaim.world_disabled");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.unclaim.1");
+            Messages.send(player, "commands.unclaim.no_selected_land");
             return true;
         }
 
@@ -83,12 +83,12 @@ public final class UnclaimCommand extends CommandBuilder {
         final Land landOwnsThisChunk = ChunkManager.getLandOwnsTheChunk(chunk);
 
         if (landOwnsThisChunk == null) {
-            Messages.send(player, "commands.unclaim.3");
+            Messages.send(player, "commands.unclaim.chunk_not_claimed");
             return true;
         }
 
         if (landOwnsThisChunk.getUniqueId() != land.getUniqueId()) {
-            Messages.send(player, "commands.unclaim.4", land.getName());
+            Messages.send(player, "commands.unclaim.not_part_of_land", land.getName());
             return true;
         }
 
@@ -102,10 +102,10 @@ public final class UnclaimCommand extends CommandBuilder {
             ChunkManager.unclaimChunk(land, chunk);
         } catch (ChunkException e) {
             switch (e.getReason()) {
-                case LAND_NOT_FOUND -> Messages.send(player, "commands.unclaim.6");
-                case CHUNK_NOT_FOUND -> Messages.send(player, "commands.unclaim.3");
-                case CHUNK_WOULD_SPLIT_LAND -> Messages.send(player, "commands.unclaim.7");
-                default -> Messages.send(player, "commands.unclaim.3");
+                case LAND_NOT_FOUND -> Messages.send(player, "commands.unclaim.land_not_found");
+                case CHUNK_NOT_FOUND -> Messages.send(player, "commands.unclaim.chunk_not_claimed");
+                case CHUNK_WOULD_SPLIT_LAND -> Messages.send(player, "commands.unclaim.adjacent_rule");
+                default -> Messages.send(player, "commands.unclaim.chunk_not_claimed");
             }
 
             return true;
@@ -117,7 +117,7 @@ public final class UnclaimCommand extends CommandBuilder {
             OwedMoney.pay(land.getOwnerId(), chunkPrice);
         }
 
-        Messages.send(player, "commands.unclaim.5", land.getName(), Formatter.getBalance(chunkPrice));
+        Messages.send(player, "commands.unclaim.chunk_unclaimed", land.getName(), Formatter.getBalance(chunkPrice));
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UNCLAIM_CHUNK);
 
@@ -131,14 +131,14 @@ public final class UnclaimCommand extends CommandBuilder {
         final Location location = player.getLocation();
 
         if (ChunkManager.isChunkInDisabledWorld(location.getChunk())) {
-            Messages.send(player, "commands.unclaim.0");
+            Messages.send(player, "commands.unclaim.world_disabled");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.unclaim.1");
+            Messages.send(player, "commands.unclaim.no_selected_land");
             return true;
         }
 
@@ -149,12 +149,12 @@ public final class UnclaimCommand extends CommandBuilder {
         final Area area = AreaManager.findAreaAt(location);
 
         if (area == null) {
-            Messages.send(player, "commands.unclaim.8");
+            Messages.send(player, "commands.unclaim.area_not_claimed");
             return true;
         }
 
         if (area.getLandId() != land.getUniqueId()) {
-            Messages.send(player, "commands.unclaim.4", land.getName());
+            Messages.send(player, "commands.unclaim.not_part_of_land", land.getName());
             return true;
         }
 
@@ -171,7 +171,7 @@ public final class UnclaimCommand extends CommandBuilder {
             OwedMoney.pay(land.getOwnerId(), refund);
         }
 
-        Messages.send(player, "commands.unclaim.9", land.getName(), Formatter.getBalance(refund));
+        Messages.send(player, "commands.unclaim.area_unclaimed", land.getName(), Formatter.getBalance(refund));
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UNCLAIM_AREA);
 

@@ -138,7 +138,7 @@ public final class ClaimedChunksMenu {
         final int maxForceLoadedChunks = Limits.getLandLimit(land, Limits.LimitType.MAX_FORCE_LOADED_CHUNKS);
 
         if (totalForcedLoadedChunks >= maxForceLoadedChunks && !chunk.isForceLoaded()) {
-            Messages.send(player, "commands.claimlist.1");
+            Messages.send(player, "commands.claimlist.force_load_limit");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }

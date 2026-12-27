@@ -195,7 +195,7 @@ class CooldownTest extends LandFixture {
              MockedStatic<Formatter> ignored2 = Mockito.mockStatic(Formatter.class)) {
             claimedMeanwhile(FREE);
             listener.onPlayerMove(move);
-            assertEquals(List.of("commands.claim.3"), said);
+            assertEquals(List.of("commands.claim.chunks_already_claimed"), said);
             assertTrue(((Map<?, ?>) attempts.get(listener)).isEmpty(), "he may try the next chunk at once");
             assertTrue(ChunkManager.isChunkClaimedByLand(12, chunk(FREE)));
 
@@ -204,7 +204,7 @@ class CooldownTest extends LandFixture {
             Mockito.when(owner.getLocation()).thenAnswer(call -> at(FREE2));
             Mockito.when(config.isAdjacentChunksRuleEnabled()).thenReturn(true);
             listener.onPlayerMove(move);
-            assertEquals(List.of("commands.claim.10"), said);
+            assertEquals(List.of("commands.claim.chunk_not_adjacent"), said);
             assertEquals(1, ((Map<?, ?>) attempts.get(listener)).size());
         }
     }
@@ -216,12 +216,12 @@ class CooldownTest extends LandFixture {
         Mockito.when(op.getLocation()).thenAnswer(call -> at(FREE));
         claimedMeanwhile(FREE);
         new ClaimSubCmd().onExecution(op, new String[]{"land10", "here"});
-        assertEquals(List.of("commands.claim.16"), said);
+        assertEquals(List.of("commands.claim.single_chunk_already_claimed"), said);
 
         said.clear();
         assertTrue(ChunkManager.undoClaim(12, chunk(FREE)));
         new ClaimSubCmd().onExecution(op, new String[]{"land10", "here"});
-        assertEquals(List.of("commands.op_claim.6"), said);
+        assertEquals(List.of("commands.op_claim.done"), said);
 
         // One of two.
         said.clear();
@@ -230,6 +230,6 @@ class CooldownTest extends LandFixture {
         Mockito.when(op.getLocation()).thenAnswer(call -> at(9));
         claimedMeanwhile(10);
         new ClaimSubCmd().onExecution(op, new String[]{"land10", "here", "2"});
-        assertEquals(List.of("commands.claim.3", "commands.op_claim.6"), said);
+        assertEquals(List.of("commands.claim.chunks_already_claimed", "commands.op_claim.done"), said);
     }
 }

@@ -54,21 +54,21 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.flags.0", String.join(", ", getUsages()));
+            Messages.send(player, "commands.flags.missing_arguments", String.join(", ", getUsages()));
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.flags.1");
+            Messages.send(player, "commands.flags.no_selected_land");
             return true;
         }
 
         switch (args[0].toLowerCase()) {
             case "global" -> handleGlobalFlags(player, land, args);
             case "world" -> handleWorldFlags(player, land, args);
-            default -> Messages.send(player, "commands.flags.4");
+            default -> Messages.send(player, "commands.flags.invalid_set_type");
         }
 
         return true;
@@ -106,7 +106,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
     /* Handles the global flags action. */
     private void handleGlobalFlags(Player player, Land land, String[] args) {
         if (!PlayerPermissions.isOperator(player) && !(player.hasPermission("homestead.actions.lands.update.flags.global") && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.SET_GLOBAL_FLAGS))) {
-            Messages.send(player, "commands.flag.2");
+            Messages.send(player, "commands.flags.no_player_flags_permission");
             return;
         }
 
@@ -118,12 +118,12 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         final String flagInput = args[1];
 
         if (!PlayerFlag.hasFlag(flagInput)) {
-            Messages.send(player, "commands.flag.8");
+            Messages.send(player, "commands.flags.invalid_flag");
             return;
         }
 
         if (!Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagInput)) {
-            Messages.send(player, "commands.flag.9");
+            Messages.send(player, "commands.flags.flag_disabled");
             return;
         }
 
@@ -134,13 +134,13 @@ public final class FlagsSubCmd extends SubCommandBuilder {
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE, flagInput, land.getName(), Formatter.getFlagState(newState));
 
-        Messages.send(player, "commands.flags.11", flagInput, Formatter.getFlagState(newState), land.getName());
+        Messages.send(player, "commands.flags.global_flag_updated", flagInput, Formatter.getFlagState(newState), land.getName());
     }
 
     /* Handles the world flags action. */
     private void handleWorldFlags(Player player, Land land, String[] args) {
         if (!PlayerPermissions.isOperator(player) && !(player.hasPermission("homestead.actions.lands.update.flags.world") && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.SET_WORLD_FLAGS))) {
-            Messages.send(player, "commands.flag.3");
+            Messages.send(player, "commands.flags.no_world_flags_permission");
             return;
         }
 
@@ -152,12 +152,12 @@ public final class FlagsSubCmd extends SubCommandBuilder {
         final String flagInput = args[1];
 
         if (!WorldFlag.hasFlag(flagInput)) {
-            Messages.send(player, "commands.flag.8");
+            Messages.send(player, "commands.flags.invalid_flag");
             return;
         }
 
         if (!Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagInput)) {
-            Messages.send(player, "commands.flag.9");
+            Messages.send(player, "commands.flags.flag_disabled");
             return;
         }
 
@@ -174,7 +174,7 @@ public final class FlagsSubCmd extends SubCommandBuilder {
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE, flagInput, land.getName(), Formatter.getFlagState(newState));
 
-        Messages.send(player, "commands.flags.12", flagInput, Formatter.getFlagState(newState), land.getName());
+        Messages.send(player, "commands.flags.world_flag_updated", flagInput, Formatter.getFlagState(newState), land.getName());
     }
 
     /* Toggles the flag. */

@@ -36,14 +36,14 @@ public final class RewardsSubCmd extends SubCommandBuilder {
         }
 
         if (!Resources.<LandsFile>get(ResourceType.Lands).isRewardsEnabled()) {
-            Messages.send(player, "commands.rewards.0");
+            Messages.send(player, "commands.rewards.feature_disabled");
             return true;
         }
 
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.rewards.1");
+            Messages.send(player, "commands.rewards.no_selected_land");
             return true;
         }
 

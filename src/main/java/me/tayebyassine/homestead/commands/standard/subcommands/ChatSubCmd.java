@@ -42,7 +42,7 @@ public final class ChatSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.chat.0");
+            Messages.send(player, "commands.chat.no_selected_land");
             return true;
         }
 
@@ -50,11 +50,11 @@ public final class ChatSubCmd extends SubCommandBuilder {
             if (PrivateChatSession.has(player)) {
                 PrivateChatSession.remove(player);
 
-                Messages.send(player, "commands.chat.2");
+                Messages.send(player, "commands.chat.chat_toggled_off");
             } else {
                 PrivateChatSession.set(player);
 
-                Messages.send(player, "commands.chat.1");
+                Messages.send(player, "commands.chat.chat_toggled_on");
             }
 
             return true;
@@ -63,7 +63,7 @@ public final class ChatSubCmd extends SubCommandBuilder {
         final String message = String.join(" ", Arrays.asList(args));
 
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            Messages.send(player, "commands.chat.3");
+            Messages.send(player, "commands.chat.minimessage_forbidden");
             return true;
         }
 

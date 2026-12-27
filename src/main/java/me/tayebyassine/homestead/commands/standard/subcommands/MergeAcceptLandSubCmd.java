@@ -39,17 +39,17 @@ public final class MergeAcceptLandSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.mergeaccept.0");
+            Messages.send(player, "commands.mergeaccept.no_selected_land");
             return true;
         }
 
         if (!MergeLandRequest.isToHaveRequest(land)) {
-            Messages.send(player, "commands.mergeaccept.1");
+            Messages.send(player, "commands.mergeaccept.no_merge_request");
             return true;
         }
 
         if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-            Messages.send(player, "commands.mergeaccept.2");
+            Messages.send(player, "commands.mergeaccept.only_owner");
             return true;
         }
 
@@ -58,13 +58,13 @@ public final class MergeAcceptLandSubCmd extends SubCommandBuilder {
         final UUID ownerId = from == null ? null : from.getOwnerId();
 
         if (from == null || !MergeLandRequest.isOwnerUnchanged(from)) {
-            Messages.send(player, "commands.mergeaccept.3");
+            Messages.send(player, "commands.mergeaccept.requesting_land_not_found");
             return true;
         }
 
         final String refused = LandManager.tryToMerge(from, land, ownerId);
 
-        Messages.send(player, refused == null ? "commands.mergeaccept.4" : refused);
+        Messages.send(player, refused == null ? "commands.mergeaccept.lands_merged" : refused);
 
         return true;
     }

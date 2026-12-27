@@ -45,12 +45,12 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.setdisplayname.0");
+            Messages.send(player, "commands.setdisplayname.no_selected_land");
             return true;
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.setdisplayname.1");
+            Messages.send(player, "commands.setdisplayname.display_name_required");
             return true;
         }
 
@@ -66,19 +66,19 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
         }
 
         if (!LandManager.isValidLandDisplayName(landDisplayName)) {
-            Messages.send(player, "commands.setdisplayname.3");
+            Messages.send(player, "commands.setdisplayname.invalid_display_name");
             return true;
         }
 
         final String oldDisplayName = land.getDisplayName();
 
         if (oldDisplayName != null && oldDisplayName.equals(landDisplayName)) {
-            Messages.send(player, "commands.setdisplayname.4");
+            Messages.send(player, "commands.setdisplayname.no_changes");
             return true;
         }
 
         if (ColorTranslator.containsMiniMessageTag(landDisplayName)) {
-            Messages.send(player, "commands.setdisplayname.5");
+            Messages.send(player, "commands.setdisplayname.minimessage_forbidden");
             return true;
         }
 
@@ -88,7 +88,7 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_DISPLAYNAME, landDisplayName);
 
-        Messages.send(player, "commands.setdisplayname.6",
+        Messages.send(player, "commands.setdisplayname.display_name_updated",
                 oldDisplayName == null ? Formatter.getNone() : oldDisplayName, landDisplayName);
 
         Homestead.callEvent(new LandDisplaynameUpdateEvent(land, oldDisplayName, landDisplayName));

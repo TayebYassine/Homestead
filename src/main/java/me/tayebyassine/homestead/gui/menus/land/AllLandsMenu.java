@@ -108,7 +108,7 @@ public final class AllLandsMenu {
         }
 
         if (land.getLocation() == null) {
-            Messages.send(clicker, "commands.visit.6");
+            Messages.send(clicker, "commands.visit.location_not_set");
             return;
         }
 

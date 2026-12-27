@@ -121,7 +121,7 @@ public final class SubsetAreaMemberFlags {
         }
 
         if (changed == 0) {
-            Messages.send(player, "commands.flags.13");
+            Messages.send(player, "commands.flags.no_changes");
             return;
         }
 
@@ -143,7 +143,7 @@ public final class SubsetAreaMemberFlags {
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
-            Messages.send(player, "commands.flags.9");
+            Messages.send(player, "commands.flags.flag_disabled");
             return;
         }
 

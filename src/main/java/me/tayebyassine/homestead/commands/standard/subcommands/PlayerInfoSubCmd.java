@@ -44,7 +44,7 @@ public final class PlayerInfoSubCmd extends SubCommandBuilder {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(playerName);
 
         if (target == null) {
-            Messages.send(player, "commands.player.0", playerName);
+            Messages.send(player, "commands.player.player_not_found", playerName);
             return true;
         }
 

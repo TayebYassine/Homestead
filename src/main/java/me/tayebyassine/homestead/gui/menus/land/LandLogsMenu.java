@@ -58,7 +58,7 @@ public final class LandLogsMenu {
             }
 
             if (LogManager.getLogs(land).isEmpty()) {
-                Messages.send(player, "commands.logs.1");
+                Messages.send(player, "commands.logs.no_logs_to_purge");
                 return;
             }
 
@@ -86,7 +86,7 @@ public final class LandLogsMenu {
             }
 
             if (LogManager.getLogs(land).isEmpty()) {
-                Messages.send(player, "commands.logs.1");
+                Messages.send(player, "commands.logs.no_logs_to_purge");
                 return;
             }
 

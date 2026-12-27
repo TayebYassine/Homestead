@@ -853,7 +853,7 @@ class StorageTest {
             messages.clearInvocations();
             Mockito.doReturn(viewer.top).when(server).createInventory(Mockito.isNull(), Mockito.anyInt(), Mockito.<String>any());
             LandStorage.openStorage(land, viewer.player);
-            messages.verify(() -> Messages.send(viewer.player, "commands.storage.3"), Mockito.times(readable ? 0 : 1));
+            messages.verify(() -> Messages.send(viewer.player, "commands.storage.storage_read_error"), Mockito.times(readable ? 0 : 1));
             if (text.equals(good)) assertEquals(Map.of(0, item(1, 5), 1, item(2, 6)), storage.getAllItems());
             if (text.contains(data(new byte[]{66, 1}).substring(20))) assertEquals(2, storage.getAllItems().size());
 

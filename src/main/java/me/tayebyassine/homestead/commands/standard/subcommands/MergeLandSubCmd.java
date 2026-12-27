@@ -40,34 +40,34 @@ public final class MergeLandSubCmd extends SubCommandBuilder {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
-            Messages.send(player, "commands.merge.0");
+            Messages.send(player, "commands.merge.no_selected_land");
             return true;
         }
 
         if (args.length < 1) {
-            Messages.send(player, "commands.merge.1");
+            Messages.send(player, "commands.merge.land_name_required");
             return true;
         }
 
         final Land targetLand = LandManager.findLand(args[0]);
 
         if (targetLand == null) {
-            Messages.send(player, "commands.merge.2", args[0]);
+            Messages.send(player, "commands.merge.land_not_found", args[0]);
             return true;
         }
 
         if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-            Messages.send(player, "commands.merge.3");
+            Messages.send(player, "commands.merge.only_owner");
             return true;
         }
 
         if (land.getUniqueId() == targetLand.getUniqueId()) {
-            Messages.send(player, "commands.merge.4");
+            Messages.send(player, "commands.merge.cannot_merge_self");
             return true;
         }
 
         if (WarManager.isLandInWar(land) || WarManager.isLandInWar(targetLand)) {
-            Messages.send(player, "commands.mergeaccept.6");
+            Messages.send(player, "commands.mergeaccept.land_in_war");
             return true;
         }
 
@@ -77,19 +77,19 @@ public final class MergeLandSubCmd extends SubCommandBuilder {
                 : null;
 
         if (targetOwner == null) {
-            Messages.send(player, "commands.merge.5");
+            Messages.send(player, "commands.merge.target_owner_offline");
             return true;
         }
 
         if (MergeLandRequest.isFromHaveRequest(land) || MergeLandRequest.isToHaveRequest(targetLand)) {
-            Messages.send(player, "commands.merge.6");
+            Messages.send(player, "commands.merge.merge_request_exists");
             return true;
         }
 
         MergeLandRequest.newMergeRequest(land, targetLand);
 
-        Messages.send(player, "commands.merge.7");
-        Messages.send(targetOwner, "commands.merge.8", player.getName(), land.getName());
+        Messages.send(player, "commands.merge.merge_request_sent");
+        Messages.send(targetOwner, "commands.merge.merge_request_received", player.getName(), land.getName());
 
         return true;
     }
