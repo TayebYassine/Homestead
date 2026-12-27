@@ -32,7 +32,7 @@ public final class ItemUtility {
     @Nullable
     private static List<String> buildLore(List<String> lore) {
         if (lore == null) return null;
-        List<String> result = new ArrayList<>();
+        final List<String> result = new ArrayList<>();
         for (String entry : lore) {
             for (String line : entry.split("\\n")) {
                 if (!line.contains("&")) line = "&f" + line;
@@ -44,10 +44,10 @@ public final class ItemUtility {
 
     /* Applies the item meta. */
     private static void applyMeta(ItemStack item, String displayName, List<String> lore) {
-        ItemMeta meta = item.getItemMeta();
+        final ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
         meta.setDisplayName(ColorTranslator.translate(displayName));
-        List<String> built = buildLore(lore);
+        final List<String> built = buildLore(lore);
         if (built != null) meta.setLore(built);
         item.setItemMeta(meta);
     }
@@ -56,7 +56,7 @@ public final class ItemUtility {
     @Nullable
     private static List<String> applyPlaceholders(List<String> lore, Placeholder placeholder) {
         if (lore == null) return null;
-        List<String> copy = new ArrayList<>(lore);
+        final List<String> copy = new ArrayList<>(lore);
         copy.replaceAll(line -> Formatter.applyPlaceholders(line, placeholder));
         return copy;
     }
@@ -90,14 +90,14 @@ public final class ItemUtility {
     /* Returns the item. */
     public static ItemStack getItem(String displayName, List<String> lore, Material material) {
         if (material == null) material = Material.BARRIER;
-        ItemStack item = new ItemStack(material);
+        final ItemStack item = new ItemStack(material);
         applyMeta(item, displayName, lore);
         return item;
     }
 
     /* Returns the item. */
     public static ItemStack getItem(String displayName, List<String> lore, CustomStack stack) {
-        ItemStack item = stack.getItemStack().clone();
+        final ItemStack item = stack.getItemStack().clone();
         applyMeta(item, displayName, lore);
         return item;
     }
@@ -114,8 +114,8 @@ public final class ItemUtility {
 
     /* Returns the player head. */
     public static ItemStack getPlayerHead(OfflinePlayer player) {
-        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-        SkullMeta meta = (SkullMeta) head.getItemMeta();
+        final ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        final SkullMeta meta = (SkullMeta) head.getItemMeta();
         if (meta != null) {
             meta.setOwningPlayer(player);
             meta.setDisplayName(player.getName() + "'s Head");
@@ -126,7 +126,7 @@ public final class ItemUtility {
 
     /* Returns the player head. */
     public static ItemStack getPlayerHead(String displayName, List<String> lore, String texture) {
-        ItemStack item;
+        final ItemStack item;
 
         if (Homestead.isPaper() || Homestead.isFolia()) {
             item = getCustomHeadTexture(texture);
@@ -153,7 +153,7 @@ public final class ItemUtility {
 
     /* Returns the player head. */
     public static ItemStack getPlayerHead(String displayName, List<String> lore, UUID playerId) {
-        ItemStack item = getPlayerHeadById(playerId);
+        final ItemStack item = getPlayerHeadById(playerId);
         if (item.getType() != Material.PLAYER_HEAD) {
             throw new IllegalStateException("Failed to create a valid Player Head!");
         }
@@ -173,8 +173,8 @@ public final class ItemUtility {
 
     /* Returns the custom head texture. */
     private static ItemStack getCustomHeadTexture(String texture) {
-        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-        SkullMeta meta = (SkullMeta) head.getItemMeta();
+        final ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        final SkullMeta meta = (SkullMeta) head.getItemMeta();
         if (meta != null) {
             meta.setPlayerProfile(getProfile("https://textures.minecraft.net/texture/" + texture));
             head.setItemMeta(meta);
@@ -184,8 +184,8 @@ public final class ItemUtility {
 
     /* Returns the custom head texture legacy. */
     private static ItemStack getCustomHeadTextureLegacy(String texture) {
-        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-        SkullMeta meta = (SkullMeta) head.getItemMeta();
+        final ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        final SkullMeta meta = (SkullMeta) head.getItemMeta();
         if (meta != null) {
             meta.setOwnerProfile(getProfileLegacy("https://textures.minecraft.net/texture/" + texture));
             head.setItemMeta(meta);
@@ -195,10 +195,10 @@ public final class ItemUtility {
 
     /* Creates a player profile with the texture URL. */
     private static com.destroystokyo.paper.profile.PlayerProfile getProfile(String url) {
-        com.destroystokyo.paper.profile.PlayerProfile profile =
+        final com.destroystokyo.paper.profile.PlayerProfile profile =
                 Bukkit.createProfile(UUID.randomUUID());
 
-        PlayerTextures textures = profile.getTextures();
+        final PlayerTextures textures = profile.getTextures();
         try {
             textures.setSkin(URI.create(url).toURL(), PlayerTextures.SkinModel.CLASSIC);
         } catch (MalformedURLException e) {
@@ -210,8 +210,8 @@ public final class ItemUtility {
 
     /* Creates a legacy player profile with the texture URL. */
     private static PlayerProfile getProfileLegacy(String url) {
-        PlayerProfile profile = Bukkit.createPlayerProfile(UUID.randomUUID());
-        PlayerTextures textures = profile.getTextures();
+        final PlayerProfile profile = Bukkit.createPlayerProfile(UUID.randomUUID());
+        final PlayerTextures textures = profile.getTextures();
         try {
             textures.setSkin(URI.create(url).toURL());
         } catch (IllegalArgumentException | MalformedURLException e) {
@@ -223,9 +223,9 @@ public final class ItemUtility {
 
     /* Returns the player head by ID. */
     private static ItemStack getPlayerHeadById(UUID playerId) {
-        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-        SkullMeta meta = (SkullMeta) head.getItemMeta();
-        OfflinePlayer player = Homestead.getInstance().getOfflinePlayerSync(playerId);
+        final ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        final SkullMeta meta = (SkullMeta) head.getItemMeta();
+        final OfflinePlayer player = Homestead.getInstance().getOfflinePlayerSync(playerId);
         if (player != null && meta != null) {
             meta.setOwningPlayer(player);
             head.setItemMeta(meta);

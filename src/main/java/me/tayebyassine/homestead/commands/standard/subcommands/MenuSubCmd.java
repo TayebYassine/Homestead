@@ -28,12 +28,12 @@ public final class MenuSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             new AllLandsMenu(player);
@@ -44,6 +44,3 @@ public final class MenuSubCmd extends SubCommandBuilder {
         return true;
     }
 }
-
-
-

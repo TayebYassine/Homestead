@@ -82,16 +82,16 @@ public final class ImportSubCmd extends SubCommandBuilder {
             return;
         }
 
-        Collection<Claim> claims = GriefPrevention.instance.dataStore.getClaims();
+        final Collection<Claim> claims = GriefPrevention.instance.dataStore.getClaims();
 
         for (Claim claim : claims) {
-            OfflinePlayer owner = Homestead.getInstance().getOfflinePlayerSync(claim.getOwnerID());
+            final OfflinePlayer owner = Homestead.getInstance().getOfflinePlayerSync(claim.getOwnerID());
 
             if (owner == null) {
                 continue;
             }
 
-            me.tayebyassine.homestead.database.models.Land land = LandManager.createLand(owner.getName(), owner);
+            final me.tayebyassine.homestead.database.models.Land land = LandManager.createLand(owner.getName(), owner);
 
             for (Chunk chunk : claim.getChunks()) {
                 if (!ChunkManager.isChunkClaimed(chunk)) {
@@ -104,7 +104,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
                     continue;
                 }
 
-                ClaimPermission permission = claim.getPermission(player.getUniqueId().toString());
+                final ClaimPermission permission = claim.getPermission(player.getUniqueId().toString());
 
                 if (!MemberManager.isMemberOfLand(land, player) && permission != null) {
                     addMemberWithLandFlags(player, land);
@@ -125,13 +125,13 @@ public final class ImportSubCmd extends SubCommandBuilder {
             return;
         }
 
-        ILandLord landlord = (ILandLord) Bukkit.getPluginManager().getPlugin("Landlord");
-        Set<IOwnedLand> chunks = landlord.getWGManager().getRegions();
+        final ILandLord landlord = (ILandLord) Bukkit.getPluginManager().getPlugin("Landlord");
+        final Set<IOwnedLand> chunks = landlord.getWGManager().getRegions();
 
         for (IOwnedLand chunk : chunks) {
-            OfflinePlayer owner = Bukkit.getOfflinePlayer(chunk.getOwner());
+            final OfflinePlayer owner = Bukkit.getOfflinePlayer(chunk.getOwner());
 
-            me.tayebyassine.homestead.database.models.Land land = LandManager.getLandsOwnedByPlayer(owner).isEmpty()
+            final me.tayebyassine.homestead.database.models.Land land = LandManager.getLandsOwnedByPlayer(owner).isEmpty()
                     ? LandManager.createLand(owner.getName(), owner)
                     : LandManager.getLandsOwnedByPlayer(owner).getFirst();
 
@@ -140,7 +140,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
             }
 
             for (UUID friendUuid : chunk.getFriends()) {
-                OfflinePlayer friend = Homestead.getInstance().getOfflinePlayerSync(friendUuid);
+                final OfflinePlayer friend = Homestead.getInstance().getOfflinePlayerSync(friendUuid);
 
                 if (friend == null || PlayerIdentity.equals(friend, owner)) {
                     continue;
@@ -167,24 +167,24 @@ public final class ImportSubCmd extends SubCommandBuilder {
             return;
         }
 
-        ClaimChunk claimChunk = ClaimChunk.getInstance();
+        final ClaimChunk claimChunk = ClaimChunk.getInstance();
 
         for (OfflinePlayer offlinePlayer : Homestead.getInstance().getOfflinePlayersSync()) {
             if (offlinePlayer.getName() == null) {
                 continue;
             }
 
-            ChunkPos[] chunkPositions = claimChunk.getChunkHandler()
+            final ChunkPos[] chunkPositions = claimChunk.getChunkHandler()
                     .getClaimedChunks(offlinePlayer.getUniqueId());
 
             if (chunkPositions.length == 0) {
                 continue;
             }
 
-            me.tayebyassine.homestead.database.models.Land land = LandManager.createLand(offlinePlayer.getName(), offlinePlayer);
+            final me.tayebyassine.homestead.database.models.Land land = LandManager.createLand(offlinePlayer.getName(), offlinePlayer);
 
             for (ChunkPos chunkPos : chunkPositions) {
-                Chunk chunk = ChunkManager.getFromLocation(Bukkit.getWorld(chunkPos.world()),
+                final Chunk chunk = ChunkManager.getFromLocation(Bukkit.getWorld(chunkPos.world()),
                         chunkPos.x(), chunkPos.z());
 
                 if (!ChunkManager.isChunkClaimed(chunk)) {
@@ -206,20 +206,20 @@ public final class ImportSubCmd extends SubCommandBuilder {
             return;
         }
 
-        LandsIntegration landsApi = new LandsIntegration(Homestead.getInstance());
+        final LandsIntegration landsApi = new LandsIntegration(Homestead.getInstance());
 
         for (Land land : landsApi.getLands()) {
-            OfflinePlayer owner = Homestead.getInstance().getOfflinePlayerSync(land.getOwnerUID());
+            final OfflinePlayer owner = Homestead.getInstance().getOfflinePlayerSync(land.getOwnerUID());
 
             if (owner == null) {
                 continue;
             }
 
-            me.tayebyassine.homestead.database.models.Land importedLand = LandManager.createLand(owner.getName(), owner);
+            final me.tayebyassine.homestead.database.models.Land importedLand = LandManager.createLand(owner.getName(), owner);
 
             for (World world : Bukkit.getWorlds()) {
                 for (ChunkCoordinate chunkCoord : Objects.requireNonNull(land.getChunks(world))) {
-                    Chunk chunk = ChunkManager.getFromLocation(world, chunkCoord.getX(), chunkCoord.getZ());
+                    final Chunk chunk = ChunkManager.getFromLocation(world, chunkCoord.getX(), chunkCoord.getZ());
 
                     if (!ChunkManager.isChunkClaimed(chunk)) {
                         tryClaimChunk(importedLand.getUniqueId(), chunk);
@@ -228,7 +228,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
             }
 
             for (UUID trustedUuid : land.getTrustedPlayers()) {
-                OfflinePlayer trusted = Homestead.getInstance().getOfflinePlayerSync(trustedUuid);
+                final OfflinePlayer trusted = Homestead.getInstance().getOfflinePlayerSync(trustedUuid);
 
                 if (trusted == null || PlayerIdentity.equals(trusted, owner)) {
                     continue;
@@ -253,22 +253,22 @@ public final class ImportSubCmd extends SubCommandBuilder {
             return;
         }
 
-        BukkitHuskClaimsAPI api = BukkitHuskClaimsAPI.getInstance();
+        final BukkitHuskClaimsAPI api = BukkitHuskClaimsAPI.getInstance();
 
         for (OfflinePlayer offlinePlayer : Homestead.getInstance().getOfflinePlayersSync()) {
             if (offlinePlayer.getName() == null) {
                 continue;
             }
 
-            me.tayebyassine.homestead.database.models.Land land = LandManager.createLand(offlinePlayer.getName(), offlinePlayer);
+            final me.tayebyassine.homestead.database.models.Land land = LandManager.createLand(offlinePlayer.getName(), offlinePlayer);
 
             for (World world : Bukkit.getWorlds()) {
-                net.william278.huskclaims.position.World huskWorld = api.getWorld(world.getName());
-                Optional<ClaimWorld> claimWorld = api.getClaimWorld(huskWorld);
+                final net.william278.huskclaims.position.World huskWorld = api.getWorld(world.getName());
+                final Optional<ClaimWorld> claimWorld = api.getClaimWorld(huskWorld);
 
                 claimWorld.ifPresent(worldClaims -> worldClaims.getClaims().forEach(claim -> {
                     claim.getRegion().getChunks().forEach(chunkPos -> {
-                        Chunk chunk = ChunkManager.getFromLocation(world, chunkPos[0], chunkPos[1]);
+                        final Chunk chunk = ChunkManager.getFromLocation(world, chunkPos[0], chunkPos[1]);
 
                         if (!ChunkManager.isChunkClaimed(chunk)) {
                             tryClaimChunk(land.getUniqueId(), chunk);
@@ -295,7 +295,7 @@ public final class ImportSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(List.of("GriefPrevention", "LandLord", "ClaimChunk", "Lands", "HuskClaims"));

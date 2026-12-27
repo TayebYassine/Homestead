@@ -77,7 +77,7 @@ public final class ClaimedChunksMenu {
             return;
         }
 
-        Chunk chunk = chunks.get(context.index());
+        final Chunk chunk = chunks.get(context.index());
 
         if (!isStillClaimed(land, chunk)) {
             chunks = ChunkManager.getChunksOfLand(land);
@@ -133,9 +133,9 @@ public final class ClaimedChunksMenu {
             return;
         }
 
-        int totalForcedLoadedChunks = ChunkManager.getChunksOfLand(land).stream()
+        final int totalForcedLoadedChunks = ChunkManager.getChunksOfLand(land).stream()
                 .filter(Chunk::isForceLoaded).toList().size();
-        int maxForceLoadedChunks = Limits.getLandLimit(land, Limits.LimitType.MAX_FORCE_LOADED_CHUNKS);
+        final int maxForceLoadedChunks = Limits.getLandLimit(land, Limits.LimitType.MAX_FORCE_LOADED_CHUNKS);
 
         if (totalForcedLoadedChunks >= maxForceLoadedChunks && !chunk.isForceLoaded()) {
             Messages.send(player, "commands.claimlist.1");
@@ -144,13 +144,13 @@ public final class ClaimedChunksMenu {
         }
 
         Homestead.getInstance().runLocationTask(chunk.toBukkitDisplayLocation(), () -> {
-            org.bukkit.Chunk bukkitChunk = chunk.toBukkit();
+            final org.bukkit.Chunk bukkitChunk = chunk.toBukkit();
             if (bukkitChunk == null || !isStillClaimed(land, chunk)) return;
 
             // Changes may have been refused since the click.
             if (Database.refusesChanges(player)) return;
 
-            boolean newState = !chunk.isForceLoaded();
+            final boolean newState = !chunk.isForceLoaded();
             chunk.setForceLoaded(newState);
 
             if (newState) {
@@ -186,7 +186,7 @@ public final class ClaimedChunksMenu {
         }
 
         Homestead.getInstance().runLocationTask(chunk.toBukkitDisplayLocation(), () -> {
-            org.bukkit.Chunk bukkitChunk = chunk.toBukkit();
+            final org.bukkit.Chunk bukkitChunk = chunk.toBukkit();
             if (bukkitChunk == null) return;
 
             if (Database.refusesChanges(player)) return;
@@ -202,14 +202,14 @@ public final class ClaimedChunksMenu {
 
             Cooldown.startCooldown(player, Cooldown.Type.LAND_UNCLAIM);
 
-            ChunkUnclaimEvent unclaimEvent = new ChunkUnclaimEvent(land, bukkitChunk);
+            final ChunkUnclaimEvent unclaimEvent = new ChunkUnclaimEvent(land, bukkitChunk);
             Homestead.callEvent(unclaimEvent);
             if (unclaimEvent.isCancelled()) return;
 
             try {
                 ChunkManager.unclaimChunk(land.getUniqueId(), bukkitChunk);
 
-                double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
+                final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
                 if (chunkPrice > 0) OwedMoney.pay(land.getOwnerId(), chunkPrice);
             } catch (ChunkException ignored) {
             }
@@ -228,21 +228,21 @@ public final class ClaimedChunksMenu {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Land land) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
 
         for (int i = 0; i < chunks.size(); i++) {
-            Chunk chunk = chunks.get(i);
+            final Chunk chunk = chunks.get(i);
 
-            Placeholder placeholder = new Placeholder()
+            final Placeholder placeholder = new Placeholder()
                     .add("{land}", land.getName())
                     .add("{index}", i + 1)
                     .add("{chunk-claimedat}", Formatter.getDate(chunk.getClaimedAt()))
                     .add("{chunk-location}", Formatter.getLocation(Objects.requireNonNull(chunk.toBukkitDisplayLocation())))
                     .add("{chunk-is-loaded}", Formatter.getBoolean(chunk.isForceLoaded()));
 
-            ButtonData data = MenuButtons.getButtonData(MENU_KEY, 0);
+            final ButtonData data = MenuButtons.getButtonData(MENU_KEY, 0);
 
-            World world = chunk.getWorld();
+            final World world = chunk.getWorld();
 
             if (data.getOriginalType().equals("CUSTOM::GETBYWORLD") && world != null) {
                 data.setOriginalType(switch (world.getEnvironment()) {

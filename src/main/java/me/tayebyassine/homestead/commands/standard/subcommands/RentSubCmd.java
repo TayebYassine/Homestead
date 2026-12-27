@@ -35,12 +35,12 @@ public final class RentSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.rent.0");
@@ -67,8 +67,8 @@ public final class RentSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String subsetAreaName = args[0];
-        SubsetArea subsetArea = SubsetAreaManager.findSubsetArea(land.getUniqueId(), subsetAreaName);
+        final String subsetAreaName = args[0];
+        final SubsetArea subsetArea = SubsetAreaManager.findSubsetArea(land.getUniqueId(), subsetAreaName);
 
         if (subsetArea == null) {
             Messages.send(player, "commands.rent.2", subsetAreaName);
@@ -82,15 +82,16 @@ public final class RentSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            Land land = SelectedLandSession.get(player);
+            final Land land = SelectedLandSession.get(player);
+
             if (land != null) {
                 suggestions.addAll(SubsetAreaManager.getSubsetAreasOfLand(land).stream().map(SubsetArea::getName).toList());
             }

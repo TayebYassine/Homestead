@@ -19,12 +19,12 @@ public final class DelayedTeleportListener implements Listener {
     /* Handles the player move event. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event) {
-        boolean cancelOnMove = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportCancelOnMove();
+        final boolean cancelOnMove = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportCancelOnMove();
         if (!cancelOnMove) {
             return;
         }
 
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
 
         if (!DelayedTeleport.tasks.containsKey(player.getUniqueId())) {
             return;
@@ -34,10 +34,10 @@ public final class DelayedTeleportListener implements Listener {
             return;
         }
 
-        int fromX = event.getFrom().getBlockX();
-        int fromZ = event.getFrom().getBlockZ();
-        int toX = event.getTo().getBlockX();
-        int toZ = event.getTo().getBlockZ();
+        final int fromX = event.getFrom().getBlockX();
+        final int fromZ = event.getFrom().getBlockZ();
+        final int toX = event.getTo().getBlockX();
+        final int toZ = event.getTo().getBlockZ();
 
         if (fromX != toX || fromZ != toZ) {
             DelayedTeleport.cancelTeleport(player.getUniqueId());
@@ -48,7 +48,7 @@ public final class DelayedTeleportListener implements Listener {
     /* Handles the player quit event. */
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
         if (DelayedTeleport.tasks.containsKey(player.getUniqueId())) {
             DelayedTeleport.cancelTeleport(player.getUniqueId());
         }

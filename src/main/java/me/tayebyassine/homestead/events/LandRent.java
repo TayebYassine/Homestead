@@ -32,10 +32,10 @@ public final class LandRent {
                 return;
             }
 
-            SeRent rent = land.getRent();
+            final SeRent rent = land.getRent();
 
             if (rent.hasRenter() && rent.isExpired()) {
-                OfflinePlayer renter = rent.getRenter();
+                final OfflinePlayer renter = rent.getRenter();
 
                 if (!land.endRent()) {
                     continue;
@@ -45,15 +45,15 @@ public final class LandRent {
                     Homestead.callEvent(new RentExpireEvent(land, null, renter, rent));
 
                     if (renter.isOnline()) {
-                        Player player = renter.getPlayer();
+                        final Player player = renter.getPlayer();
                         if (player != null) {
                             Messages.send(player, "common.rent_end", land.getName());
                         }
                     }
 
-                    OfflinePlayer owner = land.getOwner();
+                    final OfflinePlayer owner = land.getOwner();
                     if (owner != null && owner.isOnline()) {
-                        Player ownerPlayer = owner.getPlayer();
+                        final Player ownerPlayer = owner.getPlayer();
                         if (ownerPlayer != null) {
                             Messages.send(ownerPlayer, "common.rent_end", land.getName());
                         }
@@ -67,11 +67,11 @@ public final class LandRent {
                 return;
             }
 
-            SeRent rent = subsetArea.getRent();
-            Land land = subsetArea.getLand();
+            final SeRent rent = subsetArea.getRent();
+            final Land land = subsetArea.getLand();
 
             if (land != null && rent.hasRenter() && rent.isExpired()) {
-                OfflinePlayer renter = rent.getRenter();
+                final OfflinePlayer renter = rent.getRenter();
 
                 if (!subsetArea.endRent()) {
                     continue;
@@ -81,15 +81,15 @@ public final class LandRent {
                     Homestead.callEvent(new RentExpireEvent(land, subsetArea, renter, rent));
 
                     if (renter.isOnline()) {
-                        Player player = renter.getPlayer();
+                        final Player player = renter.getPlayer();
                         if (player != null) {
                             Messages.send(player, "common.rent_subsetarea_end", subsetArea.getName(), subsetArea.getLandName());
                         }
                     }
 
-                    OfflinePlayer owner = subsetArea.getLand().getOwner();
+                    final OfflinePlayer owner = subsetArea.getLand().getOwner();
                     if (owner != null && owner.isOnline()) {
-                        Player ownerPlayer = owner.getPlayer();
+                        final Player ownerPlayer = owner.getPlayer();
                         if (ownerPlayer != null) {
                             Messages.send(ownerPlayer, "common.rent_subsetarea_end", subsetArea.getName(), subsetArea.getLandName());
                         }

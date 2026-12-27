@@ -35,7 +35,7 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -45,7 +45,7 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.unban.1");
@@ -56,9 +56,9 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String targetName = args[0];
+        final String targetName = args[0];
 
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
 
         if (target == null) {
             Messages.send(player, "commands.unban.2", targetName);
@@ -70,7 +70,7 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        UnbanPlayerEvent unbanEvent = new UnbanPlayerEvent(land, target);
+        final UnbanPlayerEvent unbanEvent = new UnbanPlayerEvent(land, target);
         Homestead.callEvent(unbanEvent);
         if (unbanEvent.isCancelled()) return true;
 
@@ -86,15 +86,15 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            Land land = SelectedLandSession.get(player);
+            final Land land = SelectedLandSession.get(player);
 
             if (land != null) {
                 for (Ban ban : BanManager.getBansOfLand(land)) {
@@ -106,7 +106,3 @@ public final class UnbanPlayerSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-
-

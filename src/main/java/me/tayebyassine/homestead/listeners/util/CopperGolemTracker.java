@@ -22,10 +22,10 @@ public final class CopperGolemTracker {
 
     /* Records the spawn land. */
     public static void recordSpawnLand(CopperGolem golem) {
-        Chunk spawnChunk = golem.getLocation().getChunk();
+        final Chunk spawnChunk = golem.getLocation().getChunk();
 
         if (ChunkManager.isChunkClaimed(spawnChunk)) {
-            Land land = ChunkManager.getLandOwnsTheChunk(spawnChunk);
+            final Land land = ChunkManager.getLandOwnsTheChunk(spawnChunk);
             if (land != null) {
                 GOLEM_SPAWN_LAND.put(golem.getUniqueId(), land.getUniqueId());
             } else {
@@ -43,7 +43,7 @@ public final class CopperGolemTracker {
             recordSpawnLand(golem);
         }
 
-        Long landId = GOLEM_SPAWN_LAND.get(golem.getUniqueId());
+        final Long landId = GOLEM_SPAWN_LAND.get(golem.getUniqueId());
 
         return landId == null || landId.equals(NO_LAND) ? null : landId;
     }

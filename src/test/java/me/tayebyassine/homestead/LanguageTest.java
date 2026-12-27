@@ -25,14 +25,14 @@ class LanguageTest {
     }
 
     private static Set<String> asked() throws Exception {
-        Set<String> keys = new TreeSet<>();
-        Pattern key = Pattern.compile("\"((?:commands|common|signs|input|formatters|logs|flags-info|command-descriptions)(?:\\.[\\w-]+)+)\"(?!\\s*\\+)");
-        Pattern chat = Pattern.compile("sendMessage\\(player, \"(chat\\.\\d+)\"\\)");
-        Pattern prompt = Pattern.compile("[pP]rompt\\w*\\((\\d+)");
+        final Set<String> keys = new TreeSet<>();
+        final Pattern key = Pattern.compile("\"((?:commands|common|signs|input|formatters|logs|flags-info|command-descriptions)(?:\\.[\\w-]+)+)\"(?!\\s*\\+)");
+        final Pattern chat = Pattern.compile("sendMessage\\(player, \"(chat\\.\\d+)\"\\)");
+        final Pattern prompt = Pattern.compile("[pP]rompt\\w*\\((\\d+)");
         int prompts = 0;
         try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
             for (Path file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
-                String source = Files.readString(file);
+                final String source = Files.readString(file);
                 key.matcher(source).results().map(match -> match.group(1)).forEach(keys::add);
                 chat.matcher(source).results().map(match -> "commands." + match.group(1)).forEach(keys::add);
                 for (MatchResult match : prompt.matcher(source).results().toList()) {
@@ -52,18 +52,18 @@ class LanguageTest {
 
     @Test
     void everySentenceTheCodeAsksForExists() throws Exception {
-        Set<String> keys = asked();
+        final Set<String> keys = asked();
         assertTrue(keys.size() > 440, "keys: " + keys.size());
         assertTrue(keys.contains("commands.unclaim.7"));
         for (String name : new String[]{"en-US", "es-ES", "hu-HU"}) {
-            YamlConfiguration language = language(name);
+            final YamlConfiguration language = language(name);
             assertEquals(List.of(), keys.stream().filter(key -> !language.isSet(key)).toList(), name);
         }
     }
 
     @Test
     void theLanguagesHoldTheSameSentences() {
-        Set<String> english = language("en-US").getKeys(true);
+        final Set<String> english = language("en-US").getKeys(true);
         for (String name : new String[]{"es-ES", "hu-HU"}) assertEquals(english, language(name).getKeys(true), name);
     }
 }

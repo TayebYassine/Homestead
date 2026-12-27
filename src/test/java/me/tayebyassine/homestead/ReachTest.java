@@ -37,8 +37,8 @@ class ReachTest extends LandFixture {
 
     /** A chest on the last block of a land, seen from the next land in the east. */
     private Block chest(int land, BlockFace facing, Chest.Type type) {
-        Block block = edge(land);
-        Chest data = Mockito.mock(Chest.class);
+        final Block block = edge(land);
+        final Chest data = Mockito.mock(Chest.class);
         Mockito.when(data.getFacing()).thenReturn(facing);
         Mockito.when(data.getType()).thenReturn(type);
         Mockito.when(block.getType()).thenReturn(Material.CHEST);
@@ -47,15 +47,15 @@ class ReachTest extends LandFixture {
     }
 
     private boolean open(Player player, int land, BlockFace facing, Chest.Type type) {
-        PlayerInteractEvent event = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, null,
+        final PlayerInteractEvent event = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, null,
                 chest(land, facing, type), BlockFace.UP, EquipmentSlot.HAND);
         actions.onPlayerInteract(event);
         return event.useInteractedBlock() != Event.Result.DENY;
     }
 
     private boolean place(Player player, int land, BlockFace facing, Chest.Type type) {
-        Block block = chest(land, facing, type);
-        BlockPlaceEvent event = event(BlockPlaceEvent.class);
+        final Block block = chest(land, facing, type);
+        final BlockPlaceEvent event = event(BlockPlaceEvent.class);
         Mockito.when(event.getPlayer()).thenReturn(player);
         Mockito.when(event.getBlock()).thenReturn(block);
         blocks.onBlockPlace(event);
@@ -65,8 +65,8 @@ class ReachTest extends LandFixture {
     /** Both ways to make a chest whose other half is the next block to the east. */
     private void joined(boolean allowed, Player player, int land) {
         for (Object[] way : new Object[][]{{BlockFace.NORTH, LEFT}, {BlockFace.SOUTH, RIGHT}}) {
-            BlockFace facing = (BlockFace) way[0];
-            Chest.Type type = (Chest.Type) way[1];
+            final BlockFace facing = (BlockFace) way[0];
+            final Chest.Type type = (Chest.Type) way[1];
             assertEquals(allowed, open(player, land, facing, type), player.getName() + " opens in " + land);
             assertEquals(allowed, place(player, land, facing, type), player.getName() + " places in " + land);
         }
@@ -97,8 +97,8 @@ class ReachTest extends LandFixture {
         for (Object[] way : new Object[][]{{BlockFace.SOUTH, LEFT}, {BlockFace.NORTH, RIGHT}, {BlockFace.EAST, LEFT},
                 {BlockFace.WEST, LEFT}, {BlockFace.EAST, RIGHT}, {BlockFace.WEST, RIGHT}, {BlockFace.NORTH, SINGLE},
                 {BlockFace.SOUTH, SINGLE}}) {
-            BlockFace facing = (BlockFace) way[0];
-            Chest.Type type = (Chest.Type) way[1];
+            final BlockFace facing = (BlockFace) way[0];
+            final Chest.Type type = (Chest.Type) way[1];
             assertTrue(open(stranger, WEST, facing, type), facing + " " + type);
             assertTrue(place(stranger, WEST, facing, type), facing + " " + type);
             assertTrue(open(owner, SECOND, facing, type), facing + " " + type);
@@ -106,10 +106,10 @@ class ReachTest extends LandFixture {
     }
 
     private boolean change(Class<? extends Entity> type, int land) {
-        Block block = block(land);
+        final Block block = block(land);
         Mockito.when(block.getType()).thenReturn(Material.SAND);
-        Entity entity = entity(type, land);
-        EntityChangeBlockEvent event = event(EntityChangeBlockEvent.class);
+        final Entity entity = entity(type, land);
+        final EntityChangeBlockEvent event = event(EntityChangeBlockEvent.class);
         Mockito.when(event.getEntity()).thenReturn(entity);
         Mockito.when(event.getBlock()).thenReturn(block);
         entities.onEntityChangeBlock(event);
@@ -135,9 +135,9 @@ class ReachTest extends LandFixture {
     }
 
     private boolean portal(Entity through, CreateReason reason, int... lands) {
-        List<BlockState> parts = new ArrayList<>();
+        final List<BlockState> parts = new ArrayList<>();
         for (int land : lands) parts.add(block(land).getState());
-        PortalCreateEvent event = event(PortalCreateEvent.class);
+        final PortalCreateEvent event = event(PortalCreateEvent.class);
         Mockito.when(event.getEntity()).thenReturn(through);
         Mockito.when(event.getReason()).thenReturn(reason);
         Mockito.when(event.getBlocks()).thenReturn(parts);
@@ -147,8 +147,8 @@ class ReachTest extends LandFixture {
 
     @Test
     void portalsTheGameBuildsOnTheOtherSide() {
-        Entity item = entity(Item.class, FREE);
-        CreateReason pair = CreateReason.NETHER_PAIR;
+        final Entity item = entity(Item.class, FREE);
+        final CreateReason pair = CreateReason.NETHER_PAIR;
 
         for (Player player : List.of(owner, friend, op)) assertTrue(portal(player, pair, FREE, OWN));
         for (Player player : List.of(visitor, stranger)) {

@@ -28,8 +28,8 @@ public final class EntityPushListener extends ProtectionHandler implements Liste
     /* Handles the entity pushed event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityPushed(EntityPushedByEntityAttackEvent event) {
-        Entity pusher = event.getPushedBy();
-        Player player = pusher instanceof Player direct ? direct
+        final Entity pusher = event.getPushedBy();
+        final Player player = pusher instanceof Player direct ? direct
                 : pusher instanceof TNTPrimed tnt && tnt.getSource() instanceof Player owner ? owner : shooter(pusher);
 
         if (player != null && player != event.getEntity() && !mayHurt(player, event.getEntity())) {

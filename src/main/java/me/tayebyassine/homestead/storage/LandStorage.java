@@ -45,7 +45,7 @@ public final class LandStorage {
      * @return Current storage size (slot count) for the given land.
      */
     public static int getStorageSize(Land land) {
-        SharedStorage storage = StorageManager.getExistingStorage(land.getUniqueId());
+        final SharedStorage storage = StorageManager.getExistingStorage(land.getUniqueId());
         return storage != null ? storage.getSize() : 0;
     }
 
@@ -77,8 +77,8 @@ public final class LandStorage {
      * @return Whether the storage was upgraded.
      */
     public static boolean upgradeStorage(Land land, int newSize) {
-        long landId = land.getUniqueId();
-        SharedStorage existing = StorageManager.getExistingStorage(landId);
+        final long landId = land.getUniqueId();
+        final SharedStorage existing = StorageManager.getExistingStorage(landId);
 
         if (existing == null) {
             StorageManager.createStorage(landId, newSize);
@@ -86,7 +86,7 @@ public final class LandStorage {
         }
         if (newSize <= existing.getSize()) return false;
 
-        SharedStorage newStorage = new SharedStorage(landId, newSize);
+        final SharedStorage newStorage = new SharedStorage(landId, newSize);
         existing.close().forEach(newStorage::setItem);
 
         StorageManager.replaceStorage(landId, newStorage);
@@ -119,7 +119,7 @@ public final class LandStorage {
             return;
         }
 
-        SharedStorage storage = getStorage(land);
+        final SharedStorage storage = getStorage(land);
 
         // It was deleted meanwhile, and its storage stays deleted.
         if (LandManager.findLand(land.getUniqueId()) != land) {
@@ -131,9 +131,9 @@ public final class LandStorage {
             Messages.send(player, "commands.storage.3");
         }
 
-        String title = MenuTitles.getTitle("land_storage").replace("{land}", land.getName());
+        final String title = MenuTitles.getTitle("land_storage").replace("{land}", land.getName());
 
-        StorageMenu menu = new StorageMenu(player, land.getUniqueId(), title, storage.getSize());
+        final StorageMenu menu = new StorageMenu(player, land.getUniqueId(), title, storage.getSize());
 
         menu.addItem(storage.getSize() - 9, MenuButtons.getBackButton(), (_player, click) -> {
             if (click.isLeftClick()) {

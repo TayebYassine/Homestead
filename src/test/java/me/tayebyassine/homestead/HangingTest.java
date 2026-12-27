@@ -25,8 +25,8 @@ class HangingTest extends LandFixture {
     private final EntityProtectionHandler entities = new EntityProtectionHandler();
 
     private boolean remove(Class<? extends Hanging> type, int land, Entity remover) {
-        Hanging hanging = entity(type, land);
-        HangingBreakByEntityEvent event = event(HangingBreakByEntityEvent.class);
+        final Hanging hanging = entity(type, land);
+        final HangingBreakByEntityEvent event = event(HangingBreakByEntityEvent.class);
         Mockito.when(event.getEntity()).thenReturn(hanging);
         Mockito.when(event.getRemover()).thenReturn(remover);
         Mockito.when(event.getCause()).thenReturn(RemoveCause.ENTITY);
@@ -41,10 +41,10 @@ class HangingTest extends LandFixture {
 
     /** A painting that fills the blocks from..to-1 of the row and hangs on their side. */
     private boolean remove(RemoveCause cause, int land, int from, int to, BlockFace face) {
-        Hanging hanging = entity(Painting.class, land);
+        final Hanging hanging = entity(Painting.class, land);
         Mockito.when(hanging.getAttachedFace()).thenReturn(face);
         Mockito.when(hanging.getBoundingBox()).thenAnswer(call -> new BoundingBox(from, Y, 8, to, Y + 1, 8.0625));
-        HangingBreakEvent event = event(HangingBreakEvent.class);
+        final HangingBreakEvent event = event(HangingBreakEvent.class);
         Mockito.when(event.getEntity()).thenReturn(hanging);
         Mockito.when(event.getCause()).thenReturn(cause);
         entities.onHangingBreakWithoutEntity(event);
@@ -52,8 +52,8 @@ class HangingTest extends LandFixture {
     }
 
     private boolean place(Class<? extends Hanging> type, Player player, Block clicked, BlockFace face) {
-        Hanging hanging = entity(type, OWN);
-        HangingPlaceEvent event = event(HangingPlaceEvent.class);
+        final Hanging hanging = entity(type, OWN);
+        final HangingPlaceEvent event = event(HangingPlaceEvent.class);
         Mockito.when(event.getEntity()).thenReturn(hanging);
         Mockito.when(event.getPlayer()).thenReturn(player);
         Mockito.when(event.getBlock()).thenReturn(clicked);
@@ -63,7 +63,7 @@ class HangingTest extends LandFixture {
     }
 
     private Arrow arrow(Player shooter) {
-        Arrow arrow = entity(Arrow.class, FREE);
+        final Arrow arrow = entity(Arrow.class, FREE);
         Mockito.when(arrow.getShooter()).thenReturn(shooter);
         return arrow;
     }
@@ -90,8 +90,8 @@ class HangingTest extends LandFixture {
 
     @Test
     void decorAndOthers() {
-        Skeleton skeleton = entity(Skeleton.class, FREE);
-        Arrow arrow = entity(Arrow.class, FREE);
+        final Skeleton skeleton = entity(Skeleton.class, FREE);
+        final Arrow arrow = entity(Arrow.class, FREE);
         Mockito.when(arrow.getShooter()).thenReturn(skeleton);
         for (Entity remover : List.of(skeleton, arrow)) {
             for (int land : new int[]{OWN, NEIGHBOUR, LOST}) assertFalse(remove(Painting.class, land, remover));
@@ -100,7 +100,7 @@ class HangingTest extends LandFixture {
             assertTrue(remove(Painting.class, OWN, remover));
             allow(land);
         }
-        TNTPrimed tnt = entity(TNTPrimed.class, FREE);
+        final TNTPrimed tnt = entity(TNTPrimed.class, FREE);
         assertFalse(remove(Painting.class, OWN, tnt));
         allow(land, WorldFlag.EXPLOSION_DAMAGE);
         assertTrue(remove(Painting.class, OWN, tnt));
@@ -117,8 +117,8 @@ class HangingTest extends LandFixture {
         assertTrue(remove(RemoveCause.EXPLOSION, OWN));
         // the event with a remover belongs to the other listener
         allow(land, WorldFlag.ENTITY_GRIEFING);
-        HangingBreakByEntityEvent event = event(HangingBreakByEntityEvent.class);
-        Painting painting = entity(Painting.class, OWN);
+        final HangingBreakByEntityEvent event = event(HangingBreakByEntityEvent.class);
+        final Painting painting = entity(Painting.class, OWN);
         Mockito.when(event.getEntity()).thenReturn(painting);
         Mockito.when(event.getCause()).thenReturn(RemoveCause.EXPLOSION);
         entities.onHangingBreakWithoutEntity(event);
@@ -127,7 +127,7 @@ class HangingTest extends LandFixture {
 
     @Test
     void theBlocksOfOthersDoNotDropIt() {
-        int west = SECOND * 16, east = NEIGHBOUR * 16;
+        final int west = SECOND * 16, east = NEIGHBOUR * 16;
         for (RemoveCause cause : List.of(RemoveCause.PHYSICS, RemoveCause.OBSTRUCTION)) {
             for (int land : new int[]{OWN, NEIGHBOUR, LOST, FREE}) assertTrue(remove(cause, land), "its own land");
             assertTrue(remove(cause, OWN, OWN * 16, OWN * 16 + 1, BlockFace.UP));
@@ -156,7 +156,7 @@ class HangingTest extends LandFixture {
         flags(visitor, PlayerFlag.INTERACT_ENTITIES);
         assertTrue(remove(LeashHitch.class, OWN, visitor));
         assertFalse(remove(LeashHitch.class, OWN, entity(Skeleton.class, OWN)), "the world flag stays for others");
-        FlagsFile flags = Resources.get(ResourceType.Flags);
+        final FlagsFile flags = Resources.get(ResourceType.Flags);
         Mockito.when(flags.isWildernessFlagsEnabled()).thenReturn(true);
         Mockito.when(flags.getWorldWorldFlags("world")).thenReturn(0L);
         assertFalse(remove(LeashHitch.class, FREE, stranger), "the rule of unclaimed land stays");

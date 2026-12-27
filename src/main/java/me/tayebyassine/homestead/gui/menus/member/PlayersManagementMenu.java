@@ -24,7 +24,7 @@ public final class PlayersManagementMenu {
 
     /* Creates the players management menu. */
     public PlayersManagementMenu(Player player, Land land) {
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{land-members}", MemberManager.getMembersOfLand(land).size())
                 .add("{land-members-max}", Limits.getLandLimit(land, Limits.LimitType.MEMBERS_PER_LAND))
                 .add("{land-banned-players}", BanManager.getBansOfLand(land).size())

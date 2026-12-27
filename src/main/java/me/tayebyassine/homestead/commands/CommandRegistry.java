@@ -32,7 +32,7 @@ public final class CommandRegistry {
      * Binds a single command, together with all of its aliases, to the plugin.
      */
     public static void register(CommandBuilder command) {
-        PluginCommand bukkitCommand = Homestead.getInstance().getCommand(command.getName());
+        final PluginCommand bukkitCommand = Homestead.getInstance().getCommand(command.getName());
 
         if (bukkitCommand != null) {
             bukkitCommand.setExecutor(command);
@@ -40,7 +40,7 @@ public final class CommandRegistry {
         }
 
         for (String alias : command.getAliases()) {
-            PluginCommand bukkitCommandAlias = Homestead.getInstance().getCommand(alias);
+            final PluginCommand bukkitCommandAlias = Homestead.getInstance().getCommand(alias);
 
             if (bukkitCommandAlias != null) {
                 bukkitCommandAlias.setExecutor(command);

@@ -35,12 +35,12 @@ public final class ForceUnclaimCommand extends CommandBuilder {
     /* Runs the default command logic. */
     @Override
     public boolean onDefaultExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Chunk chunk = player.getLocation().getChunk();
+        final Chunk chunk = player.getLocation().getChunk();
 
         if (ChunkManager.isChunkInDisabledWorld(chunk)) {
             Messages.send(player, "commands.op_forceunclaim.0");
@@ -48,7 +48,7 @@ public final class ForceUnclaimCommand extends CommandBuilder {
         }
 
         if (Homestead.CLAIM_TYPE == LandType.AREA) {
-            Area area = AreaManager.findAreaAt(player.getLocation());
+            final Area area = AreaManager.findAreaAt(player.getLocation());
 
             if (area == null) {
                 Messages.send(player, "commands.op_forceunclaim.1");
@@ -66,7 +66,7 @@ public final class ForceUnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        Land owningLand = ChunkManager.getLandOwnsTheChunk(chunk);
+        final Land owningLand = ChunkManager.getLandOwnsTheChunk(chunk);
 
         if (owningLand == null) {
             Messages.send(player, "commands.op_forceunclaim.1");

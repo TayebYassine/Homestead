@@ -29,9 +29,9 @@ public final class LandLevels {
 
     /* Creates a new LandLevels instance. */
     public LandLevels(Player player, Land land, Runnable backButton) {
-        Level lvl = LevelManager.getLevelByLand(land.getUniqueId());
+        final Level lvl = LevelManager.getLevelByLand(land.getUniqueId());
 
-        PaginationMenu gui = PaginationMenu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 5)
+        final PaginationMenu gui = PaginationMenu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 5)
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(buildLevelButtons(land))
@@ -58,27 +58,27 @@ public final class LandLevels {
 
     /* Builds the XP bar. */
     private void buildXpBar(Inventory inv, Level lvl) {
-        ItemStack empty = MenuButtons.getEmptySlot();
+        final ItemStack empty = MenuButtons.getEmptySlot();
         for (int i = 18; i < 27; i++) inv.setItem(i, empty);
 
-        int current = lvl == null ? 0 : lvl.getLevel();
-        long xp = lvl == null ? 0 : lvl.getExperience();
-        double percentage = lvl == null ? 0.0 : lvl.getProgressPercentage();
-        long needed = Level.getXpForLevel(current);
-        double pct = needed == 0 ? 0 : (double) xp / needed;
+        final int current = lvl == null ? 0 : lvl.getLevel();
+        final long xp = lvl == null ? 0 : lvl.getExperience();
+        final double percentage = lvl == null ? 0.0 : lvl.getProgressPercentage();
+        final long needed = Level.getXpForLevel(current);
+        final double pct = needed == 0 ? 0 : (double) xp / needed;
 
-        int blue = (int) Math.round(9 * pct);
-        int gray = 9 - blue;
+        final int blue = (int) Math.round(9 * pct);
+        final int gray = 9 - blue;
 
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{level}", current)
                 .add("{next-lvl}", current + 1)
                 .add("{xp}", NumberUtility.convertToBalance(xp))
                 .add("{next-lvl-xp}", NumberUtility.convertToBalance(needed))
                 .add("{next-lvl-percentage}", NumberUtility.truncate(percentage));
 
-        ItemStack bluePane = MenuButtons.getButton(MENU_KEY, 1, placeholder);
-        ItemStack grayPane = MenuButtons.getButton(MENU_KEY, 2, placeholder);
+        final ItemStack bluePane = MenuButtons.getButton(MENU_KEY, 1, placeholder);
+        final ItemStack grayPane = MenuButtons.getButton(MENU_KEY, 2, placeholder);
 
         for (int i = 0; i < blue; i++) inv.setItem(27 + i, bluePane);
         for (int i = 0; i < gray; i++) inv.setItem(27 + blue + i, grayPane);
@@ -86,14 +86,14 @@ public final class LandLevels {
 
     /* Builds the level buttons. */
     private List<ItemStack> buildLevelButtons(Land land) {
-        Level lvl = LevelManager.getLevelByLand(land.getUniqueId());
-        int unlocked = lvl == null ? 0 : lvl.getLevel();
-        long currentXp = lvl == null ? 0 : lvl.getExperience();
+        final Level lvl = LevelManager.getLevelByLand(land.getUniqueId());
+        final int unlocked = lvl == null ? 0 : lvl.getLevel();
+        final long currentXp = lvl == null ? 0 : lvl.getExperience();
 
-        List<ItemStack> list = new ArrayList<>();
+        final List<ItemStack> list = new ArrayList<>();
 
         for (int l = 0; l <= MAX_LEVEL; l++) {
-            Placeholder placeholder = new Placeholder()
+            final Placeholder placeholder = new Placeholder()
                     .add("{level}", l)
                     .add("{xp}", NumberUtility.convertToBalance(Level.getXpForLevel(l)))
                     .add("{current-xp}", NumberUtility.convertToBalance(currentXp))
@@ -107,7 +107,7 @@ public final class LandLevels {
 
     /* Returns the level reward info. */
     private String getLevelRewardInfo(int lvl) {
-        List<String> rewards = Resources.<MenusFile>get(ResourceType.Menus).getStringList("button-levels." + lvl);
+        final List<String> rewards = Resources.<MenusFile>get(ResourceType.Menus).getStringList("button-levels." + lvl);
 
         if (rewards == null || rewards.isEmpty()) return Formatter.getNone();
 

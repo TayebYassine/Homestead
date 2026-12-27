@@ -37,12 +37,12 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.setdisplayname.0");
@@ -59,7 +59,7 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String landDisplayName = String.join(" ", Arrays.asList(args));
+        final String landDisplayName = String.join(" ", Arrays.asList(args));
 
         if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND)) {
             return true;
@@ -96,7 +96,3 @@ public final class SetDisplayNameSubCmd extends SubCommandBuilder {
         return true;
     }
 }
-
-
-
-

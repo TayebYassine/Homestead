@@ -22,8 +22,8 @@ class VehicleTest extends LandFixture {
     private final PlayerActionHandler actions = new PlayerActionHandler();
 
     private static DamageSource source(String type) {
-        DamageSource source = Mockito.mock(DamageSource.class, Mockito.RETURNS_DEEP_STUBS);
-        DamageType damage = Mockito.mock(DamageType.class);
+        final DamageSource source = Mockito.mock(DamageSource.class, Mockito.RETURNS_DEEP_STUBS);
+        final DamageType damage = Mockito.mock(DamageType.class);
         Mockito.when(damage.getKey()).thenReturn(NamespacedKey.minecraft(type));
         Mockito.when(source.getDamageType()).thenReturn(damage);
         return source;
@@ -31,14 +31,14 @@ class VehicleTest extends LandFixture {
 
     /** Whether the vehicle may be damaged; its destruction must get the same answer. */
     private boolean damage(int land, Entity attacker, String type) {
-        Vehicle vehicle = entity(StorageMinecart.class, land);
-        DamageSource source = source(type);
-        VehicleDamageEvent damage = event(VehicleDamageEvent.class);
+        final Vehicle vehicle = entity(StorageMinecart.class, land);
+        final DamageSource source = source(type);
+        final VehicleDamageEvent damage = event(VehicleDamageEvent.class);
         Mockito.when(damage.getVehicle()).thenReturn(vehicle);
         Mockito.when(damage.getAttacker()).thenReturn(attacker);
         Mockito.when(damage.getDamageSource()).thenReturn(source);
         actions.onVehicleDamage(damage);
-        VehicleDestroyEvent destroy = event(VehicleDestroyEvent.class);
+        final VehicleDestroyEvent destroy = event(VehicleDestroyEvent.class);
         Mockito.when(destroy.getVehicle()).thenReturn(vehicle);
         Mockito.when(destroy.getAttacker()).thenReturn(attacker);
         Mockito.when(destroy.getDamageSource()).thenReturn(source);
@@ -48,7 +48,7 @@ class VehicleTest extends LandFixture {
     }
 
     private Arrow arrow(Entity shooter) {
-        Arrow arrow = entity(Arrow.class, FREE);
+        final Arrow arrow = entity(Arrow.class, FREE);
         Mockito.when(arrow.getShooter()).thenReturn((org.bukkit.projectiles.ProjectileSource) shooter);
         return arrow;
     }
@@ -74,7 +74,7 @@ class VehicleTest extends LandFixture {
 
     @Test
     void damageByExplosions() {
-        TNTPrimed tnt = entity(TNTPrimed.class, FREE);
+        final TNTPrimed tnt = entity(TNTPrimed.class, FREE);
         for (int land : new int[]{OWN, NEIGHBOUR, LOST}) {
             assertFalse(damage(land, tnt, "explosion"));
             for (String type : List.of("explosion", "player_explosion", "bad_respawn_point")) {
@@ -92,8 +92,8 @@ class VehicleTest extends LandFixture {
 
     @Test
     void serversThatDoNotNameTheSource() {
-        VehicleDestroyEvent destroy = event(VehicleDestroyEvent.class);
-        Vehicle vehicle = entity(Boat.class, OWN);
+        final VehicleDestroyEvent destroy = event(VehicleDestroyEvent.class);
+        final Vehicle vehicle = entity(Boat.class, OWN);
         Mockito.when(destroy.getVehicle()).thenReturn(vehicle);
         Mockito.when(destroy.getDamageSource()).thenThrow(new NoSuchMethodError());
         actions.onVehicleDestroy(destroy);
@@ -113,9 +113,9 @@ class VehicleTest extends LandFixture {
     }
 
     private boolean enter(Entity entered, int vehicleLand, Player rider) {
-        Boat boat = entity(Boat.class, vehicleLand);
+        final Boat boat = entity(Boat.class, vehicleLand);
         Mockito.when(boat.getPassengers()).thenReturn(rider == null ? List.of() : List.of(cat, rider));
-        VehicleEnterEvent event = event(VehicleEnterEvent.class);
+        final VehicleEnterEvent event = event(VehicleEnterEvent.class);
         Mockito.when(event.getVehicle()).thenReturn(boat);
         Mockito.when(event.getEntered()).thenReturn(entered);
         actions.onVehicleEnter(event);
@@ -148,11 +148,11 @@ class VehicleTest extends LandFixture {
     }
 
     private boolean led(Player holder, int animal, int boat, boolean leashed) {
-        Boat led = entity(Boat.class, boat);
+        final Boat led = entity(Boat.class, boat);
         Mockito.when(led.isLeashed()).thenReturn(leashed);
         Mockito.when(led.getLeashHolder()).thenReturn(holder);
-        VehicleEnterEvent event = event(VehicleEnterEvent.class);
-        Entity cow = entity(Cow.class, animal);
+        final VehicleEnterEvent event = event(VehicleEnterEvent.class);
+        final Entity cow = entity(Cow.class, animal);
         Mockito.when(event.getVehicle()).thenReturn(led);
         Mockito.when(event.getEntered()).thenReturn(cow);
         actions.onVehicleEnter(event);
@@ -185,8 +185,8 @@ class VehicleTest extends LandFixture {
     }
 
     private boolean push(Class<? extends Vehicle> type, int land, Entity pusher) {
-        Vehicle vehicle = entity(type, land);
-        VehicleEntityCollisionEvent event = event(VehicleEntityCollisionEvent.class);
+        final Vehicle vehicle = entity(type, land);
+        final VehicleEntityCollisionEvent event = event(VehicleEntityCollisionEvent.class);
         Mockito.when(event.getVehicle()).thenReturn(vehicle);
         Mockito.when(event.getEntity()).thenReturn(pusher);
         actions.onVehicleCollision(event);
@@ -204,7 +204,7 @@ class VehicleTest extends LandFixture {
             assertTrue(push(type, OWN, entity(Cow.class, OWN)), "animals");
         }
         assertTrue(push(Horse.class, OWN, stranger), "animals are no boats");
-        Boat boat = entity(Boat.class, FREE);
+        final Boat boat = entity(Boat.class, FREE);
         Mockito.when(boat.getPassengers()).thenReturn(List.of(stranger));
         assertFalse(push(Boat.class, OWN, boat), "with his own boat");
         flags(visitor, PlayerFlag.VEHICLES);

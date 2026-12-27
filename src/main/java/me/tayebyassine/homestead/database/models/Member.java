@@ -162,7 +162,7 @@ public final class Member {
      * @return Player's name, or {@code "?"} if unknown.
      */
     public @NotNull String getPlayerName() {
-        OfflinePlayer player = getPlayer();
+        final OfflinePlayer player = getPlayer();
 
         return player == null || player.getName() == null ? "?" : player.getName();
     }
@@ -191,7 +191,7 @@ public final class Member {
      * @param landId ID of the land.
      */
     public void setLandId(long landId) {
-        long oldLandId = this.landId;
+        final long oldLandId = this.landId;
 
         // In both lands of the index while it moves; the lookups compare the land of the member itself.
         Homestead.MEMBER_CACHE.index(this, landId);
@@ -217,7 +217,7 @@ public final class Member {
      * @return Parent land's name, or {@code "?"} if not found.
      */
     public @NotNull String getLandName() {
-        Land land = getLand();
+        final Land land = getLand();
 
         return land == null ? "?" : land.getName();
     }
@@ -256,7 +256,7 @@ public final class Member {
      * @return Subset area's name, or {@code "?"} if not found.
      */
     public @NotNull String getSubsetAreaName() {
-        SubsetArea subsetArea = getSubsetArea();
+        final SubsetArea subsetArea = getSubsetArea();
 
         return subsetArea == null ? "?" : subsetArea.getName();
     }
@@ -295,7 +295,7 @@ public final class Member {
      * @return Group's name, or {@code "?"} if not found.
      */
     public @NotNull String getGroupName() {
-        Group group = getGroup();
+        final Group group = getGroup();
 
         return group == null ? "?" : group.getName();
     }

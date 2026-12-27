@@ -137,7 +137,7 @@ public final class Messages {
 
     /* Sends the formatted message. */
     private static void sendFormatted(Object receiver, String message, Object... args) {
-        Placeholder placeholder = new Placeholder();
+        final Placeholder placeholder = new Placeholder();
 
         for (int i = 0; i < args.length; i++) {
             placeholder.add("{" + i + "}", args[i]);

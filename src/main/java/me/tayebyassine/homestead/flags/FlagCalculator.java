@@ -398,7 +398,7 @@ public final class FlagCalculator {
      * @return List of PlayerFlag enums that are set in the given bitmask.
      */
     public static List<PlayerFlag> getSetPlayerFlags(long flags) {
-        List<PlayerFlag> set = new ArrayList<>();
+        final List<PlayerFlag> set = new ArrayList<>();
         for (PlayerFlag flag : PlayerFlag.values()) {
             if (isFlagSet(flags, flag)) {
                 set.add(flag);
@@ -414,7 +414,7 @@ public final class FlagCalculator {
      * @return List of WorldFlag enums that are set in the given bitmask.
      */
     public static List<WorldFlag> getSetWorldFlags(long flags) {
-        List<WorldFlag> set = new ArrayList<>();
+        final List<WorldFlag> set = new ArrayList<>();
         for (WorldFlag flag : WorldFlag.values()) {
             if (isFlagSet(flags, flag)) {
                 set.add(flag);
@@ -430,7 +430,7 @@ public final class FlagCalculator {
      * @return List of ControlFlag enums that are set in the given bitmask.
      */
     public static List<ControlFlag> getSetControlFlags(long flags) {
-        List<ControlFlag> set = new ArrayList<>();
+        final List<ControlFlag> set = new ArrayList<>();
         for (ControlFlag flag : ControlFlag.values()) {
             if (isFlagSet(flags, flag)) {
                 set.add(flag);
@@ -446,7 +446,7 @@ public final class FlagCalculator {
      * @return List of PlayerFlag enums that are NOT set in the given bitmask.
      */
     public static List<PlayerFlag> getUnsetPlayerFlags(long flags) {
-        List<PlayerFlag> unset = new ArrayList<>();
+        final List<PlayerFlag> unset = new ArrayList<>();
         for (PlayerFlag flag : PlayerFlag.values()) {
             if (!isFlagSet(flags, flag)) {
                 unset.add(flag);
@@ -462,7 +462,7 @@ public final class FlagCalculator {
      * @return List of WorldFlag enums that are NOT set in the given bitmask.
      */
     public static List<WorldFlag> getUnsetWorldFlags(long flags) {
-        List<WorldFlag> unset = new ArrayList<>();
+        final List<WorldFlag> unset = new ArrayList<>();
         for (WorldFlag flag : WorldFlag.values()) {
             if (!isFlagSet(flags, flag)) {
                 unset.add(flag);
@@ -478,7 +478,7 @@ public final class FlagCalculator {
      * @return List of ControlFlag enums that are NOT set in the given bitmask.
      */
     public static List<ControlFlag> getUnsetControlFlags(long flags) {
-        List<ControlFlag> unset = new ArrayList<>();
+        final List<ControlFlag> unset = new ArrayList<>();
         for (ControlFlag flag : ControlFlag.values()) {
             if (!isFlagSet(flags, flag)) {
                 unset.add(flag);

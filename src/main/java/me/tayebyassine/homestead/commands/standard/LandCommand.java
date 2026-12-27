@@ -79,7 +79,7 @@ public final class LandCommand extends CommandBuilder {
     /* Runs the default command logic. */
     @Override
     public boolean onDefaultExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -89,8 +89,8 @@ public final class LandCommand extends CommandBuilder {
             return true;
         }
 
-        String attempted = args[0].toLowerCase();
-        String similarity = String.join(", ",
+        final String attempted = args[0].toLowerCase();
+        final String similarity = String.join(", ",
                 StringSimilarity.find(getSubCommandNames(), attempted)
         );
 

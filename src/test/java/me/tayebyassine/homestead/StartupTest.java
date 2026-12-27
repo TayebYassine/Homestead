@@ -77,7 +77,7 @@ class StartupTest {
 
     private static void fill() {
         Homestead.LAND_CACHE.putOrUpdate(new Land(1000, "a", new UUID(0, 1), 1));
-        Chunk chunk = new Chunk(1001, 1000, WORLD, 0, 0, 1, true);
+        final Chunk chunk = new Chunk(1001, 1000, WORLD, 0, 0, 1, true);
         Homestead.CHUNK_CACHE.putOrUpdate(chunk);
     }
 
@@ -105,7 +105,7 @@ class StartupTest {
         config = Resources.get(ResourceType.Config);
         Mockito.when(config.getDatabaseProvider()).thenReturn("sqlite");
         use("a.db");
-        OfflinePlayer unknown = Mockito.mock(OfflinePlayer.class);
+        final OfflinePlayer unknown = Mockito.mock(OfflinePlayer.class);
         Mockito.when(Bukkit.getServer().getOfflinePlayer(Mockito.any(UUID.class))).thenReturn(unknown);
     }
 
@@ -118,7 +118,7 @@ class StartupTest {
     }
 
     private void reconnect() throws Exception {
-        Method method = Homestead.class.getDeclaredMethod("tryReconnectDatabase");
+        final Method method = Homestead.class.getDeclaredMethod("tryReconnectDatabase");
         method.setAccessible(true);
         method.invoke(Homestead.getInstance());
     }
@@ -170,21 +170,21 @@ class StartupTest {
     }
 
     private void store() throws Exception {
-        Method method = Homestead.class.getDeclaredMethod("storeData");
+        final Method method = Homestead.class.getDeclaredMethod("storeData");
         method.setAccessible(true);
         method.invoke(Homestead.getInstance());
     }
 
     private Thread thread(Executable task) {
-        Thread thread = new Thread(() -> assertDoesNotThrow(task));
+        final Thread thread = new Thread(() -> assertDoesNotThrow(task));
         thread.start();
         return thread;
     }
 
     /** The next connection waits for the second latch, after it has released the first one. */
     private CountDownLatch[] slowConnection() {
-        CountDownLatch[] latches = {new CountDownLatch(1), new CountDownLatch(1)};
-        String file = folder.resolve("a.db").toString();
+        final CountDownLatch[] latches = {new CountDownLatch(1), new CountDownLatch(1)};
+        final String file = folder.resolve("a.db").toString();
         Mockito.when(config.getString("database.sqlite")).thenAnswer(call -> {
             latches[0].countDown();
             assertTrue(latches[1].await(10, TimeUnit.SECONDS));
@@ -194,19 +194,19 @@ class StartupTest {
     }
 
     private static ConnectionSource spyConnection(Database database) throws Exception {
-        java.lang.reflect.Field field = Database.class.getDeclaredField("connectionSource");
+        final java.lang.reflect.Field field = Database.class.getDeclaredField("connectionSource");
         field.setAccessible(true);
-        ConnectionSource source = Mockito.spy((ConnectionSource) field.get(database));
+        final ConnectionSource source = Mockito.spy((ConnectionSource) field.get(database));
         field.set(database, source);
         return source;
     }
 
     @Test
     void runsOfTheTimerNeverOverlap() throws Exception {
-        CountDownLatch[] latches = slowConnection();
-        Thread first = thread(this::store);
+        final CountDownLatch[] latches = slowConnection();
+        final Thread first = thread(this::store);
         assertTrue(latches[0].await(5, TimeUnit.SECONDS));
-        Thread second = thread(this::store);
+        final Thread second = thread(this::store);
         second.join(2000);
         assertFalse(second.isAlive());
         assertTrue(first.isAlive());
@@ -218,10 +218,10 @@ class StartupTest {
 
     @Test
     void aReconnectThatWaitedKeepsTheImportAndClosesTheConnectionBefore() throws Exception {
-        CountDownLatch inside = new CountDownLatch(1);
-        CountDownLatch go = new CountDownLatch(1);
-        ConnectionSource[] before = new ConnectionSource[1];
-        String file = folder.resolve("a.db").toString();
+        final CountDownLatch inside = new CountDownLatch(1);
+        final CountDownLatch go = new CountDownLatch(1);
+        final ConnectionSource[] before = new ConnectionSource[1];
+        final String file = folder.resolve("a.db").toString();
         Mockito.when(config.getString("database.sqlite")).thenAnswer(call -> {
             inside.countDown();
             assertTrue(go.await(10, TimeUnit.SECONDS));
@@ -231,10 +231,10 @@ class StartupTest {
             Homestead.LAND_CACHE.putOrUpdate(new Land(2000, "b", new UUID(0, 1), 1));
             return file;
         }).thenReturn(file);
-        Thread first = thread(() -> Database.reconnect(Driver.SQLITE));
+        final Thread first = thread(() -> Database.reconnect(Driver.SQLITE));
         assertTrue(inside.await(5, TimeUnit.SECONDS));
-        boolean[] imported = {true};
-        Thread second = thread(() -> imported[0] = Database.reconnect(Driver.SQLITE));
+        final boolean[] imported = {true};
+        final Thread second = thread(() -> imported[0] = Database.reconnect(Driver.SQLITE));
         second.join(500);
         go.countDown();
         first.join(5000);
@@ -255,16 +255,16 @@ class StartupTest {
 
     @Test
     void disableClosesTheConnectionOfAReconnectInProgress() throws Exception {
-        CountDownLatch[] latches = slowConnection();
-        Thread first = thread(this::store);
+        final CountDownLatch[] latches = slowConnection();
+        final Thread first = thread(this::store);
         assertTrue(latches[0].await(5, TimeUnit.SECONDS));
-        Thread stop = thread(this::disable);
+        final Thread stop = thread(this::disable);
         stop.join(500);
         latches[1].countDown();
         first.join(5000);
         stop.join(5000);
         assertNotNull(Homestead.DATABASE);
-        java.lang.reflect.Field closed = Database.class.getDeclaredField("closed");
+        final java.lang.reflect.Field closed = Database.class.getDeclaredField("closed");
         closed.setAccessible(true);
         assertTrue(closed.getBoolean(Homestead.DATABASE));
         assertEquals(1, lands("a.db"));
@@ -310,9 +310,9 @@ class StartupTest {
         assertTrue(Database.isImported());
         assertTrue(ProtectionMode.isEnabled());
 
-        ConsoleCommandSender sender = Mockito.mock(ConsoleCommandSender.class);
+        final ConsoleCommandSender sender = Mockito.mock(ConsoleCommandSender.class);
         Mockito.when(sender.hasPermission(Mockito.anyString())).thenReturn(true);
-        Counting command = new Counting();
+        final Counting command = new Counting();
         command.onCommand(sender, Mockito.mock(Command.class), "counting", new String[0]);
         assertEquals(0, command.runs);
         new ImportSubCmd().onExecution(sender, new String[0]);
@@ -338,7 +338,7 @@ class StartupTest {
     void moneyIsNotMovedWhileExportsFail() throws Exception {
         reconnect();
         Homestead.LAND_CACHE.clear();
-        Land land = Mockito.mock(Land.class);
+        final Land land = Mockito.mock(Land.class);
         Homestead.LAND_CACHE.put(1L, land);
         Database.setExportFailing(true);
         me.tayebyassine.homestead.events.MemberTaxes.trigger();
@@ -384,14 +384,14 @@ class StartupTest {
 
     /** Stop while nothing can be stored, and return the new files, oldest first. */
     private List<String> stopWithoutDatabase(long retryMillis) throws Exception {
-        java.lang.reflect.Field retry = Database.class.getDeclaredField("shutdownRetryMillis");
+        final java.lang.reflect.Field retry = Database.class.getDeclaredField("shutdownRetryMillis");
         retry.setAccessible(true);
-        long before = retry.getLong(null);
+        final long before = retry.getLong(null);
         retry.setLong(null, retryMillis);
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
         if (Database.isImported()) Homestead.LAND_CACHE.get(1000L).setName("changed");
-        Thread stopping = Thread.currentThread();
-        java.util.Timer limit = new java.util.Timer(true);
+        final Thread stopping = Thread.currentThread();
+        final java.util.Timer limit = new java.util.Timer(true);
         limit.schedule(new java.util.TimerTask() {
             @Override
             public void run() {
@@ -409,14 +409,14 @@ class StartupTest {
     }
 
     private List<String> newFiles() {
-        String[] names = folder.toFile().list((directory, name) -> name.startsWith("unsaved-") && name.endsWith(".db"));
+        final String[] names = folder.toFile().list((directory, name) -> name.startsWith("unsaved-") && name.endsWith(".db"));
         return java.util.Arrays.stream(names).sorted(java.util.Comparator.comparingInt(String::length).thenComparing(name -> name)).toList();
     }
 
     @Test
     void aConnectionThatWasClearedIsClosed() throws Exception {
         reconnect();
-        ConnectionSource before = spyConnection(Homestead.DATABASE);
+        final ConnectionSource before = spyConnection(Homestead.DATABASE);
         Database.clearCaches();
         reconnect();
         Mockito.verify(before).closeQuietly();
@@ -426,7 +426,7 @@ class StartupTest {
     @Test
     void aFailedExportReplacesTheConnection() throws Exception {
         reconnect();
-        Database before = Homestead.DATABASE;
+        final Database before = Homestead.DATABASE;
         refuseWrites();
         Homestead.LAND_CACHE.get(1000L).setName("changed");
         store();
@@ -456,14 +456,14 @@ class StartupTest {
         Mockito.doThrow(new NoClassDefFoundError("test")).when(Homestead.DATABASE).exportFromCache();
         try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class,
                 (database, context) -> Mockito.doThrow(new NoClassDefFoundError("test")).when(database).exportFromCache())) {
-            Database stopped = Homestead.DATABASE;
+            final Database stopped = Homestead.DATABASE;
             assertDoesNotThrow(() -> stopWithoutDatabase(0));
             assertEquals(1, made.constructed().size());
             Mockito.verify(stopped).closeConnection();
         }
         // Nor does an error while the new file is written.
         Mockito.when(Homestead.getInstance().getDataFolder()).thenThrow(new NoClassDefFoundError("test"));
-        java.lang.reflect.Method storeInNewFile = Database.class.getDeclaredMethod("storeInNewFile", Database.class);
+        final java.lang.reflect.Method storeInNewFile = Database.class.getDeclaredMethod("storeInNewFile", Database.class);
         storeInNewFile.setAccessible(true);
         assertDoesNotThrow(() -> storeInNewFile.invoke(null, (Object) null));
     }
@@ -472,7 +472,7 @@ class StartupTest {
     void theNewFileIsClosed() throws Exception {
         reconnect();
         refuseWrites();
-        String file = stopWithoutDatabase(0).getFirst();
+        final String file = stopWithoutDatabase(0).getFirst();
         // SQLite removes these two when the last connection is closed.
         assertEquals(List.of(file), java.util.Arrays.stream(folder.toFile().list()).filter(name -> name.startsWith(file)).toList());
     }
@@ -484,14 +484,14 @@ class StartupTest {
             else Homestead.DATABASE = Database.open(Driver.SQLITE, null);
             Homestead.LAND_CACHE.get(1000L).setBank(5);
             refuseWrites();
-            List<String> lines = new java.util.ArrayList<>();
-            List<String> files;
+            final List<String> lines = new java.util.ArrayList<>();
+            final List<String> files;
             try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
                 log.when(() -> Logger.error(Mockito.any(String[].class))).thenAnswer(call -> lines.add(call.getArgument(0)));
                 files = stopWithoutDatabase(0);
             }
             assertEquals(round, files.size());
-            String file = files.getLast();
+            final String file = files.getLast();
             assertEquals(1, lines.stream().filter(line -> line.contains(file) && line.contains(folder.resolve("a.db").toString())).count(), lines.toString());
             assertEquals(1, lands(file));
             assertTrue(Homestead.LAND_CACHE.isEmpty());
@@ -510,8 +510,8 @@ class StartupTest {
     void aFileOfAnotherStopIsNeverOverwritten() throws Exception {
         reconnect();
         refuseWrites();
-        java.util.concurrent.atomic.AtomicInteger names = new java.util.concurrent.atomic.AtomicInteger();
-        java.time.format.DateTimeFormatter pattern = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+        final java.util.concurrent.atomic.AtomicInteger names = new java.util.concurrent.atomic.AtomicInteger();
+        final java.time.format.DateTimeFormatter pattern = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
         for (int second = 0; second < 5; second++) {
             java.nio.file.Files.writeString(folder.resolve("unsaved-" + pattern.format(java.time.LocalDateTime.now().plusSeconds(second)) + ".db"), "old");
         }
@@ -524,7 +524,7 @@ class StartupTest {
     }
 
     private static void set(Class<?> type, String name, long value) throws Exception {
-        java.lang.reflect.Field field = type.getDeclaredField(name);
+        final java.lang.reflect.Field field = type.getDeclaredField(name);
         field.setAccessible(true);
         field.setLong(null, value);
     }
@@ -540,7 +540,7 @@ class StartupTest {
     void aRefusedRowIsInTheFileOfTheStop() throws Exception {
         reconnect();
         sql("a.db", "CREATE TRIGGER no BEFORE UPDATE ON lands WHEN NEW.name = 'changed' BEGIN SELECT RAISE(ABORT, 'no'); END");
-        List<String> files = stopWithoutDatabase(0);
+        final List<String> files = stopWithoutDatabase(0);
         assertEquals(1, files.size());
         assertEquals("changed", name(files.getFirst()));
         assertEquals("a", name("a.db"));
@@ -556,8 +556,8 @@ class StartupTest {
         Homestead.LAND_CACHE.putOrUpdate(new Land(2000, "b", new UUID(0, 1), 1));
         Homestead.DATABASE = Mockito.mock(Database.class);
         Mockito.when(Homestead.DATABASE.getProvider()).thenReturn(Driver.MARIADB);
-        Runnable task = exportCommand();
-        List<String> lines = new java.util.ArrayList<>();
+        final Runnable task = exportCommand();
+        final List<String> lines = new java.util.ArrayList<>();
         try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
             log.when(() -> Logger.error(Mockito.any(String[].class))).thenAnswer(call -> lines.add(call.getArgument(0)));
             task.run();
@@ -571,12 +571,12 @@ class StartupTest {
         Homestead.DATABASE.exportFromCache();
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
         set(Database.class, "shutdownWaitMillis", 500);
-        CountDownLatch[] latches = slowConnection();
-        Thread first = thread(() -> Database.reconnect(Driver.SQLITE));
+        final CountDownLatch[] latches = slowConnection();
+        final Thread first = thread(() -> Database.reconnect(Driver.SQLITE));
         try {
             assertTrue(latches[0].await(5, TimeUnit.SECONDS));
             Homestead.LAND_CACHE.get(1000L).setName("changed");
-            long start = System.nanoTime();
+            final long start = System.nanoTime();
             disable();
             assertTrue(System.nanoTime() - start < TimeUnit.SECONDS.toNanos(8), "the stop waited");
             assertTrue(first.isAlive());
@@ -600,8 +600,8 @@ class StartupTest {
         reconnect();
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
         set(Database.class, "shutdownWaitMillis", 500);
-        CountDownLatch[] latches = slowConnection();
-        Thread first = thread(() -> Database.reconnect(Driver.SQLITE));
+        final CountDownLatch[] latches = slowConnection();
+        final Thread first = thread(() -> Database.reconnect(Driver.SQLITE));
         try {
             assertTrue(latches[0].await(5, TimeUnit.SECONDS));
             Fixture.imported(false);
@@ -618,7 +618,7 @@ class StartupTest {
     void theStopStoresTheStoragesFirst() {
         try (MockedStatic<Database> database = Mockito.mockStatic(Database.class);
              MockedStatic<me.tayebyassine.homestead.storage.StorageManager> storages = Mockito.mockStatic(me.tayebyassine.homestead.storage.StorageManager.class)) {
-            boolean[] saved = new boolean[1];
+            final boolean[] saved = new boolean[1];
             storages.when(me.tayebyassine.homestead.storage.StorageManager::saveAll).thenAnswer(call -> saved[0] = true);
             database.when(Database::shutdown).thenAnswer(call -> saved[0]);
             disable();
@@ -627,7 +627,7 @@ class StartupTest {
     }
 
     private List<String> look() {
-        List<String> lines = new java.util.ArrayList<>();
+        final List<String> lines = new java.util.ArrayList<>();
         try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
             log.when(() -> Logger.error(Mockito.any(String[].class))).thenAnswer(call -> lines.add(call.getArgument(0)));
             Database.lookForUnsavedFiles();
@@ -641,16 +641,16 @@ class StartupTest {
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
         assertTrue(look().isEmpty());
         assertTrue(Database.acceptsChanges());
-        java.nio.file.Path file = folder.resolve("unsaved-20260101-000000.db");
+        final java.nio.file.Path file = folder.resolve("unsaved-20260101-000000.db");
         for (String name : List.of("unsaved-20260101-000000.db-wal", "saved.db", "unsaved.db")) {
             java.nio.file.Files.writeString(folder.resolve(name), "");
         }
         assertTrue(look().isEmpty());
         java.nio.file.Files.writeString(file, "");
-        java.nio.file.Path older = folder.resolve("unsaved-20251231-000000.db");
+        final java.nio.file.Path older = folder.resolve("unsaved-20251231-000000.db");
         java.nio.file.Files.writeString(older, "");
         assertTrue(older.toFile().setLastModified(file.toFile().lastModified() - 60_000));
-        List<String> lines = look();
+        final List<String> lines = look();
         assertTrue(lines.stream().anyMatch(line -> line.contains(file.toString())), lines.toString());
         assertTrue(lines.stream().noneMatch(line -> line.contains(older.toString())), "the newest is named");
         java.nio.file.Files.move(older, folder.resolve("older.db"));
@@ -658,7 +658,7 @@ class StartupTest {
         assertTrue(look().isEmpty(), "once");
         assertFalse(Database.acceptsChanges());
         assertTrue(Database.isImported());
-        CommandSender sender = Mockito.mock(CommandSender.class);
+        final CommandSender sender = Mockito.mock(CommandSender.class);
         assertTrue(Database.refusesChanges(sender));
         Mockito.verify(sender).sendMessage(Database.UNSAVED_FILES_MESSAGE);
         Homestead.DATABASE.exportFromCache();
@@ -675,7 +675,7 @@ class StartupTest {
     private String lostStop() throws Exception {
         reconnect();
         refuseWrites();
-        String file = stopWithoutDatabase(0).getFirst();
+        final String file = stopWithoutDatabase(0).getFirst();
         allowWrites();
         assertEquals("a", name("a.db"));
         Homestead.DATABASE = Database.open(Driver.SQLITE, null);
@@ -684,9 +684,9 @@ class StartupTest {
 
     @Test
     void theRecipeForSqlite() throws Exception {
-        String file = lostStop();
-        java.nio.file.Path path = folder.resolve(file), used = folder.resolve("a.db");
-        List<String> lines = look();
+        final String file = lostStop();
+        final java.nio.file.Path path = folder.resolve(file), used = folder.resolve("a.db");
+        final List<String> lines = look();
         assertTrue(lines.contains("To put it back: stop the server, move " + used + " (and the files next to it that have the same name with -wal or -shm"
                 + " at the end) to another folder, move this file there under the name " + used + " and start the server."), lines.toString());
         assertFalse(Database.acceptsChanges());
@@ -696,7 +696,7 @@ class StartupTest {
         assertEquals("a", name("a.db"));
         java.nio.file.Files.createDirectory(folder.resolve("other"));
         for (String end : List.of("", "-wal", "-shm")) {
-            java.nio.file.Path each = folder.resolve("a.db" + end);
+            final java.nio.file.Path each = folder.resolve("a.db" + end);
             if (java.nio.file.Files.exists(each)) java.nio.file.Files.move(each, folder.resolve("other/a.db" + end));
         }
         java.nio.file.Files.move(path, used);
@@ -710,11 +710,11 @@ class StartupTest {
 
     @Test
     void theRecipeForAnotherProvider() throws Exception {
-        String file = lostStop();
+        final String file = lostStop();
         // Any other provider; a.db stands for its database.
-        java.lang.reflect.Method recipe = Database.class.getDeclaredMethod("recipe", Driver.class, String.class, java.io.File.class);
+        final java.lang.reflect.Method recipe = Database.class.getDeclaredMethod("recipe", Driver.class, String.class, java.io.File.class);
         recipe.setAccessible(true);
-        java.io.File path = folder.resolve(file).toFile();
+        final java.io.File path = folder.resolve(file).toFile();
         for (Driver provider : List.of(Driver.MARIADB, Driver.MYSQL, Driver.POSTGRESQL)) {
             assertEquals("To put it back: set database.provider to sqlite and database.sqlite to this file, start the server, run 'hsadmin export "
                     + provider + "' in the console and wait for \"Done!\", stop the server, set database.provider and database.sqlite back,"
@@ -724,7 +724,7 @@ class StartupTest {
 
         use(file);
         Homestead.DATABASE = Database.open(Driver.SQLITE, null);
-        List<String> lines = look();
+        final List<String> lines = look();
         assertTrue(lines.stream().anyMatch(line -> line.startsWith("The plugin uses this file now.")), lines.toString());
         assertFalse(Database.acceptsChanges());
         assertEquals("changed", Homestead.LAND_CACHE.get(1000L).getName());
@@ -753,7 +753,7 @@ class StartupTest {
     /** Three lands; the first two answer whatever a pass asks first with the step. */
     private Land[] lands(Runnable step) {
         Homestead.LAND_CACHE.clear();
-        Land[] lands = new Land[3];
+        final Land[] lands = new Land[3];
         for (int i = 0; i < 3; i++) {
             lands[i] = Mockito.mock(Land.class, call -> {
                 if (call.getMethod().getName().matches("getTaxes|getUpkeepAt|getRent")) step.run();
@@ -770,7 +770,7 @@ class StartupTest {
     void aPassEndsWhenNothingMayBeChangedAnyMore() throws Exception {
         reconnect();
         for (Runnable pass : passes) {
-            java.util.concurrent.atomic.AtomicInteger asked = new java.util.concurrent.atomic.AtomicInteger();
+            final java.util.concurrent.atomic.AtomicInteger asked = new java.util.concurrent.atomic.AtomicInteger();
             lands(() -> {
                 asked.incrementAndGet();
                 Database.setExportFailing(true);
@@ -782,8 +782,8 @@ class StartupTest {
 
         // The subset-areas after the lands.
         Homestead.LAND_CACHE.clear();
-        SubsetArea area = Mockito.mock(SubsetArea.class);
-        SeRent none = new SeRent();
+        final SubsetArea area = Mockito.mock(SubsetArea.class);
+        final SeRent none = new SeRent();
         Mockito.when(area.getRent()).thenReturn(none);
         Homestead.SUBSET_AREA_CACHE.put(7L, area);
         Mockito.clearInvocations(area);
@@ -801,17 +801,17 @@ class StartupTest {
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
         for (Runnable pass : passes) {
             Homestead.DATABASE = Mockito.mock(Database.class);
-            CountDownLatch inside = new CountDownLatch(1), go = new CountDownLatch(1);
-            java.util.concurrent.atomic.AtomicInteger asked = new java.util.concurrent.atomic.AtomicInteger();
+            final CountDownLatch inside = new CountDownLatch(1), go = new CountDownLatch(1);
+            final java.util.concurrent.atomic.AtomicInteger asked = new java.util.concurrent.atomic.AtomicInteger();
             lands(() -> {
                 asked.incrementAndGet();
                 inside.countDown();
                 assertDoesNotThrow(() -> go.await(10, TimeUnit.SECONDS));
             });
-            Thread running = thread(pass::run);
+            final Thread running = thread(pass::run);
             assertTrue(inside.await(5, TimeUnit.SECONDS));
             Mockito.when(Homestead.getInstance().isEnabled()).thenReturn(false);
-            Thread stop = thread(this::disable);
+            final Thread stop = thread(this::disable);
             stop.join(500);
             assertTrue(stop.isAlive(), "did not wait");
             Mockito.verifyNoInteractions(Homestead.DATABASE);
@@ -827,13 +827,13 @@ class StartupTest {
 
     /** The real start, with a database and an economy. */
     private void enable() {
-        Homestead plugin = Homestead.getInstance();
+        final Homestead plugin = Homestead.getInstance();
         Mockito.when(plugin.getDataFolder()).thenReturn(folder.toFile());
-        LandsFile lands = Resources.get(ResourceType.Lands);
+        final LandsFile lands = Resources.get(ResourceType.Lands);
         Mockito.when(lands.isCleanStartupEnabled()).thenReturn(true);
         Mockito.doCallRealMethod().when(plugin).onEnable();
-        Vault before = Homestead.VAULT;
-        Server server = Bukkit.getServer();
+        final Vault before = Homestead.VAULT;
+        final Server server = Bukkit.getServer();
         Mockito.when(plugin.getServer()).thenReturn(server);
         Mockito.when(Bukkit.getServer().getMinecraftVersion()).thenReturn("1");
         try (MockedStatic<Resources> resources = Mockito.mockStatic(Resources.class, call ->
@@ -860,11 +860,11 @@ class StartupTest {
     @Test
     void whatIsNotKnownNowIsKept() throws Exception {
         // Neither the name of the owner nor the world is known.
-        String place = WORLD + ",1.0,64.0,1.0,0.0,0.0";
+        final String place = WORLD + ",1.0,64.0,1.0,0.0,0.0";
         sqlA("UPDATE lands SET location = '" + place + "', welcomeSign = '" + place + "', bank = 7",
                 "INSERT INTO land_chunks SELECT 1002, 77, worldId, 5, 5, claimedAt, 0 FROM land_chunks",
                 "INSERT INTO land_chunks SELECT 1003, landId, worldId, 6, 6, claimedAt, 0 FROM land_chunks WHERE id = 1001");
-        List<String> lines = new java.util.ArrayList<>();
+        final List<String> lines = new java.util.ArrayList<>();
         try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class, call -> {
             if (call.getMethod().getName().equals("warning")) lines.add(call.getArguments()[0].toString());
             return null;
@@ -887,7 +887,7 @@ class StartupTest {
     @Test
     void peopleWhoseNameIsNotKnownAreKept() throws Exception {
         reconnect();
-        UUID id = new UUID(6, 6);
+        final UUID id = new UUID(6, 6);
         Homestead.MEMBER_CACHE.putOrUpdate(new Member(1, id, Member.LinkageType.LAND, 1000, -1L, 1, 1));
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(40, 1000, "a", new UUID(3, 3),
                 new SeBlock(WORLD, 0, 0, 0), new SeBlock(WORLD, 5, 9, 5), 0, null, 1));
@@ -895,12 +895,12 @@ class StartupTest {
         Homestead.BAN_CACHE.putOrUpdate(new Ban(3, 1000, id, "", 1));
         Homestead.INVITE_CACHE.putOrUpdate(new Invite(4, 1000, id, 1));
         Homestead.RATE_CACHE.putOrUpdate(new Rate(5, 1000, id, 3, 1));
-        List<java.util.function.IntSupplier> passes = List.of(
+        final List<java.util.function.IntSupplier> passes = List.of(
                 me.tayebyassine.homestead.managers.LandManager::cleanupInvalidLands, me.tayebyassine.homestead.managers.SubsetAreaManager::cleanupInvalidSubsetAreas,
                 ChunkManager::cleanupInvalidChunks, me.tayebyassine.homestead.managers.MemberManager::cleanupInvalidMembers,
                 me.tayebyassine.homestead.managers.BanManager::cleanupInvalidBans, me.tayebyassine.homestead.managers.InviteManager::cleanupInvalidInvites,
                 me.tayebyassine.homestead.managers.RateManager::cleanupInvalidRatings);
-        List<String> warnings = new java.util.ArrayList<>();
+        final List<String> warnings = new java.util.ArrayList<>();
         try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
             log.when(() -> Logger.warning(Mockito.any(String[].class))).thenAnswer(call -> warnings.add(call.getArgument(0)));
             for (java.util.function.IntSupplier pass : passes) assertEquals(0, pass.getAsInt());
@@ -913,7 +913,7 @@ class StartupTest {
         Homestead.LAND_CACHE.putOrUpdate(new Land(2000, "b", new UUID(0, 1), 1));
         Homestead.LAND_CACHE.remove(1000L);
         Homestead.LAND_CACHE.putOrUpdate(new Land(3000, "c", null, 1));
-        int[] gone = passes.stream().mapToInt(java.util.function.IntSupplier::getAsInt).toArray();
+        final int[] gone = passes.stream().mapToInt(java.util.function.IntSupplier::getAsInt).toArray();
         assertArrayEquals(new int[]{1, 1, 1, 2, 1, 1, 1}, gone);
         assertEquals(java.util.Set.of(2000L), Homestead.LAND_CACHE.keySet());
         assertTrue(Homestead.MEMBER_CACHE.isEmpty());
@@ -922,12 +922,12 @@ class StartupTest {
     @Test
     void aFailedExportIsTriedAgainSoon() throws Exception {
         reconnect();
-        Homestead plugin = Homestead.getInstance();
+        final Homestead plugin = Homestead.getInstance();
         Homestead.DATABASE = Mockito.spy(Homestead.DATABASE);
         Mockito.doThrow(new SQLException("gone")).when(Homestead.DATABASE).exportFromCache();
-        Database failing = Homestead.DATABASE;
-        ArgumentCaptor<Runnable> again = ArgumentCaptor.forClass(Runnable.class);
-        ArgumentCaptor<Integer> seconds = ArgumentCaptor.forClass(Integer.class);
+        final Database failing = Homestead.DATABASE;
+        final ArgumentCaptor<Runnable> again = ArgumentCaptor.forClass(Runnable.class);
+        final ArgumentCaptor<Integer> seconds = ArgumentCaptor.forClass(Integer.class);
         for (int i = 0; i < 3; i++) {
             Homestead.DATABASE = failing;
             if (i == 0) store();
@@ -950,7 +950,7 @@ class StartupTest {
     @Test
     void protectionModeSaysWhatIsRefusedAndWhy() throws Exception {
         reconnect();
-        CommandSender sender = Mockito.mock(CommandSender.class);
+        final CommandSender sender = Mockito.mock(CommandSender.class);
         new ProtectionModeSubCmd().onExecution(sender, new String[0]);
         Mockito.verify(sender, Mockito.never()).sendMessage(Mockito.anyString());
         Database.setExportFailing(true);
@@ -975,7 +975,7 @@ class StartupTest {
 
     @Test
     void theStartLooksForFilesBeforeItCleansUp() throws Exception {
-        java.nio.file.Path file = folder.resolve("unsaved-20260101-000000.db");
+        final java.nio.file.Path file = folder.resolve("unsaved-20260101-000000.db");
         java.nio.file.Files.writeString(file, "");
         sqlA("DELETE FROM lands");
         enable();
@@ -984,7 +984,7 @@ class StartupTest {
         // Its land is not there.
         assertEquals(1, Homestead.CHUNK_CACHE.size());
 
-        ArgumentCaptor<Runnable> tasks = ArgumentCaptor.forClass(Runnable.class);
+        final ArgumentCaptor<Runnable> tasks = ArgumentCaptor.forClass(Runnable.class);
         Mockito.verify(Homestead.getInstance(), Mockito.atLeastOnce()).runAsyncTimerTask(tasks.capture(), Mockito.eq(60));
         java.nio.file.Files.move(file, folder.resolve("seen.db"));
         tasks.getAllValues().forEach(Runnable::run);
@@ -993,7 +993,7 @@ class StartupTest {
 
     @Test
     void noPassRunsOnceThePluginStops() {
-        int[] runs = new int[1];
+        final int[] runs = new int[1];
         Fixture.imported(true);
         me.tayebyassine.homestead.events.LandPass.run(() -> runs[0]++);
         assertEquals(1, runs[0]);
@@ -1007,16 +1007,16 @@ class StartupTest {
         reconnect();
         Homestead.DATABASE = Mockito.mock(Database.class);
         Mockito.when(Homestead.getInstance().getDataFolder()).thenReturn(folder.toFile());
-        CountDownLatch inside = new CountDownLatch(1), go = new CountDownLatch(1);
+        final CountDownLatch inside = new CountDownLatch(1), go = new CountDownLatch(1);
         lands(() -> {
             inside.countDown();
             assertDoesNotThrow(() -> go.await(10, TimeUnit.SECONDS));
         });
-        Thread running = thread(passes.getFirst()::run);
+        final Thread running = thread(passes.getFirst()::run);
         set(me.tayebyassine.homestead.events.LandPass.class, "waitMillis", 300);
         try {
             assertTrue(inside.await(5, TimeUnit.SECONDS));
-            Thread stop = thread(this::disable);
+            final Thread stop = thread(this::disable);
             stop.join(8000);
             assertFalse(stop.isAlive());
         } finally {
@@ -1103,9 +1103,9 @@ class StartupTest {
 
     @Test
     void commandsAreRefusedBeforeTheImport() throws Exception {
-        ConsoleCommandSender sender = Mockito.mock(ConsoleCommandSender.class);
+        final ConsoleCommandSender sender = Mockito.mock(ConsoleCommandSender.class);
         Mockito.when(sender.hasPermission(Mockito.anyString())).thenReturn(true);
-        Counting command = new Counting();
+        final Counting command = new Counting();
         command.onCommand(sender, Mockito.mock(Command.class), "counting", new String[0]);
         assertEquals(0, command.runs);
         Mockito.verify(sender).sendMessage(Database.NOT_IMPORTED_MESSAGE);
@@ -1116,7 +1116,7 @@ class StartupTest {
 
     @Test
     void operatorCommandsStayBeforeTheImport() {
-        ConsoleCommandSender sender = Mockito.mock(ConsoleCommandSender.class);
+        final ConsoleCommandSender sender = Mockito.mock(ConsoleCommandSender.class);
         Mockito.when(sender.hasPermission(Mockito.anyString())).thenReturn(true);
         new HomesteadAdminCommand().onCommand(sender, Mockito.mock(Command.class), "hsadmin", new String[0]);
         Mockito.verify(sender, Mockito.never()).sendMessage(Database.NOT_IMPORTED_MESSAGE);
@@ -1124,7 +1124,7 @@ class StartupTest {
 
     @Test
     void protectionModeCannotBeTurnedOffBeforeTheImport() throws Exception {
-        CommandSender sender = Mockito.mock(CommandSender.class);
+        final CommandSender sender = Mockito.mock(CommandSender.class);
         new ProtectionModeSubCmd().onExecution(sender, new String[]{"off"});
         assertTrue(ProtectionMode.isEnabled());
         Mockito.verify(sender).sendMessage(Database.NOT_IMPORTED_MESSAGE);
@@ -1132,7 +1132,7 @@ class StartupTest {
 
     @Test
     void dataIsNotExportedOrImportedByCommandBeforeTheImport() {
-        CommandSender sender = Mockito.mock(CommandSender.class);
+        final CommandSender sender = Mockito.mock(CommandSender.class);
         assertDoesNotThrow(() -> new ExportSubCmd().onExecution(sender, new String[]{"mariadb"}));
         Mockito.verify(Homestead.getInstance(), Mockito.never()).runAsyncTask(Mockito.any());
         new ImportSubCmd().onExecution(sender, new String[]{"GriefPrevention"});
@@ -1141,7 +1141,7 @@ class StartupTest {
 
     private Runnable exportCommand() {
         new ExportSubCmd().onExecution(Mockito.mock(CommandSender.class), new String[]{"sqlite"});
-        ArgumentCaptor<Runnable> task = ArgumentCaptor.forClass(Runnable.class);
+        final ArgumentCaptor<Runnable> task = ArgumentCaptor.forClass(Runnable.class);
         Mockito.verify(Homestead.getInstance()).runAsyncTask(task.capture());
         return task.getValue();
     }
@@ -1152,13 +1152,13 @@ class StartupTest {
         Homestead.DATABASE = Mockito.mock(Database.class);
         Mockito.when(Homestead.DATABASE.getProvider()).thenReturn(Driver.MARIADB);
         use("b.db");
-        Runnable task = exportCommand();
+        final Runnable task = exportCommand();
         assertFalse(java.nio.file.Files.exists(folder.resolve("b.db")));
         task.run();
         assertEquals(1, lands("b.db"));
         try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class)) {
             task.run();
-            org.mockito.InOrder order = Mockito.inOrder(made.constructed().getFirst());
+            final org.mockito.InOrder order = Mockito.inOrder(made.constructed().getFirst());
             order.verify(made.constructed().getFirst()).replaceContents();
             order.verify(made.constructed().getFirst()).closeConnection();
         }
@@ -1169,7 +1169,7 @@ class StartupTest {
         reconnect();
         Homestead.DATABASE = Mockito.mock(Database.class);
         Mockito.when(Homestead.DATABASE.getProvider()).thenReturn(Driver.MARIADB);
-        Runnable task = exportCommand();
+        final Runnable task = exportCommand();
         try (MockedConstruction<Database> made = Mockito.mockConstruction(Database.class,
                 (database, context) -> Mockito.doThrow(new SQLException("full")).when(database).replaceContents())) {
             try (MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
@@ -1191,11 +1191,11 @@ class StartupTest {
     @Test
     void nothingFailsWithoutAConnection() throws Exception {
         Homestead.DATABASE = null;
-        Object[][] rows = assertDoesNotThrow(me.tayebyassine.homestead.commands.operator.subcommands.DataStats::infoRows);
+        final Object[][] rows = assertDoesNotThrow(me.tayebyassine.homestead.commands.operator.subcommands.DataStats::infoRows);
         assertEquals("none", rows[4][1]);
         assertEquals("not connected", rows[5][1]);
 
-        List<java.util.concurrent.Callable<?>> charts = new java.util.ArrayList<>();
+        final List<java.util.concurrent.Callable<?>> charts = new java.util.ArrayList<>();
         try (MockedConstruction<me.tayebyassine.homestead.integrations.bstats.Metrics> metrics = Mockito.mockConstruction(me.tayebyassine.homestead.integrations.bstats.Metrics.class);
              MockedConstruction<me.tayebyassine.homestead.integrations.bstats.Metrics.AdvancedPie> pies = Mockito.mockConstruction(
                      me.tayebyassine.homestead.integrations.bstats.Metrics.AdvancedPie.class, (pie, context) -> {
@@ -1220,18 +1220,18 @@ class StartupTest {
     }
 
     private void autoClaim() throws Exception {
-        World world = Fixture.world(WORLD);
-        org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class);
+        final World world = Fixture.world(WORLD);
+        final org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class);
         Mockito.when(chunk.getWorld()).thenReturn(world);
-        Player player = Mockito.mock(Player.class, Mockito.RETURNS_DEEP_STUBS);
-        UUID id = new UUID(1, 1);
+        final Player player = Mockito.mock(Player.class, Mockito.RETURNS_DEEP_STUBS);
+        final UUID id = new UUID(1, 1);
         Mockito.when(player.getUniqueId()).thenReturn(id);
         Mockito.when(player.hasPermission(Mockito.anyString())).thenReturn(true);
-        Location location = Mockito.mock(Location.class);
+        final Location location = Mockito.mock(Location.class);
         Mockito.when(location.getChunk()).thenReturn(chunk);
         Mockito.when(player.getLocation()).thenReturn(location);
         AutoClaimSession.newSession(player);
-        PlayerMoveEvent event = Mockito.mock(PlayerMoveEvent.class);
+        final PlayerMoveEvent event = Mockito.mock(PlayerMoveEvent.class);
         Mockito.when(event.getPlayer()).thenReturn(player);
         try (MockedStatic<ChunkManager> chunks = Mockito.mockStatic(ChunkManager.class);
              MockedStatic<Limits> ignored = Mockito.mockStatic(Limits.class)) {

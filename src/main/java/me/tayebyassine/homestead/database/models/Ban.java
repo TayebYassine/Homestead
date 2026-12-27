@@ -108,7 +108,7 @@ public final class Ban {
      * @return Parent land's name safely.
      */
     public @NotNull String getLandName() {
-        Land land = getLand();
+        final Land land = getLand();
 
         return land == null ? "?" : land.getName();
     }
@@ -159,7 +159,7 @@ public final class Ban {
      * @return Banned player's name safely.
      */
     public @NotNull String getPlayerName() {
-        OfflinePlayer player = getPlayer();
+        final OfflinePlayer player = getPlayer();
 
         return player == null || player.getName() == null ? "?" : player.getName();
     }

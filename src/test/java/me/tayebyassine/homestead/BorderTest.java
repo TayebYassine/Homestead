@@ -33,7 +33,7 @@ class BorderTest extends LandFixture {
     }
 
     private boolean extend(Block piston, BlockFace direction, Block... moved) {
-        BlockPistonExtendEvent event = event(BlockPistonExtendEvent.class);
+        final BlockPistonExtendEvent event = event(BlockPistonExtendEvent.class);
         Mockito.when(event.getBlock()).thenReturn(piston);
         Mockito.when(event.getBlocks()).thenReturn(Arrays.asList(moved));
         Mockito.when(event.getDirection()).thenReturn(direction);
@@ -42,7 +42,7 @@ class BorderTest extends LandFixture {
     }
 
     private boolean retract(Block piston, BlockFace direction, Block... moved) {
-        BlockPistonRetractEvent event = event(BlockPistonRetractEvent.class);
+        final BlockPistonRetractEvent event = event(BlockPistonRetractEvent.class);
         Mockito.when(event.getBlock()).thenReturn(piston);
         Mockito.when(event.getBlocks()).thenReturn(Arrays.asList(moved));
         Mockito.when(event.getDirection()).thenReturn(direction);
@@ -53,7 +53,7 @@ class BorderTest extends LandFixture {
     @Test
     void pistonInsideOneLand() {
         for (int land : new int[]{OWN, NEIGHBOUR, FREE}) {
-            Block piston = over(land, -6);
+            final Block piston = over(land, -6);
             assertTrue(extend(piston, BlockFace.EAST, over(land, -5), over(land, -4)));
             assertTrue(retract(piston, BlockFace.WEST, over(land, -4)));
         }
@@ -107,7 +107,7 @@ class BorderTest extends LandFixture {
     }
 
     private boolean flow(Block from, Block to) {
-        BlockFromToEvent event = event(BlockFromToEvent.class);
+        final BlockFromToEvent event = event(BlockFromToEvent.class);
         Mockito.when(event.getBlock()).thenReturn(from);
         Mockito.when(event.getToBlock()).thenReturn(to);
         blocks.onLiquidFlow(event);
@@ -137,10 +137,10 @@ class BorderTest extends LandFixture {
     }
 
     private boolean dispense(Block dispenser, BlockFace face) {
-        Directional data = Mockito.mock(Directional.class);
+        final Directional data = Mockito.mock(Directional.class);
         Mockito.when(data.getFacing()).thenReturn(face);
         Mockito.when(dispenser.getBlockData()).thenReturn(data);
-        BlockDispenseEvent event = event(BlockDispenseEvent.class);
+        final BlockDispenseEvent event = event(BlockDispenseEvent.class);
         Mockito.when(event.getBlock()).thenReturn(dispenser);
         blocks.onDispense(event);
         return !event.isCancelled();
@@ -157,8 +157,8 @@ class BorderTest extends LandFixture {
         assertFalse(dispense(over(SECOND, 0), BlockFace.EAST));
         allow(neighbour, WorldFlag.WILDERNESS_DISPENSERS);
         assertTrue(dispense(over(SECOND, 0), BlockFace.EAST));
-        BlockDispenseEvent other = event(BlockDispenseEvent.class);
-        Block block = block(OWN);
+        final BlockDispenseEvent other = event(BlockDispenseEvent.class);
+        final Block block = block(OWN);
         Mockito.when(other.getBlock()).thenReturn(block);
         blocks.onDispense(other);
         assertFalse(other.isCancelled(), "a block without a direction");
@@ -173,16 +173,16 @@ class BorderTest extends LandFixture {
     }
 
     private boolean ride(int from, int to, Player rider, org.mockito.stubbing.Answer<Boolean> teleport) {
-        Minecart cart = entity(Minecart.class, from);
+        final Minecart cart = entity(Minecart.class, from);
         if (rider != null) Mockito.when(cart.getPassengers()).thenReturn(List.of(rider));
         Mockito.when(cart.teleport(Mockito.any(Location.class), Mockito.any(io.papermc.paper.entity.TeleportFlag[].class))).thenAnswer(teleport);
-        VehicleMoveEvent event = Mockito.mock(VehicleMoveEvent.class);
+        final VehicleMoveEvent event = Mockito.mock(VehicleMoveEvent.class);
         Mockito.when(event.getVehicle()).thenReturn(cart);
         Mockito.when(event.getFrom()).thenReturn(at(from));
         Mockito.when(event.getTo()).thenReturn(at(to));
         new PlayerActionHandler().onVehicleMove(event);
         Mockito.verify(cart, Mockito.never()).remove();
-        boolean stopped = Mockito.mockingDetails(cart).getInvocations().stream()
+        final boolean stopped = Mockito.mockingDetails(cart).getInvocations().stream()
                 .anyMatch(call -> call.getMethod().getName().equals("setVelocity")
                         && call.getArgument(0, org.bukkit.util.Vector.class).isZero());
         Mockito.verify(cart, Mockito.times(stopped ? 1 : 0)).teleport(at(from),
@@ -230,7 +230,7 @@ class BorderTest extends LandFixture {
     private static final int[] LANDS = {OWN, SECOND, NEIGHBOUR, LOST, FREE};
 
     private List<BlockState> states() {
-        List<BlockState> states = new ArrayList<>();
+        final List<BlockState> states = new ArrayList<>();
         for (int land : LANDS) states.add(block(land).getState());
         return states;
     }
@@ -240,8 +240,8 @@ class BorderTest extends LandFixture {
     }
 
     private List<Integer> tree(int from) {
-        List<BlockState> states = states();
-        StructureGrowEvent event = event(StructureGrowEvent.class);
+        final List<BlockState> states = states();
+        final StructureGrowEvent event = event(StructureGrowEvent.class);
         Mockito.when(event.getLocation()).thenReturn(at(from));
         Mockito.when(event.getBlocks()).thenReturn(states);
         blocks.onTreeGrow(event);
@@ -249,9 +249,9 @@ class BorderTest extends LandFixture {
     }
 
     private List<Integer> fertilize(int from) {
-        List<BlockState> states = states();
-        Block block = block(from);
-        BlockFertilizeEvent event = event(BlockFertilizeEvent.class);
+        final List<BlockState> states = states();
+        final Block block = block(from);
+        final BlockFertilizeEvent event = event(BlockFertilizeEvent.class);
         Mockito.when(event.getBlock()).thenReturn(block);
         Mockito.when(event.getBlocks()).thenReturn(states);
         blocks.onFertilize(event);
@@ -259,9 +259,9 @@ class BorderTest extends LandFixture {
     }
 
     private List<Integer> sponge(int from) {
-        List<BlockState> states = states();
-        Block block = block(from);
-        SpongeAbsorbEvent event = event(SpongeAbsorbEvent.class);
+        final List<BlockState> states = states();
+        final Block block = block(from);
+        final SpongeAbsorbEvent event = event(SpongeAbsorbEvent.class);
         Mockito.when(event.getBlock()).thenReturn(block);
         Mockito.when(event.getBlocks()).thenReturn(states);
         blocks.onSpongeAbsorb(event);
@@ -288,9 +288,9 @@ class BorderTest extends LandFixture {
     }
 
     private boolean placeBed(Player player, Block foot, Block head) {
-        BlockMultiPlaceEvent event = event(BlockMultiPlaceEvent.class);
-        BlockState first = foot.getState();
-        BlockState other = head.getState();
+        final BlockMultiPlaceEvent event = event(BlockMultiPlaceEvent.class);
+        final BlockState first = foot.getState();
+        final BlockState other = head.getState();
         Mockito.when(event.getPlayer()).thenReturn(player);
         Mockito.when(event.getBlock()).thenReturn(foot);
         Mockito.when(event.getReplacedBlockStates()).thenReturn(List.of(first, other));
@@ -313,10 +313,10 @@ class BorderTest extends LandFixture {
     }
 
     private boolean fall(Location start, int to, Class<? extends Entity> type) {
-        Block block = block(to);
-        Entity entity = entity(type, to);
+        final Block block = block(to);
+        final Entity entity = entity(type, to);
         Mockito.when(entity.getOrigin()).thenReturn(start);
-        EntityChangeBlockEvent event = event(EntityChangeBlockEvent.class);
+        final EntityChangeBlockEvent event = event(EntityChangeBlockEvent.class);
         Mockito.when(event.getEntity()).thenReturn(entity);
         Mockito.when(event.getBlock()).thenReturn(block);
         blocks.onFallingBlockLand(event);
@@ -349,10 +349,10 @@ class BorderTest extends LandFixture {
 
     @Test
     void serversThatRememberNoOrigin() {
-        FallingBlock entity = entity(FallingBlock.class, OWN);
+        final FallingBlock entity = entity(FallingBlock.class, OWN);
         Mockito.when(entity.getOrigin()).thenThrow(new NoSuchMethodError());
-        EntityChangeBlockEvent event = event(EntityChangeBlockEvent.class);
-        Block block = block(OWN);
+        final EntityChangeBlockEvent event = event(EntityChangeBlockEvent.class);
+        final Block block = block(OWN);
         Mockito.when(event.getEntity()).thenReturn(entity);
         Mockito.when(event.getBlock()).thenReturn(block);
         assertDoesNotThrow(() -> blocks.onFallingBlockLand(event));

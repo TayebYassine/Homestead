@@ -65,7 +65,7 @@ public final class StorageManager {
         try {
             config.load(storageFile);
         } catch (IOException | InvalidConfigurationException e) {
-            File aside = new File(storageFile.getPath() + ".unreadable-" + System.currentTimeMillis());
+            final File aside = new File(storageFile.getPath() + ".unreadable-" + System.currentTimeMillis());
             Logger.error("storages.yml could not be read! The storages start empty, the file is kept as " + aside.getName() + ".");
             Logger.error(e);
 
@@ -99,14 +99,14 @@ public final class StorageManager {
                 return storage;
             }
 
-            String data = storageConfig.getString("storages." + landId);
+            final String data = storageConfig.getString("storages." + landId);
 
             storage = data == null || data.isEmpty()
                     ? SharedStorage.createEmpty(landId)
                     : SharedStorage.deserialize(landId, data);
 
             if (!storage.isComplete()) {
-                String aside = "unreadable." + landId + "." + System.currentTimeMillis();
+                final String aside = "unreadable." + landId + "." + System.currentTimeMillis();
                 Logger.error("The storage of the land " + landId + " could not be read completely. It is kept in storages.yml as " + aside + ".");
                 storageConfig.set(aside, data);
             }
@@ -158,7 +158,7 @@ public final class StorageManager {
      * @return New empty storage for the given land and persists it, unless there is one.
      */
     public static SharedStorage createStorage(long landId, int size) {
-        SharedStorage storage;
+        final SharedStorage storage;
 
         synchronized (SAVE_LOCK) {
             if (storageConfig == null || hasStorage(landId)) return getStorage(landId);
@@ -179,7 +179,7 @@ public final class StorageManager {
      */
     public static void replaceStorage(long landId, SharedStorage newStorage) {
         synchronized (SAVE_LOCK) {
-            SharedStorage old = STORAGES.put(landId, newStorage);
+            final SharedStorage old = STORAGES.put(landId, newStorage);
             if (old != null) old.close();
         }
         saveStorage(landId);
@@ -198,7 +198,7 @@ public final class StorageManager {
         }
 
         synchronized (SAVE_LOCK) {
-            SharedStorage storage = STORAGES.remove(landId);
+            final SharedStorage storage = STORAGES.remove(landId);
             if (storage != null) storage.close();
             if (storageConfig == null) return;
 
@@ -234,7 +234,7 @@ public final class StorageManager {
         }
 
         synchronized (SAVE_LOCK) {
-            SharedStorage storage = STORAGES.get(landId);
+            final SharedStorage storage = STORAGES.get(landId);
             if (storage == null) {
                 return;
             }
@@ -298,7 +298,7 @@ public final class StorageManager {
         }
 
         synchronized (FILE_LOCK) {
-            YamlConfiguration snapshot = new YamlConfiguration();
+            final YamlConfiguration snapshot = new YamlConfiguration();
 
             synchronized (SAVE_LOCK) {
                 if (storageConfig == null) return;
@@ -308,7 +308,7 @@ public final class StorageManager {
                 });
             }
 
-            File newFile = new File(storageFile.getPath() + ".new");
+            final File newFile = new File(storageFile.getPath() + ".new");
 
             try {
                 try (FileOutputStream output = new FileOutputStream(newFile)) {
@@ -344,7 +344,7 @@ public final class StorageManager {
      * @param menu Menu to unregister.
      */
     public static void unregisterMenu(long landId, StorageMenu menu) {
-        Set<StorageMenu> menus = ACTIVE_MENUS.get(landId);
+        final Set<StorageMenu> menus = ACTIVE_MENUS.get(landId);
         if (menus != null) {
             menus.remove(menu);
             if (menus.isEmpty()) ACTIVE_MENUS.remove(landId);
@@ -357,9 +357,9 @@ public final class StorageManager {
      * @param landId ID of the land.
      */
     public static void updateAllMenus(long landId) {
-        Set<StorageMenu> menus = ACTIVE_MENUS.get(landId);
+        final Set<StorageMenu> menus = ACTIVE_MENUS.get(landId);
         if (menus == null || menus.isEmpty()) return;
-        List<StorageMenu> snapshot = new ArrayList<>(menus);
+        final List<StorageMenu> snapshot = new ArrayList<>(menus);
         for (StorageMenu menu : snapshot) {
             INSTANCE.runPlayerTask(menu.getPlayer(), () -> {
                 if (menu.isValid()) menu.refreshDisplay();
@@ -374,9 +374,9 @@ public final class StorageManager {
      * @param slot Inventory slot index.
      */
     public static void updateSlot(long landId, int slot) {
-        Set<StorageMenu> menus = ACTIVE_MENUS.get(landId);
+        final Set<StorageMenu> menus = ACTIVE_MENUS.get(landId);
         if (menus == null || menus.isEmpty()) return;
-        List<StorageMenu> snapshot = new ArrayList<>(menus);
+        final List<StorageMenu> snapshot = new ArrayList<>(menus);
         for (StorageMenu menu : snapshot) {
             INSTANCE.runPlayerTask(menu.getPlayer(), () -> {
                 if (menu.isValid()) menu.refreshSlot(slot);
@@ -390,7 +390,7 @@ public final class StorageManager {
      * @param landId ID of the land.
      */
     public static void closeAllMenus(long landId) {
-        Set<StorageMenu> menus = ACTIVE_MENUS.remove(landId);
+        final Set<StorageMenu> menus = ACTIVE_MENUS.remove(landId);
         if (menus != null) {
             for (StorageMenu menu : new ArrayList<>(menus)) {
                 menu.forceClose();
@@ -405,10 +405,10 @@ public final class StorageManager {
      */
     public static void closePlayerMenus(Player player) {
         for (Iterator<Map.Entry<Long, Set<StorageMenu>>> it = ACTIVE_MENUS.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<Long, Set<StorageMenu>> entry = it.next();
-            Set<StorageMenu> menus = entry.getValue();
+            final Map.Entry<Long, Set<StorageMenu>> entry = it.next();
+            final Set<StorageMenu> menus = entry.getValue();
             for (Iterator<StorageMenu> menuIt = menus.iterator(); menuIt.hasNext(); ) {
-                StorageMenu menu = menuIt.next();
+                final StorageMenu menu = menuIt.next();
                 if (menu.getPlayer().equals(player)) {
                     menu.forceClose();
                     menuIt.remove();

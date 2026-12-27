@@ -37,7 +37,7 @@ public final class Fixture {
 
         if (Bukkit.getServer() == null) {
             try {
-                Field server = Bukkit.class.getDeclaredField("server");
+                final Field server = Bukkit.class.getDeclaredField("server");
                 server.setAccessible(true);
                 server.set(null, SERVER);
             } catch (ReflectiveOperationException e) {
@@ -62,7 +62,7 @@ public final class Fixture {
             return null;
         }).when(plugin).runPlayerTask(Mockito.any(), Mockito.any());
         try {
-            Field instance = Homestead.class.getDeclaredField("INSTANCE");
+            final Field instance = Homestead.class.getDeclaredField("INSTANCE");
             instance.setAccessible(true);
             instance.set(null, plugin);
         } catch (ReflectiveOperationException e) {
@@ -106,7 +106,7 @@ public final class Fixture {
 
     private static java.io.File folder() {
         try {
-            java.io.File folder = java.nio.file.Files.createTempDirectory("homestead").toFile();
+            final java.io.File folder = java.nio.file.Files.createTempDirectory("homestead").toFile();
             folder.deleteOnExit();
             new java.io.File(folder, "owed.yml").deleteOnExit();
             return folder;
@@ -118,7 +118,7 @@ public final class Fixture {
     /** Without reading the file of another test. */
     private static void nothingOwed() {
         try {
-            Field field = Class.forName("me.tayebyassine.homestead.utility.player.OwedMoney").getDeclaredField("owed");
+            final Field field = Class.forName("me.tayebyassine.homestead.utility.player.OwedMoney").getDeclaredField("owed");
             field.setAccessible(true);
             field.set(null, new org.bukkit.configuration.file.YamlConfiguration());
         } catch (ClassNotFoundException e) {
@@ -130,7 +130,7 @@ public final class Fixture {
 
     public static void unsavedFiles(boolean value) {
         try {
-            Field field = Class.forName("me.tayebyassine.homestead.database.Database").getDeclaredField("unsavedFiles");
+            final Field field = Class.forName("me.tayebyassine.homestead.database.Database").getDeclaredField("unsavedFiles");
             field.setAccessible(true);
             field.set(null, value);
         } catch (NoSuchFieldException e) {
@@ -143,7 +143,7 @@ public final class Fixture {
     /** Set whether the caches count as completely imported, without a database. */
     public static void imported(boolean value) {
         try {
-            Field field = Class.forName("me.tayebyassine.homestead.database.Database").getDeclaredField("imported");
+            final Field field = Class.forName("me.tayebyassine.homestead.database.Database").getDeclaredField("imported");
             field.setAccessible(true);
             field.set(null, value);
         } catch (NoSuchFieldException e) {
@@ -156,7 +156,7 @@ public final class Fixture {
     @SuppressWarnings("unchecked")
     private static <T extends ResourceFile> void resource(ResourceType type, Class<T> file) {
         try {
-            Field registry = Resources.class.getDeclaredField("REGISTRY");
+            final Field registry = Resources.class.getDeclaredField("REGISTRY");
             registry.setAccessible(true);
             ((Map<ResourceType, ResourceFile>) registry.get(null)).put(type, Mockito.mock(file));
         } catch (ReflectiveOperationException e) {
@@ -165,7 +165,7 @@ public final class Fixture {
     }
 
     public static World world(UUID id) {
-        World world = Mockito.mock(World.class);
+        final World world = Mockito.mock(World.class);
         Mockito.when(world.getUID()).thenReturn(id);
         Mockito.when(SERVER.getWorld(id)).thenReturn(world);
         return world;

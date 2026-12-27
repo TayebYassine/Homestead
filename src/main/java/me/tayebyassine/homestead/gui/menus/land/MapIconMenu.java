@@ -77,7 +77,7 @@ public final class MapIconMenu {
 
         Cooldown.startCooldown(player, Cooldown.Type.LAND_DYNAMIC_MAP_SETTINGS_CHANGE);
 
-        String icon = icons.get(context.index());
+        final String icon = icons.get(context.index());
         land.setMapIcon(icon);
 
         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
@@ -87,8 +87,8 @@ public final class MapIconMenu {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Land land) {
-        List<ItemStack> items = new ArrayList<>();
-        String currentIcon = land.getMapIcon();
+        final List<ItemStack> items = new ArrayList<>();
+        final String currentIcon = land.getMapIcon();
 
         for (String icon : icons) {
             items.add(createIconItem(icon, icon.equals(currentIcon)));
@@ -99,8 +99,8 @@ public final class MapIconMenu {
 
     /* Creates the icon item. */
     private ItemStack createIconItem(String icon, boolean isSelected) {
-        ItemStack item = new ItemStack(Material.SUNFLOWER);
-        ItemMeta meta = item.getItemMeta();
+        final ItemStack item = new ItemStack(Material.SUNFLOWER);
+        final ItemMeta meta = item.getItemMeta();
 
         if (meta != null) {
             meta.setDisplayName(ColorTranslator.translate("&e" + icon));

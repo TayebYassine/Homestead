@@ -38,7 +38,7 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -56,7 +56,7 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.withdraw.2");
@@ -72,17 +72,17 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String amountInput = args[0];
+        final String amountInput = args[0];
 
         if (!amountInput.equalsIgnoreCase("all") && !NumberUtility.isValidDouble(amountInput)) {
             Messages.send(player, "commands.withdraw.5");
             return true;
         }
 
-        boolean all = amountInput.equalsIgnoreCase("all");
+        final boolean all = amountInput.equalsIgnoreCase("all");
 
         // The money leaves the bank before the player gets it.
-        double amount = all
+        final double amount = all
                 ? land.takeFromBank(Double.POSITIVE_INFINITY)
                 : Double.parseDouble(amountInput);
 
@@ -116,12 +116,12 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.add("all");
@@ -130,7 +130,3 @@ public final class WithdrawBankSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-
-

@@ -17,7 +17,7 @@ public final class PlayerInfoMenu {
 
     /* Creates the player info menu. */
     public PlayerInfoMenu(Player player, OfflinePlayer target, Runnable backButton) {
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{lands-count}", LandManager.getLandsOwnedByPlayer(target).size()
                         + LandManager.getLandsHasPlayerAsMember(target).size())
                 .add("{playername}", target.getName())

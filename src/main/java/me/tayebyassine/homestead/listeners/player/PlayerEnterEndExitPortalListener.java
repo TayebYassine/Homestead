@@ -34,16 +34,16 @@ public final class PlayerEnterEndExitPortalListener implements Listener {
     /* Handles the player move event. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event) {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
 
         if (player.getWorld().getEnvironment() != World.Environment.THE_END) {
             LAST_LOCATIONS.remove(player.getUniqueId());
             return;
         }
 
-        Location loc = event.getTo();
+        final Location loc = event.getTo();
 
-        double distanceSquared = loc.getX() * loc.getX() + loc.getZ() * loc.getZ();
+        final double distanceSquared = loc.getX() * loc.getX() + loc.getZ() * loc.getZ();
         if (distanceSquared <= 64.0) {
             LAST_LOCATIONS.put(player.getUniqueId(), loc.clone());
         } else {
@@ -54,19 +54,19 @@ public final class PlayerEnterEndExitPortalListener implements Listener {
     /* Handles the player change world event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerChangeWorld(PlayerChangedWorldEvent event) {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
 
         if (event.getFrom().getEnvironment() != World.Environment.THE_END) {
             return;
         }
 
-        Location lastLoc = LAST_LOCATIONS.remove(player.getUniqueId());
+        final Location lastLoc = LAST_LOCATIONS.remove(player.getUniqueId());
 
         if (lastLoc == null) {
             return;
         }
 
-        Block blockAt = lastLoc.getBlock();
+        final Block blockAt = lastLoc.getBlock();
 
         if (blockAt.getType() != Material.END_PORTAL) {
             return;
@@ -77,13 +77,13 @@ public final class PlayerEnterEndExitPortalListener implements Listener {
             return;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null || land.getLocation() == null) {
             return;
         }
 
-        Location targetLocation = land.getLocation().toBukkit();
+        final Location targetLocation = land.getLocation().toBukkit();
 
         PlayerTeleport.teleportPlayer(player, targetLocation);
     }
@@ -91,7 +91,7 @@ public final class PlayerEnterEndExitPortalListener implements Listener {
     /* Handles the player quit event. */
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
 
         LAST_LOCATIONS.remove(player.getUniqueId());
     }

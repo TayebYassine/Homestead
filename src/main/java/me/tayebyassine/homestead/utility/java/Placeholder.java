@@ -42,11 +42,11 @@ public final class Placeholder {
      * @return Map of placeholder keys to values.
      */
     public Map<String, String> build() {
-        Map<String, String> result = new HashMap<>();
+        final Map<String, String> result = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : placeholders.entrySet()) {
             final Object value = entry.getValue();
-            String finalValue;
+            final String finalValue;
 
             if (value == null) {
                 finalValue = "NULL";

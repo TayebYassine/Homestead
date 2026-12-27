@@ -65,23 +65,23 @@ class CooldownTest extends LandFixture {
     }
 
     private static Set<?> cooldowns(Class<?> listener) throws Exception {
-        Field field = listener.getDeclaredField("COOLDOWN");
+        final Field field = listener.getDeclaredField("COOLDOWN");
         field.setAccessible(true);
         return (Set<?>) field.get(null);
     }
 
     @Test
     void aCommandCooldownEndsWithItsTimeOnly() throws Exception {
-        Set<?> cooldowns = cooldowns(CommandsCooldownListener.class);
+        final Set<?> cooldowns = cooldowns(CommandsCooldownListener.class);
         cooldowns.clear();
-        CommandsCooldownListener listener = new CommandsCooldownListener();
-        org.bukkit.command.PluginCommand command = Mockito.mock(org.bukkit.command.PluginCommand.class);
+        final CommandsCooldownListener listener = new CommandsCooldownListener();
+        final org.bukkit.command.PluginCommand command = Mockito.mock(org.bukkit.command.PluginCommand.class);
         Mockito.when(command.getPlugin()).thenReturn(Homestead.getInstance());
         Mockito.when(Homestead.getInstance().getServer()).thenReturn(org.bukkit.Bukkit.getServer());
         Mockito.when(org.bukkit.Bukkit.getServer().getPluginCommand(Mockito.anyString())).thenReturn(command);
         try (MockedStatic<Limits> limits = Mockito.mockStatic(Limits.class)) {
             limits.when(() -> Limits.getPlayerLimit(owner, Limits.LimitType.COMMANDS_COOLDOWN)).thenReturn(5);
-            PlayerCommandPreprocessEvent event = event(PlayerCommandPreprocessEvent.class);
+            final PlayerCommandPreprocessEvent event = event(PlayerCommandPreprocessEvent.class);
             Mockito.when(event.getMessage()).thenReturn("/hs");
             Mockito.when(event.getPlayer()).thenReturn(owner);
             listener.onPlayerCommand(event);
@@ -97,7 +97,7 @@ class CooldownTest extends LandFixture {
 
     /** Whatever the listener does when a player leaves. */
     private void quit(Listener listener) throws Exception {
-        PlayerQuitEvent event = Mockito.mock(PlayerQuitEvent.class);
+        final PlayerQuitEvent event = Mockito.mock(PlayerQuitEvent.class);
         Mockito.when(event.getPlayer()).thenReturn(owner);
         for (Method method : listener.getClass().getDeclaredMethods()) {
             if (Arrays.equals(method.getParameterTypes(), new Class<?>[]{PlayerQuitEvent.class})) method.invoke(listener, event);
@@ -107,7 +107,7 @@ class CooldownTest extends LandFixture {
     @Test
     void whatLandsAndTasksUseTogetherIsConcurrent() throws Exception {
         for (Class<?> listener : List.of(CommandsCooldownListener.class, EntityDeathListener.class)) {
-            Set<?> cooldowns = cooldowns(listener);
+            final Set<?> cooldowns = cooldowns(listener);
             assertTrue(cooldowns.getClass().getName().startsWith("java.util.concurrent."), listener + " " + cooldowns.getClass());
             assertTrue(Arrays.stream(listener.getDeclaredMethods()).noneMatch(method -> Arrays.asList(method.getParameterTypes()).contains(PlayerQuitEvent.class)));
         }
@@ -115,7 +115,7 @@ class CooldownTest extends LandFixture {
 
     @Test
     void aCooldownIsOfItsKind() {
-        Player player = Mockito.mock(Player.class);
+        final Player player = Mockito.mock(Player.class);
         Mockito.when(player.getUniqueId()).thenReturn(new UUID(7, 7));
         assertFalse(Cooldown.hasCooldown(player));
         assertFalse(Cooldown.hasCooldown(player, Cooldown.Type.LAND_CLAIM));
@@ -141,7 +141,7 @@ class CooldownTest extends LandFixture {
 
     /** Another player claims the chunk between the check and the claim. */
     private void claimedMeanwhile(int land) {
-        boolean[] done = {false};
+        final boolean[] done = {false};
         Mockito.when(config.isAdjacentChunksRuleEnabled()).thenAnswer(call -> {
             if (!done[0]) {
                 done[0] = true;
@@ -153,13 +153,13 @@ class CooldownTest extends LandFixture {
 
     @Test
     void aCooldownThatEndsWhileItIsReadIsReadOnce() {
-        Player player = Mockito.mock(Player.class);
-        UUID id = new UUID(7, 8);
+        final Player player = Mockito.mock(Player.class);
+        final UUID id = new UUID(7, 8);
         for (boolean kind : new boolean[]{false, true}) {
             Mockito.when(player.getUniqueId()).thenReturn(id);
             Cooldown.startCooldown(player, Cooldown.Type.LAND_CLAIM);
             // Whoever looks a second time finds nothing.
-            int[] reads = {0};
+            final int[] reads = {0};
             Mockito.when(player.getUniqueId()).thenAnswer(call -> {
                 if (++reads[0] == 2) Cooldown.removePlayerCooldown(id);
                 return id;
@@ -171,7 +171,7 @@ class CooldownTest extends LandFixture {
 
     @Test
     void everyErrorOfAClaimHasItsSentence() {
-        Map<ChunkException.Reason, List<String>> sentences = Map.of(
+        final Map<ChunkException.Reason, List<String>> sentences = Map.of(
                 ChunkException.Reason.LAND_NOT_FOUND, List.of("9", "9"),
                 ChunkException.Reason.CHUNK_NOT_ADJACENT_TO_LAND, List.of("10", "10"),
                 ChunkException.Reason.CHUNK_IN_DISABLED_WORLD, List.of("14", "1"),
@@ -184,12 +184,12 @@ class CooldownTest extends LandFixture {
 
     @Test
     void autoClaimSaysThatAnotherWasFaster() throws Exception {
-        PlayerAutoClaimListener listener = new PlayerAutoClaimListener();
-        Field attempts = PlayerAutoClaimListener.class.getDeclaredField("lastClaimAttempt");
+        final PlayerAutoClaimListener listener = new PlayerAutoClaimListener();
+        final Field attempts = PlayerAutoClaimListener.class.getDeclaredField("lastClaimAttempt");
         attempts.setAccessible(true);
         AutoClaimSession.newSession(owner);
         Mockito.when(owner.getLocation()).thenAnswer(call -> at(FREE));
-        PlayerMoveEvent move = Mockito.mock(PlayerMoveEvent.class);
+        final PlayerMoveEvent move = Mockito.mock(PlayerMoveEvent.class);
         Mockito.when(move.getPlayer()).thenReturn(owner);
         try (MockedStatic<Limits> ignored = Mockito.mockStatic(Limits.class);
              MockedStatic<Formatter> ignored2 = Mockito.mockStatic(Formatter.class)) {

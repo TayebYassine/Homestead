@@ -51,7 +51,7 @@ public final class LevelsFile extends ResourceFile {
      * @return Maximum XP awarded for killing a specific entity type.
      */
     public int getKillXpMax(String entityType) {
-        java.util.List<Integer> range = getIntegerList("levels.on-kill-entity." + entityType);
+        final java.util.List<Integer> range = getIntegerList("levels.on-kill-entity." + entityType);
         return range.size() >= 2 ? range.get(1) : range.stream().findFirst().orElse(0);
     }
 

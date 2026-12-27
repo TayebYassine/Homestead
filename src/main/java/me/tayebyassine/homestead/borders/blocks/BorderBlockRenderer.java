@@ -35,15 +35,15 @@ public final class BorderBlockRenderer {
     public static void show(@NotNull Player player, @NotNull Land land) {
         removeAll(player);
 
-        Set<FakeBorderRegistry.FakeBorderBlock> batch = Sets.newConcurrentHashSet();
-        World world = player.getWorld();
-        Material borderMat = ChunkBorder.getBlockType();
+        final Set<FakeBorderRegistry.FakeBorderBlock> batch = Sets.newConcurrentHashSet();
+        final World world = player.getWorld();
+        final Material borderMat = ChunkBorder.getBlockType();
 
         for (Chunk sc : ChunkManager.getChunksOfLand(land)) {
             if (!world.getUID().equals(sc.getWorldId())) continue;
 
-            int cx = sc.getX();
-            int cz = sc.getZ();
+            final int cx = sc.getX();
+            final int cz = sc.getZ();
 
             if (isChunkNotInLand(land, world, cx, cz - 1)) {
                 addBorderColumn(batch, player, land, world, cx, cz, Direction.NORTH, borderMat);
@@ -70,8 +70,8 @@ public final class BorderBlockRenderer {
     public static void removeAll(Player player) {
         if (player == null) return;
 
-        UUID viewer = player.getUniqueId();
-        List<FakeBorderRegistry.FakeBorderBlock> toRemove = FakeBorderRegistry.getViewerBlocks(viewer);
+        final UUID viewer = player.getUniqueId();
+        final List<FakeBorderRegistry.FakeBorderBlock> toRemove = FakeBorderRegistry.getViewerBlocks(viewer);
 
         toRemove.forEach(b -> player.sendBlockChange(b.loc(), b.originalData()));
 
@@ -93,9 +93,9 @@ public final class BorderBlockRenderer {
      * @param landId ID of the land.
      */
     public static void removeLand(long landId) {
-        Set<FakeBorderRegistry.FakeBorderBlock> blocks = FakeBorderRegistry.removeLand(landId);
+        final Set<FakeBorderRegistry.FakeBorderBlock> blocks = FakeBorderRegistry.removeLand(landId);
         blocks.forEach(b -> {
-            Player viewer = Bukkit.getPlayer(b.viewerId());
+            final Player viewer = Bukkit.getPlayer(b.viewerId());
             if (viewer != null && viewer.isOnline()) {
                 viewer.sendBlockChange(b.loc(), b.originalData());
             }
@@ -139,10 +139,10 @@ public final class BorderBlockRenderer {
             Direction dir,
             Material borderMat
     ) {
-        int baseX = cx << 4;
-        int baseZ = cz << 4;
+        final int baseX = cx << 4;
+        final int baseZ = cz << 4;
 
-        int startX, startZ, stepX, stepZ;
+        final int startX, startZ, stepX, stepZ;
 
         switch (dir) {
             case NORTH -> {
@@ -172,15 +172,15 @@ public final class BorderBlockRenderer {
             default -> throw new IllegalStateException("Unexpected direction: " + dir);
         }
 
-        BlockData fakeData = borderMat.createBlockData();
+        final BlockData fakeData = borderMat.createBlockData();
 
         for (int i = 0; i < 16; i++) {
-            int x = startX + i * stepX;
-            int z = startZ + i * stepZ;
-            int y = world.getHighestBlockYAt(x, z);
+            final int x = startX + i * stepX;
+            final int z = startZ + i * stepZ;
+            final int y = world.getHighestBlockYAt(x, z);
 
-            Location loc = new Location(world, x, y, z);
-            BlockData original = loc.getBlock().getBlockData();
+            final Location loc = new Location(world, x, y, z);
+            final BlockData original = loc.getBlock().getBlockData();
 
             player.sendBlockChange(loc, fakeData);
 

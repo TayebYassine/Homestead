@@ -30,7 +30,7 @@ public final class MemberCache extends AbstractCache<Member> {
      * @return A new list of its members.
      */
     public List<Member> getByLand(long landId) {
-        List<Member> members = new ArrayList<>();
+        final List<Member> members = new ArrayList<>();
 
         for (Member member : cache.getOrDefault(landId, Map.of()).values()) {
             if (isIn(member, landId)) {
@@ -106,7 +106,7 @@ public final class MemberCache extends AbstractCache<Member> {
     public Member put(@NonNull Long id, @NonNull Member member) {
         // Before, so that it is never missing; after, in case it was moved meanwhile.
         addToIndex(member, member.getLandId());
-        Member old = super.put(id, member);
+        final Member old = super.put(id, member);
         addToIndex(member, member.getLandId());
 
         if (old != null && old != member) {
@@ -120,7 +120,7 @@ public final class MemberCache extends AbstractCache<Member> {
     @Override
     public Member putIfAbsent(@NotNull Long id, @NotNull Member member) {
         addToIndex(member, member.getLandId());
-        Member old = super.putIfAbsent(id, member);
+        final Member old = super.putIfAbsent(id, member);
         addToIndex(member, member.getLandId());
 
         if (old != null && old != member) {
@@ -133,7 +133,7 @@ public final class MemberCache extends AbstractCache<Member> {
     /* Removes the member. */
     @Override
     public Member remove(@NonNull Object id) {
-        Member old = super.remove(id);
+        final Member old = super.remove(id);
 
         if (old != null) {
             removeFromIndex(old, old.getLandId());

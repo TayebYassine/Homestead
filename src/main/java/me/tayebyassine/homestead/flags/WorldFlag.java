@@ -156,7 +156,7 @@ public enum WorldFlag {
      * @return Sorted list of all world flag config names.
      */
     public static List<String> getFlags() {
-        List<String> flags = new ArrayList<>(BY_NAME.keySet());
+        final List<String> flags = new ArrayList<>(BY_NAME.keySet());
         Collections.sort(flags);
         return flags;
     }
@@ -177,7 +177,7 @@ public enum WorldFlag {
      * @return Bitmask value of the flag.
      */
     public static long parse(@NotNull String name) {
-        WorldFlag flag = BY_NAME.get(name.toLowerCase());
+        final WorldFlag flag = BY_NAME.get(name.toLowerCase());
         return flag != null ? flag.bitmask : 0;
     }
 
@@ -202,7 +202,7 @@ public enum WorldFlag {
      * @return List of flag names that are set (enabled) in the given bitmask.
      */
     public static List<String> getSet(long flags) {
-        List<String> enabled = new ArrayList<>();
+        final List<String> enabled = new ArrayList<>();
         for (WorldFlag f : values()) {
             if (FlagCalculator.isFlagSet(flags, f.bitmask)) {
                 enabled.add(f.name);
@@ -218,7 +218,7 @@ public enum WorldFlag {
      * @return List of flag names that are not set (disabled) in the given bitmask.
      */
     public static List<String> getUnset(long flags) {
-        List<String> disabled = new ArrayList<>();
+        final List<String> disabled = new ArrayList<>();
         for (WorldFlag f : values()) {
             if (!FlagCalculator.isFlagSet(flags, f.bitmask)) {
                 disabled.add(f.name);

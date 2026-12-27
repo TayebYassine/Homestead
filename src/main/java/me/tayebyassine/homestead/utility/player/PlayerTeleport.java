@@ -18,14 +18,14 @@ public final class PlayerTeleport {
     public static void teleportPlayerToChunkSafely(Player player, Chunk chunk, @Nullable Runnable after) {
         if (chunk == null) return;
 
-        Location chunkLocation = chunk.toBukkitDisplayLocation();
+        final Location chunkLocation = chunk.toBukkitDisplayLocation();
         if (chunkLocation == null) return;
 
-        float yaw = player.getLocation().getYaw();
-        float pitch = player.getLocation().getPitch();
+        final float yaw = player.getLocation().getYaw();
+        final float pitch = player.getLocation().getPitch();
 
         Homestead.getInstance().runLocationTask(chunkLocation, () -> {
-            Location location = ChunkUtility.getLocationWithoutYawPitch(chunk);
+            final Location location = ChunkUtility.getLocationWithoutYawPitch(chunk);
             if (location == null) return;
 
             location.setYaw(yaw);
@@ -41,7 +41,7 @@ public final class PlayerTeleport {
 
     /* Teleports the player to the center of the chunk. */
     public static void teleportPlayerToChunk(Player player, org.bukkit.Chunk chunk) {
-        Location location = ChunkUtility.getLocation(player, chunk);
+        final Location location = ChunkUtility.getLocation(player, chunk);
 
         teleportPlayer(player, location);
     }

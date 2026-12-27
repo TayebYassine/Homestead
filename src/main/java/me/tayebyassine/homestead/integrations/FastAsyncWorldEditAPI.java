@@ -35,21 +35,21 @@ public final class FastAsyncWorldEditAPI {
         }
 
         try {
-            com.sk89q.worldedit.world.World weWorld = BukkitAdapter.adapt(world);
+            final com.sk89q.worldedit.world.World weWorld = BukkitAdapter.adapt(world);
 
-            int minX = chunkX << 4;
-            int minZ = chunkZ << 4;
-            int maxX = minX + 15;
-            int maxZ = minZ + 15;
+            final int minX = chunkX << 4;
+            final int minZ = chunkZ << 4;
+            final int maxX = minX + 15;
+            final int maxZ = minZ + 15;
 
-            CuboidRegion land = new CuboidRegion(
+            final CuboidRegion land = new CuboidRegion(
                     BlockVector3.at(minX, weWorld.getMinY(), minZ),
                     BlockVector3.at(maxX, weWorld.getMaxY(), maxZ)
             );
 
-            WorldEdit worldEdit = WorldEdit.getInstance();
+            final WorldEdit worldEdit = WorldEdit.getInstance();
 
-            EditSession editSession = worldEdit.getEditSessionFactory().getEditSession(weWorld, -1);
+            final EditSession editSession = worldEdit.getEditSessionFactory().getEditSession(weWorld, -1);
 
             weWorld.regenerate(land, editSession);
 

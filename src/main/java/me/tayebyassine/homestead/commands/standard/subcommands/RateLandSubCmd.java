@@ -28,7 +28,7 @@ public final class RateLandSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -38,9 +38,9 @@ public final class RateLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String landName = args[0];
+        final String landName = args[0];
 
-        Land land = LandManager.findLand(landName);
+        final Land land = LandManager.findLand(landName);
 
         if (land == null) {
             Messages.send(player, "commands.rate.1", landName);
@@ -55,12 +55,12 @@ public final class RateLandSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(LandManager.getLandNames());
@@ -69,6 +69,3 @@ public final class RateLandSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

@@ -60,7 +60,7 @@ public final class SelectionToolListener implements Listener {
 
     /* Cancels the task. */
     public static void cancelTask(Player player) {
-        TaskHandle task = TASKS.get(player.getUniqueId());
+        final TaskHandle task = TASKS.get(player.getUniqueId());
         if (task != null) {
             TASKS.remove(player.getUniqueId());
             task.cancel();
@@ -74,7 +74,7 @@ public final class SelectionToolListener implements Listener {
      * @return Player's selection if both corners have been set, otherwise {@code null}.
      */
     public static Selection getPlayerSession(Player player) {
-        Selection selection = SESSIONS.get(player.getUniqueId());
+        final Selection selection = SESSIONS.get(player.getUniqueId());
         if (selection == null || selection.getSecondPosition() == null || selection.getFirstPosition() == null) {
             return null;
         }
@@ -83,17 +83,17 @@ public final class SelectionToolListener implements Listener {
 
     /* Returns the selection tool item. */
     public static ItemStack getSelectionToolItem() {
-        String itemName = Resources.<LandsFile>get(ResourceType.Lands).getSelectionToolItemName();
-        List<String> itemLore = Resources.<LandsFile>get(ResourceType.Lands).getSelectionToolItemLore();
-        String itemType = Resources.<LandsFile>get(ResourceType.Lands).getSelectionToolItemType();
+        final String itemName = Resources.<LandsFile>get(ResourceType.Lands).getSelectionToolItemName();
+        final List<String> itemLore = Resources.<LandsFile>get(ResourceType.Lands).getSelectionToolItemLore();
+        final String itemType = Resources.<LandsFile>get(ResourceType.Lands).getSelectionToolItemType();
 
 
         if (itemType.startsWith("NEXOMC-") || itemType.startsWith("NEXO-")) {
-            String itemId = itemType.split("-", 2)[1];
+            final String itemId = itemType.split("-", 2)[1];
             return NexoMC.getNexoItem(itemId, itemName, itemLore);
         }
 
-        Material material = Material.getMaterial(itemType);
+        final Material material = Material.getMaterial(itemType);
 
         return ItemUtility.getItem(itemName, itemLore, material != null ? material : Material.BARRIER);
     }
@@ -101,20 +101,20 @@ public final class SelectionToolListener implements Listener {
     /* Handles the player interact event. */
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
-        ItemStack item = player.getInventory().getItemInMainHand();
+        final Player player = event.getPlayer();
+        final ItemStack item = player.getInventory().getItemInMainHand();
 
         if (item != null && item.isSimilar(getSelectionToolItem())) {
-            UUID playerId = player.getUniqueId();
+            final UUID playerId = player.getUniqueId();
             SESSIONS.putIfAbsent(playerId, new Selection());
-            Selection selection = SESSIONS.get(playerId);
+            final Selection selection = SESSIONS.get(playerId);
 
             if (event.getAction() == Action.LEFT_CLICK_BLOCK) {
                 event.setCancelled(true);
 
                 if (COOLDOWN.contains(player.getUniqueId())) return;
 
-                Block firstPosition = event.getClickedBlock();
+                final Block firstPosition = event.getClickedBlock();
 
                 if (selection.getSecondPosition() != null && !sameWorld(selection.getSecondPosition(), firstPosition)) {
                     return;
@@ -137,7 +137,7 @@ public final class SelectionToolListener implements Listener {
 
                 if (COOLDOWN.contains(player.getUniqueId())) return;
 
-                Block secondPosition = event.getClickedBlock();
+                final Block secondPosition = event.getClickedBlock();
 
                 if (selection.getFirstPosition() != null && !sameWorld(selection.getFirstPosition(), secondPosition)) {
                     return;
@@ -161,9 +161,9 @@ public final class SelectionToolListener implements Listener {
     /* Handles the player item held event. */
     @EventHandler
     public void onPlayerItemHeld(PlayerItemHeldEvent event) {
-        Player player = event.getPlayer();
-        ItemStack newItem = player.getInventory().getItem(event.getNewSlot());
-        UUID playerId = player.getUniqueId();
+        final Player player = event.getPlayer();
+        final ItemStack newItem = player.getInventory().getItem(event.getNewSlot());
+        final UUID playerId = player.getUniqueId();
 
         if (newItem == null || !newItem.isSimilar(getSelectionToolItem())) {
             cancelPlayerSession(player);
@@ -184,7 +184,7 @@ public final class SelectionToolListener implements Listener {
     private void sendActionBarMessage(Player player, String path) {
         cancelTask(player);
 
-        TaskHandle task = Homestead.getInstance().runSyncTimerTask(
+        final TaskHandle task = Homestead.getInstance().runSyncTimerTask(
                 () -> PlatformBridge.get().sendActionBar(player, Resources.<LandsFile>get(ResourceType.Lands).getSelectionToolMessage(path)), 20);
 
         TASKS.put(player.getUniqueId(), task);

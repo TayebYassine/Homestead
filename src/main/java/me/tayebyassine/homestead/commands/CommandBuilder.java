@@ -192,7 +192,7 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
             return onDefaultExecution(sender, args);
         }
 
-        SubCommandBuilder subCommand = getSubCommand(args[0]);
+        final SubCommandBuilder subCommand = getSubCommand(args[0]);
 
         if (subCommand == null) {
             return onDefaultExecution(sender, args);
@@ -208,7 +208,7 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
+        final String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
         return subCommand.onExecution(sender, subArgs);
     }
 
@@ -220,18 +220,18 @@ public abstract class CommandBuilder implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 1) {
-            List<String> suggestions = onDefaultTabComplete(sender, args);
+            final List<String> suggestions = onDefaultTabComplete(sender, args);
             return AutoCompleteFilter.filter(suggestions, args);
         }
 
-        SubCommandBuilder subCommand = getSubCommand(args[0]);
+        final SubCommandBuilder subCommand = getSubCommand(args[0]);
 
         if (subCommand == null || !subCommand.hasPermission(sender)) {
             return new ArrayList<>();
         }
 
-        String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
-        List<String> suggestions = subCommand.onTabComplete(sender, subArgs);
+        final String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
+        final List<String> suggestions = subCommand.onTabComplete(sender, subArgs);
         return AutoCompleteFilter.filter(suggestions, subArgs);
     }
 

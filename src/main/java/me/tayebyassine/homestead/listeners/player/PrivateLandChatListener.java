@@ -34,7 +34,7 @@ public final class PrivateLandChatListener implements Listener {
         if (obj instanceof String message) {
             Messages.send(player, message);
         } else if (obj instanceof List<?> list) {
-            String message = list.stream().map(String::valueOf).collect(Collectors.joining("\n"));
+            final String message = list.stream().map(String::valueOf).collect(Collectors.joining("\n"));
 
             Messages.send(player, message);
         }
@@ -43,7 +43,7 @@ public final class PrivateLandChatListener implements Listener {
     /* Handles the chat event. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onChat(AsyncPlayerChatEvent event) {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
 
         if (!PrivateChatSession.hasSession(player)) {
             return;
@@ -51,14 +51,14 @@ public final class PrivateLandChatListener implements Listener {
 
         event.setCancelled(true);
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             sendMessage(player, "chat.0");
             return;
         }
 
-        String message = event.getMessage();
+        final String message = event.getMessage();
 
         if (ColorTranslator.containsMiniMessageTag(message)) {
             sendMessage(player, "chat.3");

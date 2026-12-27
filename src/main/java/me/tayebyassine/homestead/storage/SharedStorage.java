@@ -47,24 +47,24 @@ public final class SharedStorage {
     public static SharedStorage deserialize(long landId, String data) {
         SharedStorage storage = createEmpty(landId);
         try {
-            ByteArrayInputStream inputStream = new ByteArrayInputStream(Base64.getDecoder().decode(data));
-            DataInputStream dataInput = new DataInputStream(inputStream);
-            int size = dataInput.readInt();
-            int itemCount = dataInput.readInt();
+            final ByteArrayInputStream inputStream = new ByteArrayInputStream(Base64.getDecoder().decode(data));
+            final DataInputStream dataInput = new DataInputStream(inputStream);
+            final int size = dataInput.readInt();
+            final int itemCount = dataInput.readInt();
             if (size <= 0 || size > 1080 || itemCount < 0 || itemCount > 1080) {
                 throw new IllegalArgumentException("Invalid storage size or item count");
             }
             storage = new SharedStorage(landId, size);
             for (int i = 0; i < itemCount; i++) {
-                int slot = dataInput.readInt();
-                int itemBytesLen = dataInput.readInt();
+                final int slot = dataInput.readInt();
+                final int itemBytesLen = dataInput.readInt();
                 if (itemBytesLen <= 0 || itemBytesLen > dataInput.available()) {
                     throw new IllegalArgumentException("Invalid item length");
                 }
-                byte[] itemBytes = new byte[itemBytesLen];
+                final byte[] itemBytes = new byte[itemBytesLen];
                 dataInput.readFully(itemBytes);
                 try {
-                    ItemStack item = ItemStack.deserializeBytes(itemBytes);
+                    final ItemStack item = ItemStack.deserializeBytes(itemBytes);
                     if (item != null && !item.getType().isAir()) {
                         storage.items.put(slot, item);
                     }
@@ -134,10 +134,10 @@ public final class SharedStorage {
      */
     public ItemStack take(int slot, int amount) {
         synchronized (lock) {
-            ItemStack stored = items.get(slot);
+            final ItemStack stored = items.get(slot);
             if (closed || stored == null || amount <= 0) return null;
 
-            ItemStack taken = stored.clone();
+            final ItemStack taken = stored.clone();
             taken.setAmount(Math.min(amount, stored.getAmount()));
 
             if (taken.getAmount() == stored.getAmount()) {
@@ -157,7 +157,7 @@ public final class SharedStorage {
      */
     public ItemStack takeHalf(int slot) {
         synchronized (lock) {
-            ItemStack stored = items.get(slot);
+            final ItemStack stored = items.get(slot);
             return stored == null ? null : take(slot, Math.max(1, stored.getAmount() / 2));
         }
     }
@@ -174,14 +174,14 @@ public final class SharedStorage {
         synchronized (lock) {
             if (closed || slot < 0 || slot >= size || item == null || item.getType().isAir()) return 0;
 
-            ItemStack stored = items.get(slot);
+            final ItemStack stored = items.get(slot);
             if (stored != null && !stored.isSimilar(item)) return 0;
 
-            int before = stored == null ? 0 : stored.getAmount();
-            int added = Math.min(Math.min(amount, item.getAmount()), item.getMaxStackSize() - before);
+            final int before = stored == null ? 0 : stored.getAmount();
+            final int added = Math.min(Math.min(amount, item.getAmount()), item.getMaxStackSize() - before);
             if (added <= 0) return 0;
 
-            ItemStack now = item.clone();
+            final ItemStack now = item.clone();
             now.setAmount(before + added);
             items.put(slot, now);
             return added;
@@ -217,13 +217,13 @@ public final class SharedStorage {
     public String serialize() {
         synchronized (lock) {
             try {
-                ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-                DataOutputStream dataOutput = new DataOutputStream(outputStream);
+                final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+                final DataOutputStream dataOutput = new DataOutputStream(outputStream);
                 dataOutput.writeInt(size);
                 dataOutput.writeInt(items.size());
                 for (Map.Entry<Integer, ItemStack> entry : items.entrySet()) {
                     dataOutput.writeInt(entry.getKey());
-                    byte[] itemBytes = entry.getValue().serializeAsBytes();
+                    final byte[] itemBytes = entry.getValue().serializeAsBytes();
                     dataOutput.writeInt(itemBytes.length);
                     dataOutput.write(itemBytes);
                 }
@@ -261,7 +261,7 @@ public final class SharedStorage {
      */
     public ItemStack getItem(int slot) {
         synchronized (lock) {
-            ItemStack item = items.get(slot);
+            final ItemStack item = items.get(slot);
             return item != null ? item.clone() : null;
         }
     }
@@ -273,7 +273,7 @@ public final class SharedStorage {
      */
     public Map<Integer, ItemStack> getAllItems() {
         synchronized (lock) {
-            Map<Integer, ItemStack> copy = new HashMap<>();
+            final Map<Integer, ItemStack> copy = new HashMap<>();
             for (Map.Entry<Integer, ItemStack> entry : items.entrySet()) {
                 copy.put(entry.getKey(), entry.getValue().clone());
             }
@@ -307,7 +307,7 @@ public final class SharedStorage {
      */
     public ItemStack takeItem(int slot) {
         synchronized (lock) {
-            ItemStack item = closed ? null : items.remove(slot);
+            final ItemStack item = closed ? null : items.remove(slot);
             return item != null ? item.clone() : null;
         }
     }
@@ -341,7 +341,7 @@ public final class SharedStorage {
         synchronized (lock) {
             if (closed) return newItem;
 
-            ItemStack old = items.get(slot);
+            final ItemStack old = items.get(slot);
             if (newItem == null || newItem.getType().isAir()) {
                 items.remove(slot);
             } else {

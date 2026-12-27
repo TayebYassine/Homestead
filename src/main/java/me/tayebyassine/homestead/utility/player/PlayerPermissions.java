@@ -69,14 +69,14 @@ public final class PlayerPermissions {
      * @return Whether the given player has the specified player flag in the target land.
      */
     public static boolean hasPlayerFlagPermission(long landId, Player player, PlayerFlag flag) {
-        Land land = LandManager.findLand(landId);
+        final Land land = LandManager.findLand(landId);
 
         if (land == null) {
             return isOperator(player);
         }
 
-        SeRent rent = land.getRent();
-        War war = WarManager.findWarByLand(landId);
+        final SeRent rent = land.getRent();
+        final War war = WarManager.findWarByLand(landId);
 
         if (rent.hasRenter() && rent.isRenterer(player) && !RENT_FLAGS_SET.contains(flag)) {
             return true;
@@ -87,9 +87,9 @@ public final class PlayerPermissions {
         }
 
         if (MemberManager.isMemberOfLand(landId, player)) {
-            Member member = MemberManager.getMemberOfLand(landId, player);
+            final Member member = MemberManager.getMemberOfLand(landId, player);
 
-            Group group = member == null ? null : member.getGroup();
+            final Group group = member == null ? null : member.getGroup();
 
             return group != null && FlagCalculator.isFlagSet(group.getPlayerFlags(), flag);
         }
@@ -113,25 +113,25 @@ public final class PlayerPermissions {
 
     /* Checks whether the player has the permission flag. */
     public static boolean hasPlayerFlagPermission(long landId, long subsetAreaId, Player player, PlayerFlag flag) {
-        Land land = LandManager.findLand(landId);
+        final Land land = LandManager.findLand(landId);
 
         if (land == null) {
             return isOperator(player);
         }
 
-        SubsetArea subsetArea = SubsetAreaManager.findSubsetArea(subsetAreaId);
+        final SubsetArea subsetArea = SubsetAreaManager.findSubsetArea(subsetAreaId);
 
         if (subsetArea != null) {
-            SeRent rent = subsetArea.getRent();
+            final SeRent rent = subsetArea.getRent();
 
             if (rent.hasRenter() && rent.isRenterer(player) && !RENT_FLAGS_SET.contains(flag)) {
                 return true;
             }
 
             if (MemberManager.isMemberOfSubsetArea(subsetAreaId, player)) {
-                Member member = MemberManager.getMemberOfSubsetArea(subsetAreaId, player);
+                final Member member = MemberManager.getMemberOfSubsetArea(subsetAreaId, player);
 
-                Group group = member == null ? null : member.getGroup();
+                final Group group = member == null ? null : member.getGroup();
 
                 return group != null && FlagCalculator.isFlagSet(group.getPlayerFlags(), flag);
             }
@@ -161,11 +161,11 @@ public final class PlayerPermissions {
      * @return {@code true} if the land still exists and the player may act in it.
      */
     public static boolean hasPermissionToManageLand(long landId, OfflinePlayer player) {
-        Land land = LandManager.findLand(landId);
+        final Land land = LandManager.findLand(landId);
 
         if (land == null) return false;
 
-        boolean operator = player instanceof Player online ? isOperator(online) : isOperator(player);
+        final boolean operator = player instanceof Player online ? isOperator(online) : isOperator(player);
 
         return operator || land.isOwner(player) || MemberManager.isMemberOfLand(land, player);
     }
@@ -192,7 +192,7 @@ public final class PlayerPermissions {
      * @return Whether the player has the given {@link ControlFlag} in the land.
      */
     public static boolean hasControlFlagPermission(long landId, Player player, ControlFlag flag) {
-        Land land = LandManager.findLand(landId);
+        final Land land = LandManager.findLand(landId);
 
         if (land != null) {
             if (isOperator(player) || land.isOwner(player)) {
@@ -200,9 +200,9 @@ public final class PlayerPermissions {
             }
 
             if (MemberManager.isMemberOfLand(land, player)) {
-                Member member = MemberManager.getMemberOfLand(land, player);
+                final Member member = MemberManager.getMemberOfLand(land, player);
 
-                Group group = member == null ? null : member.getGroup();
+                final Group group = member == null ? null : member.getGroup();
 
                 return group != null && FlagCalculator.isFlagSet(group.getControlFlags(), flag);
             }

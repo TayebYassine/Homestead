@@ -28,7 +28,7 @@ public final class RentConfirmationMenu {
 
     /* Creates the rent confirmation menu. */
     public RentConfirmationMenu(Player player, Land land, SubsetArea subsetArea, SeRent rentOffer) {
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{land}", land.getName())
                 .add("{subsetarea}", subsetArea != null ? subsetArea.getName() : Formatter.getNA())
                 .add("{rent-price}", Formatter.getBalance(rentOffer.getPrice()))
@@ -52,14 +52,14 @@ public final class RentConfirmationMenu {
             if (!event.isLeftClick()) return;
 
             if (subsetArea != null) {
-                SeRent currentRent = subsetArea.getRent();
+                final SeRent currentRent = subsetArea.getRent();
                 if (currentRent.hasRenter()) {
                     Messages.send(player, "commands.rent.13");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
             } else {
-                SeRent currentRent = land.getRent();
+                final SeRent currentRent = land.getRent();
                 if (currentRent.hasRenter()) {
                     Messages.send(player, "commands.rent.13");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
@@ -67,19 +67,19 @@ public final class RentConfirmationMenu {
                 }
             }
 
-            double price = rentOffer.getPrice();
-            double deposit = rentOffer.getSecurityDeposit();
-            double totalCost = price + deposit;
+            final double price = rentOffer.getPrice();
+            final double deposit = rentOffer.getSecurityDeposit();
+            final double totalCost = price + deposit;
             if (totalCost > PlayerBank.get(player)) {
                 Messages.send(player, "signs.4");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
-            long startedAt = System.currentTimeMillis();
-            long untilAt = rentOffer.isPermanent() ? -1L : startedAt + rentOffer.getDuration();
+            final long startedAt = System.currentTimeMillis();
+            final long untilAt = rentOffer.isPermanent() ? -1L : startedAt + rentOffer.getDuration();
 
-            SeRent newRent = new SeRent(
+            final SeRent newRent = new SeRent(
                     player.getUniqueId(),
                     rentOffer.getDuration(),
                     startedAt,
@@ -88,7 +88,7 @@ public final class RentConfirmationMenu {
                     price
             );
 
-            RentStartEvent startEvent = new RentStartEvent(land, subsetArea, player, newRent);
+            final RentStartEvent startEvent = new RentStartEvent(land, subsetArea, player, newRent);
             Homestead.callEvent(startEvent);
             if (startEvent.isCancelled()) return;
 

@@ -61,7 +61,7 @@ public final class TrustedPlayersMenu {
             return;
         }
 
-        Member member = members.get(context.index());
+        final Member member = members.get(context.index());
 
         if (member.getPlayer() == null || !MemberManager.isMemberOfLand(land.getUniqueId(), member.getPlayerId())) {
             player.closeInventory();
@@ -119,12 +119,12 @@ public final class TrustedPlayersMenu {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Land land) {
-        List<ItemStack> items = new ArrayList<>();
-        boolean taxesEnabled = Homestead.VAULT.isEconomyReady()
+        final List<ItemStack> items = new ArrayList<>();
+        final boolean taxesEnabled = Homestead.VAULT.isEconomyReady()
                 && Resources.<LandsFile>get(ResourceType.Lands).isTaxesEnabled();
 
         for (Member member : members) {
-            Placeholder placeholder = new Placeholder()
+            final Placeholder placeholder = new Placeholder()
                     .add("{land}", land.getName())
                     .add("{playername}", member.getPlayerName())
                     .add("{member-joinedat}", Formatter.getDate(member.getJoinedAt()))

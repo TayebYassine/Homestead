@@ -36,7 +36,7 @@ class MenuRightsTest extends LandFixture {
         for (Player player : new Player[]{owner, friend, visitor, stranger, op}) {
             Mockito.when(player.hasPermission(Mockito.anyString())).thenAnswer(call ->
                     !call.getArgument(0).equals("homestead.operator"));
-            java.util.UUID id = player.getUniqueId();
+            final java.util.UUID id = player.getUniqueId();
             Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(player);
         }
         area = new SubsetArea(12, 10, "s", WORLD, Mockito.mock(SeBlock.class), Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
@@ -82,14 +82,14 @@ class MenuRightsTest extends LandFixture {
     }
 
     private Member inArea(Player player) {
-        Member row = new Member(900 + player.getUniqueId().getLeastSignificantBits(), player.getUniqueId(),
+        final Member row = new Member(900 + player.getUniqueId().getLeastSignificantBits(), player.getUniqueId(),
                 Member.LinkageType.SUBSET_AREA, 12, -1L, 0, 1);
         Homestead.MEMBER_CACHE.putOrUpdate(row);
         return row;
     }
 
     private boolean removes(Player clicker, Member row) throws Exception {
-        PaginationMenu.ClickContext context = Mockito.mock(PaginationMenu.ClickContext.class);
+        final PaginationMenu.ClickContext context = Mockito.mock(PaginationMenu.ClickContext.class);
         Mockito.when(context.instance()).thenReturn(Mockito.mock(PaginationMenu.class));
         call(SubsetAreaMembers.class, "handleRemoveMember", clicker, land, area, row, context);
         return !MemberManager.isMemberOfSubsetArea(area, row);

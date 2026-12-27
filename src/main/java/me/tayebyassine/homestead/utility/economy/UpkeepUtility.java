@@ -24,10 +24,10 @@ public final class UpkeepUtility {
 
     /* Returns the amount to pay. */
     public static double getAmountToPay(Land land) {
-        double amountPerChunk = Resources.<LandsFile>get(ResourceType.Lands).getUpkeepPerChunk();
+        final double amountPerChunk = Resources.<LandsFile>get(ResourceType.Lands).getUpkeepPerChunk();
 
-        double price = amountPerChunk * ChunkManager.getChunksOfLand(land).size();
-        int reduction = LevelRewards.getUpkeepReductionByLevel(land);
+        final double price = amountPerChunk * ChunkManager.getChunksOfLand(land).size();
+        final int reduction = LevelRewards.getUpkeepReductionByLevel(land);
 
         return price - (price * (reduction / 100.0));
     }
@@ -38,7 +38,7 @@ public final class UpkeepUtility {
             return 0;
         }
 
-        double amountPerChunk = Resources.<LandsFile>get(ResourceType.Lands).getUpkeepPerChunk();
+        final double amountPerChunk = Resources.<LandsFile>get(ResourceType.Lands).getUpkeepPerChunk();
         double amountToPay = 0.0;
         int chunksToRemove = 1;
 

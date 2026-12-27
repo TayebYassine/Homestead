@@ -35,12 +35,12 @@ public final class WorldEditAPI {
     @Deprecated
     public static void regenerateChunk(World world, int chunkX, int chunkZ) {
         Bukkit.getScheduler().runTaskAsynchronously(Homestead.getInstance(), () -> {
-            com.sk89q.worldedit.world.World weWorld = BukkitAdapter.adapt(world);
-            CuboidRegion land = new CuboidRegion(BlockVector3.at(chunkX << 4, weWorld.getMinY(), chunkZ << 4),
+            final com.sk89q.worldedit.world.World weWorld = BukkitAdapter.adapt(world);
+            final CuboidRegion land = new CuboidRegion(BlockVector3.at(chunkX << 4, weWorld.getMinY(), chunkZ << 4),
                     BlockVector3.at((chunkX << 4) + 15, weWorld.getMaxY(), (chunkZ << 4) + 15));
-            WorldEdit worldEdit = WorldEdit.getInstance();
+            final WorldEdit worldEdit = WorldEdit.getInstance();
 
-            @SuppressWarnings("deprecation")
+            final @SuppressWarnings("deprecation")
             EditSession editSession = worldEdit.getEditSessionFactory().getEditSession(weWorld, -1);
             weWorld.regenerate(land, editSession);
 

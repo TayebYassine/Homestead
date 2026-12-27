@@ -29,14 +29,14 @@ public final class GlobalPlayerFlagsMenu {
 
     /* Creates the global player flags menu. */
     public GlobalPlayerFlagsMenu(Player player, Land land) {
-        List<ItemStack> flagItems = new ArrayList<>();
+        final List<ItemStack> flagItems = new ArrayList<>();
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags())) {
-            boolean value = FlagCalculator.isFlagSet(land.getPlayerFlags(), PlayerFlag.parse(flagString));
+            final boolean value = FlagCalculator.isFlagSet(land.getPlayerFlags(), PlayerFlag.parse(flagString));
             flagItems.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
         }
 
-        PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 5)
+        final PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 5)
                 .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
@@ -71,7 +71,7 @@ public final class GlobalPlayerFlagsMenu {
             return;
         }
 
-        String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags()).get(context.index());
+        final String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags()).get(context.index());
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
             Messages.send(player, "commands.flags.9");
@@ -79,9 +79,9 @@ public final class GlobalPlayerFlagsMenu {
             return;
         }
 
-        long flags = land.getPlayerFlags();
-        long flag = PlayerFlag.parse(flagString);
-        boolean isSet = FlagCalculator.isFlagSet(flags, flag);
+        final long flags = land.getPlayerFlags();
+        final long flag = PlayerFlag.parse(flagString);
+        final boolean isSet = FlagCalculator.isFlagSet(flags, flag);
 
         Cooldown.startCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE);
 

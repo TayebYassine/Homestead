@@ -140,7 +140,7 @@ public final class MapColorMenu {
 
         Cooldown.startCooldown(player, Cooldown.Type.LAND_DYNAMIC_MAP_SETTINGS_CHANGE);
 
-        MapColorEntry entry = colorEntries.get(context.index());
+        final MapColorEntry entry = colorEntries.get(context.index());
         land.setMapColor(entry.colorValue);
 
         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
@@ -150,8 +150,8 @@ public final class MapColorMenu {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Land land) {
-        List<ItemStack> items = new ArrayList<>();
-        int currentColor = land.getMapColor();
+        final List<ItemStack> items = new ArrayList<>();
+        final int currentColor = land.getMapColor();
 
         for (MapColorEntry entry : colorEntries) {
             items.add(createColorItem(entry, entry.colorValue == currentColor));
@@ -162,8 +162,8 @@ public final class MapColorMenu {
 
     /* Creates the color item. */
     private ItemStack createColorItem(MapColorEntry entry, boolean isSelected) {
-        ItemStack item = new ItemStack(entry.glassPaneMaterial);
-        ItemMeta meta = item.getItemMeta();
+        final ItemStack item = new ItemStack(entry.glassPaneMaterial);
+        final ItemMeta meta = item.getItemMeta();
 
         if (meta != null) {
             meta.setDisplayName(ColorTranslator.translate(entry.hexCode + entry.displayName));
@@ -181,9 +181,9 @@ public final class MapColorMenu {
 
     /* Returns the color entries. */
     private List<MapColorEntry> getColorEntries() {
-        List<MapColorEntry> entries = new ArrayList<>();
+        final List<MapColorEntry> entries = new ArrayList<>();
 
-        String[] orderedNames = {
+        final String[] orderedNames = {
                 "DARK_RED", "RED", "CRIMSON", "MAROON",
                 "CORAL", "SALMON", "ORANGE", "BRIGHT_ORANGE", "GOLD",
                 "YELLOW", "NEON_YELLOW", "LIGHT_YELLOW", "KHAKI",
@@ -200,11 +200,11 @@ public final class MapColorMenu {
         };
 
         for (String colorName : orderedNames) {
-            String lookupName = colorName.toLowerCase().replace("_", "-");
-            int colorValue = MapColor.parseFromString(lookupName);
-            Material glassPane = COLOR_TO_GLASS_PANE.getOrDefault(colorName, Material.BARRIER);
-            String displayName = MapColor.fromInt(colorValue);
-            String hexCode = "&#" + String.format("%06X", colorValue & 0x00FFFFFF);
+            final String lookupName = colorName.toLowerCase().replace("_", "-");
+            final int colorValue = MapColor.parseFromString(lookupName);
+            final Material glassPane = COLOR_TO_GLASS_PANE.getOrDefault(colorName, Material.BARRIER);
+            final String displayName = MapColor.fromInt(colorValue);
+            final String hexCode = "&#" + String.format("%06X", colorValue & 0x00FFFFFF);
             entries.add(new MapColorEntry(lookupName, colorValue, glassPane, displayName, hexCode));
         }
 

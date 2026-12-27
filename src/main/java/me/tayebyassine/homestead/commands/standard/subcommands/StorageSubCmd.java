@@ -32,7 +32,7 @@ public final class StorageSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -42,7 +42,7 @@ public final class StorageSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.storage.1");
@@ -63,6 +63,3 @@ public final class StorageSubCmd extends SubCommandBuilder {
         return true;
     }
 }
-
-
-

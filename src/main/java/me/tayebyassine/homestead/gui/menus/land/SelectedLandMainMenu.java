@@ -39,12 +39,12 @@ public final class SelectedLandMainMenu {
 
     /* Creates the selected land main menu. */
     public SelectedLandMainMenu(Player player, Land land) {
-        boolean isEconomyEnabled = Homestead.VAULT.isEconomyReady();
-        boolean isUpkeepEnabled = isEconomyEnabled && Resources.<LandsFile>get(ResourceType.Lands).isUpkeepEnabled();
-        boolean isRentEnabled = isEconomyEnabled && Resources.<LandsFile>get(ResourceType.Lands).isRentingEnabled();
-        boolean isSubsetAreasEnabled = Resources.<LandsFile>get(ResourceType.Lands).isSubsetAreasEnabled();
+        final boolean isEconomyEnabled = Homestead.VAULT.isEconomyReady();
+        final boolean isUpkeepEnabled = isEconomyEnabled && Resources.<LandsFile>get(ResourceType.Lands).isUpkeepEnabled();
+        final boolean isRentEnabled = isEconomyEnabled && Resources.<LandsFile>get(ResourceType.Lands).isRentingEnabled();
+        final boolean isSubsetAreasEnabled = Resources.<LandsFile>get(ResourceType.Lands).isSubsetAreasEnabled();
 
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{land}", land.getName())
                 .add("{land-owner}", land.getOwnerName())
                 .add("{land-bank}", Formatter.getBalance(land.getBank()))
@@ -70,7 +70,7 @@ public final class SelectedLandMainMenu {
                 .add("{land-subsetareas-max}", Limits.getLandLimit(land, Limits.LimitType.SUBSETAREAS_PER_LAND))
                 .add("{rent-enabled}", Formatter.getToggle(isRentEnabled));
 
-        Menu.Builder<?> builder = Menu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 4)
+        final Menu.Builder<?> builder = Menu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 4)
                 .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handlePlayersManagement(player, land))
                 .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleClaimedChunks(player, land))
@@ -203,7 +203,7 @@ public final class SelectedLandMainMenu {
                     return;
                 }
 
-                int newWeather = LandWeather.next(land.getWeather());
+                final int newWeather = LandWeather.next(land.getWeather());
 
                 land.setWeather(newWeather);
 
@@ -215,7 +215,7 @@ public final class SelectedLandMainMenu {
                     return;
                 }
 
-                int newTime = LandTime.next(land.getTime());
+                final int newTime = LandTime.next(land.getTime());
 
                 land.setTime(newTime);
 

@@ -49,7 +49,7 @@ public final class SubsetAreaManager {
      * @return New subset-area.
      */
     public static SubsetArea createSubsetArea(long landId, @NotNull String name, @NotNull World world, @NotNull Block point1, @NotNull Block point2, long flags) {
-        SubsetArea subsetArea = new SubsetArea(
+        final SubsetArea subsetArea = new SubsetArea(
                 landId,
                 name,
                 world,
@@ -135,7 +135,7 @@ public final class SubsetAreaManager {
      * @return Subset-areas of a land.
      */
     public static List<SubsetArea> getSubsetAreasOfLand(long landId) {
-        List<SubsetArea> subsetAreas = new ArrayList<>();
+        final List<SubsetArea> subsetAreas = new ArrayList<>();
         for (SubsetArea area : getAll()) {
             if (area.getLandId() == landId) {
                 subsetAreas.add(area);
@@ -161,7 +161,7 @@ public final class SubsetAreaManager {
      * @return All subset-areas in a specific world.
      */
     public static List<SubsetArea> getSubsetAreasInWorld(@NotNull UUID worldId) {
-        List<SubsetArea> result = new ArrayList<>();
+        final List<SubsetArea> result = new ArrayList<>();
         for (SubsetArea area : getAll()) {
             if (area.getWorldId().equals(worldId)) {
                 result.add(area);
@@ -238,15 +238,15 @@ public final class SubsetAreaManager {
      * @return All subset-areas a player is a member of.
      */
     public static List<SubsetArea> getPlayerSubsetAreas(@NotNull UUID playerId) {
-        List<Long> subsetAreaIds = MemberManager.getAllMembersOfPlayer(playerId).stream()
+        final List<Long> subsetAreaIds = MemberManager.getAllMembersOfPlayer(playerId).stream()
                 .map(Member::getSubsetAreaId)
                 .filter(subsetAreaId -> subsetAreaId != -1L)
                 .distinct()
                 .toList();
 
-        List<SubsetArea> result = new ArrayList<>();
+        final List<SubsetArea> result = new ArrayList<>();
         for (Long id : subsetAreaIds) {
-            SubsetArea area = findSubsetArea(id);
+            final SubsetArea area = findSubsetArea(id);
             if (area != null) result.add(area);
         }
         return result;
@@ -334,7 +334,7 @@ public final class SubsetAreaManager {
      * @return All subset-areas that intersect (overlap) with the given subset-area.
      */
     public static List<SubsetArea> getSubsetAreasIntersecting(@NotNull SubsetArea subsetArea) {
-        List<SubsetArea> intersecting = new ArrayList<>();
+        final List<SubsetArea> intersecting = new ArrayList<>();
         for (SubsetArea other : getAll()) {
             if (other.getUniqueId() == subsetArea.getUniqueId()) continue;
             if (other.isIntersecting(subsetArea)) {
@@ -361,20 +361,20 @@ public final class SubsetAreaManager {
      * @return All subset-areas in a land that intersect with land chunks.
      */
     public static List<SubsetArea> getSubsetAreasIntersectingLand(long landId) {
-        List<SubsetArea> result = new ArrayList<>();
-        List<Chunk> chunks = ChunkManager.getChunksOfLand(landId);
+        final List<SubsetArea> result = new ArrayList<>();
+        final List<Chunk> chunks = ChunkManager.getChunksOfLand(landId);
 
         for (SubsetArea subsetArea : getSubsetAreasOfLand(landId)) {
-            World world = subsetArea.getWorld();
+            final World world = subsetArea.getWorld();
             if (world == null) continue;
 
             for (Chunk chunk : chunks) {
                 if (!chunk.getWorldId().equals(subsetArea.getWorldId())) continue;
 
-                int minX = subsetArea.getMinX(), maxX = subsetArea.getMaxX();
-                int minZ = subsetArea.getMinZ(), maxZ = subsetArea.getMaxZ();
-                int chunkMinX = chunk.getX() * 16, chunkMaxX = chunkMinX + 15;
-                int chunkMinZ = chunk.getZ() * 16, chunkMaxZ = chunkMinZ + 15;
+                final int minX = subsetArea.getMinX(), maxX = subsetArea.getMaxX();
+                final int minZ = subsetArea.getMinZ(), maxZ = subsetArea.getMaxZ();
+                final int chunkMinX = chunk.getX() * 16, chunkMaxX = chunkMinX + 15;
+                final int chunkMinZ = chunk.getZ() * 16, chunkMaxZ = chunkMinZ + 15;
 
                 if (minX <= chunkMaxX && maxX >= chunkMinX && minZ <= chunkMaxZ && maxZ >= chunkMinZ) {
                     result.add(subsetArea);
@@ -453,7 +453,7 @@ public final class SubsetAreaManager {
     public static List<SubsetArea> getSubsetAreasByVolumeRange(long landId, int minVolume, int maxVolume) {
         return getSubsetAreasOfLand(landId).stream()
                 .filter(a -> {
-                    int vol = a.getVolume();
+                    final int vol = a.getVolume();
                     return vol >= minVolume && vol <= maxVolume;
                 })
                 .collect(Collectors.toList());
@@ -467,12 +467,12 @@ public final class SubsetAreaManager {
      */
     @Nullable
     public static Location getSubsetAreaCenter(@NotNull SubsetArea subsetArea) {
-        World world = subsetArea.getWorld();
+        final World world = subsetArea.getWorld();
         if (world == null) return null;
 
-        double x = (subsetArea.getMinX() + subsetArea.getMaxX()) / 2.0 + 0.5;
-        double y = (subsetArea.getMinY() + subsetArea.getMaxY()) / 2.0;
-        double z = (subsetArea.getMinZ() + subsetArea.getMaxZ()) / 2.0 + 0.5;
+        final double x = (subsetArea.getMinX() + subsetArea.getMaxX()) / 2.0 + 0.5;
+        final double y = (subsetArea.getMinY() + subsetArea.getMaxY()) / 2.0;
+        final double z = (subsetArea.getMinZ() + subsetArea.getMaxZ()) / 2.0 + 0.5;
         return new Location(world, x, y, z);
     }
 
@@ -483,13 +483,13 @@ public final class SubsetAreaManager {
      * @return All 8 corner blocks of a subset-area.
      */
     public static List<Location> getSubsetAreaCorners(@NotNull SubsetArea subsetArea) {
-        World world = subsetArea.getWorld();
+        final World world = subsetArea.getWorld();
         if (world == null) return Collections.emptyList();
 
-        List<Location> corners = new ArrayList<>();
-        int[] xs = {subsetArea.getMinX(), subsetArea.getMaxX()};
-        int[] ys = {subsetArea.getMinY(), subsetArea.getMaxY()};
-        int[] zs = {subsetArea.getMinZ(), subsetArea.getMaxZ()};
+        final List<Location> corners = new ArrayList<>();
+        final int[] xs = {subsetArea.getMinX(), subsetArea.getMaxX()};
+        final int[] ys = {subsetArea.getMinY(), subsetArea.getMaxY()};
+        final int[] zs = {subsetArea.getMinZ(), subsetArea.getMaxZ()};
 
         for (int x : xs) {
             for (int y : ys) {
@@ -542,11 +542,11 @@ public final class SubsetAreaManager {
     public static void expandSubsetArea(@NotNull SubsetArea subsetArea, int amount) {
         if (amount <= 0) return;
 
-        World world = subsetArea.getWorld();
+        final World world = subsetArea.getWorld();
         if (world == null) return;
 
-        Block p1 = world.getBlockAt(subsetArea.getMinX() - amount, Math.max(0, subsetArea.getMinY() - amount), subsetArea.getMinZ() - amount);
-        Block p2 = world.getBlockAt(subsetArea.getMaxX() + amount, Math.min(world.getMaxHeight(), subsetArea.getMaxY() + amount), subsetArea.getMaxZ() + amount);
+        final Block p1 = world.getBlockAt(subsetArea.getMinX() - amount, Math.max(0, subsetArea.getMinY() - amount), subsetArea.getMinZ() - amount);
+        final Block p2 = world.getBlockAt(subsetArea.getMaxX() + amount, Math.min(world.getMaxHeight(), subsetArea.getMaxY() + amount), subsetArea.getMaxZ() + amount);
 
         subsetArea.setPoint1(p1);
         subsetArea.setPoint2(p2);
@@ -558,7 +558,7 @@ public final class SubsetAreaManager {
      * @param id ID of the subset-area.
      */
     public static void deleteSubsetArea(long id) {
-        SubsetArea subsetArea = Homestead.SUBSET_AREA_CACHE.remove(id);
+        final SubsetArea subsetArea = Homestead.SUBSET_AREA_CACHE.remove(id);
 
         // The renter gets the deposit back.
         if (subsetArea != null) {
@@ -583,7 +583,7 @@ public final class SubsetAreaManager {
      * @return Number of deleted All subset-areas belongings.
      */
     public static int deleteSubsetAreasOfLand(long landId) {
-        List<Long> toRemove = getSubsetAreasOfLand(landId).stream()
+        final List<Long> toRemove = getSubsetAreasOfLand(landId).stream()
                 .map(SubsetArea::getUniqueId)
                 .toList();
 
@@ -614,7 +614,7 @@ public final class SubsetAreaManager {
             return false;
         }
 
-        String regex = "^[a-zA-Z0-9-_]+$";
+        final String regex = "^[a-zA-Z0-9-_]+$";
 
         return name.matches(regex);
     }
@@ -626,7 +626,7 @@ public final class SubsetAreaManager {
      * @return Number of removed All subset-areas whose land no longer exists.
      */
     public static int cleanupInvalidSubsetAreas() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (SubsetArea subsetArea : Homestead.SUBSET_AREA_CACHE.getAll()) {
             if (subsetArea.getLand() == null) {

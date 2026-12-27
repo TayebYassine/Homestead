@@ -49,19 +49,19 @@ public class DiscordWebhookClient {
 
     /* Sends the HTTP POST request. */
     private void executePost(String jsonPayload) throws Exception {
-        URL url = new URI(webhookUrl).toURL();
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        final URL url = new URI(webhookUrl).toURL();
+        final HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
         connection.setRequestMethod("POST");
         connection.setRequestProperty("Content-Type", "application/json");
         connection.setDoOutput(true);
 
         try (OutputStream os = connection.getOutputStream()) {
-            byte[] input = jsonPayload.getBytes(StandardCharsets.UTF_8);
+            final byte[] input = jsonPayload.getBytes(StandardCharsets.UTF_8);
             os.write(input, 0, input.length);
         }
 
-        int responseCode = connection.getResponseCode();
+        final int responseCode = connection.getResponseCode();
         connection.disconnect();
     }
 
@@ -92,14 +92,14 @@ public class DiscordWebhookClient {
             switch (event) {
                 case LandCreateEvent e -> {
                     if (getEventEnabled("land_create")) {
-                        Land land = e.getLand();
+                        final Land land = e.getLand();
 
                         sendContent(getEventMessage("land_create"), land.getName());
                     }
                 }
                 case LandDeleteEvent e -> {
                     if (getEventEnabled("land_delete")) {
-                        Land land = e.getLand();
+                        final Land land = e.getLand();
 
                         sendContent(getEventMessage("land_delete"), land.getName());
                     }
@@ -121,41 +121,41 @@ public class DiscordWebhookClient {
                 }
                 case LandChatEvent e -> {
                     if (getEventEnabled("land_private_chat")) {
-                        Land land = e.getLand();
-                        OfflinePlayer player = e.getPlayer();
+                        final Land land = e.getLand();
+                        final OfflinePlayer player = e.getPlayer();
 
                         sendContent(getEventMessage("land_private_chat"), player.getName(), player.getUniqueId(), land.getName(), e.getMessage());
                     }
                 }
                 case LandOwnerUpdateEvent e -> {
                     if (getEventEnabled("land_owner_transfer")) {
-                        Land land = e.getLand();
-                        OfflinePlayer oldOwner = e.getOldOwner();
-                        OfflinePlayer newOwner = e.getNewOwner();
+                        final Land land = e.getLand();
+                        final OfflinePlayer oldOwner = e.getOldOwner();
+                        final OfflinePlayer newOwner = e.getNewOwner();
 
                         sendContent(getEventMessage("land_owner_transfer"), oldOwner == null ? "?" : oldOwner.getName(), newOwner.getName(), land.getName());
                     }
                 }
                 case PlayerMailEvent e -> {
                     if (getEventEnabled("player_send_mail")) {
-                        Land land = e.getLand();
-                        OfflinePlayer player = e.getPlayer();
+                        final Land land = e.getLand();
+                        final OfflinePlayer player = e.getPlayer();
 
                         sendContent(getEventMessage("player_send_mail"), player.getName(), player.getUniqueId(), land.getName(), e.getMessage());
                     }
                 }
                 case PlayerJoinLandEvent e -> {
                     if (getEventEnabled("player_join_land")) {
-                        Land land = e.getLand();
-                        OfflinePlayer player = e.getPlayer();
+                        final Land land = e.getLand();
+                        final OfflinePlayer player = e.getPlayer();
 
                         sendContent(getEventMessage("player_join_land"), player.getName(), player.getUniqueId(), land.getName());
                     }
                 }
                 case PlayerLeftLandEvent e -> {
                     if (getEventEnabled("player_left_land")) {
-                        Land land = e.getLand();
-                        OfflinePlayer player = e.getPlayer();
+                        final Land land = e.getLand();
+                        final OfflinePlayer player = e.getPlayer();
 
                         sendContent(getEventMessage("player_left_land"), player.getName(), player.getUniqueId(), land.getName());
                     }

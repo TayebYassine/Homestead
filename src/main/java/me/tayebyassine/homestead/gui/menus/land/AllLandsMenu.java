@@ -37,7 +37,7 @@ public final class AllLandsMenu {
         this.LANDS_ADMIN = LandManager.getAll();
         this.lands = computeLandList(player);
 
-        PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 4)
+        final PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 4)
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player))
@@ -63,7 +63,7 @@ public final class AllLandsMenu {
 
     /* Handles the land click action. */
     private void handleLandClick(Player clicker, Player menuPlayer, PaginationMenu.ClickContext context) {
-        boolean hasToggle = PlayerPermissions.isOperator(clicker);
+        final boolean hasToggle = PlayerPermissions.isOperator(clicker);
         int index = context.index();
 
         if (hasToggle && index == 0) {
@@ -78,7 +78,7 @@ public final class AllLandsMenu {
 
         if (index < 0 || index >= lands.size()) return;
 
-        Land land = lands.get(index);
+        final Land land = lands.get(index);
 
         if (context.event().isShiftClick() && context.event().isRightClick()) {
             handleInfo(clicker, menuPlayer, land);
@@ -118,7 +118,7 @@ public final class AllLandsMenu {
             return;
         }
 
-        boolean allowed = PlayerPermissions.isOperator(clicker)
+        final boolean allowed = PlayerPermissions.isOperator(clicker)
                 || land.isOwner(menuPlayer)
                 || (PlayerPermissions.hasPlayerFlagPermission(land, clicker, PlayerFlag.TELEPORT_SPAWN)
                 && PlayerPermissions.hasPlayerFlagPermission(land, clicker, PlayerFlag.PASSTHROUGH))
@@ -146,7 +146,7 @@ public final class AllLandsMenu {
             return;
         }
 
-        Land current = SelectedLandSession.get(clicker);
+        final Land current = SelectedLandSession.get(clicker);
         if (current != null && current.getUniqueId() == land.getUniqueId()) return;
 
         SelectedLandSession.set(clicker, land);
@@ -176,7 +176,7 @@ public final class AllLandsMenu {
     private List<Land> computeLandList(Player player) {
         if (isShowAllEnabled(player)) return LANDS_ADMIN;
 
-        List<Land> list = new ArrayList<>();
+        final List<Land> list = new ArrayList<>();
         list.addAll(LandManager.getLandsOwnedByPlayer(player));
         list.addAll(LandManager.getLandsHasPlayerAsMember(player));
         return ListUtility.removeDuplications(list);
@@ -184,23 +184,23 @@ public final class AllLandsMenu {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
 
         if (PlayerPermissions.isOperator(player)) {
             items.add(isShowAllEnabled(player) ? MenuButtons.getButton(MENU_KEY, 2) : MenuButtons.getButton(MENU_KEY, 3));
         }
 
-        Land targetLand = SelectedLandSession.get(player);
+        final Land targetLand = SelectedLandSession.get(player);
 
         for (Land land : lands) {
-            Placeholder placeholder = new Placeholder()
+            final Placeholder placeholder = new Placeholder()
                     .add("{land}", land.getName())
                     .add("{land-displayname}", land.getDisplayName())
                     .add("{land-owner}", land.getOwnerName())
                     .add("{land-bank}", Formatter.getBalance(land.getBank()))
                     .add("{land-createdat}", Formatter.getDate(land.getCreatedAt()));
 
-            boolean isTarget = targetLand != null && targetLand.getUniqueId() == land.getUniqueId();
+            final boolean isTarget = targetLand != null && targetLand.getUniqueId() == land.getUniqueId();
             items.add(MenuButtons.getButton(MENU_KEY, isTarget ? 1 : 0, placeholder));
         }
 

@@ -52,7 +52,7 @@ public final class ChunkParticlesSpawner {
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
-        TaskHandle task = ACTIVE_TASKS.remove(player.getUniqueId());
+        final TaskHandle task = ACTIVE_TASKS.remove(player.getUniqueId());
         if (task != null) task.cancel();
     }
 
@@ -98,7 +98,7 @@ public final class ChunkParticlesSpawner {
      * @return Whether a land has chunks in the player's current world.
      */
     private boolean isLandInPlayerWorld(Land land) {
-        List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
+        final List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
         if (chunks.isEmpty()) return false;
         return player.getWorld().getUID().equals(chunks.getFirst().getWorldId());
     }
@@ -112,19 +112,19 @@ public final class ChunkParticlesSpawner {
         land = LandManager.findLand(land.getUniqueId());
         if (land == null) return;
 
-        List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
-        World world = player.getWorld();
-        double yOffset = player.getLocation().getY() + 1;
-        DustOptions dustOptions = resolveDustOptions(land);
+        final List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
+        final World world = player.getWorld();
+        final double yOffset = player.getLocation().getY() + 1;
+        final DustOptions dustOptions = resolveDustOptions(land);
 
         for (Chunk chunk : chunks) {
             if (!world.getUID().equals(chunk.getWorldId())) continue;
 
-            int chunkX = chunk.getX();
-            int chunkZ = chunk.getZ();
+            final int chunkX = chunk.getX();
+            final int chunkZ = chunk.getZ();
 
             if (IS_FOLIA) {
-                Land finalLand = land;
+                final Land finalLand = land;
                 world.getChunkAtAsync(chunkX, chunkZ, false)
                         .thenAccept(loadedChunk -> {
                             if (loadedChunk == null) return;
@@ -148,8 +148,8 @@ public final class ChunkParticlesSpawner {
      * @return Dust color based on player's relationship to the land.
      */
     private DustOptions resolveDustOptions(Land land) {
-        LandsFile config = Resources.get(ResourceType.Lands);
-        float size = config.getDustSize();
+        final LandsFile config = Resources.get(ResourceType.Lands);
+        final float size = config.getDustSize();
 
         if (land.isOwner(player)) {
             return new DustOptions(config.getDustColor(LandsFile.DustColorType.OWNER), size);
@@ -175,8 +175,8 @@ public final class ChunkParticlesSpawner {
             int chunkX, int chunkZ,
             double yOffset, DustOptions dustOptions
     ) {
-        int minX = chunkX * 16;
-        int minZ = chunkZ * 16;
+        final int minX = chunkX * 16;
+        final int minZ = chunkZ * 16;
 
         checkAndSpawn(world, land, chunkX, chunkZ - 1, minX, minZ, yOffset, dustOptions, Direction.NORTH);
         checkAndSpawn(world, land, chunkX, chunkZ + 1, minX, minZ + 16, yOffset, dustOptions, Direction.SOUTH);
@@ -218,7 +218,7 @@ public final class ChunkParticlesSpawner {
         } else {
             if (!world.isChunkLoaded(neighborChunkX, neighborChunkZ)) return;
 
-            org.bukkit.Chunk neighbor = world.getChunkAt(neighborChunkX, neighborChunkZ);
+            final org.bukkit.Chunk neighbor = world.getChunkAt(neighborChunkX, neighborChunkZ);
             if (ChunkManager.isChunkClaimedByLand(land, neighbor)) return;
 
             spawnEdgeParticles(minX, minZ, yOffset, dustOptions, direction);
@@ -250,11 +250,11 @@ public final class ChunkParticlesSpawner {
      * Starts the repeating particle task with auto-timeout.
      */
     private void startRepeatingEffect() {
-        Homestead instance = Homestead.getInstance();
-        TaskHandle task;
+        final Homestead instance = Homestead.getInstance();
+        final TaskHandle task;
 
         if (IS_FOLIA) {
-            var foliaTask = player.getScheduler().runAtFixedRate(
+            final var foliaTask = player.getScheduler().runAtFixedRate(
                     instance,
                     t -> spawnParticles(),
                     () -> cancelTask(player),

@@ -40,7 +40,7 @@ public final class BalanceSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land;
+        final Land land;
 
         if (args.length >= 1) {
             land = LandManager.findLand(args[0]);

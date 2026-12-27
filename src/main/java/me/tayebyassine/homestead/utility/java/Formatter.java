@@ -34,7 +34,7 @@ public final class Formatter {
     public static String applyPlaceholders(String string, Placeholder placeholder) {
         if (placeholder == null) placeholder = new Placeholder();
 
-        Map<String, String> replacements = placeholder.build();
+        final Map<String, String> replacements = placeholder.build();
 
         return applyPlaceholders(string, replacements);
     }
@@ -59,7 +59,7 @@ public final class Formatter {
      * @return Readable {@link Location} string.
      */
     public static String getLocation(Location location) {
-        World world = location.getWorld();
+        final World world = location.getWorld();
 
         return applyPlaceholders(
                 Resources.<LanguageFile>get(ResourceType.Language).getFormatterLocation(),
@@ -78,7 +78,7 @@ public final class Formatter {
      * @return Readable {@link Chunk} string.
      */
     public static String getLocationChunk(Chunk chunk) {
-        World world = chunk.getWorld();
+        final World world = chunk.getWorld();
 
         return applyPlaceholders(
                 Resources.<LanguageFile>get(ResourceType.Language).getFormatterChunk(),
@@ -96,8 +96,8 @@ public final class Formatter {
      * @return Readable balance string.
      */
     public static String getBalance(double amount) {
-        String balance = NumberUtility.convertToBalance(amount);
-        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterBalance();
+        final String balance = NumberUtility.convertToBalance(amount);
+        final String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterBalance();
 
         return format.replace("{balance}", balance);
     }
@@ -109,13 +109,13 @@ public final class Formatter {
      * @return Readable date/timestamp string.
      */
     public static String getDate(long date) {
-        String pattern = Resources.<LanguageFile>get(ResourceType.Language).getFormatterDateFormat();
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
+        final String pattern = Resources.<LanguageFile>get(ResourceType.Language).getFormatterDateFormat();
+        final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
 
-        String formatted = simpleDateFormat.format(date);
-        String dateWithAgo = Resources.<LanguageFile>get(ResourceType.Language).getFormatterDate();
+        final String formatted = simpleDateFormat.format(date);
+        final String dateWithAgo = Resources.<LanguageFile>get(ResourceType.Language).getFormatterDate();
 
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{date}", formatted)
                 .add("{time-ago}", getAgo(date));
 
@@ -143,7 +143,7 @@ public final class Formatter {
             return getNone();
         }
 
-        String star = Resources.<LanguageFile>get(ResourceType.Language).getVariableStar();
+        final String star = Resources.<LanguageFile>get(ResourceType.Language).getVariableStar();
 
         return getStarColor(rate) + star.repeat(rate);
     }
@@ -160,19 +160,19 @@ public final class Formatter {
      * @return Readable remaining time string.
      */
     public static String getRemainingTime(long time) {
-        long currentTime = System.currentTimeMillis();
+        final long currentTime = System.currentTimeMillis();
 
-        long differenceMillis = time - currentTime;
-        long totalSeconds = differenceMillis / 1000;
+        final long differenceMillis = time - currentTime;
+        final long totalSeconds = differenceMillis / 1000;
 
-        long days = totalSeconds / 86400;
+        final long days = totalSeconds / 86400;
         long remaining = totalSeconds % 86400;
 
-        long hours = remaining / 3600;
+        final long hours = remaining / 3600;
         remaining = remaining % 3600;
 
-        long minutes = remaining / 60;
-        long seconds = remaining % 60;
+        final long minutes = remaining / 60;
+        final long seconds = remaining % 60;
 
         return applyPlaceholders(
                 Resources.<LanguageFile>get(ResourceType.Language).getFormatterDuration(),
@@ -195,16 +195,16 @@ public final class Formatter {
             return getPermanent();
         }
 
-        long totalSeconds = millis / 1000;
+        final long totalSeconds = millis / 1000;
 
-        long days = totalSeconds / 86400;
+        final long days = totalSeconds / 86400;
         long remaining = totalSeconds % 86400;
 
-        long hours = remaining / 3600;
+        final long hours = remaining / 3600;
         remaining = remaining % 3600;
 
-        long minutes = remaining / 60;
-        long seconds = remaining % 60;
+        final long minutes = remaining / 60;
+        final long seconds = remaining % 60;
 
         return applyPlaceholders(
                 Resources.<LanguageFile>get(ResourceType.Language).getFormatterDuration(),
@@ -223,17 +223,17 @@ public final class Formatter {
      * @return Readable {@link OfflinePlayer}'s playtime string.
      */
     public static String getPlayerPlaytime(OfflinePlayer player) {
-        long totalMinutes = getPlayerMinutes(player);
-        long totalSeconds = totalMinutes * 60;
+        final long totalMinutes = getPlayerMinutes(player);
+        final long totalSeconds = totalMinutes * 60;
 
-        long days = totalSeconds / 86400;
+        final long days = totalSeconds / 86400;
         long remainingSeconds = totalSeconds % 86400;
 
-        long hours = remainingSeconds / 3600;
+        final long hours = remainingSeconds / 3600;
         remainingSeconds %= 3600;
 
-        long minutes = remainingSeconds / 60;
-        long seconds = remainingSeconds % 60;
+        final long minutes = remainingSeconds / 60;
+        final long seconds = remainingSeconds % 60;
 
         return applyPlaceholders(
                 Resources.<LanguageFile>get(ResourceType.Language).getFormatterDuration(),
@@ -276,7 +276,7 @@ public final class Formatter {
             format = ColorTranslator.sectionToAmpersand(me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(sender, format));
         }
 
-        String displayName = land.getDisplayName();
+        final String displayName = land.getDisplayName();
 
         format = applyPlaceholders(
                 format,
@@ -296,13 +296,13 @@ public final class Formatter {
      * @return Readable list of lands that a player owns.
      */
     public static String getPlayerOwnedLands(OfflinePlayer player) {
-        List<Land> lands = LandManager.getLandsOwnedByPlayer(player);
+        final List<Land> lands = LandManager.getLandsOwnedByPlayer(player);
 
         if (lands.isEmpty()) {
             return getNone();
         }
 
-        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLands();
+        final String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLands();
 
         return lands.stream()
                 .map((land) -> format.replace("{land}", land.getName()))
@@ -316,13 +316,13 @@ public final class Formatter {
      * @return Readable list of lands trusting a player.
      */
     public static String getPlayerTrustedLands(OfflinePlayer player) {
-        List<Land> lands = LandManager.getLandsHasPlayerAsMember(player);
+        final List<Land> lands = LandManager.getLandsHasPlayerAsMember(player);
 
         if (lands.isEmpty()) {
             return getNone();
         }
 
-        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLands();
+        final String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterPlayerLands();
 
         return lands.stream()
                 .map((land) -> format.replace("{land}", land.getName()))
@@ -336,13 +336,13 @@ public final class Formatter {
      * @return Readable list of members of a land.
      */
     public static String getMembersOfLand(Land land) {
-        List<Member> members = MemberManager.getMembersOfLand(land);
+        final List<Member> members = MemberManager.getMembersOfLand(land);
 
         if (members.isEmpty()) {
             return getNone();
         }
 
-        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterLandMembers();
+        final String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterLandMembers();
 
         return members.stream()
                 .map((member) -> format.replace("{playername}",
@@ -359,13 +359,13 @@ public final class Formatter {
      * @return Readable list of lands in a war.
      */
     public static String getLandsOfWar(War war) {
-        List<Land> lands = war.getLands();
+        final List<Land> lands = war.getLands();
 
         if (lands.isEmpty()) {
             return getNone();
         }
 
-        String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterWarLands();
+        final String format = Resources.<LanguageFile>get(ResourceType.Language).getFormatterWarLands();
 
         return lands.stream()
                 .map((land) -> format.replace("{land}", land.getName()))
@@ -426,19 +426,19 @@ public final class Formatter {
      * @return Readable duration "ago" string.
      */
     public static String getAgo(long time) {
-        long currentTime = System.currentTimeMillis();
+        final long currentTime = System.currentTimeMillis();
 
-        long differenceMillis = currentTime - time;
-        long totalSeconds = differenceMillis / 1000;
+        final long differenceMillis = currentTime - time;
+        final long totalSeconds = differenceMillis / 1000;
 
-        long days = totalSeconds / 86400;
+        final long days = totalSeconds / 86400;
         long remaining = totalSeconds % 86400;
 
-        long hours = remaining / 3600;
+        final long hours = remaining / 3600;
         remaining = remaining % 3600;
 
-        long minutes = remaining / 60;
-        long seconds = remaining % 60;
+        final long minutes = remaining / 60;
+        final long seconds = remaining % 60;
 
         if (days != 0) {
             return Resources.<LanguageFile>get(ResourceType.Language).getFormatterAgoDays().replace("{v}", String.valueOf(Math.abs(days)));

@@ -20,7 +20,7 @@ public final class PersistentChunkTicket {
     public static void addPersistent(Homestead plugin, Chunk chunk) {
         if (chunk == null) return;
 
-        World world = chunk.getWorld();
+        final World world = chunk.getWorld();
 
         if (world == null) {
             return;
@@ -38,7 +38,7 @@ public final class PersistentChunkTicket {
     public static void removePersistent(Homestead plugin, Chunk chunk) {
         if (chunk == null) return;
 
-        World world = chunk.getWorld();
+        final World world = chunk.getWorld();
 
         if (world == null) {
             return;
@@ -54,10 +54,10 @@ public final class PersistentChunkTicket {
 
     /* Returns all force loaded chunks. */
     public static List<Chunk> getAllForceLoadedChunks() {
-        List<Chunk> result = new ArrayList<>();
+        final List<Chunk> result = new ArrayList<>();
 
         for (World world : Bukkit.getWorlds()) {
-            Collection<Chunk> pluginChunks = world.getPluginChunkTickets()
+            final Collection<Chunk> pluginChunks = world.getPluginChunkTickets()
                     .getOrDefault(Homestead.getInstance(), Collections.emptyList());
 
             result.addAll(pluginChunks);

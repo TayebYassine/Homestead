@@ -31,12 +31,12 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.settime.0");
@@ -52,8 +52,8 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String timeInput = args[0];
-        int time = LandTime.parse(timeInput);
+        final String timeInput = args[0];
+        final int time = LandTime.parse(timeInput);
 
         if (time == -1) {
             Messages.send(player, "commands.settime.2");
@@ -72,12 +72,12 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(LandTime.getAll());
@@ -86,6 +86,3 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

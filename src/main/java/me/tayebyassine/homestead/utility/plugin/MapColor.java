@@ -135,7 +135,7 @@ public final class MapColor {
 
     /* Returns all entries. */
     public static List<String> getAll() {
-        List<String> colors = new ArrayList<String>();
+        final List<String> colors = new ArrayList<String>();
 
         for (Map.Entry<String, Integer> entry : COLOR_MAP.entrySet()) {
             colors.add(entry.getKey().toLowerCase().replace("_", "-"));
@@ -151,7 +151,7 @@ public final class MapColor {
 
     /* Returns the color name for a color value. */
     public static String fromInt(int color) {
-        String name = COLOR_CODE_TO_NAME.get(color);
+        final String name = COLOR_CODE_TO_NAME.get(color);
 
         if (name == null) {
             return "UNDEFINED";
@@ -162,8 +162,8 @@ public final class MapColor {
 
     /* Formats the color name. */
     private static String formatColorName(String name) {
-        String[] words = name.split("_");
-        StringBuilder formatted = new StringBuilder();
+        final String[] words = name.split("_");
+        final StringBuilder formatted = new StringBuilder();
 
         for (String word : words) {
             if (!word.isEmpty()) {
@@ -184,7 +184,7 @@ public final class MapColor {
             return DEFAULT;
         }
 
-        Integer color = COLOR_MAP.get(colorString);
+        final Integer color = COLOR_MAP.get(colorString);
 
         return color == null ? DEFAULT : color;
     }

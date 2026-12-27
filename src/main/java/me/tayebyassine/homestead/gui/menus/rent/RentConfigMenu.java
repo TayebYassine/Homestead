@@ -40,12 +40,12 @@ public final class RentConfigMenu {
 
     /* Creates the rent config menu. */
     public RentConfigMenu(Player player, Land land, SubsetArea subsetArea) {
-        LandsFile landsConfig = Resources.get(ResourceType.Lands);
-        boolean isRentEnabled = Homestead.VAULT.isEconomyReady() && landsConfig.isRentingEnabled();
+        final LandsFile landsConfig = Resources.get(ResourceType.Lands);
+        final boolean isRentEnabled = Homestead.VAULT.isEconomyReady() && landsConfig.isRentingEnabled();
 
-        SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
+        final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{land}", land.getName())
                 .add("{subsetarea}", subsetArea != null ? subsetArea.getName() : Formatter.getNA())
                 .add("{rent-enabled}", Formatter.getToggle(isRentEnabled))
@@ -95,9 +95,9 @@ public final class RentConfigMenu {
 
             player.closeInventory();
 
-            LandsFile config = Resources.get(ResourceType.Lands);
-            double min = config.getMinRentPrice();
-            double max = config.getMaxRentPrice();
+            final LandsFile config = Resources.get(ResourceType.Lands);
+            final double min = config.getMinRentPrice();
+            final double max = config.getMaxRentPrice();
 
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(10, placeholder)
@@ -105,9 +105,9 @@ public final class RentConfigMenu {
                     .requires(() -> checkValid(player, land, subsetArea)
                             && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
                     .callback((p, input) -> {
-                        double price = Double.parseDouble(input);
-                        SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
-                        double oldPrice = rent.getPrice();
+                        final double price = Double.parseDouble(input);
+                        final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
+                        final double oldPrice = rent.getPrice();
                         rent.setPrice(price);
                         Homestead.callEvent(new RentConfigUpdateEvent(land, subsetArea, rent, "price", oldPrice, price));
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
@@ -131,9 +131,9 @@ public final class RentConfigMenu {
 
             player.closeInventory();
 
-            LandsFile config = Resources.get(ResourceType.Lands);
-            int minDays = config.getMinRentDays();
-            int maxDays = config.getMaxRentDays();
+            final LandsFile config = Resources.get(ResourceType.Lands);
+            final int minDays = config.getMinRentDays();
+            final int maxDays = config.getMaxRentDays();
 
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(11, placeholder)
@@ -141,9 +141,9 @@ public final class RentConfigMenu {
                     .requires(() -> checkValid(player, land, subsetArea)
                             && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
                     .callback((p, input) -> {
-                        long days = Long.parseLong(input);
-                        long duration = days == -1 ? -1L : days * 24L * 60 * 60 * 1000;
-                        SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
+                        final long days = Long.parseLong(input);
+                        final long duration = days == -1 ? -1L : days * 24L * 60 * 60 * 1000;
+                        final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
                         if (rent.hasRenter() && rent.hasNoticeToVacate()) {
                             Messages.send(player, "commands.rent.15");
@@ -151,7 +151,7 @@ public final class RentConfigMenu {
                             return;
                         }
 
-                        long oldDuration = rent.getDuration();
+                        final long oldDuration = rent.getDuration();
                         rent.setDuration(duration);
                         if (days != -1 && rent.getStartedAt() > 0) {
                             rent.setUntilAt(rent.getStartedAt() + duration);
@@ -182,9 +182,9 @@ public final class RentConfigMenu {
 
             player.closeInventory();
 
-            LandsFile config = Resources.get(ResourceType.Lands);
-            double min = config.getMinSecurityDeposit();
-            double max = config.getMaxSecurityDeposit();
+            final LandsFile config = Resources.get(ResourceType.Lands);
+            final double min = config.getMinSecurityDeposit();
+            final double max = config.getMaxSecurityDeposit();
 
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(12, placeholder)
@@ -192,9 +192,9 @@ public final class RentConfigMenu {
                     .requires(() -> checkValid(player, land, subsetArea)
                             && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
                     .callback((p, input) -> {
-                        double deposit = Double.parseDouble(input);
-                        SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
-                        double oldDeposit = rent.getSecurityDeposit();
+                        final double deposit = Double.parseDouble(input);
+                        final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
+                        final double oldDeposit = rent.getSecurityDeposit();
                         rent.setSecurityDeposit(deposit);
                         Homestead.callEvent(new RentConfigUpdateEvent(land, subsetArea, rent, "securityDeposit", oldDeposit, deposit));
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
@@ -216,7 +216,7 @@ public final class RentConfigMenu {
                 return;
             }
 
-            SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
+            final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (!rent.hasRenter()) {
                 Messages.send(player, "commands.rent.3");
@@ -242,8 +242,8 @@ public final class RentConfigMenu {
 
             player.closeInventory();
 
-            LandsFile config = Resources.get(ResourceType.Lands);
-            int noticeDays = config.getNoticeToVacateDays();
+            final LandsFile config = Resources.get(ResourceType.Lands);
+            final int noticeDays = config.getNoticeToVacateDays();
 
             PlayerInputSession.builder(Homestead.getInstance(), player)
                     .prompt(13)
@@ -251,8 +251,8 @@ public final class RentConfigMenu {
                     .requires(() -> checkValid(player, land, subsetArea)
                             && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
                     .callback((p, input) -> {
-                        int days = input.isEmpty() ? noticeDays : Integer.parseInt(input);
-                        long noticeAt = System.currentTimeMillis();
+                        final int days = input.isEmpty() ? noticeDays : Integer.parseInt(input);
+                        final long noticeAt = System.currentTimeMillis();
                         long vacateAt = noticeAt + (days * 24L * 60 * 60 * 1000);
 
                         if (vacateAt > rent.getUntilAt()) {
@@ -282,17 +282,17 @@ public final class RentConfigMenu {
                 return;
             }
 
-            SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
+            final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (!rent.hasRenter()) {
                 Messages.send(player, "commands.rent.0");
                 return;
             }
 
-            OfflinePlayer renter = rent.getRenter();
+            final OfflinePlayer renter = rent.getRenter();
 
             if (renter != null) {
-                RentEndEvent endEvent = new RentEndEvent(land, subsetArea, renter, rent);
+                final RentEndEvent endEvent = new RentEndEvent(land, subsetArea, renter, rent);
                 Homestead.callEvent(endEvent);
                 if (endEvent.isCancelled()) return;
             }
@@ -316,17 +316,17 @@ public final class RentConfigMenu {
                 return;
             }
 
-            SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
+            final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (!rent.hasRenter()) {
                 Messages.send(player, "commands.rent.0");
                 return;
             }
 
-            OfflinePlayer renter = rent.getRenter();
+            final OfflinePlayer renter = rent.getRenter();
 
             if (renter != null) {
-                RentEndEvent endEvent = new RentEndEvent(land, subsetArea, renter, rent);
+                final RentEndEvent endEvent = new RentEndEvent(land, subsetArea, renter, rent);
                 Homestead.callEvent(endEvent);
                 if (endEvent.isCancelled()) return;
             }
@@ -350,7 +350,7 @@ public final class RentConfigMenu {
                 return;
             }
 
-            SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
+            final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (rent.hasRenter()) {
                 Messages.send(player, "commands.rent.16");
@@ -358,7 +358,7 @@ public final class RentConfigMenu {
                 return;
             }
 
-            long oldDuration = rent.getDuration();
+            final long oldDuration = rent.getDuration();
             rent.setDuration(-1L);
             rent.setUntilAt(-1L);
             rent.setNoticeToVacate(null);
@@ -387,7 +387,7 @@ public final class RentConfigMenu {
     /* Validates the price. */
     private static boolean validatePrice(Player player, String input, double min, double max) {
         try {
-            double value = Double.parseDouble(input);
+            final double value = Double.parseDouble(input);
             if (value < min || value > max) {
                 Messages.send(player, "commands.rent.9", Formatter.getBalance(min), Formatter.getBalance(max));
                 return false;
@@ -402,7 +402,7 @@ public final class RentConfigMenu {
     /* Validates the duration. */
     private static boolean validateDuration(Player player, String input, int minDays, int maxDays) {
         try {
-            long days = Long.parseLong(input);
+            final long days = Long.parseLong(input);
             if (days != -1 && (days < minDays || days > maxDays)) {
                 Messages.send(player, "commands.rent.11", minDays, maxDays);
                 return false;
@@ -418,7 +418,7 @@ public final class RentConfigMenu {
     private static boolean validateNoticeDays(Player player, String input, int min, int max) {
         if (input.isEmpty()) return true;
         try {
-            int value = Integer.parseInt(input);
+            final int value = Integer.parseInt(input);
             if (value < min || value > max) {
                 Messages.send(player, "commands.rent.12", min, max);
                 return false;

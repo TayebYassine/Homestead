@@ -24,7 +24,7 @@ public final class BorderBreakListener implements Listener {
     /* Handles the break event. */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
-        FakeBorderRegistry.FakeBorderBlock fbb = FakeBorderRegistry.getByLocation(e.getBlock().getLocation());
+        final FakeBorderRegistry.FakeBorderBlock fbb = FakeBorderRegistry.getByLocation(e.getBlock().getLocation());
         if (fbb == null) return;
 
         e.setCancelled(true);
@@ -42,7 +42,7 @@ public final class BorderBreakListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onBreakMonitor(BlockBreakEvent e) {
         if (e.isCancelled()) return;
-        FakeBorderRegistry.FakeBorderBlock fbb = FakeBorderRegistry.getByLocation(e.getBlock().getLocation());
+        final FakeBorderRegistry.FakeBorderBlock fbb = FakeBorderRegistry.getByLocation(e.getBlock().getLocation());
         if (fbb == null) return;
 
         BorderBlockRenderer.removeLand(fbb.landId());

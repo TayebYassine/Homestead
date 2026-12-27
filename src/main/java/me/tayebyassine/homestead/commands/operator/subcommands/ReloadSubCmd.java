@@ -28,7 +28,7 @@ public final class ReloadSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Homestead instance = Homestead.getInstance();
+        final Homestead instance = Homestead.getInstance();
 
         Messages.send(sender, "commands.op_reload.0");
 

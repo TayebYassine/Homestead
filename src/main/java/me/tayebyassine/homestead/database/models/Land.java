@@ -166,7 +166,7 @@ public final class Land {
      * @return Areas of this land.
      */
     public @NotNull List<Area> getAreas() {
-        List<Area> areas = new ArrayList<>();
+        final List<Area> areas = new ArrayList<>();
 
         for (Area area : Homestead.AREA_CACHE.values()) {
             if (area.getLandId() == id) {
@@ -183,7 +183,7 @@ public final class Land {
      * @return Groups of this land.
      */
     public @NotNull List<Group> getGroups() {
-        List<Group> groups = new ArrayList<>();
+        final List<Group> groups = new ArrayList<>();
 
         for (Group group : Homestead.GROUP_CACHE.values()) {
             if (group.getLandId() == id) {
@@ -293,7 +293,7 @@ public final class Land {
      * @param ownerId UUID of the owner.
      */
     public void setOwnerId(@NotNull UUID ownerId) {
-        UUID previous = this.ownerId;
+        final UUID previous = this.ownerId;
 
         this.ownerId = ownerId;
         update();
@@ -326,7 +326,7 @@ public final class Land {
      * @return Owner's name safely.
      */
     public @NotNull String getOwnerName() {
-        OfflinePlayer player = getOwner();
+        final OfflinePlayer player = getOwner();
 
         return player == null || player.getName() == null ? "?" : player.getName();
     }
@@ -357,7 +357,7 @@ public final class Land {
      * @return Land's set location (spawn/home point), or {@code null} if not set or its world is not loaded.
      */
     public @Nullable SeLocation getLocation() {
-        SeLocation location = this.location;
+        final SeLocation location = this.location;
         return location == null || location.getWorld() == null ? null : location;
     }
 
@@ -575,7 +575,7 @@ public final class Land {
      * @return Amount that was withdrawn.
      */
     public synchronized double takeFromBank(double amount) {
-        double taken = Math.min(amount, bank);
+        final double taken = Math.min(amount, bank);
 
         if (!Double.isFinite(taken) || taken <= 0) return 0;
 
@@ -670,7 +670,7 @@ public final class Land {
      * @param rent New rent.
      */
     public void setRent(@Nullable SeRent rent) {
-        UUID previous = getRent().getRenterId();
+        final UUID previous = getRent().getRenterId();
 
         this.rent = rent != null ? rent : new SeRent();
         update();
@@ -698,8 +698,8 @@ public final class Land {
      * @return {@code true} if there was a renter.
      */
     public boolean endRent() {
-        UUID renter;
-        double deposit;
+        final UUID renter;
+        final double deposit;
 
         synchronized (this) {
             renter = getRent().clearRenter();
@@ -769,7 +769,7 @@ public final class Land {
      * @return Welcome sign location, or {@code null} if not set or its world is not loaded.
      */
     public @Nullable SeLocation getWelcomeSign() {
-        SeLocation sign = this.welcomeSign;
+        final SeLocation sign = this.welcomeSign;
         return sign == null || sign.getWorld() == null ? null : sign;
     }
 

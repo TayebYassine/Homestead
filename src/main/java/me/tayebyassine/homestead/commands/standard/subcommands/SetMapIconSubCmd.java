@@ -35,12 +35,12 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.setmapicon.0");
@@ -69,7 +69,7 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String iconInput = args[0];
+        final String iconInput = args[0];
 
         if (iconInput.equals("Default")) {
             land.setMapIcon(iconInput);
@@ -101,12 +101,12 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(MapIcon.getAllIcons());
@@ -116,6 +116,3 @@ public final class SetMapIconSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

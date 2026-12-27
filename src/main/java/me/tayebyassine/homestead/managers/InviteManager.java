@@ -38,7 +38,7 @@ public final class InviteManager {
      * @param player Player to add.
      */
     public static void invitePlayer(long landId, @NotNull OfflinePlayer player) {
-        Invite invite = new Invite(landId, player);
+        final Invite invite = new Invite(landId, player);
         Homestead.INVITE_CACHE.putOrUpdate(invite);
     }
 
@@ -361,8 +361,8 @@ public final class InviteManager {
      * @return Number of deleted All invites older than the specified maximum ages.
      */
     public static int deleteExpiredInvites(long maxAge) {
-        long now = System.currentTimeMillis();
-        List<Long> toRemove = Homestead.INVITE_CACHE.getAll().stream()
+        final long now = System.currentTimeMillis();
+        final List<Long> toRemove = Homestead.INVITE_CACHE.getAll().stream()
                 .filter(i -> now - i.getInvitedAt() > maxAge * 1000)
                 .map(Invite::getUniqueId)
                 .toList();
@@ -379,7 +379,7 @@ public final class InviteManager {
      * @return Number of deleted Every invites.
      */
     public static int deleteAllInvites() {
-        List<Long> ids = Homestead.INVITE_CACHE.getAll().stream()
+        final List<Long> ids = Homestead.INVITE_CACHE.getAll().stream()
                 .map(Invite::getUniqueId)
                 .toList();
 
@@ -396,10 +396,10 @@ public final class InviteManager {
      * @return Number of removed All invites whose land no longer exists; a player whose name is not known now may be known again laters.
      */
     public static int cleanupInvalidInvites() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (Invite invite : Homestead.INVITE_CACHE.getAll()) {
-            boolean invalidLand = invite.getLand() == null;
+            final boolean invalidLand = invite.getLand() == null;
             if (invalidLand) {
                 toRemove.add(invite.getUniqueId());
             }

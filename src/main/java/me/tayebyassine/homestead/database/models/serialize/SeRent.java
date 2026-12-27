@@ -78,7 +78,7 @@ public final class SeRent {
      * @return Rent from its comma-separated string form.
      */
     public static SeRent deserialize(@NotNull String serialized) {
-        String[] split = serialized.split(",");
+        final String[] split = serialized.split(",");
 
         try {
             UUID playerId = null;
@@ -87,13 +87,13 @@ public final class SeRent {
                 playerId = UUID.fromString(split[0]);
             }
 
-            long duration = Long.parseLong(split[1]);
-            long startedAt = Long.parseLong(split[2]);
-            long untilAt = Long.parseLong(split[3]);
-            double securityDeposit = Double.parseDouble(split[4]);
-            double price = Double.parseDouble(split[5]);
+            final long duration = Long.parseLong(split[1]);
+            final long startedAt = Long.parseLong(split[2]);
+            final long untilAt = Long.parseLong(split[3]);
+            final double securityDeposit = Double.parseDouble(split[4]);
+            final double price = Double.parseDouble(split[5]);
 
-            SeRent rent = new SeRent(playerId, duration, startedAt, untilAt, securityDeposit, price);
+            final SeRent rent = new SeRent(playerId, duration, startedAt, untilAt, securityDeposit, price);
 
             if (split.length > 6 && !split[6].equals("null")) {
                 rent.setNoticeToVacate(SeNoticeToVacate.deserialize(split[6]));
@@ -130,7 +130,7 @@ public final class SeRent {
      * @return Renter-specific fields while preserving owner configuration (price, duration, deposit); returns the renter who was removed, or {@code null} if there was none.
      */
     public synchronized UUID clearRenter() {
-        UUID renter = renterId;
+        final UUID renter = renterId;
 
         this.renterId = null;
         this.startedAt = 0L;
@@ -177,7 +177,7 @@ public final class SeRent {
      * @return Renter's display name safely.
      */
     public String getRenterName() {
-        OfflinePlayer player = getRenter();
+        final OfflinePlayer player = getRenter();
 
         return player == null ? "?" : player.getName();
     }
@@ -333,7 +333,7 @@ public final class SeRent {
      * @return Serialized Rent to a comma-separated string.
      */
     public String serialize() {
-        String noticeStr = noticeToVacate != null ? noticeToVacate.serialize() : "null";
+        final String noticeStr = noticeToVacate != null ? noticeToVacate.serialize() : "null";
         return String.format("%s,%s,%s,%s,%s,%s,%s",
                 renterId != null ? renterId.toString() : "null",
                 duration,

@@ -38,9 +38,9 @@ public final class EntityDeathListener implements Listener {
 
     /* Returns the display name of the entity. */
     private static String getBeautifulName(Entity entity) {
-        String rawName = entity.getType().name();
-        String[] words = rawName.split("_");
-        StringBuilder nameBuilder = new StringBuilder();
+        final String rawName = entity.getType().name();
+        final String[] words = rawName.split("_");
+        final StringBuilder nameBuilder = new StringBuilder();
 
         for (String word : words) {
             nameBuilder.append(word.substring(0, 1).toUpperCase())
@@ -54,17 +54,17 @@ public final class EntityDeathListener implements Listener {
     /* Handles the entity death event. */
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onEntityDeath(EntityDeathEvent event) {
-        boolean levelsEnabled = Resources.<LevelsFile>get(ResourceType.Levels).isEnabled();
+        final boolean levelsEnabled = Resources.<LevelsFile>get(ResourceType.Levels).isEnabled();
 
         if (!levelsEnabled) {
             return;
         }
 
-        LivingEntity entity = event.getEntity();
-        Location location = entity.getLocation();
-        Chunk chunk = location.getChunk();
-        EntityType type = entity.getType();
-        Player killer = entity.getKiller();
+        final LivingEntity entity = event.getEntity();
+        final Location location = entity.getLocation();
+        final Chunk chunk = location.getChunk();
+        final EntityType type = entity.getType();
+        final Player killer = entity.getKiller();
 
         if (entity instanceof Player || killer == null || COOLDOWN.contains(killer.getUniqueId())) {
             return;
@@ -74,13 +74,13 @@ public final class EntityDeathListener implements Listener {
             return;
         }
 
-        int[] xpRange = LevelRewards.getEntityKillReward(type);
+        final int[] xpRange = LevelRewards.getEntityKillReward(type);
 
         if (xpRange == null) {
             return;
         }
 
-        Land land = SelectedLandSession.get(killer);
+        final Land land = SelectedLandSession.get(killer);
 
         if (land == null || !land.isOwner(killer)) {
             return;
@@ -94,7 +94,7 @@ public final class EntityDeathListener implements Listener {
             return;
         }
 
-        long amount = LevelManager.addRandomXp(land.getUniqueId(), xpRange[0], xpRange[1]);
+        final long amount = LevelManager.addRandomXp(land.getUniqueId(), xpRange[0], xpRange[1]);
 
         Messages.send(killer, "common.level_entity_kill", new Placeholder()
                 .add("{land}", land.getName())
@@ -104,7 +104,7 @@ public final class EntityDeathListener implements Listener {
 
         killer.playSound(killer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1.2f);
 
-        int timeout = Resources.<LevelsFile>get(ResourceType.Levels).getTimeout();
+        final int timeout = Resources.<LevelsFile>get(ResourceType.Levels).getTimeout();
 
         if (timeout > 0) {
             COOLDOWN.add(killer.getUniqueId());

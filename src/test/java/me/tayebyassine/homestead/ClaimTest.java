@@ -53,14 +53,14 @@ class ClaimTest extends LandFixture {
         fake(LogManager.class);
         fake(Formatter.class);
         bank = fake(PlayerBank.class);
-        MockedStatic<Limits> limits = fake(Limits.class);
+        final MockedStatic<Limits> limits = fake(Limits.class);
         limits.when(() -> Limits.getLandLimit(Mockito.any(), Mockito.any())).thenAnswer(call -> limit);
-        Map<List<Integer>, Chunk> handles = new HashMap<>();
+        final Map<List<Integer>, Chunk> handles = new HashMap<>();
         Mockito.when(world.getChunkAt(Mockito.anyInt(), Mockito.anyInt(), Mockito.eq(false))).thenAnswer(call -> {
             if (++named > 1000) throw new AssertionError("chunk by chunk over a far area");
-            int x = call.getArgument(0), z = call.getArgument(1);
+            final int x = call.getArgument(0), z = call.getArgument(1);
             return handles.computeIfAbsent(List.of(x, z), key -> {
-                Chunk chunk = Mockito.mock(Chunk.class);
+                final Chunk chunk = Mockito.mock(Chunk.class);
                 Mockito.when(chunk.getWorld()).thenReturn(world);
                 Mockito.when(chunk.getX()).thenReturn(x);
                 Mockito.when(chunk.getZ()).thenReturn(z);
@@ -85,14 +85,14 @@ class ClaimTest extends LandFixture {
     }
 
     private <T> MockedStatic<T> fake(Class<T> type) {
-        MockedStatic<T> mock = Mockito.mockStatic(type);
+        final MockedStatic<T> mock = Mockito.mockStatic(type);
         statics.add(mock);
         return mock;
     }
 
     /** Claims from one chunk to another and returns how many chunks were claimed. */
     private int select(Player player, Block first, Block second) {
-        SelectionToolListener.Selection selection = new SelectionToolListener.Selection();
+        final SelectionToolListener.Selection selection = new SelectionToolListener.Selection();
         selection.setFirstPosition(first);
         selection.setSecondPosition(second);
         selections.when(() -> SelectionToolListener.getPlayerSession(Mockito.any())).thenReturn(selection);
@@ -110,7 +110,7 @@ class ClaimTest extends LandFixture {
         cooldowns.clearInvocations();
         said.clear();
         named = 0;
-        int before = Homestead.CHUNK_CACHE.size();
+        final int before = Homestead.CHUNK_CACHE.size();
         command.onDefaultExecution(player, args);
         Mockito.verify(world, Mockito.never().description("nothing is loaded")).getChunkAt(Mockito.anyInt(), Mockito.anyInt());
         return Homestead.CHUNK_CACHE.size() - before;
@@ -139,10 +139,10 @@ class ClaimTest extends LandFixture {
 
     @Test
     void theOrderOfTheCornersDoesNotMatter() {
-        Block[] corners = {block(9 * 16, Y, 0), block(10 * 16, Y, 47), block(9 * 16, Y, 47), block(10 * 16, Y, 0)};
+        final Block[] corners = {block(9 * 16, Y, 0), block(10 * 16, Y, 47), block(9 * 16, Y, 47), block(10 * 16, Y, 0)};
         for (int i = 0; i < 4; i++) {
             assertEquals(6, ChunkUtility.countChunksInArea(corners[i], corners[i ^ 1]));
-            List<List<Integer>> found = new ArrayList<>();
+            final List<List<Integer>> found = new ArrayList<>();
             for (Chunk chunk : ChunkUtility.getChunksInArea(corners[i], corners[i ^ 1])) {
                 found.add(List.of(chunk.getX(), chunk.getZ()));
             }
@@ -154,12 +154,12 @@ class ClaimTest extends LandFixture {
 
     @Test
     void farCornersAreCountedBeforeAnythingElse() {
-        int far = 29_999_984;
+        final int far = 29_999_984;
         for (Block second : List.of(block(10 * 16, Y, far), block(far, Y, far), block(-far, Y, -far))) {
             for (int most : new int[]{5, Integer.MAX_VALUE}) {
                 limit = most;
                 if (most != 5 && second.getX() == 160) continue;
-                Block first = second.getX() == 160 ? block(10 * 16, Y, 0) : block(-second.getX(), Y, -second.getZ());
+                final Block first = second.getX() == 160 ? block(10 * 16, Y, 0) : block(-second.getX(), Y, -second.getZ());
                 assertEquals(0, select(owner, first, second));
                 assertEquals(List.of("commands.claim.8"), said);
                 assertEquals(0, named, "no chunk was even named");
@@ -221,8 +221,8 @@ class ClaimTest extends LandFixture {
         assertEquals(0, select(owner, block(9), block(9)));
         assertEquals(List.of("commands.claim.7"), said);
         Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice()).thenReturn(0.0);
-        World other = Fixture.world(new UUID(0, 98));
-        Block elsewhere = Mockito.mock(Block.class);
+        final World other = Fixture.world(new UUID(0, 98));
+        final Block elsewhere = Mockito.mock(Block.class);
         Mockito.when(elsewhere.getWorld()).thenReturn(other);
         cooldown(owner);
         assertEquals(0, select(owner, block(9), elsewhere));
@@ -245,8 +245,8 @@ class ClaimTest extends LandFixture {
 
     /** Another player claims a chunk between the check and the claim. */
     private void claimedMeanwhile(int land) {
-        boolean[] done = {false};
-        LandsFile config = Resources.get(ResourceType.Lands);
+        final boolean[] done = {false};
+        final LandsFile config = Resources.get(ResourceType.Lands);
         Mockito.when(config.isAdjacentChunksRuleEnabled()).thenAnswer(call -> {
             if (!done[0] && (land == FREE || ChunkManager.findChunk(WORLD, FREE, 0) != null)) {
                 done[0] = true;
@@ -278,7 +278,7 @@ class ClaimTest extends LandFixture {
     @Test
     void whatFailsOtherwiseUsesTheCooldownUp() {
         Homestead.LAND_INDEXED_CHUNK_CACHE.add(ChunkManager.findChunk(WORLD, OWN, 0));
-        LandsFile config = Resources.get(ResourceType.Lands);
+        final LandsFile config = Resources.get(ResourceType.Lands);
         Mockito.when(config.isAdjacentChunksRuleEnabled()).thenReturn(true);
         assertEquals(0, select(owner, block(FREE2), block(FREE2)));
         assertEquals(List.of("commands.claim.10"), said);

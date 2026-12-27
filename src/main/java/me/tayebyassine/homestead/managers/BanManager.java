@@ -41,7 +41,7 @@ public final class BanManager {
      * @param reason Reason for the ban.
      */
     public static void banPlayer(long landId, @NotNull OfflinePlayer player, @Nullable String reason) {
-        Ban ban = new Ban(landId, player, reason);
+        final Ban ban = new Ban(landId, player, reason);
         Homestead.BAN_CACHE.putOrUpdate(ban);
 
         InviteManager.deleteInvitesOfPlayer(landId, player);
@@ -289,7 +289,7 @@ public final class BanManager {
      */
     @Nullable
     public static String getBanReason(long landId, @NotNull OfflinePlayer player) {
-        Ban ban = getBannedPlayer(landId, player);
+        final Ban ban = getBannedPlayer(landId, player);
         return ban != null ? ban.getReason() : null;
     }
 
@@ -312,7 +312,7 @@ public final class BanManager {
      * @return Timestamp when a player was banned from a land, or {@code 0} if not banned.
      */
     public static long getBanTime(long landId, @NotNull OfflinePlayer player) {
-        Ban ban = getBannedPlayer(landId, player);
+        final Ban ban = getBannedPlayer(landId, player);
         return ban != null ? ban.getBannedAt() : 0L;
     }
 
@@ -337,7 +337,7 @@ public final class BanManager {
      * @return Whether the update succeeded.
      */
     public static boolean updateBanReason(long landId, @NotNull OfflinePlayer player, @Nullable String reason) {
-        Ban ban = getBannedPlayer(landId, player);
+        final Ban ban = getBannedPlayer(landId, player);
         if (ban == null) return false;
         ban.setReason(reason);
         return true;
@@ -383,7 +383,7 @@ public final class BanManager {
      * @param landId ID of the land.
      */
     public static void unbanAllPlayers(long landId) {
-        List<Long> toRemove = Homestead.BAN_CACHE.getAll().stream()
+        final List<Long> toRemove = Homestead.BAN_CACHE.getAll().stream()
                 .filter(b -> b.getLandId() == landId)
                 .map(Ban::getUniqueId)
                 .toList();
@@ -400,10 +400,10 @@ public final class BanManager {
      * @return Number of removed All ban entries whose land no longer exists; a player whose name is not known now may be known again laters.
      */
     public static int cleanupInvalidBans() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (Ban ban : Homestead.BAN_CACHE.getAll()) {
-            boolean invalidLand = ban.getLand() == null;
+            final boolean invalidLand = ban.getLand() == null;
             if (invalidLand) {
                 toRemove.add(ban.getUniqueId());
             }

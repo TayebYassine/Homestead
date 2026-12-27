@@ -52,15 +52,15 @@ public final class PlayerAutoClaimListener implements Listener {
     /* Handles the player move event. */
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
-        Player player = event.getPlayer();
-        Location location = player.getLocation();
-        Chunk currentChunk = location.getChunk();
+        final Player player = event.getPlayer();
+        final Location location = player.getLocation();
+        final Chunk currentChunk = location.getChunk();
 
         if (!AutoClaimSession.hasSession(player) || Homestead.CLAIM_TYPE != LandType.CHUNK) {
             return;
         }
 
-        Chunk lastChunk = lastChunks.get(player.getUniqueId());
+        final Chunk lastChunk = lastChunks.get(player.getUniqueId());
         if (!currentChunk.equals(lastChunk)) {
             tryToClaim(player, currentChunk);
             lastChunks.put(player.getUniqueId(), currentChunk);
@@ -74,9 +74,9 @@ public final class PlayerAutoClaimListener implements Listener {
      * @param chunk Target chunk.
      */
     private void tryToClaim(Player player, Chunk chunk) {
-        long now = System.currentTimeMillis();
+        final long now = System.currentTimeMillis();
 
-        Long last = lastClaimAttempt.get(player.getUniqueId());
+        final Long last = lastClaimAttempt.get(player.getUniqueId());
 
         if (last != null && (now - last) < CLAIM_COOLDOWN_MS) {
             return;
@@ -133,14 +133,14 @@ public final class PlayerAutoClaimListener implements Listener {
             return;
         }
 
-        double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
+        final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
 
         if (chunkPrice > 0 && PlayerBank.get(land.getOwner()) < chunkPrice) {
             Messages.send(player, "commands.claim.7", Formatter.getBalance(chunkPrice));
             return;
         }
 
-        int before = ChunkManager.getChunksOfLand(land).size();
+        final int before = ChunkManager.getChunksOfLand(land).size();
 
         try {
             ChunkManager.claimChunk(land.getUniqueId(), chunk);
@@ -153,7 +153,7 @@ public final class PlayerAutoClaimListener implements Listener {
             return;
         }
 
-        int after = ChunkManager.getChunksOfLand(land).size();
+        final int after = ChunkManager.getChunksOfLand(land).size();
 
         if (chunkPrice > 0 && !PlayerBank.withdraw(land.getOwner(), chunkPrice)) {
             ChunkManager.undoClaim(land.getUniqueId(), chunk);

@@ -28,13 +28,13 @@ public final class PlayerDeathListener implements Listener {
     /* Handles the player death event. */
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
-        Player victim = event.getEntity();
-        Player killer = victim.getKiller();
+        final Player victim = event.getEntity();
+        final Player killer = victim.getKiller();
 
-        List<Land> ownedLands = LandManager.getLandsOwnedByPlayer(victim);
+        final List<Land> ownedLands = LandManager.getLandsOwnedByPlayer(victim);
 
         for (Land land : ownedLands) {
-            War war = WarManager.findWarByLand(land.getUniqueId());
+            final War war = WarManager.findWarByLand(land.getUniqueId());
 
             if (war == null) {
                 continue;
@@ -54,11 +54,11 @@ public final class PlayerDeathListener implements Listener {
     private void handleOwnershipWarDeath(War war, Player victim, Player killer, PlayerDeathEvent event) {
         if (killer == null) return;
 
-        List<Long> landIds = war.getLandIds();
+        final List<Long> landIds = war.getLandIds();
         if (landIds.size() != 2) return;
 
-        Land victimLand = LandManager.getLandsOwnedByPlayer(victim).stream().findFirst().orElse(null);
-        Land killerLand = LandManager.getLandsOwnedByPlayer(killer).stream().findFirst().orElse(null);
+        final Land victimLand = LandManager.getLandsOwnedByPlayer(victim).stream().findFirst().orElse(null);
+        final Land killerLand = LandManager.getLandsOwnedByPlayer(killer).stream().findFirst().orElse(null);
 
         if (victimLand == null || killerLand == null) return;
 
@@ -70,10 +70,10 @@ public final class PlayerDeathListener implements Listener {
             WarManager.recordKill(war, killerLand, victimLand, killer, victim);
         }
 
-        War updatedWar = WarManager.findWar(war.getUniqueId());
+        final War updatedWar = WarManager.findWar(war.getUniqueId());
         if (updatedWar == null) return;
 
-        boolean keepInventory = Resources.<LandsFile>get(ResourceType.Lands).isWarKeepInventory();
+        final boolean keepInventory = Resources.<LandsFile>get(ResourceType.Lands).isWarKeepInventory();
 
         if (keepInventory) {
             event.setKeepInventory(true);
@@ -95,7 +95,7 @@ public final class PlayerDeathListener implements Listener {
             return;
         }
 
-        boolean keepInventory = Resources.<LandsFile>get(ResourceType.Lands).isWarKeepInventory();
+        final boolean keepInventory = Resources.<LandsFile>get(ResourceType.Lands).isWarKeepInventory();
 
         if (keepInventory) {
             event.setKeepInventory(true);
@@ -127,7 +127,7 @@ public final class PlayerDeathListener implements Listener {
             return false;
         }
 
-        Land winner = war.getWinner();
+        final Land winner = war.getWinner();
 
         Cooldown.startCooldown(victim, Cooldown.Type.WAR_FLAG_DISABLED);
 
@@ -135,7 +135,7 @@ public final class PlayerDeathListener implements Listener {
             distributePrize(war, land, winner);
             giveHeadToWinner(winner, victim);
 
-            OfflinePlayer winnerOwner = winner.getOwner();
+            final OfflinePlayer winnerOwner = winner.getOwner();
 
             if (winnerOwner != null && winnerOwner.isOnline()) {
                 Cooldown.startCooldown(Objects.requireNonNull(winnerOwner.getPlayer()), Cooldown.Type.WAR_FLAG_DISABLED);
@@ -159,8 +159,8 @@ public final class PlayerDeathListener implements Listener {
 
         WarManager.payPrize(war, loser, winner);
 
-        OfflinePlayer offlineOwner = winner.getOwner();
-        Player owner = offlineOwner != null && offlineOwner.isOnline() ? (Player) offlineOwner : null;
+        final OfflinePlayer offlineOwner = winner.getOwner();
+        final Player owner = offlineOwner != null && offlineOwner.isOnline() ? (Player) offlineOwner : null;
 
         if (owner != null) {
             Messages.send(owner, "common.war_player_winner");
@@ -173,14 +173,14 @@ public final class PlayerDeathListener implements Listener {
             return;
         }
 
-        OfflinePlayer offlineOwner = winner.getOwner();
-        Player owner = offlineOwner != null && offlineOwner.isOnline() ? (Player) offlineOwner : null;
+        final OfflinePlayer offlineOwner = winner.getOwner();
+        final Player owner = offlineOwner != null && offlineOwner.isOnline() ? (Player) offlineOwner : null;
 
         if (owner == null) {
             return;
         }
 
-        ItemStack head = ItemUtility.getPlayerHead(victim);
+        final ItemStack head = ItemUtility.getPlayerHead(victim);
 
         if (owner.getInventory().firstEmpty() == -1) {
             owner.getWorld().dropItemNaturally(owner.getLocation(), head);

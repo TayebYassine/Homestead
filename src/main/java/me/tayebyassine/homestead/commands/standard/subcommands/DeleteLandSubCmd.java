@@ -67,7 +67,7 @@ public final class DeleteLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        LandDeleteEvent deleteEvent = new LandDeleteEvent(land);
+        final LandDeleteEvent deleteEvent = new LandDeleteEvent(land);
         Homestead.callEvent(deleteEvent);
         if (deleteEvent.isCancelled()) return true;
 

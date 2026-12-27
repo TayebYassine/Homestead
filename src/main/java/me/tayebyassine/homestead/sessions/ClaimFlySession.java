@@ -42,7 +42,7 @@ public final class ClaimFlySession {
      *
      * @param player Target player.
      */
-    public static void newSession(Player player) {
+    public static void set(Player player) {
         SESSIONS.add(player.getUniqueId());
     }
 
@@ -52,7 +52,7 @@ public final class ClaimFlySession {
      * @param player Player to check.
      * @return Whether the given player is in claim-fly mode.
      */
-    public static boolean hasSession(Player player) {
+    public static boolean has(Player player) {
         return SESSIONS.contains(player.getUniqueId());
     }
 
@@ -61,7 +61,7 @@ public final class ClaimFlySession {
      *
      * @param player Player to remove.
      */
-    public static void removeSession(Player player) {
+    public static void remove(Player player) {
         SESSIONS.remove(player.getUniqueId());
         revokeFlight(player);
     }
@@ -74,8 +74,8 @@ public final class ClaimFlySession {
     public static void leave(Player player) {
         FALLING.remove(player.getUniqueId());
 
-        if (hasSession(player)) {
-            removeSession(player);
+        if (has(player)) {
+            remove(player);
             LEFT.add(player.getUniqueId());
         }
     }
@@ -87,10 +87,10 @@ public final class ClaimFlySession {
      * @return {@code true} if there was one.
      */
     public static boolean rejoin(Player player) {
-        boolean left = LEFT.remove(player.getUniqueId());
+        final boolean left = LEFT.remove(player.getUniqueId());
 
-        if (left || hasSession(player)) {
-            removeSession(player);
+        if (left || has(player)) {
+            remove(player);
         }
 
         return left;
@@ -103,7 +103,7 @@ public final class ClaimFlySession {
      */
     public static void checkLanding(Player player) {
         if (!FALLING.isEmpty() && (player.isOnGround() || player.isInWater())) {
-            long end = System.currentTimeMillis() + LANDING_MILLIS;
+            final long end = System.currentTimeMillis() + LANDING_MILLIS;
             FALLING.computeIfPresent(player.getUniqueId(), (id, until) -> Math.min(until, end));
         }
     }
@@ -115,7 +115,7 @@ public final class ClaimFlySession {
      * @return {@code true} if he must not.
      */
     public static boolean endFall(Player player) {
-        Long until = FALLING.remove(player.getUniqueId());
+        final Long until = FALLING.remove(player.getUniqueId());
 
         return until != null && System.currentTimeMillis() < until;
     }
@@ -125,7 +125,7 @@ public final class ClaimFlySession {
      */
     public static void cleanupAll() {
         for (UUID uuid : SESSIONS) {
-            Player player = Bukkit.getPlayer(uuid);
+            final Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
                 revokeFlight(player);
                 // Nobody listens any more when he lands. Standing or swimming resets it.

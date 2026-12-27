@@ -57,11 +57,11 @@ public abstract class ProtectionHandler {
     protected static boolean sameLand(Chunk a, Chunk b) {
         if (a == null || b == null) return a == b;
 
-        Land landA = a.getLand();
+        final Land landA = a.getLand();
         if (landA == null) return false;
         if (a.getLandId() == b.getLandId()) return true;
 
-        Land landB = b.getLand();
+        final Land landB = b.getLand();
         return landB != null && landA.getOwnerId() != null
                 && landA.getOwnerId().equals(landB.getOwnerId());
     }
@@ -77,7 +77,7 @@ public abstract class ProtectionHandler {
     protected static boolean mayReach(Chunk from, Chunk to, WorldFlag flag) {
         if (to == null) return true;
 
-        Land land = to.getLand();
+        final Land land = to.getLand();
         if (land == null) return false;
 
 
@@ -93,10 +93,10 @@ public abstract class ProtectionHandler {
      */
     protected static void keepClaimedBlocks(List<Block> blocks, Chunk source, WorldFlag flag) {
         blocks.removeIf(block -> {
-            Chunk land = land(block);
+            final Chunk land = land(block);
             if (land == null) return false;
 
-            Land chunkLand = land.getLand();
+            final Land chunkLand = land.getLand();
             return chunkLand == null || !chunkLand.isWorldFlagSet(flag) || !sameLand(source, land);
         });
     }
@@ -121,7 +121,7 @@ public abstract class ProtectionHandler {
     @Nullable
     protected static Player rider(Entity vehicle) {
         for (Entity passenger : vehicle.getPassengers()) {
-            Player player = passenger instanceof Player riding ? riding : rider(passenger);
+            final Player player = passenger instanceof Player riding ? riding : rider(passenger);
 
             if (player != null) return player;
         }
@@ -178,7 +178,7 @@ public abstract class ProtectionHandler {
     /* Checks the world flag. */
     protected void checkWorldFlag(org.bukkit.Chunk chunk, WorldFlag flag, Runnable deny) {
         if (ChunkManager.isChunkClaimed(chunk)) {
-            Land land = ChunkManager.getLandOwnsTheChunk(chunk);
+            final Land land = ChunkManager.getLandOwnsTheChunk(chunk);
 
             if ((land == null || !land.isWorldFlagSet(flag))) {
                 deny.run();
@@ -212,7 +212,7 @@ public abstract class ProtectionHandler {
      * @param deny {@code true} to deny the action.
      */
     protected void checkClaimedWorldFlag(Location location, WorldFlag flag, Runnable deny) {
-        Chunk land = land(location);
+        final Chunk land = land(location);
 
         if (land != null && (land.getLand() == null || !land.getLand().isWorldFlagSet(flag))) {
             deny.run();
@@ -229,8 +229,8 @@ public abstract class ProtectionHandler {
     protected void checkOtherHalf(Player player, Block block, Runnable deny) {
         if (block.getBlockData() instanceof Chest chest && chest.getType() != Chest.Type.SINGLE) {
             // A left half has the other one clockwise of the side it faces.
-            int turn = chest.getType() == Chest.Type.LEFT ? 1 : -1;
-            BlockFace face = chest.getFacing();
+            final int turn = chest.getType() == Chest.Type.LEFT ? 1 : -1;
+            final BlockFace face = chest.getFacing();
 
             checkClaimedPlayerFlag(player, block.getLocation().add(-turn * face.getModZ(), 0, turn * face.getModX()),
                     PlayerFlag.CONTAINERS, deny);
@@ -246,7 +246,7 @@ public abstract class ProtectionHandler {
      * @param cancel Callback to run when the action is cancelled.
      */
     protected void checkClaimedDamage(Player player, Entity entity, Runnable cancel) {
-        PlayerFlag flag = flagToHurt(entity);
+        final PlayerFlag flag = flagToHurt(entity);
 
         if (flag != null) checkClaimedPlayerFlag(player, entity.getLocation(), flag, cancel);
     }
@@ -281,7 +281,7 @@ public abstract class ProtectionHandler {
      * @return Whether a player may hurt an entity where it stands. In claims only.
      */
     protected boolean mayHurt(Player player, Entity entity) {
-        boolean[] may = {true};
+        final boolean[] may = {true};
         checkClaimedDamage(player, entity, () -> may[0] = false);
         return may[0];
     }
@@ -358,7 +358,7 @@ public abstract class ProtectionHandler {
 
     /* Checks whether the block is a lectern or a vault with a key. */
     protected boolean isLecternOrVaultWithKey(Material type, ItemStack used) {
-        Material inHand = used == null ? Material.AIR : used.getType();
+        final Material inHand = used == null ? Material.AIR : used.getType();
 
         if (type == Material.LECTERN) {
             return inHand == Material.WRITTEN_BOOK || inHand == Material.WRITABLE_BOOK;
@@ -382,7 +382,7 @@ public abstract class ProtectionHandler {
 
     /* Checks whether the block is a crop. */
     protected boolean isCropBlock(Block block) {
-        Material type = block.getType();
+        final Material type = block.getType();
 
         return type == Material.WHEAT || type == Material.CARROTS || type == Material.POTATOES
                 || type == Material.BEETROOTS || type == Material.PITCHER_PLANT || type == Material.NETHER_WART
@@ -393,7 +393,7 @@ public abstract class ProtectionHandler {
 
     /* Checks whether the player wears an elytra. */
     protected boolean isWearingElytra(Player player) {
-        PlayerInventory inventory = player.getInventory();
+        final PlayerInventory inventory = player.getInventory();
         return inventory.getChestplate() != null && inventory.getChestplate().getType() == Material.ELYTRA;
     }
 

@@ -18,21 +18,21 @@ class GolemTest {
     @Test
     void golemsOutsideClaimsHaveNoHome() {
         Fixture.reset();
-        UUID worldId = new UUID(0, 99);
-        World world = Fixture.world(worldId);
-        org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class);
+        final UUID worldId = new UUID(0, 99);
+        final World world = Fixture.world(worldId);
+        final org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class);
         Mockito.when(chunk.getWorld()).thenReturn(world);
-        Location location = Mockito.mock(Location.class);
+        final Location location = Mockito.mock(Location.class);
         Mockito.when(location.getChunk()).thenReturn(chunk);
-        CopperGolem golem = Mockito.mock(CopperGolem.class);
-        UUID id = new UUID(2, 2);
+        final CopperGolem golem = Mockito.mock(CopperGolem.class);
+        final UUID id = new UUID(2, 2);
         Mockito.when(golem.getUniqueId()).thenReturn(id);
         Mockito.when(golem.getLocation()).thenReturn(location);
 
         assertDoesNotThrow(() -> CopperGolemTracker.recordSpawnLand(golem));
         assertNull(CopperGolemTracker.getSpawnLandId(golem));
 
-        Chunk claimed = new Chunk(30, 10, worldId, 0, 0, 1, false);
+        final Chunk claimed = new Chunk(30, 10, worldId, 0, 0, 1, false);
         Homestead.CHUNK_CACHE.putOrUpdate(claimed);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(claimed);
         assertDoesNotThrow(() -> CopperGolemTracker.recordSpawnLand(golem));
@@ -43,13 +43,13 @@ class GolemTest {
         assertEquals(10L, CopperGolemTracker.getSpawnLandId(golem));
 
         // Loaded after the start: nobody saw it spawn.
-        CopperGolem later = Mockito.mock(CopperGolem.class);
+        final CopperGolem later = Mockito.mock(CopperGolem.class);
         Mockito.when(later.getUniqueId()).thenReturn(new UUID(2, 3));
         Mockito.when(later.getLocation()).thenReturn(location);
         assertEquals(10L, CopperGolemTracker.getSpawnLandId(later));
 
         // One that spawned outside does not move in.
-        CopperGolem wild = Mockito.mock(CopperGolem.class);
+        final CopperGolem wild = Mockito.mock(CopperGolem.class);
         Mockito.when(wild.getUniqueId()).thenReturn(new UUID(2, 4));
         Mockito.when(wild.getLocation()).thenReturn(location);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(claimed);

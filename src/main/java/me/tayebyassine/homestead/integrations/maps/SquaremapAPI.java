@@ -61,16 +61,16 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     public void addChunkMarker(Land land, Chunk chunk) {
         if (land.getOwner() == null) return;
 
-        World world = chunk.getWorld();
+        final World world = chunk.getWorld();
 
         if (world == null) return;
 
-        SimpleLayerProvider layer = getOrCreateLayer(world);
+        final SimpleLayerProvider layer = getOrCreateLayer(world);
         if (layer == null) return;
 
-        boolean isOperator = PlayerPermissions.isOperator(land.getOwner());
-        String hoverText = resolveHoverText(land, isOperator);
-        int chunkColor = resolveChunkColor(land, isOperator);
+        final boolean isOperator = PlayerPermissions.isOperator(land.getOwner());
+        final String hoverText = resolveHoverText(land, isOperator);
+        final int chunkColor = resolveChunkColor(land, isOperator);
 
         addChunkVisuals(layer, chunk, hoverText, chunkColor, land);
 
@@ -87,7 +87,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
         SimpleLayerProvider layer = layers.get(world);
         if (layer != null) return layer;
 
-        MapWorld mapWorld = api.getWorldIfEnabled(BukkitAdapter.worldIdentifier(world)).orElse(null);
+        final MapWorld mapWorld = api.getWorldIfEnabled(BukkitAdapter.worldIdentifier(world)).orElse(null);
         if (mapWorld == null) return null;
 
         layer = SimpleLayerProvider.builder(LAYER_LABEL)
@@ -105,15 +105,15 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     /* Adds the chunk visuals. */
     private void addChunkVisuals(SimpleLayerProvider layer, Chunk chunk, String hoverText,
                                  int chunkColor, Land land) {
-        boolean north = !isNeighborClaimed(land, chunk, GeoDirection.NORTH);
-        boolean east = !isNeighborClaimed(land, chunk, GeoDirection.EAST);
-        boolean south = !isNeighborClaimed(land, chunk, GeoDirection.SOUTH);
-        boolean west = !isNeighborClaimed(land, chunk, GeoDirection.WEST);
+        final boolean north = !isNeighborClaimed(land, chunk, GeoDirection.NORTH);
+        final boolean east = !isNeighborClaimed(land, chunk, GeoDirection.EAST);
+        final boolean south = !isNeighborClaimed(land, chunk, GeoDirection.SOUTH);
+        final boolean west = !isNeighborClaimed(land, chunk, GeoDirection.WEST);
 
-        Key chunkKey = Key.of("chunk_" + chunk.getX() + "_" + chunk.getZ());
+        final Key chunkKey = Key.of("chunk_" + chunk.getX() + "_" + chunk.getZ());
         addFillPolygon(layer, chunk, chunkKey, hoverText, chunkColor);
 
-        MarkerOptions borderOpts = MarkerOptions.builder()
+        final MarkerOptions borderOpts = MarkerOptions.builder()
                 .strokeColor(applyAlpha(chunkColor, 255))
                 .strokeWeight(2)
                 .stroke(true)
@@ -129,12 +129,12 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     /* Adds the fill polygon. */
     private void addFillPolygon(SimpleLayerProvider layer, Chunk chunk, Key chunkKey,
                                 String hoverText, int chunkColor) {
-        double minX = chunk.getX() * 16.0;
-        double minZ = chunk.getZ() * 16.0;
-        double maxX = minX + 16.0;
-        double maxZ = minZ + 16.0;
+        final double minX = chunk.getX() * 16.0;
+        final double minZ = chunk.getZ() * 16.0;
+        final double maxX = minX + 16.0;
+        final double maxZ = minZ + 16.0;
 
-        Polygon fill = Marker.polygon(List.of(
+        final Polygon fill = Marker.polygon(List.of(
                 Point.of(minX, minZ),
                 Point.of(maxX, minZ),
                 Point.of(maxX, maxZ),
@@ -156,10 +156,10 @@ public final class SquaremapAPI extends AbstractMapIntegration {
 
     /* Builds the points. */
     private List<Point> buildPoints(Chunk chunk, GeoDirection side) {
-        double minX = chunk.getX() * 16.0;
-        double minZ = chunk.getZ() * 16.0;
-        double maxX = minX + 16.0;
-        double maxZ = minZ + 16.0;
+        final double minX = chunk.getX() * 16.0;
+        final double minZ = chunk.getZ() * 16.0;
+        final double maxX = minX + 16.0;
+        final double maxZ = minZ + 16.0;
 
         return switch (side) {
             case NORTH -> List.of(Point.of(minX, minZ), Point.of(maxX, minZ));
@@ -172,7 +172,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     /* Adds the border line. */
     private void addBorderLine(SimpleLayerProvider layer, Key chunkKey, String side,
                                List<Point> points, MarkerOptions options) {
-        Polyline line = Marker.polyline(points);
+        final Polyline line = Marker.polyline(points);
         line.markerOptions(options);
         layer.addMarker(Key.of(chunkKey + "_" + side), line);
     }
@@ -181,15 +181,15 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     private void addLandIcon(SimpleLayerProvider layer, Land land, String hoverText) {
         if (land.getLocation() == null) return;
 
-        BufferedImage icon = MapIcon.getIconBufferedImage(land.getMapIcon());
+        final BufferedImage icon = MapIcon.getIconBufferedImage(land.getMapIcon());
         if (icon == null) return;
 
         try {
-            Key iconKey = Key.of("land_icon_" + land.getName().toLowerCase().replaceAll(" ", "_"));
-            Location loc = land.getLocation().toBukkit();
+            final Key iconKey = Key.of("land_icon_" + land.getName().toLowerCase().replaceAll(" ", "_"));
+            final Location loc = land.getLocation().toBukkit();
             if (loc == null) return;
 
-            Point point = Point.of(loc.getX(), loc.getZ());
+            final Point point = Point.of(loc.getX(), loc.getZ());
 
             if (api.iconRegistry().hasEntry(iconKey) && !api.iconRegistry().get(iconKey).equals(icon)) {
                 api.iconRegistry().unregister(iconKey);
@@ -198,7 +198,7 @@ public final class SquaremapAPI extends AbstractMapIntegration {
                 api.iconRegistry().register(iconKey, icon);
             }
 
-            Icon marker = Marker.icon(point, iconKey, getConfigInt("icons.size"), getConfigInt("icons.size"));
+            final Icon marker = Marker.icon(point, iconKey, getConfigInt("icons.size"), getConfigInt("icons.size"));
             marker.markerOptions(MarkerOptions.builder().hoverTooltip(hoverText).build());
 
             layer.addMarker(iconKey, marker);
@@ -210,10 +210,10 @@ public final class SquaremapAPI extends AbstractMapIntegration {
     private boolean isHomeChunk(Land land, Chunk chunk) {
         if (land.getLocation() == null) return false;
 
-        double locX = land.getLocation().getX();
-        double locZ = land.getLocation().getZ();
-        int cx = (int) Math.floor(locX) >> 4;
-        int cz = (int) Math.floor(locZ) >> 4;
+        final double locX = land.getLocation().getX();
+        final double locZ = land.getLocation().getZ();
+        final int cx = (int) Math.floor(locX) >> 4;
+        final int cz = (int) Math.floor(locZ) >> 4;
 
         return cx == chunk.getX() && cz == chunk.getZ()
                 && land.getLocation().getWorldId().equals(chunk.getWorldId());

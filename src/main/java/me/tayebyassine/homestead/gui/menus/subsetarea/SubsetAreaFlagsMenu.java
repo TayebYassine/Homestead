@@ -32,10 +32,10 @@ public final class SubsetAreaFlagsMenu {
 
     /* Creates the subset area flags menu. */
     public SubsetAreaFlagsMenu(Player player, Land land, SubsetArea subsetArea) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags())) {
-            boolean value = FlagCalculator.isFlagSet(subsetArea.getPlayerFlags(), PlayerFlag.parse(flagString));
+            final boolean value = FlagCalculator.isFlagSet(subsetArea.getPlayerFlags(), PlayerFlag.parse(flagString));
             items.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
         }
 
@@ -71,7 +71,7 @@ public final class SubsetAreaFlagsMenu {
             return;
         }
 
-        String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags()).get(context.index());
+        final String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags()).get(context.index());
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
             Messages.send(player, "commands.flags.9");
@@ -81,9 +81,9 @@ public final class SubsetAreaFlagsMenu {
 
         if (!context.event().isLeftClick()) return;
 
-        long flags = subsetArea.getPlayerFlags();
-        long flag = PlayerFlag.parse(flagString);
-        boolean isSet = FlagCalculator.isFlagSet(flags, flag);
+        final long flags = subsetArea.getPlayerFlags();
+        final long flag = PlayerFlag.parse(flagString);
+        final boolean isSet = FlagCalculator.isFlagSet(flags, flag);
 
         Cooldown.startCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE);
 

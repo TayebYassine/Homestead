@@ -30,13 +30,13 @@ class PrimeTest extends LandFixture {
     private final BlockProtectionHandler blocks = new BlockProtectionHandler();
 
     private boolean primes(PrimeCause cause, Entity entity, Block source, Block tnt) {
-        TNTPrimeEvent event = new TNTPrimeEvent(tnt, cause, entity, source);
+        final TNTPrimeEvent event = new TNTPrimeEvent(tnt, cause, entity, source);
         blocks.onTntPrime(event);
         return !event.isCancelled();
     }
 
     private Arrow arrow(Entity shooter) {
-        Arrow arrow = entity(Arrow.class, FREE);
+        final Arrow arrow = entity(Arrow.class, FREE);
         Mockito.when(arrow.getShooter()).thenReturn((ProjectileSource) shooter);
         return arrow;
     }
@@ -73,17 +73,17 @@ class PrimeTest extends LandFixture {
     }
 
     private boolean strikes(Player player, LightningStrikeEvent.Cause cause, int x, int z) {
-        LightningStrike lightning = entity(LightningStrike.class, OWN);
+        final LightningStrike lightning = entity(LightningStrike.class, OWN);
         Mockito.when(lightning.getLocation()).thenAnswer(call -> new Location(world, x, Y, z));
         Mockito.when(lightning.getCausingPlayer()).thenReturn(player);
-        LightningStrikeEvent event = new LightningStrikeEvent(world, lightning, cause);
+        final LightningStrikeEvent event = new LightningStrikeEvent(world, lightning, cause);
         blocks.onTridentLightning(event);
         return !event.isCancelled();
     }
 
     @Test
     void lightningOfATrident() {
-        LightningStrikeEvent.Cause trident = LightningStrikeEvent.Cause.TRIDENT;
+        final LightningStrikeEvent.Cause trident = LightningStrikeEvent.Cause.TRIDENT;
         for (Player player : List.of(owner, friend, op)) assertTrue(strikes(player, trident, 8, 8));
         for (Player player : List.of(visitor, stranger)) {
             assertFalse(strikes(player, trident, 8, 8));
@@ -115,7 +115,7 @@ class PrimeTest extends LandFixture {
     }
 
     private boolean pushes(Entity pusher, Entity pushed) {
-        EntityPushedByEntityAttackEvent event = new EntityPushedByEntityAttackEvent(pushed,
+        final EntityPushedByEntityAttackEvent event = new EntityPushedByEntityAttackEvent(pushed,
                 EntityKnockbackEvent.Cause.ENTITY_ATTACK, pusher, new Vector());
         new EntityPushListener().onEntityPushed(event);
         return !event.isCancelled();
@@ -125,10 +125,10 @@ class PrimeTest extends LandFixture {
     void pushing() {
         assertTrue(EntityPushListener.isClassFound());
         for (Player player : List.of(owner, friend, op, visitor, stranger)) {
-            boolean may = player == owner || player == friend || player == op;
-            TNTPrimed tnt = entity(TNTPrimed.class, FREE);
+            final boolean may = player == owner || player == friend || player == op;
+            final TNTPrimed tnt = entity(TNTPrimed.class, FREE);
             Mockito.when(tnt.getSource()).thenReturn(player);
-            WindCharge charge = entity(WindCharge.class, FREE);
+            final WindCharge charge = entity(WindCharge.class, FREE);
             Mockito.when(charge.getShooter()).thenReturn(player);
             for (Entity pusher : List.of(player, tnt, charge)) {
                 assertEquals(may, pushes(pusher, entity(Cow.class, OWN)));
@@ -141,15 +141,15 @@ class PrimeTest extends LandFixture {
         assertTrue(pushes(visitor, entity(Cow.class, OWN)));
         assertFalse(pushes(visitor, entity(Zombie.class, OWN)));
         assertTrue(pushes(entity(Zombie.class, OWN), entity(Cow.class, OWN)), "no player");
-        TNTPrimed tnt = entity(TNTPrimed.class, OWN);
+        final TNTPrimed tnt = entity(TNTPrimed.class, OWN);
         assertTrue(pushes(tnt, entity(Cow.class, OWN)), "nobody lit it");
     }
 
     private boolean hitsCart(Entity shooter, int land, boolean burning) {
-        ExplosiveMinecart cart = entity(ExplosiveMinecart.class, land);
-        Arrow arrow = arrow(shooter);
+        final ExplosiveMinecart cart = entity(ExplosiveMinecart.class, land);
+        final Arrow arrow = arrow(shooter);
         Mockito.when(arrow.getFireTicks()).thenReturn(burning ? 100 : 0);
-        ProjectileHitEvent event = event(ProjectileHitEvent.class);
+        final ProjectileHitEvent event = event(ProjectileHitEvent.class);
         Mockito.when(event.getEntity()).thenReturn(arrow);
         Mockito.when(event.getHitEntity()).thenReturn(cart);
         new EntityProtectionHandler().onProjectileHitEntity(event);

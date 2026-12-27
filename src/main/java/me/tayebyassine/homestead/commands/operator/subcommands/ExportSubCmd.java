@@ -34,7 +34,7 @@ public final class ExportSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Driver provider = Driver.parse(args[0]);
+        final Driver provider = Driver.parse(args[0]);
 
         if (provider == null) {
             Logger.error("Incorrect provider provided.");
@@ -46,7 +46,7 @@ public final class ExportSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Database database = Homestead.DATABASE;
+        final Database database = Homestead.DATABASE;
 
         if (database != null && database.getProvider() == provider) {
             Logger.error("Provider already in use.");
@@ -69,9 +69,9 @@ public final class ExportSubCmd extends SubCommandBuilder {
     /* Exports the value. */
     private void export(Driver provider) {
         try {
-            Database instance = new Database(provider);
+            final Database instance = new Database(provider);
 
-            int refused;
+            final int refused;
             try {
                 refused = instance.replaceContents();
             } finally {
@@ -94,7 +94,7 @@ public final class ExportSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(List.of("SQLite", "MySQL", "PostgreSQL", "MariaDB"));

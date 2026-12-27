@@ -38,10 +38,10 @@ public final class LandUpkeep {
             }
 
             if (System.currentTimeMillis() > land.getUpkeepAt()) {
-                double amountToPay = UpkeepUtility.getAmountToPay(land);
+                final double amountToPay = UpkeepUtility.getAmountToPay(land);
 
                 if (!land.payFromBank(amountToPay)) {
-                    int chunksToRemove = UpkeepUtility.getChunksToRemove(land);
+                    final int chunksToRemove = UpkeepUtility.getChunksToRemove(land);
 
                     if (chunksToRemove > 0) {
                         for (int i = 0; i < chunksToRemove; i++) {
@@ -49,12 +49,12 @@ public final class LandUpkeep {
                         }
                     }
 
-                    OfflinePlayer owner = land.getOwner();
+                    final OfflinePlayer owner = land.getOwner();
 
                     if (owner != null && owner.isOnline()) {
-                        Player landOwner = (Player) land.getOwner();
+                        final Player landOwner = (Player) land.getOwner();
 
-                        Placeholder placeholder = new Placeholder()
+                        final Placeholder placeholder = new Placeholder()
                                 .add("{amount}", Formatter.getBalance(amountToPay))
                                 .add("{land}", land.getName())
                                 .add("{chunks}", String.valueOf(chunksToRemove));
@@ -64,12 +64,12 @@ public final class LandUpkeep {
                 } else {
                     land.setUpkeepAt(UpkeepUtility.getNewUpkeepAt());
 
-                    OfflinePlayer owner = land.getOwner();
+                    final OfflinePlayer owner = land.getOwner();
 
                     if (owner != null && owner.isOnline()) {
-                        Player landOwner = (Player) land.getOwner();
+                        final Player landOwner = (Player) land.getOwner();
 
-                        Placeholder placeholder = new Placeholder()
+                        final Placeholder placeholder = new Placeholder()
                                 .add("{amount}", Formatter.getBalance(amountToPay))
                                 .add("{land}", land.getName())
                                 .add("{bank}", Formatter.getBalance(land.getBank()));

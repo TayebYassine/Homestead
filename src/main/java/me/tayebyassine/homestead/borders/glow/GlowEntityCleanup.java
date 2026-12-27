@@ -94,7 +94,7 @@ public final class GlowEntityCleanup {
     public static UUID viewerOf(Entity entity) {
         if (entity == null || Homestead.getInstance() == null) return null;
 
-        String value = entity.getPersistentDataContainer().get(viewerKey(), PersistentDataType.STRING);
+        final String value = entity.getPersistentDataContainer().get(viewerKey(), PersistentDataType.STRING);
         if (value == null) return null;
 
         try {
@@ -213,8 +213,8 @@ public final class GlowEntityCleanup {
      */
     private static void forgetTeamEntry(Entity entity) {
         try {
-            Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
-            String entry = entity.getUniqueId().toString();
+            final Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
+            final String entry = entity.getUniqueId().toString();
 
             for (Team team : scoreboard.getTeams()) {
                 if (team.getName().startsWith(TEAM_PREFIX) && team.hasEntry(entry)) {

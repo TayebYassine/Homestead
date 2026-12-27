@@ -35,6 +35,7 @@ import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.*;
+import me.tayebyassine.homestead.sessions.listeners.SessionQuitListener;
 import me.tayebyassine.homestead.snowflake.SnowflakeGenerator;
 import me.tayebyassine.homestead.storage.StorageManager;
 import me.tayebyassine.homestead.utility.http.UpdateChecker;
@@ -267,7 +268,7 @@ public class Homestead extends JavaPlugin {
         Homestead.AREA_CACHE = new AreaCache();
 
         try {
-            Driver provider = Driver.parse(Resources.<ConfigFile>get(ResourceType.Config).getDatabaseProvider());
+            final Driver provider = Driver.parse(Resources.<ConfigFile>get(ResourceType.Config).getDatabaseProvider());
 
             if (provider == null) {
                 throw new IllegalStateException("Database provider not found.");
@@ -331,26 +332,26 @@ public class Homestead extends JavaPlugin {
         if (Homestead.DATABASE != null && !Database.hasUnsavedFiles() && Resources.<LandsFile>get(ResourceType.Lands).isCleanStartupEnabled()) {
             Logger.info("Cleaning up corrupted data... This may take a while!");
 
-            int lands = LandManager.cleanupInvalidLands();
-            int subsetareas = SubsetAreaManager.cleanupInvalidSubsetAreas();
-            int wars = WarManager.cleanupInvalidWars();
-            int levels = LevelManager.cleanupInvalidLevels();
+            final int lands = LandManager.cleanupInvalidLands();
+            final int subsetareas = SubsetAreaManager.cleanupInvalidSubsetAreas();
+            final int wars = WarManager.cleanupInvalidWars();
+            final int levels = LevelManager.cleanupInvalidLevels();
 
-            int bans = BanManager.cleanupInvalidBans();
-            int chunks = ChunkManager.cleanupInvalidChunks();
-            int invites = InviteManager.cleanupInvalidInvites();
-            int logs = LogManager.cleanupInvalidLogs();
-            int members = MemberManager.cleanupInvalidMembers();
-            int rates = RateManager.cleanupInvalidRatings();
+            final int bans = BanManager.cleanupInvalidBans();
+            final int chunks = ChunkManager.cleanupInvalidChunks();
+            final int invites = InviteManager.cleanupInvalidInvites();
+            final int logs = LogManager.cleanupInvalidLogs();
+            final int members = MemberManager.cleanupInvalidMembers();
+            final int rates = RateManager.cleanupInvalidRatings();
 
             ChunkManager.cleanupOrphanedForceLoadedChunks();
 
             Logger.info("Done repairing corrupted data.");
 
             if (Resources.<ConfigFile>get(ResourceType.Config).isDebugEnabled()) {
-                String[] headers = {"Model", "Fixed/Removed"};
+                final String[] headers = {"Model", "Fixed/Removed"};
 
-                Object[][] data = {
+                final Object[][] data = {
                         {"Lands", lands},
                         {"Members", members},
                         {"Chunks", chunks},
@@ -402,7 +403,7 @@ public class Homestead extends JavaPlugin {
         });
 
         runSyncTask(() -> {
-            int removed = GlowEntityCleanup.sweepLoadedWorlds();
+            final int removed = GlowEntityCleanup.sweepLoadedWorlds();
 
             if (removed > 0) {
                 Logger.info("Removed " + removed + " leftover glowing border entities from a previous session.");
@@ -471,7 +472,7 @@ public class Homestead extends JavaPlugin {
 
         StorageManager.saveAll();
 
-        boolean closed = Database.shutdown();
+        final boolean closed = Database.shutdown();
 
         if (Homestead.MOVE_CHECK_TASK != null) {
             Homestead.MOVE_CHECK_TASK.cancel();
@@ -521,7 +522,7 @@ public class Homestead extends JavaPlugin {
     private void startPeriodicTasks() {
         stopPeriodicTasks();
 
-        int cacheInterval = Resources.<ConfigFile>get(ResourceType.Config).getCacheInterval();
+        final int cacheInterval = Resources.<ConfigFile>get(ResourceType.Config).getCacheInterval();
 
         periodicTasks.add(runAsyncTimerTask(this::storeData, 10, cacheInterval));
         periodicTasks.add(runAsyncTimerTask(Database::lookForUnsavedFiles, 60));
@@ -550,7 +551,7 @@ public class Homestead extends JavaPlugin {
         }
 
         periodicTasks.add(runAsyncTimerTask(() -> {
-            UpdateChecker.FetchedUpdateData data = UpdateChecker.fetch();
+            final UpdateChecker.FetchedUpdateData data = UpdateChecker.fetch();
 
             if (data.errored()) {
                 Logger.error(Logger.PredefinedMessage.UPDATE_FETCH_FAILURE);
@@ -593,7 +594,6 @@ public class Homestead extends JavaPlugin {
         registerEvent(new PlayerLandEnterAndExitListener());
         registerEvent(new PrivateLandChatListener());
         registerEvent(new SessionQuitListener());
-        registerEvent(new SelectedLandQuitListener());
 
         if (EntityPushListener.isClassFound()) {
             registerEvent(new EntityPushListener());
@@ -624,7 +624,7 @@ public class Homestead extends JavaPlugin {
     private void registerBrigadier() {
         try {
             if (CommodoreProvider.isSupported()) {
-                Commodore commodore = CommodoreProvider.getCommodore(this);
+                final Commodore commodore = CommodoreProvider.getCommodore(this);
                 new BrigadierCommands(commodore);
             } else {
                 Logger.warning("Mojang Brigadier is not supported on this server software.");
@@ -639,7 +639,7 @@ public class Homestead extends JavaPlugin {
      */
     public void registerExternalPlugins() {
         if (IntegrationUtility.isEnabled(IntegrationUtility.Integration.PAPI)) {
-            boolean registered = new PlaceholderAPI().register();
+            final boolean registered = new PlaceholderAPI().register();
 
             if (!registered) {
                 Logger.error("Failed to register hooks.");
@@ -672,11 +672,11 @@ public class Homestead extends JavaPlugin {
      */
     public TaskHandle runPlayerTaskLater(Player player, Runnable callable, int delay) {
         if (isFolia()) {
-            long delayTicks = delay * 20L;
+            final long delayTicks = delay * 20L;
             return new TaskHandle(player.getScheduler().runDelayed(this, task -> callable.run(), null, delayTicks));
         }
 
-        long delayTicks = delay * 20L;
+        final long delayTicks = delay * 20L;
         return new TaskHandle(Bukkit.getScheduler().runTaskLater(this, callable, delayTicks));
     }
 
@@ -720,11 +720,11 @@ public class Homestead extends JavaPlugin {
      */
     public TaskHandle runSyncTaskLater(Runnable callable, int delay) {
         if (isFolia()) {
-            long delayTicks = delay * 20L;
+            final long delayTicks = delay * 20L;
             return new TaskHandle(Bukkit.getGlobalRegionScheduler().runDelayed(this, task -> callable.run(), delayTicks));
         }
 
-        long delayTicks = delay * 20L;
+        final long delayTicks = delay * 20L;
 
         return new TaskHandle(Bukkit.getScheduler().runTaskLater(this, callable, delayTicks));
     }
@@ -771,7 +771,7 @@ public class Homestead extends JavaPlugin {
             return new TaskHandle(Bukkit.getAsyncScheduler().runDelayed(this, task -> callable.run(), delay, TimeUnit.SECONDS));
         }
 
-        long delayTicks = delay * 20L;
+        final long delayTicks = delay * 20L;
 
         return new TaskHandle(Bukkit.getScheduler().runTaskLaterAsynchronously(this, callable, delayTicks));
     }
@@ -788,7 +788,7 @@ public class Homestead extends JavaPlugin {
             return new TaskHandle(Bukkit.getAsyncScheduler().runAtFixedRate(this, task -> callable.run(), 0, interval, TimeUnit.SECONDS));
         }
 
-        long intervalTicks = interval * 20L;
+        final long intervalTicks = interval * 20L;
 
         return new TaskHandle(Bukkit.getScheduler().runTaskTimerAsynchronously(this, callable, 0L, intervalTicks));
     }
@@ -806,8 +806,8 @@ public class Homestead extends JavaPlugin {
             return new TaskHandle(Bukkit.getAsyncScheduler().runAtFixedRate(this, task -> callable.run(), delay, interval, TimeUnit.SECONDS));
         }
 
-        long delayTicks = delay * 20L;
-        long intervalTicks = interval * 20L;
+        final long delayTicks = delay * 20L;
+        final long intervalTicks = interval * 20L;
 
         return new TaskHandle(Bukkit.getScheduler().runTaskTimerAsynchronously(this, callable, delayTicks, intervalTicks));
     }
@@ -850,7 +850,7 @@ public class Homestead extends JavaPlugin {
      * @return List of all offline players (including those who have never logged in).
      */
     public List<OfflinePlayer> getOfflinePlayersSync() {
-        OfflinePlayer[] offlinePlayers = Bukkit.getOfflinePlayers();
+        final OfflinePlayer[] offlinePlayers = Bukkit.getOfflinePlayers();
 
         return Arrays.asList(offlinePlayers);
     }
@@ -894,13 +894,13 @@ public class Homestead extends JavaPlugin {
      * @return Offline player, fetched synchronously.
      */
     public @Nullable OfflinePlayer getOfflinePlayerSync(UUID playerId) {
-        Player onlinePlayer = Bukkit.getPlayer(playerId);
+        final Player onlinePlayer = Bukkit.getPlayer(playerId);
 
         if (onlinePlayer != null) {
             return onlinePlayer;
         }
 
-        OfflinePlayer player = Bukkit.getOfflinePlayer(playerId);
+        final OfflinePlayer player = Bukkit.getOfflinePlayer(playerId);
 
         return player.getName() != null && (player.hasPlayedBefore() || player.isOnline()) ? player : null;
     }
@@ -913,19 +913,19 @@ public class Homestead extends JavaPlugin {
      * @return Offline player, fetched synchronously.
      */
     public @Nullable OfflinePlayer getOfflinePlayerSync(String playerName) {
-        Player onlinePlayer = Bukkit.getPlayer(playerName);
+        final Player onlinePlayer = Bukkit.getPlayer(playerName);
 
         if (onlinePlayer != null) {
             return onlinePlayer;
         }
 
-        OfflinePlayer cached = Bukkit.getOfflinePlayerIfCached(playerName);
+        final OfflinePlayer cached = Bukkit.getOfflinePlayerIfCached(playerName);
 
         if (cached != null) {
             return cached;
         }
 
-        OfflinePlayer player = Arrays.stream(Bukkit.getOfflinePlayers())
+        final OfflinePlayer player = Arrays.stream(Bukkit.getOfflinePlayers())
                 .filter(offlinePlayer -> playerName.equals(offlinePlayer.getName()))
                 .findFirst()
                 .orElse(null);
@@ -1005,14 +1005,14 @@ public class Homestead extends JavaPlugin {
      */
     private void tryReconnectDatabase() {
         try {
-            Driver provider = Driver.parse(Resources.<ConfigFile>get(ResourceType.Config).getDatabaseProvider());
+            final Driver provider = Driver.parse(Resources.<ConfigFile>get(ResourceType.Config).getDatabaseProvider());
 
             if (provider == null) {
                 Logger.error("Unable to reconnect: database provider not found in config.");
                 return;
             }
 
-            boolean firstImport = Database.reconnect(provider);
+            final boolean firstImport = Database.reconnect(provider);
 
             Logger.info("Database connection re-established successfully.");
 
@@ -1027,7 +1027,7 @@ public class Homestead extends JavaPlugin {
 
     /* Reads the claim type from config.yml. An unknown value uses 'chunks'. */
     private static LandType getClaimType() {
-        String value = Resources.<ConfigFile>get(ResourceType.Config).getString("claim-type", "chunks").trim().toLowerCase(Locale.ROOT);
+        final String value = Resources.<ConfigFile>get(ResourceType.Config).getString("claim-type", "chunks").trim().toLowerCase(Locale.ROOT);
 
         return switch (value) {
             case "area" -> LandType.AREA;

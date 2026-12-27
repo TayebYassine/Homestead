@@ -40,8 +40,8 @@ public final class MapIcon {
 
     /* Downloads all map icons. */
     public static void downloadAllIcons() {
-        List<String> allIcons = getAllIcons();
-        int totalIcons = allIcons.size();
+        final List<String> allIcons = getAllIcons();
+        final int totalIcons = allIcons.size();
         int downloaded = 0;
 
         Logger.info("Downloading icons... 0% (0 / " + totalIcons + " icons)");
@@ -53,10 +53,10 @@ public final class MapIcon {
                 continue;
             }
 
-            String url = Resources.<ConfigFile>get(ResourceType.Config).getDynamicMapsIconValue(icon);
+            final String url = Resources.<ConfigFile>get(ResourceType.Config).getDynamicMapsIconValue(icon);
 
             if (url != null) {
-                BufferedImage bufferedImage = downloadIcon(url);
+                final BufferedImage bufferedImage = downloadIcon(url);
 
                 if (bufferedImage != null) {
                     ICONS.putIfAbsent(icon, bufferedImage);
@@ -71,8 +71,8 @@ public final class MapIcon {
     /* Downloads the icon. */
     public static BufferedImage downloadIcon(String imageUrl) {
         try {
-            URL url = new URI(imageUrl).toURL();
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            final URL url = new URI(imageUrl).toURL();
+            final HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
             connection.setRequestProperty("User-Agent", "Mozilla/5.0");
 

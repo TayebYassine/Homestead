@@ -55,7 +55,7 @@ public final class FakeBorderRegistry {
      * @return All fake border blocks for a given land.
      */
     public static Set<FakeBorderBlock> getLandBlocks(long landId) {
-        Set<FakeBorderBlock> blocks = LAND_MAP.get(landId);
+        final Set<FakeBorderBlock> blocks = LAND_MAP.get(landId);
         return blocks != null ? Collections.unmodifiableSet(blocks) : Collections.emptySet();
     }
 
@@ -88,7 +88,7 @@ public final class FakeBorderRegistry {
      * @return Removed fake border blocks.
      */
     public static Set<FakeBorderBlock> removeLand(long landId) {
-        Set<FakeBorderBlock> set = LAND_MAP.remove(landId);
+        final Set<FakeBorderBlock> set = LAND_MAP.remove(landId);
         if (set != null) {
             set.forEach(b -> LOCATION_MAP.remove(b.loc()));
         }
@@ -102,9 +102,9 @@ public final class FakeBorderRegistry {
      * @return Whether the removal succeeded.
      */
     public static boolean remove(FakeBorderBlock block) {
-        boolean removed = LOCATION_MAP.remove(block.loc(), block);
+        final boolean removed = LOCATION_MAP.remove(block.loc(), block);
         if (removed) {
-            Set<FakeBorderBlock> landBlocks = LAND_MAP.get(block.landId());
+            final Set<FakeBorderBlock> landBlocks = LAND_MAP.get(block.landId());
             if (landBlocks != null) {
                 landBlocks.remove(block);
                 if (landBlocks.isEmpty()) {
@@ -130,7 +130,7 @@ public final class FakeBorderRegistry {
      * @return All fake border blocks for a specific viewer across all lands.
      */
     public static List<FakeBorderBlock> getViewerBlocks(UUID viewerId) {
-        List<FakeBorderBlock> result = new ArrayList<>();
+        final List<FakeBorderBlock> result = new ArrayList<>();
         LAND_MAP.values().forEach(set -> set.forEach(b -> {
             if (b.viewerId().equals(viewerId)) result.add(b);
         }));

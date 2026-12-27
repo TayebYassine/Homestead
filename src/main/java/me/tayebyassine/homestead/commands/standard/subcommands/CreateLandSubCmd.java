@@ -59,7 +59,7 @@ public final class CreateLandSubCmd extends SubCommandBuilder {
 
         final Land land = LandManager.createLand(name, player);
 
-        LandCreateEvent createEvent = new LandCreateEvent(land, player);
+        final LandCreateEvent createEvent = new LandCreateEvent(land, player);
         Homestead.callEvent(createEvent);
 
         if (createEvent.isCancelled()) {

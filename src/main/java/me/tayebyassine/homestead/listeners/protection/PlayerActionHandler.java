@@ -53,7 +53,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Checks whether the damage comes from an explosion. */
     private static boolean isExplosion(Supplier<DamageSource> source) {
         try {
-            String type = source.get().getDamageType().getKey().getKey();
+            final String type = source.get().getDamageType().getKey().getKey();
             return type.contains("explosion") || type.equals("bad_respawn_point");
         } catch (NoSuchMethodError e) {
             // Not every server names the source.
@@ -173,8 +173,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
      * @return Whether a block without a check of its own reacts to this click. Where it does not, the item in hand is used on it, and that has its own events.
      */
     private boolean reactsToClick(Block block, ItemStack item, Player player) {
-        Material type = block.getType();
-        Material hand = item == null ? Material.AIR : item.getType();
+        final Material type = block.getType();
+        final Material hand = item == null ? Material.AIR : item.getType();
 
         if (HARMLESS_BLOCKS.contains(type) || isCropBlock(block) || !type.isInteractable()) return false;
 
@@ -184,7 +184,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return false;
         }
 
-        BlockData data = block.getBlockData();
+        final BlockData data = block.getBlockData();
 
         if (data instanceof Fence) return false;
         if (data instanceof Lectern lectern) return lectern.hasBook();
@@ -207,10 +207,10 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
      * @param block Target block.
      */
     private void checkOtherBlock(PlayerInteractEvent event, Block block) {
-        Player player = event.getPlayer();
-        Location location = block.getLocation();
-        Material type = block.getType();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Player player = event.getPlayer();
+        final Location location = block.getLocation();
+        final Material type = block.getType();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         if (type == Material.TNT) {
             checkClaimedPlayerFlag(player, location, PlayerFlag.IGNITE, cancel);
@@ -229,9 +229,9 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onProjectilePressesBlock(EntityInteractEvent event) {
         // A mob that walks here by itself still presses what it steps on: the farms of the land need that.
-        Player player = playerBehind(event.getEntity());
-        String type = event.getBlock().getType().name();
-        PlayerFlag flag = type.endsWith("_BUTTON") ? PlayerFlag.BUTTONS
+        final Player player = playerBehind(event.getEntity());
+        final String type = event.getBlock().getType().name();
+        final PlayerFlag flag = type.endsWith("_BUTTON") ? PlayerFlag.BUTTONS
                 : type.endsWith("_PRESSURE_PLATE") ? PlayerFlag.PRESSURE_PLATES
                 : type.equals("TRIPWIRE") ? PlayerFlag.TRIGGER_TRIPWIRE : null;
 
@@ -251,8 +251,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerBucketEmpty(PlayerBucketEmptyEvent event) {
         // The block that changes: the clicked one when it can hold the liquid itself, else the one next to it.
-        Location location = event.getBlock().getLocation();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Location location = event.getBlock().getLocation();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
                 PlayerFlag.PLACE_BLOCKS, cancel);
@@ -261,8 +261,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the player bucket fill event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerBucketFill(PlayerBucketFillEvent event) {
-        Location location = event.getBlock().getLocation();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Location location = event.getBlock().getLocation();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
                 PlayerFlag.BREAK_BLOCKS, cancel);
@@ -275,13 +275,13 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return;
         }
 
-        Block targetBlock = event.getPlayer().getTargetBlock(null, 5);
+        final Block targetBlock = event.getPlayer().getTargetBlock(null, 5);
         if (targetBlock.getType() != Material.FIRE) {
             return;
         }
 
-        Location location = targetBlock.getLocation();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Location location = targetBlock.getLocation();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
                 PlayerFlag.IGNITE, cancel);
@@ -290,15 +290,15 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the player trample block event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerTrampleBlock(PlayerInteractEvent event) {
-        Block blockClicked = event.getClickedBlock();
+        final Block blockClicked = event.getClickedBlock();
 
         if (event.getAction() != Action.PHYSICAL || blockClicked == null) {
             return;
         }
 
         if (List.of(Material.FARMLAND, Material.TURTLE_EGG).contains(blockClicked.getType())) {
-            Location location = blockClicked.getLocation();
-            Runnable cancel = () -> event.setCancelled(true);
+            final Location location = blockClicked.getLocation();
+            final Runnable cancel = () -> event.setCancelled(true);
 
             checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
                     PlayerFlag.BLOCK_TRAMPLING, cancel);
@@ -308,14 +308,14 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the player harvest crop event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerHarvestCrop(PlayerInteractEvent event) {
-        Block blockClicked = event.getClickedBlock();
+        final Block blockClicked = event.getClickedBlock();
 
         if (blockClicked == null || !isCropBlock(blockClicked)) {
             return;
         }
 
-        Location location = blockClicked.getLocation();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Location location = blockClicked.getLocation();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
                 PlayerFlag.HARVEST_CROPS, cancel);
@@ -328,29 +328,29 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return;
         }
 
-        ItemStack item = event.getItem();
-        Block blockClicked = event.getClickedBlock();
+        final ItemStack item = event.getItem();
+        final Block blockClicked = event.getClickedBlock();
 
         if (item == null || !item.getType().name().endsWith("_SPAWN_EGG")) {
             return;
         }
 
-        Player player = event.getPlayer();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Player player = event.getPlayer();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK && blockClicked != null) {
             // The mob appears in the clicked block or next to it.
-            Location location = blockClicked.getLocation();
-            Location next = blockClicked.getRelative(event.getBlockFace()).getLocation();
+            final Location location = blockClicked.getLocation();
+            final Location next = blockClicked.getRelative(event.getBlockFace()).getLocation();
 
             checkPlayerFlag(player, location.getChunk(), location, PlayerFlag.SPAWN_ENTITIES, cancel);
             checkPlayerFlag(player, next.getChunk(), next, PlayerFlag.SPAWN_ENTITIES, cancel);
         } else if (event.getAction() == Action.RIGHT_CLICK_AIR) {
             // A click on water is a click on air.
-            AttributeInstance reach = player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
-            RayTraceResult water = player.rayTraceBlocks(reach == null ? 5 : reach.getValue(),
+            final AttributeInstance reach = player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
+            final RayTraceResult water = player.rayTraceBlocks(reach == null ? 5 : reach.getValue(),
                     FluidCollisionMode.SOURCE_ONLY);
-            Location location = water == null || water.getHitBlock() == null
+            final Location location = water == null || water.getHitBlock() == null
                     ? player.getLocation() : water.getHitBlock().getLocation();
 
             checkPlayerFlag(player, location.getChunk(), location, PlayerFlag.SPAWN_ENTITIES, cancel);
@@ -364,13 +364,13 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return;
         }
 
-        ItemStack item = event.getItem();
+        final ItemStack item = event.getItem();
         if (item == null) {
             return;
         }
 
-        Material type = item.getType();
-        PlayerFlag flag;
+        final Material type = item.getType();
+        final PlayerFlag flag;
 
         if (type == Material.ENDER_PEARL) {
             flag = PlayerFlag.TELEPORT;
@@ -380,9 +380,9 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return;
         }
 
-        Player player = event.getPlayer();
-        Location location = player.getLocation();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Player player = event.getPlayer();
+        final Location location = player.getLocation();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(player, location.getChunk(), location, flag, cancel);
     }
@@ -394,9 +394,9 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return;
         }
 
-        Player player = event.getPlayer();
-        Location location = player.getLocation();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Player player = event.getPlayer();
+        final Location location = player.getLocation();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(player, location.getChunk(), location,
                 PlayerFlag.TELEPORT, cancel);
@@ -405,7 +405,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the player teleport into claim event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerTeleportIntoClaim(PlayerTeleportEvent event) {
-        boolean thrown = event.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL
+        final boolean thrown = event.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL
                 || event.getCause() == PlayerTeleportEvent.TeleportCause.CONSUMABLE_EFFECT;
 
         if (thrown && event.getTo() != null) {
@@ -417,9 +417,9 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the player drop item event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerDropItem(PlayerDropItemEvent event) {
-        Player player = event.getPlayer();
-        Location location = player.getLocation();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Player player = event.getPlayer();
+        final Location location = player.getLocation();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(player, location.getChunk(), location,
                 PlayerFlag.PICKUP_ITEMS, cancel);
@@ -432,8 +432,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return;
         }
 
-        Location location = event.getItem().getLocation();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Location location = event.getItem().getLocation();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(player, location.getChunk(), location,
                 PlayerFlag.PICKUP_ITEMS, cancel);
@@ -443,15 +443,15 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVehicleEnter(VehicleEnterEvent event) {
         if (event.getEntered() instanceof Player player) {
-            Location location = event.getVehicle().getLocation();
-            Runnable cancel = () -> event.setCancelled(true);
+            final Location location = event.getVehicle().getLocation();
+            final Runnable cancel = () -> event.setCancelled(true);
 
             checkPlayerFlag(player, location.getChunk(), location,
                     PlayerFlag.VEHICLES, cancel);
             return;
         }
 
-        Location location = event.getEntered().getLocation();
+        final Location location = event.getEntered().getLocation();
         Player rider = rider(event.getVehicle());
 
         // An empty boat can be led there.
@@ -467,8 +467,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the vehicle collision event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVehicleCollision(VehicleEntityCollisionEvent event) {
-        Entity pusher = event.getEntity();
-        Player player = pusher instanceof Player walking ? walking : rider(pusher);
+        final Entity pusher = event.getEntity();
+        final Player player = pusher instanceof Player walking ? walking : rider(pusher);
 
         if (player != null && (event.getVehicle() instanceof Boat || event.getVehicle() instanceof Minecart)) {
             checkClaimedPlayerFlag(player, event.getVehicle().getLocation(), PlayerFlag.VEHICLES,
@@ -493,8 +493,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
      * @param cancel Callback to run when the action is cancelled.
      */
     private void checkVehicleDamage(Vehicle vehicle, Entity attacker, Supplier<DamageSource> source, Runnable cancel) {
-        Location location = vehicle.getLocation();
-        Player player = attacker instanceof Player direct ? direct : shooter(attacker);
+        final Location location = vehicle.getLocation();
+        final Player player = attacker instanceof Player direct ? direct : shooter(attacker);
 
         if (player != null) {
             checkClaimedPlayerFlag(player, location, PlayerFlag.VEHICLES, cancel);
@@ -509,8 +509,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVehicleDamage(VehicleDamageEvent event) {
         if (event.getAttacker() instanceof Player player) {
-            Location location = event.getVehicle().getLocation();
-            Runnable cancel = () -> event.setCancelled(true);
+            final Location location = event.getVehicle().getLocation();
+            final Runnable cancel = () -> event.setCancelled(true);
 
             checkPlayerFlag(player, location.getChunk(), location,
                     PlayerFlag.VEHICLES, cancel);
@@ -527,8 +527,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return;
         }
 
-        Location from = event.getFrom();
-        Location to = event.getTo();
+        final Location from = event.getFrom();
+        final Location to = event.getTo();
 
         if (from.getBlockX() >> 4 == to.getBlockX() >> 4 && from.getBlockZ() >> 4 == to.getBlockZ() >> 4) {
             return;
@@ -538,8 +538,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
             return;
         }
 
-        Vehicle cart = event.getVehicle();
-        Player rider = rider(cart);
+        final Vehicle cart = event.getVehicle();
+        final Player rider = rider(cart);
 
         if (rider == null
                 || !LandProtection.hasPermission(rider, to.getChunk(), to, PlayerFlag.VEHICLES)) {
@@ -551,13 +551,13 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the player catch entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerCatchEntity(PlayerFishEvent event) {
-        Entity caught = event.getCaught();
+        final Entity caught = event.getCaught();
 
         if (event.getState() != PlayerFishEvent.State.CAUGHT_ENTITY || caught == null) {
             return;
         }
 
-        PlayerFlag flag = caught instanceof Vehicle ? PlayerFlag.VEHICLES
+        final PlayerFlag flag = caught instanceof Vehicle ? PlayerFlag.VEHICLES
                 : caught instanceof ArmorStand ? PlayerFlag.ARMOR_STANDS
                 : caught instanceof Player ? PlayerFlag.PVP
                 : caught instanceof Item ? PlayerFlag.PICKUP_ITEMS
@@ -569,9 +569,9 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the leash event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onLeashEvent(PlayerLeashEntityEvent event) {
-        Entity entity = event.getEntity();
-        Location location = entity.getLocation();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Entity entity = event.getEntity();
+        final Location location = entity.getLocation();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
                 PlayerFlag.INTERACT_ENTITIES, cancel);
@@ -580,13 +580,13 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the player unleash entity event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerUnleashEntity(PlayerUnleashEntityEvent event) {
-        Location location = event.getEntity().getLocation();
-        Block block = location.getBlock();
+        final Location location = event.getEntity().getLocation();
+        final Block block = location.getBlock();
         if (!(block.getBlockData() instanceof Fence)) {
             return;
         }
 
-        Runnable cancel = () -> event.setCancelled(true);
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
                 PlayerFlag.INTERACT_ENTITIES, cancel);
@@ -595,21 +595,21 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the player frost walker enchanted boots usage event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerFrostWalkerEnchantedBootsUsage(EntityBlockFormEvent event) {
-        Entity entity = event.getEntity();
+        final Entity entity = event.getEntity();
         if (!(entity instanceof Player player)) {
             return;
         }
 
-        Location location = event.getBlock().getLocation();
-        Chunk chunk = location.getChunk();
-        EntityEquipment equipment = player.getEquipment();
+        final Location location = event.getBlock().getLocation();
+        final Chunk chunk = location.getChunk();
+        final EntityEquipment equipment = player.getEquipment();
 
         if (equipment == null) return;
 
-        ItemStack boots = equipment.getBoots();
+        final ItemStack boots = equipment.getBoots();
 
         if (boots != null && boots.getEnchantments().containsKey(Enchantment.FROST_WALKER)) {
-            Runnable cancel = () -> event.setCancelled(true);
+            final Runnable cancel = () -> event.setCancelled(true);
 
             checkPlayerFlag(player, chunk, location, PlayerFlag.FROST_WALKER, cancel);
         }
@@ -618,7 +618,7 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the player fall damage event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerFallDamage(EntityDamageEvent event) {
-        DamageCause cause = event.getCause();
+        final DamageCause cause = event.getCause();
         if (cause != DamageCause.FALL && cause != DamageCause.FLY_INTO_WALL) {
             return;
         }
@@ -629,8 +629,8 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
                 return;
             }
 
-            Location location = player.getLocation();
-            Runnable cancel = () -> event.setCancelled(true);
+            final Location location = player.getLocation();
+            final Runnable cancel = () -> event.setCancelled(true);
 
             checkPlayerFlag(player, location.getChunk(), location,
                     PlayerFlag.TAKE_FALL_DAMAGE, cancel);
@@ -640,11 +640,11 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the player brush block event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerBrushBlock(BlockDropItemEvent event) {
-        Material type = event.getBlockState().getType();
+        final Material type = event.getBlockState().getType();
 
         if (isArchaeologyBlock(type)) {
-            Location location = event.getBlock().getLocation();
-            Runnable cancel = () -> event.setCancelled(true);
+            final Location location = event.getBlock().getLocation();
+            final Runnable cancel = () -> event.setCancelled(true);
 
             checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
                     PlayerFlag.BREAK_BLOCKS, cancel);
@@ -654,11 +654,11 @@ public final class PlayerActionHandler extends ProtectionHandler implements List
     /* Handles the player punch frame event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerPunchFrame(EntityDamageByEntityEvent event) {
-        Entity entity = event.getEntity();
+        final Entity entity = event.getEntity();
 
         if (entity instanceof ItemFrame && event.getDamager() instanceof Player player) {
-            Location location = entity.getLocation();
-            Runnable cancel = () -> event.setCancelled(true);
+            final Location location = entity.getLocation();
+            final Runnable cancel = () -> event.setCancelled(true);
 
             checkPlayerFlag(player, location.getChunk(), location,
                     PlayerFlag.BREAK_BLOCKS, cancel);

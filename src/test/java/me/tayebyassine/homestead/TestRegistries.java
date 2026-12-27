@@ -25,7 +25,7 @@ public final class TestRegistries implements RegistryAccess {
     private static final class Made {
         private static final Registry<?> BLOCKS = Mockito.mock(Registry.class, call -> {
             if (!Keyed.class.isAssignableFrom(call.getMethod().getReturnType())) return Mockito.RETURNS_DEFAULTS.answer(call);
-            String name = ((NamespacedKey) call.getArgument(0)).getKey();
+            final String name = ((NamespacedKey) call.getArgument(0)).getKey();
             if (ITEMS.contains(name)) return null;
             // a proxy, because the constants of this interface are read while it is being made
             return Proxy.newProxyInstance(BlockType.class.getClassLoader(), new Class<?>[]{BlockType.Typed.class},

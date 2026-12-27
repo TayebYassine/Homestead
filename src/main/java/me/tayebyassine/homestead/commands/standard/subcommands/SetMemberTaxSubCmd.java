@@ -34,12 +34,12 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.setmembertax.0");
@@ -70,17 +70,17 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String taxInput = args[0];
+        final String taxInput = args[0];
 
         if (!NumberUtility.isValidDouble(taxInput)) {
             Messages.send(player, "commands.setmembertax.4");
             return true;
         }
 
-        double taxAmount = Double.parseDouble(taxInput);
+        final double taxAmount = Double.parseDouble(taxInput);
 
-        double minTax = Resources.<LandsFile>get(ResourceType.Lands).getMinTax();
-        double maxTax = Resources.<LandsFile>get(ResourceType.Lands).getMaxTax();
+        final double minTax = Resources.<LandsFile>get(ResourceType.Lands).getMinTax();
+        final double maxTax = Resources.<LandsFile>get(ResourceType.Lands).getMaxTax();
 
         if (taxAmount <= minTax || taxAmount > maxTax) {
             Messages.send(player, "commands.setmembertax.5", Formatter.getBalance(maxTax), Formatter.getBalance(maxTax));
@@ -94,6 +94,3 @@ public final class SetMemberTaxSubCmd extends SubCommandBuilder {
         return true;
     }
 }
-
-
-

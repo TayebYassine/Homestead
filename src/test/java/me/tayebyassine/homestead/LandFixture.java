@@ -60,7 +60,7 @@ abstract class LandFixture {
         Mockito.when(world.getBlockAt(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt()))
                 .thenAnswer(call -> block(call.getArgument(0), call.getArgument(1), call.getArgument(2)));
         Mockito.when(world.getBlockAt(Mockito.any(Location.class))).thenAnswer(call -> {
-            Location at = call.getArgument(0);
+            final Location at = call.getArgument(0);
             return block(at.getBlockX(), at.getBlockY(), at.getBlockZ());
         });
         Mockito.when(world.getChunkAt(Mockito.any(Location.class))).thenAnswer(call ->
@@ -92,7 +92,7 @@ abstract class LandFixture {
     }
 
     private Land land(long id, Player owner, int chunk) {
-        Land land = new Land(id, "land" + id, owner.getUniqueId(), 1);
+        final Land land = new Land(id, "land" + id, owner.getUniqueId(), 1);
         land.setPlayerFlags(0);
         Homestead.LAND_CACHE.putOrUpdate(land);
         claim(id, chunk);
@@ -100,13 +100,13 @@ abstract class LandFixture {
     }
 
     private void claim(long id, int chunk) {
-        Chunk data = new Chunk(id + 100, id, WORLD, chunk, 0, 1, false);
+        final Chunk data = new Chunk(id + 100, id, WORLD, chunk, 0, 1, false);
         Homestead.CHUNK_CACHE.putOrUpdate(data);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
     }
 
     Member member(Player player, long landId) {
-        Member member = new Member(landId * 1000 + player.getUniqueId().getLeastSignificantBits(),
+        final Member member = new Member(landId * 1000 + player.getUniqueId().getLeastSignificantBits(),
                 player.getUniqueId(), LinkageType.LAND, landId, -1L, 0, 1);
         Homestead.MEMBER_CACHE.putOrUpdate(member);
         return member;
@@ -114,7 +114,7 @@ abstract class LandFixture {
 
     /** Gives the member a group with the given flags. */
     Group group(Member member, long playerFlags, long controlFlags) {
-        Group group = new Group(member.getLandId(), "g" + member.getUniqueId(), 0, playerFlags, controlFlags);
+        final Group group = new Group(member.getLandId(), "g" + member.getUniqueId(), 0, playerFlags, controlFlags);
         Homestead.GROUP_CACHE.putOrUpdate(group);
         member.setGroupId(group.getUniqueId());
         return group;
@@ -135,7 +135,7 @@ abstract class LandFixture {
     }
 
     Player player(String name, int id) {
-        Player player = Mockito.mock(Player.class, Mockito.RETURNS_DEEP_STUBS);
+        final Player player = Mockito.mock(Player.class, Mockito.RETURNS_DEEP_STUBS);
         Mockito.when(player.getUniqueId()).thenReturn(new UUID(1, id));
         Mockito.when(player.getName()).thenReturn(name);
         Mockito.when(player.isOnline()).thenReturn(true);
@@ -149,7 +149,7 @@ abstract class LandFixture {
 
     org.bukkit.Chunk chunk(int x) {
         return chunks.computeIfAbsent(x, key -> {
-            org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class);
+            final org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class);
             Mockito.when(chunk.getWorld()).thenReturn(world);
             Mockito.when(chunk.getX()).thenReturn(x);
             return chunk;
@@ -171,12 +171,12 @@ abstract class LandFixture {
     }
 
     Block block(int x, int y, int z) {
-        Block known = blocks.get(List.of(x, y, z));
+        final Block known = blocks.get(List.of(x, y, z));
         if (known != null) return known;
-        Block block = Mockito.mock(Block.class);
+        final Block block = Mockito.mock(Block.class);
         blocks.put(List.of(x, y, z), block);
-        BlockState state = Mockito.mock(BlockState.class);
-        Location location = new Location(world, x, y, z);
+        final BlockState state = Mockito.mock(BlockState.class);
+        final Location location = new Location(world, x, y, z);
         Mockito.when(block.getX()).thenReturn(x);
         Mockito.when(block.getY()).thenReturn(y);
         Mockito.when(block.getZ()).thenReturn(z);
@@ -185,7 +185,7 @@ abstract class LandFixture {
         Mockito.when(block.getLocation()).thenAnswer(call -> location.clone());
         Mockito.when(block.getChunk()).thenAnswer(call -> chunk(x >> 4));
         Mockito.when(block.getRelative(Mockito.any(BlockFace.class))).thenAnswer(call -> {
-            BlockFace face = call.getArgument(0);
+            final BlockFace face = call.getArgument(0);
             return block(x + face.getModX(), y + face.getModY(), z + face.getModZ());
         });
         Mockito.when(block.getState()).thenReturn(state);
@@ -200,7 +200,7 @@ abstract class LandFixture {
     }
 
     <T extends Entity> T entity(Class<T> type, int chunk) {
-        T entity = Mockito.mock(type);
+        final T entity = Mockito.mock(type);
         Mockito.when(entity.getLocation()).thenAnswer(call -> at(chunk));
         Mockito.when(entity.getWorld()).thenReturn(world);
         Mockito.when(entity.getType()).thenReturn(EntityType.UNKNOWN);
@@ -208,8 +208,8 @@ abstract class LandFixture {
     }
 
     static <T extends Cancellable> T event(Class<T> type) {
-        T event = Mockito.mock(type);
-        boolean[] cancelled = {false};
+        final T event = Mockito.mock(type);
+        final boolean[] cancelled = {false};
         Mockito.doAnswer(call -> {
             cancelled[0] = call.getArgument(0);
             return null;
@@ -220,7 +220,7 @@ abstract class LandFixture {
 
     /** Runs a chunk operation and checks why it failed. */
     static ChunkException assertChunkError(ChunkException.Reason reason, Executable operation) {
-        ChunkException error = assertThrows(ChunkException.class, operation);
+        final ChunkException error = assertThrows(ChunkException.class, operation);
         assertEquals(reason, error.getReason());
         return error;
     }

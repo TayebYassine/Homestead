@@ -22,15 +22,15 @@ public final class UpdateChecker {
      */
     public static FetchedUpdateData fetch() {
         try {
-            URI uri = URI.create("https://raw.githubusercontent.com/TayebYassine/Homestead/main/version.yml");
-            URL url = uri.toURL();
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            final URI uri = URI.create("https://raw.githubusercontent.com/TayebYassine/Homestead/main/version.yml");
+            final URL url = uri.toURL();
+            final HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(5_000);
             connection.setReadTimeout(5_000);
 
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
-                String response = reader.readLine();
+                final String response = reader.readLine();
 
                 return new FetchedUpdateData(Homestead.getVersion(), response, false);
             }

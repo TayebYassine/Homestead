@@ -35,12 +35,12 @@ public final class SubsetAreaMenu {
 
     /* Creates the subset area menu. */
     public SubsetAreaMenu(Player player, Land land, SubsetArea subsetArea) {
-        boolean isEconomyEnabled = Homestead.VAULT.isEconomyReady();
-        boolean isRentEnabled = isEconomyEnabled && Resources.<LandsFile>get(ResourceType.Lands).isRentingEnabled();
+        final boolean isEconomyEnabled = Homestead.VAULT.isEconomyReady();
+        final boolean isRentEnabled = isEconomyEnabled && Resources.<LandsFile>get(ResourceType.Lands).isRentingEnabled();
 
-        SeRent rent = subsetArea.getRent();
+        final SeRent rent = subsetArea.getRent();
 
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{subsetarea}", subsetArea.getName())
                 .add("{subsetarea-players}", MemberManager.getMembersOfLand(land).size())
                 .add("{rent-enabled}", Formatter.getToggle(isRentEnabled));

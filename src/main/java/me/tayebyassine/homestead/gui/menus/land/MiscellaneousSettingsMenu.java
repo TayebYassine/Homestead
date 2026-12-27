@@ -43,7 +43,7 @@ public final class MiscellaneousSettingsMenu {
 
     /* Creates the miscellaneous settings menu. */
     public MiscellaneousSettingsMenu(Player player, Land land) {
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{land}", land.getName())
                 .add("{land-displayname}", land.getDisplayName() == null ? Formatter.getNone() : land.getDisplayName())
                 .add("{land-description}", land.getDescription() == null ? Formatter.getNone() : land.getDescription());
@@ -91,7 +91,7 @@ public final class MiscellaneousSettingsMenu {
                     .validator(msg -> validateRename(player, land, msg))
                     .requires(() -> PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND))
                     .callback((p, input) -> {
-                        String oldName = land.getName();
+                        final String oldName = land.getName();
                         Cooldown.startCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE);
                         LandManager.renameLand(land, input);
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
@@ -135,7 +135,7 @@ public final class MiscellaneousSettingsMenu {
                     .validator(msg -> validateDisplayName(player, land, msg))
                     .requires(() -> PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND))
                     .callback((p, input) -> {
-                        String oldDisplayname = land.getDisplayName();
+                        final String oldDisplayname = land.getDisplayName();
                         Cooldown.startCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE);
                         land.setDisplayName(input);
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
@@ -179,7 +179,7 @@ public final class MiscellaneousSettingsMenu {
                     .validator(msg -> validateDescription(player, land, msg))
                     .requires(() -> PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.SET_DESCRIPTION))
                     .callback((p, input) -> {
-                        String oldDescription = land.getDescription();
+                        final String oldDescription = land.getDescription();
                         Cooldown.startCooldown(player, Cooldown.Type.LAND_DESCRIPTION_CHANGE);
                         land.setDescription(input);
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
@@ -216,12 +216,12 @@ public final class MiscellaneousSettingsMenu {
                 return;
             }
 
-            Location location = player.getLocation();
+            final Location location = player.getLocation();
 
-            boolean insideLand;
+            final boolean insideLand;
 
             if (land.isArea()) {
-                Area area = AreaManager.findAreaAt(location);
+                final Area area = AreaManager.findAreaAt(location);
                 insideLand = area != null && area.getLandId() == land.getUniqueId();
             } else {
                 insideLand = ChunkManager.isChunkClaimedByLand(land, location.getChunk());
@@ -277,7 +277,7 @@ public final class MiscellaneousSettingsMenu {
                     .requires(() -> LandManager.findLand(land.getUniqueId()) != null
                             && (PlayerPermissions.isOperator(player) || land.isOwner(player)))
                     .callback((p, input) -> {
-                        OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
+                        final OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
 
                         if (targetPlayer == null) return;
 
@@ -372,17 +372,17 @@ public final class MiscellaneousSettingsMenu {
                 return;
             }
 
-            UUID pid = _player.getUniqueId();
-            long now = System.currentTimeMillis();
-            long pendingLandId = (DELETE_CONFIRM_LAND.get(pid) == null ? -1L : DELETE_CONFIRM_LAND.get(pid));
-            Long ts = DELETE_CONFIRM_TIME.get(pid);
+            final UUID pid = _player.getUniqueId();
+            final long now = System.currentTimeMillis();
+            final long pendingLandId = (DELETE_CONFIRM_LAND.get(pid) == null ? -1L : DELETE_CONFIRM_LAND.get(pid));
+            final Long ts = DELETE_CONFIRM_TIME.get(pid);
 
             if (pendingLandId == land.getUniqueId()
                     && ts != null && (now - ts) <= DELETE_CONFIRM_WINDOW_MS) {
                 DELETE_CONFIRM_LAND.remove(pid);
                 DELETE_CONFIRM_TIME.remove(pid);
 
-                LandDeleteEvent deleteEvent = new LandDeleteEvent(land);
+                final LandDeleteEvent deleteEvent = new LandDeleteEvent(land);
                 Homestead.callEvent(deleteEvent);
                 if (deleteEvent.isCancelled()) return;
 
@@ -472,7 +472,7 @@ public final class MiscellaneousSettingsMenu {
 
     /* Validates the new owner. */
     private static boolean validateTransferOwnership(Player player, Land land, String message) {
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
         if (target == null) {
             Messages.send(player, "commands.player.0", message);
             return false;

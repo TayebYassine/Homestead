@@ -20,7 +20,7 @@ public final class bStats {
     /* Creates a new bStats instance. */
     public bStats(Homestead plugin) {
         try {
-            Metrics metrics = new Metrics(plugin, 25286);
+            final Metrics metrics = new Metrics(plugin, 25286);
 
             // Lands
             metrics.addCustomChart(new Metrics.SingleLineChart("lands", new Callable<Integer>() {
@@ -75,9 +75,9 @@ public final class bStats {
                 /* Returns the database provider counts. */
                 @Override
                 public Map<String, Integer> call() {
-                    Map<String, Integer> map = new HashMap<>();
+                    final Map<String, Integer> map = new HashMap<>();
 
-                    Database database = Homestead.DATABASE;
+                    final Database database = Homestead.DATABASE;
 
                     if (database != null && database.getProvider() != null) {
                         map.put(database.getProvider().toString(), 1);
@@ -92,7 +92,7 @@ public final class bStats {
                 /* Returns the enabled map plugin counts. */
                 @Override
                 public Map<String, Integer> call() {
-                    Map<String, Integer> map = new HashMap<>();
+                    final Map<String, Integer> map = new HashMap<>();
 
                     map.put("Dynmap", DynamicMaps.DYNMAP_INSTANCE == null ? 0 : 1);
                     map.put("Squaremap", DynamicMaps.SQUAREMAP_INSTANCE == null ? 0 : 1);

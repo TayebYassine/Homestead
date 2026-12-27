@@ -76,7 +76,7 @@ public class Logger {
      */
     private static boolean isDebugEnabled() {
         try {
-            ConfigFile config = Resources.get(ResourceType.Config);
+            final ConfigFile config = Resources.get(ResourceType.Config);
             return config != null && config.isDebugEnabled();
         } catch (Exception ignored) {
             return false;
@@ -124,7 +124,7 @@ public class Logger {
      */
     public static void debug(Object... message) {
         if (isDebugEnabled()) {
-            StringBuilder messageStr = new StringBuilder();
+            final StringBuilder messageStr = new StringBuilder();
 
             for (Object each : message) {
                 messageStr.append(each).append(" ");
@@ -165,10 +165,10 @@ public class Logger {
         Logger.error("An unexpected error occurred while running Homestead. The plugin could be disabled at any time to avoid any exploits or data corruption.");
         Logger.error("Please report the issue to the GitHub issues tracker or on the Discord server to resolve it as soon as possible.");
 
-        StringWriter sw = new StringWriter();
-        PrintWriter pw = new PrintWriter(sw);
+        final StringWriter sw = new StringWriter();
+        final PrintWriter pw = new PrintWriter(sw);
         error.printStackTrace(pw);
-        String fullStackTrace = sw.toString();
+        final String fullStackTrace = sw.toString();
 
         Logger.error(fullStackTrace);
     }
@@ -177,11 +177,11 @@ public class Logger {
      * Display the ASCII-art plugin banner and version information in the server console.
      */
     public void sendPluginBanner() {
-        StringBuilder lineSplitter = new StringBuilder();
+        final StringBuilder lineSplitter = new StringBuilder();
 
         lineSplitter.repeat("-", 54);
 
-        String banner = " _   _                           _                 _ \r\n" +
+        final String banner = " _   _                           _                 _ \r\n" +
                 "| | | | ___  _ __ ___   ___  ___| |_ ___  __ _  __| |\r\n" +
                 "| |_| |/ _ \\| '_ ` _ \\ / _ \\/ __| __/ _ \\/ _` |/ _` |\r\n" +
                 "|  _  | (_) | | | | | |  __/\\__ \\ ||  __/ (_| | (_| |\r\n" +

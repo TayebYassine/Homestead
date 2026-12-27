@@ -29,7 +29,7 @@ public final class LevelManager {
                 return null;
             }
 
-            Level level = new Level(Homestead.getSnowflake().nextId(), landId, 0, 0, 0, System.currentTimeMillis());
+            final Level level = new Level(Homestead.getSnowflake().nextId(), landId, 0, 0, 0, System.currentTimeMillis());
             Homestead.LEVEL_CACHE.putOrUpdate(level);
             return level;
         }
@@ -127,7 +127,7 @@ public final class LevelManager {
      * @param landId ID of the land.
      */
     public static void deleteLevelByLand(long landId) {
-        Level level = getLevelByLand(landId);
+        final Level level = getLevelByLand(landId);
         if (level != null) {
             deleteLevel(level.getUniqueId());
         }
@@ -140,7 +140,7 @@ public final class LevelManager {
      * @param amount Amount to apply.
      */
     public static void addXp(long landId, long amount) {
-        Level level = getOrCreateLevel(landId);
+        final Level level = getOrCreateLevel(landId);
         level.addXp(amount);
         Homestead.LEVEL_CACHE.update(level);
     }
@@ -152,9 +152,9 @@ public final class LevelManager {
      * @param percentage Percentage value.
      */
     public static void addXpPercentage(long landId, double percentage) {
-        Level level = getOrCreateLevel(landId);
-        long nextLevelXp = level.getXpForNextLevel();
-        long amount = (long) Math.floor(nextLevelXp * (percentage / 100.0));
+        final Level level = getOrCreateLevel(landId);
+        final long nextLevelXp = level.getXpForNextLevel();
+        final long amount = (long) Math.floor(nextLevelXp * (percentage / 100.0));
         if (amount > 0) {
             level.addXp(amount);
             Homestead.LEVEL_CACHE.update(level);
@@ -168,10 +168,10 @@ public final class LevelManager {
      * @param factor Factor to apply.
      */
     public static void multiplyXp(long landId, double factor) {
-        Level level = getLevelByLand(landId);
+        final Level level = getLevelByLand(landId);
         if (level == null) return;
 
-        long newXp = (long) Math.floor(level.getExperience() * factor);
+        final long newXp = (long) Math.floor(level.getExperience() * factor);
         level.setXp(newXp);
         Homestead.LEVEL_CACHE.update(level);
     }
@@ -189,13 +189,13 @@ public final class LevelManager {
         long maxLong = (long) Math.floor(max);
 
         if (minLong > maxLong) {
-            long temp = minLong;
+            final long temp = minLong;
             minLong = maxLong;
             maxLong = temp;
         }
 
-        long range = maxLong - minLong + 1;
-        long amount = minLong + (long) (random.nextDouble() * range);
+        final long range = maxLong - minLong + 1;
+        final long amount = minLong + (long) (random.nextDouble() * range);
 
         addXp(landId, amount);
         return amount;
@@ -220,7 +220,7 @@ public final class LevelManager {
      * @param amount Amount to apply.
      */
     public static void removeXp(long landId, long amount) {
-        Level level = getLevelByLand(landId);
+        final Level level = getLevelByLand(landId);
         if (level != null) {
             level.removeXp(amount);
             Homestead.LEVEL_CACHE.update(level);
@@ -234,7 +234,7 @@ public final class LevelManager {
      * @param experience Experience amount.
      */
     public static void setXp(long landId, long experience) {
-        Level level = getOrCreateLevel(landId);
+        final Level level = getOrCreateLevel(landId);
         level.setXp(experience);
         Homestead.LEVEL_CACHE.update(level);
     }
@@ -246,7 +246,7 @@ public final class LevelManager {
      * @param level Level number.
      */
     public static void setLevel(long landId, int level) {
-        Level lvl = getOrCreateLevel(landId);
+        final Level lvl = getOrCreateLevel(landId);
         lvl.setLevel(level);
         Homestead.LEVEL_CACHE.update(lvl);
     }
@@ -259,7 +259,7 @@ public final class LevelManager {
      */
     public static void grantLevels(long landId, int levels) {
         if (levels <= 0) return;
-        Level level = getOrCreateLevel(landId);
+        final Level level = getOrCreateLevel(landId);
         level.setLevel(level.getLevel() + levels);
         Homestead.LEVEL_CACHE.update(level);
     }
@@ -272,7 +272,7 @@ public final class LevelManager {
      */
     public static void delevel(long landId, int levels) {
         if (levels <= 0) return;
-        Level level = getLevelByLand(landId);
+        final Level level = getLevelByLand(landId);
         if (level == null) return;
 
         level.setLevel(Math.max(0, level.getLevel() - levels));
@@ -285,7 +285,7 @@ public final class LevelManager {
      * @param landId ID of the land.
      */
     public static void resetLevel(long landId) {
-        Level level = getLevelByLand(landId);
+        final Level level = getLevelByLand(landId);
         if (level != null) {
             level.reset();
             Homestead.LEVEL_CACHE.update(level);
@@ -314,7 +314,7 @@ public final class LevelManager {
      * @return Total accumulated XP (including spent on levels) for a land.
      */
     public static long getTotalXpOfLand(long landId) {
-        Level level = getLevelByLand(landId);
+        final Level level = getLevelByLand(landId);
         return level != null ? level.getTotalExperience() : 0L;
     }
 
@@ -325,7 +325,7 @@ public final class LevelManager {
      * @return Current progress percentage toward the next level.
      */
     public static double getLevelProgressPercentage(long landId) {
-        Level level = getLevelByLand(landId);
+        final Level level = getLevelByLand(landId);
         return level != null ? level.getProgressPercentage() : 0.0;
     }
 
@@ -336,7 +336,7 @@ public final class LevelManager {
      * @return Remaining XP needed to reach the next level.
      */
     public static long getXpUntilNextLevel(long landId) {
-        Level level = getLevelByLand(landId);
+        final Level level = getLevelByLand(landId);
         return level != null ? level.getXpRemaining() : 0L;
     }
 
@@ -362,8 +362,8 @@ public final class LevelManager {
      * @return Level difference.
      */
     public static int getLevelDifference(long landIdA, long landIdB) {
-        Level a = getLevelByLand(landIdA);
-        Level b = getLevelByLand(landIdB);
+        final Level a = getLevelByLand(landIdA);
+        final Level b = getLevelByLand(landIdB);
         if (a == null || b == null) return 0;
         return a.getLevel() - b.getLevel();
     }
@@ -374,7 +374,7 @@ public final class LevelManager {
      * @return Server-wide average land level.
      */
     public static double getAverageLevel() {
-        List<Level> all = getAll();
+        final List<Level> all = getAll();
         if (all.isEmpty()) return 0.0;
 
         long sum = 0;
@@ -429,7 +429,7 @@ public final class LevelManager {
      * @return Highest level land.
      */
     public static long getHighestLevelLand() {
-        Level highest = getHighestLevel();
+        final Level highest = getHighestLevel();
         return highest != null ? highest.getLandId() : -1L;
     }
 
@@ -439,7 +439,7 @@ public final class LevelManager {
      * @return Histogram of level distribution.
      */
     public static Map<Integer, Integer> getLevelDistribution() {
-        Map<Integer, Integer> distribution = new HashMap<>();
+        final Map<Integer, Integer> distribution = new HashMap<>();
         for (Level level : getAll()) {
             distribution.merge(level.getLevel(), 1, Integer::sum);
         }
@@ -454,7 +454,7 @@ public final class LevelManager {
      * @return Whether a land has reached or exceeded a maximum level cap.
      */
     public static boolean isMaxLevel(long landId, int maxLevel) {
-        Level level = getLevelByLand(landId);
+        final Level level = getLevelByLand(landId);
         return level != null && level.getLevel() >= maxLevel;
     }
 
@@ -465,7 +465,7 @@ public final class LevelManager {
      * @return Number of milliseconds ago the level entry was created.
      */
     public static long getLevelAge(long landId) {
-        Level level = getLevelByLand(landId);
+        final Level level = getLevelByLand(landId);
         return level != null ? System.currentTimeMillis() - level.getCreatedAt() : -1L;
     }
 
@@ -489,7 +489,7 @@ public final class LevelManager {
      * @return Top levels sorted by level (desc), then by XP (desc).
      */
     public static List<Level> getTopLevels(int limit) {
-        List<Level> sorted = new ArrayList<>(getAll());
+        final List<Level> sorted = new ArrayList<>(getAll());
         sorted.sort((a, b) -> {
             if (a.getLevel() != b.getLevel()) {
                 return Integer.compare(b.getLevel(), a.getLevel());
@@ -506,7 +506,7 @@ public final class LevelManager {
      * @return Land's rank on leaderboard.
      */
     public static int getRank(long landId) {
-        Level target = getLevelByLand(landId);
+        final Level target = getLevelByLand(landId);
         if (target == null) return -1;
 
         int rank = 1;
@@ -530,10 +530,10 @@ public final class LevelManager {
      * @return Number of removed All level entries.
      */
     public static int cleanupInvalidLevels() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (Level level : Homestead.LEVEL_CACHE.getAll()) {
-            boolean invalidLand = level.getLand() == null;
+            final boolean invalidLand = level.getLand() == null;
 
             if (invalidLand) {
                 toRemove.add(level.getUniqueId());

@@ -76,18 +76,18 @@ public final class SubsetAreaUtility {
 
     /* Returns the volume. */
     public static int getVolume(Block firstPoint, Block secondPoint) {
-        int width = getMaxX(firstPoint, secondPoint) - getMinX(firstPoint, secondPoint) + 1;
-        int height = getMaxY(firstPoint, secondPoint) - getMinY(firstPoint, secondPoint) + 1;
-        int depth = getMaxZ(firstPoint, secondPoint) - getMinZ(firstPoint, secondPoint) + 1;
+        final int width = getMaxX(firstPoint, secondPoint) - getMinX(firstPoint, secondPoint) + 1;
+        final int height = getMaxY(firstPoint, secondPoint) - getMinY(firstPoint, secondPoint) + 1;
+        final int depth = getMaxZ(firstPoint, secondPoint) - getMinZ(firstPoint, secondPoint) + 1;
 
         return width * height * depth;
     }
 
     /* Returns the volume. */
     public static int getVolume(SeBlock firstPoint, SeBlock secondPoint) {
-        int width = getMaxX(firstPoint, secondPoint) - getMinX(firstPoint, secondPoint) + 1;
-        int height = getMaxY(firstPoint, secondPoint) - getMinY(firstPoint, secondPoint) + 1;
-        int depth = getMaxZ(firstPoint, secondPoint) - getMinZ(firstPoint, secondPoint) + 1;
+        final int width = getMaxX(firstPoint, secondPoint) - getMinX(firstPoint, secondPoint) + 1;
+        final int height = getMaxY(firstPoint, secondPoint) - getMinY(firstPoint, secondPoint) + 1;
+        final int depth = getMaxZ(firstPoint, secondPoint) - getMinZ(firstPoint, secondPoint) + 1;
 
         return width * height * depth;
     }
@@ -105,26 +105,26 @@ public final class SubsetAreaUtility {
     /* Returns the intersected subset area. */
     @Nullable
     public static SubsetArea getIntersectedSubsetArea(long landId, SeBlock firstPoint, SeBlock secondPoint) {
-        Land land = LandManager.findLand(landId);
+        final Land land = LandManager.findLand(landId);
 
         if (land == null) {
             return null;
         }
 
-        int minX1 = Math.min(firstPoint.getX(), secondPoint.getX());
-        int minY1 = Math.min(firstPoint.getY(), secondPoint.getY());
-        int minZ1 = Math.min(firstPoint.getZ(), secondPoint.getZ());
-        int maxX1 = Math.max(firstPoint.getX(), secondPoint.getX());
-        int maxY1 = Math.max(firstPoint.getY(), secondPoint.getY());
-        int maxZ1 = Math.max(firstPoint.getZ(), secondPoint.getZ());
+        final int minX1 = Math.min(firstPoint.getX(), secondPoint.getX());
+        final int minY1 = Math.min(firstPoint.getY(), secondPoint.getY());
+        final int minZ1 = Math.min(firstPoint.getZ(), secondPoint.getZ());
+        final int maxX1 = Math.max(firstPoint.getX(), secondPoint.getX());
+        final int maxY1 = Math.max(firstPoint.getY(), secondPoint.getY());
+        final int maxZ1 = Math.max(firstPoint.getZ(), secondPoint.getZ());
 
         for (SubsetArea subsetArea : SubsetAreaManager.getSubsetAreasOfLand(landId)) {
-            int minX2 = subsetArea.getMinX();
-            int minY2 = subsetArea.getMinY();
-            int minZ2 = subsetArea.getMinZ();
-            int maxX2 = subsetArea.getMaxX();
-            int maxY2 = subsetArea.getMaxY();
-            int maxZ2 = subsetArea.getMaxZ();
+            final int minX2 = subsetArea.getMinX();
+            final int minY2 = subsetArea.getMinY();
+            final int minZ2 = subsetArea.getMinZ();
+            final int maxX2 = subsetArea.getMaxX();
+            final int maxY2 = subsetArea.getMaxY();
+            final int maxZ2 = subsetArea.getMaxZ();
 
             if ((minX1 <= maxX2 && maxX1 >= minX2) &&
                     (minY1 <= maxY2 && maxY1 >= minY2) &&

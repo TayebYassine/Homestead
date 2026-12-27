@@ -74,7 +74,7 @@ public final class SelectedAreaGlowSpawner {
         this.secondBlock = secondBlock;
 
         if (Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled()) {
-            SelectedAreaGlowSpawner existing = ACTIVE_SPAWNERS.get(player.getUniqueId());
+            final SelectedAreaGlowSpawner existing = ACTIVE_SPAWNERS.get(player.getUniqueId());
 
             if (existing != null) {
                 existing.firstBlock = firstBlock;
@@ -93,7 +93,7 @@ public final class SelectedAreaGlowSpawner {
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
-        SelectedAreaGlowSpawner spawner = ACTIVE_SPAWNERS.remove(player.getUniqueId());
+        final SelectedAreaGlowSpawner spawner = ACTIVE_SPAWNERS.remove(player.getUniqueId());
         if (spawner != null && spawner.task != null) {
             spawner.task.cancel();
         }
@@ -168,7 +168,7 @@ public final class SelectedAreaGlowSpawner {
      * @param secondBlock Second corner block.
      */
     public static void updateSelection(Player player, SeBlock firstBlock, SeBlock secondBlock) {
-        SelectedAreaGlowSpawner spawner = getSpawner(player);
+        final SelectedAreaGlowSpawner spawner = getSpawner(player);
         if (spawner != null) {
             spawner.firstBlock = firstBlock;
             spawner.secondBlock = secondBlock;
@@ -182,9 +182,9 @@ public final class SelectedAreaGlowSpawner {
      * @return Closest chat color.
      */
     private static org.bukkit.ChatColor getClosestChatColor(Color color) {
-        int r = color.getRed();
-        int g = color.getGreen();
-        int b = color.getBlue();
+        final int r = color.getRed();
+        final int g = color.getGreen();
+        final int b = color.getBlue();
 
         if (r > 200 && g < 100 && b < 100) return org.bukkit.ChatColor.RED;
         if (r < 100 && g > 200 && b < 100) return org.bukkit.ChatColor.GREEN;
@@ -205,9 +205,9 @@ public final class SelectedAreaGlowSpawner {
      * @param playerId UUID of the player.
      */
     private static void removePlayerEntities(UUID playerId) {
-        Set<Entity> entities = PLAYER_ENTITIES.remove(playerId);
+        final Set<Entity> entities = PLAYER_ENTITIES.remove(playerId);
         if (entities != null && !entities.isEmpty()) {
-            Runnable removeTask = () -> {
+            final Runnable removeTask = () -> {
                 for (Entity e : entities) {
                     if (e != null && e.isValid()) {
                         e.remove();
@@ -216,7 +216,7 @@ public final class SelectedAreaGlowSpawner {
             };
 
             if (IS_FOLIA) {
-                Player target = Bukkit.getOnlinePlayers().stream()
+                final Player target = Bukkit.getOnlinePlayers().stream()
                         .filter(p -> p.getUniqueId().equals(playerId))
                         .findFirst()
                         .orElse(null);
@@ -242,15 +242,15 @@ public final class SelectedAreaGlowSpawner {
      * Spawns or refreshes the glowing cuboid border for the current selection.
      */
     public void spawnGlow() {
-        SeBlock fb = this.firstBlock;
-        SeBlock sb = this.secondBlock;
+        final SeBlock fb = this.firstBlock;
+        final SeBlock sb = this.secondBlock;
 
         if (fb == null || sb == null) return;
         if (!fb.getWorld().equals(sb.getWorld())) return;
 
-        String selectionHash = fb.getX() + "," + fb.getY() + "," + fb.getZ() + "|" +
+        final String selectionHash = fb.getX() + "," + fb.getY() + "," + fb.getZ() + "|" +
                 sb.getX() + "," + sb.getY() + "," + sb.getZ();
-        String lastHash = LAST_SELECTION_HASH.get(player.getUniqueId());
+        final String lastHash = LAST_SELECTION_HASH.get(player.getUniqueId());
 
         if (lastHash != null && lastHash.equals(selectionHash)) {
             refreshExistingEntities();
@@ -258,18 +258,18 @@ public final class SelectedAreaGlowSpawner {
         }
         LAST_SELECTION_HASH.put(player.getUniqueId(), selectionHash);
 
-        List<MarkerData> markers = new ArrayList<>();
+        final List<MarkerData> markers = new ArrayList<>();
 
         removePlayerEntities(player.getUniqueId());
 
-        int minX = Math.min(fb.getX(), sb.getX());
-        int minY = Math.min(fb.getY(), sb.getY());
-        int minZ = Math.min(fb.getZ(), sb.getZ());
-        int maxX = Math.max(fb.getX(), sb.getX());
-        int maxY = Math.max(fb.getY(), sb.getY());
-        int maxZ = Math.max(fb.getZ(), sb.getZ());
+        final int minX = Math.min(fb.getX(), sb.getX());
+        final int minY = Math.min(fb.getY(), sb.getY());
+        final int minZ = Math.min(fb.getZ(), sb.getZ());
+        final int maxX = Math.max(fb.getX(), sb.getX());
+        final int maxY = Math.max(fb.getY(), sb.getY());
+        final int maxZ = Math.max(fb.getZ(), sb.getZ());
 
-        Color color = Resources.<LandsFile>get(ResourceType.Lands).getDustColor(LandsFile.DustColorType.SUBSET_AREA);
+        final Color color = Resources.<LandsFile>get(ResourceType.Lands).getDustColor(LandsFile.DustColorType.SUBSET_AREA);
 
         addCuboidEdges(minX, minY, minZ, maxX, maxY, maxZ, color, markers);
         addCuboidCorners(minX, minY, minZ, maxX, maxY, maxZ, color, markers);
@@ -341,10 +341,10 @@ public final class SelectedAreaGlowSpawner {
      * Refreshes the glowing effect on all existing border entities for this player.
      */
     private void refreshExistingEntities() {
-        Set<Entity> entities = PLAYER_ENTITIES.get(player.getUniqueId());
+        final Set<Entity> entities = PLAYER_ENTITIES.get(player.getUniqueId());
         if (entities == null) return;
 
-        Runnable refreshTask = () -> {
+        final Runnable refreshTask = () -> {
             boolean missing = false;
 
             for (Entity entity : entities) {
@@ -375,7 +375,7 @@ public final class SelectedAreaGlowSpawner {
     private void scheduleMarkerSpawn(List<MarkerData> markers) {
         removePlayerEntities(player.getUniqueId());
 
-        Runnable spawnTask = () -> {
+        final Runnable spawnTask = () -> {
             for (MarkerData data : markers) {
                 spawnMarker(player.getWorld(), data.x, data.y, data.z, data.color, data.blockData);
             }
@@ -399,9 +399,9 @@ public final class SelectedAreaGlowSpawner {
      * @param blockData Block data to apply.
      */
     private void spawnMarker(World world, double x, double y, double z, Color color, BlockData blockData) {
-        Location loc = new Location(world, x, y, z);
-        BlockDisplay display = world.spawn(loc, BlockDisplay.class, entity -> {
-            BlockDisplay bd = entity;
+        final Location loc = new Location(world, x, y, z);
+        final BlockDisplay display = world.spawn(loc, BlockDisplay.class, entity -> {
+            final BlockDisplay bd = entity;
             bd.setBlock(blockData);
             bd.setInvisible(true);
             bd.setInvulnerable(true);
@@ -432,8 +432,8 @@ public final class SelectedAreaGlowSpawner {
      * @param color Color to use.
      */
     private void applyGlowColor(Entity entity, Color color) {
-        org.bukkit.scoreboard.Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
-        String teamName = "homestead_glow_" + color.asRGB();
+        final org.bukkit.scoreboard.Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
+        final String teamName = "homestead_glow_" + color.asRGB();
 
         org.bukkit.scoreboard.Team team = scoreboard.getTeam(teamName);
         if (team == null) {
@@ -450,10 +450,10 @@ public final class SelectedAreaGlowSpawner {
      * Starts the repeating border glow effect task.
      */
     private void startRepeatingEffect() {
-        Homestead instance = Homestead.getInstance();
+        final Homestead instance = Homestead.getInstance();
 
         if (IS_FOLIA) {
-            var foliaTask = player.getScheduler().runAtFixedRate(
+            final var foliaTask = player.getScheduler().runAtFixedRate(
                     instance,
                     t -> spawnGlow(),
                     () -> cancelTask(player),

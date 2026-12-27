@@ -26,7 +26,7 @@ public final class CheckUpdatesSubCmd extends SubCommandBuilder {
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
         Homestead.getInstance().runAsyncTask(() -> {
-            UpdateChecker.FetchedUpdateData data = UpdateChecker.fetch();
+            final UpdateChecker.FetchedUpdateData data = UpdateChecker.fetch();
 
             if (data.errored()) {
                 Messages.send(sender, "commands.op_updates.2");

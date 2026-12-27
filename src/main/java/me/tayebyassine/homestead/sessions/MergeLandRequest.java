@@ -30,8 +30,8 @@ public final class MergeLandRequest {
      * @param to Target land.
      */
     public static void newMergeRequest(Land from, Land to) {
-        long fromId = from.getUniqueId();
-        long toId = to.getUniqueId();
+        final long fromId = from.getUniqueId();
+        final long toId = to.getUniqueId();
 
         if (REQUESTS.containsValue(toId) || REQUESTS.containsValue(fromId) || REQUESTS.containsKey(toId) || REQUESTS.containsKey(fromId)) {
             return;

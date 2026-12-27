@@ -50,24 +50,24 @@ class SignTest extends LandFixture {
         Mockito.when(config.getBoolean("selling.enabled")).thenReturn(true);
         Mockito.when(config.getDouble("selling.max-sell")).thenReturn(1000.0);
         fake(Cooldown.class);
-        MockedStatic<PlayerBank> bank = fake(PlayerBank.class);
+        final MockedStatic<PlayerBank> bank = fake(PlayerBank.class);
         bank.when(() -> PlayerBank.get(Mockito.any())).thenReturn(1000.0);
         bank.when(() -> PlayerBank.withdraw(Mockito.any(), Mockito.anyDouble())).thenReturn(true);
-        MockedStatic<Formatter> formatter = fake(Formatter.class);
+        final MockedStatic<Formatter> formatter = fake(Formatter.class);
         formatter.when(() -> Formatter.getBalance(Mockito.anyDouble())).thenAnswer(call -> "$" + call.getArgument(0, Double.class).intValue());
-        IPlatformBridge bridge = Mockito.mock(IPlatformBridge.class);
+        final IPlatformBridge bridge = Mockito.mock(IPlatformBridge.class);
         Mockito.doAnswer(call -> {
             call.getArgument(0, SignChangeEvent.class).setLine(call.getArgument(1),
                     call.getArgument(2, String.class).replaceAll("<[^>]*>", "§a"));
             return null;
         }).when(bridge).setSignLine(Mockito.any(), Mockito.anyInt(), Mockito.any());
-        MockedStatic<PlatformBridge> platform = fake(PlatformBridge.class);
+        final MockedStatic<PlatformBridge> platform = fake(PlatformBridge.class);
         platform.when(PlatformBridge::get).thenReturn(bridge);
         rents = Mockito.mockConstruction(RentConfirmationMenu.class);
         messages.when(() -> Messages.send(Mockito.any(Player.class), Mockito.anyString())).thenAnswer(call ->
                 said.add(call.getArgument(1)));
         for (Player player : List.of(owner, friend, stranger)) {
-            UUID id = player.getUniqueId();
+            final UUID id = player.getUniqueId();
             Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(player);
         }
         for (var each : List.of(land, second, neighbour)) each.setRent(new SeRent());
@@ -75,7 +75,7 @@ class SignTest extends LandFixture {
     }
 
     private <T> MockedStatic<T> fake(Class<T> type) {
-        MockedStatic<T> mock = Mockito.mockStatic(type);
+        final MockedStatic<T> mock = Mockito.mockStatic(type);
         statics.add(mock);
         return mock;
     }
@@ -93,10 +93,10 @@ class SignTest extends LandFixture {
 
     /** The sign in a land, with the text and the data that are kept here. */
     private Block sign(int land) {
-        Block block = block(land);
-        Sign sign = Mockito.mock(Sign.class);
-        PersistentDataContainer container = Mockito.mock(PersistentDataContainer.class);
-        String[] pending = {data};
+        final Block block = block(land);
+        final Sign sign = Mockito.mock(Sign.class);
+        final PersistentDataContainer container = Mockito.mock(PersistentDataContainer.class);
+        final String[] pending = {data};
         Mockito.when(sign.getBlock()).thenReturn(block);
         Mockito.when(sign.getLocation()).thenAnswer(call -> at(land));
         Mockito.when(sign.getLine(Mockito.anyInt())).thenAnswer(call -> text[call.getArgument(0, Integer.class)]);
@@ -117,11 +117,11 @@ class SignTest extends LandFixture {
 
     /** Writes on a sign; false when it breaks. */
     private boolean write(Player player, int land, Side side, String... lines) {
-        Block block = sign(land);
+        final Block block = sign(land);
         broken = false;
-        String[] now = {"", "", "", ""};
+        final String[] now = {"", "", "", ""};
         System.arraycopy(lines, 0, now, 0, lines.length);
-        SignChangeEvent event = event(SignChangeEvent.class);
+        final SignChangeEvent event = event(SignChangeEvent.class);
         Mockito.when(event.getPlayer()).thenReturn(player);
         Mockito.when(event.getBlock()).thenReturn(block);
         Mockito.when(event.getSide()).thenReturn(side);
@@ -137,8 +137,8 @@ class SignTest extends LandFixture {
 
     private void click(Player player, int land) {
         said.clear();
-        PlayerInteractEvent event = event(PlayerInteractEvent.class);
-        Block block = sign(land);
+        final PlayerInteractEvent event = event(PlayerInteractEvent.class);
+        final Block block = sign(land);
         Mockito.when(event.getAction()).thenReturn(Action.RIGHT_CLICK_BLOCK);
         Mockito.when(event.getPlayer()).thenReturn(player);
         Mockito.when(event.getClickedBlock()).thenReturn(block);
@@ -147,14 +147,14 @@ class SignTest extends LandFixture {
 
     private boolean buys(Player player, int landId) {
         click(player, landId);
-        boolean bought = this.land.isOwner(player) || second.isOwner(player);
+        final boolean bought = this.land.isOwner(player) || second.isOwner(player);
         this.land.setOwner(owner);
         second.setOwner(owner);
         return bought;
     }
 
     private boolean rents(Player player, int land) {
-        int before = rents.constructed().size();
+        final int before = rents.constructed().size();
         click(player, land);
         return rents.constructed().size() > before;
     }
@@ -270,8 +270,8 @@ class SignTest extends LandFixture {
         assertEquals(org.bukkit.event.EventPriority.MONITOR, CustomSignsListener.class
                 .getMethod("onSignBreak", BlockBreakEvent.class).getAnnotation(org.bukkit.event.EventHandler.class).priority());
         assertTrue(write(owner, OWN, Side.FRONT, "[Welcome]"));
-        BlockBreakEvent event = event(BlockBreakEvent.class);
-        Block block = sign(OWN);
+        final BlockBreakEvent event = event(BlockBreakEvent.class);
+        final Block block = sign(OWN);
         Mockito.when(event.getBlock()).thenReturn(block);
         listener.onSignBreak(event);
         assertNull(land.getWelcomeSign());
@@ -279,14 +279,14 @@ class SignTest extends LandFixture {
 
     @Test
     void whatCannotBeStoredIsRefused() throws Exception {
-        String refusal;
+        final String refusal;
         me.tayebyassine.homestead.database.Database.setExportFailing(true);
         try {
             refusal = me.tayebyassine.homestead.database.Database.getRefusalMessage();
             for (String type : List.of("[Welcome]", "[Rent]", "[HSell]")) {
                 Mockito.clearInvocations(owner);
-                SignChangeEvent event = event(SignChangeEvent.class);
-                Block block = sign(OWN);
+                final SignChangeEvent event = event(SignChangeEvent.class);
+                final Block block = sign(OWN);
                 Mockito.when(event.getPlayer()).thenReturn(owner);
                 Mockito.when(event.getBlock()).thenReturn(block);
                 Mockito.when(event.getSide()).thenReturn(Side.FRONT);
@@ -303,7 +303,7 @@ class SignTest extends LandFixture {
         }
 
         // Other signs are nobody's business.
-        SignChangeEvent other = event(SignChangeEvent.class);
+        final SignChangeEvent other = event(SignChangeEvent.class);
         Mockito.when(other.getLine(Mockito.anyInt())).thenReturn("text");
         me.tayebyassine.homestead.database.Database.setExportFailing(true);
         listener.onSignChange(other);
@@ -330,7 +330,7 @@ class SignTest extends LandFixture {
         clean();
         assertTrue(write(owner, OWN, Side.FRONT, "[Welcome]"));
         assertNotNull(land.getWelcomeSign());
-        org.bukkit.event.EventHandler heard = CustomSignsListener.class.getMethod("beforeSignBreak", BlockBreakEvent.class)
+        final org.bukkit.event.EventHandler heard = CustomSignsListener.class.getMethod("beforeSignBreak", BlockBreakEvent.class)
                 .getAnnotation(org.bukkit.event.EventHandler.class);
         assertTrue(heard.ignoreCancelled() && heard.priority().getSlot() < org.bukkit.event.EventPriority.MONITOR.getSlot());
         for (boolean failing : new boolean[]{true, false}) {
@@ -339,8 +339,8 @@ class SignTest extends LandFixture {
             click(stranger, OWN);
             assertEquals(List.of("signs.3"), said);
             Mockito.verify(stranger, Mockito.never()).sendMessage(Mockito.anyString());
-            BlockBreakEvent event = event(BlockBreakEvent.class);
-            Block block = sign(OWN);
+            final BlockBreakEvent event = event(BlockBreakEvent.class);
+            final Block block = sign(OWN);
             Mockito.when(event.getBlock()).thenReturn(block);
             Mockito.when(event.getPlayer()).thenReturn(stranger);
             listener.beforeSignBreak(event);
@@ -349,15 +349,15 @@ class SignTest extends LandFixture {
         }
         me.tayebyassine.homestead.database.Database.setExportFailing(true);
         clean();
-        BlockBreakEvent event = event(BlockBreakEvent.class);
-        Block block = sign(OWN);
+        final BlockBreakEvent event = event(BlockBreakEvent.class);
+        final Block block = sign(OWN);
         Mockito.when(event.getBlock()).thenReturn(block);
         listener.beforeSignBreak(event);
         assertFalse(event.isCancelled(), "a sign without meaning");
 
         // Only signs in a land are looked at.
         text = new String[]{"[Welcome]", "", "", ""};
-        Block stone = sign(OWN), lost = sign(LOST);
+        final Block stone = sign(OWN), lost = sign(LOST);
         Mockito.when(stone.getType()).thenReturn(org.bukkit.Material.STONE);
         for (Block each : List.of(stone, lost)) {
             Mockito.clearInvocations(each);

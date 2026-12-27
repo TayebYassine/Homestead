@@ -51,7 +51,7 @@ public final class SubsetAreasMenu {
             return;
         }
 
-        SubsetArea subsetArea = subsetAreas.get(context.index());
+        final SubsetArea subsetArea = subsetAreas.get(context.index());
 
         if (context.event().isLeftClick()) {
             new SubsetAreaMenu(player, land, subsetArea);
@@ -60,7 +60,7 @@ public final class SubsetAreasMenu {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Land land) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
 
         for (SubsetArea subsetArea : subsetAreas) {
             items.add(MenuButtons.getButton(MENU_KEY, 0, new Placeholder()

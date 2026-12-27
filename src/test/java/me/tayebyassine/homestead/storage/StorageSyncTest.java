@@ -41,18 +41,18 @@ class StorageSyncTest {
 
     @AfterEach
     void stop() throws Exception {
-        Field config = StorageManager.class.getDeclaredField("storageConfig");
+        final Field config = StorageManager.class.getDeclaredField("storageConfig");
         config.setAccessible(true);
         config.set(null, null);
-        Field all = StorageManager.class.getDeclaredField("STORAGES");
+        final Field all = StorageManager.class.getDeclaredField("STORAGES");
         all.setAccessible(true);
         ((java.util.Map<?, ?>) all.get(null)).clear();
     }
 
     @Test
     void whatWasWrittenIsSyncedBeforeItIsMoved() throws Exception {
-        String before = Files.readString(file);
-        int[] syncs = {0};
+        final String before = Files.readString(file);
+        final int[] syncs = {0};
         try (MockedStatic<StorageManager> storages = Mockito.mockStatic(StorageManager.class, Mockito.CALLS_REAL_METHODS)) {
             storages.when(() -> StorageManager.sync(Mockito.any())).thenAnswer(call -> {
                 syncs[0]++;
@@ -70,7 +70,7 @@ class StorageSyncTest {
 
     @Test
     void whatCannotBeSyncedIsNotMoved() throws Exception {
-        String before = Files.readString(file);
+        final String before = Files.readString(file);
         try (MockedStatic<StorageManager> storages = Mockito.mockStatic(StorageManager.class, Mockito.CALLS_REAL_METHODS);
              MockedStatic<Logger> log = Mockito.mockStatic(Logger.class)) {
             storages.when(() -> StorageManager.sync(Mockito.any())).thenThrow(new IOException("test"));

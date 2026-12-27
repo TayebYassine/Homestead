@@ -36,12 +36,12 @@ public final class LandProtection {
 
         if (!ChunkManager.isChunkClaimed(chunk)) return true;
 
-        Land land = ChunkManager.getLandOwnsTheChunk(chunk);
+        final Land land = ChunkManager.getLandOwnsTheChunk(chunk);
         if (land == null) return false;
 
         if (land.isOwner(player)) return true;
 
-        SubsetArea subsetArea = SubsetAreaManager.findSubsetAreaHasLocationInside(location);
+        final SubsetArea subsetArea = SubsetAreaManager.findSubsetAreaHasLocationInside(location);
 
         return subsetArea != null
                 ? PlayerPermissions.hasPlayerFlagPermission(land, subsetArea, player, flag)
@@ -65,7 +65,7 @@ public final class LandProtection {
             return;
         }
 
-        boolean allowed = hasPermission(player, chunk, location, flag);
+        final boolean allowed = hasPermission(player, chunk, location, flag);
 
         if (allowed && onTrue != null) onTrue.run();
         if (!allowed && onFalse != null) onFalse.run();

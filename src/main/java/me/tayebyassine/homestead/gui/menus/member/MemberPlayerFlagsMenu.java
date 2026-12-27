@@ -80,7 +80,7 @@ public final class MemberPlayerFlagsMenu {
             return;
         }
 
-        int index = context.index();
+        final int index = context.index();
 
         if (index == BULK_INDEX) {
             handleBulkToggle(player, land, member, context);
@@ -92,11 +92,11 @@ public final class MemberPlayerFlagsMenu {
 
     /* Handles the bulk toggle action. */
     private void handleBulkToggle(Player player, Land land, Member member, PaginationMenu.ClickContext context) {
-        boolean enableAll = context.event().isLeftClick();
-        boolean disableAll = context.event().isRightClick();
+        final boolean enableAll = context.event().isLeftClick();
+        final boolean disableAll = context.event().isRightClick();
         if (!enableAll && !disableAll) return;
 
-        Group group = member.getGroup();
+        final Group group = member.getGroup();
 
         if (group == null) return;
 
@@ -106,8 +106,8 @@ public final class MemberPlayerFlagsMenu {
         for (String flagString : PlayerFlag.getFlags()) {
             if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) continue;
 
-            long flag = PlayerFlag.parse(flagString);
-            boolean isSet = FlagCalculator.isFlagSet(newFlags, flag);
+            final long flag = PlayerFlag.parse(flagString);
+            final boolean isSet = FlagCalculator.isFlagSet(newFlags, flag);
 
             if (enableAll && !isSet) {
                 newFlags = FlagCalculator.addFlag(newFlags, flag);
@@ -131,12 +131,12 @@ public final class MemberPlayerFlagsMenu {
 
     /* Handles the single toggle action. */
     private void handleSingleToggle(Player player, Land land, Member member, PaginationMenu.ClickContext context, int index) {
-        List<String> menuFlags = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags());
+        final List<String> menuFlags = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags());
 
-        int flagListIndex = index - 1;
+        final int flagListIndex = index - 1;
         if (flagListIndex < 0 || flagListIndex >= menuFlags.size()) return;
 
-        String flagString = menuFlags.get(flagListIndex);
+        final String flagString = menuFlags.get(flagListIndex);
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
@@ -146,13 +146,13 @@ public final class MemberPlayerFlagsMenu {
 
         if (!context.event().isLeftClick()) return;
 
-        Group group = member.getGroup();
+        final Group group = member.getGroup();
 
         if (group == null) return;
 
-        long flags = group.getPlayerFlags();
-        long flag = PlayerFlag.parse(flagString);
-        boolean isSet = FlagCalculator.isFlagSet(flags, flag);
+        final long flags = group.getPlayerFlags();
+        final long flag = PlayerFlag.parse(flagString);
+        final boolean isSet = FlagCalculator.isFlagSet(flags, flag);
 
         Cooldown.startCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE);
 
@@ -168,14 +168,14 @@ public final class MemberPlayerFlagsMenu {
 
     /* Builds the flag item list. */
     private List<ItemStack> buildItemsList(Member member) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
         items.add(MenuButtons.getButton(MENU_KEY, 0));
 
-        Group group = member.getGroup();
-        long flags = group == null ? 0L : group.getPlayerFlags();
+        final Group group = member.getGroup();
+        final long flags = group == null ? 0L : group.getPlayerFlags();
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags())) {
-            boolean value = FlagCalculator.isFlagSet(flags, PlayerFlag.parse(flagString));
+            final boolean value = FlagCalculator.isFlagSet(flags, PlayerFlag.parse(flagString));
             items.add(MenuButtons.getFlagButton(MENU_KEY, 1, flagString, value));
         }
 

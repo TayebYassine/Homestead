@@ -24,7 +24,7 @@ public final class TopLandsSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -34,6 +34,3 @@ public final class TopLandsSubCmd extends SubCommandBuilder {
         return true;
     }
 }
-
-
-

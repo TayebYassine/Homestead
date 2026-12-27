@@ -75,7 +75,7 @@ public final class SubsetAreaMembers {
                     .prompt(6)
                     .validator(msg -> validateAddMember(player, land, subsetArea, msg))
                     .callback((p, input) -> {
-                        OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
+                        final OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
 
                         if (targetPlayer == null) return;
 
@@ -96,7 +96,7 @@ public final class SubsetAreaMembers {
 
     /* Validates the member to add. */
     private static boolean validateAddMember(Player player, Land land, SubsetArea subsetArea, String message) {
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
         if (target == null) {
             Messages.send(player, "commands.trust.2", message);
@@ -129,7 +129,7 @@ public final class SubsetAreaMembers {
             return;
         }
 
-        Member member = members.get(context.index());
+        final Member member = members.get(context.index());
 
         if (context.event().isShiftClick() && context.event().isRightClick()) {
             new PlayerInfoMenu(player, member.getPlayer(), () -> new SubsetAreaMembers(player, land, subsetArea));
@@ -178,7 +178,7 @@ public final class SubsetAreaMembers {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Land land, SubsetArea subsetArea) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
 
         for (Member member : members) {
             items.add(MenuButtons.getButton(MENU_KEY, 1, new Placeholder()

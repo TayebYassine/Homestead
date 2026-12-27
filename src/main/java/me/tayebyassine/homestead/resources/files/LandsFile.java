@@ -78,7 +78,7 @@ public final class LandsFile extends ResourceFile {
      * @return Default area claim size as width and depth in blocks.
      */
     public int[] getDefaultAreaClaim() {
-        List<Integer> size = getIntegerList("default-area-claim");
+        final List<Integer> size = getIntegerList("default-area-claim");
 
         if (size.size() == 2 && size.getFirst() > 0 && size.get(1) > 0) {
             return new int[]{size.getFirst(), size.get(1)};
@@ -212,7 +212,7 @@ public final class LandsFile extends ResourceFile {
      * @return RGB colour for a dust-colour type, falling back to white when three values are not configured.
      */
     public Color getDustColor(DustColorType type) {
-        List<Integer> rgb = getIntegerList("borders.dust-colors." + type.getName());
+        final List<Integer> rgb = getIntegerList("borders.dust-colors." + type.getName());
 
         if (rgb.size() == 3) {
             return Color.fromRGB(rgb.getFirst(), rgb.get(1), rgb.get(2));

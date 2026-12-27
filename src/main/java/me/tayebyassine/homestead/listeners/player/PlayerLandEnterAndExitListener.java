@@ -63,7 +63,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
      * @return Ban that keeps a player out of a land, or {@code null}.
      */
     private static Ban findBan(Land land, Player player) {
-        Ban ban = BanManager.getBannedPlayer(land, player);
+        final Ban ban = BanManager.getBannedPlayer(land, player);
 
         return ban == null || PlayerPermissions.isOperator(player) || player.hasPermission("homestead.admin.bypass.ban")
                 || land.isOwner(player)
@@ -72,8 +72,8 @@ public final class PlayerLandEnterAndExitListener implements Listener {
 
     /* Tells the player that they are banned. */
     private static void tellBan(Player player, Land land, Ban ban) {
-        long now = System.currentTimeMillis();
-        Long last = BAN_TOLD.get(player.getUniqueId());
+        final long now = System.currentTimeMillis();
+        final Long last = BAN_TOLD.get(player.getUniqueId());
 
         if (last == null || now - last >= BAN_MESSAGE_MILLIS) {
             BAN_TOLD.put(player.getUniqueId(), now);
@@ -121,8 +121,8 @@ public final class PlayerLandEnterAndExitListener implements Listener {
 
         player.leaveVehicle();
 
-        World world = player.getWorld();
-        Location near = ChunkManager.findNearbyUnclaimedPlace(player);
+        final World world = player.getWorld();
+        final Location near = ChunkManager.findNearbyUnclaimedPlace(player);
 
         if (near == null) {
             teleportOut(player, findSpawn(world, land));
@@ -136,7 +136,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
             }
 
             Homestead.getInstance().runLocationTask(near, () -> {
-                Location target = ChunkUtility.getLocationWithoutYawPitch(chunk);
+                final Location target = ChunkUtility.getLocationWithoutYawPitch(chunk);
 
                 teleportOut(player, target == null ? findSpawn(world, land) : target);
             });
@@ -145,8 +145,8 @@ public final class PlayerLandEnterAndExitListener implements Listener {
 
     /* Finds the spawn. */
     private static Location findSpawn(World world, Land land) {
-        Location spawn = world.getSpawnLocation();
-        Chunk claim = claimAt(spawn);
+        final Location spawn = world.getSpawnLocation();
+        final Chunk claim = claimAt(spawn);
 
         return claim != null && claim.getLandId() == land.getUniqueId()
                 ? Bukkit.getWorlds().getFirst().getSpawnLocation() : spawn;
@@ -154,7 +154,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
 
     /* Teleports the player out of the land. */
     private static void teleportOut(Player player, Location target) {
-        Location eyes = player.getLocation();
+        final Location eyes = player.getLocation();
 
         target.setYaw(eyes.getYaw());
         target.setPitch(eyes.getPitch());
@@ -165,7 +165,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
     /* Handles the player move event. */
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
 
         ClaimFlySession.checkLanding(player);
 
@@ -192,8 +192,8 @@ public final class PlayerLandEnterAndExitListener implements Listener {
      */
     @EventHandler
     public void onVehicleMove(VehicleMoveEvent event) {
-        Location from = event.getFrom();
-        Location to = event.getTo();
+        final Location from = event.getFrom();
+        final Location to = event.getTo();
 
         if (from.getBlockX() >> 4 == to.getBlockX() >> 4 && from.getBlockZ() >> 4 == to.getBlockZ() >> 4) {
             return;
@@ -209,8 +209,8 @@ public final class PlayerLandEnterAndExitListener implements Listener {
     /* Handles the entity mount event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityMount(EntityMountEvent event) {
-        Chunk claim = claimAt(event.getMount().getLocation());
-        Land land = claim == null ? null : claim.getLand();
+        final Chunk claim = claimAt(event.getMount().getLocation());
+        final Land land = claim == null ? null : claim.getLand();
 
         if (event.getEntity() instanceof Player player && land != null && findBan(land, player) != null) {
             event.setCancelled(true);
@@ -226,9 +226,9 @@ public final class PlayerLandEnterAndExitListener implements Listener {
      * @param location Target location.
      */
     private boolean judge(Player player, Location location) {
-        boolean isLandInfoMessagesEnabled = Resources.<LandsFile>get(ResourceType.Lands).isEnterExitLandMessageEnabled();
+        final boolean isLandInfoMessagesEnabled = Resources.<LandsFile>get(ResourceType.Lands).isEnterExitLandMessageEnabled();
 
-        Chunk claim = claimAt(location);
+        final Chunk claim = claimAt(location);
         Land land = claim == null ? null : claim.getLand();
 
         if (land != null) {
@@ -240,7 +240,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
                 endClaimFly(player);
             }
 
-            Ban ban = findBan(land, player);
+            final Ban ban = findBan(land, player);
 
             if (ban != null) {
                 sendOut(player, land);
@@ -256,10 +256,10 @@ public final class PlayerLandEnterAndExitListener implements Listener {
                 return false;
             }
 
-            String landDescription = land.getDescription() == null ? "?" : land.getDescription().replace("%player%", player.getName()).replace("%owner%", land.getOwnerName());
+            final String landDescription = land.getDescription() == null ? "?" : land.getDescription().replace("%player%", player.getName()).replace("%owner%", land.getOwnerName());
 
             if (isLandInfoMessagesEnabled) {
-                Placeholder placeholder = new Placeholder()
+                final Placeholder placeholder = new Placeholder()
                         .add("{land-displayname}", land.getDisplayName())
                         .add("{land-owner}", land.getOwnerName())
                         .add("{land-description}", landDescription);
@@ -319,7 +319,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
 
             endClaimFly(player);
 
-            Long entered = LAND_ENTRY_MAP.get(player.getUniqueId());
+            final Long entered = LAND_ENTRY_MAP.get(player.getUniqueId());
 
             if (entered == null) {
                 return true;
@@ -328,10 +328,10 @@ public final class PlayerLandEnterAndExitListener implements Listener {
             land = LandManager.findLand(entered);
 
             if (isLandInfoMessagesEnabled && !entered.equals(JUDGE_AGAIN)) {
-                Placeholder placeholder = new Placeholder();
+                final Placeholder placeholder = new Placeholder();
 
                 if (land != null) {
-                    String landDescription = land.getDescription() == null ? "?" : land.getDescription().replace("%player%", player.getName()).replace("%owner%", land.getOwnerName());
+                    final String landDescription = land.getDescription() == null ? "?" : land.getDescription().replace("%player%", player.getName()).replace("%owner%", land.getOwnerName());
 
                     placeholder.add("{land-displayname}", land.getDisplayName());
                     placeholder.add("{land-owner}", land.getOwnerName());
@@ -364,8 +364,8 @@ public final class PlayerLandEnterAndExitListener implements Listener {
     public void onPlayerTeleport(PlayerTeleportEvent event) {
         if (event.getTo() == null) return;
 
-        Chunk from = claimAt(event.getFrom());
-        Chunk to = claimAt(event.getTo());
+        final Chunk from = claimAt(event.getFrom());
+        final Chunk to = claimAt(event.getTo());
 
         if (from == null || to == null || from.getLandId() != to.getLandId()) {
             endClaimFly(event.getPlayer());
@@ -389,7 +389,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
     /* Handles the player quit event. */
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
 
         LAND_ENTRY_MAP.remove(player.getUniqueId());
         LEAVING.remove(player.getUniqueId());
@@ -405,22 +405,22 @@ public final class PlayerLandEnterAndExitListener implements Listener {
 
     /* Sends the land enter message. */
     private void sendMessageLandEnter(Player player, Placeholder placeholder) {
-        String type = Resources.<LandsFile>get(ResourceType.Lands).getEnterExitLandMessageType().toLowerCase();
+        final String type = Resources.<LandsFile>get(ResourceType.Lands).getEnterExitLandMessageType().toLowerCase();
 
         switch (type) {
             case "title": {
-                List<String> titleData = Resources.<LandsFile>get(ResourceType.Lands).getLandEnterTitle();
+                final List<String> titleData = Resources.<LandsFile>get(ResourceType.Lands).getLandEnterTitle();
 
                 if (titleData.size() == 2) {
-                    String t1 = Formatter.applyPlaceholders(titleData.getFirst(), placeholder);
-                    String t2 = Formatter.applyPlaceholders(titleData.get(1), placeholder);
+                    final String t1 = Formatter.applyPlaceholders(titleData.getFirst(), placeholder);
+                    final String t2 = Formatter.applyPlaceholders(titleData.get(1), placeholder);
 
                     PlatformBridge.get().showTitle(player, t1, t2, 10, 70, 20);
                 }
                 break;
             }
             case "actionbar": {
-                String text = Formatter.applyPlaceholders(
+                final String text = Formatter.applyPlaceholders(
                         Resources.<LandsFile>get(ResourceType.Lands).getLandEnterActionbar(),
                         placeholder);
 
@@ -428,7 +428,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
                 break;
             }
             default: {
-                String text = Formatter.applyPlaceholders(
+                final String text = Formatter.applyPlaceholders(
                         Resources.<LandsFile>get(ResourceType.Lands).getLandEnterChat(),
                         placeholder);
 
@@ -440,22 +440,22 @@ public final class PlayerLandEnterAndExitListener implements Listener {
 
     /* Sends the land exit message. */
     private void sendMessageLandExit(Player player, Placeholder placeholder) {
-        String type = Resources.<LandsFile>get(ResourceType.Lands).getEnterExitLandMessageType().toLowerCase();
+        final String type = Resources.<LandsFile>get(ResourceType.Lands).getEnterExitLandMessageType().toLowerCase();
 
         switch (type) {
             case "title": {
-                List<String> titleData = Resources.<LandsFile>get(ResourceType.Lands).getLandExitTitle();
+                final List<String> titleData = Resources.<LandsFile>get(ResourceType.Lands).getLandExitTitle();
 
                 if (titleData.size() == 2) {
-                    String t1 = Formatter.applyPlaceholders(titleData.getFirst(), placeholder);
-                    String t2 = Formatter.applyPlaceholders(titleData.get(1), placeholder);
+                    final String t1 = Formatter.applyPlaceholders(titleData.getFirst(), placeholder);
+                    final String t2 = Formatter.applyPlaceholders(titleData.get(1), placeholder);
 
                     PlatformBridge.get().showTitle(player, t1, t2, 10, 70, 20);
                 }
                 break;
             }
             case "actionbar": {
-                String text = Formatter.applyPlaceholders(
+                final String text = Formatter.applyPlaceholders(
                         Resources.<LandsFile>get(ResourceType.Lands).getLandExitActionbar(),
                         placeholder);
 
@@ -463,7 +463,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
                 break;
             }
             default: {
-                String text = Formatter.applyPlaceholders(
+                final String text = Formatter.applyPlaceholders(
                         Resources.<LandsFile>get(ResourceType.Lands).getLandExitChat(),
                         placeholder);
 

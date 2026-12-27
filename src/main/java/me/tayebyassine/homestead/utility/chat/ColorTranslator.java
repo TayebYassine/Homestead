@@ -46,15 +46,15 @@ public final class ColorTranslator {
     public static String legacyToMiniMessage(String input) {
         if (input == null || input.isEmpty()) return input;
 
-        StringBuilder out = new StringBuilder();
+        final StringBuilder out = new StringBuilder();
         int i = 0;
 
         while (i < input.length()) {
-            char c = input.charAt(i);
+            final char c = input.charAt(i);
 
             // Skip over existing MiniMessage tags untouched
             if (c == '<') {
-                int close = input.indexOf('>', i);
+                final int close = input.indexOf('>', i);
                 if (close != -1) {
                     out.append(input, i, close + 1);
                     i = close + 1;
@@ -63,11 +63,11 @@ public final class ColorTranslator {
             }
 
             if (c == '&' && i + 1 < input.length()) {
-                char next = input.charAt(i + 1);
+                final char next = input.charAt(i + 1);
 
                 // &#RRGGBB hex
                 if (next == '#') {
-                    String hex6 = safeSubstring(input, i + 2, i + 8);
+                    final String hex6 = safeSubstring(input, i + 2, i + 8);
                     if (hex6 != null && hex6.matches("[0-9A-Fa-f]{6}")) {
                         out.append("<color:#").append(hex6).append('>');
                         i += 8;
@@ -75,7 +75,7 @@ public final class ColorTranslator {
                     }
 
                     // &#RGB
-                    String hex3 = safeSubstring(input, i + 2, i + 5);
+                    final String hex3 = safeSubstring(input, i + 2, i + 5);
                     if (hex3 != null && hex3.matches("[0-9A-Fa-f]{3}")) {
                         out.append("<color:#").append(expandHex(hex3)).append('>');
                         i += 5;
@@ -84,7 +84,7 @@ public final class ColorTranslator {
                 }
 
                 // Standard &X code
-                String tag = LEGACY_TO_MM_TAG.get(Character.toLowerCase(next));
+                final String tag = LEGACY_TO_MM_TAG.get(Character.toLowerCase(next));
                 if (tag != null) {
                     out.append('<').append(tag).append('>');
                     i += 2;
@@ -103,18 +103,18 @@ public final class ColorTranslator {
     public static String translate(String input) {
         if (input == null || input.isEmpty()) return input;
 
-        StringBuilder out = new StringBuilder();
+        final StringBuilder out = new StringBuilder();
         int i = 0;
 
         while (i < input.length()) {
-            char c = input.charAt(i);
+            final char c = input.charAt(i);
 
             if (c == '&' && i + 1 < input.length()) {
-                char next = input.charAt(i + 1);
+                final char next = input.charAt(i + 1);
 
                 if (next == '#') {
                     if (i + 7 < input.length() + 1) {
-                        String hex6 = safeSubstring(input, i + 2, i + 8);
+                        final String hex6 = safeSubstring(input, i + 2, i + 8);
                         if (hex6 != null && hex6.matches("[0-9A-Fa-f]{6}")) {
                             out.append(net.md_5.bungee.api.ChatColor.of('#' + hex6));
                             i += 8;
@@ -123,7 +123,7 @@ public final class ColorTranslator {
                     }
 
                     if (i + 4 < input.length() + 1) {
-                        String hex3 = safeSubstring(input, i + 2, i + 5);
+                        final String hex3 = safeSubstring(input, i + 2, i + 5);
                         if (hex3 != null && hex3.matches("[0-9A-Fa-f]{3}")) {
                             out.append(net.md_5.bungee.api.ChatColor.of('#' + expandHex(hex3)));
                             i += 5;
@@ -155,7 +155,7 @@ public final class ColorTranslator {
     public static int lengthWithoutColorCodes(String input) {
         if (input == null) return 0;
 
-        String stripped = input
+        final String stripped = input
                 .replaceAll("[&§]x([&§][0-9A-Fa-f]){6}", "")
                 .replaceAll("[&§]#[0-9A-Fa-f]{6}", "")
                 .replaceAll("[&§]#[0-9A-Fa-f]{3}", "")

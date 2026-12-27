@@ -22,22 +22,22 @@ public final class InventoryProtectionHandler extends ProtectionHandler implemen
     /* Handles the inventory instance of entity open event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInventoryInstanceOfEntityOpen(InventoryOpenEvent event) {
-        InventoryHolder holder = event.getInventory().getHolder();
+        final InventoryHolder holder = event.getInventory().getHolder();
         if (!(holder instanceof Entity entity)) {
             return;
         }
 
-        Runnable cancel = () -> event.setCancelled(true);
+        final Runnable cancel = () -> event.setCancelled(true);
 
         if (entity instanceof Villager villager) {
-            Location location = villager.getLocation();
+            final Location location = villager.getLocation();
             checkPlayerFlag((Player) event.getPlayer(), location.getChunk(), location,
                     PlayerFlag.TRADE_VILLAGERS, cancel);
         } else if (entity instanceof ChestBoat
                 || entity instanceof ChestedHorse
                 || entity instanceof StorageMinecart
                 || entity instanceof HopperMinecart) {
-            Location location = entity.getLocation();
+            final Location location = entity.getLocation();
             checkPlayerFlag((Player) event.getPlayer(), location.getChunk(), location,
                     PlayerFlag.CONTAINERS, cancel);
         }
@@ -46,9 +46,9 @@ public final class InventoryProtectionHandler extends ProtectionHandler implemen
     /* Handles the player take lectern book event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerTakeLecternBook(PlayerTakeLecternBookEvent event) {
-        Lectern lectern = event.getLectern();
-        Location location = lectern.getLocation();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Lectern lectern = event.getLectern();
+        final Location location = lectern.getLocation();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), location.getChunk(), location,
                 PlayerFlag.CONTAINERS, cancel);

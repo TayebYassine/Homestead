@@ -179,10 +179,10 @@ public final class FlagsSubCmd extends SubCommandBuilder {
 
     /* Toggles the flag. */
     private boolean toggleFlag(long currentFlags, long flag, String[] args) {
-        boolean currentState = FlagCalculator.isFlagSet(currentFlags, flag);
+        final boolean currentState = FlagCalculator.isFlagSet(currentFlags, flag);
 
         if (args.length > 2) {
-            String input = args[2].toLowerCase();
+            final String input = args[2].toLowerCase();
 
             if (ALLOW_INPUTS.contains(input)) {
                 return true;

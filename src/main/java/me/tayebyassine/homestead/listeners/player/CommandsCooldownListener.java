@@ -26,19 +26,19 @@ public final class CommandsCooldownListener implements Listener {
     /* Handles the player command event. */
     @EventHandler
     public void onPlayerCommand(PlayerCommandPreprocessEvent event) {
-        String command = event.getMessage().substring(1).split(" ")[0].toLowerCase();
+        final String command = event.getMessage().substring(1).split(" ")[0].toLowerCase();
 
-        PluginCommand pluginCommand = Homestead.getInstance().getServer().getPluginCommand(command);
+        final PluginCommand pluginCommand = Homestead.getInstance().getServer().getPluginCommand(command);
 
         if (pluginCommand != null && pluginCommand.getPlugin().equals(Homestead.getInstance())) {
-            Player player = event.getPlayer();
+            final Player player = event.getPlayer();
 
             if (COOLDOWN.contains(player.getUniqueId())) {
                 event.setCancelled(true);
 
                 Messages.send(player, "common.cooldown_command");
             } else {
-                int cooldownPlayer = Limits.getPlayerLimit(player, Limits.LimitType.COMMANDS_COOLDOWN);
+                final int cooldownPlayer = Limits.getPlayerLimit(player, Limits.LimitType.COMMANDS_COOLDOWN);
 
                 if (cooldownPlayer > 0) {
                     COOLDOWN.add(player.getUniqueId());

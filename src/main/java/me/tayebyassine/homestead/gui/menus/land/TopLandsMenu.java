@@ -41,7 +41,7 @@ public final class TopLandsMenu {
         this.lands = new ArrayList<>(LandManager.sortLands(sortMode.sorting));
         this.lands = ListUtility.removeDuplications(lands);
 
-        PaginationMenu.Builder builder = PaginationMenu.builder(MENU_KEY, 9 * 5)
+        final PaginationMenu.Builder builder = PaginationMenu.builder(MENU_KEY, 9 * 5)
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player))
@@ -52,7 +52,7 @@ public final class TopLandsMenu {
                 .actionButton(2, MenuButtons.getButton(MENU_KEY, 6, new Placeholder()
                         .add("{is-public-lands}", Formatter.getToggle(this.isPublicLandsOnly))), handleTogglePublic(player, sortMode));
 
-        Land selected = SelectedLandSession.get(player);
+        final Land selected = SelectedLandSession.get(player);
 
         if (selected != null) {
             builder.actionButton(1, MenuButtons.getButton(MENU_KEY, 7, new Placeholder()
@@ -69,7 +69,7 @@ public final class TopLandsMenu {
     private void handleLandClick(Player player, PaginationMenu.ClickContext context, SortMode sortMode) {
         if (context.index() >= lands.size()) return;
 
-        Land land = lands.get(context.index());
+        final Land land = lands.get(context.index());
 
         if (LandManager.findLand(land.getUniqueId()) == null) {
             player.closeInventory();
@@ -104,14 +104,14 @@ public final class TopLandsMenu {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
 
         for (int i = 0; i < lands.size(); i++) {
-            Land land = lands.get(i);
+            final Land land = lands.get(i);
 
             if (this.isPublicLandsOnly && !land.isPublic()) continue;
 
-            Placeholder placeholder = new Placeholder()
+            final Placeholder placeholder = new Placeholder()
                     .add("{rank}", String.valueOf(i + 1))
                     .add("{land}", land.getName())
                     .add("{land-displayname}", land.getDisplayName())
@@ -147,13 +147,13 @@ public final class TopLandsMenu {
 
         /* Returns the next option. */
         public SortMode next() {
-            SortMode[] values = values();
+            final SortMode[] values = values();
             return values[(this.ordinal() + 1) % values.length];
         }
 
         /* Returns the previous option. */
         public SortMode previous() {
-            SortMode[] values = values();
+            final SortMode[] values = values();
             return values[(this.ordinal() - 1 + values.length) % values.length];
         }
     }

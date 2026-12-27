@@ -32,7 +32,7 @@ public final class ProtectionModeSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Boolean target = parse(args[0]);
+        final Boolean target = parse(args[0]);
 
         if (target == null) {
             Messages.send(sender, "commands.op_protectionmode.0", getUsages());

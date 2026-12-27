@@ -145,7 +145,7 @@ public final class SubsetArea {
      * @return Parent land's name safely.
      */
     public @NotNull String getLandName() {
-        Land land = getLand();
+        final Land land = getLand();
 
         return land == null ? "?" : land.getName();
     }
@@ -315,9 +315,9 @@ public final class SubsetArea {
      * @return Total block volume.
      */
     public int getVolume() {
-        int width = getMaxX() - getMinX() + 1;
-        int height = getMaxY() - getMinY() + 1;
-        int depth = getMaxZ() - getMinZ() + 1;
+        final int width = getMaxX() - getMinX() + 1;
+        final int height = getMaxY() - getMinY() + 1;
+        final int depth = getMaxZ() - getMinZ() + 1;
         return width * height * depth;
     }
 
@@ -367,12 +367,12 @@ public final class SubsetArea {
      */
     public boolean isLocationInside(org.bukkit.Location location) {
         if (location == null || location.getWorld() == null) return false;
-        World subsetAreaWorld = getWorld();
+        final World subsetAreaWorld = getWorld();
         if (subsetAreaWorld == null || !location.getWorld().equals(subsetAreaWorld)) return false;
 
-        int x = location.getBlockX();
-        int y = location.getBlockY();
-        int z = location.getBlockZ();
+        final int x = location.getBlockX();
+        final int y = location.getBlockY();
+        final int z = location.getBlockZ();
 
         return x >= getMinX() && x <= getMaxX()
                 && y >= getMinY() && y <= getMaxY()
@@ -431,7 +431,7 @@ public final class SubsetArea {
      * @param rent New rent.
      */
     public void setRent(@Nullable SeRent rent) {
-        UUID previous = getRent().getRenterId();
+        final UUID previous = getRent().getRenterId();
 
         this.rent = rent != null ? rent : new SeRent();
         update();
@@ -459,8 +459,8 @@ public final class SubsetArea {
      * @return {@code true} if there was a renter.
      */
     public boolean endRent() {
-        UUID renter;
-        double deposit;
+        final UUID renter;
+        final double deposit;
 
         synchronized (this) {
             renter = getRent().clearRenter();

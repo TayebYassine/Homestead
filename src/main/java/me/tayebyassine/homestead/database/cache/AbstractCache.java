@@ -32,7 +32,7 @@ public abstract class AbstractCache<V> extends ConcurrentHashMap<Long, V> implem
     /* Returns the latency. */
     @Override
     public long getLatency() {
-        long before = System.currentTimeMillis();
+        final long before = System.currentTimeMillis();
         this.getAll();
         return System.currentTimeMillis() - before;
     }

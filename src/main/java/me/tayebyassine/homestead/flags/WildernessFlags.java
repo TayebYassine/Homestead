@@ -46,7 +46,7 @@ public final class WildernessFlags {
 
         if (!isEnabled()) return true;
 
-        long flags = getPlayerFlags(worldName);
+        final long flags = getPlayerFlags(worldName);
 
         if (flags == -1) return true;
 
@@ -71,7 +71,7 @@ public final class WildernessFlags {
 
         if (!isEnabled()) return true;
 
-        long flags = getWorldFlags(worldName);
+        final long flags = getWorldFlags(worldName);
 
         if (flags == -1) return true;
 

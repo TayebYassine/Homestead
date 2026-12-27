@@ -36,13 +36,13 @@ public final class LevelRewards {
 
     /* Returns the upkeep reduction for the level. */
     public static int getUpkeepReductionByLevel(Land land) {
-        int reduction = getHighestLevelReward(land, "upkeep-reduction");
+        final int reduction = getHighestLevelReward(land, "upkeep-reduction");
         return Math.min(reduction, 100);
     }
 
     /* Returns the rewards for the level. */
     public static Map<String, Integer> getRewardsAtLevel(int targetLevel) {
-        Map<String, Integer> result = new HashMap<>();
+        final Map<String, Integer> result = new HashMap<>();
         result.put("chunks", 0);
         result.put("members", 0);
         result.put("subset_areas", 0);
@@ -52,15 +52,15 @@ public final class LevelRewards {
             return result;
         }
 
-        ConfigurationSection rewards = Resources.<LevelsFile>get(ResourceType.Levels).getConfig()
+        final ConfigurationSection rewards = Resources.<LevelsFile>get(ResourceType.Levels).getConfig()
                 .getConfigurationSection("levels.rewards");
 
         if (rewards == null) {
             return result;
         }
 
-        String levelKey = String.valueOf(targetLevel);
-        ConfigurationSection levelReward = rewards.getConfigurationSection(levelKey);
+        final String levelKey = String.valueOf(targetLevel);
+        final ConfigurationSection levelReward = rewards.getConfigurationSection(levelKey);
 
         if (levelReward != null) {
             result.put("chunks", levelReward.getInt("chunks", 0));
@@ -78,13 +78,13 @@ public final class LevelRewards {
             return 0;
         }
 
-        Level level = LevelManager.getLevelByLand(land.getUniqueId());
+        final Level level = LevelManager.getLevelByLand(land.getUniqueId());
         if (level == null) {
             return 0;
         }
 
-        int currentLevel = level.getLevel();
-        ConfigurationSection rewards = Resources.<LevelsFile>get(ResourceType.Levels).getConfig()
+        final int currentLevel = level.getLevel();
+        final ConfigurationSection rewards = Resources.<LevelsFile>get(ResourceType.Levels).getConfig()
                 .getConfigurationSection("levels.rewards");
 
         if (rewards == null) {
@@ -94,18 +94,18 @@ public final class LevelRewards {
         int maxReward = 0;
 
         for (String levelKey : rewards.getKeys(false)) {
-            int requiredLevel = parseInt(levelKey);
+            final int requiredLevel = parseInt(levelKey);
 
             if (currentLevel < requiredLevel) {
                 continue;
             }
 
-            ConfigurationSection reward = rewards.getConfigurationSection(levelKey);
+            final ConfigurationSection reward = rewards.getConfigurationSection(levelKey);
             if (reward == null) {
                 continue;
             }
 
-            int rewardValue = reward.getInt(rewardKey, 0);
+            final int rewardValue = reward.getInt(rewardKey, 0);
             maxReward = Math.max(maxReward, rewardValue);
         }
 
@@ -118,20 +118,20 @@ public final class LevelRewards {
             return false;
         }
 
-        ConfigurationSection killRewards = Resources.<LevelsFile>get(ResourceType.Levels).getConfig()
+        final ConfigurationSection killRewards = Resources.<LevelsFile>get(ResourceType.Levels).getConfig()
                 .getConfigurationSection("levels.on-kill-entity");
 
         if (killRewards == null) {
             return false;
         }
 
-        String entityName = entityType.name();
+        final String entityName = entityType.name();
 
         if (!killRewards.contains(entityName)) {
             return false;
         }
 
-        List<?> values = killRewards.getList(entityName);
+        final List<?> values = killRewards.getList(entityName);
         return values != null && values.size() == 2;
     }
 
@@ -141,23 +141,23 @@ public final class LevelRewards {
             return null;
         }
 
-        ConfigurationSection killRewards = Resources.<LevelsFile>get(ResourceType.Levels).getConfig()
+        final ConfigurationSection killRewards = Resources.<LevelsFile>get(ResourceType.Levels).getConfig()
                 .getConfigurationSection("levels.on-kill-entity");
 
         if (killRewards == null) {
             return null;
         }
 
-        String entityName = entityType.name();
-        List<?> values = killRewards.getList(entityName);
+        final String entityName = entityType.name();
+        final List<?> values = killRewards.getList(entityName);
 
         if (values == null || values.size() != 2) {
             return null;
         }
 
         try {
-            int min = ((Number) values.get(0)).intValue();
-            int max = ((Number) values.get(1)).intValue();
+            final int min = ((Number) values.get(0)).intValue();
+            final int max = ((Number) values.get(1)).intValue();
             return new int[]{min, max};
         } catch (Exception e) {
             return null;

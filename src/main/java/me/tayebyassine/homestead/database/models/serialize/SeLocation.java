@@ -69,7 +69,7 @@ public final class SeLocation {
      * @throws IllegalArgumentException If the format is invalid.
      */
     public static SeLocation deserialize(@NotNull String serialized) {
-        SeLocation location = parse(serialized);
+        final SeLocation location = parse(serialized);
 
         return location.getWorld() == null ? null : location;
     }
@@ -82,17 +82,17 @@ public final class SeLocation {
      * @throws IllegalArgumentException If the format is invalid.
      */
     public static SeLocation parse(@NotNull String serialized) {
-        String[] split = serialized.split(",");
+        final String[] split = serialized.split(",");
 
         try {
-            UUID worldId = UUID.fromString(split[0]);
+            final UUID worldId = UUID.fromString(split[0]);
 
-            double x = Double.parseDouble(split[1]);
-            double y = Double.parseDouble(split[2]);
-            double z = Double.parseDouble(split[3]);
+            final double x = Double.parseDouble(split[1]);
+            final double y = Double.parseDouble(split[2]);
+            final double z = Double.parseDouble(split[3]);
 
-            float yaw = Float.parseFloat(split[4]);
-            float pitch = Float.parseFloat(split[5]);
+            final float yaw = Float.parseFloat(split[4]);
+            final float pitch = Float.parseFloat(split[5]);
 
             return new SeLocation(worldId, x, y, z, yaw, pitch);
         } catch (Exception e) {
@@ -248,7 +248,7 @@ public final class SeLocation {
      * @return Bukkit location.
      */
     public Location toBukkit() {
-        World world = getWorld();
+        final World world = getWorld();
 
         if (world == null) {
             return null;

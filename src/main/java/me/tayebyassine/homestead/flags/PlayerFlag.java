@@ -227,7 +227,7 @@ public enum PlayerFlag {
      * @return Sorted list of all player flag config names.
      */
     public static List<String> getFlags() {
-        List<String> flags = new ArrayList<>(BY_NAME.keySet());
+        final List<String> flags = new ArrayList<>(BY_NAME.keySet());
         Collections.sort(flags);
         return flags;
     }
@@ -248,7 +248,7 @@ public enum PlayerFlag {
      * @return Bitmask value of the flag.
      */
     public static long parse(@NotNull String name) {
-        PlayerFlag flag = BY_NAME.get(name.toLowerCase());
+        final PlayerFlag flag = BY_NAME.get(name.toLowerCase());
         return flag != null ? flag.bitmask : 0;
     }
 
@@ -273,7 +273,7 @@ public enum PlayerFlag {
      * @return List of flag names that are set (enabled) in the given bitmask.
      */
     public static List<String> getSet(long flags) {
-        List<String> enabled = new ArrayList<>();
+        final List<String> enabled = new ArrayList<>();
         for (PlayerFlag f : values()) {
             if (FlagCalculator.isFlagSet(flags, f.bitmask)) {
                 enabled.add(f.name);
@@ -289,7 +289,7 @@ public enum PlayerFlag {
      * @return List of flag names that are not set (disabled) in the given bitmask.
      */
     public static List<String> getUnset(long flags) {
-        List<String> disabled = new ArrayList<>();
+        final List<String> disabled = new ArrayList<>();
         for (PlayerFlag f : values()) {
             if (!FlagCalculator.isFlagSet(flags, f.bitmask)) {
                 disabled.add(f.name);

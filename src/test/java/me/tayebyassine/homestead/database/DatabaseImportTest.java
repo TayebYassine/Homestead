@@ -72,7 +72,7 @@ class DatabaseImportTest {
         Homestead.LAND_CACHE.putOrUpdate(new Land(landId, "land" + landId, OWNER, 1L));
         Homestead.GROUP_CACHE.putOrUpdate(new Group(landId + 6, landId, "group", 0, 0, 0, 1));
         Homestead.MEMBER_CACHE.putOrUpdate(new Member(landId + 1, MEMBER, Member.LinkageType.LAND, landId, landId + 6, 0, 1));
-        Chunk chunk = new Chunk(landId + 2, landId, WORLD, (int) landId, 0, 1, false);
+        final Chunk chunk = new Chunk(landId + 2, landId, WORLD, (int) landId, 0, 1, false);
         Homestead.CHUNK_CACHE.putOrUpdate(chunk);
         Homestead.LAND_INDEXED_CHUNK_CACHE.add(chunk);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(chunk);
@@ -94,10 +94,10 @@ class DatabaseImportTest {
     @BeforeEach
     void stored() throws Exception {
         Fixture.reset();
-        OfflinePlayer unknown = Mockito.mock(OfflinePlayer.class);
+        final OfflinePlayer unknown = Mockito.mock(OfflinePlayer.class);
         Mockito.when(Bukkit.getServer().getOfflinePlayer(Mockito.any(UUID.class))).thenReturn(unknown);
         Fixture.imported(false);
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         fill(1000);
         fill(2000);
         database.exportFromCache();
@@ -115,7 +115,7 @@ class DatabaseImportTest {
             sql("UPDATE lands SET rent = '" + text + "' WHERE id = 1000", "DELETE FROM subset_areas",
                     "INSERT INTO subset_areas (id, landId, name, worldId, point1, point2, playerFlags, rent, createdAt) VALUES (7, 1000, 'a', '"
                             + WORLD + "', '" + new SeBlock(WORLD, 1, 2, 3).serialize() + "', '" + new SeBlock(WORLD, 1, 2, 3).serialize() + "', 0, '" + text + "', 1)");
-            Database database = Database.open(this::database, null);
+            final Database database = Database.open(this::database, null);
             // Something else of the rows changes.
             Homestead.LAND_CACHE.get(1000L).setBank(Homestead.LAND_CACHE.get(1000L).getBank() + 1);
             Homestead.SUBSET_AREA_CACHE.get(7L).setPlayerFlags(9);
@@ -127,8 +127,8 @@ class DatabaseImportTest {
             assertEquals(text, text("SELECT rent FROM lands WHERE id = 1000"));
 
             // Once it is changed, the old text is gone for good.
-            String before = Homestead.LAND_CACHE.get(1000L).getRent().serialize();
-            SeRent rent = new SeRent((UUID) null, 1, 2, 3, 4, 77);
+            final String before = Homestead.LAND_CACHE.get(1000L).getRent().serialize();
+            final SeRent rent = new SeRent((UUID) null, 1, 2, 3, 4, 77);
             Homestead.LAND_CACHE.get(1000L).setRent(rent);
             Homestead.SUBSET_AREA_CACHE.get(7L).setRent(rent);
             database.exportFromCache();
@@ -148,11 +148,11 @@ class DatabaseImportTest {
     @Test
     void theTextsOfRentsEndWithTheCaches() throws Exception {
         Fixture.world(WORLD);
-        String block = new SeBlock(WORLD, 1, 2, 3).serialize();
+        final String block = new SeBlock(WORLD, 1, 2, 3).serialize();
         sql("UPDATE lands SET rent = 'no rent' WHERE id = 1000", "DELETE FROM subset_areas",
                 "INSERT INTO subset_areas (id, landId, name, worldId, point1, point2, playerFlags, rent, createdAt) VALUES (1000, 1000, 'a', '"
                         + WORLD + "', '" + block + "', '" + block + "', 0, 'another text', 1)");
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         // A land and a subset-area with the same id.
         Homestead.LAND_CACHE.get(1000L).setBank(4);
         Homestead.SUBSET_AREA_CACHE.get(1000L).setPlayerFlags(9);
@@ -174,7 +174,7 @@ class DatabaseImportTest {
         for (String none : new String[]{"NULL", "''", "' '"}) {
             Database.clearCaches();
             sql("UPDATE lands SET rent = " + none);
-            Database database = Database.open(this::database, null);
+            final Database database = Database.open(this::database, null);
             assertEquals(new SeRent().serialize(), Homestead.LAND_CACHE.get(1000L).getRent().serialize());
             Homestead.LAND_CACHE.get(1000L).setBank(Homestead.LAND_CACHE.get(1000L).getBank() + 1);
             database.exportFromCache();
@@ -185,10 +185,10 @@ class DatabaseImportTest {
 
     @Test
     void anErrorClosesTheNewConnection() throws Exception {
-        Database broken = Mockito.mock(Database.class);
+        final Database broken = Mockito.mock(Database.class);
         Mockito.doThrow(new NoClassDefFoundError("test")).when(broken).importToCache();
-        com.j256.ormlite.support.ConnectionSource source = Mockito.mock(com.j256.ormlite.support.ConnectionSource.class);
-        java.lang.reflect.Field field = Database.class.getDeclaredField("connectionSource");
+        final com.j256.ormlite.support.ConnectionSource source = Mockito.mock(com.j256.ormlite.support.ConnectionSource.class);
+        final java.lang.reflect.Field field = Database.class.getDeclaredField("connectionSource");
         field.setAccessible(true);
         field.set(broken, source);
         assertThrows(NoClassDefFoundError.class, () -> Database.open(() -> broken, null));
@@ -233,7 +233,7 @@ class DatabaseImportTest {
 
     @Test
     void exportWithoutImportIsRefused() throws Exception {
-        Database database = database();
+        final Database database = database();
         assertThrows(IllegalStateException.class, database::exportFromCache);
         assertRows(2);
     }
@@ -245,7 +245,7 @@ class DatabaseImportTest {
         }, null));
         assertFalse(Database.isImported());
 
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         assertEquals(2, Homestead.LAND_CACHE.size());
         database.exportFromCache();
         assertRows(2);
@@ -254,7 +254,7 @@ class DatabaseImportTest {
     @Test
     void halfImportLeavesNothingAndExportsNothing() throws Exception {
         sql("UPDATE land_chunks SET worldId = 'broken' WHERE id = 1002");
-        Database database = database();
+        final Database database = database();
         assertThrows(Exception.class, database::importToCache);
         assertFalse(Database.isImported());
         assertTrue(Homestead.LAND_CACHE.isEmpty());
@@ -265,7 +265,7 @@ class DatabaseImportTest {
 
     @Test
     void failedImportAfterASuccessfulOneExportsNothing() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         sql("UPDATE land_chunks SET worldId = 'broken' WHERE id = 1002");
         assertThrows(Exception.class, database::importToCache);
         assertTrue(Homestead.LAND_CACHE.isEmpty());
@@ -275,7 +275,7 @@ class DatabaseImportTest {
 
     @Test
     void exportAfterDisableIsRefused() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         Database.clearCaches();
         assertThrows(IllegalStateException.class, database::exportFromCache);
         assertRows(2);
@@ -283,7 +283,7 @@ class DatabaseImportTest {
 
     @Test
     void rowsThisRunNeverLoadedAreKept() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         sql("INSERT INTO lands (id, name, displayName, description, ownerId, location, playerFlags, worldFlags, taxes, bank, mapColor, mapIcon, rent, weather, time, welcomeSign, upkeepAt, createdAt, type) SELECT 9, name, displayName, description, ownerId, location, playerFlags, worldFlags, taxes, bank, mapColor, mapIcon, rent, weather, time, welcomeSign, upkeepAt, createdAt, type FROM lands WHERE id = 1000",
                 "INSERT INTO war_lands VALUES (9, 9)");
         database.exportFromCache();
@@ -293,8 +293,8 @@ class DatabaseImportTest {
 
     @Test
     void emptyCachesOfAnInstanceThatLoadedNothingDeleteNothing() throws Exception {
-        Database first = Database.open(this::database, null);
-        Database second = database();
+        final Database first = Database.open(this::database, null);
+        final Database second = database();
         Homestead.LAND_CACHE.clear();
         second.exportFromCache();
         assertEquals(2, count("lands"));
@@ -303,7 +303,7 @@ class DatabaseImportTest {
 
     @Test
     void removedRowsAreDeleted() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         Homestead.LAND_CACHE.remove(1000L);
         Homestead.CHUNK_CACHE.remove(1002L);
         Homestead.WAR_CACHE.remove(1004L);
@@ -317,7 +317,7 @@ class DatabaseImportTest {
 
     @Test
     void rowsCreatedInThisRunAreDeletedWhenRemoved() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         fill(3000);
         database.exportFromCache();
         assertRows(3);
@@ -330,7 +330,7 @@ class DatabaseImportTest {
     void failureWhileTheCachesAreFilledLeavesNothing() throws Exception {
         Homestead.LEVEL_CACHE = Mockito.spy(Homestead.LEVEL_CACHE);
         Mockito.doThrow(new IllegalStateException("test")).when(Homestead.LEVEL_CACHE).putAll(Mockito.anyList());
-        Database database = database();
+        final Database database = database();
         assertThrows(IllegalStateException.class, database::importToCache);
         assertTrue(Homestead.LAND_CACHE.isEmpty());
         assertTrue(Homestead.MEMBER_CACHE.isEmpty());
@@ -340,10 +340,10 @@ class DatabaseImportTest {
 
     @Test
     void reconnectClosesTheOldConnection() throws Exception {
-        Database first = Database.open(this::database, null);
-        java.lang.reflect.Field field = Database.class.getDeclaredField("connectionSource");
+        final Database first = Database.open(this::database, null);
+        final java.lang.reflect.Field field = Database.class.getDeclaredField("connectionSource");
         field.setAccessible(true);
-        com.j256.ormlite.support.ConnectionSource source = Mockito.spy((com.j256.ormlite.support.ConnectionSource) field.get(first));
+        final com.j256.ormlite.support.ConnectionSource source = Mockito.spy((com.j256.ormlite.support.ConnectionSource) field.get(first));
         field.set(first, source);
         Database.open(this::database, first);
         Mockito.verify(source).closeQuietly();
@@ -351,10 +351,10 @@ class DatabaseImportTest {
 
     @Test
     void reconnectKeepsChangesAndPendingDeletes() throws Exception {
-        Database first = Database.open(this::database, null);
+        final Database first = Database.open(this::database, null);
         Homestead.LAND_CACHE.remove(1000L);
         fill(3000);
-        Database second = Database.open(this::database, first);
+        final Database second = Database.open(this::database, first);
         assertEquals(2, Homestead.LAND_CACHE.size());
         second.exportFromCache();
         assertNull(text("SELECT name FROM lands WHERE id = 1000"));
@@ -363,7 +363,7 @@ class DatabaseImportTest {
 
     @Test
     void failedExportChangesNothing() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         Homestead.LAND_CACHE.remove(1000L);
         sql("CREATE TRIGGER fail BEFORE UPDATE ON levels BEGIN SELECT RAISE(ABORT, 'full'); END",
                 "CREATE TRIGGER fail2 BEFORE INSERT ON levels BEGIN SELECT RAISE(ABORT, 'full'); END");
@@ -377,7 +377,7 @@ class DatabaseImportTest {
 
     @Test
     void failedExportChangesNoWarLands() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         Homestead.WAR_CACHE.remove(1004L);
         Homestead.WAR_CACHE.get(2004L).setLandIds(List.of(2000L));
         Homestead.LEVEL_CACHE.putOrUpdate(new Level(7L, 1000L, 0, 0, 0, 1));
@@ -391,7 +391,7 @@ class DatabaseImportTest {
 
     @Test
     void warWithTheSameLandTwiceIsStored() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         Homestead.WAR_CACHE.get(1004L).setLandIds(List.of(1000L, 1000L));
         database.exportFromCache();
         assertEquals(3, count("war_lands"));
@@ -399,7 +399,7 @@ class DatabaseImportTest {
 
     @Test
     void everySnapshotIsTakenBeforeTheFirstRowIsWritten() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         Homestead.LAND_CACHE.get(1000L).setName("changed");
         Homestead.LEVEL_CACHE = Mockito.spy(Homestead.LEVEL_CACHE);
         Mockito.doAnswer(call -> {
@@ -430,7 +430,7 @@ class DatabaseImportTest {
 
     @Test
     void rowsThatDidNotChangeAreNotWritten() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         refuseWrites(TABLES);
         database.exportFromCache();
         allowWrites(TABLES);
@@ -445,7 +445,7 @@ class DatabaseImportTest {
 
     @Test
     void everyKindOfChangeIsWritten() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         for (int round = 1; round <= 2; round++) {
             Homestead.LAND_CACHE.get(1000L).setDescription(round == 1 ? "" : null);
             Homestead.GROUP_CACHE.get(1006L).setPlayerFlags(round);
@@ -465,7 +465,7 @@ class DatabaseImportTest {
 
     @Test
     void newLandsOfAWarAreWritten() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         Homestead.WAR_CACHE.get(1004L).addLandId(5L);
         database.exportFromCache();
         assertEquals(5, count("war_lands"));
@@ -473,7 +473,7 @@ class DatabaseImportTest {
 
     @Test
     void changesOfAFailedExportAreWrittenLater() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         Homestead.LAND_CACHE.get(1000L).setName("changed");
         Homestead.LEVEL_CACHE.get(1005L).setXp(3);
         refuseWrites("levels");
@@ -486,7 +486,7 @@ class DatabaseImportTest {
 
     @Test
     void afterAnErrorTheNextExportWritesEverything() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         try (MockedStatic<com.j256.ormlite.misc.TransactionManager> transactions = Mockito.mockStatic(com.j256.ormlite.misc.TransactionManager.class)) {
             transactions.when(() -> com.j256.ormlite.misc.TransactionManager.callInTransaction(Mockito.any(com.j256.ormlite.support.ConnectionSource.class), Mockito.any()))
                     .thenThrow(new StackOverflowError());
@@ -509,7 +509,7 @@ class DatabaseImportTest {
 
     @Test
     void afterAFailedExportTheNextOneWritesEverything() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         Homestead.LEVEL_CACHE.get(1005L).setXp(3);
         refuseWrites("levels");
         assertThrows(Exception.class, database::exportFromCache);
@@ -521,7 +521,7 @@ class DatabaseImportTest {
 
     @Test
     void aChangedRowThatIsGoneIsCreatedAgain() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         Homestead.LAND_CACHE.get(1000L).setName("changed");
         sql("DELETE FROM lands");
         database.exportFromCache();
@@ -530,10 +530,10 @@ class DatabaseImportTest {
 
     @Test
     void anotherConnectionWritesEverything() throws Exception {
-        Database first = Database.open(this::database, null);
+        final Database first = Database.open(this::database, null);
         first.exportFromCache();
         sql("DELETE FROM lands", "DELETE FROM war_lands");
-        Database second = Database.open(this::database, first);
+        final Database second = Database.open(this::database, first);
         second.exportFromCache();
         assertRows(2);
     }
@@ -544,7 +544,7 @@ class DatabaseImportTest {
             Homestead.AUDIT_LOG_CACHE.putOrUpdate(new AuditLog(id, 1000L, "author", "message", 1, false));
         }
         Fixture.imported(true);
-        Database database = database();
+        final Database database = database();
         database.exportFromCache();
         Homestead.AUDIT_LOG_CACHE.clear();
         database.exportFromCache();
@@ -552,8 +552,8 @@ class DatabaseImportTest {
     }
 
     private static List<String> errors(Executable task) throws Throwable {
-        List<String> lines = new java.util.ArrayList<>();
-        java.util.logging.Handler handler = new java.util.logging.Handler() {
+        final List<String> lines = new java.util.ArrayList<>();
+        final java.util.logging.Handler handler = new java.util.logging.Handler() {
             @Override
             public void publish(java.util.logging.LogRecord entry) {
                 if (entry.getLevel() == java.util.logging.Level.SEVERE) lines.add(entry.getMessage());
@@ -567,7 +567,7 @@ class DatabaseImportTest {
             public void close() {
             }
         };
-        java.util.logging.Logger logger = java.util.logging.Logger.getLogger("Homestead");
+        final java.util.logging.Logger logger = java.util.logging.Logger.getLogger("Homestead");
         logger.addHandler(handler);
         try {
             task.execute();
@@ -586,7 +586,7 @@ class DatabaseImportTest {
 
     @Test
     void oneRefusedRowIsLeftOutAndLoggedOnce() throws Throwable {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         refuseText("lands", "name");
         refuseText("wars", "name");
         Homestead.LAND_CACHE.get(1000L).setName("refused");
@@ -597,8 +597,8 @@ class DatabaseImportTest {
         Homestead.AUDIT_LOG_CACHE.remove(1003L);
         fill(3000);
 
-        int[] count = new int[1];
-        List<String> lines = errors(() -> count[0] = database.exportFromCache());
+        final int[] count = new int[1];
+        final List<String> lines = errors(() -> count[0] = database.exportFromCache());
         assertEquals(2, count[0]);
         assertEquals(2, lines.size(), lines.toString());
         assertTrue(lines.stream().anyMatch(line -> line.contains("lands 1000: ") && line.endsWith("(refused)")), lines.toString());
@@ -627,7 +627,7 @@ class DatabaseImportTest {
 
     @Test
     void theOnlyChangedRowMayBeRefused() throws Throwable {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         refuseText("lands", "name");
         Homestead.LAND_CACHE.get(1000L).setName("refused");
         assertEquals(1, errors(database::exportFromCache).size());
@@ -642,12 +642,12 @@ class DatabaseImportTest {
 
     @Test
     void nothingOfARefusedRowIsWritten() throws Throwable {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         sql("CREATE TRIGGER refuse BEFORE INSERT ON war_lands WHEN NEW.landId = 5 BEGIN SELECT RAISE(ABORT, 'refused'); END");
         Homestead.WAR_CACHE.get(1004L).setName("changed");
         Homestead.WAR_CACHE.get(1004L).setLandIds(List.of(5L));
         Homestead.WAR_CACHE.get(2004L).setName("fine");
-        List<String> lines = errors(database::exportFromCache);
+        final List<String> lines = errors(database::exportFromCache);
         assertEquals(1, lines.size(), lines.toString());
         assertNotEquals("changed", text("SELECT name FROM wars WHERE id = 1004"));
         assertEquals("fine", text("SELECT name FROM wars WHERE id = 2004"));
@@ -656,7 +656,7 @@ class DatabaseImportTest {
 
     @Test
     void aRefusedRowIsDeletedLater() throws Throwable {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         refuseText("lands", "name");
         Homestead.LAND_CACHE.get(1000L).setName("refused");
         errors(database::exportFromCache);
@@ -667,11 +667,11 @@ class DatabaseImportTest {
 
     @Test
     void aRefusedDeleteIsTriedAgain() throws Throwable {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         sql("CREATE TRIGGER keep BEFORE DELETE ON lands WHEN OLD.id = 1000 BEGIN SELECT RAISE(ABORT, 'kept'); END");
         Homestead.LAND_CACHE.remove(1000L);
         Homestead.LAND_CACHE.remove(2000L);
-        int[] count = new int[1];
+        final int[] count = new int[1];
         assertEquals(1, errors(() -> count[0] = database.exportFromCache()).size());
         assertEquals(1, count[0]);
         assertEquals("1000", text("SELECT id FROM lands"));
@@ -682,7 +682,7 @@ class DatabaseImportTest {
 
     @Test
     void textsThatAreTooLongAreCut() throws Exception {
-        String text = "\uD83D\uDE00".repeat(70000);
+        final String text = "\uD83D\uDE00".repeat(70000);
         Homestead.LAND_CACHE.putOrUpdate(new Land(5000, text, OWNER, 1L));
         Homestead.LAND_CACHE.get(5000L).setDisplayName(text);
         Homestead.LAND_CACHE.get(5000L).setDescription(text);
@@ -690,7 +690,7 @@ class DatabaseImportTest {
         Homestead.AUDIT_LOG_CACHE.putOrUpdate(new AuditLog(5000, 5000, text, "a" + text, 1, false));
         Homestead.BAN_CACHE.putOrUpdate(new Ban(5000, 5000, MEMBER, "a" + text, 1));
         Homestead.WAR_CACHE.putOrUpdate(new War(5000, text, text, text, List.of(), 0, 1, War.WagerType.MONEY, 0, 0, 0, 0));
-        SeBlock point = Mockito.mock(SeBlock.class);
+        final SeBlock point = Mockito.mock(SeBlock.class);
         Mockito.when(point.serialize()).thenReturn("point");
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(new SubsetArea(5000, 5000, text, WORLD, point, point, 0, null, 1));
         Fixture.imported(true);
@@ -714,7 +714,7 @@ class DatabaseImportTest {
         for (var cache : List.of(Homestead.LAND_CACHE, Homestead.LEVEL_CACHE)) cache.clear();
         Fixture.imported(true);
         fill(3000);
-        Database other = database();
+        final Database other = database();
         assertThrows(Exception.class, other::replaceContents);
         assertEquals(2, count("lands"));
         assertEquals(5, count("war_lands"));
@@ -739,7 +739,7 @@ class DatabaseImportTest {
         assertEquals("jdbc:sqlite:a.db", Database.withTimeouts(Driver.SQLITE, "jdbc:sqlite:a.db"));
 
         // The connection of the plugin has them, whatever the config says.
-        java.lang.reflect.Method url = Database.class.getDeclaredMethod("resolveJdbcUrl", Driver.class);
+        final java.lang.reflect.Method url = Database.class.getDeclaredMethod("resolveJdbcUrl", Driver.class);
         url.setAccessible(true);
         for (Driver driver : Driver.values()) {
             assertEquals(driver != Driver.SQLITE, url.invoke(null, driver).toString().contains("connectTimeout="), driver.toString());
@@ -748,13 +748,13 @@ class DatabaseImportTest {
 
     @Test
     void anErrorTakesBackWhatTheExportWrote() throws Exception {
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         Homestead.LAND_CACHE.get(1000L).setName("changed");
         fill(3000);
-        java.lang.reflect.Field field = Database.class.getDeclaredField("levelDao");
+        final java.lang.reflect.Field field = Database.class.getDeclaredField("levelDao");
         field.setAccessible(true);
-        Object before = field.get(database);
-        com.j256.ormlite.dao.Dao<?, ?> broken = Mockito.mock(com.j256.ormlite.dao.Dao.class, call -> {
+        final Object before = field.get(database);
+        final com.j256.ormlite.dao.Dao<?, ?> broken = Mockito.mock(com.j256.ormlite.dao.Dao.class, call -> {
             if (call.getMethod().getName().equals("createOrUpdate")) throw new StackOverflowError("test");
             return call.getMethod().invoke(before, call.getArguments());
         });
@@ -770,14 +770,14 @@ class DatabaseImportTest {
 
     @Test
     void anotherDatabaseLosesNothing() throws Exception {
-        Database first = Database.open(this::database, null);
+        final Database first = Database.open(this::database, null);
         Homestead.LAND_CACHE.remove(1000L);
         Homestead.AUDIT_LOG_CACHE.remove(2003L);
         // The same rows in a database that this server did not read.
-        Path other = folder.resolve("other.db");
+        final Path other = folder.resolve("other.db");
         first.closeConnection();
         java.nio.file.Files.copy(folder.resolve("test.db"), other);
-        Database second = Database.open(() -> new Database(Driver.SQLITE, "jdbc:sqlite:" + other, null, null, ""), first);
+        final Database second = Database.open(() -> new Database(Driver.SQLITE, "jdbc:sqlite:" + other, null, null, ""), first);
         second.exportFromCache();
         second.closeConnection();
         java.nio.file.Files.copy(other, folder.resolve("test.db"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -787,13 +787,13 @@ class DatabaseImportTest {
 
     @Test
     void anotherPrefixIsAnotherDatabase() throws Exception {
-        Database first = Database.open(this::database, null);
-        String url = "jdbc:sqlite:" + folder.resolve("test.db");
-        Database prefixed = new Database(Driver.SQLITE, url, null, null, "x_");
+        final Database first = Database.open(this::database, null);
+        final String url = "jdbc:sqlite:" + folder.resolve("test.db");
+        final Database prefixed = new Database(Driver.SQLITE, url, null, null, "x_");
         prefixed.exportFromCache();
         prefixed.closeConnection();
         Homestead.LAND_CACHE.remove(1000L);
-        Database second = Database.open(() -> new Database(Driver.SQLITE, url, null, null, "x_"), first);
+        final Database second = Database.open(() -> new Database(Driver.SQLITE, url, null, null, "x_"), first);
         second.exportFromCache();
         second.closeConnection();
         assertEquals(2, count("x_lands"), "rows that this server did not read there are kept");
@@ -803,7 +803,7 @@ class DatabaseImportTest {
     void subsetAreaThatCannotBeLoadedIsKept() throws Exception {
         sql("INSERT INTO subset_areas (id, landId, name, worldId, point1, point2, playerFlags, createdAt) VALUES (5, 1000, 'a', '"
                 + WORLD + "', '" + WORLD + ",1,1,1', '" + WORLD + ",2,2,2', 0, 1)");
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         assertTrue(Homestead.SUBSET_AREA_CACHE.isEmpty());
         database.exportFromCache();
         assertEquals(1, count("subset_areas"));
@@ -811,17 +811,17 @@ class DatabaseImportTest {
 
     @Test
     void locationOfAMissingWorldIsKept() throws Exception {
-        String raw = WORLD + ",1.0,64.0,1.0,0.0,0.0";
+        final String raw = WORLD + ",1.0,64.0,1.0,0.0,0.0";
         assertNull(SeLocation.deserialize(raw), "an addon still learns that the world is missing");
         assertNotNull(SeLocation.parse(raw));
         sql("UPDATE lands SET location = '" + raw + "', welcomeSign = '" + raw + "' WHERE id = 1000");
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         assertNull(Homestead.LAND_CACHE.get(1000L).getLocation());
         database.exportFromCache();
         assertEquals(raw, text("SELECT location FROM lands WHERE id = 1000"));
         assertEquals(raw, text("SELECT welcomeSign FROM lands WHERE id = 1000"));
 
-        World world = Fixture.world(WORLD);
+        final World world = Fixture.world(WORLD);
         Homestead.LAND_CACHE.get(1000L).setLocation(new Location(world, 5, 6, 7));
         database.exportFromCache();
         assertTrue(text("SELECT location FROM lands WHERE id = 1000").contains(",5.0,6.0,7.0"));
@@ -837,14 +837,14 @@ class DatabaseImportTest {
 
     @Test
     void aHomeOfAnUnloadedWorldThatIsGivenUpDoesNotComeBack() throws Exception {
-        String raw = WORLD + ",1.0,64.0,1.0,0.0,0.0";
+        final String raw = WORLD + ",1.0,64.0,1.0,0.0,0.0";
         sql("UPDATE lands SET location = '" + raw + "', welcomeSign = '" + raw + "' WHERE id = 1000");
-        Database database = Database.open(this::database, null);
+        final Database database = Database.open(this::database, null);
         assertNull(Homestead.LAND_CACHE.get(1000L).getWelcomeSign());
         Homestead.LAND_CACHE.get(1000L).setWelcomeSign(null);
         for (Chunk chunk : List.copyOf(Homestead.CHUNK_CACHE.getAll())) Homestead.CHUNK_CACHE.remove(chunk.getUniqueId());
         Homestead.LAND_INDEXED_CHUNK_CACHE.clear();
-        Chunk claim = new Chunk(9999, 1000, WORLD, 0, 0, 1, false);
+        final Chunk claim = new Chunk(9999, 1000, WORLD, 0, 0, 1, false);
         Homestead.CHUNK_CACHE.putOrUpdate(claim);
         Homestead.LAND_INDEXED_CHUNK_CACHE.add(claim);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(claim);
@@ -856,11 +856,11 @@ class DatabaseImportTest {
 
     @Test
     void exportsWaitForAnImportOfAnotherInstance() throws Exception {
-        CountDownLatch inside = new CountDownLatch(1);
-        CountDownLatch go = new CountDownLatch(1);
-        Database first = Database.open(this::database, null);
+        final CountDownLatch inside = new CountDownLatch(1);
+        final CountDownLatch go = new CountDownLatch(1);
+        final Database first = Database.open(this::database, null);
         Database.clearCaches();
-        Thread importer = new Thread(() -> {
+        final Thread importer = new Thread(() -> {
             try {
                 Database.open(() -> {
                     inside.countDown();
@@ -873,7 +873,7 @@ class DatabaseImportTest {
         });
         importer.start();
         assertTrue(inside.await(5, TimeUnit.SECONDS));
-        Thread exporter = new Thread(() -> {
+        final Thread exporter = new Thread(() -> {
             try {
                 first.exportFromCache();
             } catch (Exception ignored) {
@@ -902,7 +902,7 @@ class DatabaseImportTest {
 
     @Test
     void noLandIsCreatedBeforeTheImport() {
-        OfflinePlayer player = Mockito.mock(OfflinePlayer.class);
+        final OfflinePlayer player = Mockito.mock(OfflinePlayer.class);
         Mockito.when(player.getUniqueId()).thenReturn(OWNER);
         assertThrows(IllegalStateException.class,
                 () -> me.tayebyassine.homestead.managers.LandManager.createLand("name", player));

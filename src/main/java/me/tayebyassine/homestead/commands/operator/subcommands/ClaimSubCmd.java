@@ -35,7 +35,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -45,7 +45,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = LandManager.findLand(args[0]);
+        final Land land = LandManager.findLand(args[0]);
 
         if (land == null) {
             Messages.send(player, "commands.op_claim.1");
@@ -57,19 +57,19 @@ public final class ClaimSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        World world;
-        int centreChunkX;
-        int centreChunkZ;
+        final World world;
+        final int centreChunkX;
+        final int centreChunkZ;
         int radius = 1;
 
         if (args[1].equalsIgnoreCase("here")) {
-            Location loc = player.getLocation();
+            final Location loc = player.getLocation();
             world = loc.getWorld();
             centreChunkX = loc.getChunk().getX();
             centreChunkZ = loc.getChunk().getZ();
 
             if (args.length >= 3) {
-                Integer parsedRadius = parseRadius(player, args[2]);
+                final Integer parsedRadius = parseRadius(player, args[2]);
                 if (parsedRadius == null) {
                     return true;
                 }
@@ -92,7 +92,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
             }
 
             if (args.length >= 4) {
-                Integer parsedRadius = parseRadius(player, args[3]);
+                final Integer parsedRadius = parseRadius(player, args[3]);
                 if (parsedRadius == null) {
                     return true;
                 }
@@ -105,11 +105,11 @@ public final class ClaimSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        List<Chunk> toClaim = new ArrayList<>();
-        int minCX = centreChunkX - (radius - 1);
-        int maxCX = centreChunkX + (radius - 1);
-        int minCZ = centreChunkZ - (radius - 1);
-        int maxCZ = centreChunkZ + (radius - 1);
+        final List<Chunk> toClaim = new ArrayList<>();
+        final int minCX = centreChunkX - (radius - 1);
+        final int maxCX = centreChunkX + (radius - 1);
+        final int minCZ = centreChunkZ - (radius - 1);
+        final int maxCZ = centreChunkZ + (radius - 1);
 
         for (int cx = minCX; cx <= maxCX; cx++) {
             for (int cz = minCZ; cz <= maxCZ; cz++) {
@@ -117,7 +117,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
                     continue;
                 }
 
-                Chunk chunk = world.getChunkAt(cx, cz);
+                final Chunk chunk = world.getChunkAt(cx, cz);
 
                 if (!ChunkManager.isChunkClaimed(chunk)) {
                     toClaim.add(chunk);
@@ -156,12 +156,12 @@ public final class ClaimSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(LandManager.getLandNames());
@@ -181,7 +181,7 @@ public final class ClaimSubCmd extends SubCommandBuilder {
 
     /* Parses the radius. */
     private Integer parseRadius(Player player, String input) {
-        int radius;
+        final int radius;
 
         try {
             radius = Integer.parseInt(input);

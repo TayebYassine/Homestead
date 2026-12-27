@@ -32,12 +32,12 @@ public final class MemberControlFlagsMenu {
 
     /* Creates the member control flags menu. */
     public MemberControlFlagsMenu(Player player, Land land, Member member) {
-        List<ItemStack> items = new ArrayList<>();
-        Group group = member.getGroup();
-        long flags = group == null ? 0L : group.getControlFlags();
+        final List<ItemStack> items = new ArrayList<>();
+        final Group group = member.getGroup();
+        final long flags = group == null ? 0L : group.getControlFlags();
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(ControlFlag.getFlags())) {
-            boolean value = FlagCalculator.isFlagSet(flags, ControlFlag.parse(flagString));
+            final boolean value = FlagCalculator.isFlagSet(flags, ControlFlag.parse(flagString));
             items.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
         }
 
@@ -80,7 +80,7 @@ public final class MemberControlFlagsMenu {
             return;
         }
 
-        String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(ControlFlag.getFlags()).get(context.index());
+        final String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(ControlFlag.getFlags()).get(context.index());
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
             Messages.send(player, "commands.flags.9");
@@ -90,13 +90,13 @@ public final class MemberControlFlagsMenu {
 
         if (!context.event().isLeftClick()) return;
 
-        Group group = member.getGroup();
+        final Group group = member.getGroup();
 
         if (group == null) return;
 
-        long flags = group.getControlFlags();
-        long flag = ControlFlag.parse(flagString);
-        boolean isSet = FlagCalculator.isFlagSet(flags, flag);
+        final long flags = group.getControlFlags();
+        final long flag = ControlFlag.parse(flagString);
+        final boolean isSet = FlagCalculator.isFlagSet(flags, flag);
 
         Cooldown.startCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE);
 

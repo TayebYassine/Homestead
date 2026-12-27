@@ -31,13 +31,13 @@ public final class ChunkBorder {
      * @return Configured border type, or {@code null} if borders are disabled.
      */
     public static BorderType getBorderType() {
-        LandsFile config = Resources.get(ResourceType.Lands);
+        final LandsFile config = Resources.get(ResourceType.Lands);
 
         if (!config.isBordersEnabled()) {
             return null;
         }
 
-        String type = config.getString("borders.type");
+        final String type = config.getString("borders.type");
 
         return switch (type) {
             case "particles" -> BorderType.PARTICLES;
@@ -53,8 +53,8 @@ public final class ChunkBorder {
      * @return Configured border block, defaulting to gold blocks.
      */
     public static Material getBlockType() {
-        String blockType = Resources.<LandsFile>get(ResourceType.Lands).getBordersBlockType();
-        Material material = Material.getMaterial(blockType);
+        final String blockType = Resources.<LandsFile>get(ResourceType.Lands).getBordersBlockType();
+        final Material material = Material.getMaterial(blockType);
         return material != null ? material : Material.GOLD_BLOCK;
     }
 
@@ -90,14 +90,14 @@ public final class ChunkBorder {
     public static void show(Player player) {
         if (player == null) return;
 
-        Land land = ChunkManager.getLandOwnsTheChunk(player.getLocation().getChunk());
+        final Land land = ChunkManager.getLandOwnsTheChunk(player.getLocation().getChunk());
         SubsetArea subsetArea = null;
 
         if (land != null) {
             subsetArea = SubsetAreaManager.findSubsetAreaHasLocationInside(player.getLocation());
         }
 
-        BorderType borderType = getBorderType();
+        final BorderType borderType = getBorderType();
 
         switch (borderType) {
             case PARTICLES -> showParticles(player, land, subsetArea);

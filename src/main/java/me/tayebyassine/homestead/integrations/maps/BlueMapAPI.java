@@ -45,7 +45,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
     @Override
     public void clearAllMarkers() {
         for (BlueMapMap map : api.getMaps()) {
-            MarkerSet set = map.getMarkerSets().get(MARKER_SET_ID);
+            final MarkerSet set = map.getMarkerSets().get(MARKER_SET_ID);
             if (set != null) set.getMarkers().clear();
         }
         for (MarkerSet cached : markerSets.values()) {
@@ -66,21 +66,21 @@ public final class BlueMapAPI extends AbstractMapIntegration {
     public void addLandMarker(Land land) {
         if (land == null || land.getOwner() == null) return;
 
-        List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
+        final List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
         if (chunks.isEmpty()) return;
 
-        World world = resolveLandWorld(land);
+        final World world = resolveLandWorld(land);
         if (world == null) return;
 
-        MarkerSet markerSet = getOrCreateMarkerSet(world);
+        final MarkerSet markerSet = getOrCreateMarkerSet(world);
         if (markerSet == null) return;
 
-        boolean isOperator = PlayerPermissions.isOperator(land.getOwner());
-        String hoverText = resolveHoverText(land, isOperator)
+        final boolean isOperator = PlayerPermissions.isOperator(land.getOwner());
+        final String hoverText = resolveHoverText(land, isOperator)
                 .replaceAll("&lt;", "<")
                 .replaceAll("&gt;", ">");
-        String plainLabel = resolvePlainLabel(land);
-        int chunkColor = resolveChunkColor(land, isOperator);
+        final String plainLabel = resolvePlainLabel(land);
+        final int chunkColor = resolveChunkColor(land, isOperator);
 
         addAreaMarkers(markerSet, land, chunks, world, plainLabel, hoverText, chunkColor);
         addHomeMarker(world, markerSet, land, hoverText);
@@ -91,12 +91,12 @@ public final class BlueMapAPI extends AbstractMapIntegration {
     public MarkerSet getOrCreateMarkerSet(World world) {
         if (world == null) return null;
 
-        MarkerSet set = markerSets.computeIfAbsent(world,
+        final MarkerSet set = markerSets.computeIfAbsent(world,
                 w -> MarkerSet.builder().label(LAYER_LABEL).build());
 
         api.getWorld(world).ifPresent(bmWorld -> {
             for (BlueMapMap map : bmWorld.getMaps()) {
-                Map<String, MarkerSet> mapSets = map.getMarkerSets();
+                final Map<String, MarkerSet> mapSets = map.getMarkerSets();
                 if (mapSets.get(MARKER_SET_ID) != set) {
                     mapSets.put(MARKER_SET_ID, set);
                 }
@@ -110,11 +110,11 @@ public final class BlueMapAPI extends AbstractMapIntegration {
     private void addAreaMarkers(MarkerSet markerSet, Land land, List<Chunk> chunks,
                                 World world, String label, String hoverText, int chunkColor) {
 
-        Vector2i[] coords = chunks.stream()
+        final Vector2i[] coords = chunks.stream()
                 .map(c -> new Vector2i(c.getX(), c.getZ()))
                 .toArray(Vector2i[]::new);
 
-        Collection<Cheese> platter;
+        final Collection<Cheese> platter;
         try {
             platter = Cheese.createPlatterFromChunks(coords);
         } catch (Throwable t) {
@@ -124,20 +124,20 @@ public final class BlueMapAPI extends AbstractMapIntegration {
             return;
         }
 
-        boolean force2d = Resources.<ConfigFile>get(ResourceType.Config).isBlueMapUse2dMarkers();
+        final boolean force2d = Resources.<ConfigFile>get(ResourceType.Config).isBlueMapUse2dMarkers();
 
-        float minY = world.getMinHeight();
-        float maxY = world.getMaxHeight();
+        final float minY = world.getMinHeight();
+        final float maxY = world.getMaxHeight();
 
         int i = 0;
 
         for (Cheese cheese : platter) {
-            String markerId = "land-" + land.getUniqueId() + "-area-" + (i++);
+            final String markerId = "land-" + land.getUniqueId() + "-area-" + (i++);
 
             if (force2d) {
-                int y = world.getSeaLevel();
+                final int y = world.getSeaLevel();
 
-                ShapeMarker.Builder builder = ShapeMarker.builder()
+                final ShapeMarker.Builder builder = ShapeMarker.builder()
                         .label(label)
                         .detail(hoverText)
                         .shape(cheese.getShape(), y)
@@ -152,7 +152,7 @@ public final class BlueMapAPI extends AbstractMapIntegration {
 
                 markerSet.getMarkers().put(markerId, builder.build());
             } else {
-                ExtrudeMarker.Builder builder = ExtrudeMarker.builder()
+                final ExtrudeMarker.Builder builder = ExtrudeMarker.builder()
                         .label(label)
                         .detail(hoverText)
                         .shape(cheese.getShape(), world.getMinHeight(), world.getMaxHeight())
@@ -174,10 +174,10 @@ public final class BlueMapAPI extends AbstractMapIntegration {
     private void addHomeMarker(World world, MarkerSet markerSet, Land land, String hoverText) {
         if (land.getLocation() == null) return;
 
-        Location loc = land.getLocation().toBukkit();
+        final Location loc = land.getLocation().toBukkit();
         if (loc == null || loc.getWorld() == null || !loc.getWorld().equals(world)) return;
 
-        POIMarker marker = POIMarker.builder()
+        final POIMarker marker = POIMarker.builder()
                 .label(land.getName() + " Home")
                 .detail(hoverText)
                 .position(loc.getX(), loc.getY(), loc.getZ())

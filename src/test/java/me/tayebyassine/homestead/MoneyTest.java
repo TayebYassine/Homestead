@@ -99,10 +99,10 @@ class MoneyTest extends LandFixture {
         fake(PersistentChunkTicket.class);
         fake(me.tayebyassine.homestead.managers.LogManager.class);
         fake(Formatter.class);
-        MockedStatic<Limits> limits = fake(Limits.class);
+        final MockedStatic<Limits> limits = fake(Limits.class);
         limits.when(() -> Limits.getLandLimit(Mockito.any(), Mockito.any())).thenReturn(1000);
         for (Player player : List.of(owner, friend, stranger, visitor)) {
-            UUID id = player.getUniqueId();
+            final UUID id = player.getUniqueId();
             Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(player);
             Mockito.when(player.getKiller()).thenReturn(null);
             Mockito.when(player.hasPermission(Mockito.anyString())).thenAnswer(call -> !call.getArgument(0).equals("homestead.operator"));
@@ -113,8 +113,8 @@ class MoneyTest extends LandFixture {
         economy = Mockito.mock(EconomyProvider.class);
         Mockito.when(Homestead.VAULT.getEconomy()).thenReturn(economy);
         Mockito.when(economy.getBalance(Mockito.any())).thenAnswer(call -> {
-            double seen = balance(call.getArgument(0));
-            Runnable then = afterQuestion;
+            final double seen = balance(call.getArgument(0));
+            final Runnable then = afterQuestion;
             afterQuestion = null;
             if (then != null) then.run();
             return seen;
@@ -135,7 +135,7 @@ class MoneyTest extends LandFixture {
     }
 
     private <T> MockedStatic<T> fake(Class<T> type) {
-        MockedStatic<T> mock = Mockito.mockStatic(type);
+        final MockedStatic<T> mock = Mockito.mockStatic(type);
         statics.add(mock);
         return mock;
     }
@@ -163,7 +163,7 @@ class MoneyTest extends LandFixture {
     }
 
     private void onEvent(Consumer<Event> listener) {
-        org.bukkit.plugin.PluginManager events = Bukkit.getServer().getPluginManager();
+        final org.bukkit.plugin.PluginManager events = Bukkit.getServer().getPluginManager();
         Mockito.doAnswer(call -> {
             listener.accept(call.getArgument(0));
             return null;
@@ -201,7 +201,7 @@ class MoneyTest extends LandFixture {
     @Test
     void taxesThatWereNotPaidAreNone() {
         Homestead.MEMBER_CACHE.remove(10000L + visitor.getUniqueId().getLeastSignificantBits());
-        Member row = MemberManager.getMemberOfLand(10, friend);
+        final Member row = MemberManager.getMemberOfLand(10, friend);
         row.setTaxesAt(1);
         land.setTaxes(10);
         has(friend, 50);
@@ -219,7 +219,7 @@ class MoneyTest extends LandFixture {
     void aTeleportThatWasNotPaidIsNone() {
         Mockito.when(config.isDelayedTeleportEnabled()).thenReturn(true);
         Mockito.when(config.getDelayedTeleportPrice()).thenReturn(5.0);
-        TaskHandle task = Mockito.mock(TaskHandle.class);
+        final TaskHandle task = Mockito.mock(TaskHandle.class);
         Mockito.doAnswer(call -> {
             call.getArgument(1, Runnable.class).run();
             return task;
@@ -254,7 +254,7 @@ class MoneyTest extends LandFixture {
         said.clear();
         AutoClaimSession.newSession(owner);
         Mockito.when(owner.getLocation()).thenAnswer(call -> at(FREE));
-        PlayerMoveEvent move = Mockito.mock(PlayerMoveEvent.class);
+        final PlayerMoveEvent move = Mockito.mock(PlayerMoveEvent.class);
         Mockito.when(move.getPlayer()).thenReturn(owner);
         new PlayerAutoClaimListener().onPlayerMove(move);
     }
@@ -293,7 +293,7 @@ class MoneyTest extends LandFixture {
 
         // Two threads have found the row.
         ChunkManager.claimChunk(land, chunk(FREE));
-        Chunk row = ChunkManager.findChunk(chunk(FREE));
+        final Chunk row = ChunkManager.findChunk(chunk(FREE));
         assertTrue(ChunkManager.undoClaim(10, chunk(FREE)));
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(row);
         assertFalse(ChunkManager.undoClaim(10, chunk(FREE)));
@@ -312,7 +312,7 @@ class MoneyTest extends LandFixture {
             return null;
         }).when(Homestead.getInstance()).runLocationTask(Mockito.any(), Mockito.any());
         try {
-            Method method = ClaimedChunksMenu.class.getDeclaredMethod("handleUnclaim", Player.class, Land.class, Chunk.class, PaginationMenu.ClickContext.class);
+            final Method method = ClaimedChunksMenu.class.getDeclaredMethod("handleUnclaim", Player.class, Land.class, Chunk.class, PaginationMenu.ClickContext.class);
             method.setAccessible(true);
             method.invoke(Mockito.mock(ClaimedChunksMenu.class, Mockito.CALLS_REAL_METHODS), owner, land,
                     new Chunk(110, 10, WORLD, OWN, 0, 1, false), Mockito.mock(PaginationMenu.ClickContext.class));
@@ -364,13 +364,13 @@ class MoneyTest extends LandFixture {
 
     private Block sellSign() {
         Mockito.when(config.getBoolean("selling.enabled")).thenReturn(true);
-        Block block = block(OWN);
-        Sign sign = Mockito.mock(Sign.class);
-        PersistentDataContainer container = Mockito.mock(PersistentDataContainer.class);
+        final Block block = block(OWN);
+        final Sign sign = Mockito.mock(Sign.class);
+        final PersistentDataContainer container = Mockito.mock(PersistentDataContainer.class);
         Mockito.when(sign.getBlock()).thenReturn(block);
         Mockito.when(sign.getLine(Mockito.anyInt())).thenAnswer(call -> List.of("[HSell]", "land10", "$100", "").get(call.getArgument(0)));
         Mockito.when(sign.getPersistentDataContainer()).thenReturn(container);
-        String id = owner.getUniqueId().toString();
+        final String id = owner.getUniqueId().toString();
         Mockito.when(container.get(Mockito.any(), Mockito.any())).thenReturn(id);
         Mockito.when(block.getType()).thenReturn(Material.OAK_SIGN);
         Mockito.when(block.getState()).thenReturn(sign);
@@ -378,7 +378,7 @@ class MoneyTest extends LandFixture {
     }
 
     private void buys(Player player, Block block) {
-        PlayerInteractEvent event = event(PlayerInteractEvent.class);
+        final PlayerInteractEvent event = event(PlayerInteractEvent.class);
         Mockito.when(event.getAction()).thenReturn(Action.RIGHT_CLICK_BLOCK);
         Mockito.when(event.getPlayer()).thenReturn(player);
         Mockito.when(event.getClickedBlock()).thenReturn(block);
@@ -387,7 +387,7 @@ class MoneyTest extends LandFixture {
 
     @Test
     void aLandIsSoldOnce() {
-        Block sign = sellSign();
+        final Block sign = sellSign();
         held = land;
         has(stranger, 150);
         spends(stranger);
@@ -399,8 +399,8 @@ class MoneyTest extends LandFixture {
 
         said.clear();
         has(stranger, 150);
-        Player second = player("second", 6);
-        UUID id = second.getUniqueId();
+        final Player second = player("second", 6);
+        final UUID id = second.getUniqueId();
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(second);
         has(second, 170);
         afterQuestion = () -> buys(second, sign);
@@ -416,7 +416,7 @@ class MoneyTest extends LandFixture {
     // ---- rent ----
 
     private SubsetArea area() {
-        SubsetArea area = new SubsetArea(20, 10, "s", WORLD, Mockito.mock(SeBlock.class), Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
+        final SubsetArea area = new SubsetArea(20, 10, "s", WORLD, Mockito.mock(SeBlock.class), Mockito.mock(SeBlock.class), 0, new SeRent(), 1);
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(area);
         return area;
     }
@@ -431,7 +431,7 @@ class MoneyTest extends LandFixture {
 
     @SuppressWarnings("unchecked")
     private static void click(Class<?> menu, String handler, Object... arguments) {
-        InventoryClickEvent event = Mockito.mock(InventoryClickEvent.class);
+        final InventoryClickEvent event = Mockito.mock(InventoryClickEvent.class);
         Mockito.when(event.isLeftClick()).thenReturn(true);
         try {
             for (Method method : menu.getDeclaredMethods()) {
@@ -454,7 +454,7 @@ class MoneyTest extends LandFixture {
 
     @Test
     void aRentIsPaidByTheOneWhoGetsIt() {
-        SubsetArea area = area();
+        final SubsetArea area = area();
         for (SubsetArea what : new SubsetArea[]{area, null}) {
             balances.clear();
             land.setRent(offer());
@@ -488,7 +488,7 @@ class MoneyTest extends LandFixture {
             area.setRent(offer());
 
             // The owner changes the offer during the payment: what is paid is what is received.
-            SeRent offer = offer();
+            final SeRent offer = offer();
             afterQuestion = () -> {
                 offer.setPrice(900);
                 offer.setSecurityDeposit(700);
@@ -496,7 +496,7 @@ class MoneyTest extends LandFixture {
             rents(what, offer);
             assertEquals(380, balance(stranger));
             assertEquals(100, balance(owner));
-            SeRent rent = what != null ? area.getRent() : land.getRent();
+            final SeRent rent = what != null ? area.getRent() : land.getRent();
             assertEquals(stranger.getUniqueId(), rent.getRenterId());
             assertEquals(20, rent.getSecurityDeposit());
             assertEquals(100, rent.getPrice());
@@ -519,7 +519,7 @@ class MoneyTest extends LandFixture {
 
     @Test
     void aRenterLeavesOnce() throws Exception {
-        SeRent rent = rented(stranger);
+        final SeRent rent = rented(stranger);
         assertEquals(stranger.getUniqueId(), rent.clearRenter());
         assertFalse(rent.hasRenter());
         assertNull(rent.clearRenter());
@@ -528,13 +528,13 @@ class MoneyTest extends LandFixture {
 
     /** A rent that another thread ends after the first question. */
     private SeRent endsMeanwhile() {
-        SeRent rent = Mockito.spy(rented(stranger));
+        final SeRent rent = Mockito.spy(rented(stranger));
         Mockito.when(rent.getSecurityDeposit()).thenAnswer(call -> {
             if (rent.clearRenter() != null) PlayerBank.deposit(stranger, 20);
             return 20.0;
         });
         Mockito.when(rent.hasRenter()).thenAnswer(call -> {
-            boolean seen = (boolean) call.callRealMethod();
+            final boolean seen = (boolean) call.callRealMethod();
             rent.getSecurityDeposit();
             return seen;
         });
@@ -543,14 +543,14 @@ class MoneyTest extends LandFixture {
 
     @Test
     void theDepositComesBackOnce() {
-        SubsetArea area = area();
+        final SubsetArea area = area();
         for (boolean meanwhile : new boolean[]{true, false}) {
             for (SubsetArea what : new SubsetArea[]{area, null}) {
                 for (String how : List.of("time", "handleCancelRent", "handleEndRent")) {
                     balances.clear();
                     land.setRent(offer());
                     area.setRent(offer());
-                    SeRent rent = meanwhile ? endsMeanwhile() : rented(stranger);
+                    final SeRent rent = meanwhile ? endsMeanwhile() : rented(stranger);
                     if (what != null) what.setRent(rent);
                     else land.setRent(rent);
                     try (MockedConstruction<RentConfigMenu> ignored = Mockito.mockConstruction(RentConfigMenu.class)) {
@@ -568,7 +568,7 @@ class MoneyTest extends LandFixture {
 
     @Test
     void aPrizeIsWhatTheLoserHas() {
-        War war = new War(50, "w", "w", "", List.of(12L), 100, 1, null, 0, 0, 0, 0);
+        final War war = new War(50, "w", "w", "", List.of(12L), 100, 1, null, 0, 0, 0, 0);
         for (int bank : new int[]{30, 300}) {
             land.setBank(bank);
             neighbour.setBank(1);
@@ -591,12 +591,12 @@ class MoneyTest extends LandFixture {
 
     @Test
     void aPrizeOfTwoDeletedLandsGoesToTheOwner() {
-        War war = new War(50, "w", "w", "", List.of(12L), 100, 1, null, 0, 0, 0, 0);
+        final War war = new War(50, "w", "w", "", List.of(12L), 100, 1, null, 0, 0, 0, 0);
         land.setBank(300);
         neighbour.closeBank();
-        Land loser = Mockito.spy(land);
+        final Land loser = Mockito.spy(land);
         Mockito.doAnswer(call -> {
-            double taken = (double) call.callRealMethod();
+            final double taken = (double) call.callRealMethod();
             if (taken == 100) loser.closeBank();
             return taken;
         }).when(loser).takeFromBank(Mockito.anyDouble());
@@ -610,7 +610,7 @@ class MoneyTest extends LandFixture {
         land.setBank(300);
         neighbour.closeBank();
         Homestead.WAR_CACHE.putOrUpdate(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
-        PlayerDeathEvent event = Mockito.mock(PlayerDeathEvent.class);
+        final PlayerDeathEvent event = Mockito.mock(PlayerDeathEvent.class);
         Mockito.when(event.getEntity()).thenReturn(owner);
         new PlayerDeathListener().onPlayerDeath(event);
         assertNull(WarManager.findWar(50));
@@ -622,7 +622,7 @@ class MoneyTest extends LandFixture {
 
     @Test
     void aLandLeavesAWarOnce() {
-        War war = Mockito.spy(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
+        final War war = Mockito.spy(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
         Homestead.WAR_CACHE.putOrUpdate(war);
         Homestead.WAR_CACHE = Mockito.spy(Homestead.WAR_CACHE);
         assertSame(war, WarManager.removeLandFromWar(10));
@@ -636,7 +636,7 @@ class MoneyTest extends LandFixture {
 
     private PlayerDeathEvent die() {
         Mockito.when(config.isWarsEnabled()).thenReturn(true);
-        PlayerDeathEvent event = Mockito.mock(PlayerDeathEvent.class);
+        final PlayerDeathEvent event = Mockito.mock(PlayerDeathEvent.class);
         Mockito.when(event.getEntity()).thenReturn(owner);
         new PlayerDeathListener().onPlayerDeath(event);
         return event;
@@ -652,11 +652,11 @@ class MoneyTest extends LandFixture {
 
     @Test
     void aWarThatAnotherDeathEndedIsNotEndedAgain() {
-        War war = Mockito.spy(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
+        final War war = Mockito.spy(new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0));
         Homestead.WAR_CACHE.putOrUpdate(war);
         Mockito.doReturn(false).when(war).removeLandId(10);
         land.setBank(300);
-        PlayerDeathEvent event = die();
+        final PlayerDeathEvent event = die();
         Mockito.verify(event, Mockito.never()).setKeepInventory(Mockito.anyBoolean());
         assertEquals(300, land.getBank());
         assertFalse(said.contains("common.war_player_death"));
@@ -674,7 +674,7 @@ class MoneyTest extends LandFixture {
 
     /** As after a restart. */
     private static void forgetOwed() throws ReflectiveOperationException {
-        java.lang.reflect.Field field = OwedMoney.class.getDeclaredField("owed");
+        final java.lang.reflect.Field field = OwedMoney.class.getDeclaredField("owed");
         field.setAccessible(true);
         field.set(null, null);
     }
@@ -706,7 +706,7 @@ class MoneyTest extends LandFixture {
         OwedMoney.pay(owner.getUniqueId(), 12.5);
         for (double nothing : new double[]{0, -4, Double.NaN, Double.POSITIVE_INFINITY}) OwedMoney.pay(owner.getUniqueId(), nothing);
         OwedMoney.pay(null, 30);
-        UUID unknown = new UUID(5, 5);
+        final UUID unknown = new UUID(5, 5);
         OwedMoney.pay(unknown, 7);
         assertEquals(42.5, owed(owner));
         assertFalse(new File(owedFile().getPath() + ".new").exists());
@@ -734,7 +734,7 @@ class MoneyTest extends LandFixture {
         economyDoes = "refuse";
         OwedMoney.pay(owner.getUniqueId(), 3);
         Mockito.doAnswer(call -> {
-            org.bukkit.configuration.file.YamlConfiguration file = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(owedFile());
+            final org.bukkit.configuration.file.YamlConfiguration file = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(owedFile());
             assertFalse(file.contains(owner.getUniqueId().toString()));
             return true;
         }).when(economy).deposit(Mockito.any(), Mockito.anyDouble());
@@ -742,9 +742,9 @@ class MoneyTest extends LandFixture {
 
         // Nor when that cannot be written down.
         Mockito.doAnswer(call -> fail("paid")).when(economy).deposit(Mockito.any(), Mockito.anyDouble());
-        File folder = new File(owedFile().getPath() + ".new");
+        final File folder = new File(owedFile().getPath() + ".new");
         assertTrue(folder.mkdir());
-        java.lang.reflect.Field kept = OwedMoney.class.getDeclaredField("owed");
+        final java.lang.reflect.Field kept = OwedMoney.class.getDeclaredField("owed");
         kept.setAccessible(true);
         ((org.bukkit.configuration.file.YamlConfiguration) kept.get(null)).set(owner.getUniqueId().toString(), 3.0);
         OwedMoney.payAll();
@@ -763,7 +763,7 @@ class MoneyTest extends LandFixture {
         assertEquals("a: [", java.nio.file.Files.readString(owedFile().toPath()));
         forgetOwed();
         assertEquals(0, owed(owner));
-        File[] aside = owedFile().getParentFile().listFiles((parent, name) -> name.startsWith("owed.yml.unreadable-"));
+        final File[] aside = owedFile().getParentFile().listFiles((parent, name) -> name.startsWith("owed.yml.unreadable-"));
         assertEquals(1, aside.length);
         assertEquals("a: [", java.nio.file.Files.readString(aside[0].toPath()));
         aside[0].deleteOnExit();
@@ -784,7 +784,7 @@ class MoneyTest extends LandFixture {
             ChunkManager.claimChunk(land, chunk(OWN));
 
             // A rent.
-            SubsetArea area = area();
+            final SubsetArea area = area();
             for (SubsetArea what : new SubsetArea[]{area, null}) {
                 land.setRent(offer());
                 has(stranger, 500);
@@ -795,7 +795,7 @@ class MoneyTest extends LandFixture {
             }
 
             // The deposit of a rent.
-            double renter = owed(stranger);
+            final double renter = owed(stranger);
             assertTrue(area.endRent());
             assertTrue(land.endRent());
             assertFalse(area.endRent() || land.endRent());
@@ -853,7 +853,7 @@ class MoneyTest extends LandFixture {
     @Test
     void aLandInAWarIsNotDeleted() {
         Mockito.when(config.isWarsEnabled()).thenReturn(true);
-        War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
+        final War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
         Homestead.WAR_CACHE.putOrUpdate(war);
         land.setBank(300);
         for (boolean menu : new boolean[]{false, true}) {
@@ -870,7 +870,7 @@ class MoneyTest extends LandFixture {
     @Test
     void aLandInAWarIsNotMerged() {
         Mockito.when(config.isWarsEnabled()).thenReturn(true);
-        War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
+        final War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
         Homestead.WAR_CACHE.putOrUpdate(war);
         land.setBank(300);
         // Into another land of the same owner, and the other way round.
@@ -910,7 +910,7 @@ class MoneyTest extends LandFixture {
     @Test
     void theUpkeepOfALandInAWarWaitsForTheEnd() {
         Mockito.when(config.isWarsEnabled()).thenReturn(true);
-        War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
+        final War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
         Homestead.WAR_CACHE.putOrUpdate(war);
         second.setUpkeepAt(Long.MAX_VALUE);
         land.setUpkeepAt(1);
@@ -950,13 +950,13 @@ class MoneyTest extends LandFixture {
             new DeleteLandSubCmd().onExecution(owner, new String[]{"confirm"});
             return;
         }
-        InventoryClickEvent event = Mockito.mock(InventoryClickEvent.class);
+        final InventoryClickEvent event = Mockito.mock(InventoryClickEvent.class);
         Mockito.when(event.isRightClick()).thenReturn(true);
         Mockito.when(event.isShiftClick()).thenReturn(true);
         try (MockedConstruction<AllLandsMenu> ignored = Mockito.mockConstruction(AllLandsMenu.class)) {
-            Method method = MiscellaneousSettingsMenu.class.getDeclaredMethod("handleDeleteLand", Player.class, Land.class);
+            final Method method = MiscellaneousSettingsMenu.class.getDeclaredMethod("handleDeleteLand", Player.class, Land.class);
             method.setAccessible(true);
-            @SuppressWarnings("unchecked")
+            final @SuppressWarnings("unchecked")
             BiConsumer<Player, InventoryClickEvent> click = (BiConsumer<Player, InventoryClickEvent>) method.invoke(null, owner, land);
             click.accept(owner, event);
             click.accept(owner, event);
@@ -972,7 +972,7 @@ class MoneyTest extends LandFixture {
             land.reopenBank(0);
             land.setBank(300);
             balances.clear();
-            double before = owed(owner);
+            final double before = owed(owner);
             for (String does : List.of("refuse", "throw")) {
                 economyDoes = does;
                 deletes(menu);
@@ -1030,7 +1030,7 @@ class MoneyTest extends LandFixture {
     @Test
     void theMoneyOfAnUnknownOwnerWaits() {
         land.setBank(300);
-        UUID id = owner.getUniqueId();
+        final UUID id = owner.getUniqueId();
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(null);
         assertTrue(LandManager.payBankToOwner(land, id));
         assertEquals(300, owed(owner));
@@ -1039,7 +1039,7 @@ class MoneyTest extends LandFixture {
 
     @Test
     void aLandThatIsDeletedIsNotSold() {
-        Block sign = sellSign();
+        final Block sign = sellSign();
         has(stranger, 150);
         land.closeBank();
         buys(stranger, sign);
@@ -1050,11 +1050,11 @@ class MoneyTest extends LandFixture {
 
     @Test
     void aRenterWhomNobodyKnowsKeepsTheRentAndGetsTheDepositLater() {
-        UUID unknown = new UUID(5, 5);
-        SeRent rent = new SeRent(unknown, 60_000, 1, 2, 20, 100);
+        final UUID unknown = new UUID(5, 5);
+        final SeRent rent = new SeRent(unknown, 60_000, 1, 2, 20, 100);
         assertEquals(rent, SeRent.deserialize(rent.serialize()));
         for (String how : List.of("time", "handleCancelRent", "handleEndRent")) {
-            double before = OwedMoney.get(unknown);
+            final double before = OwedMoney.get(unknown);
             land.setRent(SeRent.deserialize(rent.serialize()));
             try (MockedConstruction<RentConfigMenu> ignored = Mockito.mockConstruction(RentConfigMenu.class)) {
                 if (how.equals("time")) LandRent.trigger();
@@ -1067,7 +1067,7 @@ class MoneyTest extends LandFixture {
 
     @Test
     void aRentStartsOnlyWhenThereIsNone() throws Exception {
-        SubsetArea area = area();
+        final SubsetArea area = area();
         for (SubsetArea what : new SubsetArea[]{area, null}) {
             land.setRent(offer());
             area.setRent(offer());
@@ -1087,7 +1087,7 @@ class MoneyTest extends LandFixture {
                 assertEquals(stranger.getUniqueId(), (what != null ? area.getRent() : land.getRent()).getRenterId());
                 return false;
             }).when(economy).withdraw(Mockito.any(), Mockito.anyDouble());
-            SeRent offer = offer();
+            final SeRent offer = offer();
             assertEquals(List.of("signs.4"), rents(what, offer));
             assertFalse(land.getRent().hasRenter() || area.getRent().hasRenter());
             Mockito.doAnswer(call -> pay(call.getArgument(0), -call.getArgument(1, Double.class))).when(economy).withdraw(Mockito.any(), Mockito.anyDouble());

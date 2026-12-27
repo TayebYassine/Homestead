@@ -49,7 +49,7 @@ public final class FlagsFile extends ResourceFile {
     public List<String> getMenuFlags(List<String> flags) {
         if (!hideDisabledFlags()) return flags;
 
-        List<String> disabled = getStringList("disabled-flags");
+        final List<String> disabled = getStringList("disabled-flags");
         return flags.stream().filter(flag -> !disabled.contains(flag)).toList();
     }
 
@@ -77,7 +77,7 @@ public final class FlagsFile extends ResourceFile {
      * @return Bitmask of default player flags.
      */
     public long getDefaultPlayerFlags() {
-        List<String> keys = getKeysUnderPath("default-players-flags");
+        final List<String> keys = getKeysUnderPath("default-players-flags");
         long flags = 0L;
 
         for (String key : keys) {
@@ -98,7 +98,7 @@ public final class FlagsFile extends ResourceFile {
      * @return All allowed player flags excluding disabled ones.
      */
     public long getAllAllowedPlayerFlagsExcludeDisabledOnes() {
-        List<String> keys = PlayerFlag.getFlags();
+        final List<String> keys = PlayerFlag.getFlags();
         long flags = 0L;
 
         for (String key : keys) {
@@ -116,7 +116,7 @@ public final class FlagsFile extends ResourceFile {
      * @return Default world flags.
      */
     public long getDefaultWorldFlags() {
-        List<String> keys = getKeysUnderPath("default-world-flags");
+        final List<String> keys = getKeysUnderPath("default-world-flags");
         long flags = 0L;
 
         for (String key : keys) {
@@ -137,7 +137,7 @@ public final class FlagsFile extends ResourceFile {
      * @return All allowed world flags excluding disabled ones.
      */
     public long getAllAllowedWorldFlagsExcludeDisabledOnes() {
-        List<String> keys = WorldFlag.getFlags();
+        final List<String> keys = WorldFlag.getFlags();
         long flags = 0L;
 
         for (String key : keys) {

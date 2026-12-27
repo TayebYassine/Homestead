@@ -45,7 +45,7 @@ public final class LogManager {
      * @param message Message text.
      */
     public static void addLog(long landId, @NotNull String author, @NotNull String message) {
-        AuditLog log = new AuditLog(landId, author, message);
+        final AuditLog log = new AuditLog(landId, author, message);
         Homestead.AUDIT_LOG_CACHE.putOrUpdate(log);
     }
 
@@ -338,7 +338,7 @@ public final class LogManager {
      * @return Whether the message was marked as read.
      */
     public static boolean markAsRead(long logId) {
-        AuditLog log = getLog(logId);
+        final AuditLog log = getLog(logId);
         if (log == null) return false;
         log.setRead(true);
         return true;
@@ -351,7 +351,7 @@ public final class LogManager {
      * @return Whether the message was marked as unread.
      */
     public static boolean markAsUnread(long logId) {
-        AuditLog log = getLog(logId);
+        final AuditLog log = getLog(logId);
         if (log == null) return false;
         log.setRead(false);
         return true;
@@ -448,7 +448,7 @@ public final class LogManager {
      * @return Number of deleted All read logs.
      */
     public static int deleteReadLogs(long landId) {
-        List<Long> toRemove = getLogs(landId).stream()
+        final List<Long> toRemove = getLogs(landId).stream()
                 .filter(AuditLog::isRead)
                 .map(AuditLog::getUniqueId)
                 .toList();
@@ -466,7 +466,7 @@ public final class LogManager {
      * @return Number of deleted All logs older than the specified timestamps.
      */
     public static int deleteLogsOlderThan(long timestamp) {
-        List<Long> toRemove = Homestead.AUDIT_LOG_CACHE.getAll().stream()
+        final List<Long> toRemove = Homestead.AUDIT_LOG_CACHE.getAll().stream()
                 .filter(l -> l.getSentAt() < timestamp)
                 .map(AuditLog::getUniqueId)
                 .toList();
@@ -483,7 +483,7 @@ public final class LogManager {
      * @return Number of deleted Every logs.
      */
     public static int deleteAllLogs() {
-        List<Long> ids = Homestead.AUDIT_LOG_CACHE.getAll().stream()
+        final List<Long> ids = Homestead.AUDIT_LOG_CACHE.getAll().stream()
                 .map(AuditLog::getUniqueId)
                 .toList();
 
@@ -499,10 +499,10 @@ public final class LogManager {
      * @return Number of removed All logs.
      */
     public static int cleanupInvalidLogs() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (AuditLog log : Homestead.AUDIT_LOG_CACHE.getAll()) {
-            boolean invalidLand = log.getLand() == null;
+            final boolean invalidLand = log.getLand() == null;
 
             if (invalidLand) {
                 toRemove.add(log.getUniqueId());

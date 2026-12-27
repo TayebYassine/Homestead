@@ -191,9 +191,9 @@ public class Menu implements Listener {
         }
 
         for (int i = 0; i < inventory.getSize(); i++) {
-            ItemStack item = inventory.getItem(i);
+            final ItemStack item = inventory.getItem(i);
             if (item != null) {
-                MenuButtonRenderEvent renderEvent = new MenuButtonRenderEvent(player, menuKey, i, item);
+                final MenuButtonRenderEvent renderEvent = new MenuButtonRenderEvent(player, menuKey, i, item);
                 Homestead.callEvent(renderEvent);
                 if (renderEvent.isCancelled()) {
                     inventory.setItem(i, null);
@@ -241,13 +241,13 @@ public class Menu implements Listener {
         event.setCancelled(true);
         if (event.getClick() == ClickType.MIDDLE) return;
 
-        int slot = event.getRawSlot();
-        ItemStack clickedItem = slot >= 0 && slot < inventory.getSize() ? inventory.getItem(slot) : null;
-        MenuClickEvent menuClickEvent = new MenuClickEvent(player, menuKey, slot, event.getClick(), clickedItem, callbacks.containsKey(slot));
+        final int slot = event.getRawSlot();
+        final ItemStack clickedItem = slot >= 0 && slot < inventory.getSize() ? inventory.getItem(slot) : null;
+        final MenuClickEvent menuClickEvent = new MenuClickEvent(player, menuKey, slot, event.getClick(), clickedItem, callbacks.containsKey(slot));
         Homestead.callEvent(menuClickEvent);
         if (menuClickEvent.isCancelled()) return;
 
-        BiConsumer<Player, InventoryClickEvent> action = callbacks.get(slot);
+        final BiConsumer<Player, InventoryClickEvent> action = callbacks.get(slot);
         if (action != null) {
             plugin.runPlayerTask(player, () -> {
                 if (Database.refusesChanges(player)) {
@@ -272,7 +272,7 @@ public class Menu implements Listener {
      */
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onInventoryClose(InventoryCloseEvent event) {
-        Player player = (Player) event.getPlayer();
+        final Player player = (Player) event.getPlayer();
         if (InventoryManager.getMenu(player) == this) {
             Homestead.callEvent(new MenuCloseEvent(player, menuKey));
             InventoryManager.unregister(player);

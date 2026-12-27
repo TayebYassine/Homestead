@@ -24,13 +24,13 @@ public final class LandRating {
 
     /* Creates a new LandRating instance. */
     public LandRating(Player player, Land land, Runnable backButton) {
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{land}", land.getName())
                 .add("{player-rate}", RateManager.hasRatedLand(player, land)
                         ? Formatter.getRating(RateManager.getPlayerRate(player, land).getRate())
                         : Formatter.getNone());
 
-        Menu.Builder<?> builder = Menu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 3);
+        final Menu.Builder<?> builder = Menu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 3);
 
         for (int i = 0; i < RATING_SLOTS.length; i++) {
             final int rating = i + 1;

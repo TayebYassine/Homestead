@@ -38,8 +38,8 @@ class ExplosionTest extends LandFixture {
 
     /** The lands that lose a block when the entity explodes in one of them; null when the event was cancelled. */
     private List<Integer> explode(Entity entity, int from) {
-        EntityExplodeEvent event = event(EntityExplodeEvent.class);
-        List<Block> list = list();
+        final EntityExplodeEvent event = event(EntityExplodeEvent.class);
+        final List<Block> list = list();
         Mockito.when(event.getEntity()).thenReturn(entity);
         Mockito.when(event.getLocation()).thenReturn(at(from));
         Mockito.when(event.blockList()).thenReturn(list);
@@ -48,9 +48,9 @@ class ExplosionTest extends LandFixture {
     }
 
     private List<Integer> explode(int from) {
-        Block centre = block(from);
-        BlockExplodeEvent event = event(BlockExplodeEvent.class);
-        List<Block> list = list();
+        final Block centre = block(from);
+        final BlockExplodeEvent event = event(BlockExplodeEvent.class);
+        final List<Block> list = list();
         Mockito.when(event.getBlock()).thenReturn(centre);
         Mockito.when(event.blockList()).thenReturn(list);
         blocks.onBlockExplode(event);
@@ -58,7 +58,7 @@ class ExplosionTest extends LandFixture {
     }
 
     private List<Block> list() {
-        List<Block> list = new ArrayList<>();
+        final List<Block> list = new ArrayList<>();
         for (int land : LANDS) list.add(block(land));
         return list;
     }
@@ -69,12 +69,12 @@ class ExplosionTest extends LandFixture {
 
     @TestFactory
     List<DynamicTest> entityExplodes() {
-        List<DynamicTest> tests = new ArrayList<>();
-        List<Class<? extends Entity>> types = new ArrayList<>(EXPLOSIVES);
+        final List<DynamicTest> tests = new ArrayList<>();
+        final List<Class<? extends Entity>> types = new ArrayList<>(EXPLOSIVES);
         types.addAll(List.of(WindCharge.class, BreezeWindCharge.class, Wither.class, WitherSkull.class));
         for (Class<? extends Entity> type : types) tests.add(DynamicTest.dynamicTest(type.getSimpleName(), () -> {
-            WorldFlag flag = flag(type);
-            boolean wither = flag == WorldFlag.WITHER_DAMAGE;
+            final WorldFlag flag = flag(type);
+            final boolean wither = flag == WorldFlag.WITHER_DAMAGE;
             for (Land land : List.of(land, second, neighbour)) allow(land);
             assertEquals(List.of(FREE), explode(entity(type, FREE), FREE), "flags off, from unclaimed land");
             for (int from : new int[]{OWN, NEIGHBOUR, LOST}) {
@@ -129,7 +129,7 @@ class ExplosionTest extends LandFixture {
 
     @Test
     void worldRulesOfUnclaimedLandStay() {
-        FlagsFile flags = Resources.get(ResourceType.Flags);
+        final FlagsFile flags = Resources.get(ResourceType.Flags);
         Mockito.when(flags.isWildernessFlagsEnabled()).thenReturn(true);
         Mockito.when(flags.getWorldWorldFlags("world")).thenReturn(0L);
         assertNull(explode(FREE), "block");

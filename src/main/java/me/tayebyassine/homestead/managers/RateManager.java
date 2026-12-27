@@ -102,7 +102,7 @@ public final class RateManager {
      * @param score Score value.
      */
     public static void rateLand(long landId, @NotNull OfflinePlayer player, int score) {
-        Rate rate = Homestead.RATE_CACHE.getAll().stream()
+        final Rate rate = Homestead.RATE_CACHE.getAll().stream()
                 .filter(r -> r.getLandId() == landId && r.getPlayerId().equals(player.getUniqueId()))
                 .findFirst()
                 .orElse(new Rate(landId, player, score));
@@ -133,7 +133,7 @@ public final class RateManager {
      * @return Whether the update succeeded.
      */
     public static boolean updateRating(@NotNull OfflinePlayer player, long landId, int score) {
-        boolean existed = hasRatedLand(player, landId);
+        final boolean existed = hasRatedLand(player, landId);
         rateLand(landId, player, score);
         return existed;
     }
@@ -178,7 +178,7 @@ public final class RateManager {
      * @return Average score for a land ID, or {@code 0.0} if it has no ratings.
      */
     public static double getAverageRating(long landId) {
-        List<Rate> rates = getRatesOfLand(landId);
+        final List<Rate> rates = getRatesOfLand(landId);
 
         if (rates.isEmpty()) return 0.0;
 
@@ -222,7 +222,7 @@ public final class RateManager {
      * @return Most common score for a land ID, or {@code 0} if it has no ratings.
      */
     public static int getModeRating(long landId) {
-        Map<Integer, Integer> frequency = getRatingDistribution(landId);
+        final Map<Integer, Integer> frequency = getRatingDistribution(landId);
 
         int mode = 0;
         int maxCount = 0;
@@ -252,7 +252,7 @@ public final class RateManager {
      * @return Map of score to count for a land ID.
      */
     public static Map<Integer, Integer> getRatingDistribution(long landId) {
-        Map<Integer, Integer> distribution = new HashMap<>();
+        final Map<Integer, Integer> distribution = new HashMap<>();
         for (Rate rate : getRatesOfLand(landId)) {
             distribution.merge(rate.getRate(), 1, Integer::sum);
         }
@@ -278,9 +278,9 @@ public final class RateManager {
      * @return Percentage of ratings with the given score, from 0.0 to 100.0.
      */
     public static double getRatingPercentage(long landId, int score) {
-        int total = getRateCount(landId);
+        final int total = getRateCount(landId);
         if (total == 0) return 0.0;
-        int matching = getRatingDistribution(landId).getOrDefault(score, 0);
+        final int matching = getRatingDistribution(landId).getOrDefault(score, 0);
         return (matching * 100.0) / total;
     }
 
@@ -449,7 +449,7 @@ public final class RateManager {
      * @return Whether the deletion succeeded.
      */
     public static boolean deletePlayerRating(@NotNull OfflinePlayer player, long landId) {
-        Rate rate = getPlayerRate(player, landId);
+        final Rate rate = getPlayerRate(player, landId);
         if (rate == null) return false;
         Homestead.RATE_CACHE.remove(rate.getUniqueId());
         return true;
@@ -472,7 +472,7 @@ public final class RateManager {
      * @return Number of deleted All ratings submitted by a specific players.
      */
     public static int deleteAllRatingsByPlayer(@NotNull UUID playerId) {
-        List<Long> toRemove = Homestead.RATE_CACHE.getAll().stream()
+        final List<Long> toRemove = Homestead.RATE_CACHE.getAll().stream()
                 .filter(r -> r.getPlayerId().equals(playerId))
                 .map(Rate::getUniqueId)
                 .toList();
@@ -498,7 +498,7 @@ public final class RateManager {
      * @param landId ID of the land.
      */
     public static void deleteAll(long landId) {
-        List<Long> toRemove = Homestead.RATE_CACHE.getAll().stream()
+        final List<Long> toRemove = Homestead.RATE_CACHE.getAll().stream()
                 .filter(b -> b.getLandId() == landId)
                 .map(Rate::getUniqueId)
                 .toList();
@@ -514,7 +514,7 @@ public final class RateManager {
      * @return Number of deleted Every ratings.
      */
     public static int deleteAllRatings() {
-        List<Long> ids = Homestead.RATE_CACHE.getAll().stream()
+        final List<Long> ids = Homestead.RATE_CACHE.getAll().stream()
                 .map(Rate::getUniqueId)
                 .toList();
 
@@ -531,10 +531,10 @@ public final class RateManager {
      * @return Number of removed All ratings whose land no longer exists; a player whose name is not known now may be known again laters.
      */
     public static int cleanupInvalidRatings() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (Rate rate : Homestead.RATE_CACHE.getAll()) {
-            boolean invalidLand = rate.getLand() == null;
+            final boolean invalidLand = rate.getLand() == null;
             if (invalidLand) {
                 toRemove.add(rate.getUniqueId());
             }

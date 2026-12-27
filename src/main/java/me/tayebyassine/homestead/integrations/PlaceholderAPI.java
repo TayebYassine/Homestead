@@ -65,10 +65,10 @@ public final class PlaceholderAPI extends PlaceholderExpansion {
             return "";
         }
 
-        Land land = SelectedLandSession.get(player);
-        Location location = player.getLocation();
-        Chunk chunk = location.getChunk();
-        Land currentLand = ChunkManager.getLandOwnsTheChunk(chunk);
+        final Land land = SelectedLandSession.get(player);
+        final Location location = player.getLocation();
+        final Chunk chunk = location.getChunk();
+        final Land currentLand = ChunkManager.getLandOwnsTheChunk(chunk);
 
         return switch (params.toLowerCase()) {
             case "land_bank" -> {
@@ -167,7 +167,7 @@ public final class PlaceholderAPI extends PlaceholderExpansion {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("tax_at_date");
                 }
 
-                Member member = MemberManager.getMemberOfLand(land, player);
+                final Member member = MemberManager.getMemberOfLand(land, player);
 
                 if (member == null) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("tax_at_date");
@@ -176,7 +176,7 @@ public final class PlaceholderAPI extends PlaceholderExpansion {
                 yield Formatter.getDuration(member.getTaxesAt());
             }
             case "war_name" -> {
-                War war = land == null ? null : WarManager.findWarByLand(land.getUniqueId());
+                final War war = land == null ? null : WarManager.findWarByLand(land.getUniqueId());
 
                 if (war == null || !Resources.<LandsFile>get(ResourceType.Lands).isWarsEnabled()) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("war_name");
@@ -185,7 +185,7 @@ public final class PlaceholderAPI extends PlaceholderExpansion {
                 yield war.getName();
             }
             case "war_prize" -> {
-                War war = land == null ? null : WarManager.findWarByLand(land.getUniqueId());
+                final War war = land == null ? null : WarManager.findWarByLand(land.getUniqueId());
 
                 if (war == null || !Resources.<LandsFile>get(ResourceType.Lands).isWarsEnabled()) {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("war_prize");

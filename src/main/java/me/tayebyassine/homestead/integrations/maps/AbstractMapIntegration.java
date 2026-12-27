@@ -48,10 +48,10 @@ public abstract class AbstractMapIntegration {
         for (Chunk chunk : ChunkManager.getChunksOfLand(land)) {
             if (chunk == null) continue;
 
-            World world = chunk.getWorld();
+            final World world = chunk.getWorld();
             if (world != null) return world;
 
-            World byName = org.bukkit.Bukkit.getWorld(chunk.getWorldId());
+            final World byName = org.bukkit.Bukkit.getWorld(chunk.getWorldId());
             if (byName != null) return byName;
         }
         return null;
@@ -59,12 +59,12 @@ public abstract class AbstractMapIntegration {
 
     /* Resolves the hover text. */
     protected String resolveHoverText(Land land, boolean isOperator) {
-        List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
+        final List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
 
-        List<Member> members = MemberManager.getMembersOfLand(land);
-        List<String> landMembers = members.stream().map(Member::getPlayerName).toList();
+        final List<Member> members = MemberManager.getMembersOfLand(land);
+        final List<String> landMembers = members.stream().map(Member::getPlayerName).toList();
 
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{land}", land.getName())
                 .add("{land-owner}", land.getOwnerName())
                 .add("{land-owner-uuid}", land.getOwnerId().toString())
@@ -75,13 +75,13 @@ public abstract class AbstractMapIntegration {
                 .add("{land-description}", ColorTranslator.preserve(land.getDescription()))
                 .add("{land-size}", chunks.size() * 256);
 
-        String path = isOperator ? "chunks.operator-description" : "chunks.description";
+        final String path = isOperator ? "chunks.operator-description" : "chunks.description";
         return Formatter.applyPlaceholders(String.join("<br>", getConfigStringList(path)), placeholder);
     }
 
     /* Resolves the plain label. */
     protected String resolvePlainLabel(Land land) {
-        String label = land.getName() + " (#" + LandManager.getGlobalRank(land.getUniqueId()) + ")";
+        final String label = land.getName() + " (#" + LandManager.getGlobalRank(land.getUniqueId()) + ")";
         return ColorTranslator.preserve(label)
                 .replaceAll("<[^>]*>", "")
                 .replaceAll("&lt;[^&]*&gt;", "")
@@ -93,7 +93,7 @@ public abstract class AbstractMapIntegration {
         if (land.getMapColor() != 0) {
             return land.getMapColor();
         }
-        String path = isOperator ? "chunks.operator-color" : "chunks.color";
+        final String path = isOperator ? "chunks.operator-color" : "chunks.color";
         return getConfigInt(path);
     }
 
@@ -101,7 +101,7 @@ public abstract class AbstractMapIntegration {
     protected boolean isNeighborClaimed(Land land, Chunk chunk, GeoDirection direction) {
         int x = chunk.getX();
         int z = chunk.getZ();
-        UUID worldId = chunk.getWorldId();
+        final UUID worldId = chunk.getWorldId();
 
         switch (direction) {
             case NORTH -> z -= 1;

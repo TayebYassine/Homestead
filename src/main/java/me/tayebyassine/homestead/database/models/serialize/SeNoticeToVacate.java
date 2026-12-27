@@ -30,14 +30,14 @@ public final class SeNoticeToVacate {
      * @return Notice from its semicolon-separated string form.
      */
     public static SeNoticeToVacate deserialize(@NotNull String serialized) {
-        String[] split = serialized.split(";");
+        final String[] split = serialized.split(";");
 
         try {
-            long noticeAt = Long.parseLong(split[0]);
-            int daysToVacate = Integer.parseInt(split[1]);
-            boolean acknowledged = split.length > 2 && Boolean.parseBoolean(split[2]);
+            final long noticeAt = Long.parseLong(split[0]);
+            final int daysToVacate = Integer.parseInt(split[1]);
+            final boolean acknowledged = split.length > 2 && Boolean.parseBoolean(split[2]);
 
-            SeNoticeToVacate notice = new SeNoticeToVacate(noticeAt, daysToVacate);
+            final SeNoticeToVacate notice = new SeNoticeToVacate(noticeAt, daysToVacate);
             notice.acknowledged = acknowledged;
             return notice;
         } catch (Exception e) {

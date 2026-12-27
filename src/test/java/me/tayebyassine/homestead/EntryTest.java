@@ -76,7 +76,7 @@ class EntryTest extends LandFixture {
             sentTo = call.getArgument(0);
             return teleport;
         });
-        PlayerMoveEvent event = new PlayerMoveEvent(player, at(land), at(land).add(1, 0, 0));
+        final PlayerMoveEvent event = new PlayerMoveEvent(player, at(land), at(land).add(1, 0, 0));
         entry.onPlayerMove(event);
         Mockito.verify(player, Mockito.never()).teleport(Mockito.any(Location.class), Mockito.any(TeleportCause.class));
         moved = !event.isCancelled();
@@ -151,9 +151,9 @@ class EntryTest extends LandFixture {
         assertTrue(step(op, OWN));
         assertFalse(step(stranger, OWN));
         Mockito.when(Resources.<LandsFile>get(ResourceType.Lands).isWarsEnabled()).thenReturn(true);
-        UUID fighter = stranger.getUniqueId();
+        final UUID fighter = stranger.getUniqueId();
         Mockito.when(Homestead.getInstance().getOfflinePlayerSync(fighter)).thenReturn(stranger);
-        War war = new War("war");
+        final War war = new War("war");
         war.addLandId(10);
         war.addLandId(12);
         Homestead.WAR_CACHE.putOrUpdate(war);
@@ -170,8 +170,8 @@ class EntryTest extends LandFixture {
         assertFalse(step(stranger, OWN), "no place to stand there");
         assertEquals(at(FREE), sentTo, "the spawn of this world");
         Mockito.when(world.getSpawnLocation()).thenReturn(at(OWN));
-        World first = Fixture.world(new UUID(0, 98));
-        Location spawn = new Location(first, 1, 2, 3);
+        final World first = Fixture.world(new UUID(0, 98));
+        final Location spawn = new Location(first, 1, 2, 3);
         Mockito.when(first.getSpawnLocation()).thenReturn(spawn);
         Mockito.when(Bukkit.getServer().getWorlds()).thenReturn(List.of(first, world));
         assertFalse(step(stranger, OWN));
@@ -184,7 +184,7 @@ class EntryTest extends LandFixture {
         for (int x = -30; x <= 30; x++) {
             for (int z = -30; z <= 30; z++) {
                 if (me.tayebyassine.homestead.managers.ChunkManager.findChunk(WORLD, x, z) != null) continue;
-                Chunk row = new Chunk(id++, 10, WORLD, x, z, 1, false);
+                final Chunk row = new Chunk(id++, 10, WORLD, x, z, 1, false);
                 Homestead.CHUNK_CACHE.putOrUpdate(row);
                 Homestead.POSITION_INDEXED_CHUNK_CACHE.add(row);
             }
@@ -248,7 +248,7 @@ class EntryTest extends LandFixture {
     void whoIsStillThereIsSentOutAgain() {
         Mockito.when(stranger.getLocation()).thenAnswer(call -> at(OWN));
         assertFalse(walk(stranger, OWN, false));
-        CompletableFuture<Boolean> first = teleport;
+        final CompletableFuture<Boolean> first = teleport;
         assertTrue(walk(stranger, OWN, true), "already on his way");
         assertFalse(moved);
         first.completeExceptionally(new IllegalStateException());
@@ -287,7 +287,7 @@ class EntryTest extends LandFixture {
         BanManager.banPlayer(10, visitor, "reason");
         step(visitor, OWN);
         banTold(2);
-        java.lang.reflect.Field told = PlayerLandEnterAndExitListener.class.getDeclaredField("BAN_TOLD");
+        final java.lang.reflect.Field told = PlayerLandEnterAndExitListener.class.getDeclaredField("BAN_TOLD");
         told.setAccessible(true);
         ((java.util.Map<UUID, Long>) told.get(null)).replaceAll((id, at) -> at - 3000);
         step(stranger, OWN);
@@ -306,8 +306,8 @@ class EntryTest extends LandFixture {
             return CompletableFuture.completedFuture(true);
         });
         Mockito.when(player.getLocation()).thenAnswer(call -> at(from));
-        Boat boat = entity(Boat.class, to);
-        Cow cow = entity(Cow.class, to);
+        final Boat boat = entity(Boat.class, to);
+        final Cow cow = entity(Cow.class, to);
         Mockito.when(boat.getPassengers()).thenReturn(List.of(cow, player));
         entry.onVehicleMove(new VehicleMoveEvent(boat, at(from), at(to)));
         return sentTo == null;
@@ -330,14 +330,14 @@ class EntryTest extends LandFixture {
     @SuppressWarnings("unchecked")
     void aPassengerOnHisWayOutIsNotJudgedAgain() throws Exception {
         BanManager.banPlayer(10, stranger, "reason");
-        CompletableFuture<Boolean> away = new CompletableFuture<>();
+        final CompletableFuture<Boolean> away = new CompletableFuture<>();
         Mockito.when(stranger.teleportAsync(Mockito.any(Location.class), Mockito.any(TeleportCause.class))).thenReturn(away);
         Mockito.when(stranger.getLocation()).thenAnswer(call -> at(FREE));
-        Boat boat = entity(Boat.class, OWN);
+        final Boat boat = entity(Boat.class, OWN);
         Mockito.when(boat.getPassengers()).thenReturn(List.of(stranger));
         entry.onVehicleMove(new VehicleMoveEvent(boat, at(FREE), at(OWN)));
         banTold(1);
-        java.lang.reflect.Field told = PlayerLandEnterAndExitListener.class.getDeclaredField("BAN_TOLD");
+        final java.lang.reflect.Field told = PlayerLandEnterAndExitListener.class.getDeclaredField("BAN_TOLD");
         told.setAccessible(true);
         ((java.util.Map<UUID, Long>) told.get(null)).replaceAll((id, at) -> at - 3000);
         entry.onVehicleMove(new VehicleMoveEvent(boat, at(FREE), at(OWN)));
@@ -346,8 +346,8 @@ class EntryTest extends LandFixture {
     }
 
     private boolean mounts(Entity rider, int land) {
-        Boat boat = entity(Boat.class, land);
-        EntityMountEvent event = new EntityMountEvent(rider, boat);
+        final Boat boat = entity(Boat.class, land);
+        final EntityMountEvent event = new EntityMountEvent(rider, boat);
         entry.onEntityMount(event);
         return !event.isCancelled();
     }
@@ -392,13 +392,13 @@ class EntryTest extends LandFixture {
     @Test
     void theRentIsJudgedAgain() {
         land.setPlayerFlags(PlayerFlag.PASSTHROUGH.getBitmask());
-        SeRent rent = new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5);
+        final SeRent rent = new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5);
         judgedAgain(() -> land.setRent(rent));
         judgedAgain(() -> assertTrue(land.endRent()));
         assertFalse(land.endRent(), "ended already");
         land.setRent(new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5));
         judgedAgain(() -> land.setRent(null));
-        SubsetArea area = new SubsetArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
+        final SubsetArea area = new SubsetArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(area);
         judgedAgain(() -> area.setRent(new SeRent(stranger.getUniqueId(), 1000, 0, -1, 5, 5)));
         judgedAgain(() -> assertTrue(area.endRent()));
@@ -415,7 +415,7 @@ class EntryTest extends LandFixture {
         judgedAgain(() -> MemberManager.removeAllMembersOfLand(10));
         group(member(stranger, 10), PlayerFlag.PASSTHROUGH.getBitmask(), 0);
         judgedAgain(() -> MemberManager.removeAllMembersOfPlayer(stranger));
-        SubsetArea area = new SubsetArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
+        final SubsetArea area = new SubsetArea(50, 10, "area", WORLD, block(OWN), block(OWN), 0, null, 0);
         Homestead.SUBSET_AREA_CACHE.putOrUpdate(area);
         judgedAgain(() -> {
             Homestead.MEMBER_CACHE.putOrUpdate(new Member(77, stranger.getUniqueId(),
@@ -431,7 +431,7 @@ class EntryTest extends LandFixture {
     private final PlayerActionHandler actions = new PlayerActionHandler();
 
     private boolean hurtByFall(Player player, EntityDamageEvent.DamageCause cause) {
-        EntityDamageEvent event = event(EntityDamageEvent.class);
+        final EntityDamageEvent event = event(EntityDamageEvent.class);
         Mockito.when(event.getEntity()).thenReturn(player);
         Mockito.when(event.getCause()).thenReturn(cause);
         Mockito.when(player.getLocation()).thenAnswer(call -> at(FREE));
@@ -445,7 +445,7 @@ class EntryTest extends LandFixture {
 
     @SuppressWarnings("unchecked")
     private static java.util.Map<UUID, Long> falling() throws Exception {
-        java.lang.reflect.Field field = ClaimFlySession.class.getDeclaredField("FALLING");
+        final java.lang.reflect.Field field = ClaimFlySession.class.getDeclaredField("FALLING");
         field.setAccessible(true);
         return (java.util.Map<UUID, Long>) field.get(null);
     }
@@ -579,7 +579,7 @@ class EntryTest extends LandFixture {
     @Test
     void flyNeverTakesFlightFromCreativeOrSpectator() {
         for (GameMode mode : GameMode.values()) {
-            boolean survival = mode == GameMode.SURVIVAL || mode == GameMode.ADVENTURE;
+            final boolean survival = mode == GameMode.SURVIVAL || mode == GameMode.ADVENTURE;
             for (boolean all : new boolean[]{true, false}) {
                 Mockito.clearInvocations(owner);
                 Mockito.when(owner.getGameMode()).thenReturn(mode);
@@ -614,10 +614,10 @@ class EntryTest extends LandFixture {
 
     @Test
     void sessionsMayChangeWhileTheyAreRead() {
-        Set<UUID> sessions = ClaimFlySession.SESSIONS;
+        final Set<UUID> sessions = ClaimFlySession.SESSIONS;
         for (int i = 0; i < 1000; i++) sessions.add(new UUID(9, i));
-        java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
-        Thread writer = new Thread(() -> {
+        final java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
+        final Thread writer = new Thread(() -> {
             for (int i = 0; !stop.get(); i = (i + 1) % 1000) {
                 sessions.add(new UUID(8, i));
                 sessions.remove(new UUID(8, i));
@@ -643,8 +643,8 @@ class EntryTest extends LandFixture {
     void theSpawnOfAnotherLandWillDo() {
         Mockito.when(world.getEnvironment()).thenReturn(World.Environment.NETHER);
         Mockito.when(world.getSpawnLocation()).thenReturn(at(NEIGHBOUR));
-        World first = Fixture.world(new UUID(0, 98));
-        Location spawn = new Location(first, 1, 2, 3);
+        final World first = Fixture.world(new UUID(0, 98));
+        final Location spawn = new Location(first, 1, 2, 3);
         Mockito.when(first.getSpawnLocation()).thenReturn(spawn);
         Mockito.when(Bukkit.getServer().getWorlds()).thenReturn(List.of(first, world));
         assertFalse(step(stranger, OWN));

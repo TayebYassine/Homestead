@@ -60,16 +60,16 @@ public final class SeBlock {
      * @throws IllegalArgumentException If the format is invalid.
      */
     public static SeBlock deserialize(@NotNull String serialized) {
-        String[] split = serialized.split(",");
+        final String[] split = serialized.split(",");
 
         try {
-            UUID worldId = UUID.fromString(split[0]);
+            final UUID worldId = UUID.fromString(split[0]);
 
             if (Bukkit.getWorld(worldId) == null) return null;
 
-            int x = Integer.parseInt(split[1]);
-            int y = Integer.parseInt(split[2]);
-            int z = Integer.parseInt(split[3]);
+            final int x = Integer.parseInt(split[1]);
+            final int y = Integer.parseInt(split[2]);
+            final int z = Integer.parseInt(split[3]);
 
             return new SeBlock(worldId, x, y, z);
         } catch (Exception e) {
@@ -187,7 +187,7 @@ public final class SeBlock {
      * @return Bukkit block.
      */
     public Block toBukkit() {
-        World world = getWorld();
+        final World world = getWorld();
 
         if (world == null) {
             return null;

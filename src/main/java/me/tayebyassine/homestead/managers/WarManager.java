@@ -166,7 +166,7 @@ public final class WarManager {
             throw new IllegalStateException("One of the lands is currently in a war.");
         }
 
-        War war = new War(name);
+        final War war = new War(name);
 
         war.setDescription(Resources.<LanguageFile>get(ResourceType.Language).getDefaultWarDescription());
         war.addLandId(landA.getUniqueId());
@@ -197,7 +197,7 @@ public final class WarManager {
             throw new IllegalStateException("One of the lands is currently in a war.");
         }
 
-        War war = new War(name);
+        final War war = new War(name);
 
         war.setDescription(Resources.<LanguageFile>get(ResourceType.Language).getDefaultWarDescription());
         war.addLandId(landA.getUniqueId());
@@ -241,10 +241,10 @@ public final class WarManager {
                                   @NotNull OfflinePlayer killer, @NotNull OfflinePlayer victim) {
         if (!isOwnershipWar(war)) return;
 
-        List<Long> landIds = war.getLandIds();
+        final List<Long> landIds = war.getLandIds();
         if (landIds.size() != 2) return;
 
-        boolean isAttacker = landIds.get(0) == killerLand.getUniqueId();
+        final boolean isAttacker = landIds.get(0) == killerLand.getUniqueId();
 
         if (isAttacker) {
             war.setAttackerKills(war.getAttackerKills() + 1);
@@ -252,10 +252,10 @@ public final class WarManager {
             war.setDefenderKills(war.getDefenderKills() + 1);
         }
 
-        WarKillEvent killEvent = new WarKillEvent(war, killerLand, victimLand, killer, victim);
+        final WarKillEvent killEvent = new WarKillEvent(war, killerLand, victimLand, killer, victim);
         Bukkit.getPluginManager().callEvent(killEvent);
 
-        Land winner = getOwnershipWinner(war);
+        final Land winner = getOwnershipWinner(war);
         if (winner != null) {
             endOwnershipWar(war, winner);
         }
@@ -270,13 +270,13 @@ public final class WarManager {
     public static @Nullable Land getOwnershipWinner(@NotNull War war) {
         if (!isOwnershipWar(war)) return null;
 
-        int attackerKills = war.getAttackerKills();
-        int defenderKills = war.getDefenderKills();
-        int killsToWin = war.getKillsToWin();
+        final int attackerKills = war.getAttackerKills();
+        final int defenderKills = war.getDefenderKills();
+        final int killsToWin = war.getKillsToWin();
 
         if (killsToWin <= 0) return null;
 
-        List<Long> landIds = war.getLandIds();
+        final List<Long> landIds = war.getLandIds();
         if (landIds.size() != 2) return null;
 
         if (attackerKills >= killsToWin) {
@@ -298,7 +298,7 @@ public final class WarManager {
     public static @Nullable Land handleTimeout(@NotNull War war) {
         if (!isOwnershipWar(war) || !war.hasTimedOut()) return null;
 
-        Land winner = getHighestKillsWinner(war);
+        final Land winner = getHighestKillsWinner(war);
         if (winner != null) {
             endOwnershipWar(war, winner);
         } else {
@@ -314,11 +314,11 @@ public final class WarManager {
      * @return Highest kills winner.
      */
     private static @Nullable Land getHighestKillsWinner(War war) {
-        List<Long> landIds = war.getLandIds();
+        final List<Long> landIds = war.getLandIds();
         if (landIds.size() != 2) return null;
 
-        int attackerKills = war.getAttackerKills();
-        int defenderKills = war.getDefenderKills();
+        final int attackerKills = war.getAttackerKills();
+        final int defenderKills = war.getDefenderKills();
 
         if (attackerKills > defenderKills) {
             return LandManager.findLand(landIds.get(0));
@@ -336,14 +336,14 @@ public final class WarManager {
      * @param winner Land that receives the prize.
      */
     public static void endOwnershipWar(@NotNull War war, @NotNull Land winner) {
-        List<Long> landIds = war.getLandIds();
+        final List<Long> landIds = war.getLandIds();
         if (landIds.size() != 2) {
             endWar(war.getUniqueId());
             return;
         }
 
-        long loserId = landIds.get(0) == winner.getUniqueId() ? landIds.get(1) : landIds.get(0);
-        Land loser = LandManager.findLand(loserId);
+        final long loserId = landIds.get(0) == winner.getUniqueId() ? landIds.get(1) : landIds.get(0);
+        final Land loser = LandManager.findLand(loserId);
 
         final List<OfflinePlayer> warMembers = List.copyOf(getMembersOfWar(war.getUniqueId()));
 
@@ -363,13 +363,13 @@ public final class WarManager {
      * @param winner Land that receives the prize.
      */
     public static void transferOwnership(@NotNull War war, @NotNull Land loser, @NotNull Land winner) {
-        OfflinePlayer oldOwner = loser.getOwner();
+        final OfflinePlayer oldOwner = loser.getOwner();
         if (oldOwner == null) return;
 
-        OfflinePlayer newOwner = findEligibleRecipient(winner);
+        final OfflinePlayer newOwner = findEligibleRecipient(winner);
         if (newOwner == null) return;
 
-        WarOwnershipTransferEvent transferEvent = new WarOwnershipTransferEvent(war, loser, oldOwner, newOwner);
+        final WarOwnershipTransferEvent transferEvent = new WarOwnershipTransferEvent(war, loser, oldOwner, newOwner);
         Bukkit.getPluginManager().callEvent(transferEvent);
 
         loser.setOwner(newOwner);
@@ -382,17 +382,17 @@ public final class WarManager {
      * @return Member of the winning land who can receive ownership, or {@code null} if none exists.
      */
     private static @Nullable OfflinePlayer findEligibleRecipient(Land winner) {
-        List<Member> members = MemberManager.getMembersOfLand(winner);
+        final List<Member> members = MemberManager.getMembersOfLand(winner);
 
         for (Member member : members) {
-            OfflinePlayer player = member.getPlayer();
+            final OfflinePlayer player = member.getPlayer();
             if (player != null && player.isOnline()) {
                 return player;
             }
         }
 
         for (Member member : members) {
-            OfflinePlayer player = member.getPlayer();
+            final OfflinePlayer player = member.getPlayer();
             if (player != null) {
                 return player;
             }
@@ -409,13 +409,13 @@ public final class WarManager {
     public static void scheduleTimeout(@NotNull War war) {
         if (!isOwnershipWar(war) || war.getTimeout() <= 0) return;
 
-        long delayMillis = war.getTimeout() - System.currentTimeMillis();
+        final long delayMillis = war.getTimeout() - System.currentTimeMillis();
         if (delayMillis <= 0) {
             handleTimeout(war);
             return;
         }
 
-        long delayTicks = delayMillis / 50;
+        final long delayTicks = delayMillis / 50;
 
         handleTimeoutLater(war.getUniqueId(), (int) Math.max(1, delayTicks / 20));
     }
@@ -423,7 +423,7 @@ public final class WarManager {
     /* Ends the war when the timeout is over. */
     private static void handleTimeoutLater(long warId, int seconds) {
         Homestead.getInstance().runSyncTaskLater(() -> {
-            War war = findWar(warId);
+            final War war = findWar(warId);
 
             if (war == null) return;
 
@@ -479,7 +479,7 @@ public final class WarManager {
     public static void forceEndWar(War war, @NotNull Land winner) {
         if (war == null || !war.getLandIds().contains(winner.getUniqueId())) return;
 
-        List<OfflinePlayer> members = getMembersOfWar(war);
+        final List<OfflinePlayer> members = getMembersOfWar(war);
         tellPlayersWarEnded(members, winner);
         endWar(war.getUniqueId());
     }
@@ -490,7 +490,7 @@ public final class WarManager {
      * @return All active wars immediately.
      */
     public static int endAllWars() {
-        List<Long> toEnd = getAll().stream()
+        final List<Long> toEnd = getAll().stream()
                 .map(War::getUniqueId)
                 .toList();
 
@@ -597,7 +597,7 @@ public final class WarManager {
      * @return Only online players participating in a war.
      */
     public static List<Player> getOnlineWarMembers(@NotNull War war) {
-        List<Player> online = new ArrayList<>();
+        final List<Player> online = new ArrayList<>();
         for (OfflinePlayer p : getMembersOfWar(war)) {
             if (p.isOnline()) {
                 online.add((Player) p);
@@ -613,7 +613,7 @@ public final class WarManager {
      * @return Members of war.
      */
     public static List<OfflinePlayer> getMembersOfWar(long warId) {
-        War war = findWar(warId);
+        final War war = findWar(warId);
         return getMembersOfWar(war);
     }
 
@@ -628,13 +628,13 @@ public final class WarManager {
             return Collections.emptyList();
         }
 
-        Set<OfflinePlayer> players = new HashSet<>();
+        final Set<OfflinePlayer> players = new HashSet<>();
         for (Land land : war.getLands()) {
             MemberManager.getMembersOfLand(land).forEach(m -> {
-                OfflinePlayer p = m.getPlayer();
+                final OfflinePlayer p = m.getPlayer();
                 if (p != null) players.add(p);
             });
-            OfflinePlayer owner = land.getOwner();
+            final OfflinePlayer owner = land.getOwner();
             if (owner != null) players.add(owner);
         }
 
@@ -650,10 +650,10 @@ public final class WarManager {
     public static boolean isPlayerInWar(@NotNull OfflinePlayer player) {
         if (!Resources.<LandsFile>get(ResourceType.Lands).isWarsEnabled()) return false;
 
-        UUID pid = player.getUniqueId();
+        final UUID pid = player.getUniqueId();
         return getAll().stream().anyMatch(war ->
                 war.getLands().stream().anyMatch(r -> {
-                    OfflinePlayer owner = r.getOwner();
+                    final OfflinePlayer owner = r.getOwner();
                     return (owner != null && owner.getUniqueId().equals(pid)) ||
                             MemberManager.getMembersOfLand(r).stream().anyMatch(m -> m.getPlayerId().equals(pid));
                 })
@@ -670,10 +670,10 @@ public final class WarManager {
     public static boolean isPlayerInWar(@NotNull OfflinePlayer player, War war) {
         if (war == null || !Resources.<LandsFile>get(ResourceType.Lands).isWarsEnabled()) return false;
 
-        UUID pid = player.getUniqueId();
+        final UUID pid = player.getUniqueId();
 
         return war.getLands().stream().anyMatch(r -> {
-            OfflinePlayer owner = r.getOwner();
+            final OfflinePlayer owner = r.getOwner();
             return (owner != null && owner.getUniqueId().equals(pid)) ||
                     MemberManager.getMembersOfLand(r).stream().anyMatch(m -> m.getPlayerId().equals(pid));
         });
@@ -727,7 +727,7 @@ public final class WarManager {
      * @param winner Land that is paid.
      */
     public static void payPrize(@NotNull War war, @NotNull Land loser, @NotNull Land winner) {
-        double prize = loser.takeFromBank(war.getPrize());
+        final double prize = loser.takeFromBank(war.getPrize());
 
         // The winner is being deleted, perhaps the loser too.
         if (prize > 0 && !winner.addToBank(prize, Double.POSITIVE_INFINITY)
@@ -780,7 +780,7 @@ public final class WarManager {
     public static void tellPlayersWarEnded(@NotNull List<OfflinePlayer> receivers, @NotNull Land winner) {
         for (OfflinePlayer warPlayer : receivers) {
             if (warPlayer.isOnline()) {
-                Player player = (Player) warPlayer;
+                final Player player = (Player) warPlayer;
 
                 Messages.send(player, "common.war_end", winner.getName());
             }
@@ -793,11 +793,11 @@ public final class WarManager {
      * @param war Target war.
      */
     public static void broadcastDeclarationOfWar(@NotNull War war) {
-        String type = Resources.<LandsFile>get(ResourceType.Lands).getWarBroadcastType();
+        final String type = Resources.<LandsFile>get(ResourceType.Lands).getWarBroadcastType();
 
         switch (type.toLowerCase()) {
             case "lands": {
-                List<OfflinePlayer> players = WarManager.getMembersOfWar(war.getUniqueId());
+                final List<OfflinePlayer> players = WarManager.getMembersOfWar(war.getUniqueId());
 
                 for (OfflinePlayer p : players) {
                     if (p.isOnline()) {
@@ -821,11 +821,11 @@ public final class WarManager {
 
     /* Sends the broadcast message. */
     private static void sendBroadcastMessage(Player player, War war, Land landA, Land landB) {
-        List<String> listString = Resources.<LanguageFile>get(ResourceType.Language).getWarDeclarationMessages(war.getWagerType());
+        final List<String> listString = Resources.<LanguageFile>get(ResourceType.Language).getWarDeclarationMessages(war.getWagerType());
 
-        long timeout = war.getTimeout();
+        final long timeout = war.getTimeout();
 
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{war-name}", war.getName())
                 .add("{landplayer}", landA.getName())
                 .add("{landtarget}", landB.getName())
@@ -869,10 +869,10 @@ public final class WarManager {
      * @return Number of removed All wars.
      */
     public static int cleanupInvalidWars() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (War war : Homestead.WAR_CACHE.getAll()) {
-            List<Long> validLands = new ArrayList<>();
+            final List<Long> validLands = new ArrayList<>();
             for (Long landId : war.getLandIds()) {
                 if (LandManager.findLand(landId) != null) {
                     validLands.add(landId);

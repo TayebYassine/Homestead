@@ -41,7 +41,7 @@ public final class ChunkManager {
      */
     private static void createChunk(long landId, org.bukkit.Chunk chunk) {
         synchronized (Homestead.CHUNK_CACHE) {
-            Land land = LandManager.findLand(landId);
+            final Land land = LandManager.findLand(landId);
 
             // A closed bank: it is being deleted.
             if (land == null || land.isBankClosed()) {
@@ -52,7 +52,7 @@ public final class ChunkManager {
                 throw new ChunkException(ChunkException.Reason.CHUNK_ALREADY_CLAIMED);
             }
 
-            Chunk landChunk = new Chunk(
+            final Chunk landChunk = new Chunk(
                     Homestead.getSnowflake().nextId(),
                     landId,
                     chunk.getWorld().getUID(),
@@ -86,7 +86,7 @@ public final class ChunkManager {
      * @throws ChunkException If the chunk cannot be claimed.
      */
     public static void claimChunk(long landId, @NotNull org.bukkit.Chunk chunk) {
-        Land land = LandManager.findLand(landId);
+        final Land land = LandManager.findLand(landId);
 
         if (land == null) {
             throw new ChunkException(ChunkException.Reason.LAND_NOT_FOUND);
@@ -151,7 +151,7 @@ public final class ChunkManager {
 
     /* Unclaims a chunk without extra checks. */
     private static void unclaimChunkInternal(long landId, org.bukkit.Chunk chunk, boolean force) {
-        Land land = LandManager.findLand(landId);
+        final Land land = LandManager.findLand(landId);
 
         if (land == null) {
             throw new ChunkException(ChunkException.Reason.LAND_NOT_FOUND);
@@ -177,7 +177,7 @@ public final class ChunkManager {
      * @return {@code false} if the land has no claim on the chunk, or another thread deleted it.
      */
     public static boolean undoClaim(long landId, @NotNull org.bukkit.Chunk chunk) {
-        Chunk row = findChunk(chunk);
+        final Chunk row = findChunk(chunk);
 
         return row != null && undoClaim(landId, row);
     }
@@ -236,7 +236,7 @@ public final class ChunkManager {
             });
         }
 
-        SeLocation location = land.getStoredLocation();
+        final SeLocation location = land.getStoredLocation();
 
         if (location != null && worldId.equals(location.getWorldId())
                 && (int) Math.floor(location.getX()) >> 4 == x && (int) Math.floor(location.getZ()) >> 4 == z) {
@@ -279,7 +279,7 @@ public final class ChunkManager {
      */
     private static boolean deleteChunk(long id) {
         synchronized (Homestead.CHUNK_CACHE) {
-            Chunk r = Homestead.CHUNK_CACHE.remove(id);
+            final Chunk r = Homestead.CHUNK_CACHE.remove(id);
             if (r != null) {
                 Homestead.LAND_INDEXED_CHUNK_CACHE.remove(r);
                 Homestead.POSITION_INDEXED_CHUNK_CACHE.remove(r);
@@ -355,7 +355,7 @@ public final class ChunkManager {
      * @return All claimed chunks in a specific world.
      */
     public static List<Chunk> getChunksInWorld(@NotNull UUID worldId) {
-        List<Chunk> result = new ArrayList<>();
+        final List<Chunk> result = new ArrayList<>();
         for (Chunk chunk : getAll()) {
             if (chunk.getWorldId().equals(worldId)) {
                 result.add(chunk);
@@ -382,7 +382,7 @@ public final class ChunkManager {
      * @return All force-loaded chunks belonging to a land.
      */
     public static List<Chunk> getForceLoadedChunks(long landId) {
-        List<Chunk> result = new ArrayList<>();
+        final List<Chunk> result = new ArrayList<>();
         for (Chunk chunk : getChunksOfLand(landId)) {
             if (chunk.isForceLoaded()) {
                 result.add(chunk);
@@ -409,7 +409,7 @@ public final class ChunkManager {
      */
     @Nullable
     public static Land getLandOwnsTheChunk(@NotNull org.bukkit.Chunk chunk) {
-        Chunk rc = findChunk(chunk);
+        final Chunk rc = findChunk(chunk);
         if (rc == null) return null;
         return LandManager.findLand(rc.getLandId());
     }
@@ -433,7 +433,7 @@ public final class ChunkManager {
      * @return {@code true} if the land owns a given chunk, {@code false} otherwise.
      */
     public static boolean isChunkClaimedByLand(long landId, @NotNull org.bukkit.Chunk chunk) {
-        Chunk rc = findChunk(chunk);
+        final Chunk rc = findChunk(chunk);
         return rc != null && rc.getLandId() == landId;
     }
 
@@ -445,13 +445,13 @@ public final class ChunkManager {
      * @return {@code true} if the provided chunk is adjacent to any chunk owned by the same land.
      */
     public static boolean hasAdjacentOwnedChunk(long landId, @NotNull org.bukkit.Chunk chunk) {
-        UUID worldId = chunk.getWorld().getUID();
-        int x = chunk.getX();
-        int z = chunk.getZ();
+        final UUID worldId = chunk.getWorld().getUID();
+        final int x = chunk.getX();
+        final int z = chunk.getZ();
 
-        int[][] dirs = {{x + 1, z}, {x - 1, z}, {x, z + 1}, {x, z - 1}};
+        final int[][] dirs = {{x + 1, z}, {x - 1, z}, {x, z + 1}, {x, z - 1}};
         for (int[] dir : dirs) {
-            Chunk neighbor = findChunk(worldId, dir[0], dir[1]);
+            final Chunk neighbor = findChunk(worldId, dir[0], dir[1]);
             if (neighbor != null && neighbor.getLandId() == landId) {
                 return true;
             }
@@ -469,10 +469,10 @@ public final class ChunkManager {
      * @return {@code true} if claiming is blocked in the chunk's world.
      */
     public static boolean isChunkInDisabledWorld(@NotNull org.bukkit.Chunk chunk) {
-        String worldName = chunk.getWorld().getName();
+        final String worldName = chunk.getWorld().getName();
 
-        LandsFile landsFile = Resources.<LandsFile>get(ResourceType.Lands);
-        boolean allowMode = landsFile.isPerWorldToggleAllowMode();
+        final LandsFile landsFile = Resources.<LandsFile>get(ResourceType.Lands);
+        final boolean allowMode = landsFile.isPerWorldToggleAllowMode();
         boolean listed = false;
 
         for (String entry : landsFile.getPerWorldToggleWorlds()) {
@@ -491,7 +491,7 @@ public final class ChunkManager {
             return entry.equals(worldName);
         }
 
-        String regex = "\\Q" + entry.replace("*", "\\E.*\\Q")
+        final String regex = "\\Q" + entry.replace("*", "\\E.*\\Q")
                 .replace("?", "\\E.\\Q") + "\\E";
 
         return worldName.matches(regex);
@@ -561,7 +561,7 @@ public final class ChunkManager {
      */
     @Nullable
     public static int[] getChunkCentroid(long landId) {
-        List<Chunk> chunks = getChunksOfLand(landId);
+        final List<Chunk> chunks = getChunksOfLand(landId);
         if (chunks.isEmpty()) return null;
 
         long sumX = 0, sumZ = 0;
@@ -590,7 +590,7 @@ public final class ChunkManager {
      */
     @Nullable
     public static int[] getBoundingChunks(long landId) {
-        List<Chunk> chunks = getChunksOfLand(landId);
+        final List<Chunk> chunks = getChunksOfLand(landId);
         if (chunks.isEmpty()) return null;
 
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
@@ -622,7 +622,7 @@ public final class ChunkManager {
      * @return Total chunk area (width * depth) of a land's bounding box.
      */
     public static int getLandChunkArea(long landId) {
-        int[] bounds = getBoundingChunks(landId);
+        final int[] bounds = getBoundingChunks(landId);
         if (bounds == null) return 0;
         return (bounds[2] - bounds[0] + 1) * (bounds[3] - bounds[1] + 1);
     }
@@ -635,13 +635,13 @@ public final class ChunkManager {
      * @return Whether a chunk is on the border (edge) of a land.
      */
     public static boolean isChunkOnBorder(long landId, @NotNull Chunk chunk) {
-        int x = chunk.getX(), z = chunk.getZ();
-        Chunk rc = findChunk(chunk.getWorldId(), x, z);
+        final int x = chunk.getX(), z = chunk.getZ();
+        final Chunk rc = findChunk(chunk.getWorldId(), x, z);
         if (rc == null || rc.getLandId() != landId) return false;
 
-        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        final int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] dir : dirs) {
-            Chunk neighbor = findChunk(chunk.getWorldId(), x + dir[0], z + dir[1]);
+            final Chunk neighbor = findChunk(chunk.getWorldId(), x + dir[0], z + dir[1]);
             if (neighbor == null || neighbor.getLandId() != landId) return true;
         }
         return false;
@@ -664,7 +664,7 @@ public final class ChunkManager {
      * @return All chunks on the border of a land.
      */
     public static List<Chunk> getBorderChunks(long landId) {
-        List<Chunk> border = new ArrayList<>();
+        final List<Chunk> border = new ArrayList<>();
         for (Chunk chunk : getChunksOfLand(landId)) {
             if (isChunkOnBorder(landId, chunk)) {
                 border.add(chunk);
@@ -690,27 +690,27 @@ public final class ChunkManager {
      * @return All unique lands that are adjacent (share a chunk border) to the given land.
      */
     public static List<Land> getNeighborsOfLand(long landId) {
-        Set<Long> neighborIds = new HashSet<>();
-        List<Chunk> chunks = getChunksOfLand(landId);
+        final Set<Long> neighborIds = new HashSet<>();
+        final List<Chunk> chunks = getChunksOfLand(landId);
 
         for (Chunk chunk : chunks) {
-            World world = chunk.getWorld();
+            final World world = chunk.getWorld();
             if (world == null) continue;
 
-            int x = chunk.getX(), z = chunk.getZ();
-            int[][] dirs = {{x + 1, z}, {x - 1, z}, {x, z + 1}, {x, z - 1}};
+            final int x = chunk.getX(), z = chunk.getZ();
+            final int[][] dirs = {{x + 1, z}, {x - 1, z}, {x, z + 1}, {x, z - 1}};
 
             for (int[] dir : dirs) {
-                Chunk neighbor = findChunk(world.getUID(), dir[0], dir[1]);
+                final Chunk neighbor = findChunk(world.getUID(), dir[0], dir[1]);
                 if (neighbor != null && neighbor.getLandId() != landId) {
                     neighborIds.add(neighbor.getLandId());
                 }
             }
         }
 
-        List<Land> neighbors = new ArrayList<>();
+        final List<Land> neighbors = new ArrayList<>();
         for (Long id : neighborIds) {
-            Land r = LandManager.findLand(id);
+            final Land r = LandManager.findLand(id);
             if (r != null) neighbors.add(r);
         }
         return neighbors;
@@ -725,35 +725,35 @@ public final class ChunkManager {
      * @return Whether removing the specified chunk would split the land into multiple disconnected areas.
      */
     public static boolean wouldSplitLand(long landId, @NotNull org.bukkit.Chunk chunkToRemove) {
-        List<Chunk> chunks = getChunksOfLand(landId);
+        final List<Chunk> chunks = getChunksOfLand(landId);
         if (chunks.isEmpty()) return false;
 
-        UUID removeWorldId = chunkToRemove.getWorld().getUID();
-        int rx = chunkToRemove.getX(), rz = chunkToRemove.getZ();
+        final UUID removeWorldId = chunkToRemove.getWorld().getUID();
+        final int rx = chunkToRemove.getX(), rz = chunkToRemove.getZ();
 
-        List<Chunk> remaining = new ArrayList<>(chunks);
+        final List<Chunk> remaining = new ArrayList<>(chunks);
         remaining.removeIf(c -> c.getWorldId().equals(removeWorldId) && c.getX() == rx && c.getZ() == rz);
         if (remaining.isEmpty()) return false;
 
-        Set<Long> globalVisited = new HashSet<>();
-        Map<UUID, List<Chunk>> byWorld = remaining.stream()
+        final Set<Long> globalVisited = new HashSet<>();
+        final Map<UUID, List<Chunk>> byWorld = remaining.stream()
                 .collect(Collectors.groupingBy(Chunk::getWorldId));
 
         for (Map.Entry<UUID, List<Chunk>> entry : byWorld.entrySet()) {
-            List<Chunk> worldChunks = entry.getValue();
-            Set<Long> worldVisited = new HashSet<>();
-            Queue<Chunk> queue = new LinkedList<>();
+            final List<Chunk> worldChunks = entry.getValue();
+            final Set<Long> worldVisited = new HashSet<>();
+            final Queue<Chunk> queue = new LinkedList<>();
 
             queue.add(worldChunks.getFirst());
             worldVisited.add(worldChunks.getFirst().getUniqueId());
 
             while (!queue.isEmpty()) {
-                Chunk current = queue.poll();
-                int cx = current.getX(), cz = current.getZ();
-                int[][] dirs = {{cx + 1, cz}, {cx - 1, cz}, {cx, cz + 1}, {cx, cz - 1}};
+                final Chunk current = queue.poll();
+                final int cx = current.getX(), cz = current.getZ();
+                final int[][] dirs = {{cx + 1, cz}, {cx - 1, cz}, {cx, cz + 1}, {cx, cz - 1}};
 
                 for (int[] dir : dirs) {
-                    Chunk neighbor = findChunk(entry.getKey(), dir[0], dir[1]);
+                    final Chunk neighbor = findChunk(entry.getKey(), dir[0], dir[1]);
                     if (neighbor == null || neighbor.getLandId() != landId) continue;
                     if (neighbor.getX() == rx && neighbor.getZ() == rz) continue;
                     if (worldVisited.add(neighbor.getUniqueId())) {
@@ -787,14 +787,14 @@ public final class ChunkManager {
      */
     public static boolean isLandSurrounded(long landId) {
         for (Chunk borderChunk : getBorderChunks(landId)) {
-            World world = borderChunk.getWorld();
+            final World world = borderChunk.getWorld();
             if (world == null) continue;
 
-            int x = borderChunk.getX(), z = borderChunk.getZ();
-            int[][] dirs = {{x + 1, z}, {x - 1, z}, {x, z + 1}, {x, z - 1}};
+            final int x = borderChunk.getX(), z = borderChunk.getZ();
+            final int[][] dirs = {{x + 1, z}, {x - 1, z}, {x, z + 1}, {x, z - 1}};
 
             for (int[] dir : dirs) {
-                Chunk neighbor = findChunk(world.getUID(), dir[0], dir[1]);
+                final Chunk neighbor = findChunk(world.getUID(), dir[0], dir[1]);
                 if (neighbor == null || neighbor.getLandId() == landId) {
                     return false;
                 }
@@ -812,7 +812,7 @@ public final class ChunkManager {
      * @return Whether the chunk was transferred.
      */
     public static boolean transferChunk(@NotNull org.bukkit.Chunk chunk, long fromLandId, long toLandId) {
-        Chunk rc = findChunk(chunk);
+        final Chunk rc = findChunk(chunk);
         if (rc == null || rc.getLandId() != fromLandId) return false;
         if (LandManager.findLand(toLandId) == null) return false;
         rc.setLandId(toLandId);
@@ -831,7 +831,7 @@ public final class ChunkManager {
             return 0;
         }
 
-        List<Chunk> toTransfer = new ArrayList<>(getChunksOfLand(fromLandId));
+        final List<Chunk> toTransfer = new ArrayList<>(getChunksOfLand(fromLandId));
 
         toTransfer.removeIf(chunk -> {
             chunk.setLandId(toLandId);
@@ -860,13 +860,13 @@ public final class ChunkManager {
      * @return Chunk distance to land.
      */
     public static int getChunkDistanceToLand(@NotNull org.bukkit.Chunk chunk, long landId) {
-        List<Chunk> landChunks = getChunksOfLand(landId);
+        final List<Chunk> landChunks = getChunksOfLand(landId);
         if (landChunks.isEmpty()) return -1;
 
         int minDist = Integer.MAX_VALUE;
         for (Chunk rc : landChunks) {
             if (!rc.getWorldId().equals(chunk.getWorld().getUID())) continue;
-            int dist = Math.abs(rc.getX() - chunk.getX()) + Math.abs(rc.getZ() - chunk.getZ());
+            final int dist = Math.abs(rc.getX() - chunk.getX()) + Math.abs(rc.getZ() - chunk.getZ());
             minDist = Math.min(minDist, dist);
         }
         return minDist == Integer.MAX_VALUE ? -1 : minDist;
@@ -888,11 +888,11 @@ public final class ChunkManager {
      * @return Percentage of a world's chunks that are claimed.
      */
     public static double getClaimedPercentage(@NotNull World world) {
-        int claimed = getChunksInWorld(world).size();
-        WorldBorder border = world.getWorldBorder();
-        double size = border.getSize();
+        final int claimed = getChunksInWorld(world).size();
+        final WorldBorder border = world.getWorldBorder();
+        final double size = border.getSize();
         if (size <= 0) return 0.0;
-        long total = (long) ((size / 16.0) * (size / 16.0));
+        final long total = (long) ((size / 16.0) * (size / 16.0));
         return total == 0 ? 0.0 : (claimed * 100.0 / total);
     }
 
@@ -905,16 +905,16 @@ public final class ChunkManager {
      */
     @Nullable
     public static Location findNearbyUnclaimedPlace(@NotNull Player player) {
-        World world = player.getWorld();
-        UUID worldId = world.getUID();
-        Location start = player.getLocation();
-        int sx = start.getBlockX() >> 4, sz = start.getBlockZ() >> 4;
+        final World world = player.getWorld();
+        final UUID worldId = world.getUID();
+        final Location start = player.getLocation();
+        final int sx = start.getBlockX() >> 4, sz = start.getBlockZ() >> 4;
 
         for (int radius = 1; radius <= 30; radius++) {
             for (int x = -radius; x <= radius; x++) {
                 for (int z = -radius; z <= radius; z++) {
                     if (Math.abs(x) != radius && Math.abs(z) != radius) continue;
-                    int cx = sx + x, cz = sz + z;
+                    final int cx = sx + x, cz = sz + z;
                     if (findChunk(worldId, cx, cz) != null) continue;
                     return new Location(world, cx * 16 + 8, start.getY(), cz * 16 + 8);
                 }
@@ -930,16 +930,16 @@ public final class ChunkManager {
      * @return {@code true} if the player has any neighboring claimed chunks that belong to another land.
      */
     public static boolean hasNeighbor(@NotNull Player player) {
-        org.bukkit.Chunk chunk = player.getLocation().getChunk();
-        UUID worldId = chunk.getWorld().getUID();
-        int x = chunk.getX();
-        int z = chunk.getZ();
+        final org.bukkit.Chunk chunk = player.getLocation().getChunk();
+        final UUID worldId = chunk.getWorld().getUID();
+        final int x = chunk.getX();
+        final int z = chunk.getZ();
 
-        int[][] dirs = {{x, z - 1}, {x, z + 1}, {x - 1, z}, {x + 1, z}};
+        final int[][] dirs = {{x, z - 1}, {x, z + 1}, {x - 1, z}, {x + 1, z}};
         for (int[] dir : dirs) {
-            Chunk rc = findChunk(worldId, dir[0], dir[1]);
+            final Chunk rc = findChunk(worldId, dir[0], dir[1]);
             if (rc != null) {
-                Land r = LandManager.findLand(rc.getLandId());
+                final Land r = LandManager.findLand(rc.getLandId());
                 if (r != null && !r.isOwner(player)) {
                     return true;
                 }
@@ -957,7 +957,7 @@ public final class ChunkManager {
      * @return Chunk object for the given world and chunk coordinates.
      */
     public static org.bukkit.Chunk getFromLocation(@NotNull World world, int x, int z) {
-        Location location = new Location(world, x * 16 + 8, 64, z * 16 + 8);
+        final Location location = new Location(world, x * 16 + 8, 64, z * 16 + 8);
         return location.getChunk();
     }
 
@@ -967,7 +967,7 @@ public final class ChunkManager {
     public static void reregisterForceLoadedChunks() {
         for (Chunk chunk : getAll()) {
             if (chunk.isForceLoaded()) {
-                World world = Bukkit.getWorld(chunk.getWorldId());
+                final World world = Bukkit.getWorld(chunk.getWorldId());
                 if (world != null) {
                     PersistentChunkTicket.addPersistent(Homestead.getInstance(), world, chunk.getX(), chunk.getZ());
                 }
@@ -1005,11 +1005,11 @@ public final class ChunkManager {
      * @param landId ID of the land.
      */
     public static void removeRandomChunk(long landId) {
-        List<Chunk> chunks = getChunksOfLand(landId);
+        final List<Chunk> chunks = getChunksOfLand(landId);
         if (chunks.isEmpty()) return;
 
-        int index = RANDOM.nextInt(chunks.size());
-        Land land = LandManager.findLand(landId);
+        final int index = RANDOM.nextInt(chunks.size());
+        final Land land = LandManager.findLand(landId);
 
         if (land != null) {
             forceUnclaimChunk(land, chunks.get(index));
@@ -1039,11 +1039,11 @@ public final class ChunkManager {
      * @return Number of removed All claimed chunks whose land no longer exists.
      */
     public static int cleanupInvalidChunks() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (Chunk chunk : getAll()) {
             if (chunk.getLand() == null) {
-                World world = chunk.getWorld();
+                final World world = chunk.getWorld();
                 if (world != null) {
                     PersistentChunkTicket.removePersistent(Homestead.getInstance(), world, chunk.getX(), chunk.getZ());
                 }

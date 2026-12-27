@@ -35,7 +35,7 @@ public final class BrigadierCommandBuilder {
      * Appends a literal sub-command to the root node.
      */
     public BrigadierSubCommandBuilder literalSub(String name) {
-        BrigadierSubCommandBuilder sub = new BrigadierSubCommandBuilder(this, name);
+        final BrigadierSubCommandBuilder sub = new BrigadierSubCommandBuilder(this, name);
         subCommands.add(sub);
         return sub;
     }
@@ -49,9 +49,9 @@ public final class BrigadierCommandBuilder {
             rootBuilder.then(sub.build());
         }
 
-        LiteralCommandNode<?> commandNode = rootBuilder.build();
+        final LiteralCommandNode<?> commandNode = rootBuilder.build();
 
-        PluginCommand pluginCommand = Bukkit.getServer().getPluginCommand(commandName);
+        final PluginCommand pluginCommand = Bukkit.getServer().getPluginCommand(commandName);
 
         if (pluginCommand != null) {
             commodore.register(pluginCommand, commandNode);

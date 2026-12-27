@@ -21,7 +21,7 @@ public final class LandInfoMenu {
 
     /* Creates the land info menu. */
     public LandInfoMenu(Player player, Land land, Runnable backButton) {
-        Placeholder placeholder = new Placeholder()
+        final Placeholder placeholder = new Placeholder()
                 .add("{land}", land.getName())
                 .add("{land-createdat}", Formatter.getDate(land.getCreatedAt()))
                 .add("{land-members}", Formatter.getMembersOfLand(land))

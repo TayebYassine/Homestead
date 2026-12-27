@@ -31,12 +31,12 @@ public final class MergeAcceptLandSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.mergeaccept.0");
@@ -53,7 +53,7 @@ public final class MergeAcceptLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land from = LandManager.findLand(MergeLandRequest.getFrom(land));
+        final Land from = LandManager.findLand(MergeLandRequest.getFrom(land));
 
         final UUID ownerId = from == null ? null : from.getOwnerId();
 
@@ -69,6 +69,3 @@ public final class MergeAcceptLandSubCmd extends SubCommandBuilder {
         return true;
     }
 }
-
-
-

@@ -27,19 +27,19 @@ class RuleTest extends LandFixture {
         }
 
         static boolean explode(LandFixture f, int a, int b) {
-            List<Block> blocks = new ArrayList<>(List.of(f.block(b)));
+            final List<Block> blocks = new ArrayList<>(List.of(f.block(b)));
             keepClaimedBlocks(blocks, land(f.block(a)), WorldFlag.EXPLOSION_DAMAGE);
             return !blocks.isEmpty();
         }
 
         boolean player(LandFixture f, Player player, int chunk) {
-            boolean[] allowed = {true};
+            final boolean[] allowed = {true};
             checkClaimedPlayerFlag(player, f.at(chunk), PlayerFlag.PLACE_BLOCKS, () -> allowed[0] = false);
             return allowed[0];
         }
 
         boolean world(LandFixture f, int chunk) {
-            boolean[] allowed = {true};
+            final boolean[] allowed = {true};
             checkClaimedWorldFlag(f.at(chunk), WorldFlag.ENTITY_GRIEFING, () -> allowed[0] = false);
             return allowed[0];
         }
@@ -90,7 +90,7 @@ class RuleTest extends LandFixture {
 
     @Test
     void claimsOnly() {
-        Rule rule = new Rule();
+        final Rule rule = new Rule();
         Mockito.when(stranger.getLocation()).thenAnswer(call -> at(FREE));
         for (int chunk : new int[]{FREE, FREE2}) {
             assertTrue(rule.player(this, stranger, chunk));

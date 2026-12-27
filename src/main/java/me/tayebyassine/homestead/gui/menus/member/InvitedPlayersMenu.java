@@ -77,7 +77,7 @@ public final class InvitedPlayersMenu {
                     .prompt(6)
                     .validator(msg -> validateInvite(player, land, msg))
                     .callback((p, input) -> {
-                        OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
+                        final OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
                         if (targetPlayer == null) return;
 
                         if (Resources.<LandsFile>get(ResourceType.Lands).isInstantTrustSystemEnabled()) {
@@ -140,7 +140,7 @@ public final class InvitedPlayersMenu {
 
     /* Validates the invite. */
     private static boolean validateInvite(Player player, Land land, String message) {
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
         if (target == null) {
             Messages.send(player, "commands.trust.2", message);
@@ -167,7 +167,7 @@ public final class InvitedPlayersMenu {
             return false;
         }
 
-        SeRent rent = land.getRent();
+        final SeRent rent = land.getRent();
         if (rent != null && rent.isRenterer(target)) {
             Messages.send(player, "commands.trust.7");
             return false;
@@ -183,7 +183,7 @@ public final class InvitedPlayersMenu {
     private void handleInviteClick(Player player, Land land, PaginationMenu.ClickContext context) {
         if (context.index() >= invites.size()) return;
 
-        Invite invite = invites.get(context.index());
+        final Invite invite = invites.get(context.index());
         if (!context.event().isLeftClick()) return;
         if (!InviteManager.isInvited(land, invite.getPlayer())) return;
 
@@ -199,7 +199,7 @@ public final class InvitedPlayersMenu {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Land land) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
 
         for (Invite invite : invites) {
             items.add(MenuButtons.getButton(MENU_KEY, 1, new Placeholder()

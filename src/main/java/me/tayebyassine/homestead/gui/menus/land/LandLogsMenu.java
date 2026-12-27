@@ -117,7 +117,7 @@ public final class LandLogsMenu {
             return;
         }
 
-        AuditLog log = logs.get(context.index());
+        final AuditLog log = logs.get(context.index());
 
         if (context.event().isLeftClick()) {
             log.setRead(true);
@@ -151,12 +151,12 @@ public final class LandLogsMenu {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Land land) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
 
         for (int i = 0; i < logs.size(); i++) {
-            AuditLog log = logs.get(i);
+            final AuditLog log = logs.get(i);
 
-            Placeholder placeholder = new Placeholder()
+            final Placeholder placeholder = new Placeholder()
                     .add("{land}", land.getName())
                     .add("{index}", i + 1)
                     .add("{log-sentat}", Formatter.getDate(log.getSentAt()))

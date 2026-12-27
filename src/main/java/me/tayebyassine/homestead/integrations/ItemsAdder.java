@@ -15,9 +15,9 @@ public class ItemsAdder {
     /* Returns the ItemsAdder item. */
     public static ItemStack getIAItem(String itemId, String displayname, List<String> lore, Placeholder placeholder) {
         if (isAvailable()) {
-            CustomStack stack = CustomStack.getInstance(itemId.toLowerCase());
+            final CustomStack stack = CustomStack.getInstance(itemId.toLowerCase());
 
-            ItemStack item = stack != null ? stack.getItemStack().clone() : new ItemStack(Material.BARRIER);
+            final ItemStack item = stack != null ? stack.getItemStack().clone() : new ItemStack(Material.BARRIER);
 
             return ItemUtility.applyMetadata(item, displayname, lore, placeholder);
         }

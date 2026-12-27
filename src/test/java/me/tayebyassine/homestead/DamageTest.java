@@ -22,8 +22,8 @@ class DamageTest extends LandFixture {
     private final EntityProtectionHandler entities = new EntityProtectionHandler();
 
     private boolean hit(Entity damager, Entity cause, Entity victim) {
-        EntityDamageByEntityEvent event = event(EntityDamageByEntityEvent.class);
-        DamageSource source = Mockito.mock(DamageSource.class);
+        final EntityDamageByEntityEvent event = event(EntityDamageByEntityEvent.class);
+        final DamageSource source = Mockito.mock(DamageSource.class);
         Mockito.when(source.getCausingEntity()).thenReturn(cause);
         Mockito.when(event.getDamager()).thenReturn(damager);
         Mockito.when(event.getEntity()).thenReturn(victim);
@@ -35,8 +35,8 @@ class DamageTest extends LandFixture {
     }
 
     private boolean explosion(Class<? extends EntityDamageEvent> type, DamageCause cause, int chunk) {
-        Entity victim = entity(Player.class, chunk);
-        EntityDamageEvent event = event(type);
+        final Entity victim = entity(Player.class, chunk);
+        final EntityDamageEvent event = event(type);
         Mockito.when(event.getEntity()).thenReturn(victim);
         Mockito.when(event.getCause()).thenReturn(cause);
         entities.onExplosionDamageWithoutEntity(event);
@@ -57,15 +57,15 @@ class DamageTest extends LandFixture {
 
     @Test
     void hitsOnCrystalsAndOthers() {
-        Entity crystal = entity(EnderCrystal.class, OWN);
-        LivingEntity living = entity(LivingEntity.class, OWN);
+        final Entity crystal = entity(EnderCrystal.class, OWN);
+        final LivingEntity living = entity(LivingEntity.class, OWN);
         for (Entity victim : List.of(crystal, living)) {
             assertTrue(hit(owner, owner, victim));
             assertTrue(hit(friend, friend, victim));
             assertTrue(hit(op, op, victim));
             assertFalse(hit(visitor, visitor, victim));
             assertFalse(hit(stranger, stranger, victim));
-            Arrow arrow = Mockito.mock(Arrow.class);
+            final Arrow arrow = Mockito.mock(Arrow.class);
             Mockito.when(arrow.getShooter()).thenReturn(stranger);
             assertFalse(hit(arrow, stranger, victim));
             Mockito.when(arrow.getShooter()).thenReturn(owner);
@@ -99,13 +99,13 @@ class DamageTest extends LandFixture {
 
     @Test
     void thePlayerBehindIt() {
-        TNTPrimed tnt = entity(TNTPrimed.class, OWN);
-        AreaEffectCloud cloud = entity(AreaEffectCloud.class, OWN);
-        LightningStrike lightning = entity(LightningStrike.class, OWN);
+        final TNTPrimed tnt = entity(TNTPrimed.class, OWN);
+        final AreaEffectCloud cloud = entity(AreaEffectCloud.class, OWN);
+        final LightningStrike lightning = entity(LightningStrike.class, OWN);
         allow(land, WorldFlag.EXPLOSION_DAMAGE, WorldFlag.ENTITY_DAMAGE);
         for (Entity damager : List.of(tnt, cloud, lightning)) {
             for (Class<? extends Entity> type : List.of(Cow.class, Zombie.class, Player.class, ArmorStand.class, EnderCrystal.class)) {
-                Entity victim = entity(type, OWN);
+                final Entity victim = entity(type, OWN);
                 for (Player player : List.of(owner, friend, op)) {
                     Mockito.when(lightning.getCausingPlayer()).thenReturn(player);
                     assertTrue(hit(damager, player, victim), type.getSimpleName());
@@ -130,8 +130,8 @@ class DamageTest extends LandFixture {
     @Test
     void thePlayerBehindItNeedsTheFlagOfTheVictim() {
         allow(land, WorldFlag.EXPLOSION_DAMAGE);
-        TNTPrimed tnt = entity(TNTPrimed.class, OWN);
-        Map<Class<? extends Entity>, PlayerFlag> needs = Map.of(Player.class, PlayerFlag.PVP,
+        final TNTPrimed tnt = entity(TNTPrimed.class, OWN);
+        final Map<Class<? extends Entity>, PlayerFlag> needs = Map.of(Player.class, PlayerFlag.PVP,
                 Zombie.class, PlayerFlag.DAMAGE_HOSTILE_ENTITIES, IronGolem.class, PlayerFlag.DAMAGE_HOSTILE_ENTITIES,
                 Cow.class, PlayerFlag.DAMAGE_PASSIVE_ENTITIES, ArmorStand.class, PlayerFlag.BREAK_BLOCKS,
                 EnderCrystal.class, PlayerFlag.BREAK_BLOCKS);
@@ -146,7 +146,7 @@ class DamageTest extends LandFixture {
     @Test
     void lightningNamesItsPlayerItself() {
         allow(land, WorldFlag.ENTITY_DAMAGE);
-        LightningStrike lightning = entity(LightningStrike.class, OWN);
+        final LightningStrike lightning = entity(LightningStrike.class, OWN);
         assertTrue(hit(lightning, null, entity(Cow.class, OWN)), "a storm");
         Mockito.when(lightning.getCausingPlayer()).thenReturn(stranger);
         assertFalse(hit(lightning, null, entity(Cow.class, OWN)));

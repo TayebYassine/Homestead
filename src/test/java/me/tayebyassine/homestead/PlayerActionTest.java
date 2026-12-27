@@ -38,9 +38,9 @@ class PlayerActionTest extends LandFixture {
 
     private boolean bucket(Player player, boolean empty, Block changed) {
         // clicked from the next land: the block next to the clicked one is never the one that changes here
-        Block clicked = changed.getRelative(BlockFace.WEST).getRelative(BlockFace.WEST);
-        Class<? extends PlayerBucketEvent> type = empty ? PlayerBucketEmptyEvent.class : PlayerBucketFillEvent.class;
-        PlayerBucketEvent event = event(type);
+        final Block clicked = changed.getRelative(BlockFace.WEST).getRelative(BlockFace.WEST);
+        final Class<? extends PlayerBucketEvent> type = empty ? PlayerBucketEmptyEvent.class : PlayerBucketFillEvent.class;
+        final PlayerBucketEvent event = event(type);
         Mockito.when(event.getPlayer()).thenReturn(player);
         Mockito.when(event.getBlock()).thenReturn(changed);
         Mockito.when(event.getBlockClicked()).thenReturn(clicked);
@@ -71,34 +71,34 @@ class PlayerActionTest extends LandFixture {
     private static final int ALLOWED = 0, BLOCK_ONLY = 1, REFUSED = 2;
 
     private int click(Player player, Action action, int land, Material type, Class<? extends BlockData> data, Material hand) {
-        Block block = block(land);
+        final Block block = block(land);
         Mockito.when(block.getType()).thenReturn(type);
-        BlockData blockData = data == null ? null : data(data);
+        final BlockData blockData = data == null ? null : data(data);
         Mockito.when(block.getBlockData()).thenReturn(blockData);
-        BlockState state = type == Material.CRAFTER ? Mockito.mock(Crafter.class)
+        final BlockState state = type == Material.CRAFTER ? Mockito.mock(Crafter.class)
                 : type == Material.LECTERN ? Mockito.mock(org.bukkit.block.Lectern.class)
                 : type == Material.BARRIER ? Mockito.mock(BlockState.class, Mockito.withSettings().extraInterfaces(InventoryHolder.class))
                 : Mockito.mock(BlockState.class);
         Mockito.when(block.getState()).thenReturn(state);
-        ItemStack item = hand == null ? null : item(hand);
-        ItemStack held = item(hand == null ? Material.AIR : hand);
-        ItemStack off = item(Material.AIR);
+        final ItemStack item = hand == null ? null : item(hand);
+        final ItemStack held = item(hand == null ? Material.AIR : hand);
+        final ItemStack off = item(Material.AIR);
         Mockito.when(player.getInventory().getItemInMainHand()).thenReturn(held);
         Mockito.when(player.getInventory().getItemInOffHand()).thenReturn(off);
-        PlayerInteractEvent event = new PlayerInteractEvent(player, action, item, block, BlockFace.UP, EquipmentSlot.HAND);
+        final PlayerInteractEvent event = new PlayerInteractEvent(player, action, item, block, BlockFace.UP, EquipmentSlot.HAND);
         actions.onPlayerInteract(event);
         return event.useItemInHand() == Event.Result.DENY ? REFUSED
                 : event.useInteractedBlock() == Event.Result.DENY ? BLOCK_ONLY : ALLOWED;
     }
 
     private static ItemStack item(Material type) {
-        ItemStack item = Mockito.mock(ItemStack.class);
+        final ItemStack item = Mockito.mock(ItemStack.class);
         Mockito.when(item.getType()).thenReturn(type);
         return item;
     }
 
     private static BlockData data(Class<? extends BlockData> type) {
-        BlockData data = Mockito.mock(type);
+        final BlockData data = Mockito.mock(type);
         if (data instanceof Lectern lectern) Mockito.when(lectern.hasBook()).thenReturn(true);
         if (data instanceof CaveVinesPlant vines) Mockito.when(vines.hasBerries()).thenReturn(true);
         return data;
@@ -133,7 +133,7 @@ class PlayerActionTest extends LandFixture {
     @TestFactory
     List<DynamicTest> reactingBlocks() {
         return CLICKS.stream().map(c -> DynamicTest.dynamicTest(c.type + " with " + c.hand, () -> {
-            boolean spawn = c.hand == Material.OAK_BOAT || c.hand == Material.PAINTING;
+            final boolean spawn = c.hand == Material.OAK_BOAT || c.hand == Material.PAINTING;
             for (Player player : List.of(owner, friend, op)) {
                 assertEquals(ALLOWED, click(player, Action.RIGHT_CLICK_BLOCK, OWN, c.type, c.data, c.hand));
             }
@@ -144,7 +144,7 @@ class PlayerActionTest extends LandFixture {
             assertEquals(ALLOWED, click(stranger, Action.RIGHT_CLICK_BLOCK, NEIGHBOUR, c.type, c.data, c.hand));
             flags(visitor, c.flag, PlayerFlag.PLACE_BLOCKS);
             assertEquals(ALLOWED, click(visitor, Action.RIGHT_CLICK_BLOCK, OWN, c.type, c.data, c.hand), "with the flag");
-            List<PlayerFlag> others = new ArrayList<>(List.of(PlayerFlag.values()));
+            final List<PlayerFlag> others = new ArrayList<>(List.of(PlayerFlag.values()));
             others.remove(c.flag);
             flags(visitor, others.toArray(PlayerFlag[]::new));
             assertEquals(c.refusal, click(visitor, Action.RIGHT_CLICK_BLOCK, OWN, c.type, c.data, c.hand), "without the flag");
@@ -177,26 +177,26 @@ class PlayerActionTest extends LandFixture {
 
     @Test
     void emptyLecternAndVines() {
-        Block block = block(OWN);
+        final Block block = block(OWN);
         Mockito.when(block.getType()).thenReturn(Material.LECTERN);
-        Lectern lectern = Mockito.mock(Lectern.class);
-        CaveVinesPlant vines = Mockito.mock(CaveVinesPlant.class);
+        final Lectern lectern = Mockito.mock(Lectern.class);
+        final CaveVinesPlant vines = Mockito.mock(CaveVinesPlant.class);
         for (BlockData data : List.of(lectern, vines)) {
             Mockito.when(block.getBlockData()).thenReturn(data);
-            PlayerInteractEvent event = new PlayerInteractEvent(stranger, Action.RIGHT_CLICK_BLOCK, null, block, BlockFace.UP, EquipmentSlot.HAND);
+            final PlayerInteractEvent event = new PlayerInteractEvent(stranger, Action.RIGHT_CLICK_BLOCK, null, block, BlockFace.UP, EquipmentSlot.HAND);
             actions.onPlayerInteract(event);
             assertEquals(Event.Result.ALLOW, event.useInteractedBlock());
         }
     }
 
     private Event.Result clickWith(EquipmentSlot slot, Material type, Material main, Material off) {
-        Block block = block(OWN);
+        final Block block = block(OWN);
         Mockito.when(block.getType()).thenReturn(type);
         Mockito.when(block.getBlockData()).thenReturn(Mockito.mock(Lectern.class));
-        ItemStack mainItem = item(main), offItem = item(off);
+        final ItemStack mainItem = item(main), offItem = item(off);
         Mockito.when(visitor.getInventory().getItemInMainHand()).thenReturn(mainItem);
         Mockito.when(visitor.getInventory().getItemInOffHand()).thenReturn(offItem);
-        PlayerInteractEvent event = new PlayerInteractEvent(visitor, Action.RIGHT_CLICK_BLOCK,
+        final PlayerInteractEvent event = new PlayerInteractEvent(visitor, Action.RIGHT_CLICK_BLOCK,
                 slot == EquipmentSlot.HAND ? mainItem : offItem, block, BlockFace.UP, slot);
         actions.onPlayerInteract(event);
         return event.useInteractedBlock();
@@ -205,9 +205,9 @@ class PlayerActionTest extends LandFixture {
     @Test
     void theHandThatClicksDecides() {
         for (Material type : List.of(Material.SUSPICIOUS_SAND, Material.LECTERN, Material.VAULT)) {
-            Material tool = type == Material.LECTERN ? Material.WRITTEN_BOOK
+            final Material tool = type == Material.LECTERN ? Material.WRITTEN_BOOK
                     : type == Material.VAULT ? Material.TRIAL_KEY : Material.BRUSH;
-            PlayerFlag flag = type == Material.SUSPICIOUS_SAND ? PlayerFlag.BREAK_BLOCKS : PlayerFlag.CONTAINERS;
+            final PlayerFlag flag = type == Material.SUSPICIOUS_SAND ? PlayerFlag.BREAK_BLOCKS : PlayerFlag.CONTAINERS;
             flags(visitor, PlayerFlag.GENERAL_INTERACTION);
             assertEquals(Event.Result.DENY, clickWith(EquipmentSlot.OFF_HAND, type, Material.STICK, tool), type + " off hand");
             assertEquals(Event.Result.DENY, clickWith(EquipmentSlot.HAND, type, tool, Material.STICK), type + " main hand");
@@ -231,7 +231,7 @@ class PlayerActionTest extends LandFixture {
 
     private Event.Result use(Player player, Material hand, Event.Result block, Event.Result item, Action action) {
         Mockito.when(player.getLocation()).thenAnswer(call -> at(OWN));
-        PlayerInteractEvent event = new PlayerInteractEvent(player, action, item(hand), block(OWN), BlockFace.UP, EquipmentSlot.HAND);
+        final PlayerInteractEvent event = new PlayerInteractEvent(player, action, item(hand), block(OWN), BlockFace.UP, EquipmentSlot.HAND);
         event.setUseInteractedBlock(block);
         event.setUseItemInHand(item);
         actions.onPlayerPlaceSpawnEgg(event);
@@ -254,7 +254,7 @@ class PlayerActionTest extends LandFixture {
     }
 
     private boolean egg(Player player, Action action, Block clicked, BlockFace face, Material hand) {
-        PlayerInteractEvent event = new PlayerInteractEvent(player, action, item(hand), clicked, face, EquipmentSlot.HAND);
+        final PlayerInteractEvent event = new PlayerInteractEvent(player, action, item(hand), clicked, face, EquipmentSlot.HAND);
         event.setUseItemInHand(Event.Result.DEFAULT);
         actions.onPlayerPlaceSpawnEgg(event);
         return event.useItemInHand() != Event.Result.DENY;
@@ -262,8 +262,8 @@ class PlayerActionTest extends LandFixture {
 
     @Test
     void spawnEggsAreJudgedWhereTheMobAppears() {
-        Material hand = Material.COW_SPAWN_EGG;
-        Block outside = edge(SECOND);
+        final Material hand = Material.COW_SPAWN_EGG;
+        final Block outside = edge(SECOND);
         assertTrue(egg(stranger, Action.RIGHT_CLICK_BLOCK, block(NEIGHBOUR), BlockFace.UP, hand));
         assertFalse(egg(owner, Action.RIGHT_CLICK_BLOCK, outside, BlockFace.EAST, hand), "the next block is the neighbour's");
         assertTrue(egg(owner, Action.RIGHT_CLICK_BLOCK, outside, BlockFace.WEST, hand));
@@ -272,12 +272,12 @@ class PlayerActionTest extends LandFixture {
         // water is clicked as air
         for (Player player : List.of(owner, stranger)) {
             Mockito.when(player.getLocation()).thenAnswer(call -> at(FREE));
-            org.bukkit.attribute.AttributeInstance reach = Mockito.mock(org.bukkit.attribute.AttributeInstance.class);
+            final org.bukkit.attribute.AttributeInstance reach = Mockito.mock(org.bukkit.attribute.AttributeInstance.class);
             Mockito.when(reach.getValue()).thenReturn(7.0);
             Mockito.when(player.getAttribute(org.bukkit.attribute.Attribute.BLOCK_INTERACTION_RANGE)).thenReturn(null, reach);
             Mockito.when(player.rayTraceBlocks(5, org.bukkit.FluidCollisionMode.SOURCE_ONLY)).thenReturn(null);
             assertTrue(egg(player, Action.RIGHT_CLICK_AIR, null, BlockFace.SELF, hand), "stands in unclaimed land");
-            org.bukkit.util.RayTraceResult water = new org.bukkit.util.RayTraceResult(new org.bukkit.util.Vector(), block(OWN), BlockFace.UP);
+            final org.bukkit.util.RayTraceResult water = new org.bukkit.util.RayTraceResult(new org.bukkit.util.Vector(), block(OWN), BlockFace.UP);
             Mockito.when(player.rayTraceBlocks(7, org.bukkit.FluidCollisionMode.SOURCE_ONLY)).thenReturn(water);
             assertEquals(player == owner, egg(player, Action.RIGHT_CLICK_AIR, null, BlockFace.SELF, hand), "looks at water in the claim");
             assertTrue(egg(player, Action.RIGHT_CLICK_AIR, null, BlockFace.SELF, Material.STICK));
@@ -289,8 +289,8 @@ class PlayerActionTest extends LandFixture {
     }
 
     private boolean place(Player player, int land) {
-        Boat boat = entity(Boat.class, land);
-        EntityPlaceEvent event = event(EntityPlaceEvent.class);
+        final Boat boat = entity(Boat.class, land);
+        final EntityPlaceEvent event = event(EntityPlaceEvent.class);
         Mockito.when(event.getEntity()).thenReturn(boat);
         Mockito.when(event.getPlayer()).thenReturn(player);
         actions.onEntityPlace(event);
@@ -313,8 +313,8 @@ class PlayerActionTest extends LandFixture {
     // ---- fishing rods, arrows on switches, pearls and chorus ----
 
     private boolean pull(Player player, Class<? extends Entity> type, int land, PlayerFishEvent.State state) {
-        Entity caught = entity(type, land);
-        PlayerFishEvent event = event(PlayerFishEvent.class);
+        final Entity caught = entity(type, land);
+        final PlayerFishEvent event = event(PlayerFishEvent.class);
         Mockito.when(event.getPlayer()).thenReturn(player);
         Mockito.when(event.getCaught()).thenReturn(caught);
         Mockito.when(event.getState()).thenReturn(state);
@@ -324,13 +324,13 @@ class PlayerActionTest extends LandFixture {
 
     @TestFactory
     List<DynamicTest> fishingRods() {
-        Map<Class<? extends Entity>, PlayerFlag> flags = Map.of(Boat.class, PlayerFlag.VEHICLES,
+        final Map<Class<? extends Entity>, PlayerFlag> flags = Map.of(Boat.class, PlayerFlag.VEHICLES,
                 Minecart.class, PlayerFlag.VEHICLES, Horse.class, PlayerFlag.VEHICLES,
                 ArmorStand.class, PlayerFlag.ARMOR_STANDS, Player.class, PlayerFlag.PVP,
                 Item.class, PlayerFlag.PICKUP_ITEMS, Cow.class, PlayerFlag.INTERACT_ENTITIES,
                 Villager.class, PlayerFlag.INTERACT_ENTITIES);
         return flags.entrySet().stream().map(e -> DynamicTest.dynamicTest(e.getKey().getSimpleName(), () -> {
-            PlayerFishEvent.State state = PlayerFishEvent.State.CAUGHT_ENTITY;
+            final PlayerFishEvent.State state = PlayerFishEvent.State.CAUGHT_ENTITY;
             for (Player player : List.of(owner, friend, op)) assertTrue(pull(player, e.getKey(), OWN, state));
             for (Player player : List.of(visitor, stranger)) assertFalse(pull(player, e.getKey(), OWN, state));
             assertTrue(pull(owner, e.getKey(), SECOND, state));
@@ -339,7 +339,7 @@ class PlayerActionTest extends LandFixture {
             assertTrue(pull(stranger, e.getKey(), OWN, PlayerFishEvent.State.CAUGHT_FISH));
             flags(visitor, e.getValue());
             assertTrue(pull(visitor, e.getKey(), OWN, state));
-            List<PlayerFlag> others = new ArrayList<>(List.of(PlayerFlag.values()));
+            final List<PlayerFlag> others = new ArrayList<>(List.of(PlayerFlag.values()));
             others.remove(e.getValue());
             flags(visitor, others.toArray(PlayerFlag[]::new));
             assertFalse(pull(visitor, e.getKey(), OWN, state));
@@ -348,11 +348,11 @@ class PlayerActionTest extends LandFixture {
     }
 
     private boolean shoot(Player shooter, Material type, int land) {
-        Block block = block(land);
+        final Block block = block(land);
         Mockito.when(block.getType()).thenReturn(type);
-        Arrow arrow = entity(Arrow.class, land);
+        final Arrow arrow = entity(Arrow.class, land);
         Mockito.when(arrow.getShooter()).thenReturn(shooter);
-        EntityInteractEvent event = event(EntityInteractEvent.class);
+        final EntityInteractEvent event = event(EntityInteractEvent.class);
         Mockito.when(event.getEntity()).thenReturn(arrow);
         Mockito.when(event.getBlock()).thenReturn(block);
         actions.onProjectilePressesBlock(event);
@@ -361,7 +361,7 @@ class PlayerActionTest extends LandFixture {
 
     @Test
     void arrowsOnSwitches() {
-        Map<Material, PlayerFlag> flags = Map.of(Material.OAK_BUTTON, PlayerFlag.BUTTONS,
+        final Map<Material, PlayerFlag> flags = Map.of(Material.OAK_BUTTON, PlayerFlag.BUTTONS,
                 Material.OAK_PRESSURE_PLATE, PlayerFlag.PRESSURE_PLATES,
                 Material.LIGHT_WEIGHTED_PRESSURE_PLATE, PlayerFlag.PRESSURE_PLATES,
                 Material.TRIPWIRE, PlayerFlag.TRIGGER_TRIPWIRE);
@@ -380,9 +380,9 @@ class PlayerActionTest extends LandFixture {
     }
 
     private boolean presses(Entity entity) {
-        Block block = block(OWN);
+        final Block block = block(OWN);
         Mockito.when(block.getType()).thenReturn(Material.OAK_PRESSURE_PLATE);
-        EntityInteractEvent event = event(EntityInteractEvent.class);
+        final EntityInteractEvent event = event(EntityInteractEvent.class);
         Mockito.when(event.getEntity()).thenReturn(entity);
         Mockito.when(event.getBlock()).thenReturn(block);
         actions.onProjectilePressesBlock(event);
@@ -392,38 +392,38 @@ class PlayerActionTest extends LandFixture {
     @Test
     void whoeverIsBehindTheEntityPresses() {
         for (Player player : List.of(owner, friend, op, visitor, stranger)) {
-            boolean may = player == owner || player == friend || player == op;
-            Horse horse = entity(Horse.class, OWN);
+            final boolean may = player == owner || player == friend || player == op;
+            final Horse horse = entity(Horse.class, OWN);
             Mockito.when(horse.getPassengers()).thenReturn(List.of(player));
             assertEquals(may, presses(horse), "rides it");
-            Camel camel = entity(Camel.class, OWN);
-            Cow first = entity(Cow.class, OWN);
+            final Camel camel = entity(Camel.class, OWN);
+            final Cow first = entity(Cow.class, OWN);
             Mockito.when(camel.getPassengers()).thenReturn(List.of(first, horse));
             assertEquals(may, presses(camel), "rides what rides it");
-            Cow cow = entity(Cow.class, OWN);
+            final Cow cow = entity(Cow.class, OWN);
             Mockito.when(cow.getLeashHolder()).thenReturn(player);
             assertTrue(presses(cow), "leads nothing");
             Mockito.when(cow.isLeashed()).thenReturn(true);
             assertEquals(may, presses(cow), "leads it");
-            Item item = entity(Item.class, OWN);
-            UUID id = player.getUniqueId();
+            final Item item = entity(Item.class, OWN);
+            final UUID id = player.getUniqueId();
             Mockito.when(item.getThrower()).thenReturn(id);
             assertEquals(may, presses(item), "threw it");
         }
-        Item item = entity(Item.class, OWN);
+        final Item item = entity(Item.class, OWN);
         assertTrue(presses(item), "a dispenser threw it");
         Mockito.when(item.getThrower()).thenReturn(new UUID(7, 7));
         assertTrue(presses(item), "its thrower is gone");
-        Cow cow = entity(Cow.class, OWN);
+        final Cow cow = entity(Cow.class, OWN);
         assertTrue(presses(cow), "walks by itself");
         Mockito.when(cow.isLeashed()).thenReturn(true);
-        LeashHitch knot = entity(LeashHitch.class, OWN);
+        final LeashHitch knot = entity(LeashHitch.class, OWN);
         Mockito.when(cow.getLeashHolder()).thenReturn(knot);
         assertTrue(presses(cow), "tied to a fence");
     }
 
     private boolean teleport(Player player, int from, int to, PlayerTeleportEvent.TeleportCause cause) {
-        PlayerTeleportEvent event = new PlayerTeleportEvent(player, at(from), to < 0 ? null : at(to), cause);
+        final PlayerTeleportEvent event = new PlayerTeleportEvent(player, at(from), to < 0 ? null : at(to), cause);
         actions.onPlayerTeleportIntoClaim(event);
         return !event.isCancelled();
     }
@@ -465,7 +465,7 @@ class PlayerActionTest extends LandFixture {
 
     @Test
     void theRulesOfUnclaimedLandStayWhereTheyWere() {
-        FlagsFile flags = Resources.get(ResourceType.Flags);
+        final FlagsFile flags = Resources.get(ResourceType.Flags);
         Mockito.when(flags.isWildernessFlagsEnabled()).thenReturn(true);
         Mockito.when(flags.getWorldPlayerFlags(Mockito.anyString())).thenReturn(0L);
         assertTrue(place(stranger, FREE));

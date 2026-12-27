@@ -21,14 +21,14 @@ public final class IntegrationUtility {
 
     /* Checks whether the integration plugin is enabled. */
     public static boolean isEnabled(Integration plugin) {
-        Plugin instance = getInstance(plugin);
+        final Plugin instance = getInstance(plugin);
 
         return instance != null && instance.isEnabled();
     }
 
     /* Checks whether the named plugin is enabled. */
     public static boolean isEnabled(String pluginName) {
-        Plugin instance = getInstance(pluginName);
+        final Plugin instance = getInstance(pluginName);
 
         return instance != null && instance.isEnabled();
     }

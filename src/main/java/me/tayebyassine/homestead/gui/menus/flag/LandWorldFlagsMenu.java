@@ -32,10 +32,10 @@ public final class LandWorldFlagsMenu {
 
     /* Creates the land world flags menu. */
     public LandWorldFlagsMenu(Player player, Land land) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(WorldFlag.getFlags())) {
-            boolean value = FlagCalculator.isFlagSet(land.getWorldFlags(), WorldFlag.parse(flagString));
+            final boolean value = FlagCalculator.isFlagSet(land.getWorldFlags(), WorldFlag.parse(flagString));
             items.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
         }
 
@@ -71,7 +71,7 @@ public final class LandWorldFlagsMenu {
             return;
         }
 
-        String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(WorldFlag.getFlags()).get(context.index());
+        final String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(WorldFlag.getFlags()).get(context.index());
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
             Messages.send(player, "commands.flags.9");
@@ -81,18 +81,18 @@ public final class LandWorldFlagsMenu {
 
         if (!context.event().isLeftClick()) return;
 
-        long flags = land.getWorldFlags();
-        long flag = WorldFlag.parse(flagString);
+        final long flags = land.getWorldFlags();
+        final long flag = WorldFlag.parse(flagString);
 
-        OfflinePlayer offlineOwner = land.getOwner();
-        Player owner = offlineOwner != null && offlineOwner.isOnline() ? (Player) offlineOwner : null;
+        final OfflinePlayer offlineOwner = land.getOwner();
+        final Player owner = offlineOwner != null && offlineOwner.isOnline() ? (Player) offlineOwner : null;
 
         if (owner != null && Cooldown.hasCooldown(owner, Cooldown.Type.WAR_FLAG_DISABLED) && flag == WorldFlag.WARS.getBitmask()) {
             Cooldown.sendCooldownMessage(player);
             return;
         }
 
-        boolean isSet = FlagCalculator.isFlagSet(flags, flag);
+        final boolean isSet = FlagCalculator.isFlagSet(flags, flag);
 
         Cooldown.startCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE);
 

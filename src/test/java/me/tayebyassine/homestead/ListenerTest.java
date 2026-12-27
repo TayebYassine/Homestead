@@ -19,11 +19,11 @@ class ListenerTest {
     private static final String PACKAGE = "me.tayebyassine.homestead.listeners";
 
     private static List<Class<?>> listeners() throws Exception {
-        Path root = Path.of(Homestead.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        final Path root = Path.of(Homestead.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         try (Stream<Path> files = Files.walk(root.resolve(PACKAGE.replace('.', '/')))) {
-            List<Class<?>> classes = new java.util.ArrayList<>();
+            final List<Class<?>> classes = new java.util.ArrayList<>();
             for (Path file : files.filter(file -> file.toString().endsWith(".class")).toList()) {
-                String name = root.relativize(file).toString().replace('/', '.').replace('\\', '.');
+                final String name = root.relativize(file).toString().replace('/', '.').replace('\\', '.');
                 classes.add(Class.forName(name.substring(0, name.length() - 6), false, ListenerTest.class.getClassLoader()));
             }
             return classes;
@@ -31,7 +31,7 @@ class ListenerTest {
     }
 
     private static String line(Method method) {
-        EventHandler handler = method.getAnnotation(EventHandler.class);
+        final EventHandler handler = method.getAnnotation(EventHandler.class);
         return method.getDeclaringClass().getName().substring(PACKAGE.length() + 1) + "." + method.getName()
                 + " " + method.getParameterTypes()[0].getSimpleName() + " " + handler.priority()
                 + (handler.ignoreCancelled() ? " ignoreCancelled" : "");
@@ -39,7 +39,7 @@ class ListenerTest {
 
     @Test
     void everyListenerMethodIsKnown() throws Exception {
-        TreeSet<String> found = new TreeSet<>();
+        final TreeSet<String> found = new TreeSet<>();
         for (Class<?> type : listeners()) {
             for (Method method : type.getDeclaredMethods()) {
                 if (!method.isAnnotationPresent(EventHandler.class)) continue;

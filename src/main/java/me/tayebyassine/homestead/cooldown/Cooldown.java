@@ -20,7 +20,7 @@ public final class Cooldown {
 
     /* Starts the cooldown. */
     public static void startCooldown(Player player, Type type) {
-        int cooldown = type.getCooldown();
+        final int cooldown = type.getCooldown();
         if (cooldown <= 1) return;
 
         startCooldownSync(player.getUniqueId(), addCooldown(player.getUniqueId(), type), cooldown);
@@ -28,8 +28,8 @@ public final class Cooldown {
 
     /* Adds the cooldown. */
     private static CooldownData addCooldown(UUID id, Type type) {
-        long endTime = System.currentTimeMillis() + (type.getCooldown() * 1000L);
-        CooldownData data = new CooldownData(type, endTime);
+        final long endTime = System.currentTimeMillis() + (type.getCooldown() * 1000L);
+        final CooldownData data = new CooldownData(type, endTime);
         COOLDOWNS.put(id, data);
         return data;
     }
@@ -41,7 +41,7 @@ public final class Cooldown {
 
     /* Checks whether the player has a cooldown. */
     public static boolean hasCooldown(Player player) {
-        CooldownData data = COOLDOWNS.get(player.getUniqueId());
+        final CooldownData data = COOLDOWNS.get(player.getUniqueId());
 
         if (data != null) {
             return !(data.type().ignoreOperators() && PlayerPermissions.isOperator(player));
@@ -52,10 +52,10 @@ public final class Cooldown {
 
     /* Checks whether the player has a cooldown. */
     public static boolean hasCooldown(Player player, Type type) {
-        CooldownData data = COOLDOWNS.get(player.getUniqueId());
+        final CooldownData data = COOLDOWNS.get(player.getUniqueId());
 
         if (data != null) {
-            int cooldown = type.getCooldown();
+            final int cooldown = type.getCooldown();
             if (data.type() == type && cooldown <= 1) return false;
 
             return data.type() == type && !(type.ignoreOperators() && PlayerPermissions.isOperator(player));
@@ -66,7 +66,7 @@ public final class Cooldown {
 
     /* Returns the remaining time. */
     public static long getRemainingTime(Player player) {
-        CooldownData data = COOLDOWNS.get(player.getUniqueId());
+        final CooldownData data = COOLDOWNS.get(player.getUniqueId());
         if (data == null) {
             return 0;
         }
@@ -88,7 +88,7 @@ public final class Cooldown {
 
     /* Sends the cooldown message. */
     public static void sendCooldownMessage(Player player) {
-        long remaining = getRemainingTime(player);
+        final long remaining = getRemainingTime(player);
 
         Messages.send(player, "common.cooldown", Formatter.getDuration(remaining));
     }

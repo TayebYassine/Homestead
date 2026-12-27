@@ -38,21 +38,21 @@ public final class ItemTransportingEntityValidateTargetListener implements Liste
     /* Handles the item transport validate event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onItemTransportValidate(ItemTransportingEntityValidateTargetEvent event) {
-        Entity entity = event.getEntity();
+        final Entity entity = event.getEntity();
 
         if (!(entity instanceof CopperGolem golem)) {
             return;
         }
 
-        Block targetBlock = event.getBlock();
-        Chunk targetChunk = targetBlock.getLocation().getChunk();
+        final Block targetBlock = event.getBlock();
+        final Chunk targetChunk = targetBlock.getLocation().getChunk();
 
-        Land targetLand = ChunkManager.getLandOwnsTheChunk(targetChunk);
+        final Land targetLand = ChunkManager.getLandOwnsTheChunk(targetChunk);
 
-        Long spawnLandId = CopperGolemTracker.getSpawnLandId(golem);
+        final Long spawnLandId = CopperGolemTracker.getSpawnLandId(golem);
 
         if (targetLand != null) {
-            Long targetLandId = targetLand.getUniqueId();
+            final Long targetLandId = targetLand.getUniqueId();
 
             if (spawnLandId != null && spawnLandId.equals(targetLandId)) {
                 return;

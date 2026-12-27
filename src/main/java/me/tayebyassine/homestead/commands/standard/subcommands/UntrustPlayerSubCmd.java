@@ -39,7 +39,7 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -49,7 +49,7 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.untrust.1");
@@ -60,9 +60,9 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String targetName = args[0];
+        final String targetName = args[0];
 
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
 
         if (target == null) {
             Messages.send(player, "commands.untrust.3", targetName);
@@ -93,15 +93,15 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
-            Land land = SelectedLandSession.get(player);
+            final Land land = SelectedLandSession.get(player);
 
             if (land != null) {
                 for (Member member : MemberManager.getMembersOfLand(land)) {
@@ -116,7 +116,3 @@ public final class UntrustPlayerSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-
-

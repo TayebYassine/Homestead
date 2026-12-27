@@ -70,7 +70,7 @@ public final class Level {
      */
     public static long getXpForLevel(int level) {
         if (level < 0) return 0;
-        double xp = BASE * Math.pow(level, 2) + (COEFFICIENT * level) + CONSTANT;
+        final double xp = BASE * Math.pow(level, 2) + (COEFFICIENT * level) + CONSTANT;
         return (long) Math.floor(xp);
     }
 
@@ -126,7 +126,7 @@ public final class Level {
      * @return Parent land's name safely.
      */
     public String getLandName() {
-        Land land = getLand();
+        final Land land = getLand();
 
         return land == null ? "?" : land.getName();
     }
@@ -206,7 +206,7 @@ public final class Level {
      * @return XP remaining until the next level.
      */
     public long getXpRemaining() {
-        long needed = getXpForNextLevel();
+        final long needed = getXpForNextLevel();
         return Math.max(0, needed - this.experience);
     }
 
@@ -216,7 +216,7 @@ public final class Level {
      * @return Progress percentage toward the next level.
      */
     public double getProgressPercentage() {
-        long needed = getXpForNextLevel();
+        final long needed = getXpForNextLevel();
         if (needed == 0) return 100.0;
         return (double) this.experience / needed * 100.0;
     }
@@ -283,12 +283,12 @@ public final class Level {
 
     /* Runs the level up logic. */
     private void onLevelUp() {
-        Land land = Homestead.LAND_CACHE.get(this.landId);
+        final Land land = Homestead.LAND_CACHE.get(this.landId);
 
         if (land == null) return;
 
         if (land.getOwner() != null && land.getOwner().isOnline()) {
-            Player owner = (Player) land.getOwner();
+            final Player owner = (Player) land.getOwner();
 
             Messages.send(owner, "common.level_up", this.level);
         }

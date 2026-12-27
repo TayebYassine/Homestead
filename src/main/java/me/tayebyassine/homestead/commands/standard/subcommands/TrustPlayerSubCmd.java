@@ -43,7 +43,7 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -53,7 +53,7 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.trust.1");
@@ -64,9 +64,9 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String targetName = args[0];
+        final String targetName = args[0];
 
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
 
         if (target == null) {
             Messages.send(player, "commands.trust.2", targetName);
@@ -93,7 +93,7 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        SeRent rent = land.getRent();
+        final SeRent rent = land.getRent();
 
         if (rent != null && rent.isRenterer(target)) {
             Messages.send(player, "commands.trust.7");
@@ -133,12 +133,12 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(Homestead.getInstance().getOfflinePlayerNamesSync());
@@ -147,7 +147,3 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-
-

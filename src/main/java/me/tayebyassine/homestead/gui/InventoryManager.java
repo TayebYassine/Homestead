@@ -82,7 +82,7 @@ public final class InventoryManager {
      * @return Whether the player is still within the per-click cooldown.
      */
     public static boolean isOnCooldown(Player player) {
-        Long last = CLICK_COOLDOWNS.get(player);
+        final Long last = CLICK_COOLDOWNS.get(player);
         return last != null && (System.currentTimeMillis() - last) < CLICK_COOLDOWN_MS;
     }
 
@@ -102,11 +102,11 @@ public final class InventoryManager {
      * @return Whether the click was within the threshold.
      */
     public static boolean recordAndCheckClick(Player player) {
-        long now = System.currentTimeMillis();
+        final long now = System.currentTimeMillis();
 
         if (isBanned(player)) return false;
 
-        List<Long> timestamps = CLICK_TIMESTAMPS.computeIfAbsent(player, k -> new ArrayList<>());
+        final List<Long> timestamps = CLICK_TIMESTAMPS.computeIfAbsent(player, k -> new ArrayList<>());
         synchronized (timestamps) {
             timestamps.add(now);
             timestamps.removeIf(ts -> (now - ts) > DETECTION_WINDOW_MS);
@@ -127,7 +127,7 @@ public final class InventoryManager {
      * @return Whether the player is banned by the anti-autoclicker system, clearing expired bans.
      */
     public static boolean isBanned(Player player) {
-        Long expiry = BAN_EXPIRY.get(player);
+        final Long expiry = BAN_EXPIRY.get(player);
         if (expiry == null) return false;
         if (System.currentTimeMillis() >= expiry) {
             BAN_EXPIRY.remove(player);
@@ -153,11 +153,11 @@ public final class InventoryManager {
      * @param player Player to ban.
      */
     private static void banPlayer(Player player) {
-        long expiry = System.currentTimeMillis() + BAN_DURATION_MS;
+        final long expiry = System.currentTimeMillis() + BAN_DURATION_MS;
         BAN_EXPIRY.put(player, expiry);
 
-        String reason = "Autoclicker Detection";
-        Date banUntil = new Date(expiry);
+        final String reason = "Autoclicker Detection";
+        final Date banUntil = new Date(expiry);
 
         Homestead.getInstance().runPlayerTask(player, () -> {
             if (player.isOnline()) {

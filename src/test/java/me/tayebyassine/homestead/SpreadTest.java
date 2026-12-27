@@ -31,17 +31,17 @@ class SpreadTest {
     @BeforeEach
     void setUp() {
         Fixture.reset();
-        World world = Fixture.world(WORLD);
-        org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class);
+        final World world = Fixture.world(WORLD);
+        final org.bukkit.Chunk chunk = Mockito.mock(org.bukkit.Chunk.class);
         Mockito.when(chunk.getWorld()).thenReturn(world);
-        Location location = Mockito.mock(Location.class);
+        final Location location = Mockito.mock(Location.class);
         Mockito.when(location.getChunk()).thenReturn(chunk);
         block = Mockito.mock(Block.class);
         Mockito.when(block.getLocation()).thenReturn(location);
         source = Mockito.mock(Block.class);
         Mockito.when(source.getWorld()).thenReturn(world);
         Mockito.when(block.getWorld()).thenReturn(world);
-        Chunk data = new Chunk(30, 10, WORLD, 0, 0, 1, false);
+        final Chunk data = new Chunk(30, 10, WORLD, 0, 0, 1, false);
         Homestead.CHUNK_CACHE.putOrUpdate(data);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
         land = new Land(10, "a", new UUID(1, 1), 1);
@@ -49,9 +49,9 @@ class SpreadTest {
     }
 
     private boolean spreads(Material type) {
-        BlockState state = Mockito.mock(BlockState.class);
+        final BlockState state = Mockito.mock(BlockState.class);
         Mockito.when(state.getType()).thenReturn(type);
-        BlockSpreadEvent event = new BlockSpreadEvent(block, source, state);
+        final BlockSpreadEvent event = new BlockSpreadEvent(block, source, state);
         new BlockProtectionHandler().onBlockSpread(event);
         Mockito.verify(source, Mockito.never()).getType();
         Mockito.verify(source, Mockito.never()).getState();
@@ -75,13 +75,13 @@ class SpreadTest {
     void theSourceMustStandInTheSameLand() {
         long all = 0;
         for (WorldFlag flag : WorldFlag.values()) all |= flag.getBitmask();
-        Land other = new Land(11, "b", new UUID(1, 2), 1);
+        final Land other = new Land(11, "b", new UUID(1, 2), 1);
         Homestead.LAND_CACHE.putOrUpdate(other);
         land.setWorldFlags(all);
         other.setWorldFlags(all);
         for (Material type : List.of(Material.SCULK, Material.MYCELIUM, Material.VINE, Material.FIRE)) {
             for (int from : new int[]{1, 2}) {
-                Chunk data = new Chunk(31, 11, WORLD, 1, 0, 1, false);
+                final Chunk data = new Chunk(31, 11, WORLD, 1, 0, 1, false);
                 Homestead.POSITION_INDEXED_CHUNK_CACHE.add(data);
                 Mockito.when(source.getX()).thenReturn(from * 16);
                 assertFalse(spreads(type), type + " from outside");

@@ -48,7 +48,7 @@ public final class AreaManager {
      * @return New area for a land.
      */
     public static Area createArea(long landId, @NotNull World world, int x1, int z1, int x2, int z2) {
-        Area area = new Area(landId, world, x1, z1, x2, z2);
+        final Area area = new Area(landId, world, x1, z1, x2, z2);
         Homestead.AREA_CACHE.putOrUpdate(area);
         return area;
     }
@@ -119,7 +119,7 @@ public final class AreaManager {
      * @return Areas of a land.
      */
     public static List<Area> getAreasOfLand(long landId) {
-        List<Area> areas = new ArrayList<>();
+        final List<Area> areas = new ArrayList<>();
         for (Area area : getAll()) {
             if (area.getLandId() == landId) {
                 areas.add(area);
@@ -158,7 +158,7 @@ public final class AreaManager {
      */
     @Nullable
     public static Area findAreaAt(@NotNull Location location) {
-        World world = location.getWorld();
+        final World world = location.getWorld();
         if (world == null) return null;
 
         return findAreaAt(world.getUID(), location.getBlockX(), location.getBlockZ());
@@ -202,7 +202,7 @@ public final class AreaManager {
      * @return All areas that intersect the given area.
      */
     public static List<Area> getAreasIntersecting(@NotNull Area area) {
-        List<Area> intersecting = new ArrayList<>();
+        final List<Area> intersecting = new ArrayList<>();
         for (Area other : getAll()) {
             if (other.getUniqueId() == area.getUniqueId()) continue;
             if (other.isIntersecting(area)) {
@@ -238,7 +238,7 @@ public final class AreaManager {
      * @return Number of deleted All areas belongings.
      */
     public static int deleteAreasOfLand(long landId) {
-        List<Long> toRemove = getAreasOfLand(landId).stream()
+        final List<Long> toRemove = getAreasOfLand(landId).stream()
                 .map(Area::getUniqueId)
                 .toList();
 
@@ -255,7 +255,7 @@ public final class AreaManager {
      * @return Number of removed All areas whose land no longer exists.
      */
     public static int cleanupInvalidAreas() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (Area area : Homestead.AREA_CACHE.getAll()) {
             if (area.getLand() == null) {

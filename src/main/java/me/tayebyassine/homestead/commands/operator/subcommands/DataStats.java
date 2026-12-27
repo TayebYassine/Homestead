@@ -21,9 +21,9 @@ public final class DataStats {
      * Returns rows describing the server software and the plugin's database status.
      */
     public static Object[][] infoRows() {
-        Database database = Homestead.DATABASE;
-        long databaseLatency = database == null ? -1 : database.getLatency();
-        long cacheLatency = Database.getCacheLatency();
+        final Database database = Homestead.DATABASE;
+        final long databaseLatency = database == null ? -1 : database.getLatency();
+        final long cacheLatency = Database.getCacheLatency();
 
         return new Object[][]{
                 {"Software", Bukkit.getName()},
@@ -58,9 +58,9 @@ public final class DataStats {
      * Concatenates multiple row sections into a single two-column table.
      */
     public static Object[][] combine(Object[][]... sections) {
-        int totalRows = Arrays.stream(sections).mapToInt(section -> section.length).sum();
+        final int totalRows = Arrays.stream(sections).mapToInt(section -> section.length).sum();
 
-        Object[][] combined = new Object[totalRows][2];
+        final Object[][] combined = new Object[totalRows][2];
         int index = 0;
 
         for (Object[][] section : sections) {

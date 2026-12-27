@@ -109,13 +109,13 @@ public class PaginationMenu implements Listener {
      * @return This instance.
      */
     public PaginationMenu addActionButton(int index, ItemStack item, BiConsumer<Player, InventoryClickEvent> callback) {
-        int[] validSlots = {size - 6, size - 5, size - 4};
+        final int[] validSlots = {size - 6, size - 5, size - 4};
 
         if (index < 0 || index >= validSlots.length) {
             throw new IllegalArgumentException("Invalid index. Only 0, 1, or 2 are allowed.");
         }
 
-        int slot = validSlots[index];
+        final int slot = validSlots[index];
         bottomRowActions.put(slot, callback);
         bottomRowActionItems.put(slot, item);
         return this;
@@ -133,11 +133,11 @@ public class PaginationMenu implements Listener {
 
         items.set(index, newItem);
 
-        int start = currentPage * getButtonsPerPage();
-        int end = Math.min(start + getButtonsPerPage(), items.size());
+        final int start = currentPage * getButtonsPerPage();
+        final int end = Math.min(start + getButtonsPerPage(), items.size());
 
         if (index >= start && index < end && viewer != null) {
-            int slot = (index - start) + 9;
+            final int slot = (index - start) + 9;
             viewer.getOpenInventory().getTopInventory().setItem(slot, newItem);
         }
         return this;
@@ -150,12 +150,12 @@ public class PaginationMenu implements Listener {
      * @return This instance.
      */
     public PaginationMenu setItems(List<ItemStack> newItems) {
-        boolean wasOpen = viewer != null && viewer.getOpenInventory() != null;
+        final boolean wasOpen = viewer != null && viewer.getOpenInventory() != null;
 
         this.items.clear();
         this.items.addAll(newItems);
 
-        int totalPages = getTotalPages();
+        final int totalPages = getTotalPages();
         if (currentPage >= totalPages && totalPages > 0) {
             currentPage = totalPages - 1;
         } else if (totalPages == 0) {
@@ -180,11 +180,11 @@ public class PaginationMenu implements Listener {
         }
 
         this.viewer = player;
-        Inventory pageInv = createPage(currentPage);
+        final Inventory pageInv = createPage(currentPage);
         for (int i = 0; i < pageInv.getSize(); i++) {
-            ItemStack item = pageInv.getItem(i);
+            final ItemStack item = pageInv.getItem(i);
             if (item != null) {
-                MenuButtonRenderEvent renderEvent = new MenuButtonRenderEvent(player, menuKey, i, item);
+                final MenuButtonRenderEvent renderEvent = new MenuButtonRenderEvent(player, menuKey, i, item);
                 Homestead.callEvent(renderEvent);
                 if (renderEvent.isCancelled()) {
                     pageInv.setItem(i, null);
@@ -222,7 +222,7 @@ public class PaginationMenu implements Listener {
     /* Rebuilds the menu items. */
     private void refresh() {
         InventoryManager.unregister(viewer);
-        Inventory newInventory = createPage(currentPage);
+        final Inventory newInventory = createPage(currentPage);
         pageChanged = true;
         viewer.openInventory(newInventory);
         InventoryManager.register(viewer, this);
@@ -231,12 +231,12 @@ public class PaginationMenu implements Listener {
 
     /* Creates one page of items. */
     private Inventory createPage(int page) {
-        Inventory inv = Bukkit.createInventory(null, size,
+        final Inventory inv = Bukkit.createInventory(null, size,
                 ColorTranslator.translate(Formatter.formatPaginationMenuTitle(title, page + 1, getTotalPages())));
 
-        int buttonsPerPage = getButtonsPerPage();
-        int start = page * buttonsPerPage;
-        int end = Math.min(start + buttonsPerPage, items.size());
+        final int buttonsPerPage = getButtonsPerPage();
+        final int start = page * buttonsPerPage;
+        final int end = Math.min(start + buttonsPerPage, items.size());
 
 
         for (int i = start, slot = 9; i < end; i++, slot++) {
@@ -255,7 +255,7 @@ public class PaginationMenu implements Listener {
         }
 
 
-        int[] validSlots = {size - 6, size - 5, size - 4};
+        final int[] validSlots = {size - 6, size - 5, size - 4};
         for (int validSlot : validSlots) {
             if (bottomRowActionItems.containsKey(validSlot)) {
                 inv.setItem(validSlot, bottomRowActionItems.get(validSlot));
@@ -289,7 +289,7 @@ public class PaginationMenu implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (InventoryManager.getMenu(player) != this) return;
 
-        Inventory topInventory = event.getView().getTopInventory();
+        final Inventory topInventory = event.getView().getTopInventory();
         if (topInventory.getSize() != size) return;
 
         if (!InventoryManager.recordAndCheckClick(player)) {
@@ -315,10 +315,10 @@ public class PaginationMenu implements Listener {
             return;
         }
 
-        int slot = event.getRawSlot();
+        final int slot = event.getRawSlot();
 
-        ItemStack clickedItem = slot >= 0 && slot < size ? event.getView().getTopInventory().getItem(slot) : null;
-        MenuClickEvent menuClickEvent = new MenuClickEvent(player, menuKey, slot, event.getClick(), clickedItem,
+        final ItemStack clickedItem = slot >= 0 && slot < size ? event.getView().getTopInventory().getItem(slot) : null;
+        final MenuClickEvent menuClickEvent = new MenuClickEvent(player, menuKey, slot, event.getClick(), clickedItem,
                 bottomRowActions.containsKey(slot) || (slot >= 9 && slot < size - 9));
         Homestead.callEvent(menuClickEvent);
         if (menuClickEvent.isCancelled()) return;
@@ -334,9 +334,9 @@ public class PaginationMenu implements Listener {
 
         if (slot == size - 9) {
             if (currentPage > 0) {
-                int fromPage = currentPage;
+                final int fromPage = currentPage;
                 currentPage--;
-                MenuPageChangeEvent pageEvent = new MenuPageChangeEvent(player, menuKey, fromPage, currentPage);
+                final MenuPageChangeEvent pageEvent = new MenuPageChangeEvent(player, menuKey, fromPage, currentPage);
                 Homestead.callEvent(pageEvent);
                 if (pageEvent.isCancelled()) {
                     currentPage = fromPage;
@@ -352,13 +352,13 @@ public class PaginationMenu implements Listener {
             return;
         }
 
-        int buttonsPerPage = getButtonsPerPage();
+        final int buttonsPerPage = getButtonsPerPage();
 
 
         if (slot == size - 1 && (currentPage + 1) * buttonsPerPage < items.size()) {
-            int fromPage = currentPage;
+            final int fromPage = currentPage;
             currentPage++;
-            MenuPageChangeEvent pageEvent = new MenuPageChangeEvent(player, menuKey, fromPage, currentPage);
+            final MenuPageChangeEvent pageEvent = new MenuPageChangeEvent(player, menuKey, fromPage, currentPage);
             Homestead.callEvent(pageEvent);
             if (pageEvent.isCancelled()) {
                 currentPage = fromPage;
@@ -370,7 +370,7 @@ public class PaginationMenu implements Listener {
 
 
         if (slot >= 9 && slot < size - 9) {
-            int itemIndex = currentPage * buttonsPerPage + (slot - 9);
+            final int itemIndex = currentPage * buttonsPerPage + (slot - 9);
             if (itemIndex < items.size() && clickCallback != null) {
                 clickCallback.accept(player, new ClickContext(event, itemIndex, items, this));
             }
@@ -389,7 +389,7 @@ public class PaginationMenu implements Listener {
             return;
         }
 
-        Player player = (Player) event.getPlayer();
+        final Player player = (Player) event.getPlayer();
         if (InventoryManager.getMenu(player) == this) {
             Homestead.callEvent(new MenuCloseEvent(player, menuKey));
             InventoryManager.unregister(player);
@@ -546,11 +546,11 @@ public class PaginationMenu implements Listener {
          * @return Newly added builder.
          */
         public Builder actionButton(int index, ItemStack item, BiConsumer<Player, InventoryClickEvent> callback) {
-            int[] validSlots = {size - 6, size - 5, size - 4};
+            final int[] validSlots = {size - 6, size - 5, size - 4};
             if (index < 0 || index >= validSlots.length) {
                 throw new IllegalArgumentException("Invalid index. Only 0, 1, or 2 are allowed.");
             }
-            int slot = validSlots[index];
+            final int slot = validSlots[index];
             bottomRowActionItems.put(slot, item);
             if (callback != null) {
                 bottomRowActions.put(slot, callback);

@@ -30,7 +30,7 @@ public final class DelayedTeleport {
 
     /* Creates a new DelayedTeleport instance. */
     public DelayedTeleport(Player player, Location location) {
-        UUID playerId = player.getUniqueId();
+        final UUID playerId = player.getUniqueId();
 
         if (tasks.containsKey(playerId)) {
             cancelTeleport(playerId);
@@ -42,14 +42,14 @@ public final class DelayedTeleport {
             return;
         }
 
-        boolean delayedTeleportEnabled = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportEnabled();
+        final boolean delayedTeleportEnabled = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportEnabled();
 
         if (!delayedTeleportEnabled) {
             teleportPlayer(player, location);
             return;
         }
 
-        boolean ignoreOperators = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportIgnoreOperators();
+        final boolean ignoreOperators = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportIgnoreOperators();
 
         if (ignoreOperators && PlayerPermissions.isOperator(player)) {
             teleportPlayer(player, location);
@@ -58,21 +58,21 @@ public final class DelayedTeleport {
 
         Messages.send(player, "common.teleport_started");
 
-        int delay = Resources.<LandsFile>get(ResourceType.Lands).getDelayedTeleportDelay();
+        final int delay = Resources.<LandsFile>get(ResourceType.Lands).getDelayedTeleportDelay();
 
         initialLocations.put(playerId, player.getLocation().clone());
 
-        boolean bossBarEnabled = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportBossBarEnabled();
+        final boolean bossBarEnabled = Resources.<LandsFile>get(ResourceType.Lands).isDelayedTeleportBossBarEnabled();
         if (bossBarEnabled && delay > 0) {
             setupBossBar(player, delay);
         }
 
-        TaskHandle task = Homestead.getInstance().runPlayerTaskLater(player, () -> {
+        final TaskHandle task = Homestead.getInstance().runPlayerTaskLater(player, () -> {
             tasks.remove(playerId);
             initialLocations.remove(playerId);
             removeBossBar(playerId);
 
-            double price = Resources.<LandsFile>get(ResourceType.Lands).getDelayedTeleportPrice();
+            final double price = Resources.<LandsFile>get(ResourceType.Lands).getDelayedTeleportPrice();
             if (price > 0 && (PlayerBank.get(player) < price || !PlayerBank.withdraw(player, price))) {
                 Messages.send(player, "common.teleport_error_cannot_pay", Formatter.getBalance(price));
                 return;
@@ -86,7 +86,7 @@ public final class DelayedTeleport {
 
     /* Cancels the teleport. */
     public static void cancelTeleport(UUID playerId) {
-        TaskHandle task = tasks.remove(playerId);
+        final TaskHandle task = tasks.remove(playerId);
 
         if (task != null) {
             task.cancel();
@@ -98,12 +98,12 @@ public final class DelayedTeleport {
 
     /* Removes the countdown boss bar. */
     private static void removeBossBar(UUID playerId) {
-        TaskHandle countdownTask = bossBarTaskHandles.remove(playerId);
+        final TaskHandle countdownTask = bossBarTaskHandles.remove(playerId);
         if (countdownTask != null) {
             countdownTask.cancel();
         }
 
-        BossBar bossBar = activeBossBars.remove(playerId);
+        final BossBar bossBar = activeBossBars.remove(playerId);
         if (bossBar != null) {
             bossBar.removeAll();
         }
@@ -120,13 +120,13 @@ public final class DelayedTeleport {
 
     /* Creates the countdown boss bar. */
     private void setupBossBar(Player player, int totalSeconds) {
-        UUID playerId = player.getUniqueId();
-        LandsFile config = Resources.get(ResourceType.Lands);
+        final UUID playerId = player.getUniqueId();
+        final LandsFile config = Resources.get(ResourceType.Lands);
 
-        String titleTemplate = config.getString("delayed-teleport.boss-bar.title", "&cTeleporting in &e{seconds}s");
-        String colorName = config.getString("delayed-teleport.boss-bar.color", "RED");
-        String styleName = config.getString("delayed-teleport.boss-bar.style", "SEGMENTED_10");
-        String countdownMode = config.getString("delayed-teleport.boss-bar.countdown-mode", "DEPLETE");
+        final String titleTemplate = config.getString("delayed-teleport.boss-bar.title", "&cTeleporting in &e{seconds}s");
+        final String colorName = config.getString("delayed-teleport.boss-bar.color", "RED");
+        final String styleName = config.getString("delayed-teleport.boss-bar.style", "SEGMENTED_10");
+        final String countdownMode = config.getString("delayed-teleport.boss-bar.countdown-mode", "DEPLETE");
 
         BarColor color;
         try {
@@ -142,28 +142,28 @@ public final class DelayedTeleport {
             style = BarStyle.SEGMENTED_10;
         }
 
-        String title = ColorTranslator.translate(titleTemplate.replace("{seconds}", String.valueOf(totalSeconds)));
+        final String title = ColorTranslator.translate(titleTemplate.replace("{seconds}", String.valueOf(totalSeconds)));
 
-        BossBar bossBar = Bukkit.createBossBar(title, color, style);
+        final BossBar bossBar = Bukkit.createBossBar(title, color, style);
         bossBar.setProgress(1.0);
         bossBar.addPlayer(player);
         activeBossBars.put(playerId, bossBar);
 
-        AtomicInteger ticksElapsed = new AtomicInteger(0);
-        int totalTicks = totalSeconds * 20;
+        final AtomicInteger ticksElapsed = new AtomicInteger(0);
+        final int totalTicks = totalSeconds * 20;
 
-        TaskHandle countdownTask = Homestead.getInstance().runPlayerTaskTimer(player, () -> {
-            int elapsed = ticksElapsed.incrementAndGet();
+        final TaskHandle countdownTask = Homestead.getInstance().runPlayerTaskTimer(player, () -> {
+            final int elapsed = ticksElapsed.incrementAndGet();
 
             if (elapsed >= totalTicks) {
-                TaskHandle handle = bossBarTaskHandles.remove(playerId);
+                final TaskHandle handle = bossBarTaskHandles.remove(playerId);
                 if (handle != null) handle.cancel();
                 return;
             }
 
-            int remainingSeconds = (int) Math.ceil((totalTicks - elapsed) / 20.0);
+            final int remainingSeconds = (int) Math.ceil((totalTicks - elapsed) / 20.0);
 
-            String updatedTitle = ColorTranslator.translate(titleTemplate.replace("{seconds}", String.valueOf(remainingSeconds)));
+            final String updatedTitle = ColorTranslator.translate(titleTemplate.replace("{seconds}", String.valueOf(remainingSeconds)));
             bossBar.setTitle(updatedTitle);
 
             double progress = (double) (totalTicks - elapsed) / totalTicks;
@@ -178,7 +178,7 @@ public final class DelayedTeleport {
 
     /* Teleports the player to the target. */
     private void teleportPlayer(Player player, Location location) {
-        UUID playerId = player.getUniqueId();
+        final UUID playerId = player.getUniqueId();
         removeBossBar(playerId);
 
         if (location == null) {

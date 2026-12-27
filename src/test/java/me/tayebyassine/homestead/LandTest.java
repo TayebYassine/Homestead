@@ -41,9 +41,9 @@ class LandTest {
     @BeforeEach
     void setUp() {
         Fixture.reset();
-        ConfigFile config = Resources.get(ResourceType.Config);
+        final ConfigFile config = Resources.get(ResourceType.Config);
         Mockito.when(config.getString("database.sqlite")).thenReturn(folder.resolve("a.db").toString());
-        OfflinePlayer unknown = Mockito.mock(OfflinePlayer.class);
+        final OfflinePlayer unknown = Mockito.mock(OfflinePlayer.class);
         Mockito.when(Bukkit.getServer().getOfflinePlayer(Mockito.any(UUID.class))).thenReturn(unknown);
         Database.clearCaches();
     }
@@ -53,13 +53,13 @@ class LandTest {
     }
 
     private static Set<Long> ids(long land) {
-        Set<Long> ids = new TreeSet<>();
+        final Set<Long> ids = new TreeSet<>();
         MemberManager.getMembersOfLand(land).forEach(m -> ids.add(m.getUniqueId()));
         return ids;
     }
 
     private static Set<Long> scan(long land) {
-        Set<Long> ids = new TreeSet<>();
+        final Set<Long> ids = new TreeSet<>();
         Homestead.MEMBER_CACHE.getAll().stream().filter(m -> m.getLandId() == land).forEach(m -> ids.add(m.getUniqueId()));
         return ids;
     }
@@ -69,20 +69,20 @@ class LandTest {
     @Test
     void readyOnlyAfterACompleteImport() throws Exception {
         assertFalse(Homestead.landReady);
-        Database database = Database.open(Driver.SQLITE, null);
+        final Database database = Database.open(Driver.SQLITE, null);
         assertTrue(Homestead.landReady);
         Homestead.LAND_CACHE.putOrUpdate(new Land(10, "a", new UUID(1, 1), 1));
-        Chunk chunk = new Chunk(11, 10, WORLD, 0, 0, 1, false);
+        final Chunk chunk = new Chunk(11, 10, WORLD, 0, 0, 1, false);
         Homestead.CHUNK_CACHE.putOrUpdate(chunk);
         database.exportFromCache();
 
-        AtomicReference<Boolean> during = new AtomicReference<>();
+        final AtomicReference<Boolean> during = new AtomicReference<>();
         Homestead.LAND_CACHE = Mockito.spy(Homestead.LAND_CACHE);
         Mockito.doAnswer(call -> {
             during.set(Homestead.landReady);
             return call.callRealMethod();
         }).when(Homestead.LAND_CACHE).putAll(Mockito.anyList());
-        AtomicReference<Boolean> clearing = new AtomicReference<>();
+        final AtomicReference<Boolean> clearing = new AtomicReference<>();
         Mockito.doAnswer(call -> {
             clearing.compareAndSet(null, Homestead.landReady);
             return call.callRealMethod();
@@ -101,7 +101,7 @@ class LandTest {
 
     @Test
     void notReadyWhenDisabledDuringTheImport() {
-        Homestead plugin = Homestead.getInstance();
+        final Homestead plugin = Homestead.getInstance();
         Mockito.when(plugin.isEnabled()).thenReturn(true, false);
         assertDoesNotThrow(() -> Database.open(Driver.SQLITE, null));
         assertFalse(Homestead.landReady);
@@ -109,7 +109,7 @@ class LandTest {
 
     @Test
     void notReadyFromTheStartOfTheDisable() throws Exception {
-        AtomicReference<Boolean> seen = new AtomicReference<>();
+        final AtomicReference<Boolean> seen = new AtomicReference<>();
         Homestead.DATABASE = Mockito.mock(Database.class);
         Mockito.doAnswer(call -> {
             seen.set(Homestead.landReady);
@@ -135,12 +135,12 @@ class LandTest {
     @Test
     void lookupsWorkOnAnotherThreadWithoutEvents() throws Exception {
         Homestead.LAND_CACHE.putOrUpdate(new Land(10, "a", new UUID(1, 1), 1));
-        Chunk chunk = new Chunk(11, 10, WORLD, 4, 5, 1, false);
+        final Chunk chunk = new Chunk(11, 10, WORLD, 4, 5, 1, false);
         Homestead.CHUNK_CACHE.putOrUpdate(chunk);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(chunk);
         Mockito.clearInvocations(Homestead.getInstance());
-        AtomicReference<Object> owner = new AtomicReference<>();
-        Thread thread = new Thread(() -> owner.set(ChunkManager.findChunk(WORLD, 4, 5).getLand().getOwnerId()));
+        final AtomicReference<Object> owner = new AtomicReference<>();
+        final Thread thread = new Thread(() -> owner.set(ChunkManager.findChunk(WORLD, 4, 5).getLand().getOwnerId()));
         thread.start();
         thread.join();
         assertEquals(new UUID(1, 1), owner.get());
@@ -152,7 +152,7 @@ class LandTest {
 
     @Test
     void otherLandsAreNotScanned() {
-        Member other = Mockito.mock(Member.class);
+        final Member other = Mockito.mock(Member.class);
         Mockito.when(other.getUniqueId()).thenReturn(5L);
         Mockito.when(other.getLandId()).thenReturn(20L);
         Homestead.MEMBER_CACHE.putOrUpdate(other);
@@ -166,7 +166,7 @@ class LandTest {
 
     @Test
     void indexFollowsEveryChange() {
-        Member a = member(1, 1, 10);
+        final Member a = member(1, 1, 10);
         Homestead.MEMBER_CACHE.putOrUpdate(a);
         Homestead.MEMBER_CACHE.putAll(List.of(member(2, 2, 10), member(3, 3, 20)));
         Homestead.MEMBER_CACHE.putOrUpdate(new Member(4, new UUID(1, 4), LinkageType.SUBSET_AREA, 12, -1L, 0, 1));
@@ -183,7 +183,7 @@ class LandTest {
         assertTrue(MemberManager.isMemberOfLand(20, new UUID(1, 9)));
         assertFalse(MemberManager.isMemberOfLand(20, new UUID(1, 1)));
 
-        Member replaced = member(1, 7, 10);
+        final Member replaced = member(1, 7, 10);
         Homestead.MEMBER_CACHE.putOrUpdate(replaced);
         assertEquals(Set.of(1L, 2L), ids(10));
         assertEquals(Set.of(3L), ids(20));
@@ -207,10 +207,10 @@ class LandTest {
 
     @Test
     void nothingStaysBehindInTheIndex() throws Exception {
-        java.lang.reflect.Field field = Homestead.MEMBER_CACHE.getClass().getDeclaredField("cache");
+        final java.lang.reflect.Field field = Homestead.MEMBER_CACHE.getClass().getDeclaredField("cache");
         field.setAccessible(true);
-        java.util.Map<?, ?> index = (java.util.Map<?, ?>) field.get(Homestead.MEMBER_CACHE);
-        Member a = member(1, 1, 10);
+        final java.util.Map<?, ?> index = (java.util.Map<?, ?>) field.get(Homestead.MEMBER_CACHE);
+        final Member a = member(1, 1, 10);
         Homestead.MEMBER_CACHE.putOrUpdate(a);
         a.setLandId(20);
         assertEquals(Set.of(20L), index.keySet(), "moved");
@@ -228,17 +228,17 @@ class LandTest {
     @Test
     void theListIsACopy() {
         Homestead.MEMBER_CACHE.putOrUpdate(member(1, 1, 10));
-        List<Member> list = MemberManager.getMembersOfLand(10);
+        final List<Member> list = MemberManager.getMembersOfLand(10);
         list.clear();
         assertEquals(Set.of(1L), ids(10));
     }
 
     @Test
     void sameResultsAsAScan() {
-        Random random = new Random(7);
+        final Random random = new Random(7);
         for (int i = 0; i < 20_000; i++) {
-            long id = random.nextInt(60);
-            Member now = Homestead.MEMBER_CACHE.get(id);
+            final long id = random.nextInt(60);
+            final Member now = Homestead.MEMBER_CACHE.get(id);
             switch (random.nextInt(4)) {
                 case 0, 1 -> Homestead.MEMBER_CACHE.putOrUpdate(member(id, (int) id, random.nextInt(5)));
                 case 2 -> Homestead.MEMBER_CACHE.remove(id);
@@ -246,20 +246,20 @@ class LandTest {
                     if (now != null) now.setLandId(random.nextInt(5));
                 }
             }
-            long land = random.nextInt(5);
+            final long land = random.nextInt(5);
             assertEquals(scan(land), ids(land));
         }
     }
 
     @Test
     void aMovingMemberIsAlwaysInExactlyOneLand() throws Exception {
-        Member member = member(1, 1, 10);
-        UUID player = new UUID(1, 1);
+        final Member member = member(1, 1, 10);
+        final UUID player = new UUID(1, 1);
         Homestead.MEMBER_CACHE.putOrUpdate(member);
-        AtomicInteger moves = new AtomicInteger();
-        AtomicBoolean stop = new AtomicBoolean();
-        AtomicReference<String> error = new AtomicReference<>();
-        Runnable read = () -> {
+        final AtomicInteger moves = new AtomicInteger();
+        final AtomicBoolean stop = new AtomicBoolean();
+        final AtomicReference<String> error = new AtomicReference<>();
+        final Runnable read = () -> {
             while (!stop.get()) {
                 int before = moves.get();
                 long from = before % 2 == 0 ? 10 : 20;
@@ -276,7 +276,7 @@ class LandTest {
                 if (moves.get() == before && here && there) error.set("in both lands");
             }
         };
-        Thread[] readers = {new Thread(read), new Thread(read)};
+        final Thread[] readers = {new Thread(read), new Thread(read)};
         for (Thread reader : readers) reader.start();
         for (int i = 0; i < 400_000; i++) {
             member.setLandId(i % 2 == 0 ? 20 : 10);
@@ -289,15 +289,15 @@ class LandTest {
 
     @Test
     void aCachedMemberIsAlwaysListed() throws Exception {
-        UUID player = new UUID(1, 1);
-        AtomicInteger stored = new AtomicInteger();
-        AtomicBoolean stop = new AtomicBoolean();
-        AtomicReference<String> error = new AtomicReference<>();
-        Thread reader = new Thread(() -> {
+        final UUID player = new UUID(1, 1);
+        final AtomicInteger stored = new AtomicInteger();
+        final AtomicBoolean stop = new AtomicBoolean();
+        final AtomicReference<String> error = new AtomicReference<>();
+        final Thread reader = new Thread(() -> {
             while (!stop.get()) {
                 // Only a member that is in the cache before and after the lookup counts.
-                Member before = Homestead.MEMBER_CACHE.get(1L);
-                boolean listed = MemberManager.isMemberOfLand(10, player);
+                final Member before = Homestead.MEMBER_CACHE.get(1L);
+                final boolean listed = MemberManager.isMemberOfLand(10, player);
                 if (before != null && !listed && Homestead.MEMBER_CACHE.get(1L) == before) error.set("cached but not listed");
             }
         });

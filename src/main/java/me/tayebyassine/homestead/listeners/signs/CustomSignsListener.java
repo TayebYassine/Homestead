@@ -87,7 +87,7 @@ public final class CustomSignsListener implements Listener {
             return true;
         }
 
-        PriceValidation price = validatePriceSell(event, player);
+        final PriceValidation price = validatePriceSell(event, player);
         if (price == null) return true;
 
         if (hasContentInLines(event, 3)) {
@@ -131,7 +131,7 @@ public final class CustomSignsListener implements Listener {
 
     /* Returns the sign line. */
     private static String getSignLine(Sign sign, int index) {
-        String line = sign.getLine(index);
+        final String line = sign.getLine(index);
         return ChatColor.stripColor(line != null ? line : "");
     }
 
@@ -163,8 +163,8 @@ public final class CustomSignsListener implements Listener {
      * @return Land a rent or sell sign speaks for: the one it stands in, if the sign names it and was written for its owner.
      */
     private static Land findLandOfSign(Sign sign) {
-        Land land = ChunkManager.getLandOwnsTheChunk(sign.getBlock().getChunk());
-        String writtenFor = sign.getPersistentDataContainer().get(WRITTEN_FOR, PersistentDataType.STRING);
+        final Land land = ChunkManager.getLandOwnsTheChunk(sign.getBlock().getChunk());
+        final String writtenFor = sign.getPersistentDataContainer().get(WRITTEN_FOR, PersistentDataType.STRING);
 
         if (land == null || LandManager.findLand(getSignLine(sign, 1)) != land
                 || !land.getOwnerId().toString().equals(writtenFor)) {
@@ -195,7 +195,7 @@ public final class CustomSignsListener implements Listener {
     private static Land findLandOfWelcomeSign(Block block) {
         if (!block.getType().name().toLowerCase().contains("sign")) return null;
 
-        Land land = ChunkManager.getLandOwnsTheChunk(block.getChunk());
+        final Land land = ChunkManager.getLandOwnsTheChunk(block.getChunk());
         if (land == null) return null;
 
         return block.getState() instanceof Sign sign
@@ -205,22 +205,22 @@ public final class CustomSignsListener implements Listener {
     /* Handles the sign change event. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onSignChange(SignChangeEvent event) {
-        SignType type = SignType.fromString(plain(getEventLine(event, 0)));
+        final SignType type = SignType.fromString(plain(getEventLine(event, 0)));
         if (type == null) return;
 
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
         if (Database.refusesChanges(player)) {
             event.setCancelled(true);
             return;
         }
 
-        Land land = validateOwnerLand(player, event.getBlock().getChunk());
+        final Land land = validateOwnerLand(player, event.getBlock().getChunk());
         if (land == null) {
             event.getBlock().breakNaturally();
             return;
         }
 
-        boolean shouldBreak = switch (type) {
+        final boolean shouldBreak = switch (type) {
             case WELCOME -> welcomeFormatter.validateAndFormat(event, player, land);
             case RENT -> rentFormatter.validateAndFormat(event, player, land);
             case SELL -> sellFormatter.validateAndFormat(event, player, land);
@@ -237,7 +237,7 @@ public final class CustomSignsListener implements Listener {
     /* Handles the other sign change event. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onOtherSignChange(SignChangeEvent event) {
-        Land land = ChunkManager.getLandOwnsTheChunk(event.getBlock().getChunk());
+        final Land land = ChunkManager.getLandOwnsTheChunk(event.getBlock().getChunk());
 
         if (SignType.fromString(plain(getEventLine(event, 0))) == null
                 || land == null || !land.isOwner(event.getPlayer())) {
@@ -250,14 +250,14 @@ public final class CustomSignsListener implements Listener {
     public void onPlayerRightClickSign(PlayerInteractEvent event) {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
 
-        Block clickedBlock = event.getClickedBlock();
+        final Block clickedBlock = event.getClickedBlock();
         if (!(clickedBlock.getState() instanceof Sign sign)) return;
 
-        SignType type = SignType.fromString(getSignLine(sign, 0));
+        final SignType type = SignType.fromString(getSignLine(sign, 0));
         if (type == null) return;
 
         event.setCancelled(true);
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
 
         if (type != SignType.WELCOME && Database.refusesChanges(player)) return;
 
@@ -285,18 +285,18 @@ public final class CustomSignsListener implements Listener {
     /* Handles the sign break event. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSignBreak(BlockBreakEvent event) {
-        Land land = findLandOfWelcomeSign(event.getBlock());
+        final Land land = findLandOfWelcomeSign(event.getBlock());
         if (land != null) land.setWelcomeSign(null);
     }
 
     /* Handles the rent interaction action. */
     private void handleRentInteraction(Player player, Sign sign, Block signBlock) {
         try {
-            Land land = findLandOfSign(sign);
+            final Land land = findLandOfSign(sign);
             if (!canRent(player, land)) return;
 
             SeRent existingRent = land.getRent();
-            SubsetArea subsetArea = SubsetAreaManager.findSubsetAreaHasLocationInside(signBlock.getLocation());
+            final SubsetArea subsetArea = SubsetAreaManager.findSubsetAreaHasLocationInside(signBlock.getLocation());
             if (subsetArea != null) {
                 existingRent = subsetArea.getRent();
             }
@@ -320,9 +320,9 @@ public final class CustomSignsListener implements Listener {
         }
 
         try {
-            double price = parseFormattedPrice(getSignLine(sign, 2));
+            final double price = parseFormattedPrice(getSignLine(sign, 2));
 
-            Land land = findLandOfSign(sign);
+            final Land land = findLandOfSign(sign);
             if (!canPurchase(player, land)) return;
 
             if (price > PlayerBank.get(player)) {
@@ -377,7 +377,7 @@ public final class CustomSignsListener implements Listener {
 
     /* Validates the owner land. */
     private Land validateOwnerLand(Player player, Chunk chunk) {
-        Land land = ChunkManager.getLandOwnsTheChunk(chunk);
+        final Land land = ChunkManager.getLandOwnsTheChunk(chunk);
         if (land == null || !land.isOwner(player)) {
             Messages.send(player, "signs.11");
             return null;
@@ -416,7 +416,7 @@ public final class CustomSignsListener implements Listener {
             Messages.send(player, "signs.14");
             return false;
         }
-        SeRent rent = land.getRent();
+        final SeRent rent = land.getRent();
         if (rent != null && rent.isRenterer(player)) {
             Messages.send(player, "signs.15");
             return false;
@@ -426,15 +426,15 @@ public final class CustomSignsListener implements Listener {
 
     /* Validates the sell price. */
     private PriceValidation validatePriceSell(SignChangeEvent event, Player player) {
-        double price = parseSellPrice(getEventLine(event, 2).trim());
+        final double price = parseSellPrice(getEventLine(event, 2).trim());
 
         if (Double.isNaN(price)) {
             Messages.send(player, "signs.18");
             return null;
         }
 
-        double min = getLandsConfig().getDouble("selling.min-sell");
-        double max = getLandsConfig().getDouble("selling.max-sell");
+        final double min = getLandsConfig().getDouble("selling.min-sell");
+        final double max = getLandsConfig().getDouble("selling.max-sell");
 
         if (price < min || price > max) {
             Messages.send(player, "signs.19", Formatter.getBalance(min), Formatter.getBalance(max));
@@ -448,7 +448,7 @@ public final class CustomSignsListener implements Listener {
         if (priceStr.isEmpty() || priceStr.contains("-")) return Double.NaN;
 
         try {
-            double price = parseFormattedPrice(priceStr);
+            final double price = parseFormattedPrice(priceStr);
             return Double.isFinite(price) ? price : Double.NaN;
         } catch (NumberFormatException e) {
             return Double.NaN;
@@ -459,11 +459,11 @@ public final class CustomSignsListener implements Listener {
     private long parseDuration(String duration) {
         if (duration == null || duration.isEmpty()) return 0;
         try {
-            String numStr = duration.replaceAll("[^0-9]", "");
+            final String numStr = duration.replaceAll("[^0-9]", "");
             if (numStr.isEmpty()) return 0;
 
-            long num = Long.parseLong(numStr);
-            String units = duration.replaceAll("[0-9]", "").toLowerCase();
+            final long num = Long.parseLong(numStr);
+            final String units = duration.replaceAll("[0-9]", "").toLowerCase();
             if (units.isEmpty()) return 0;
 
             return switch (units.charAt(0)) {
@@ -483,13 +483,13 @@ public final class CustomSignsListener implements Listener {
     private String formatMillisToReadable(long millis) {
         if (millis < 1000) return millis + "ms";
 
-        long seconds = TimeUnit.MILLISECONDS.toSeconds(millis) % 60;
-        long minutes = TimeUnit.MILLISECONDS.toMinutes(millis) % 60;
-        long hours = TimeUnit.MILLISECONDS.toHours(millis) % 24;
-        long days = TimeUnit.MILLISECONDS.toDays(millis) % 7;
-        long weeks = TimeUnit.MILLISECONDS.toDays(millis) / 7;
+        final long seconds = TimeUnit.MILLISECONDS.toSeconds(millis) % 60;
+        final long minutes = TimeUnit.MILLISECONDS.toMinutes(millis) % 60;
+        final long hours = TimeUnit.MILLISECONDS.toHours(millis) % 24;
+        final long days = TimeUnit.MILLISECONDS.toDays(millis) % 7;
+        final long weeks = TimeUnit.MILLISECONDS.toDays(millis) / 7;
 
-        StringBuilder sb = new StringBuilder();
+        final StringBuilder sb = new StringBuilder();
         appendTimeUnit(sb, weeks, "Week");
         appendTimeUnit(sb, days, "Day");
         appendTimeUnit(sb, hours, "Hour");
@@ -519,7 +519,7 @@ public final class CustomSignsListener implements Listener {
             cleanInput = cleanInput.replace(",", "").replace(".", "");
         }
 
-        double multiplier = switch (lastCharLower(input)) {
+        final double multiplier = switch (lastCharLower(input)) {
             case 'k' -> 1_000;
             case 'm' -> 1_000_000;
             case 'b' -> 1_000_000_000;
@@ -532,7 +532,7 @@ public final class CustomSignsListener implements Listener {
     /* Parses the formatted duration. */
     private long parseFormattedDuration(String input) throws NumberFormatException {
         input = input.toLowerCase();
-        double num = Double.parseDouble(input.replaceAll("[^0-9.]", ""));
+        final double num = Double.parseDouble(input.replaceAll("[^0-9.]", ""));
 
         if (input.contains("second")) return (long) (num * 1000);
         if (input.contains("minute")) return (long) (num * 60 * 1000);
@@ -565,7 +565,7 @@ public final class CustomSignsListener implements Listener {
         /* Parses a sign type from its text. */
         @Nullable
         static SignType fromString(String input) {
-            String normalized = input.trim().toLowerCase();
+            final String normalized = input.trim().toLowerCase();
             for (SignType type : values()) {
                 if (type.identifier.equals(normalized)) return type;
             }

@@ -23,14 +23,14 @@ class ProjectileTest extends LandFixture {
     private final EntityProtectionHandler entities = new EntityProtectionHandler();
 
     private Arrow arrow(Entity shooter, boolean burning) {
-        Arrow arrow = entity(Arrow.class, FREE);
+        final Arrow arrow = entity(Arrow.class, FREE);
         Mockito.when(arrow.getShooter()).thenReturn((org.bukkit.projectiles.ProjectileSource) shooter);
         Mockito.when(arrow.getFireTicks()).thenReturn(burning ? 100 : 0);
         return arrow;
     }
 
     private Block block(Material type, int land, boolean byHand) {
-        Block block = block(land);
+        final Block block = block(land);
         Mockito.when(block.getType()).thenReturn(type);
         Mockito.when(block.isPreferredTool(Mockito.any(ItemStack.class))).thenReturn(byHand);
         return block;
@@ -41,9 +41,9 @@ class ProjectileTest extends LandFixture {
     }
 
     private boolean hits(Entity shooter, Material type, int land, boolean burning, boolean byHand) {
-        Block block = block(type, land, byHand);
-        Arrow arrow = arrow(shooter, burning);
-        ProjectileHitEvent event = event(ProjectileHitEvent.class);
+        final Block block = block(type, land, byHand);
+        final Arrow arrow = arrow(shooter, burning);
+        final ProjectileHitEvent event = event(ProjectileHitEvent.class);
         Mockito.when(event.getEntity()).thenReturn(arrow);
         Mockito.when(event.getHitBlock()).thenReturn(block);
         entities.onProjectileHitBreakableBlock(event);
@@ -51,8 +51,8 @@ class ProjectileTest extends LandFixture {
     }
 
     private boolean changes(Entity entity, Material type, int land) {
-        Block block = block(type, land, true);
-        EntityChangeBlockEvent event = event(EntityChangeBlockEvent.class);
+        final Block block = block(type, land, true);
+        final EntityChangeBlockEvent event = event(EntityChangeBlockEvent.class);
         Mockito.when(event.getEntity()).thenReturn(entity);
         Mockito.when(event.getBlock()).thenReturn(block);
         entities.onEntityChangeBlock(event);
@@ -114,7 +114,7 @@ class ProjectileTest extends LandFixture {
         assertFalse(changes(arrow(visitor, true), Material.OAK_PLANKS, OWN), "any other block");
         flags(visitor, PlayerFlag.BREAK_BLOCKS);
         assertTrue(changes(arrow(visitor, true), Material.OAK_PLANKS, OWN));
-        Map<Entity, WorldFlag> changers = Map.of(entity(Enderman.class, OWN), WorldFlag.ENTITY_GRIEFING,
+        final Map<Entity, WorldFlag> changers = Map.of(entity(Enderman.class, OWN), WorldFlag.ENTITY_GRIEFING,
                 arrow(entity(Skeleton.class, OWN), true), WorldFlag.PROJECTILES);
         changers.forEach((entity, flag) -> {
             assertFalse(changes(entity, Material.TNT, OWN));

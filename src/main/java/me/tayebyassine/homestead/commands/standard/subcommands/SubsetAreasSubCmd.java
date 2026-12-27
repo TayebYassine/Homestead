@@ -59,12 +59,12 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.subsetareas.0");
@@ -94,17 +94,17 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(List.of("create", "conf", "tool"));
         } else if (args.length == 2 && args[0].equals("conf")) {
-            Land land = SelectedLandSession.get(player);
+            final Land land = SelectedLandSession.get(player);
 
             if (land != null) {
                 suggestions.addAll(SubsetAreaManager.getSubsetAreasOfLand(land.getUniqueId()).stream()
@@ -147,15 +147,15 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Selection session = SelectionToolListener.getPlayerSession(player);
+        final Selection session = SelectionToolListener.getPlayerSession(player);
 
         if (session == null) {
             Messages.send(player, "commands.subsetareas.2");
             return true;
         }
 
-        Block firstCorner = session.getFirstPosition();
-        Block secondCorner = session.getSecondPosition();
+        final Block firstCorner = session.getFirstPosition();
+        final Block secondCorner = session.getSecondPosition();
 
         if (!isSelectionInsideLand(land, firstCorner, secondCorner)) {
             Messages.send(player, "commands.subsetareas.3");
@@ -168,7 +168,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String name = args[1];
+        final String name = args[1];
 
         if (!SubsetAreaManager.isValidSubsetAreaName(name)) {
             Messages.send(player, "commands.subsetareas.5");
@@ -185,8 +185,8 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        int volume = SubsetAreaUtility.getVolume(firstCorner, secondCorner);
-        int maxVolume = Limits.getLandLimit(land, Limits.LimitType.MAX_SUBSETAREA_VOLUME);
+        final int volume = SubsetAreaUtility.getVolume(firstCorner, secondCorner);
+        final int maxVolume = Limits.getLandLimit(land, Limits.LimitType.MAX_SUBSETAREA_VOLUME);
 
         if (volume > maxVolume) {
             Messages.send(player, "commands.subsetareas.8", volume, maxVolume);
@@ -211,7 +211,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Map<Integer, ItemStack> leftover = player.getInventory().addItem(SelectionToolListener.getSelectionToolItem());
+        final Map<Integer, ItemStack> leftover = player.getInventory().addItem(SelectionToolListener.getSelectionToolItem());
 
         for (ItemStack item : leftover.values()) {
             player.getWorld().dropItem(player.getLocation(), item);
@@ -231,9 +231,9 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String subsetAreaName = args[1];
+        final String subsetAreaName = args[1];
 
-        SubsetArea subsetArea = SubsetAreaManager.findSubsetArea(land.getUniqueId(), subsetAreaName);
+        final SubsetArea subsetArea = SubsetAreaManager.findSubsetArea(land.getUniqueId(), subsetAreaName);
 
         if (subsetArea == null) {
             Messages.send(player, "commands.subsetareas.10");
@@ -282,7 +282,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String newName = args[3];
+        final String newName = args[3];
 
         if (!SubsetAreaManager.isValidSubsetAreaName(newName)) {
             Messages.send(player, "commands.subsetareas.5");
@@ -320,15 +320,15 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Selection session = SelectionToolListener.getPlayerSession(player);
+        final Selection session = SelectionToolListener.getPlayerSession(player);
 
         if (session == null) {
             Messages.send(player, "commands.subsetareas.2");
             return true;
         }
 
-        Block firstCorner = session.getFirstPosition();
-        Block secondCorner = session.getSecondPosition();
+        final Block firstCorner = session.getFirstPosition();
+        final Block secondCorner = session.getSecondPosition();
 
         if (!firstCorner.getWorld().getUID().equals(subsetArea.getWorldId())
                 || !isSelectionInsideLand(land, firstCorner, secondCorner)) {
@@ -336,7 +336,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        SubsetArea intersectedSubsetArea = SubsetAreaUtility.getIntersectedSubsetArea(land.getUniqueId(),
+        final SubsetArea intersectedSubsetArea = SubsetAreaUtility.getIntersectedSubsetArea(land.getUniqueId(),
                 new SeBlock(firstCorner), new SeBlock(secondCorner));
 
         if (intersectedSubsetArea != null && intersectedSubsetArea.getUniqueId() != subsetArea.getUniqueId()) {
@@ -364,17 +364,17 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String flagInput = args[3];
+        final String flagInput = args[3];
 
         if (!PlayerFlag.getFlags().contains(flagInput)) {
             Messages.send(player, "commands.subsetareas.16");
             return true;
         }
 
-        long flags = subsetArea.getPlayerFlags();
-        long flag = PlayerFlag.parse(flagInput);
+        final long flags = subsetArea.getPlayerFlags();
+        final long flag = PlayerFlag.parse(flagInput);
 
-        boolean denyState = resolveDenyState(FlagCalculator.isFlagSet(flags, flag),
+        final boolean denyState = resolveDenyState(FlagCalculator.isFlagSet(flags, flag),
                 args.length > 4 ? args[4] : null);
 
         subsetArea.setPlayerFlags(denyState ? FlagCalculator.removeFlag(flags, flag)
@@ -420,7 +420,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[4]);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[4]);
 
         if (target == null) {
             Messages.send(player, "commands.subsetareas.19", args[4]);
@@ -466,7 +466,7 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[4]);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[4]);
 
         if (target == null) {
             Messages.send(player, "commands.subsetareas.19", args[4]);
@@ -503,38 +503,38 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[4]);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[4]);
 
         if (target == null) {
             Messages.send(player, "commands.subsetareas.19", args[4]);
             return true;
         }
 
-        Member member = MemberManager.getMemberOfSubsetArea(subsetArea, target);
+        final Member member = MemberManager.getMemberOfSubsetArea(subsetArea, target);
 
         if (member == null) {
             Messages.send(player, "commands.subsetareas.24");
             return true;
         }
 
-        String flagInput = args[5];
+        final String flagInput = args[5];
 
         if (!PlayerFlag.getFlags().contains(flagInput)) {
             Messages.send(player, "commands.subsetareas.16");
             return true;
         }
 
-        Group group = member.getGroup();
+        final Group group = member.getGroup();
 
         if (group == null) {
             Messages.send(player, "commands.subsetareas.24");
             return true;
         }
 
-        long flags = group.getPlayerFlags();
-        long flag = PlayerFlag.parse(flagInput);
+        final long flags = group.getPlayerFlags();
+        final long flag = PlayerFlag.parse(flagInput);
 
-        boolean denyState = resolveDenyState(FlagCalculator.isFlagSet(flags, flag),
+        final boolean denyState = resolveDenyState(FlagCalculator.isFlagSet(flags, flag),
                 args.length > 6 ? args[6] : null);
 
         group.setPlayerFlags(denyState ? FlagCalculator.removeFlag(flags, flag)
@@ -583,23 +583,23 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
 
     /* Checks whether a block column is inside an area of the land. */
     private boolean isBlockInsideLandArea(Land land, Block block) {
-        Area area = AreaManager.findAreaAt(block.getWorld(), block.getX(), block.getZ());
+        final Area area = AreaManager.findAreaAt(block.getWorld(), block.getX(), block.getZ());
 
         return area != null && area.getLandId() == land.getUniqueId();
     }
 
     /* Returns the member names. */
     private List<String> getMemberNames(Player player) {
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             return new ArrayList<>();
         }
 
-        List<String> names = new ArrayList<>();
+        final List<String> names = new ArrayList<>();
 
         for (Member member : MemberManager.getMembersOfLand(land)) {
-            OfflinePlayer bukkitMember = member.getPlayer();
+            final OfflinePlayer bukkitMember = member.getPlayer();
 
             if (bukkitMember != null) {
                 names.add(bukkitMember.getName());
@@ -609,9 +609,3 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
         return names;
     }
 }
-
-
-
-
-
-

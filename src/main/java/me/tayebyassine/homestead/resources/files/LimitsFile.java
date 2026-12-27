@@ -46,7 +46,7 @@ public final class LimitsFile extends ResourceFile {
      * @return Static limit.
      */
     public Object getStaticLimit(boolean isOp, String limitKey) {
-        String opKey = isOp ? "op" : "non-op";
+        final String opKey = isOp ? "op" : "non-op";
         return getRaw("limits.static." + opKey + "." + limitKey);
     }
 

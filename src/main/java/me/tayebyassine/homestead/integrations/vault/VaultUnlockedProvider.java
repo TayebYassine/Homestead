@@ -25,7 +25,7 @@ public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvid
 
     /* Sets up the economy provider. */
     public boolean setupEconomy() {
-        RegisteredServiceProvider<Economy> rsp = this.plugin.getServer().getServicesManager().getRegistration(Economy.class);
+        final RegisteredServiceProvider<Economy> rsp = this.plugin.getServer().getServicesManager().getRegistration(Economy.class);
 
         if (rsp == null) {
             return false;
@@ -38,7 +38,7 @@ public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvid
 
     /* Sets up the permissions provider. */
     public boolean setupPermissions() {
-        RegisteredServiceProvider<PermissionUnlocked> rsp = this.plugin.getServer().getServicesManager().getRegistration(PermissionUnlocked.class);
+        final RegisteredServiceProvider<PermissionUnlocked> rsp = this.plugin.getServer().getServicesManager().getRegistration(PermissionUnlocked.class);
 
         if (rsp == null) {
             return false;
@@ -82,7 +82,7 @@ public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvid
             return false;
         }
 
-        EconomyResponse response = economy.withdraw(plugin.getName(), player.getUniqueId(), BigDecimal.valueOf(amount));
+        final EconomyResponse response = economy.withdraw(plugin.getName(), player.getUniqueId(), BigDecimal.valueOf(amount));
         return response.transactionSuccess();
     }
 
@@ -93,7 +93,7 @@ public class VaultUnlockedProvider implements EconomyProvider, PermissionsProvid
             return false;
         }
 
-        EconomyResponse response = economy.deposit(plugin.getName(), player.getUniqueId(), BigDecimal.valueOf(amount));
+        final EconomyResponse response = economy.deposit(plugin.getName(), player.getUniqueId(), BigDecimal.valueOf(amount));
         return response.transactionSuccess();
     }
 

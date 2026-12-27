@@ -44,7 +44,7 @@ public final class LandIndexedChunkCache {
 
     /* Returns the chunks of the land. */
     public List<Chunk> get(long landId) {
-        List<Chunk> list = cache.get(landId);
+        final List<Chunk> list = cache.get(landId);
 
         if (list == null) {
             return Collections.emptyList();

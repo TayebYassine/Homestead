@@ -61,7 +61,7 @@ public final class ClaimCommand extends CommandBuilder {
     /* Runs the default command logic. */
     @Override
     public boolean onDefaultExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -72,7 +72,7 @@ public final class ClaimCommand extends CommandBuilder {
         }
 
         if (Homestead.CLAIM_TYPE == LandType.CHUNK) {
-            Selection session = SelectionToolListener.getPlayerSession(player);
+            final Selection session = SelectionToolListener.getPlayerSession(player);
 
             if (session != null) {
                 return claimChunksWithSelection(player, session);
@@ -104,7 +104,7 @@ public final class ClaimCommand extends CommandBuilder {
 
         land = LandManager.createLand(player.getName(), player);
 
-        LandCreateEvent createEvent = new LandCreateEvent(land, player);
+        final LandCreateEvent createEvent = new LandCreateEvent(land, player);
         Homestead.callEvent(createEvent);
         if (createEvent.isCancelled()) {
             LandManager.deleteLand(land.getUniqueId());
@@ -118,7 +118,7 @@ public final class ClaimCommand extends CommandBuilder {
 
     /* Claims the chunks inside the current selection. */
     private boolean claimChunksWithSelection(Player player, Selection session) {
-        Land land = getOrCreateLand(player);
+        final Land land = getOrCreateLand(player);
         if (land == null) {
             return true;
         }
@@ -130,8 +130,8 @@ public final class ClaimCommand extends CommandBuilder {
             return true;
         }
 
-        Block firstCorner = session.getFirstPosition();
-        Block secondCorner = session.getSecondPosition();
+        final Block firstCorner = session.getFirstPosition();
+        final Block secondCorner = session.getSecondPosition();
 
         if (!firstCorner.getWorld().equals(secondCorner.getWorld())) {
             Messages.send(player, "commands.claim.18");
@@ -144,7 +144,7 @@ public final class ClaimCommand extends CommandBuilder {
 
         Cooldown.startCooldown(player, Cooldown.Type.LAND_CLAIM);
 
-        List<Chunk> chunksToClaim = new ArrayList<>();
+        final List<Chunk> chunksToClaim = new ArrayList<>();
 
         for (Chunk chunk : ChunkUtility.getChunksInArea(firstCorner, secondCorner)) {
             if (ChunkManager.isChunkInDisabledWorld(chunk)) {
@@ -200,14 +200,14 @@ public final class ClaimCommand extends CommandBuilder {
 
         Cooldown.startCooldown(player, Cooldown.Type.LAND_CLAIM);
 
-        Chunk centerChunk = player.getLocation().getChunk();
-        int centerX = centerChunk.getX();
-        int centerZ = centerChunk.getZ();
+        final Chunk centerChunk = player.getLocation().getChunk();
+        final int centerX = centerChunk.getX();
+        final int centerZ = centerChunk.getZ();
 
-        List<Chunk> chunksToClaim = new ArrayList<>();
+        final List<Chunk> chunksToClaim = new ArrayList<>();
         for (int x = centerX - (radius - 1); x <= centerX + (radius - 1); x++) {
             for (int z = centerZ - (radius - 1); z <= centerZ + (radius - 1); z++) {
-                Chunk chunk = centerChunk.getWorld().getChunkAt(x, z, false);
+                final Chunk chunk = centerChunk.getWorld().getChunkAt(x, z, false);
 
                 if (ChunkManager.isChunkInDisabledWorld(chunk)) {
                     Messages.send(player, radius == 1 ? "commands.claim.14" : "commands.claim.1");
@@ -229,7 +229,7 @@ public final class ClaimCommand extends CommandBuilder {
             }
         }
 
-        Land land = getOrCreateLand(player);
+        final Land land = getOrCreateLand(player);
         if (land == null) {
             return true;
         }
@@ -248,17 +248,17 @@ public final class ClaimCommand extends CommandBuilder {
 
     /* Claims the selected area, or the default area around the player, for the land. */
     private boolean claimArea(Player player) {
-        Selection session = SelectionToolListener.getPlayerSession(player);
+        final Selection session = SelectionToolListener.getPlayerSession(player);
 
-        World world;
-        int minX;
-        int minZ;
-        int maxX;
-        int maxZ;
+        final World world;
+        final int minX;
+        final int minZ;
+        final int maxX;
+        final int maxZ;
 
         if (session != null) {
-            Block firstCorner = session.getFirstPosition();
-            Block secondCorner = session.getSecondPosition();
+            final Block firstCorner = session.getFirstPosition();
+            final Block secondCorner = session.getSecondPosition();
 
             if (!firstCorner.getWorld().equals(secondCorner.getWorld())) {
                 Messages.send(player, "commands.claim.18");
@@ -273,7 +273,7 @@ public final class ClaimCommand extends CommandBuilder {
         } else {
             world = player.getWorld();
 
-            int[] size = Resources.<LandsFile>get(ResourceType.Lands).getDefaultAreaClaim();
+            final int[] size = Resources.<LandsFile>get(ResourceType.Lands).getDefaultAreaClaim();
             minX = player.getLocation().getBlockX() - size[0] / 2;
             minZ = player.getLocation().getBlockZ() - size[1] / 2;
             maxX = minX + size[0] - 1;
@@ -297,7 +297,7 @@ public final class ClaimCommand extends CommandBuilder {
             return true;
         }
 
-        Land land = getOrCreateLand(player);
+        final Land land = getOrCreateLand(player);
         if (land == null) {
             return true;
         }
@@ -306,16 +306,16 @@ public final class ClaimCommand extends CommandBuilder {
             return true;
         }
 
-        long coveredChunks = countCoveredChunks(minX, minZ, maxX, maxZ);
-        int maxChunks = Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND);
+        final long coveredChunks = countCoveredChunks(minX, minZ, maxX, maxZ);
+        final int maxChunks = Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND);
 
         if (countCoveredChunks(land) + coveredChunks > maxChunks) {
             Messages.send(player, "commands.claim.8");
             return true;
         }
 
-        double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
-        double totalPrice = chunkPrice * coveredChunks;
+        final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
+        final double totalPrice = chunkPrice * coveredChunks;
 
         if (totalPrice > 0 && PlayerBank.get(land.getOwner()) < totalPrice) {
             Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
@@ -324,7 +324,7 @@ public final class ClaimCommand extends CommandBuilder {
 
         Cooldown.startCooldown(player, Cooldown.Type.LAND_CLAIM);
 
-        Area area = AreaManager.createArea(land, world, minX, minZ, maxX, maxZ);
+        final Area area = AreaManager.createArea(land, world, minX, minZ, maxX, maxZ);
 
         if (totalPrice > 0 && !PlayerBank.withdraw(land.getOwner(), totalPrice)) {
             AreaManager.deleteArea(area.getUniqueId());
@@ -382,15 +382,15 @@ public final class ClaimCommand extends CommandBuilder {
 
     /* Returns how many chunks a rectangle touches. */
     private long countCoveredChunks(int minX, int minZ, int maxX, int maxZ) {
-        long width = ((long) maxX >> 4) - ((long) minX >> 4) + 1;
-        long depth = ((long) maxZ >> 4) - ((long) minZ >> 4) + 1;
+        final long width = ((long) maxX >> 4) - ((long) minX >> 4) + 1;
+        final long depth = ((long) maxZ >> 4) - ((long) minZ >> 4) + 1;
 
         return width * depth;
     }
 
     /* Checks whether the claim fits the limit. */
     private boolean fitsInLimit(Player player, Land land, long count) {
-        int maxChunks = Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND);
+        final int maxChunks = Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND);
 
         if (ChunkManager.getChunkCount(land) + count > maxChunks) {
             Messages.send(player, "commands.claim.8");
@@ -402,12 +402,12 @@ public final class ClaimCommand extends CommandBuilder {
 
     /* Validates the claim and claims the chunks. */
     private boolean validateAndClaim(Player player, Land land, List<Chunk> chunksToClaim) {
-        ChunkClaimEvent claimEvent = new ChunkClaimEvent(land, chunksToClaim.getFirst());
+        final ChunkClaimEvent claimEvent = new ChunkClaimEvent(land, chunksToClaim.getFirst());
         Homestead.callEvent(claimEvent);
         if (claimEvent.isCancelled()) return false;
 
-        double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
-        double totalPrice = chunkPrice * chunksToClaim.size();
+        final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
+        final double totalPrice = chunkPrice * chunksToClaim.size();
 
         if (totalPrice > 0 && PlayerBank.get(land.getOwner()) < totalPrice) {
             Messages.send(player, "commands.claim.7", Formatter.getBalance(totalPrice));
@@ -480,7 +480,7 @@ public final class ClaimCommand extends CommandBuilder {
     /* Provides the default tab completion. */
     @Override
     public List<String> onDefaultTabComplete(CommandSender sender, String[] args) {
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             for (int i = 1; i <= MAX_RADIUS; i++) {

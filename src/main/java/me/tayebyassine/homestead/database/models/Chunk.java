@@ -111,13 +111,13 @@ public final class Chunk {
      */
     public void setLandId(long landId) {
         synchronized (Homestead.CHUNK_CACHE) {
-            long oldLandId = this.landId;
+            final long oldLandId = this.landId;
 
             if (oldLandId == landId) {
                 return;
             }
 
-            Land land = LandManager.findLand(landId);
+            final Land land = LandManager.findLand(landId);
 
             // No row is moved into a land that is being deleted.
             if (land != null && land.isBankClosed()) {
@@ -149,7 +149,7 @@ public final class Chunk {
      * @return Parent land's name, or {@code "?"} if not found.
      */
     public @NotNull String getLandName() {
-        Land land = getLand();
+        final Land land = getLand();
 
         return land == null ? "?" : land.getName();
     }
@@ -234,7 +234,7 @@ public final class Chunk {
      * @return Bukkit chunk, or {@code null} if the world is not loaded.
      */
     public @Nullable org.bukkit.Chunk toBukkit() {
-        World world = getWorld();
+        final World world = getWorld();
         if (world == null) return null;
         return world.getChunkAt(x, z);
     }
@@ -245,11 +245,11 @@ public final class Chunk {
      * @return Location at the center of the chunk surface, or {@code null} if the world is not loaded.
      */
     public @Nullable Location toBukkitLocation() {
-        World world = getWorld();
+        final World world = getWorld();
 
         if (world == null) return null;
 
-        Location location = new Location(world, x * 16 + 8, 64, z * 16 + 8);
+        final Location location = new Location(world, x * 16 + 8, 64, z * 16 + 8);
 
         location.setY(world.getHighestBlockYAt(location) + 2);
 
@@ -263,7 +263,7 @@ public final class Chunk {
      * @return Display location without the highest-block-Y adjustment, or {@code null} if the world is not loaded.
      */
     public @Nullable Location toBukkitDisplayLocation() {
-        World world = getWorld();
+        final World world = getWorld();
 
         if (world == null) return null;
 

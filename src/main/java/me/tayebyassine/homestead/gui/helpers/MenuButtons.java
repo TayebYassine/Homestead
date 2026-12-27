@@ -32,7 +32,7 @@ public final class MenuButtons {
      * @return Raw button data for a per-menu button.
      */
     public static ButtonData getButtonData(String menuKey, int buttonId) {
-        MenusFile menus = Resources.get(ResourceType.Menus);
+        final MenusFile menus = Resources.get(ResourceType.Menus);
         String name = menus.getMenuButtonName(menuKey, buttonId);
         List<String> lore = menus.getMenuButtonLore(menuKey, buttonId);
         String type = menus.getMenuButtonType(menuKey, buttonId);
@@ -51,7 +51,7 @@ public final class MenuButtons {
      * @return Raw button data for a default button (e.g.
      */
     public static ButtonData getDefaultButtonData(String name) {
-        MenusFile menus = Resources.get(ResourceType.Menus);
+        final MenusFile menus = Resources.get(ResourceType.Menus);
         String btnName = menus.getDefaultButtonName(name);
         List<String> lore = menus.getDefaultButtonLore(name);
         String type = menus.getDefaultButtonType(name);
@@ -164,11 +164,11 @@ public final class MenuButtons {
      * @return Flag button.
      */
     public static ItemStack getFlagButton(String menuKey, int buttonId, String flag, boolean value) {
-        ButtonData data = getButtonData(menuKey, buttonId);
+        final ButtonData data = getButtonData(menuKey, buttonId);
 
-        Placeholder placeholder = new Placeholder();
+        final Placeholder placeholder = new Placeholder();
 
-        Object description = Resources.<LanguageFile>get(ResourceType.Language)
+        final Object description = Resources.<LanguageFile>get(ResourceType.Language)
                 .getRaw("flags-info." + flag + ".description");
 
         placeholder.add("{flag}", flag);
@@ -183,7 +183,7 @@ public final class MenuButtons {
         placeholder.add("{state}", Formatter.getFlagState(value));
         placeholder.add("{flag-allowed}", Formatter.getBoolean(!Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flag)));
 
-        String type = Resources.<LanguageFile>get(ResourceType.Language).getString("flags-info." + flag + ".type");
+        final String type = Resources.<LanguageFile>get(ResourceType.Language).getString("flags-info." + flag + ".type");
 
         return MenuItems.resolveItem(data, type, placeholder, null);
     }
@@ -234,12 +234,12 @@ public final class MenuButtons {
     public static String wrapMessage(String message) {
         message = ColorTranslator.preserve(message);
 
-        int wrapLength = 40;
-        StringBuilder sb = new StringBuilder();
+        final int wrapLength = 40;
+        final StringBuilder sb = new StringBuilder();
         int lineLength = 0;
 
         for (int i = 0; i < message.length(); i++) {
-            char c = message.charAt(i);
+            final char c = message.charAt(i);
 
             if (c == '\n') {
                 sb.append(c);

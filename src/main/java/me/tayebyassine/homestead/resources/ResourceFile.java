@@ -92,10 +92,10 @@ public class ResourceFile {
         if (config == null) return Collections.emptyList();
         if (!config.isList(path)) return Collections.emptyList();
 
-        List<?> raw = config.getList(path);
+        final List<?> raw = config.getList(path);
         if (raw == null) return Collections.emptyList();
 
-        List<String> result = new ArrayList<>();
+        final List<String> result = new ArrayList<>();
         for (Object obj : raw) {
             if (obj instanceof String) result.add((String) obj);
         }
@@ -107,10 +107,10 @@ public class ResourceFile {
         if (config == null) return Collections.emptyList();
         if (!config.isList(path)) return Collections.emptyList();
 
-        List<?> raw = config.getList(path);
+        final List<?> raw = config.getList(path);
         if (raw == null) return Collections.emptyList();
 
-        List<Integer> result = new ArrayList<>();
+        final List<Integer> result = new ArrayList<>();
         for (Object obj : raw) {
             if (obj instanceof Integer) result.add((Integer) obj);
         }
@@ -126,7 +126,7 @@ public class ResourceFile {
      */
     public List<String> getKeysUnderPath(String path) {
         if (!config.isConfigurationSection(path)) return Collections.emptyList();
-        Set<String> keys = Objects.requireNonNull(config.getConfigurationSection(path)).getKeys(false);
+        final Set<String> keys = Objects.requireNonNull(config.getConfigurationSection(path)).getKeys(false);
         return new ArrayList<>(keys);
     }
 

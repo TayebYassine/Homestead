@@ -56,7 +56,7 @@ class RefusalTest extends LandFixture {
         fake(ChunkBorder.class);
         levels = fake(LevelManager.class);
         for (Player player : List.of(owner, stranger)) {
-            UUID id = player.getUniqueId();
+            final UUID id = player.getUniqueId();
             Mockito.when(Homestead.getInstance().getOfflinePlayerSync(id)).thenReturn(player);
             Mockito.when(player.getKiller()).thenReturn(null);
             Mockito.when(player.hasPermission(Mockito.anyString())).thenReturn(true);
@@ -77,7 +77,7 @@ class RefusalTest extends LandFixture {
     }
 
     private <T> MockedStatic<T> fake(Class<T> type) {
-        MockedStatic<T> mock = Mockito.mockStatic(type);
+        final MockedStatic<T> mock = Mockito.mockStatic(type);
         statics.add(mock);
         return mock;
     }
@@ -107,7 +107,7 @@ class RefusalTest extends LandFixture {
 
     private PlayerDeathEvent die(Player killer) {
         Mockito.when(owner.getKiller()).thenReturn(killer);
-        PlayerDeathEvent event = Mockito.mock(PlayerDeathEvent.class);
+        final PlayerDeathEvent event = Mockito.mock(PlayerDeathEvent.class);
         Mockito.when(event.getEntity()).thenReturn(owner);
         new PlayerDeathListener().onPlayerDeath(event);
         return event;
@@ -115,7 +115,7 @@ class RefusalTest extends LandFixture {
 
     @Test
     void aDeathEndsNoWar() {
-        War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
+        final War war = new War(50, "w", "w", "", List.of(10L, 12L), 100, 1, null, 0, 0, 0, 0);
         Homestead.WAR_CACHE.putOrUpdate(war);
         land.setBank(300);
         PlayerDeathEvent event = die(null);
@@ -137,9 +137,9 @@ class RefusalTest extends LandFixture {
     @Test
     void aDeathIsNoKill() {
         Homestead.LAND_CACHE.remove(11L);
-        War war = new War(50, "w", "w", "", List.of(10L, 12L), 0, 1, War.WagerType.OWNERSHIP, 5, 0, 0, 0);
+        final War war = new War(50, "w", "w", "", List.of(10L, 12L), 0, 1, War.WagerType.OWNERSHIP, 5, 0, 0, 0);
         Homestead.WAR_CACHE.putOrUpdate(war);
-        PlayerDeathEvent event = die(stranger);
+        final PlayerDeathEvent event = die(stranger);
         told(owner);
         assertEquals(0, war.getAttackerKills() + war.getDefenderKills());
         Mockito.verify(event).setKeepInventory(true);
@@ -152,14 +152,14 @@ class RefusalTest extends LandFixture {
 
     @Test
     void aWarWaitsForItsEnd() {
-        List<Runnable> tasks = new ArrayList<>();
-        List<Integer> seconds = new ArrayList<>();
+        final List<Runnable> tasks = new ArrayList<>();
+        final List<Integer> seconds = new ArrayList<>();
         Mockito.doAnswer(call -> {
             tasks.add(call.getArgument(0));
             seconds.add(call.getArgument(1));
             return null;
         }).when(Homestead.getInstance()).runSyncTaskLater(Mockito.any(), Mockito.anyInt());
-        War war = new War(50, "w", "w", "", List.of(10L, 12L), 0, 1, War.WagerType.OWNERSHIP, 5, 1, 0, System.currentTimeMillis() + 60_000);
+        final War war = new War(50, "w", "w", "", List.of(10L, 12L), 0, 1, War.WagerType.OWNERSHIP, 5, 1, 0, System.currentTimeMillis() + 60_000);
         Homestead.WAR_CACHE.putOrUpdate(war);
         WarManager.scheduleTimeout(war);
         war.setTimeout(1);
@@ -189,12 +189,12 @@ class RefusalTest extends LandFixture {
     @Test
     void aKilledMobBringsNoExperience() {
         Mockito.when(Resources.<LevelsFile>get(ResourceType.Levels).isEnabled()).thenReturn(true);
-        MockedStatic<LevelRewards> rewards = fake(LevelRewards.class);
+        final MockedStatic<LevelRewards> rewards = fake(LevelRewards.class);
         rewards.when(() -> LevelRewards.hasEntityKillReward(Mockito.any())).thenReturn(true);
         rewards.when(() -> LevelRewards.getEntityKillReward(Mockito.any())).thenReturn(new int[]{1, 1});
-        Zombie zombie = entity(Zombie.class, OWN);
+        final Zombie zombie = entity(Zombie.class, OWN);
         Mockito.when(zombie.getKiller()).thenReturn(owner);
-        EntityDeathEvent event = Mockito.mock(EntityDeathEvent.class);
+        final EntityDeathEvent event = Mockito.mock(EntityDeathEvent.class);
         Mockito.when(event.getEntity()).thenReturn(zombie);
         new EntityDeathListener().onEntityDeath(event);
         told(owner);
@@ -218,7 +218,7 @@ class RefusalTest extends LandFixture {
         fake(Formatter.class);
         AutoClaimSession.newSession(owner);
         Mockito.when(owner.getLocation()).thenAnswer(call -> at(FREE));
-        PlayerMoveEvent move = Mockito.mock(PlayerMoveEvent.class);
+        final PlayerMoveEvent move = Mockito.mock(PlayerMoveEvent.class);
         Mockito.when(move.getPlayer()).thenReturn(owner);
         new PlayerAutoClaimListener().onPlayerMove(move);
         told(owner);
@@ -238,7 +238,7 @@ class RefusalTest extends LandFixture {
             call.getArgument(1, Runnable.class).run();
             return null;
         }).when(Homestead.getInstance()).runLocationTask(Mockito.any(), Mockito.any());
-        Method method = ClaimedChunksMenu.class.getDeclaredMethod(handler, Player.class,
+        final Method method = ClaimedChunksMenu.class.getDeclaredMethod(handler, Player.class,
                 Land.class, Chunk.class, PaginationMenu.ClickContext.class);
         method.setAccessible(true);
         method.invoke(Mockito.mock(ClaimedChunksMenu.class, Mockito.CALLS_REAL_METHODS), owner, land, row, Mockito.mock(PaginationMenu.ClickContext.class));
@@ -247,9 +247,9 @@ class RefusalTest extends LandFixture {
     @Test
     void theMenuOfChunksAsksAgainInItsTask() throws Exception {
         fake(PersistentChunkTicket.class);
-        MockedStatic<Limits> limits = fake(Limits.class);
+        final MockedStatic<Limits> limits = fake(Limits.class);
         limits.when(() -> Limits.getLandLimit(Mockito.any(), Mockito.any())).thenReturn(5);
-        Chunk row = ChunkManager.findChunk(WORLD, OWN, 0);
+        final Chunk row = ChunkManager.findChunk(WORLD, OWN, 0);
 
         click("handleToggleForceLoad", row, true);
         told(owner);

@@ -44,7 +44,7 @@ public final class WarSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -79,12 +79,12 @@ public final class WarSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 2 && (args[0].equalsIgnoreCase("declare") || args[0].equalsIgnoreCase("declare-ownership"))) {
             suggestions.addAll(LandManager.getAll().stream().map(Land::getName).toList());
@@ -95,7 +95,7 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Declares the war. */
     private boolean declareWar(Player player, String[] args) {
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.war.4");
@@ -112,7 +112,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land targetLand = LandManager.findLand(args[1]);
+        final Land targetLand = LandManager.findLand(args[1]);
 
         if (targetLand == null) {
             Messages.send(player, "commands.war.6");
@@ -140,17 +140,17 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String prizeInput = args[2];
+        final String prizeInput = args[2];
 
         if (!NumberUtility.isValidDouble(prizeInput) || Double.parseDouble(prizeInput) > Integer.MAX_VALUE) {
             Messages.send(player, "commands.war.11");
             return true;
         }
 
-        double prize = Double.parseDouble(prizeInput);
+        final double prize = Double.parseDouble(prizeInput);
 
-        double minPrize = Resources.<LandsFile>get(ResourceType.Lands).getMinWarPrize();
-        double maxPrize = Resources.<LandsFile>get(ResourceType.Lands).getMaxWarPrize();
+        final double minPrize = Resources.<LandsFile>get(ResourceType.Lands).getMinWarPrize();
+        final double maxPrize = Resources.<LandsFile>get(ResourceType.Lands).getMaxWarPrize();
 
         if (prize < minPrize || prize > maxPrize) {
             Messages.send(player, "commands.war.12", Formatter.getBalance(minPrize), Formatter.getBalance(maxPrize));
@@ -173,7 +173,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        War war = WarManager.declareWar(name, prize, land, targetLand);
+        final War war = WarManager.declareWar(name, prize, land, targetLand);
 
         WarManager.broadcastDeclarationOfWar(war);
 
@@ -182,7 +182,7 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Declares the ownership war. */
     private boolean declareOwnershipWar(Player player, String[] args) {
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.war.4");
@@ -199,7 +199,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land targetLand = LandManager.findLand(args[1]);
+        final Land targetLand = LandManager.findLand(args[1]);
 
         if (targetLand == null) {
             Messages.send(player, "commands.war.6");
@@ -232,14 +232,14 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        int killsToWin = Integer.parseInt(args[2]);
+        final int killsToWin = Integer.parseInt(args[2]);
 
         if (!NumberUtility.isValidInteger(args[3]) || Integer.parseInt(args[3]) < 0) {
             Messages.send(player, "commands.war.19");
             return true;
         }
 
-        int timeoutMinutes = Integer.parseInt(args[3]);
+        final int timeoutMinutes = Integer.parseInt(args[3]);
 
         String name = String.join(" ", Arrays.asList(args).subList(4, args.length));
 
@@ -252,7 +252,7 @@ public final class WarSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        War war = WarManager.declareOwnershipWar(name, land, targetLand, killsToWin, timeoutMinutes);
+        final War war = WarManager.declareOwnershipWar(name, land, targetLand, killsToWin, timeoutMinutes);
 
         WarManager.broadcastDeclarationOfWar(war);
 
@@ -261,7 +261,7 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Surrenders the war. */
     private boolean surrender(Player player) {
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.war.4");
@@ -285,12 +285,12 @@ public final class WarSubCmd extends SubCommandBuilder {
         war = WarManager.removeLandFromWar(land.getUniqueId());
 
         if (war != null) {
-            Land winner = war.getWinner();
+            final Land winner = war.getWinner();
 
             if (winner != null) {
                 WarManager.payPrize(war, land, winner);
 
-                Player owner = getOnlineOwner(winner);
+                final Player owner = getOnlineOwner(winner);
 
                 if (owner != null) {
                     Messages.send(owner, "common.war_player_winner");
@@ -299,7 +299,7 @@ public final class WarSubCmd extends SubCommandBuilder {
                 }
             }
 
-            Player owner = getOnlineOwner(land);
+            final Player owner = getOnlineOwner(land);
 
             if (owner != null) {
                 Cooldown.startCooldown(owner, Cooldown.Type.WAR_FLAG_DISABLED);
@@ -317,14 +317,14 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Shows information about a war. */
     private boolean warInfo(Player player) {
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.war.4");
             return true;
         }
 
-        War war = WarManager.findWarByLand(land.getUniqueId());
+        final War war = WarManager.findWarByLand(land.getUniqueId());
 
         if (war == null) {
             Messages.send(player, "commands.war.15");
@@ -338,12 +338,8 @@ public final class WarSubCmd extends SubCommandBuilder {
 
     /* Returns the online owner. */
     private Player getOnlineOwner(Land land) {
-        OfflinePlayer offlineOwner = land.getOwner();
+        final OfflinePlayer offlineOwner = land.getOwner();
 
         return offlineOwner != null && offlineOwner.isOnline() ? offlineOwner.getPlayer() : null;
     }
 }
-
-
-
-

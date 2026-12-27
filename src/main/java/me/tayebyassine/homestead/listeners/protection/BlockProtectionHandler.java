@@ -41,7 +41,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
      */
     private static void keepInSameLand(List<BlockState> blocks, Chunk source) {
         blocks.removeIf(state -> {
-            Chunk land = land(state.getBlock());
+            final Chunk land = land(state.getBlock());
             return land != null && !sameLand(source, land);
         });
     }
@@ -63,8 +63,8 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the block place event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-        Block block = event.getBlock();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Block block = event.getBlock();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), block.getChunk(), block.getLocation(),
                 PlayerFlag.PLACE_BLOCKS, cancel);
@@ -84,8 +84,8 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the block break event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
-        Block block = event.getBlock();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Block block = event.getBlock();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkPlayerFlag(event.getPlayer(), block.getChunk(), block.getLocation(),
                 PlayerFlag.BREAK_BLOCKS, cancel);
@@ -94,10 +94,10 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the block ignite event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockIgnite(BlockIgniteEvent event) {
-        Player player = event.getPlayer();
-        Location location = event.getBlock().getLocation();
-        org.bukkit.Chunk chunk = location.getChunk();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Player player = event.getPlayer();
+        final Location location = event.getBlock().getLocation();
+        final org.bukkit.Chunk chunk = location.getChunk();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         if (player == null) {
             checkWorldFlag(chunk, WorldFlag.FIRE_SPREAD, cancel);
@@ -110,12 +110,12 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the block spread event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockSpread(BlockSpreadEvent event) {
-        org.bukkit.Chunk chunk = event.getBlock().getLocation().getChunk();
-        Runnable cancel = () -> event.setCancelled(true);
+        final org.bukkit.Chunk chunk = event.getBlock().getLocation().getChunk();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         // Judged by what appears, never by the source: the source may lie in land that is not loaded,
         // and asking for its type would make the server wait for the disk.
-        WorldFlag flag = switch (event.getNewState().getType()) {
+        final WorldFlag flag = switch (event.getNewState().getType()) {
             case FIRE -> WorldFlag.FIRE_SPREAD;
             case GRASS_BLOCK, MYCELIUM -> WorldFlag.GRASS_GROWTH;
             case SCULK, SCULK_VEIN, SCULK_SENSOR, SCULK_SHRIEKER -> WorldFlag.SCULK_SPREAD;
@@ -124,7 +124,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
 
         checkWorldFlag(chunk, flag, cancel);
 
-        Chunk land = land(event.getBlock());
+        final Chunk land = land(event.getBlock());
 
         // The coordinates of the source, and nothing else of it.
         if (land != null && !sameLand(land(event.getSource()), land)) {
@@ -135,8 +135,8 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the block grow event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockGrow(BlockGrowEvent event) {
-        org.bukkit.Chunk chunk = event.getBlock().getLocation().getChunk();
-        Runnable cancel = () -> event.setCancelled(true);
+        final org.bukkit.Chunk chunk = event.getBlock().getLocation().getChunk();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkWorldFlag(chunk, WorldFlag.PLANT_GROWTH, cancel);
     }
@@ -144,8 +144,8 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the block burn event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBurn(BlockBurnEvent event) {
-        org.bukkit.Chunk chunk = event.getBlock().getLocation().getChunk();
-        Runnable cancel = () -> event.setCancelled(true);
+        final org.bukkit.Chunk chunk = event.getBlock().getLocation().getChunk();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkWorldFlag(chunk, WorldFlag.FIRE_SPREAD, cancel);
     }
@@ -153,9 +153,9 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the block fade event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockFade(BlockFadeEvent event) {
-        Material blockType = event.getBlock().getType();
-        org.bukkit.Chunk chunk = event.getBlock().getLocation().getChunk();
-        Runnable cancel = () -> event.setCancelled(true);
+        final Material blockType = event.getBlock().getType();
+        final org.bukkit.Chunk chunk = event.getBlock().getLocation().getChunk();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         if (blockType == Material.SNOW) {
             checkWorldFlag(chunk, WorldFlag.SNOW_MELTING, cancel);
@@ -167,8 +167,8 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the leaves decay event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onLeavesDecay(LeavesDecayEvent event) {
-        org.bukkit.Chunk chunk = event.getBlock().getLocation().getChunk();
-        Runnable cancel = () -> event.setCancelled(true);
+        final org.bukkit.Chunk chunk = event.getBlock().getLocation().getChunk();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkWorldFlag(chunk, WorldFlag.LEAVES_DECAY, cancel);
     }
@@ -176,8 +176,8 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the tree grow event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTreeGrow(StructureGrowEvent event) {
-        org.bukkit.Chunk chunk = event.getLocation().getChunk();
-        Runnable cancel = () -> event.setCancelled(true);
+        final org.bukkit.Chunk chunk = event.getLocation().getChunk();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkWorldFlag(chunk, WorldFlag.PLANT_GROWTH, cancel);
         keepInSameLand(event.getBlocks(), land(event.getLocation()));
@@ -203,7 +203,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
             return;
         }
 
-        Runnable cancel = () -> event.setCancelled(true);
+        final Runnable cancel = () -> event.setCancelled(true);
 
         for (BlockState part : event.getBlocks()) {
             if (event.getEntity() instanceof Player player) {
@@ -219,8 +219,8 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the falling block land event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onFallingBlockLand(EntityChangeBlockEvent event) {
-        Location start = event.getEntity() instanceof FallingBlock ? origin(event.getEntity()) : null;
-        Chunk land = land(event.getBlock());
+        final Location start = event.getEntity() instanceof FallingBlock ? origin(event.getEntity()) : null;
+        final Chunk land = land(event.getBlock());
 
         if (start == null || start.getWorld() == null || land == null) {
             return;
@@ -234,21 +234,21 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the liquid flow event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onLiquidFlow(BlockFromToEvent event) {
-        Block from = event.getBlock();
-        Block to = event.getToBlock();
+        final Block from = event.getBlock();
+        final Block to = event.getToBlock();
 
         if (from.getX() >> 4 == to.getX() >> 4 && from.getZ() >> 4 == to.getZ() >> 4) {
             return;
         }
 
-        Chunk source = land(from);
-        Chunk target = land(to);
+        final Chunk source = land(from);
+        final Chunk target = land(to);
 
         if (sameLand(source, target)) {
             return;
         }
 
-        Land land = source == null ? null : source.getLand();
+        final Land land = source == null ? null : source.getLand();
 
         if (!mayReach(source, target, WorldFlag.LIQUID_FLOW)
                 || land != null && !land.isWorldFlagSet(WorldFlag.LIQUID_FLOW)) {
@@ -259,7 +259,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the piston extend event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPistonExtend(BlockPistonExtendEvent event) {
-        Block head = event.getBlock().getRelative(event.getDirection());
+        final Block head = event.getBlock().getRelative(event.getDirection());
 
         if (!mayReach(land(event.getBlock()), land(head), WorldFlag.WILDERNESS_PISTONS)
                 || !canPistonMoveBlocks(event.getBlock(), event.getBlocks(), event.getDirection())) {
@@ -285,7 +285,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
      * @return Whether the piston may move the blocks.
      */
     private boolean canPistonMoveBlocks(Block piston, List<Block> blocks, BlockFace direction) {
-        Chunk source = land(piston);
+        final Chunk source = land(piston);
 
         for (Block block : blocks) {
             if (!mayReach(source, land(block), WorldFlag.WILDERNESS_PISTONS)
@@ -300,7 +300,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the dispense event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDispense(BlockDispenseEvent event) {
-        Block block = event.getBlock();
+        final Block block = event.getBlock();
 
         if (block.getBlockData() instanceof Directional data
                 && !mayReach(land(block), land(block.getRelative(data.getFacing())), WorldFlag.WILDERNESS_DISPENSERS)) {
@@ -311,7 +311,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the block explode event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
-        Block block = event.getBlock();
+        final Block block = event.getBlock();
 
         checkWorldFlag(block.getLocation().getChunk(), WorldFlag.EXPLOSION_DAMAGE, () -> event.setCancelled(true));
         keepClaimedBlocks(event.blockList(), land(block), WorldFlag.EXPLOSION_DAMAGE);
@@ -320,10 +320,10 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the TNT prime event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTntPrime(TNTPrimeEvent event) {
-        Block block = event.getBlock();
-        Chunk land = land(block);
-        Block source = event.getPrimingBlock();
-        Entity entity = event.getPrimingEntity();
+        final Block block = event.getBlock();
+        final Chunk land = land(block);
+        final Block source = event.getPrimingBlock();
+        final Entity entity = event.getPrimingEntity();
 
         switch (event.getCause()) {
             case REDSTONE -> {
@@ -332,7 +332,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
                 }
             }
             case PLAYER, PROJECTILE -> {
-                Player player = entity instanceof Player direct ? direct : shooter(entity);
+                final Player player = entity instanceof Player direct ? direct : shooter(entity);
 
                 if (player != null) {
                     checkClaimedPlayerFlag(player, block.getLocation(), PlayerFlag.IGNITE, () -> event.setCancelled(true));
@@ -346,7 +346,7 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     /* Handles the trident lightning event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTridentLightning(LightningStrikeEvent event) {
-        Player player = event.getLightning().getCausingPlayer();
+        final Player player = event.getLightning().getCausingPlayer();
 
         if (event.getCause() != LightningStrikeEvent.Cause.TRIDENT || player == null) {
             return;
@@ -368,8 +368,8 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
             return;
         }
 
-        org.bukkit.Chunk chunk = event.getBlock().getChunk();
-        Runnable cancel = () -> event.setCancelled(true);
+        final org.bukkit.Chunk chunk = event.getBlock().getChunk();
+        final Runnable cancel = () -> event.setCancelled(true);
 
         checkWorldFlag(chunk, WorldFlag.SNOWMAN_TRAILS, cancel);
     }
@@ -378,8 +378,8 @@ public final class BlockProtectionHandler extends ProtectionHandler implements L
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onWeatherSnowForm(EntityBlockFormEvent event) {
         if (event.getNewState().getType() == Material.SNOW) {
-            org.bukkit.Chunk chunk = event.getBlock().getChunk();
-            Runnable cancel = () -> event.setCancelled(true);
+            final org.bukkit.Chunk chunk = event.getBlock().getChunk();
+            final Runnable cancel = () -> event.setCancelled(true);
 
             checkWorldFlag(chunk, WorldFlag.WEATHER_SNOW, cancel);
         }

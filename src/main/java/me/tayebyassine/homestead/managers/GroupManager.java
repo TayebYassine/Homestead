@@ -40,7 +40,7 @@ public final class GroupManager {
      * @return New group for a land.
      */
     public static Group createGroup(long landId, @NotNull String name, int priority) {
-        Group group = new Group(landId, name, priority);
+        final Group group = new Group(landId, name, priority);
         Homestead.GROUP_CACHE.putOrUpdate(group);
         return group;
     }
@@ -56,7 +56,7 @@ public final class GroupManager {
      * @return New group for a land with flags.
      */
     public static Group createGroup(long landId, @NotNull String name, int priority, long playerFlags, long controlFlags) {
-        Group group = new Group(landId, name, priority, playerFlags, controlFlags);
+        final Group group = new Group(landId, name, priority, playerFlags, controlFlags);
         Homestead.GROUP_CACHE.putOrUpdate(group);
         return group;
     }
@@ -158,7 +158,7 @@ public final class GroupManager {
      * @return Groups of a land, ordered from the lowest rank to the highest.
      */
     public static List<Group> getGroupsOfLand(long landId) {
-        List<Group> groups = new ArrayList<>();
+        final List<Group> groups = new ArrayList<>();
         for (Group group : getAll()) {
             if (group.getLandId() == landId) {
                 groups.add(group);
@@ -187,7 +187,7 @@ public final class GroupManager {
      */
     @Nullable
     public static Group getLowestGroup(long landId) {
-        List<Group> groups = getGroupsOfLand(landId);
+        final List<Group> groups = getGroupsOfLand(landId);
         return groups.isEmpty() ? null : groups.getFirst();
     }
 
@@ -210,7 +210,7 @@ public final class GroupManager {
      */
     @Nullable
     public static Group getHighestGroup(long landId) {
-        List<Group> groups = getGroupsOfLand(landId);
+        final List<Group> groups = getGroupsOfLand(landId);
         return groups.isEmpty() ? null : groups.getLast();
     }
 
@@ -253,7 +253,7 @@ public final class GroupManager {
             return false;
         }
 
-        String regex = "^[a-zA-Z0-9-_]+$";
+        final String regex = "^[a-zA-Z0-9-_]+$";
 
         return name.matches(regex);
     }
@@ -304,7 +304,7 @@ public final class GroupManager {
      * @return Number of deleted All groups belongings.
      */
     public static int deleteGroupsOfLand(long landId) {
-        List<Long> toRemove = getGroupsOfLand(landId).stream()
+        final List<Long> toRemove = getGroupsOfLand(landId).stream()
                 .map(Group::getUniqueId)
                 .toList();
 
@@ -321,7 +321,7 @@ public final class GroupManager {
      * @return Number of removed All groups whose land no longer exists.
      */
     public static int cleanupInvalidGroups() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (Group group : Homestead.GROUP_CACHE.getAll()) {
             if (group.getLand() == null) {

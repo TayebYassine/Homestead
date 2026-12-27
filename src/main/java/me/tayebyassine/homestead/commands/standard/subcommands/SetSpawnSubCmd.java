@@ -37,12 +37,12 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.setspawn.0");
@@ -58,12 +58,12 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Location location = player.getLocation();
+        final Location location = player.getLocation();
 
-        boolean insideLand;
+        final boolean insideLand;
 
         if (land.isArea()) {
-            Area area = AreaManager.findAreaAt(location);
+            final Area area = AreaManager.findAreaAt(location);
             insideLand = area != null && area.getLandId() == land.getUniqueId();
         } else {
             insideLand = ChunkManager.isChunkClaimedByLand(land, location.getChunk());
@@ -89,7 +89,3 @@ public final class SetSpawnSubCmd extends SubCommandBuilder {
         return true;
     }
 }
-
-
-
-

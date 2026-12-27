@@ -54,14 +54,14 @@ public final class LandManager {
             counter++;
         }
 
-        Land land = new Land(newName, player.getUniqueId(), Homestead.CLAIM_TYPE);
+        final Land land = new Land(newName, player.getUniqueId(), Homestead.CLAIM_TYPE);
         land.setDisplayName(newName);
         land.setDescription(Resources.<LanguageFile>get(ResourceType.Language).getDefaultLandDescription());
         land.setPlayerFlags(Resources.<FlagsFile>get(ResourceType.Flags).getDefaultPlayerFlags());
         land.setWorldFlags(Resources.<FlagsFile>get(ResourceType.Flags).getDefaultWorldFlags());
 
         if (Resources.<LandsFile>get(ResourceType.Lands).isUpkeepEnabled()) {
-            int delay = Resources.<LandsFile>get(ResourceType.Lands).getStartUpkeep();
+            final int delay = Resources.<LandsFile>get(ResourceType.Lands).getStartUpkeep();
             land.setUpkeepAt(UpkeepUtility.getNewUpkeepAt() + (delay != 0 ? delay * 1000L : 0));
         }
 
@@ -133,7 +133,7 @@ public final class LandManager {
      */
     @Nullable
     public static Land getRandomLand() {
-        List<Land> all = getAll();
+        final List<Land> all = getAll();
         if (all.isEmpty()) return null;
         return all.get(new Random().nextInt(all.size()));
     }
@@ -158,7 +158,7 @@ public final class LandManager {
      * @return Lands by name containing the given text (case-insensitive).
      */
     public static List<Land> searchLands(@NotNull String query) {
-        String lower = query.toLowerCase();
+        final String lower = query.toLowerCase();
         return getAll().stream()
                 .filter(r -> r.getName().toLowerCase().contains(lower))
                 .collect(Collectors.toList());
@@ -170,7 +170,7 @@ public final class LandManager {
      * @return All lands sorted alphabetically by name.
      */
     public static List<Land> sortLandsAlpha() {
-        List<Land> lands = getAll();
+        final List<Land> lands = getAll();
         lands.sort(Comparator.comparing(Land::getName, String.CASE_INSENSITIVE_ORDER));
         return lands;
     }
@@ -220,7 +220,7 @@ public final class LandManager {
      * @return {@code false} if the land must not be deleted: it has another owner now, or the economy refused the money and it is still in the bank.
      */
     public static boolean payBankToOwner(@NotNull Land land, @NotNull UUID ownerId) {
-        double amount;
+        final double amount;
 
         synchronized (land) {
             if (!land.getOwnerId().equals(ownerId)) {
@@ -230,7 +230,7 @@ public final class LandManager {
             amount = land.closeBank();
         }
 
-        OfflinePlayer owner = land.getOwner();
+        final OfflinePlayer owner = land.getOwner();
 
         if (owner == null || !Homestead.VAULT.isEconomyReady()) {
             OwedMoney.pay(ownerId, amount);
@@ -254,7 +254,7 @@ public final class LandManager {
      * @param id ID of the land.
      */
     public static void deleteLand(long id) {
-        Land land = findLand(id);
+        final Land land = findLand(id);
 
         if (land == null) {
             return;
@@ -300,7 +300,7 @@ public final class LandManager {
 
         // Clear player sessions
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            Land target = SelectedLandSession.has(onlinePlayer) ? SelectedLandSession.get(onlinePlayer) : null;
+            final Land target = SelectedLandSession.has(onlinePlayer) ? SelectedLandSession.get(onlinePlayer) : null;
 
             if (target != null && target.getUniqueId() == id) {
                 SelectedLandSession.randomize(onlinePlayer);
@@ -426,12 +426,12 @@ public final class LandManager {
      * @param message Message to send.
      */
     public static void sendPrivateChat(@NotNull Land land, @NotNull Player author, @NotNull String message) {
-        List<Player> receivers = MemberManager.getOnlineMembers(land);
-        OfflinePlayer owner = land.getOwner();
+        final List<Player> receivers = MemberManager.getOnlineMembers(land);
+        final OfflinePlayer owner = land.getOwner();
 
         if (owner != null && owner.isOnline()) receivers.add(owner.getPlayer());
 
-        String formatted = Formatter.formatPrivateChat(land, author, message);
+        final String formatted = Formatter.formatPrivateChat(land, author, message);
 
         for (Player receiver : receivers) {
             Messages.sendString(receiver, formatted);
@@ -504,7 +504,7 @@ public final class LandManager {
      * @return Lands has player as member.
      */
     public static List<Land> getLandsHasPlayerAsMember(@NotNull UUID playerId) {
-        List<Land> lands = new ArrayList<>();
+        final List<Land> lands = new ArrayList<>();
         for (Land land : getAll()) {
             if (MemberManager.isMemberOfLand(land.getUniqueId(), playerId)) {
                 lands.add(land);
@@ -519,7 +519,7 @@ public final class LandManager {
      * @return Public lands.
      */
     public static List<Land> getPublicLands() {
-        List<Land> lands = new ArrayList<>();
+        final List<Land> lands = new ArrayList<>();
         for (Land land : getAll()) {
             if (land.isPublic()) {
                 lands.add(land);
@@ -536,8 +536,8 @@ public final class LandManager {
      * @return Whether the player's current chunk is claimed by the supplied land.
      */
     public static boolean isPlayerInsideLand(@NotNull Player player, @NotNull Land land) {
-        org.bukkit.Chunk location = player.getLocation().getChunk();
-        Chunk rc = ChunkManager.findChunk(location);
+        final org.bukkit.Chunk location = player.getLocation().getChunk();
+        final Chunk rc = ChunkManager.findChunk(location);
         return rc != null && rc.getLandId() == land.getUniqueId();
     }
 
@@ -559,13 +559,13 @@ public final class LandManager {
      * @return All lands in a specific world.
      */
     public static List<Land> getLandsInWorld(@NotNull UUID worldId) {
-        Set<Long> landIds = ChunkManager.getChunksInWorld(worldId).stream()
+        final Set<Long> landIds = ChunkManager.getChunksInWorld(worldId).stream()
                 .map(Chunk::getLandId)
                 .collect(Collectors.toSet());
 
-        List<Land> lands = new ArrayList<>();
+        final List<Land> lands = new ArrayList<>();
         for (Long id : landIds) {
-            Land land = findLand(id);
+            final Land land = findLand(id);
             if (land != null) lands.add(land);
         }
         return lands;
@@ -579,25 +579,25 @@ public final class LandManager {
      * @return Lands within a chunk radius of a location.
      */
     public static List<Land> getLandsNearLocation(@NotNull Location location, int chunkRadius) {
-        World world = location.getWorld();
+        final World world = location.getWorld();
         if (world == null) return Collections.emptyList();
-        UUID worldId = world.getUID();
-        org.bukkit.Chunk center = location.getChunk();
-        int cx = center.getX(), cz = center.getZ();
-        Set<Long> nearbyLands = new HashSet<>();
+        final UUID worldId = world.getUID();
+        final org.bukkit.Chunk center = location.getChunk();
+        final int cx = center.getX(), cz = center.getZ();
+        final Set<Long> nearbyLands = new HashSet<>();
 
         for (int x = -chunkRadius; x <= chunkRadius; x++) {
             for (int z = -chunkRadius; z <= chunkRadius; z++) {
-                Chunk rc = ChunkManager.findChunk(worldId, cx + x, cz + z);
+                final Chunk rc = ChunkManager.findChunk(worldId, cx + x, cz + z);
                 if (rc != null) {
                     nearbyLands.add(rc.getLandId());
                 }
             }
         }
 
-        List<Land> result = new ArrayList<>();
+        final List<Land> result = new ArrayList<>();
         for (Long id : nearbyLands) {
-            Land land = findLand(id);
+            final Land land = findLand(id);
             if (land != null) result.add(land);
         }
         return result;
@@ -613,13 +613,13 @@ public final class LandManager {
     public static Land getLandAtLocation(@NotNull Location location) {
         if (location.getWorld() == null) return null;
 
-        Land land = getLandAtChunk(location.getChunk());
+        final Land land = getLandAtChunk(location.getChunk());
 
         if (land != null) {
             return land;
         }
 
-        Area area = AreaManager.findAreaAt(location);
+        final Area area = AreaManager.findAreaAt(location);
 
         return area == null ? null : findLand(area.getLandId());
     }
@@ -632,7 +632,7 @@ public final class LandManager {
      */
     @Nullable
     public static Land getLandAtChunk(@NotNull org.bukkit.Chunk chunk) {
-        Chunk rc = ChunkManager.findChunk(chunk);
+        final Chunk rc = ChunkManager.findChunk(chunk);
         if (rc == null) return null;
         return findLand(rc.getLandId());
     }
@@ -667,7 +667,7 @@ public final class LandManager {
      * @return Average bank balance across all lands.
      */
     public static double getAverageBank() {
-        List<Land> all = getAll();
+        final List<Land> all = getAll();
         if (all.isEmpty()) return 0.0;
         return getTotalServerBank() / all.size();
     }
@@ -702,7 +702,7 @@ public final class LandManager {
      * @return Lands with welcome signs.
      */
     public static List<Land> getLandsWithWelcomeSigns() {
-        List<Land> filtered = new ArrayList<>();
+        final List<Land> filtered = new ArrayList<>();
         for (Land land : getAll()) {
             if (land.getWelcomeSign() != null) {
                 filtered.add(land);
@@ -717,7 +717,7 @@ public final class LandManager {
      * @return Players with lands has welcome signs.
      */
     public static List<OfflinePlayer> getPlayersWithLandsHasWelcomeSigns() {
-        List<OfflinePlayer> filtered = new ArrayList<>();
+        final List<OfflinePlayer> filtered = new ArrayList<>();
         for (Land land : getAll()) {
             if (land.getWelcomeSign() != null) {
                 filtered.add(land.getOwner());
@@ -732,13 +732,13 @@ public final class LandManager {
      * @return Lands that have at least one subset-area.
      */
     public static List<Land> getLandsWithSubsetAreas() {
-        Set<Long> landIds = SubsetAreaManager.getAll().stream()
+        final Set<Long> landIds = SubsetAreaManager.getAll().stream()
                 .map(SubsetArea::getLandId)
                 .collect(Collectors.toSet());
 
-        List<Land> result = new ArrayList<>();
+        final List<Land> result = new ArrayList<>();
         for (Long id : landIds) {
-            Land land = findLand(id);
+            final Land land = findLand(id);
             if (land != null) result.add(land);
         }
         return result;
@@ -786,7 +786,7 @@ public final class LandManager {
     public static List<Land> getInactiveLands(long since) {
         return getAll().stream()
                 .filter(r -> {
-                    AuditLog latest = LogManager.getLatestLog(r);
+                    final AuditLog latest = LogManager.getLatestLog(r);
                     return latest == null || latest.getSentAt() < since;
                 })
                 .collect(Collectors.toList());
@@ -799,7 +799,7 @@ public final class LandManager {
      * @return Lands whose upkeep is due (upkeepAt &lt;= current time + buffer).
      */
     public static List<Land> getLandsNeedingUpkeep(long bufferMillis) {
-        long threshold = System.currentTimeMillis() + bufferMillis;
+        final long threshold = System.currentTimeMillis() + bufferMillis;
         return getAll().stream()
                 .filter(r -> r.getUpkeepAt() <= threshold)
                 .collect(Collectors.toList());
@@ -824,7 +824,7 @@ public final class LandManager {
      * @return Rank.
      */
     public static int getRank(@NotNull LandSorting type, long id) {
-        List<Land> lands = sortLands(type);
+        final List<Land> lands = sortLands(type);
         for (int i = 0; i < lands.size(); i++) {
             if (lands.get(i).getUniqueId() == id) {
                 return i + 1;
@@ -840,13 +840,13 @@ public final class LandManager {
      * @return Global rank.
      */
     public static int getGlobalRank(long id) {
-        Land target = findLand(id);
+        final Land target = findLand(id);
         if (target == null) return 0;
 
         int sum = 0;
         int categories = 0;
         for (LandSorting type : LandSorting.values()) {
-            List<Land> sorted = sortLands(type);
+            final List<Land> sorted = sortLands(type);
             int rank = sorted.size();
             for (int i = 0; i < sorted.size(); i++) {
                 if (sorted.get(i).getUniqueId() == id) {
@@ -876,21 +876,21 @@ public final class LandManager {
             return false;
         }
 
-        String regex = "^[a-zA-Z0-9-_]+$";
+        final String regex = "^[a-zA-Z0-9-_]+$";
 
         return name.matches(regex);
     }
 
     /* Checks whether the land display name is valid. */
     public static boolean isValidLandDisplayName(String name) {
-        int length = ColorTranslator.lengthWithoutColorCodes(name);
+        final int length = ColorTranslator.lengthWithoutColorCodes(name);
 
         return length >= 2 && length <= 96;
     }
 
     /* Checks whether the land description is valid. */
     public static boolean isValidLandDescription(String description) {
-        int length = ColorTranslator.lengthWithoutColorCodes(description);
+        final int length = ColorTranslator.lengthWithoutColorCodes(description);
 
         return length >= 6 && length <= 256;
     }
@@ -902,7 +902,7 @@ public final class LandManager {
      * @return Number of removed All lands without an owners.
      */
     public static int cleanupInvalidLands() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
         int names = 0;
         int places = 0;
 
@@ -912,7 +912,7 @@ public final class LandManager {
                 continue;
             }
 
-            OfflinePlayer owner = land.getOwner();
+            final OfflinePlayer owner = land.getOwner();
 
             if (owner == null || owner.getName() == null) names++;
             if (land.getLocation() != land.getStoredLocation()) places++;
@@ -920,7 +920,7 @@ public final class LandManager {
         }
 
         for (Member member : Homestead.MEMBER_CACHE.getAll()) {
-            OfflinePlayer player = member.getPlayer();
+            final OfflinePlayer player = member.getPlayer();
 
             if (player == null || player.getName() == null) names++;
         }

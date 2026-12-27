@@ -40,7 +40,7 @@ public final class MailManager {
      * @return New mail to a land.
      */
     public static Mail sendMail(long landId, @NotNull String author, @NotNull String message) {
-        Mail mail = new Mail(landId, author, message);
+        final Mail mail = new Mail(landId, author, message);
         Homestead.MAILS_CACHE.putOrUpdate(mail);
         return mail;
     }
@@ -190,7 +190,7 @@ public final class MailManager {
      * @return Whether the message was marked as read.
      */
     public static boolean markAsRead(long id) {
-        Mail mail = findMail(id);
+        final Mail mail = findMail(id);
         if (mail == null) return false;
         mail.setRead(true);
         return true;
@@ -203,7 +203,7 @@ public final class MailManager {
      * @return Whether the message was marked as unread.
      */
     public static boolean markAsUnread(long id) {
-        Mail mail = findMail(id);
+        final Mail mail = findMail(id);
         if (mail == null) return false;
         mail.setRead(false);
         return true;
@@ -300,7 +300,7 @@ public final class MailManager {
      * @return Number of deleted All read mails of a lands.
      */
     public static int deleteReadMails(long landId) {
-        List<Long> toRemove = getMails(landId).stream()
+        final List<Long> toRemove = getMails(landId).stream()
                 .filter(Mail::isRead)
                 .map(Mail::getUniqueId)
                 .toList();
@@ -317,7 +317,7 @@ public final class MailManager {
      * @return Number of deleted Every mails.
      */
     public static int deleteAllMails() {
-        List<Long> ids = Homestead.MAILS_CACHE.getAll().stream()
+        final List<Long> ids = Homestead.MAILS_CACHE.getAll().stream()
                 .map(Mail::getUniqueId)
                 .toList();
 
@@ -333,7 +333,7 @@ public final class MailManager {
      * @return Number of removed All mails whose land no longer exists.
      */
     public static int cleanupInvalidMails() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (Mail mail : Homestead.MAILS_CACHE.getAll()) {
             if (mail.getLand() == null) {

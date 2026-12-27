@@ -12,14 +12,14 @@ public class DynmapListener extends DynmapCommonAPIListener {
     /* Checks whether the Dynmap API is available. */
     @Override
     public void apiEnabled(DynmapCommonAPI api) {
-        MarkerAPI markerAPI = api.getMarkerAPI();
+        final MarkerAPI markerAPI = api.getMarkerAPI();
 
         if (markerAPI == null) {
             Logger.error("Failed to load dynmap API.");
             return;
         }
 
-        MarkerSet markerSet = markerAPI.createMarkerSet(
+        final MarkerSet markerSet = markerAPI.createMarkerSet(
                 "claimedChunks",
                 "Homestead Lands",
                 null,

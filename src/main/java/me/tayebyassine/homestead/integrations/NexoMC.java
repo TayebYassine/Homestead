@@ -15,7 +15,7 @@ public final class NexoMC {
     /* Returns the nexo item. */
     public static ItemStack getNexoItem(String itemId) {
         if (isAvailable()) {
-            ItemBuilder builder = NexoItems.itemFromId(itemId);
+            final ItemBuilder builder = NexoItems.itemFromId(itemId);
 
             return (builder != null) ? builder.build() : new ItemStack(Material.BARRIER);
         }
@@ -26,9 +26,9 @@ public final class NexoMC {
     /* Returns the nexo item. */
     public static ItemStack getNexoItem(String itemId, String displayname, List<String> lore) {
         if (isAvailable()) {
-            ItemBuilder builder = NexoItems.itemFromId(itemId);
+            final ItemBuilder builder = NexoItems.itemFromId(itemId);
 
-            ItemStack item = (builder != null) ? builder.build() : new ItemStack(Material.BARRIER);
+            final ItemStack item = (builder != null) ? builder.build() : new ItemStack(Material.BARRIER);
 
             return ItemUtility.applyMetadata(item, displayname, lore);
         }
@@ -39,9 +39,9 @@ public final class NexoMC {
     /* Returns the nexo item. */
     public static ItemStack getNexoItem(String itemId, String displayname, List<String> lore, Placeholder placeholder) {
         if (isAvailable()) {
-            ItemBuilder builder = NexoItems.itemFromId(itemId);
+            final ItemBuilder builder = NexoItems.itemFromId(itemId);
 
-            ItemStack item = (builder != null) ? builder.build() : new ItemStack(Material.BARRIER);
+            final ItemStack item = (builder != null) ? builder.build() : new ItemStack(Material.BARRIER);
 
             return ItemUtility.applyMetadata(item, displayname, lore, placeholder);
         }

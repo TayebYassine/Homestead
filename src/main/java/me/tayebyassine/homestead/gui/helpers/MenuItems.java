@@ -32,7 +32,7 @@ public final class MenuItems {
         if (type == null) type = "BARRIER";
 
         if (type.startsWith("PLAYERHEAD-")) {
-            String texture = type.split("-", 2)[1];
+            final String texture = type.split("-", 2)[1];
             if (texture.equalsIgnoreCase("this")) {
                 return player != null
                         ? ItemUtility.getPlayerHead(data.getName(), data.getLore(), player.getUniqueId(), placeholder)
@@ -42,21 +42,21 @@ public final class MenuItems {
         }
 
         if (type.startsWith("IA-")) {
-            String itemId = type.split("-", 2)[1];
+            final String itemId = type.split("-", 2)[1];
             return ItemsAdder.getIAItem(itemId, data.getName(), data.getLore(), placeholder);
         }
 
         if (type.startsWith("NEXOMC-") || type.startsWith("NEXO-")) {
-            String itemId = type.split("-", 2)[1];
+            final String itemId = type.split("-", 2)[1];
             return NexoMC.getNexoItem(itemId, data.getName(), data.getLore(), placeholder);
         }
 
         if (type.startsWith("CE-")) {
-            String itemId = type.split("-", 2)[1];
+            final String itemId = type.split("-", 2)[1];
             return CraftEngine.getCEItem(itemId, data.getName(), data.getLore(), placeholder);
         }
 
-        Material material = Material.getMaterial(type);
+        final Material material = Material.getMaterial(type);
         return ItemUtility.getItem(data.getName(), data.getLore(),
                 material != null ? material : Material.BARRIER, placeholder);
     }

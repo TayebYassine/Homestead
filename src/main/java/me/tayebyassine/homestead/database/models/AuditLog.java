@@ -107,7 +107,7 @@ public final class AuditLog {
      * @return Parent land's name safely.
      */
     public @NotNull String getLandName() {
-        Land land = getLand();
+        final Land land = getLand();
 
         return land == null ? "?" : land.getName();
     }

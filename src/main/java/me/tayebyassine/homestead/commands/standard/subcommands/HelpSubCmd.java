@@ -67,11 +67,11 @@ public final class HelpSubCmd extends SubCommandBuilder {
         Messages.send(player, "commands.help.header", page, totalPages);
 
         for (int i = start; i < end; i++) {
-            String key = commandKeys.get(i);
-            String description = lang.getHelpCommandDescription(key);
-            String commandLabel = key.replace("_", " ");
+            final String key = commandKeys.get(i);
+            final String description = lang.getHelpCommandDescription(key);
+            final String commandLabel = key.replace("_", " ");
 
-            String entry = lang.getHelpEntryFormat()
+            final String entry = lang.getHelpEntryFormat()
                     .replace("{command}", commandLabel)
                     .replace("{description}", description);
 
@@ -81,19 +81,19 @@ public final class HelpSubCmd extends SubCommandBuilder {
         final boolean hasPrev = page > 1;
         final boolean hasNext = page < totalPages;
 
-        String prevTag = hasPrev
+        final String prevTag = hasPrev
                 ? "<click:run_command:/hs help " + (page - 1) + "><hover:show_text:'"
                 + lang.getHelpPrevHover() + "'>" + lang.getHelpPrev()
                 + "</hover></click>"
                 : lang.getHelpPrevDisabled();
 
-        String nextTag = hasNext
+        final String nextTag = hasNext
                 ? "<click:run_command:/hs help " + (page + 1) + "><hover:show_text:'"
                 + lang.getHelpNextHover() + "'>" + lang.getHelpNext()
                 + "</hover></click>"
                 : lang.getHelpNextDisabled();
 
-        String footer = lang.getHelpFooter()
+        final String footer = lang.getHelpFooter()
                 .replace("{previous}", prevTag)
                 .replace("{next}", nextTag);
 

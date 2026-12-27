@@ -23,7 +23,7 @@ public final class Rewards {
             return 0;
         }
 
-        int chunksPerMember = Resources.<LandsFile>get(ResourceType.Lands).getRewardChunksPerMember();
+        final int chunksPerMember = Resources.<LandsFile>get(ResourceType.Lands).getRewardChunksPerMember();
         return MemberManager.getMembersOfLand(land).size() * chunksPerMember;
     }
 
@@ -33,7 +33,7 @@ public final class Rewards {
             return 0;
         }
 
-        int subsetAreasPerMember = Resources.<LandsFile>get(ResourceType.Lands).getRewardSubsetAreasPerMember();
+        final int subsetAreasPerMember = Resources.<LandsFile>get(ResourceType.Lands).getRewardSubsetAreasPerMember();
         return MemberManager.getMembersOfLand(land).size() * subsetAreasPerMember;
     }
 
@@ -47,8 +47,8 @@ public final class Rewards {
             return 0;
         }
 
-        long playerMinutes = getPlayerMinutes(player);
-        List<Map<?, ?>> rewards = Resources.<LandsFile>get(ResourceType.Lands).getConfig().getMapList("rewards.by-playtime");
+        final long playerMinutes = getPlayerMinutes(player);
+        final List<Map<?, ?>> rewards = Resources.<LandsFile>get(ResourceType.Lands).getConfig().getMapList("rewards.by-playtime");
 
         return getHighestRewardValue(rewards, playerMinutes, "chunks");
     }
@@ -63,8 +63,8 @@ public final class Rewards {
             return 0;
         }
 
-        long playerMinutes = getPlayerMinutes(player);
-        List<Map<?, ?>> rewards = Resources.<LandsFile>get(ResourceType.Lands).getConfig().getMapList("rewards.by-playtime");
+        final long playerMinutes = getPlayerMinutes(player);
+        final List<Map<?, ?>> rewards = Resources.<LandsFile>get(ResourceType.Lands).getConfig().getMapList("rewards.by-playtime");
 
         return getHighestRewardValue(rewards, playerMinutes, "subset_areas");
     }
@@ -79,8 +79,8 @@ public final class Rewards {
         int maxValue = 0;
 
         for (Map<?, ?> entry : rewards) {
-            long requiredMinutes = calculateRequiredMinutes(entry);
-            int rewardValue = getInt(entry, rewardKey);
+            final long requiredMinutes = calculateRequiredMinutes(entry);
+            final int rewardValue = getInt(entry, rewardKey);
 
             if (playerMinutes >= requiredMinutes && rewardValue > maxValue) {
                 maxValue = rewardValue;
@@ -92,16 +92,16 @@ public final class Rewards {
 
     /* Calculates the required minutes. */
     private static long calculateRequiredMinutes(Map<?, ?> entry) {
-        int minutes = getInt(entry, "minutes");
-        int hours = getInt(entry, "hours");
-        int days = getInt(entry, "days");
+        final int minutes = getInt(entry, "minutes");
+        final int hours = getInt(entry, "hours");
+        final int days = getInt(entry, "days");
 
         return minutes + (hours * 60L) + (days * 24L * 60L);
     }
 
     /* Returns the int value. */
     private static int getInt(Map<?, ?> map, String key) {
-        Object val = map.get(key);
+        final Object val = map.get(key);
         if (val instanceof Number) {
             return ((Number) val).intValue();
         }

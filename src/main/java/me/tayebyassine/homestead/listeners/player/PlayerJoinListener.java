@@ -24,13 +24,13 @@ public final class PlayerJoinListener implements Listener {
     /* Handles the player join event. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerJoin(PlayerJoinEvent event) {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
 
-        boolean welcomeEnabled = Resources.<LandsFile>get(ResourceType.Lands).isWelcomeMessageEnabled();
+        final boolean welcomeEnabled = Resources.<LandsFile>get(ResourceType.Lands).isWelcomeMessageEnabled();
 
         if (!welcomeEnabled) return;
 
-        String message = Resources.<LandsFile>get(ResourceType.Lands).getWelcomeMessage();
+        final String message = Resources.<LandsFile>get(ResourceType.Lands).getWelcomeMessage();
 
         long unreadLogs = 0;
 

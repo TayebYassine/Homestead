@@ -15,7 +15,7 @@ public final class AutoCompleteFilter {
     public static List<String> filter(List<String> suggestions, String[] args) {
         suggestions = ListUtility.removeDuplications(suggestions);
 
-        List<String> filtered = new ArrayList<String>();
+        final List<String> filtered = new ArrayList<String>();
 
         for (String suggestion : suggestions) {
             if (suggestion == null) {

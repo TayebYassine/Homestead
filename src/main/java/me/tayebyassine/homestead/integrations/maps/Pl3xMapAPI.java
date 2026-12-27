@@ -64,14 +64,14 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
     public void addChunkMarker(Land land, Chunk chunk) {
         if (land.getOwner() == null) return;
 
-        World world = chunk.getWorld();
+        final World world = chunk.getWorld();
         if (world == null) return;
-        SimpleLayer layer = getOrCreateLayer(world);
+        final SimpleLayer layer = getOrCreateLayer(world);
         if (layer == null) return;
 
-        boolean isOperator = PlayerPermissions.isOperator(land.getOwner());
-        String hoverText = resolveHoverText(land, isOperator);
-        int chunkColor = resolveChunkColor(land, isOperator);
+        final boolean isOperator = PlayerPermissions.isOperator(land.getOwner());
+        final String hoverText = resolveHoverText(land, isOperator);
+        final int chunkColor = resolveChunkColor(land, isOperator);
 
         addChunkVisuals(layer, chunk, hoverText, chunkColor, land);
 
@@ -88,9 +88,9 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
         SimpleLayer layer = layers.get(world);
         if (layer != null) return layer;
 
-        String layerId = "claims_" + world.getName();
-        Registry<net.pl3x.map.core.world.@org.jetbrains.annotations.NotNull World> registry = Pl3xMap.api().getWorldRegistry();
-        net.pl3x.map.core.world.World mapWorld = registry.get(world.getName());
+        final String layerId = "claims_" + world.getName();
+        final Registry<net.pl3x.map.core.world.@org.jetbrains.annotations.NotNull World> registry = Pl3xMap.api().getWorldRegistry();
+        final net.pl3x.map.core.world.World mapWorld = registry.get(world.getName());
 
         if (mapWorld == null) return null;
 
@@ -107,10 +107,10 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
     /* Adds the chunk visuals. */
     private void addChunkVisuals(SimpleLayer layer, Chunk chunk, String hoverText,
                                  int chunkColor, Land land) {
-        boolean north = !isNeighborClaimed(land, chunk, GeoDirection.NORTH);
-        boolean east = !isNeighborClaimed(land, chunk, GeoDirection.EAST);
-        boolean south = !isNeighborClaimed(land, chunk, GeoDirection.SOUTH);
-        boolean west = !isNeighborClaimed(land, chunk, GeoDirection.WEST);
+        final boolean north = !isNeighborClaimed(land, chunk, GeoDirection.NORTH);
+        final boolean east = !isNeighborClaimed(land, chunk, GeoDirection.EAST);
+        final boolean south = !isNeighborClaimed(land, chunk, GeoDirection.SOUTH);
+        final boolean west = !isNeighborClaimed(land, chunk, GeoDirection.WEST);
 
         addFillRectangle(layer, chunk, hoverText, chunkColor);
         if (north) addBorderLine(layer, chunk, GeoDirection.NORTH, chunkColor);
@@ -121,11 +121,11 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
 
     /* Adds the fill rectangle. */
     private void addFillRectangle(SimpleLayer layer, Chunk chunk, String hoverText, int chunkColor) {
-        String markerId = "fill_" + chunk.getX() + "_" + chunk.getZ();
-        Point p1 = Point.of(chunk.getX() * 16, chunk.getZ() * 16);
-        Point p2 = Point.of(chunk.getX() * 16 + 16, chunk.getZ() * 16 + 16);
+        final String markerId = "fill_" + chunk.getX() + "_" + chunk.getZ();
+        final Point p1 = Point.of(chunk.getX() * 16, chunk.getZ() * 16);
+        final Point p2 = Point.of(chunk.getX() * 16 + 16, chunk.getZ() * 16 + 16);
 
-        Rectangle rect = new Rectangle(markerId, p1, p2);
+        final Rectangle rect = new Rectangle(markerId, p1, p2);
         rect.setOptions(Options.builder()
                 .tooltipContent(hoverText)
                 .fillColor(Colors.setAlpha(getTransparencyFill(), chunkColor))
@@ -140,10 +140,10 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
 
     /* Adds the border line. */
     private void addBorderLine(SimpleLayer layer, Chunk chunk, GeoDirection side, int color) {
-        int x = chunk.getX(), z = chunk.getZ();
-        String markerId = "border_" + x + "_" + z + "_" + side;
+        final int x = chunk.getX(), z = chunk.getZ();
+        final String markerId = "border_" + x + "_" + z + "_" + side;
 
-        Point p1, p2;
+        final Point p1, p2;
         switch (side) {
             case NORTH -> {
                 p1 = Point.of(x * 16, z * 16);
@@ -166,7 +166,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
             }
         }
 
-        Polyline line = new Polyline(markerId, List.of(p1, p2));
+        final Polyline line = new Polyline(markerId, List.of(p1, p2));
         line.setOptions(Options.builder()
                 .strokeColor(Colors.setAlpha(255, color))
                 .strokeWeight(2)
@@ -179,18 +179,18 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
     private void addLandIcon(SimpleLayer layer, Land land, String hoverText) {
         if (land.getLocation() == null) return;
 
-        BufferedImage icon = MapIcon.getIconBufferedImage(land.getMapIcon());
+        final BufferedImage icon = MapIcon.getIconBufferedImage(land.getMapIcon());
         if (icon == null) return;
 
         try {
-            String iconId = "land_icon_" + land.getName().toLowerCase().replaceAll(" ", "_");
-            Location loc = land.getLocation().toBukkit();
+            final String iconId = "land_icon_" + land.getName().toLowerCase().replaceAll(" ", "_");
+            final Location loc = land.getLocation().toBukkit();
             if (loc == null) return;
 
-            Point point = Point.of(loc.getX(), loc.getZ());
-            IconImage iconImage = new IconImage(iconId, icon, "png");
+            final Point point = Point.of(loc.getX(), loc.getZ());
+            final IconImage iconImage = new IconImage(iconId, icon, "png");
 
-            var iconRegistry = Pl3xMap.api().getIconRegistry();
+            final var iconRegistry = Pl3xMap.api().getIconRegistry();
             if (iconRegistry.has(iconId) && !Objects.requireNonNull(iconRegistry.get(iconId)).getImage().equals(iconImage.getImage())) {
                 iconRegistry.unregister(iconId);
             }
@@ -198,7 +198,7 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
                 iconRegistry.register(iconId, iconImage);
             }
 
-            Marker<?> iconMarker = Marker.icon("marker_" + iconId, point, iconId,
+            final Marker<?> iconMarker = Marker.icon("marker_" + iconId, point, iconId,
                     getConfigInt("icons.size"), getConfigInt("icons.size"));
             iconMarker.setOptions(Options.builder().tooltipContent(hoverText).build());
 
@@ -211,10 +211,10 @@ public final class Pl3xMapAPI extends AbstractMapIntegration {
     private boolean isHomeChunk(Land land, Chunk chunk) {
         if (land.getLocation() == null) return false;
 
-        double locX = land.getLocation().getX();
-        double locZ = land.getLocation().getZ();
-        int cx = (int) Math.floor(locX) >> 4;
-        int cz = (int) Math.floor(locZ) >> 4;
+        final double locX = land.getLocation().getX();
+        final double locZ = land.getLocation().getZ();
+        final int cx = (int) Math.floor(locX) >> 4;
+        final int cz = (int) Math.floor(locZ) >> 4;
 
         return cx == chunk.getX() && cz == chunk.getZ()
                 && land.getLocation().getWorldId().equals(chunk.getWorldId());

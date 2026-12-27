@@ -63,27 +63,27 @@ public final class PlayerInputSession implements Listener {
         this.promptPlaceholder = builder.promptPlaceholder;
         this.inputType = getInputType();
 
-        PlayerInputSession old = SESSIONS.put(player.getUniqueId(), this);
+        final PlayerInputSession old = SESSIONS.put(player.getUniqueId(), this);
         if (old != null) old.internalDestroy();
 
         Bukkit.getPluginManager().registerEvents(this, plugin);
 
         switch (inputType) {
             case "title": {
-                List<String> titleData = Resources.<LanguageFile>get(ResourceType.Language)
+                final List<String> titleData = Resources.<LanguageFile>get(ResourceType.Language)
                         .getInputPromptTitle(String.valueOf(promptId));
 
                 if (titleData.size() == 2) {
-                    String t1 = titleData.getFirst();
-                    String t2 = titleData.get(1);
-                    int stayTicks = builder.timeoutSeconds * 20;
+                    final String t1 = titleData.getFirst();
+                    final String t2 = titleData.get(1);
+                    final int stayTicks = builder.timeoutSeconds * 20;
                     PlatformBridge.get().showTitle(player, Formatter.applyPlaceholders(t1, promptPlaceholder), Formatter.applyPlaceholders(t2, promptPlaceholder), 10, stayTicks, 20);
                     this.titleSent = true;
                 }
                 break;
             }
             case "chat": {
-                String text = Resources.<LanguageFile>get(ResourceType.Language)
+                final String text = Resources.<LanguageFile>get(ResourceType.Language)
                         .getInputPromptChat(String.valueOf(promptId));
                 PlatformBridge.get().sendMessage(player, Formatter.applyPlaceholders(text, promptPlaceholder));
                 break;
@@ -92,7 +92,7 @@ public final class PlayerInputSession implements Listener {
 
         this.repeatTask = plugin.runAsyncTimerTask(() -> {
             if (inputType.equals("actionbar")) {
-                String text = Resources.<LanguageFile>get(ResourceType.Language)
+                final String text = Resources.<LanguageFile>get(ResourceType.Language)
                         .getInputPromptActionbar(String.valueOf(promptId));
                 PlatformBridge.get().sendActionBar(player, Formatter.applyPlaceholders(text, promptPlaceholder));
             }
@@ -145,7 +145,7 @@ public final class PlayerInputSession implements Listener {
         if (!e.getPlayer().equals(player)) return;
         e.setCancelled(true);
 
-        String msg = e.getMessage();
+        final String msg = e.getMessage();
         if (msg.equalsIgnoreCase("cancel")) {
             plugin.runSyncTask(() -> {
                 if (onCancel != null) onCancel.accept(player);

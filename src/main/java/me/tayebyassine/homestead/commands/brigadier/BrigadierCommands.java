@@ -157,11 +157,6 @@ public final class BrigadierCommands {
                 .stringArg("flag")
                 .stringArg("state")
                 .endNested()
-                .literalSub("member")
-                .stringArg("player")
-                .stringArg("flag")
-                .stringArg("state")
-                .endNested()
                 .end()
 
                 .literalSub("groups")

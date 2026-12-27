@@ -16,7 +16,7 @@ public final class NumberUtility {
 
     /* Converts the number to a short balance text (US format). */
     public static String convertToBalance(double number) {
-        NumberFormat formatter = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
+        final NumberFormat formatter = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
 
         formatter.setMaximumFractionDigits(2);
 
@@ -25,7 +25,7 @@ public final class NumberUtility {
 
     /* Converts the number to a short balance text (US format). */
     public static String convertToBalance(long number) {
-        NumberFormat formatter = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
+        final NumberFormat formatter = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
 
         formatter.setMaximumFractionDigits(2);
 
@@ -35,7 +35,7 @@ public final class NumberUtility {
     /* Checks whether the text is a valid double. */
     public static boolean isValidDouble(String string) {
         try {
-            double d = Double.parseDouble(string);
+            final double d = Double.parseDouble(string);
             return Double.isFinite(d);
         } catch (NumberFormatException e) {
             return false;

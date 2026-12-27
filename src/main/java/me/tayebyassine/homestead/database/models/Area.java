@@ -105,7 +105,7 @@ public final class Area {
      * @return Owning land's name, or {@code "?"} if not found.
      */
     public @NotNull String getLandName() {
-        Land land = getLand();
+        final Land land = getLand();
 
         return land == null ? "?" : land.getName();
     }

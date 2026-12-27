@@ -31,7 +31,7 @@ public final class TransferOwnershipSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -41,14 +41,14 @@ public final class TransferOwnershipSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = LandManager.findLand(args[0]);
+        final Land land = LandManager.findLand(args[0]);
 
         if (land == null) {
             Messages.send(player, "commands.op_transfer.1");
             return true;
         }
 
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[1]);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[1]);
 
         if (target == null) {
             Messages.send(player, "commands.op_transfer.2");
@@ -78,7 +78,7 @@ public final class TransferOwnershipSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(LandManager.getLandNames());

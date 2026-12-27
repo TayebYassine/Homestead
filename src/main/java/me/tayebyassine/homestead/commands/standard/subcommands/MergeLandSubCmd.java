@@ -32,12 +32,12 @@ public final class MergeLandSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.merge.0");
@@ -49,7 +49,7 @@ public final class MergeLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land targetLand = LandManager.findLand(args[0]);
+        final Land targetLand = LandManager.findLand(args[0]);
 
         if (targetLand == null) {
             Messages.send(player, "commands.merge.2", args[0]);
@@ -71,8 +71,8 @@ public final class MergeLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        OfflinePlayer targetOfflineOwner = targetLand.getOwner();
-        Player targetOwner = targetOfflineOwner != null && targetOfflineOwner.isOnline()
+        final OfflinePlayer targetOfflineOwner = targetLand.getOwner();
+        final Player targetOwner = targetOfflineOwner != null && targetOfflineOwner.isOnline()
                 ? targetOfflineOwner.getPlayer()
                 : null;
 
@@ -97,12 +97,12 @@ public final class MergeLandSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(LandManager.getLandNames());
@@ -111,6 +111,3 @@ public final class MergeLandSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

@@ -18,28 +18,28 @@ public final class WorldGuardAPI {
         }
 
         try {
-            RegionContainer landContainer = getInstance().getPlatform().getRegionContainer();
+            final RegionContainer landContainer = getInstance().getPlatform().getRegionContainer();
 
-            com.sk89q.worldedit.world.World worldEditWorld = BukkitAdapter.adapt(chunk.getWorld());
+            final com.sk89q.worldedit.world.World worldEditWorld = BukkitAdapter.adapt(chunk.getWorld());
 
             if (worldEditWorld == null) {
                 return false;
             }
 
-            RegionManager landManager = landContainer.get(worldEditWorld);
+            final RegionManager landManager = landContainer.get(worldEditWorld);
             if (landManager == null) {
                 return false;
             }
 
-            int chunkX = chunk.getX() << 4;
-            int chunkZ = chunk.getZ() << 4;
+            final int chunkX = chunk.getX() << 4;
+            final int chunkZ = chunk.getZ() << 4;
 
             for (int x = chunkX; x < chunkX + 16; x++) {
                 for (int z = chunkZ; z < chunkZ + 16; z++) {
-                    Location location = new Location(chunk.getWorld(), x, 64, z);
-                    com.sk89q.worldedit.math.BlockVector3 blockVector = BukkitAdapter.asBlockVector(location);
+                    final Location location = new Location(chunk.getWorld(), x, 64, z);
+                    final com.sk89q.worldedit.math.BlockVector3 blockVector = BukkitAdapter.asBlockVector(location);
 
-                    ApplicableRegionSet landSet = landManager.getApplicableRegions(blockVector);
+                    final ApplicableRegionSet landSet = landManager.getApplicableRegions(blockVector);
 
                     if (landSet.size() > 0) {
                         return true;

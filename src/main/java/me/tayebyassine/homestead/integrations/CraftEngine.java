@@ -16,9 +16,9 @@ public class CraftEngine {
     /* Returns the CraftEngine item. */
     public static ItemStack getCEItem(String itemId, String displayname, List<String> lore, Placeholder placeholder) {
         if (isAvailable()) {
-            BukkitItemDefinition definition = CraftEngineItems.byId(itemId);
+            final BukkitItemDefinition definition = CraftEngineItems.byId(itemId);
 
-            ItemStack item = definition != null ? definition.buildBukkitItem().clone() : new ItemStack(Material.BARRIER);
+            final ItemStack item = definition != null ? definition.buildBukkitItem().clone() : new ItemStack(Material.BARRIER);
 
             return ItemUtility.applyMetadata(item, displayname, lore, placeholder);
         }

@@ -42,7 +42,7 @@ public final class ResourceValidator {
     public ResourceValidator(String resourceFileName, String targetFileName, Set<String> filteredSubtrees) {
         defaultConfig = loadResourceConfig(resourceFileName);
 
-        File targetFile = new File(targetFileName);
+        final File targetFile = new File(targetFileName);
         this.targetFile = targetFile;
 
         targetConfig = YamlConfiguration.loadConfiguration(targetFile);
@@ -51,7 +51,7 @@ public final class ResourceValidator {
 
     /* Loads the resource config. */
     private FileConfiguration loadResourceConfig(String resourceFileName) {
-        InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourceFileName);
+        final InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourceFileName);
 
         if (inputStream == null) {
             throw new RuntimeException("Resource file '" + resourceFileName + "' is missing in plugin resources");
@@ -74,12 +74,12 @@ public final class ResourceValidator {
             return true;
         }
 
-        Set<String> keys = defaultSection.getKeys(false);
+        final Set<String> keys = defaultSection.getKeys(false);
 
         boolean allKeysPresent = true;
 
         for (String key : keys) {
-            String fullPath = path.isEmpty() ? key : path + "." + key;
+            final String fullPath = path.isEmpty() ? key : path + "." + key;
 
             if (filteredSubtrees.contains(fullPath)) {
                 continue;
@@ -90,8 +90,8 @@ public final class ResourceValidator {
             }
 
             if (defaultSection.isConfigurationSection(key)) {
-                ConfigurationSection defaultSubSection = defaultSection.getConfigurationSection(key);
-                ConfigurationSection targetSubSection = (targetSection != null)
+                final ConfigurationSection defaultSubSection = defaultSection.getConfigurationSection(key);
+                final ConfigurationSection targetSubSection = (targetSection != null)
                         ? targetSection.getConfigurationSection(key)
                         : null;
 
@@ -120,9 +120,9 @@ public final class ResourceValidator {
             return;
         }
 
-        Set<String> keys = defaultSection.getKeys(false);
+        final Set<String> keys = defaultSection.getKeys(false);
         for (String key : keys) {
-            String fullPath = path.isEmpty() ? key : path + "." + key;
+            final String fullPath = path.isEmpty() ? key : path + "." + key;
 
             if (filteredSubtrees.contains(fullPath)) {
                 continue;
@@ -133,7 +133,7 @@ public final class ResourceValidator {
             }
 
             if (defaultSection.isConfigurationSection(key)) {
-                ConfigurationSection defaultSubSection = defaultSection.getConfigurationSection(key);
+                final ConfigurationSection defaultSubSection = defaultSection.getConfigurationSection(key);
                 ConfigurationSection targetSubSection = targetSection.getConfigurationSection(key);
 
                 if (targetSubSection == null) {

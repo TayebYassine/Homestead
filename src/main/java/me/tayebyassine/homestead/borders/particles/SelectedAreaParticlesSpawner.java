@@ -57,7 +57,7 @@ public final class SelectedAreaParticlesSpawner {
         this.secondBlock = secondBlock;
 
         if (Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled()) {
-            SelectedAreaParticlesSpawner existing = ACTIVE_SPAWNERS.get(player.getUniqueId());
+            final SelectedAreaParticlesSpawner existing = ACTIVE_SPAWNERS.get(player.getUniqueId());
 
             if (existing != null) {
                 existing.firstBlock = firstBlock;
@@ -76,7 +76,7 @@ public final class SelectedAreaParticlesSpawner {
      */
     public static void cancelTask(Player player) {
         if (player == null) return;
-        SelectedAreaParticlesSpawner spawner = ACTIVE_SPAWNERS.remove(player.getUniqueId());
+        final SelectedAreaParticlesSpawner spawner = ACTIVE_SPAWNERS.remove(player.getUniqueId());
         if (spawner != null && spawner.task != null) {
             spawner.task.cancel();
         }
@@ -110,7 +110,7 @@ public final class SelectedAreaParticlesSpawner {
      * @param secondBlock Second corner block.
      */
     public static void updateSelection(Player player, SeBlock firstBlock, SeBlock secondBlock) {
-        SelectedAreaParticlesSpawner spawner = getSpawner(player);
+        final SelectedAreaParticlesSpawner spawner = getSpawner(player);
         if (spawner != null) {
             spawner.firstBlock = firstBlock;
             spawner.secondBlock = secondBlock;
@@ -121,20 +121,20 @@ public final class SelectedAreaParticlesSpawner {
      * Spawns dust particles along all twelve edges of the selected cuboid.
      */
     public void spawnParticles() {
-        SeBlock fb = this.firstBlock;
-        SeBlock sb = this.secondBlock;
+        final SeBlock fb = this.firstBlock;
+        final SeBlock sb = this.secondBlock;
 
         if (fb == null || sb == null) return;
         if (!fb.getWorld().equals(sb.getWorld())) return;
 
-        int minX = Math.min(fb.getX(), sb.getX());
-        int minY = Math.min(fb.getY(), sb.getY());
-        int minZ = Math.min(fb.getZ(), sb.getZ());
-        int maxX = Math.max(fb.getX(), sb.getX());
-        int maxY = Math.max(fb.getY(), sb.getY());
-        int maxZ = Math.max(fb.getZ(), sb.getZ());
+        final int minX = Math.min(fb.getX(), sb.getX());
+        final int minY = Math.min(fb.getY(), sb.getY());
+        final int minZ = Math.min(fb.getZ(), sb.getZ());
+        final int maxX = Math.max(fb.getX(), sb.getX());
+        final int maxY = Math.max(fb.getY(), sb.getY());
+        final int maxZ = Math.max(fb.getZ(), sb.getZ());
 
-        DustOptions dustOptions = new DustOptions(
+        final DustOptions dustOptions = new DustOptions(
                 Resources.<LandsFile>get(ResourceType.Lands).getDustColor(LandsFile.DustColorType.SUBSET_AREA),
                 Resources.<LandsFile>get(ResourceType.Lands).getDustSize()
         );
@@ -173,7 +173,7 @@ public final class SelectedAreaParticlesSpawner {
      * @param dustOptions Dust particle options.
      */
     private void spawnDustParticle(int x, int y, int z, DustOptions dustOptions) {
-        Location location = new Location(player.getWorld(), x + 0.5, y + 0.5, z + 0.5);
+        final Location location = new Location(player.getWorld(), x + 0.5, y + 0.5, z + 0.5);
         player.spawnParticle(Particle.DUST, location, 1, dustOptions);
     }
 
@@ -181,10 +181,10 @@ public final class SelectedAreaParticlesSpawner {
      * Starts the repeating particle task with auto-timeout.
      */
     private void startRepeatingEffect() {
-        Homestead instance = Homestead.getInstance();
+        final Homestead instance = Homestead.getInstance();
 
         if (Homestead.isFolia()) {
-            var foliaTask = player.getScheduler().runAtFixedRate(
+            final var foliaTask = player.getScheduler().runAtFixedRate(
                     instance,
                     t -> spawnParticles(),
                     () -> cancelTask(player),

@@ -64,7 +64,7 @@ public final class BrigadierSubCommandBuilder {
      * Appends a nested literal to this node.
      */
     public BrigadierSubCommandBuilder literalSub(String name) {
-        BrigadierSubCommandBuilder nested = new BrigadierSubCommandBuilder(parent, name);
+        final BrigadierSubCommandBuilder nested = new BrigadierSubCommandBuilder(parent, name);
         nested.parentSub = this;
         nestedSubs.add(nested);
         return nested;
@@ -96,8 +96,8 @@ public final class BrigadierSubCommandBuilder {
         RequiredArgumentBuilder<Object, ?> current = null;
 
         for (int i = arguments.size() - 1; i >= 0; i--) {
-            ArgumentNode arg = arguments.get(i);
-            RequiredArgumentBuilder<Object, ?> argBuilder =
+            final ArgumentNode arg = arguments.get(i);
+            final RequiredArgumentBuilder<Object, ?> argBuilder =
                     RequiredArgumentBuilder.argument(arg.name, arg.type);
 
             if (current == null && !nestedSubs.isEmpty()) {

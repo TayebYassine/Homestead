@@ -19,15 +19,15 @@ public final class StringSimilarity {
             return new ArrayList<>(list);
         }
 
-        List<StringScore> scoredStrings = new ArrayList<>();
+        final List<StringScore> scoredStrings = new ArrayList<>();
         for (String str : list) {
-            double score = similarity(str, comparison);
+            final double score = similarity(str, comparison);
             scoredStrings.add(new StringScore(str, score));
         }
 
         scoredStrings.sort((o1, o2) -> Double.compare(o2.score, o1.score));
 
-        List<String> result = new ArrayList<>();
+        final List<String> result = new ArrayList<>();
         for (int i = 0; i < Math.min(3, scoredStrings.size()); i++) {
             result.add(scoredStrings.get(i).string());
         }
@@ -41,14 +41,14 @@ public final class StringSimilarity {
             return 0;
         }
 
-        String longer = s1.length() > s2.length() ? s1 : s2;
-        String shorter = s1.length() > s2.length() ? s2 : s1;
+        final String longer = s1.length() > s2.length() ? s1 : s2;
+        final String shorter = s1.length() > s2.length() ? s2 : s1;
 
         if (longer.isEmpty()) {
             return 1.0;
         }
 
-        double distance = levenshteinDistance(longer, shorter);
+        final double distance = levenshteinDistance(longer, shorter);
         return 1.0 - (distance / longer.length());
     }
 
@@ -57,7 +57,7 @@ public final class StringSimilarity {
         s1 = s1.toLowerCase();
         s2 = s2.toLowerCase();
 
-        int[] costs = new int[s2.length() + 1];
+        final int[] costs = new int[s2.length() + 1];
         for (int i = 0; i <= s1.length(); i++) {
             int lastValue = i;
             for (int j = 0; j <= s2.length(); j++) {

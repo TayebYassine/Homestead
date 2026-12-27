@@ -49,10 +49,10 @@ public final class DynmapAPI extends AbstractMapIntegration {
     public void addChunkMarker(Land land, Chunk chunk) {
         if (markerSet == null || land.getOwner() == null) return;
 
-        String markerId = buildMarkerId(chunk);
+        final String markerId = buildMarkerId(chunk);
         if (markerSet.findAreaMarker(markerId) != null) return;
 
-        AreaMarker areaMarker = markerSet.createAreaMarker(
+        final AreaMarker areaMarker = markerSet.createAreaMarker(
                 markerId,
                 land.getName(),
                 false,
@@ -64,8 +64,8 @@ public final class DynmapAPI extends AbstractMapIntegration {
 
         if (areaMarker == null) return;
 
-        boolean isOperator = PlayerPermissions.isOperator(land.getOwner());
-        int chunkColor = resolveChunkColor(land, isOperator);
+        final boolean isOperator = PlayerPermissions.isOperator(land.getOwner());
+        final int chunkColor = resolveChunkColor(land, isOperator);
 
         areaMarker.setLineStyle(1, (double) getTransparencyFill() / 100, chunkColor);
         areaMarker.setFillStyle((double) getTransparencyOutline() / 100, chunkColor);

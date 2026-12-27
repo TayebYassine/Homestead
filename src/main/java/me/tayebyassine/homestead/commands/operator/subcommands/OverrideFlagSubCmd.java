@@ -59,36 +59,36 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
             return;
         }
 
-        String targetName = args[1];
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
+        final String targetName = args[1];
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(targetName);
 
         if (target == null) {
             Messages.send(sender, "commands.op_overrideflag.1");
             return;
         }
 
-        long flag = parsePlayerFlag(sender, args[2]);
+        final long flag = parsePlayerFlag(sender, args[2]);
         if (flag == -1) {
             return;
         }
 
-        String stateInput = args.length > 3 ? args[3] : null;
+        final String stateInput = args.length > 3 ? args[3] : null;
 
         for (Land land : LandManager.getAll()) {
-            Member member = MemberManager.getMemberOfLand(land, target);
+            final Member member = MemberManager.getMemberOfLand(land, target);
 
             if (member == null) {
                 continue;
             }
 
-            Group group = member.getGroup();
+            final Group group = member.getGroup();
 
             if (group == null) {
                 continue;
             }
 
-            long flags = group.getPlayerFlags();
-            boolean targetState = resolveTargetState(FlagCalculator.isFlagSet(flags, flag), stateInput);
+            final long flags = group.getPlayerFlags();
+            final boolean targetState = resolveTargetState(FlagCalculator.isFlagSet(flags, flag), stateInput);
 
             group.setPlayerFlags(targetState
                     ? FlagCalculator.addFlag(flags, flag)
@@ -108,16 +108,16 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
             return;
         }
 
-        long flag = parsePlayerFlag(sender, args[1]);
+        final long flag = parsePlayerFlag(sender, args[1]);
         if (flag == -1) {
             return;
         }
 
-        String stateInput = args.length > 2 ? args[2] : null;
+        final String stateInput = args.length > 2 ? args[2] : null;
 
         for (Land land : LandManager.getAll()) {
-            long flags = land.getPlayerFlags();
-            boolean targetState = resolveTargetState(FlagCalculator.isFlagSet(flags, flag), stateInput);
+            final long flags = land.getPlayerFlags();
+            final boolean targetState = resolveTargetState(FlagCalculator.isFlagSet(flags, flag), stateInput);
 
             land.setPlayerFlags(targetState
                     ? FlagCalculator.addFlag(flags, flag)
@@ -137,19 +137,19 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
             return;
         }
 
-        String flagInput = args[1];
+        final String flagInput = args[1];
 
         if (!WorldFlag.getFlags().contains(flagInput)) {
             Messages.send(sender, "commands.op_overrideflag.2");
             return;
         }
 
-        long flag = WorldFlag.parse(flagInput);
-        String stateInput = args.length > 2 ? args[2] : null;
+        final long flag = WorldFlag.parse(flagInput);
+        final String stateInput = args.length > 2 ? args[2] : null;
 
         for (Land land : LandManager.getAll()) {
-            long flags = land.getWorldFlags();
-            boolean targetState = resolveTargetState(FlagCalculator.isFlagSet(flags, flag), stateInput);
+            final long flags = land.getWorldFlags();
+            final boolean targetState = resolveTargetState(FlagCalculator.isFlagSet(flags, flag), stateInput);
 
             land.setWorldFlags(targetState
                     ? FlagCalculator.addFlag(flags, flag)
@@ -187,8 +187,8 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
-        List<String> suggestions = new ArrayList<>();
+        final Player player = asPlayer(sender);
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(List.of("member", "global", "world"));
@@ -214,11 +214,11 @@ public final class OverrideFlagSubCmd extends SubCommandBuilder {
 
     /* Returns all member names. */
     private List<String> getAllMemberNames() {
-        List<String> names = new ArrayList<>();
+        final List<String> names = new ArrayList<>();
 
         for (Land land : LandManager.getAll()) {
             for (Member member : MemberManager.getMembersOfLand(land)) {
-                OfflinePlayer bukkitMember = member.getPlayer();
+                final OfflinePlayer bukkitMember = member.getPlayer();
                 if (bukkitMember != null) {
                     names.add(bukkitMember.getName());
                 }

@@ -39,7 +39,7 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -54,12 +54,12 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             if (Resources.<LandsFile>get(ResourceType.Lands).isWelcomeSignEnabled()) {
@@ -87,25 +87,25 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String playerName = args[0];
+        final String playerName = args[0];
 
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(playerName);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(playerName);
 
         if (target == null) {
             Messages.send(player, "commands.visit.0", playerName);
             return true;
         }
 
-        String indexInput = args.length >= 2 ? args[1] : "0";
+        final String indexInput = args.length >= 2 ? args[1] : "0";
 
         if (!NumberUtility.isValidInteger(indexInput)) {
             Messages.send(player, "commands.visit.1");
             return true;
         }
 
-        int index = Integer.parseInt(indexInput);
+        final int index = Integer.parseInt(indexInput);
 
-        List<Land> filteredLands = LandManager.getLandsOwnedByPlayer(target).stream()
+        final List<Land> filteredLands = LandManager.getLandsOwnedByPlayer(target).stream()
                 .filter(land -> land.getWelcomeSign() != null)
                 .toList();
 
@@ -119,7 +119,7 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        SeLocation sign = filteredLands.get(index).getWelcomeSign();
+        final SeLocation sign = filteredLands.get(index).getWelcomeSign();
 
         if (sign == null) {
             return true;
@@ -137,9 +137,9 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String landName = args[0];
+        final String landName = args[0];
 
-        Land land = LandManager.findLand(landName);
+        final Land land = LandManager.findLand(landName);
 
         if (land == null) {
             Messages.send(player, "commands.visit.5", landName);
@@ -164,7 +164,3 @@ public final class VisitLandSubCmd extends SubCommandBuilder {
         return true;
     }
 }
-
-
-
-

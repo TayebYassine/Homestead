@@ -21,7 +21,7 @@ public class LegacyVaultProvider implements EconomyProvider, PermissionsProvider
 
     /* Sets up the economy provider. */
     public boolean setupEconomy() {
-        RegisteredServiceProvider<Economy> rsp = this.plugin.getServer().getServicesManager()
+        final RegisteredServiceProvider<Economy> rsp = this.plugin.getServer().getServicesManager()
                 .getRegistration(Economy.class);
 
         if (rsp == null) {
@@ -35,7 +35,7 @@ public class LegacyVaultProvider implements EconomyProvider, PermissionsProvider
 
     /* Sets up the permissions provider. */
     public boolean setupPermissions() {
-        RegisteredServiceProvider<Permission> rsp = this.plugin.getServer().getServicesManager()
+        final RegisteredServiceProvider<Permission> rsp = this.plugin.getServer().getServicesManager()
                 .getRegistration(Permission.class);
 
         if (rsp == null) {
@@ -77,7 +77,7 @@ public class LegacyVaultProvider implements EconomyProvider, PermissionsProvider
         if (economy == null) {
             return false;
         }
-        EconomyResponse response = economy.withdrawPlayer(player, amount);
+        final EconomyResponse response = economy.withdrawPlayer(player, amount);
         return response.transactionSuccess();
     }
 
@@ -87,7 +87,7 @@ public class LegacyVaultProvider implements EconomyProvider, PermissionsProvider
         if (economy == null) {
             return false;
         }
-        EconomyResponse response = economy.depositPlayer(player, amount);
+        final EconomyResponse response = economy.depositPlayer(player, amount);
         return response.transactionSuccess();
     }
 

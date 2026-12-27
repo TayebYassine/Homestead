@@ -211,7 +211,7 @@ public final class Database {
     public static boolean reconnect(Driver provider) throws Exception {
         LOCK.lock();
         try {
-            boolean firstImport = !imported;
+            final boolean firstImport = !imported;
 
             Homestead.DATABASE = open(provider, Homestead.DATABASE);
 
@@ -227,7 +227,7 @@ public final class Database {
      * @return {@code false} if another thread is still busy with the database; it is left alone then.
      */
     public static boolean shutdown() {
-        long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(shutdownWaitMillis);
+        final long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(shutdownWaitMillis);
         boolean free = false;
 
         // Under the lock, so that a reconnect in progress cannot replace the connection afterwards.
@@ -272,7 +272,7 @@ public final class Database {
 
     /* Stores the last time. */
     private static boolean storeLastTime(long end) {
-        long until = Math.min(end, System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(shutdownRetryMillis));
+        final long until = Math.min(end, System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(shutdownRetryMillis));
 
         while (true) {
             try {
@@ -289,7 +289,7 @@ public final class Database {
             try {
                 Thread.sleep(Math.min(1000L, shutdownRetryMillis / 4));
 
-                Driver provider = Homestead.DATABASE.provider;
+                final Driver provider = Homestead.DATABASE.provider;
                 Homestead.DATABASE = open(() -> new Database(provider), Homestead.DATABASE);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -307,15 +307,15 @@ public final class Database {
      */
     private static void storeInNewFile(Database refusing) {
         try {
-            File folder = Homestead.getInstance().getDataFolder();
-            String name = "unsaved-" + DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").format(LocalDateTime.now());
+            final File folder = Homestead.getInstance().getDataFolder();
+            final String name = "unsaved-" + DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").format(LocalDateTime.now());
             File file = new File(folder, name + ".db");
             for (int i = 2; !file.createNewFile(); i++) {
                 file = new File(folder, name + "-" + i + ".db");
             }
 
-            Database database = new Database(Driver.SQLITE, "jdbc:sqlite:" + file.getAbsolutePath(), null, null, "");
-            int refused;
+            final Database database = new Database(Driver.SQLITE, "jdbc:sqlite:" + file.getAbsolutePath(), null, null, "");
+            final int refused;
             try {
                 // Without the lock, it may be the one that is missing.
                 refused = database.store();
@@ -345,7 +345,7 @@ public final class Database {
                     + " move this file to another folder and start the server.";
         }
 
-        File used = new File(jdbcUrl.substring("jdbc:sqlite:".length())).getAbsoluteFile();
+        final File used = new File(jdbcUrl.substring("jdbc:sqlite:".length())).getAbsoluteFile();
 
         if (used.equals(file.getAbsoluteFile())) {
             return "The plugin uses this file now. If it was set only to put the data back: run 'hsadmin export' with the name of the other provider"
@@ -363,19 +363,19 @@ public final class Database {
      * nothing is changed.
      */
     public static void lookForUnsavedFiles() {
-        File[] files = Homestead.getInstance().getDataFolder()
+        final File[] files = Homestead.getInstance().getDataFolder()
                 .listFiles((folder, name) -> name.startsWith("unsaved-") && name.endsWith(".db"));
 
         if (files == null) {
             return;
         }
 
-        boolean found = files.length > 0;
+        final boolean found = files.length > 0;
 
         if (found && !unsavedFiles) {
-            Driver provider = Homestead.DATABASE != null ? Homestead.DATABASE.provider
+            final Driver provider = Homestead.DATABASE != null ? Homestead.DATABASE.provider
                     : Driver.parse(Resources.<ConfigFile>get(ResourceType.Config).getDatabaseProvider());
-            File newest = Arrays.stream(files).max(Comparator.comparingLong(File::lastModified).thenComparing(File::getName)).orElseThrow();
+            final File newest = Arrays.stream(files).max(Comparator.comparingLong(File::lastModified).thenComparing(File::getName)).orElseThrow();
 
             Logger.error("============================================================");
             Logger.error("A STOP COULD NOT STORE THE LAND DATA");
@@ -403,7 +403,7 @@ public final class Database {
     static Database open(Callable<Database> opener, Database previous) throws Exception {
         LOCK.lock();
         try {
-            Database database = opener.call();
+            final Database database = opener.call();
 
             if (imported) {
                 if (previous != null) {
@@ -522,7 +522,7 @@ public final class Database {
 
     /* Resolves the jdbc URL. */
     private static String resolveJdbcUrl(Driver provider) {
-        ConfigFile config = Resources.get(ResourceType.Config);
+        final ConfigFile config = Resources.get(ResourceType.Config);
 
         return withTimeouts(provider, switch (provider) {
             case POSTGRESQL -> "jdbc:postgresql://" + config.getString("database.postgresql.host")
@@ -554,14 +554,14 @@ public final class Database {
             return url;
         }
 
-        int unit = provider == Driver.POSTGRESQL ? 1 : 1000;
-        Map<String, Integer> seconds = new LinkedHashMap<>();
+        final int unit = provider == Driver.POSTGRESQL ? 1 : 1000;
+        final Map<String, Integer> seconds = new LinkedHashMap<>();
         seconds.put("connectTimeout", 10);
         seconds.put("socketTimeout", 60);
 
         for (Map.Entry<String, Integer> each : seconds.entrySet()) {
             if (!url.toLowerCase(Locale.ROOT).matches(".*[?&]" + each.getKey().toLowerCase(Locale.ROOT) + "=.*")) {
-                String separator = !url.contains("?") ? "?" : url.endsWith("?") || url.endsWith("&") ? "" : "&";
+                final String separator = !url.contains("?") ? "?" : url.endsWith("?") || url.endsWith("&") ? "" : "&";
                 url += separator + each.getKey() + "=" + each.getValue() * unit;
             }
         }
@@ -571,7 +571,7 @@ public final class Database {
 
     /* Resolves the username. */
     private static String resolveUsername(Driver provider) {
-        ConfigFile config = Resources.get(ResourceType.Config);
+        final ConfigFile config = Resources.get(ResourceType.Config);
 
         return switch (provider) {
             case POSTGRESQL -> config.getString("database.postgresql.username");
@@ -583,7 +583,7 @@ public final class Database {
 
     /* Resolves the password. */
     private static String resolvePassword(Driver provider) {
-        ConfigFile config = Resources.get(ResourceType.Config);
+        final ConfigFile config = Resources.get(ResourceType.Config);
 
         return switch (provider) {
             case POSTGRESQL -> config.getString("database.postgresql.password");
@@ -595,7 +595,7 @@ public final class Database {
 
     /* Resolves the table prefix. */
     private static String resolveTablePrefix(Driver provider) {
-        ConfigFile config = Resources.get(ResourceType.Config);
+        final ConfigFile config = Resources.get(ResourceType.Config);
 
         return switch (provider) {
             case POSTGRESQL -> config.getString("database.postgresql.table_prefix");
@@ -656,8 +656,8 @@ public final class Database {
             return null;
         }
 
-        SeRent rent = SeRent.deserialize(value);
-        String parsed = rent.serialize();
+        final SeRent rent = SeRent.deserialize(value);
+        final String parsed = rent.serialize();
 
         if (!parsed.equals(value)) {
             unresolved.put(id, new UnresolvedRent(value, parsed));
@@ -673,8 +673,8 @@ public final class Database {
      * @param unresolved Map of stored rents that could not be read.
      */
     private static String serializeRent(SeRent rent, long id, Map<Long, UnresolvedRent> unresolved) {
-        String text = rent.serialize();
-        UnresolvedRent stored = unresolved.get(id);
+        final String text = rent.serialize();
+        final UnresolvedRent stored = unresolved.get(id);
 
         if (stored == null) {
             return text;
@@ -702,7 +702,7 @@ public final class Database {
     private static <T> long fingerprint(Dao<T, Long> dao, T entity, List<Long> landIds) throws SQLException {
         long hash = 0xcbf29ce484222325L;
         for (FieldType field : dao.getTableInfo().getFieldTypes()) {
-            Object value = field.extractRawJavaFieldValue(entity);
+            final Object value = field.extractRawJavaFieldValue(entity);
             hash = fingerprint(hash, value == null ? null : value.toString());
         }
         for (long landId : new TreeSet<>(landIds)) {
@@ -713,7 +713,7 @@ public final class Database {
 
     /* Returns a short value derived from the data. */
     private static long fingerprint(long hash, String text) {
-        int length = text == null ? -1 : text.length();
+        final int length = text == null ? -1 : text.length();
         for (int i = 0; i < length; i++) {
             hash = (hash ^ text.charAt(i)) * 0x100000001b3L;
         }
@@ -729,11 +729,11 @@ public final class Database {
                 throw new SQLException("SQLite JDBC driver not found", e);
             }
 
-            SQLiteConfig sqliteConfig = new SQLiteConfig();
+            final SQLiteConfig sqliteConfig = new SQLiteConfig();
             sqliteConfig.setJournalMode(SQLiteConfig.JournalMode.WAL);
             sqliteConfig.setBusyTimeout(30000);
 
-            SQLiteDataSource dataSource = new SQLiteDataSource(sqliteConfig);
+            final SQLiteDataSource dataSource = new SQLiteDataSource(sqliteConfig);
             dataSource.setUrl(jdbcUrl);
 
             return new DataSourceConnectionSource(dataSource, databaseType());
@@ -763,14 +763,14 @@ public final class Database {
 
     /* Builds the table config for an entity class. */
     private <T> DatabaseTableConfig<T> tableConfig(Class<T> entityClass, String baseName) throws SQLException {
-        DatabaseTableConfig<T> config = DatabaseTableConfig.fromClass(databaseType(), entityClass);
+        final DatabaseTableConfig<T> config = DatabaseTableConfig.fromClass(databaseType(), entityClass);
         config.setTableName(tablePrefix + baseName);
         return config;
     }
 
     /* Quotes a table or column name. */
     private String quote(String name) {
-        StringBuilder sb = new StringBuilder();
+        final StringBuilder sb = new StringBuilder();
         databaseType().appendEscapedEntityName(sb, name);
         return sb.toString();
     }
@@ -791,7 +791,7 @@ public final class Database {
         TableUtils.createTableIfNotExists(connectionSource, mailsTableConfig);
         TableUtils.createTableIfNotExists(connectionSource, areaTableConfig);
 
-        String warLands = tablePrefix + "war_lands";
+        final String warLands = tablePrefix + "war_lands";
         try (Connection raw = rawConnection();
              Statement stmt = raw.createStatement()) {
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS " + quote(warLands)
@@ -805,8 +805,8 @@ public final class Database {
 
     /* Adds missing war columns to older tables. */
     private void migrateWarTable() throws SQLException {
-        String warsTable = tablePrefix + "wars";
-        Set<String> existingColumns = new HashSet<>();
+        final String warsTable = tablePrefix + "wars";
+        final Set<String> existingColumns = new HashSet<>();
         try (Connection raw = rawConnection();
              ResultSet rs = raw.getMetaData().getColumns(null, null, warsTable, null)) {
             while (rs.next()) {
@@ -868,23 +868,23 @@ public final class Database {
             storedRows.clear();
 
             try {
-                List<Land> lands = importLands();
-                Set<Long> landIds = new HashSet<>();
+                final List<Land> lands = importLands();
+                final Set<Long> landIds = new HashSet<>();
                 for (Land land : lands) {
                     landIds.add(land.getUniqueId());
                 }
-                List<Member> members = importMembers();
-                List<Chunk> chunks = importChunks(landIds);
-                List<AuditLog> logs = importAuditLogs();
-                List<Invite> invites = importInvites();
-                List<Ban> bans = importBans();
-                List<Rate> rates = importRates();
-                List<SubsetArea> subsetAreas = importSubsetAreas();
-                List<War> wars = importWars();
-                List<Level> levels = importLevels();
-                List<Group> groups = importGroups();
-                List<Mail> mails = importMails();
-                List<Area> areas = importAreas(landIds);
+                final List<Member> members = importMembers();
+                final List<Chunk> chunks = importChunks(landIds);
+                final List<AuditLog> logs = importAuditLogs();
+                final List<Invite> invites = importInvites();
+                final List<Ban> bans = importBans();
+                final List<Rate> rates = importRates();
+                final List<SubsetArea> subsetAreas = importSubsetAreas();
+                final List<War> wars = importWars();
+                final List<Level> levels = importLevels();
+                final List<Group> groups = importGroups();
+                final List<Mail> mails = importMails();
+                final List<Area> areas = importAreas(landIds);
 
                 Homestead.MEMBER_CACHE.putAll(members);
                 Homestead.LAND_CACHE.putAll(lands);
@@ -954,13 +954,13 @@ public final class Database {
 
         // All the snapshots are taken before the first row is written, so that no row is
         // changed between two tables while the database is slow.
-        List<War> warList = Homestead.WAR_CACHE.getAll();
-        Map<Long, List<Long>> warLands = new HashMap<>();
+        final List<War> warList = Homestead.WAR_CACHE.getAll();
+        final Map<Long, List<Long>> warLands = new HashMap<>();
         for (War war : warList) {
             warLands.put(war.getUniqueId(), List.copyOf(new LinkedHashSet<>(war.getLandIds())));
         }
 
-        List<Rows<?>> tables = List.of(
+        final List<Rows<?>> tables = List.of(
                 landRows(Homestead.LAND_CACHE.getAll()),
                 memberRows(Homestead.MEMBER_CACHE.getAll()),
                 chunkRows(Homestead.CHUNK_CACHE.getAll()),
@@ -975,7 +975,7 @@ public final class Database {
                 mailsRows(Homestead.MAILS_CACHE.getAll()),
                 areaRows(Homestead.AREA_CACHE.getAll()));
 
-        Map<String, Map<Long, SQLException>> refusedRows = new HashMap<>();
+        final Map<String, Map<Long, SQLException>> refusedRows = new HashMap<>();
 
         try {
             try {
@@ -992,8 +992,8 @@ public final class Database {
         }
 
         for (Rows<?> rows : tables) {
-            Set<Long> refused = refusedRows.getOrDefault(rows.dao.getTableName(), Map.of()).keySet();
-            Set<Long> known = new HashSet<>(rows.entities.keySet());
+            final Set<Long> refused = refusedRows.getOrDefault(rows.dao.getTableName(), Map.of()).keySet();
+            final Set<Long> known = new HashSet<>(rows.entities.keySet());
             known.addAll(refused);
             rows.fingerprints.keySet().removeAll(refused);
             knownIds.put(rows.dao.getTableName(), known);
@@ -1017,7 +1017,7 @@ public final class Database {
     public int replaceContents() throws Exception {
         LOCK.lock();
         try {
-            List<Dao<?, Long>> daos = new ArrayList<>(List.of(landDao, memberDao, auditLogDao, inviteDao,
+            final List<Dao<?, Long>> daos = new ArrayList<>(List.of(landDao, memberDao, auditLogDao, inviteDao,
                     banDao, rateDao, subsetAreaDao, warDao, levelDao, groupDao, mailsDao));
             // Rows of the other claim type are left alone.
             daos.add(Homestead.CLAIM_TYPE == LandType.AREA ? areaDao : chunkDao);
@@ -1035,10 +1035,10 @@ public final class Database {
 
     /* Returns the IDs of the stored lands of the active claim type. */
     private Set<Long> storedLandIds() throws SQLException {
-        Set<Long> ids = new HashSet<>();
+        final Set<Long> ids = new HashSet<>();
         // A land of an unknown type counts as a chunk land.
-        String condition = Homestead.CLAIM_TYPE == LandType.AREA ? "=" : "<>";
-        int other = Homestead.CLAIM_TYPE == LandType.AREA ? LandType.CHUNK.getValue() : LandType.AREA.getValue();
+        final String condition = Homestead.CLAIM_TYPE == LandType.AREA ? "=" : "<>";
+        final int other = Homestead.CLAIM_TYPE == LandType.AREA ? LandType.CHUNK.getValue() : LandType.AREA.getValue();
         try (Connection raw = rawConnection();
              PreparedStatement stmt = raw.prepareStatement("SELECT " + quote("id") + " FROM " + quote(tablePrefix + "lands")
                      + " WHERE " + quote("type") + condition + "?")) {
@@ -1054,7 +1054,7 @@ public final class Database {
 
     /* Returns the IDs stored in a table column. */
     private Set<Long> storedIds(String table, String column) throws SQLException {
-        Set<Long> ids = new HashSet<>();
+        final Set<Long> ids = new HashSet<>();
         try (Connection raw = rawConnection();
              Statement stmt = raw.createStatement();
              ResultSet rs = stmt.executeQuery("SELECT " + quote(column) + " FROM " + quote(table))) {
@@ -1086,13 +1086,13 @@ public final class Database {
             return -1L;
         }
 
-        String warLands = tablePrefix + "war_lands";
-        long start = System.currentTimeMillis();
+        final String warLands = tablePrefix + "war_lands";
+        final long start = System.currentTimeMillis();
         try (Connection raw = rawConnection();
              Statement stmt = raw.createStatement()) {
             for (String table : TABLES) {
-                String name = table.equals("war_lands") ? warLands : tablePrefix + table;
-                ResultSet rs = stmt.executeQuery("SELECT 1 FROM " + quote(name) + " LIMIT 1");
+                final String name = table.equals("war_lands") ? warLands : tablePrefix + table;
+                final ResultSet rs = stmt.executeQuery("SELECT 1 FROM " + quote(name) + " LIMIT 1");
                 rs.close();
             }
             return System.currentTimeMillis() - start;
@@ -1103,7 +1103,7 @@ public final class Database {
 
     /* Imports all rows from a table. */
     private <T> List<T> importAll(Dao<T, Long> dao) throws SQLException {
-        List<T> entities = dao.queryForAll();
+        final List<T> entities = dao.queryForAll();
         for (T entity : entities) {
             stored(dao, entity, List.of());
         }
@@ -1118,7 +1118,7 @@ public final class Database {
 
     /* Checks whether it is stored. */
     private boolean isStored(Rows<?> rows, long id) {
-        Long fingerprint = storedRows.getOrDefault(rows.dao.getTableName(), Map.of()).get(id);
+        final Long fingerprint = storedRows.getOrDefault(rows.dao.getTableName(), Map.of()).get(id);
         return fingerprint != null && fingerprint.equals(rows.fingerprints.get(id));
     }
 
@@ -1145,16 +1145,16 @@ public final class Database {
 
     /* Exports all tables. */
     private <T> void exportAll(Rows<T> rows, Map<String, Map<Long, SQLException>> refusedRows) throws SQLException {
-        Dao<T, Long> dao = rows.dao;
-        String table = dao.getTableName();
+        final Dao<T, Long> dao = rows.dao;
+        final String table = dao.getTableName();
 
         // Known before they are written, so that a failed export can still be cleaned up later.
         knownIds.computeIfAbsent(table, key -> new HashSet<>()).addAll(rows.entities.keySet());
 
         // The connection of the transaction that is running.
-        DatabaseConnection connection = connectionSource.getReadWriteConnection(table);
+        final DatabaseConnection connection = connectionSource.getReadWriteConnection(table);
         try {
-            Map<Long, SQLException> refused = new HashMap<>();
+            final Map<Long, SQLException> refused = new HashMap<>();
             SQLException error = null;
             int written = 0;
 
@@ -1163,7 +1163,7 @@ public final class Database {
                     continue;
                 }
 
-                SQLException failure = attempt(connection, refusedRows != null, () -> {
+                final SQLException failure = attempt(connection, refusedRows != null, () -> {
                     write(dao, row.getKey(), row.getValue());
                     writeLandsOfWar(connection, row.getKey(), rows.landIds.get(row.getKey()));
                 });
@@ -1175,13 +1175,13 @@ public final class Database {
                 }
             }
 
-            List<Long> removedIds = new ArrayList<>(removedIds(dao, rows.entities.keySet()));
+            final List<Long> removedIds = new ArrayList<>(removedIds(dao, rows.entities.keySet()));
             // In parts, the databases limit the number of identifiers in one statement.
-            int size = refusedRows == null ? 500 : 1;
+            final int size = refusedRows == null ? 500 : 1;
             for (int i = 0; i < removedIds.size(); i += size) {
-                List<Long> ids = removedIds.subList(i, Math.min(i + size, removedIds.size()));
+                final List<Long> ids = removedIds.subList(i, Math.min(i + size, removedIds.size()));
 
-                SQLException failure = attempt(connection, refusedRows != null, () -> {
+                final SQLException failure = attempt(connection, refusedRows != null, () -> {
                     if (dao == warDao) {
                         for (long id : ids) {
                             writeLandsOfWar(connection, id, List.of());
@@ -1222,7 +1222,7 @@ public final class Database {
             return null;
         }
 
-        Savepoint before = connection.setSavePoint("row");
+        final Savepoint before = connection.setSavePoint("row");
         try {
             step.run();
         } catch (SQLException e) {
@@ -1251,7 +1251,7 @@ public final class Database {
      * @throws SQLException If the operation fails.
      */
     private <T> boolean canWrite(Dao<T, Long> dao, DatabaseConnection connection) throws SQLException {
-        T entity = dao.createObjectInstance();
+        final T entity = dao.createObjectInstance();
         for (FieldType field : dao.getTableInfo().getFieldTypes()) {
             if (field.isId()) {
                 field.assignField(connectionSource, entity, Long.MIN_VALUE, false, null);
@@ -1260,7 +1260,7 @@ public final class Database {
             }
         }
 
-        Savepoint before = connection.setSavePoint("probe");
+        final Savepoint before = connection.setSavePoint("probe");
         try {
             dao.create(entity);
             return true;
@@ -1273,9 +1273,9 @@ public final class Database {
 
     /* Logs the rows that the database refused. */
     private void logRefusedRows(Map<String, Map<Long, SQLException>> refusedRows) {
-        Set<String> names = new HashSet<>();
+        final Set<String> names = new HashSet<>();
         refusedRows.forEach((table, rows) -> rows.forEach((id, error) -> {
-            String name = table + " " + id;
+            final String name = table + " " + id;
             names.add(name);
 
             if (REFUSED_ROWS.add(name)) {
@@ -1293,16 +1293,16 @@ public final class Database {
 
     /* Returns the known IDs that are no longer cached. */
     private Set<Long> removedIds(Dao<?, Long> dao, Set<Long> cacheIds) {
-        Set<Long> removedIds = new HashSet<>(knownIds.getOrDefault(dao.getTableName(), Set.of()));
+        final Set<Long> removedIds = new HashSet<>(knownIds.getOrDefault(dao.getTableName(), Set.of()));
         removedIds.removeAll(cacheIds);
         return removedIds;
     }
 
     // Lands
     private List<Land> importLands() throws SQLException {
-        List<Land> list = new ArrayList<>();
+        final List<Land> list = new ArrayList<>();
         for (LandEntity entity : importAll(landDao)) {
-            Land land = fromEntity(entity);
+            final Land land = fromEntity(entity);
             // Lands of the other claim type stay in the database.
             if (land.getLandType() != Homestead.CLAIM_TYPE) {
                 continue;
@@ -1314,7 +1314,7 @@ public final class Database {
 
     /* Builds the rows for lands. */
     private Rows<LandEntity> landRows(List<Land> lands) throws SQLException {
-        Rows<LandEntity> rows = new Rows<>(landDao, Map.of());
+        final Rows<LandEntity> rows = new Rows<>(landDao, Map.of());
         for (Land land : lands) {
             rows.add(land.getUniqueId(), toEntity(land));
         }
@@ -1323,7 +1323,7 @@ public final class Database {
 
     /* Converts a land to its database entity. */
     private LandEntity toEntity(Land land) {
-        LandEntity entity = new LandEntity();
+        final LandEntity entity = new LandEntity();
         entity.id = land.getUniqueId();
         entity.name = cut(land.getName(), VARCHAR_LENGTH);
         entity.type = land.getLandType().getValue();
@@ -1348,7 +1348,7 @@ public final class Database {
 
     /* Restores a land from its database entity. */
     private Land fromEntity(LandEntity entity) {
-        Land land = new Land(entity.id, entity.name, UUID.fromString(entity.ownerId), entity.createdAt,
+        final Land land = new Land(entity.id, entity.name, UUID.fromString(entity.ownerId), entity.createdAt,
                 LandType.fromValue(entity.type));
         land.setDisplayName(entity.displayName);
         land.setDescription(entity.description);
@@ -1369,13 +1369,13 @@ public final class Database {
 
     // Land members
     private List<Member> importMembers() throws SQLException {
-        List<Member> list = new ArrayList<>();
+        final List<Member> list = new ArrayList<>();
         for (MemberEntity entity : importAll(memberDao)) {
-            Member.LinkageType type =
+            final Member.LinkageType type =
                     entity.linkageType == Member.LinkageType.LAND.getValue()
                             ? Member.LinkageType.LAND
                             : Member.LinkageType.SUBSET_AREA;
-            long linkageId = type == Member.LinkageType.LAND ? entity.landId : entity.subsetAreaId;
+            final long linkageId = type == Member.LinkageType.LAND ? entity.landId : entity.subsetAreaId;
             list.add(new Member(entity.id, UUID.fromString(entity.playerId), type, linkageId,
                     entity.groupId, entity.taxesAt, entity.joinedAt));
         }
@@ -1384,9 +1384,9 @@ public final class Database {
 
     /* Builds the rows for land members. */
     private Rows<MemberEntity> memberRows(List<Member> members) throws SQLException {
-        Rows<MemberEntity> rows = new Rows<>(memberDao, Map.of());
+        final Rows<MemberEntity> rows = new Rows<>(memberDao, Map.of());
         for (Member member : members) {
-            MemberEntity entity = new MemberEntity();
+            final MemberEntity entity = new MemberEntity();
             entity.id = member.getUniqueId();
             entity.playerId = member.getPlayerId().toString();
             entity.linkageType = member.getLinkageType().getValue();
@@ -1402,7 +1402,7 @@ public final class Database {
 
     // Land chunks
     private List<Chunk> importChunks(Set<Long> landIds) throws SQLException {
-        List<Chunk> list = new ArrayList<>();
+        final List<Chunk> list = new ArrayList<>();
         if (Homestead.CLAIM_TYPE != LandType.CHUNK) {
             return list;
         }
@@ -1418,9 +1418,9 @@ public final class Database {
 
     /* Builds the rows for claimed chunks. */
     private Rows<ChunkEntity> chunkRows(List<Chunk> chunks) throws SQLException {
-        Rows<ChunkEntity> rows = new Rows<>(chunkDao, Map.of());
+        final Rows<ChunkEntity> rows = new Rows<>(chunkDao, Map.of());
         for (Chunk chunk : chunks) {
-            ChunkEntity entity = new ChunkEntity();
+            final ChunkEntity entity = new ChunkEntity();
             entity.id = chunk.getUniqueId();
             entity.landId = chunk.getLandId();
             entity.worldId = chunk.getWorldId().toString();
@@ -1435,7 +1435,7 @@ public final class Database {
 
     // Land logs
     private List<AuditLog> importAuditLogs() throws SQLException {
-        List<AuditLog> list = new ArrayList<>();
+        final List<AuditLog> list = new ArrayList<>();
         for (AuditLogEntity entity : importAll(auditLogDao)) {
             list.add(new AuditLog(entity.id, entity.landId, entity.author,
                     entity.message, entity.sentAt, entity.read));
@@ -1445,9 +1445,9 @@ public final class Database {
 
     /* Builds the rows for land logs. */
     private Rows<AuditLogEntity> auditLogRows(List<AuditLog> logs) throws SQLException {
-        Rows<AuditLogEntity> rows = new Rows<>(auditLogDao, Map.of());
+        final Rows<AuditLogEntity> rows = new Rows<>(auditLogDao, Map.of());
         for (AuditLog log : logs) {
-            AuditLogEntity entity = new AuditLogEntity();
+            final AuditLogEntity entity = new AuditLogEntity();
             entity.id = log.getUniqueId();
             entity.landId = log.getLandId();
             entity.author = cut(log.getAuthor(), VARCHAR_LENGTH);
@@ -1461,7 +1461,7 @@ public final class Database {
 
     // Land rates
     private List<Rate> importRates() throws SQLException {
-        List<Rate> list = new ArrayList<>();
+        final List<Rate> list = new ArrayList<>();
         for (RateEntity entity : importAll(rateDao)) {
             list.add(new Rate(entity.id, entity.landId, UUID.fromString(entity.playerId),
                     entity.rate, entity.ratedAt));
@@ -1471,9 +1471,9 @@ public final class Database {
 
     /* Builds the rows for land ratings. */
     private Rows<RateEntity> rateRows(List<Rate> rates) throws SQLException {
-        Rows<RateEntity> rows = new Rows<>(rateDao, Map.of());
+        final Rows<RateEntity> rows = new Rows<>(rateDao, Map.of());
         for (Rate rate : rates) {
-            RateEntity entity = new RateEntity();
+            final RateEntity entity = new RateEntity();
             entity.id = rate.getUniqueId();
             entity.landId = rate.getLandId();
             entity.playerId = rate.getPlayerId().toString();
@@ -1486,7 +1486,7 @@ public final class Database {
 
     // Land invites
     private List<Invite> importInvites() throws SQLException {
-        List<Invite> list = new ArrayList<>();
+        final List<Invite> list = new ArrayList<>();
         for (InviteEntity entity : importAll(inviteDao)) {
             list.add(new Invite(entity.id, entity.landId, UUID.fromString(entity.playerId),
                     entity.invitedAt));
@@ -1496,9 +1496,9 @@ public final class Database {
 
     /* Builds the rows for land invites. */
     private Rows<InviteEntity> inviteRows(List<Invite> invites) throws SQLException {
-        Rows<InviteEntity> rows = new Rows<>(inviteDao, Map.of());
+        final Rows<InviteEntity> rows = new Rows<>(inviteDao, Map.of());
         for (Invite invite : invites) {
-            InviteEntity entity = new InviteEntity();
+            final InviteEntity entity = new InviteEntity();
             entity.id = invite.getUniqueId();
             entity.landId = invite.getLandId();
             entity.playerId = invite.getPlayerId().toString();
@@ -1510,7 +1510,7 @@ public final class Database {
 
     // Land banned players
     private List<Ban> importBans() throws SQLException {
-        List<Ban> list = new ArrayList<>();
+        final List<Ban> list = new ArrayList<>();
         for (BanEntity entity : importAll(banDao)) {
             list.add(new Ban(entity.id, entity.landId, UUID.fromString(entity.playerId),
                     entity.reason, entity.bannedAt));
@@ -1520,9 +1520,9 @@ public final class Database {
 
     /* Builds the rows for land bans. */
     private Rows<BanEntity> banRows(List<Ban> bans) throws SQLException {
-        Rows<BanEntity> rows = new Rows<>(banDao, Map.of());
+        final Rows<BanEntity> rows = new Rows<>(banDao, Map.of());
         for (Ban ban : bans) {
-            BanEntity entity = new BanEntity();
+            final BanEntity entity = new BanEntity();
             entity.id = ban.getUniqueId();
             entity.landId = ban.getLandId();
             entity.playerId = ban.getPlayerId().toString();
@@ -1535,10 +1535,10 @@ public final class Database {
 
     // Subset-areas
     private List<SubsetArea> importSubsetAreas() throws SQLException {
-        List<SubsetArea> list = new ArrayList<>();
+        final List<SubsetArea> list = new ArrayList<>();
         for (SubsetAreaEntity entity : importAll(subsetAreaDao)) {
-            SeBlock point1 = SeBlock.deserialize(entity.point1);
-            SeBlock point2 = SeBlock.deserialize(entity.point2);
+            final SeBlock point1 = SeBlock.deserialize(entity.point1);
+            final SeBlock point2 = SeBlock.deserialize(entity.point2);
             if (point1 == null || point2 == null) {
                 continue;
             }
@@ -1551,9 +1551,9 @@ public final class Database {
 
     /* Builds the rows for subset areas. */
     private Rows<SubsetAreaEntity> subsetAreaRows(List<SubsetArea> subsetAreas) throws SQLException {
-        Rows<SubsetAreaEntity> rows = new Rows<>(subsetAreaDao, Map.of());
+        final Rows<SubsetAreaEntity> rows = new Rows<>(subsetAreaDao, Map.of());
         for (SubsetArea subsetArea : subsetAreas) {
-            SubsetAreaEntity entity = new SubsetAreaEntity();
+            final SubsetAreaEntity entity = new SubsetAreaEntity();
             entity.id = subsetArea.getUniqueId();
             entity.landId = subsetArea.getLandId();
             entity.name = cut(subsetArea.getName(), VARCHAR_LENGTH);
@@ -1570,7 +1570,7 @@ public final class Database {
 
     // Groups
     private List<Group> importGroups() throws SQLException {
-        List<Group> list = new ArrayList<>();
+        final List<Group> list = new ArrayList<>();
         for (GroupEntity entity : importAll(groupDao)) {
             list.add(new Group(entity.id, entity.landId, entity.name, entity.priority,
                     entity.playerFlags, entity.controlFlags, entity.createdAt));
@@ -1580,9 +1580,9 @@ public final class Database {
 
     /* Builds the rows for groups. */
     private Rows<GroupEntity> groupRows(List<Group> groups) throws SQLException {
-        Rows<GroupEntity> rows = new Rows<>(groupDao, Map.of());
+        final Rows<GroupEntity> rows = new Rows<>(groupDao, Map.of());
         for (Group group : groups) {
-            GroupEntity entity = new GroupEntity();
+            final GroupEntity entity = new GroupEntity();
             entity.id = group.getUniqueId();
             entity.landId = group.getLandId();
             entity.name = cut(group.getName(), VARCHAR_LENGTH);
@@ -1597,7 +1597,7 @@ public final class Database {
 
     // Mails
     private List<Mail> importMails() throws SQLException {
-        List<Mail> list = new ArrayList<>();
+        final List<Mail> list = new ArrayList<>();
         for (MailsEntity entity : importAll(mailsDao)) {
             list.add(new Mail(entity.id, entity.landId, entity.author,
                     entity.message, entity.sentAt, entity.read));
@@ -1607,9 +1607,9 @@ public final class Database {
 
     /* Builds the rows for mails. */
     private Rows<MailsEntity> mailsRows(List<Mail> mails) throws SQLException {
-        Rows<MailsEntity> rows = new Rows<>(mailsDao, Map.of());
+        final Rows<MailsEntity> rows = new Rows<>(mailsDao, Map.of());
         for (Mail mail : mails) {
-            MailsEntity entity = new MailsEntity();
+            final MailsEntity entity = new MailsEntity();
             entity.id = mail.getUniqueId();
             entity.landId = mail.getLandId();
             entity.author = cut(mail.getAuthor(), VARCHAR_LENGTH);
@@ -1623,7 +1623,7 @@ public final class Database {
 
     // Land areas
     private List<Area> importAreas(Set<Long> landIds) throws SQLException {
-        List<Area> list = new ArrayList<>();
+        final List<Area> list = new ArrayList<>();
         if (Homestead.CLAIM_TYPE != LandType.AREA) {
             return list;
         }
@@ -1639,9 +1639,9 @@ public final class Database {
 
     /* Builds the rows for land areas. */
     private Rows<AreaEntity> areaRows(List<Area> areas) throws SQLException {
-        Rows<AreaEntity> rows = new Rows<>(areaDao, Map.of());
+        final Rows<AreaEntity> rows = new Rows<>(areaDao, Map.of());
         for (Area area : areas) {
-            AreaEntity entity = new AreaEntity();
+            final AreaEntity entity = new AreaEntity();
             entity.id = area.getUniqueId();
             entity.landId = area.getLandId();
             entity.worldId = area.getWorldId().toString();
@@ -1657,7 +1657,7 @@ public final class Database {
 
     // Levels
     private List<Level> importLevels() throws SQLException {
-        List<Level> list = new ArrayList<>();
+        final List<Level> list = new ArrayList<>();
         for (LevelEntity entity : importAll(levelDao)) {
             list.add(new Level(entity.id, entity.landId, entity.level,
                     entity.experience, entity.totalExperience, entity.createdAt));
@@ -1667,9 +1667,9 @@ public final class Database {
 
     /* Builds the rows for levels. */
     private Rows<LevelEntity> levelRows(List<Level> levels) throws SQLException {
-        Rows<LevelEntity> rows = new Rows<>(levelDao, Map.of());
+        final Rows<LevelEntity> rows = new Rows<>(levelDao, Map.of());
         for (Level level : levels) {
-            LevelEntity entity = new LevelEntity();
+            final LevelEntity entity = new LevelEntity();
             entity.id = level.getUniqueId();
             entity.landId = level.getLandId();
             entity.level = level.getLevel();
@@ -1683,8 +1683,8 @@ public final class Database {
 
     // Wars
     private List<War> importWars() throws SQLException {
-        Map<Long, List<Long>> warLands = new java.util.HashMap<>();
-        String warLandsTable = tablePrefix + "war_lands";
+        final Map<Long, List<Long>> warLands = new java.util.HashMap<>();
+        final String warLandsTable = tablePrefix + "war_lands";
         try (Connection raw = rawConnection();
              Statement stmt = raw.createStatement();
              ResultSet rs = stmt.executeQuery("SELECT " + quote("warId") + ", " + quote("landId")
@@ -1695,7 +1695,7 @@ public final class Database {
             }
         }
 
-        List<War> list = new ArrayList<>();
+        final List<War> list = new ArrayList<>();
         for (WarEntity entity : warDao.queryForAll()) {
             stored(warDao, entity, warLands.getOrDefault(entity.id, List.of()));
             War.WagerType wagerType;
@@ -1716,9 +1716,9 @@ public final class Database {
 
     /* Builds the rows for wars. */
     private Rows<WarEntity> warRows(List<War> wars, Map<Long, List<Long>> warLands) throws SQLException {
-        Rows<WarEntity> rows = new Rows<>(warDao, warLands);
+        final Rows<WarEntity> rows = new Rows<>(warDao, warLands);
         for (War war : wars) {
-            WarEntity entity = new WarEntity();
+            final WarEntity entity = new WarEntity();
             entity.id = war.getUniqueId();
             entity.name = cut(war.getName(), VARCHAR_LENGTH);
             entity.displayName = cut(war.getDisplayName(), VARCHAR_LENGTH);
@@ -1741,8 +1741,8 @@ public final class Database {
             return;
         }
 
-        Connection raw = connection.getUnderlyingConnection();
-        String table = quote(tablePrefix + "war_lands");
+        final Connection raw = connection.getUnderlyingConnection();
+        final String table = quote(tablePrefix + "war_lands");
 
         try (PreparedStatement delete = raw.prepareStatement("DELETE FROM " + table + " WHERE " + quote("warId") + "=?")) {
             delete.setLong(1, warId);

@@ -36,7 +36,7 @@ public final class Resources {
     /* Returns the value. */
     @SuppressWarnings("unchecked")
     public static <T extends ResourceFile> T get(ResourceType type) {
-        ResourceFile file = REGISTRY.get(type);
+        final ResourceFile file = REGISTRY.get(type);
         if (file == null) {
             throw new IllegalStateException(
                     "Resource '" + type + "' has not been loaded yet. " +
@@ -49,7 +49,7 @@ public final class Resources {
     public static void load(Homestead plugin) throws IOException {
         Logger.info("Loading resources...");
 
-        File configFile = new File(plugin.getDataFolder(), RESOURCE_CONFIG);
+        final File configFile = new File(plugin.getDataFolder(), RESOURCE_CONFIG);
 
         if (!configFile.exists()) {
             throw new FileNotFoundException("config.yml is missing. Cannot start without it.");
@@ -59,23 +59,23 @@ public final class Resources {
 
         REGISTRY.put(ResourceType.Config, new ConfigFile(configFile));
 
-        ConfigFile config = get(ResourceType.Config);
+        final ConfigFile config = get(ResourceType.Config);
 
-        File langDir = new File(plugin.getDataFolder(), RESOURCE_LANG_DIR);
+        final File langDir = new File(plugin.getDataFolder(), RESOURCE_LANG_DIR);
         ensureDirectoryWithDefault(plugin, langDir, RESOURCE_LANGUAGE_CODES);
 
-        String langSetting = config.getLanguageSetting();
-        File langFile = resolveLocaleFile(langDir, langSetting, "en-US.yml");
+        final String langSetting = config.getLanguageSetting();
+        final File langFile = resolveLocaleFile(langDir, langSetting, "en-US.yml");
 
         validateAndFixDirectory(plugin, langDir, RESOURCE_LANGUAGE_CODES, Collections.emptySet());
 
         REGISTRY.put(ResourceType.Language, new LanguageFile(langFile));
 
-        File menusDir = new File(plugin.getDataFolder(), RESOURCE_MENUS_DIR);
+        final File menusDir = new File(plugin.getDataFolder(), RESOURCE_MENUS_DIR);
         ensureDirectoryWithDefault(plugin, menusDir, RESOURCE_LANGUAGE_CODES);
 
-        String menusSetting = config.getMenusSetting();
-        File menusFile = resolveLocaleFile(menusDir, menusSetting, "en-US.yml");
+        final String menusSetting = config.getMenusSetting();
+        final File menusFile = resolveLocaleFile(menusDir, menusSetting, "en-US.yml");
 
         validateAndFixDirectory(plugin, menusDir, RESOURCE_LANGUAGE_CODES, Collections.emptySet());
 
@@ -97,7 +97,7 @@ public final class Resources {
             ResourceFileFactory factory,
             Set<String> filteredSubtrees) throws IOException {
 
-        File file = new File(plugin.getDataFolder(), resourceName);
+        final File file = new File(plugin.getDataFolder(), resourceName);
         ensureFile(plugin, file, resourceName);
         validateAndFix(plugin, resourceName, file, filteredSubtrees);
 
@@ -106,7 +106,7 @@ public final class Resources {
 
     /* Resolves the locale file. */
     private static File resolveLocaleFile(File dir, String setting, String fallbackName) {
-        String name = setting.endsWith(".yml") ? setting : setting + ".yml";
+        final String name = setting.endsWith(".yml") ? setting : setting + ".yml";
         File file = new File(dir, name);
         if (!file.exists()) {
             Logger.warning("Locale file '" + name + "' not found, falling back to " + fallbackName);
@@ -122,9 +122,9 @@ public final class Resources {
         if (!dir.mkdirs()) throw new IOException("mkdirs() returned false for " + dir);
 
         for (String langCode : langCodes) {
-            String resourcePath = dir.getName() + "/" + langCode + ".yml";
-            File file = new File(dir, langCode + ".yml");
-            InputStream stream = plugin.getResource(resourcePath);
+            final String resourcePath = dir.getName() + "/" + langCode + ".yml";
+            final File file = new File(dir, langCode + ".yml");
+            final InputStream stream = plugin.getResource(resourcePath);
 
             if (stream != null) {
                 FileUtils.copyInputStreamToFile(stream, file);
@@ -136,7 +136,7 @@ public final class Resources {
     private static void ensureFile(Homestead plugin, File file, String resourceName) throws IOException {
         if (file.exists()) return;
 
-        InputStream stream = plugin.getResource(resourceName);
+        final InputStream stream = plugin.getResource(resourceName);
         if (stream == null) {
             Logger.info("Bundled resource '" + resourceName + "' not found in JAR.");
             return;
@@ -151,7 +151,7 @@ public final class Resources {
             File targetFile,
             Set<String> filteredSubtrees) throws IOException {
 
-        ResourceValidator validator = new ResourceValidator(referenceResource, targetFile, filteredSubtrees);
+        final ResourceValidator validator = new ResourceValidator(referenceResource, targetFile, filteredSubtrees);
 
         if (!validator.validate()) {
             Logger.warning("'" + targetFile.getName() + "' has missing keys, auto-fixing from defaults...");
@@ -170,14 +170,14 @@ public final class Resources {
         if (!dir.isDirectory()) return;
 
         for (String langCode : langCodes) {
-            String resourcePath = dir.getName() + "/" + langCode + ".yml";
-            File targetFile = new File(dir, langCode + ".yml");
+            final String resourcePath = dir.getName() + "/" + langCode + ".yml";
+            final File targetFile = new File(dir, langCode + ".yml");
 
             if (!targetFile.exists()) {
                 ensureFile(plugin, targetFile, resourcePath);
             }
 
-            ResourceValidator validator = new ResourceValidator(resourcePath, targetFile, filteredSubtrees);
+            final ResourceValidator validator = new ResourceValidator(resourcePath, targetFile, filteredSubtrees);
 
             if (!validator.validate()) {
                 Logger.warning("'" + targetFile.getName() + "' has missing keys, auto-fixing from defaults...");

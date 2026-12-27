@@ -1,22 +1,22 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
-import java.util.List;
-
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.land.LandNameUpdateEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
-import me.tayebyassine.homestead.flags.ControlFlag;
-import me.tayebyassine.homestead.managers.LogManager;
-import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.flags.ControlFlag;
+import me.tayebyassine.homestead.managers.LandManager;
+import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.sessions.SelectedLandSession;
 import me.tayebyassine.homestead.utility.chat.ColorTranslator;
 import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import me.tayebyassine.homestead.utility.player.PlayerPermissions;
+
+import java.util.List;
 
 /**
  * Sub-command ({@code /hs rename}) that renames the current land.
@@ -34,7 +34,7 @@ public final class RenameLandSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -49,7 +49,7 @@ public final class RenameLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.rename.1");
@@ -60,7 +60,7 @@ public final class RenameLandSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String landName = args[0];
+        final String landName = args[0];
 
         if (!LandManager.isValidLandName(landName)) {
             Messages.send(player, "commands.rename.3");
@@ -97,7 +97,3 @@ public final class RenameLandSubCmd extends SubCommandBuilder {
         return true;
     }
 }
-
-
-
-

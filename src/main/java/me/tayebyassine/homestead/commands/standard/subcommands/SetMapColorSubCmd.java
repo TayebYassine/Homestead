@@ -35,12 +35,12 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.setmapcolor.0");
@@ -68,14 +68,14 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String colorInput = args[0].toLowerCase();
+        final String colorInput = args[0].toLowerCase();
 
         if (!MapColor.getAll().contains(colorInput)) {
             Messages.send(player, "commands.setmapcolor.2");
             return true;
         }
 
-        int color = MapColor.parseFromString(colorInput);
+        final int color = MapColor.parseFromString(colorInput);
 
         if (land.getMapColor() == color) {
             Messages.send(player, "commands.setmapcolor.3");
@@ -96,12 +96,12 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(MapColor.getAll());
@@ -110,6 +110,3 @@ public final class SetMapColorSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

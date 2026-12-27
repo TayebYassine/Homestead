@@ -112,7 +112,7 @@ public final class Group implements Comparable<Group> {
      * @return Owning land's name, or {@code "?"} if not found.
      */
     public @NotNull String getLandName() {
-        Land land = getLand();
+        final Land land = getLand();
 
         return land == null ? "?" : land.getName();
     }
@@ -206,7 +206,7 @@ public final class Group implements Comparable<Group> {
     /* Compares two groups by priority and then by id. */
     @Override
     public int compareTo(Group other) {
-        int result = Integer.compare(priority, other.priority);
+        final int result = Integer.compare(priority, other.priority);
         return result != 0 ? result : Long.compare(id, other.id);
     }
 

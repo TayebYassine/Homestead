@@ -35,7 +35,7 @@ public final class MemberTaxes {
                 return;
             }
 
-            double amountToPay = land.getTaxes();
+            final double amountToPay = land.getTaxes();
 
             if (amountToPay <= 0) {
                 continue;
@@ -49,7 +49,7 @@ public final class MemberTaxes {
                 }
 
                 if (System.currentTimeMillis() >= member.getTaxesAt()) {
-                    OfflinePlayer targetPlayer = member.getPlayer();
+                    final OfflinePlayer targetPlayer = member.getPlayer();
 
                     if (targetPlayer == null) {
                         continue;
@@ -65,9 +65,9 @@ public final class MemberTaxes {
                         member.setTaxesAt(TaxesUtility.getNewTaxesAt());
 
                         if (targetPlayer.isOnline()) {
-                            Player targetPlayerOnline = (Player) targetPlayer;
+                            final Player targetPlayerOnline = (Player) targetPlayer;
 
-                            Placeholder placeholder = new Placeholder()
+                            final Placeholder placeholder = new Placeholder()
                                     .add("{amount}", Formatter.getBalance(amountToPay))
                                     .add("{land}", land.getName())
                                     .add("{balance}", Formatter.getBalance(PlayerBank.get(targetPlayer)));
@@ -78,7 +78,7 @@ public final class MemberTaxes {
                         MemberManager.removeMemberFromLand(targetPlayer, land);
 
                         if (targetPlayer.isOnline()) {
-                            Player targetPlayerOnline = (Player) targetPlayer;
+                            final Player targetPlayerOnline = (Player) targetPlayer;
 
                             Messages.send(targetPlayerOnline, "common.member_tax_error_cannot_pay", land.getName());
                         }

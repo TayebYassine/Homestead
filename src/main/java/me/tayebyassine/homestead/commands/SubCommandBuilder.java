@@ -84,7 +84,7 @@ public abstract class SubCommandBuilder {
 
     /* Builds the permission set. */
     private List<String> buildPermissionSet(String base, String... extraPermissions) {
-        List<String> permissions = new ArrayList<>(List.of(base, base + "." + name));
+        final List<String> permissions = new ArrayList<>(List.of(base, base + "." + name));
         permissions.addAll(Arrays.asList(extraPermissions));
         return permissions;
     }

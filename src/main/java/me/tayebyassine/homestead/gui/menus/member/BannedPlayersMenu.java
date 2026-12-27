@@ -38,7 +38,7 @@ public final class BannedPlayersMenu {
     public BannedPlayersMenu(Player player, Land land) {
         this.bannedPlayers = BanManager.getBansOfLand(land);
 
-        PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 4)
+        final PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 4)
                 .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
@@ -76,11 +76,11 @@ public final class BannedPlayersMenu {
                     .prompt(5)
                     .validator(msg -> validateBan(player, land, msg))
                     .callback((p, input) -> {
-                        OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
+                        final OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
 
                         if (targetPlayer == null) return;
 
-                        BanPlayerEvent banEvent = new BanPlayerEvent(land, targetPlayer, null);
+                        final BanPlayerEvent banEvent = new BanPlayerEvent(land, targetPlayer, null);
                         Homestead.callEvent(banEvent);
                         if (banEvent.isCancelled()) return;
 
@@ -122,7 +122,7 @@ public final class BannedPlayersMenu {
                 return;
             }
 
-            int bannedCount = BanManager.getBansOfLand(land).size();
+            final int bannedCount = BanManager.getBansOfLand(land).size();
             if (bannedCount == 0) {
                 Messages.send(player, "commands.unban.5");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
@@ -143,7 +143,7 @@ public final class BannedPlayersMenu {
 
     /* Validates the ban. */
     private static boolean validateBan(Player player, Land land, String message) {
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
         if (target == null) {
             Messages.send(player, "commands.ban.3", message);
@@ -161,7 +161,7 @@ public final class BannedPlayersMenu {
             Messages.send(player, "commands.ban.4");
             return false;
         }
-        SeRent rent = land.getRent();
+        final SeRent rent = land.getRent();
         if (rent != null && rent.isRenterer(target)) {
             Messages.send(player, "commands.ban.6", target.getName());
             return false;
@@ -184,7 +184,7 @@ public final class BannedPlayersMenu {
             return;
         }
 
-        Ban bannedPlayer = bannedPlayers.get(context.index());
+        final Ban bannedPlayer = bannedPlayers.get(context.index());
         if (!context.event().isLeftClick()) return;
         if (!BanManager.isBanned(land, bannedPlayer.getPlayer())) return;
 
@@ -193,7 +193,7 @@ public final class BannedPlayersMenu {
             return;
         }
 
-        UnbanPlayerEvent unbanEvent = new UnbanPlayerEvent(land, bannedPlayer.getPlayer());
+        final UnbanPlayerEvent unbanEvent = new UnbanPlayerEvent(land, bannedPlayer.getPlayer());
         Homestead.callEvent(unbanEvent);
         if (unbanEvent.isCancelled()) return;
 
@@ -208,10 +208,10 @@ public final class BannedPlayersMenu {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player, Land land) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
 
         for (Ban bannedPlayer : bannedPlayers) {
-            Placeholder placeholder = new Placeholder()
+            final Placeholder placeholder = new Placeholder()
                     .add("{land}", land.getName())
                     .add("{playername}", bannedPlayer.getPlayerName())
                     .add("{player-bannedat}", Formatter.getDate(bannedPlayer.getBannedAt()))

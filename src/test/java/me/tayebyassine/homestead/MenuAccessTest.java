@@ -63,8 +63,8 @@ class MenuAccessTest {
     private Inventory inventory;
 
     private Player player(int id) {
-        Player player = Mockito.mock(Player.class, Mockito.RETURNS_DEEP_STUBS);
-        UUID uuid = new UUID(1, id);
+        final Player player = Mockito.mock(Player.class, Mockito.RETURNS_DEEP_STUBS);
+        final UUID uuid = new UUID(1, id);
         Mockito.when(player.getUniqueId()).thenReturn(uuid);
         Mockito.when(player.getName()).thenReturn("player" + id);
         Mockito.when(player.isOnline()).thenReturn(true);
@@ -85,7 +85,7 @@ class MenuAccessTest {
     }
 
     private void fake(Class<?> type, Answer<?> answer) {
-        MockedStatic<?> mock = Mockito.mockStatic(type, answer);
+        final MockedStatic<?> mock = Mockito.mockStatic(type, answer);
         statics.add(mock);
         byType.put(type, mock);
     }
@@ -93,12 +93,12 @@ class MenuAccessTest {
     @BeforeEach
     void setUp() {
         Fixture.reset();
-        Answer<Object> plain = call -> {
-            Class<?> type = call.getMethod().getReturnType();
+        final Answer<Object> plain = call -> {
+            final Class<?> type = call.getMethod().getReturnType();
             if (type == String.class) return "";
             if (type == ItemStack.class) return Mockito.mock(ItemStack.class);
             if (type == ButtonData.class) {
-                ButtonData data = Mockito.mock(ButtonData.class);
+                final ButtonData data = Mockito.mock(ButtonData.class);
                 Mockito.when(data.getOriginalType()).thenReturn("STONE");
                 return data;
             }
@@ -114,7 +114,7 @@ class MenuAccessTest {
                 .thenCallRealMethod();
         items = Mockito.mockConstruction(ItemStack.class);
         Mockito.when(Resources.<MenusFile>get(ResourceType.Menus).getMenuTitle(Mockito.anyString())).thenReturn("title");
-        ConfigFile config = Resources.get(ResourceType.Config);
+        final ConfigFile config = Resources.get(ResourceType.Config);
         Mockito.when(config.getPlayerInputType()).thenReturn("none");
         Mockito.when(config.isDynamicMapsEnabled()).thenReturn(true);
         Mockito.when(config.isDynamicMapsIconsEnabled()).thenReturn(true);
@@ -133,7 +133,7 @@ class MenuAccessTest {
         land = new Land(10, "a", owner.getUniqueId(), 1);
         land.setRent(new SeRent());
         Homestead.LAND_CACHE.putOrUpdate(land);
-        Group group = new Group(10, "members", 0, 0, ALL);
+        final Group group = new Group(10, "members", 0, 0, ALL);
         Homestead.GROUP_CACHE.putOrUpdate(group);
         row = new Member(11, member.getUniqueId(), Member.LinkageType.LAND, 10, group.getUniqueId(), 0, 1);
         Homestead.MEMBER_CACHE.putOrUpdate(row);
@@ -152,7 +152,7 @@ class MenuAccessTest {
     }
 
     private Map<String, BiConsumer<Player, Land>> menus() {
-        Map<String, BiConsumer<Player, Land>> menus = new LinkedHashMap<>();
+        final Map<String, BiConsumer<Player, Land>> menus = new LinkedHashMap<>();
         menus.put("GlobalPlayerFlags", GlobalPlayerFlagsMenu::new);
         menus.put("LandWorldFlags", LandWorldFlagsMenu::new);
         menus.put("BannedPlayers", BannedPlayersMenu::new);
@@ -181,7 +181,7 @@ class MenuAccessTest {
 
     @TestFactory
     List<DynamicTest> everyMenuNeedsAccess() {
-        List<DynamicTest> tests = new ArrayList<>();
+        final List<DynamicTest> tests = new ArrayList<>();
         menus().forEach((name, menu) -> tests.add(DynamicTest.dynamicTest(name, () -> {
             Homestead.MEMBER_CACHE.putOrUpdate(row);
             assertTrue(opens(menu, owner), "owner");
@@ -189,10 +189,10 @@ class MenuAccessTest {
             Homestead.MEMBER_CACHE.remove(11L);
             assertFalse(opens(menu, member), "former member");
             assertFalse(opens(menu, player(3)), "stranger");
-            Player staff = player(4);
+            final Player staff = player(4);
             Mockito.when(staff.hasPermission("homestead.operator")).thenReturn(true);
             assertTrue(opens(menu, staff), "operator by permission");
-            Player op = player(5);
+            final Player op = player(5);
             Mockito.when(op.isOp()).thenReturn(true);
             assertTrue(opens(menu, op), "operator");
         })));
@@ -201,7 +201,7 @@ class MenuAccessTest {
 
     @Test
     void menusOfAMemberNeedTheSameMembership() {
-        Map<String, Runnable> menus = new LinkedHashMap<>();
+        final Map<String, Runnable> menus = new LinkedHashMap<>();
         menus.put("control", () -> new MemberControlFlagsMenu(owner, land, row));
         menus.put("player", () -> new MemberPlayerFlagsMenu(owner, land, row));
         menus.put("area", () -> new SubsetAreaMemberFlags(owner, land, subsetArea, areaRow));
@@ -222,7 +222,7 @@ class MenuAccessTest {
 
     @Test
     void menusOfAMemberNeedAccess() {
-        Player stranger = player(3);
+        final Player stranger = player(3);
         new MemberControlFlagsMenu(stranger, land, row);
         assertNull(InventoryManager.getMenu(stranger));
         new MemberPlayerFlagsMenu(stranger, land, row);
@@ -232,14 +232,14 @@ class MenuAccessTest {
     }
 
     private void click(Player player, int slot, ClickType type) {
-        Object menu = InventoryManager.getMenu(player);
+        final Object menu = InventoryManager.getMenu(player);
         assertNotNull(menu);
         InventoryManager.unregister(player);
         if (menu instanceof Menu each) InventoryManager.register(player, each);
         else InventoryManager.register(player, (PaginationMenu) menu);
-        InventoryView view = Mockito.mock(InventoryView.class);
+        final InventoryView view = Mockito.mock(InventoryView.class);
         Mockito.when(view.getTopInventory()).thenReturn(inventory);
-        InventoryClickEvent event = Mockito.mock(InventoryClickEvent.class);
+        final InventoryClickEvent event = Mockito.mock(InventoryClickEvent.class);
         Mockito.when(event.getWhoClicked()).thenReturn(player);
         Mockito.when(event.getInventory()).thenReturn(inventory);
         Mockito.when(event.getView()).thenReturn(view);
@@ -255,7 +255,7 @@ class MenuAccessTest {
 
     @Test
     void everyClickInAListIsCheckedAgain() {
-        Invite invite = new Invite(40, 10, new UUID(1, 1), 1);
+        final Invite invite = new Invite(40, 10, new UUID(1, 1), 1);
         Homestead.INVITE_CACHE.putOrUpdate(invite);
         new InvitedPlayersMenu(member, land);
         Homestead.MEMBER_CACHE.remove(11L);
@@ -271,7 +271,7 @@ class MenuAccessTest {
             Database.setExportFailing(failing);
             InventoryManager.unregister(owner);
             Mockito.clearInvocations(owner);
-            int[] runs = new int[3];
+            final int[] runs = new int[3];
             Menu.builder("menu", 9).button(0, Mockito.mock(ItemStack.class), (p, e) -> runs[0]++).build().open(owner);
             click(owner, 0, ClickType.LEFT);
             Mockito.verify(owner, Mockito.times(failing ? 1 : 0)).closeInventory();
@@ -282,7 +282,7 @@ class MenuAccessTest {
             Mockito.clearInvocations(owner);
             for (int slot = 30; slot < 33; slot++) click(owner, slot, ClickType.LEFT);
             Mockito.verify(owner, failing ? Mockito.atLeastOnce() : Mockito.never()).sendMessage(Database.NOT_STORED_MESSAGE);
-            int expected = failing ? 0 : 1;
+            final int expected = failing ? 0 : 1;
             assertEquals(expected, runs[0]);
             assertEquals(expected, runs[1]);
         }
@@ -292,8 +292,8 @@ class MenuAccessTest {
     void answersAreRefusedWhileExportsFail() {
         for (boolean failing : new boolean[]{true, false}) {
             Database.setExportFailing(false);
-            int[] runs = new int[1];
-            PlayerInputSession session = PlayerInputSession.builder(Homestead.getInstance(), owner)
+            final int[] runs = new int[1];
+            final PlayerInputSession session = PlayerInputSession.builder(Homestead.getInstance(), owner)
                     .validator(text -> true).callback((p, text) -> runs[0]++).build();
             Database.setExportFailing(failing);
             Mockito.clearInvocations(owner);
@@ -304,9 +304,9 @@ class MenuAccessTest {
     }
 
     private Chunk chunk(long id, long landId) {
-        World world = Fixture.world(WORLD);
+        final World world = Fixture.world(WORLD);
         Mockito.when(world.getChunkAt(Mockito.anyInt(), Mockito.anyInt())).thenReturn(Mockito.mock(org.bukkit.Chunk.class));
-        Chunk chunk = new Chunk(id, landId, WORLD, 0, 0, 1, false);
+        final Chunk chunk = new Chunk(id, landId, WORLD, 0, 0, 1, false);
         Homestead.CHUNK_CACHE.putOrUpdate(chunk);
         Homestead.LAND_INDEXED_CHUNK_CACHE.add(chunk);
         Homestead.POSITION_INDEXED_CHUNK_CACHE.add(chunk);
@@ -321,7 +321,7 @@ class MenuAccessTest {
 
     @Test
     void forceLoadTogglesAChunkOfTheLand() {
-        Chunk chunk = chunk(30, 10);
+        final Chunk chunk = chunk(30, 10);
         new ClaimedChunksMenu(owner, land);
         click(owner, 9, ClickType.SHIFT_LEFT);
         assertTrue(chunk.isForceLoaded());
@@ -329,10 +329,10 @@ class MenuAccessTest {
 
     @Test
     void forceLoadIgnoresAChunkTheLandNoLongerHas() {
-        Chunk chunk = chunk(30, 10);
+        final Chunk chunk = chunk(30, 10);
         new ClaimedChunksMenu(owner, land);
         unclaimed(chunk);
-        Chunk now = chunk(31, 20);
+        final Chunk now = chunk(31, 20);
         click(owner, 9, ClickType.SHIFT_LEFT);
         Mockito.verify(Homestead.getInstance(), Mockito.never()).runLocationTask(Mockito.any(), Mockito.any());
         assertFalse(chunk.isForceLoaded());
@@ -343,8 +343,8 @@ class MenuAccessTest {
 
     @Test
     void forceLoadChecksAgainWhenItsTaskRuns() {
-        Chunk chunk = chunk(30, 10);
-        List<Runnable> tasks = new ArrayList<>();
+        final Chunk chunk = chunk(30, 10);
+        final List<Runnable> tasks = new ArrayList<>();
         Mockito.doAnswer(call -> {
             tasks.add(call.getArgument(1));
             return null;
@@ -361,7 +361,7 @@ class MenuAccessTest {
     void invitesNeedTheTrustFlag() {
         for (boolean allowed : new boolean[]{false, true}) {
             row.getGroup().setControlFlags(allowed ? ALL : 0);
-            Invite invite = new Invite(40, 10, new UUID(1, 1), 1);
+            final Invite invite = new Invite(40, 10, new UUID(1, 1), 1);
             Homestead.INVITE_CACHE.putOrUpdate(invite);
             new InvitedPlayersMenu(member, land);
             click(member, 9, ClickType.LEFT);
@@ -377,8 +377,8 @@ class MenuAccessTest {
 
     @Test
     void readingLogsNeedsItsFlag() {
-        AuditLog log = new AuditLog(41, 10, "a", "m", 1, false);
-        MockedStatic<LogManager> logs = fake(LogManager.class);
+        final AuditLog log = new AuditLog(41, 10, "a", "m", 1, false);
+        final MockedStatic<LogManager> logs = fake(LogManager.class);
         logs.when(() -> LogManager.getLogs(land)).thenReturn(List.of(log));
         for (boolean allowed : new boolean[]{false, true}) {
             row.getGroup().setControlFlags(allowed ? ALL : 0);
@@ -390,12 +390,12 @@ class MenuAccessTest {
 
     @Test
     void listOfLandsChecksAccessAtTheClick() {
-        Land second = new Land(20, "b", owner.getUniqueId(), 1);
+        final Land second = new Land(20, "b", owner.getUniqueId(), 1);
         second.setRent(new SeRent());
         Homestead.LAND_CACHE.putOrUpdate(second);
-        Group otherGroup = new Group(20, "other", 0, 0, ALL);
+        final Group otherGroup = new Group(20, "other", 0, 0, ALL);
         Homestead.GROUP_CACHE.putOrUpdate(otherGroup);
-        Member otherRow = new Member(51, member.getUniqueId(), Member.LinkageType.LAND, 20, otherGroup.getUniqueId(), 0, 1);
+        final Member otherRow = new Member(51, member.getUniqueId(), Member.LinkageType.LAND, 20, otherGroup.getUniqueId(), 0, 1);
         for (ClickType type : List.of(ClickType.LEFT, ClickType.SHIFT_LEFT)) {
             for (boolean keeps : new boolean[]{false, true}) {
                 Homestead.MEMBER_CACHE.putOrUpdate(row);
@@ -403,7 +403,7 @@ class MenuAccessTest {
                 SelectedLandSession.SESSIONS.clear();
                 InventoryManager.unregister(member);
                 new AllLandsMenu(member);
-                Object list = InventoryManager.getMenu(member);
+                final Object list = InventoryManager.getMenu(member);
                 assertNotNull(list);
                 if (!keeps) {
                     Homestead.MEMBER_CACHE.remove(11L);
@@ -429,14 +429,14 @@ class MenuAccessTest {
             open.run();
             click(member, slot, ClickType.LEFT);
             // The check of the text happened before the access ended.
-            PlayerInputSession session = PlayerInputSession.SESSIONS.get(member.getUniqueId());
+            final PlayerInputSession session = PlayerInputSession.SESSIONS.get(member.getUniqueId());
             assertNotNull(session, name);
-            List<Runnable> tasks = new ArrayList<>();
+            final List<Runnable> tasks = new ArrayList<>();
             Mockito.doAnswer(call -> {
                 tasks.add(call.getArgument(0));
                 return null;
             }).when(Homestead.getInstance()).runSyncTask(Mockito.any());
-            Object before = value.get();
+            final Object before = value.get();
             session.onChat(new AsyncPlayerChatEvent(false, member, text, new HashSet<>()));
             assertEquals(1, tasks.size(), name + ": the text was refused");
             if (!keeps) MemberManager.removeMemberFromLand(member, 10);
@@ -452,7 +452,7 @@ class MenuAccessTest {
     }
 
     private Runnable rent() {
-        LandsFile config = Resources.get(ResourceType.Lands);
+        final LandsFile config = Resources.get(ResourceType.Lands);
         Mockito.when(config.isRentingEnabled()).thenReturn(true);
         Mockito.when(config.getMaxRentPrice()).thenReturn(100.0);
         Mockito.when(config.getMaxRentDays()).thenReturn(100);
@@ -505,7 +505,7 @@ class MenuAccessTest {
     void theBankOfALandDeletedInItsMenuIsPaid() {
         land.setBank(40);
         new MiscellaneousSettingsMenu(owner, land);
-        double[] paid = new double[1];
+        final double[] paid = new double[1];
         try (MockedStatic<me.tayebyassine.homestead.utility.player.PlayerBank> bank = Mockito.mockStatic(me.tayebyassine.homestead.utility.player.PlayerBank.class, call -> {
             if (call.getMethod().getName().equals("deposit")) {
                 paid[0] += call.getArgument(1, Double.class);
@@ -523,14 +523,14 @@ class MenuAccessTest {
 
     @Test
     void transferIsCheckedAtTheAnswer() {
-        Player heir = player(6);
+        final Player heir = player(6);
         for (boolean keeps : new boolean[]{false, true}) {
             land.setOwner(owner);
             InventoryManager.unregister(owner);
             new MiscellaneousSettingsMenu(owner, land);
-            List<Runnable> tasks = new ArrayList<>();
+            final List<Runnable> tasks = new ArrayList<>();
             click(owner, TRANSFER_SLOT, ClickType.LEFT);
-            PlayerInputSession session = PlayerInputSession.SESSIONS.get(owner.getUniqueId());
+            final PlayerInputSession session = PlayerInputSession.SESSIONS.get(owner.getUniqueId());
             assertNotNull(session);
             Mockito.doAnswer(call -> {
                 tasks.add(call.getArgument(0));

@@ -31,12 +31,12 @@ public final class SetWeatherSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.setweather.0");
@@ -52,8 +52,8 @@ public final class SetWeatherSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String weatherInput = args[0];
-        int weather = LandWeather.parse(weatherInput);
+        final String weatherInput = args[0];
+        final int weather = LandWeather.parse(weatherInput);
 
         if (weather == -1) {
             Messages.send(player, "commands.setweather.2");
@@ -72,12 +72,12 @@ public final class SetWeatherSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(LandWeather.getAll());
@@ -86,6 +86,3 @@ public final class SetWeatherSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

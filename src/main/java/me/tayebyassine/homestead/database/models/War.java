@@ -182,10 +182,10 @@ public final class War {
      * @return All participating lands from the cache.
      */
     public List<Land> getLands() {
-        List<Land> lands = new ArrayList<>();
+        final List<Land> lands = new ArrayList<>();
 
         for (long id : getLandIds()) {
-            Land land = LandManager.findLand(id);
+            final Land land = LandManager.findLand(id);
 
             if (land != null) lands.add(land);
         }
@@ -368,7 +368,7 @@ public final class War {
      * @return Winning land.
      */
     public @Nullable Land getWinner() {
-        List<Long> ids = getLandIds();
+        final List<Long> ids = getLandIds();
 
         if (ids.size() == 1) {
             return Homestead.LAND_CACHE.get(ids.getFirst());

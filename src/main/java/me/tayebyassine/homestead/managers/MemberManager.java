@@ -53,7 +53,7 @@ public final class MemberManager {
      * @return Newly added member.
      */
     public static Member addMember(@NotNull OfflinePlayer player, @NotNull LinkageType type, long linkageId) {
-        Member member = new Member(player, type, linkageId);
+        final Member member = new Member(player, type, linkageId);
 
         if (type == LinkageType.LAND) {
             InviteManager.deleteInvitesOfPlayer(linkageId, player);
@@ -266,9 +266,9 @@ public final class MemberManager {
      * @return Only online members of a land.
      */
     public static List<Player> getOnlineMembers(long landId) {
-        List<Player> online = new ArrayList<>();
+        final List<Player> online = new ArrayList<>();
         for (Member member : getMembersOfLand(landId)) {
-            Player player = Bukkit.getPlayer(member.getPlayerId());
+            final Player player = Bukkit.getPlayer(member.getPlayerId());
             if (player != null && player.isOnline()) {
                 online.add(player);
             }
@@ -295,7 +295,7 @@ public final class MemberManager {
     public static List<String> getMemberNames(long landId) {
         return getMembersOfLand(landId).stream()
                 .map(m -> {
-                    OfflinePlayer p = m.getPlayer();
+                    final OfflinePlayer p = m.getPlayer();
                     return p != null ? p.getName() : m.getPlayerId().toString();
                 })
                 .collect(Collectors.toList());
@@ -307,13 +307,13 @@ public final class MemberManager {
      * @param id ID of the member.
      */
     public static void removeMember(long id) {
-        Member member = Homestead.MEMBER_CACHE.get(id);
+        final Member member = Homestead.MEMBER_CACHE.get(id);
 
         Homestead.MEMBER_CACHE.remove(id);
 
         // What he was let into is judged again.
         if (member != null) {
-            SubsetArea subsetArea = member.getSubsetArea();
+            final SubsetArea subsetArea = member.getSubsetArea();
 
             PlayerLandEnterAndExitListener.forget(member.getPlayerId(),
                     subsetArea != null ? subsetArea.getLandId() : member.getLandId());
@@ -391,7 +391,7 @@ public final class MemberManager {
      * @return Number of removed All members.
      */
     public static int removeAllMembersOfLand(long landId) {
-        List<Long> toRemove = getMembersOfLand(landId).stream()
+        final List<Long> toRemove = getMembersOfLand(landId).stream()
                 .map(Member::getUniqueId)
                 .toList();
 
@@ -418,7 +418,7 @@ public final class MemberManager {
      * @return Number of removed All members.
      */
     public static int removeAllMembersOfSubsetArea(long subsetAreaId) {
-        List<Long> toRemove = getMembersOfSubsetArea(subsetAreaId).stream()
+        final List<Long> toRemove = getMembersOfSubsetArea(subsetAreaId).stream()
                 .map(Member::getUniqueId)
                 .toList();
 
@@ -435,7 +435,7 @@ public final class MemberManager {
      * @return Number of removed All memberships.
      */
     public static int removeAllMembersOfPlayer(@NotNull OfflinePlayer player) {
-        List<Long> toRemove = getAllMembersOfPlayer(player).stream()
+        final List<Long> toRemove = getAllMembersOfPlayer(player).stream()
                 .map(Member::getUniqueId)
                 .toList();
 
@@ -453,7 +453,7 @@ public final class MemberManager {
      * @return Whether a player is a member of a land.
      */
     public static boolean isMemberOfLand(@NotNull Land land, @NotNull Member player) {
-        OfflinePlayer p = player.getPlayer();
+        final OfflinePlayer p = player.getPlayer();
 
         if (p == null) return false;
 
@@ -511,7 +511,7 @@ public final class MemberManager {
      * @return Whether a player is a member of a subset-area.
      */
     public static boolean isMemberOfSubsetArea(@NotNull SubsetArea subsetArea, @NotNull Member player) {
-        OfflinePlayer p = player.getPlayer();
+        final OfflinePlayer p = player.getPlayer();
 
         if (p == null) return false;
 
@@ -624,10 +624,10 @@ public final class MemberManager {
      * @return Whether the update succeeded.
      */
     public static boolean setPlayerFlags(long landId, @NotNull OfflinePlayer player, long flags) {
-        Member member = getMemberOfLand(landId, player);
+        final Member member = getMemberOfLand(landId, player);
         if (member == null) return false;
 
-        Group group = member.getGroup();
+        final Group group = member.getGroup();
         if (group == null) return false;
 
         group.setPlayerFlags(flags);
@@ -655,10 +655,10 @@ public final class MemberManager {
      * @return Whether the update succeeded.
      */
     public static boolean setControlFlags(long landId, @NotNull OfflinePlayer player, long flags) {
-        Member member = getMemberOfLand(landId, player);
+        final Member member = getMemberOfLand(landId, player);
         if (member == null) return false;
 
-        Group group = member.getGroup();
+        final Group group = member.getGroup();
         if (group == null) return false;
 
         group.setControlFlags(flags);
@@ -686,10 +686,10 @@ public final class MemberManager {
      * @return Whether a member in a land has a specific player flag set.
      */
     public static boolean hasPlayerFlag(long landId, @NotNull OfflinePlayer player, long flag) {
-        Member member = getMemberOfLand(landId, player);
+        final Member member = getMemberOfLand(landId, player);
         if (member == null) return false;
 
-        Group group = member.getGroup();
+        final Group group = member.getGroup();
         return group != null && (group.getPlayerFlags() & flag) != 0;
     }
 
@@ -714,10 +714,10 @@ public final class MemberManager {
      * @return Whether a member in a land has a specific control flag set.
      */
     public static boolean hasControlFlag(long landId, @NotNull OfflinePlayer player, long flag) {
-        Member member = getMemberOfLand(landId, player);
+        final Member member = getMemberOfLand(landId, player);
         if (member == null) return false;
 
-        Group group = member.getGroup();
+        final Group group = member.getGroup();
         return group != null && (group.getControlFlags() & flag) != 0;
     }
 
@@ -730,7 +730,7 @@ public final class MemberManager {
      * @return Number of removed All member entries.
      */
     public static int cleanupInvalidMembers() {
-        List<Long> toRemove = new ArrayList<>();
+        final List<Long> toRemove = new ArrayList<>();
 
         for (Member member : Homestead.MEMBER_CACHE.getAll()) {
             boolean invalidLinkage = false;

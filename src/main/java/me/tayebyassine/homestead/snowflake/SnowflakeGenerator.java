@@ -95,11 +95,11 @@ public final class SnowflakeGenerator {
     private static long generateWorkerId() {
         long id = 0L;
         try {
-            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+            final Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
             if (interfaces != null) {
                 while (interfaces.hasMoreElements()) {
-                    NetworkInterface ni = interfaces.nextElement();
-                    byte[] mac = ni.getHardwareAddress();
+                    final NetworkInterface ni = interfaces.nextElement();
+                    final byte[] mac = ni.getHardwareAddress();
                     if (mac != null && mac.length >= 6) {
                         id = (long) (mac[0] & 0xFF) << 40
                                 | (long) (mac[1] & 0xFF) << 32
@@ -148,7 +148,7 @@ public final class SnowflakeGenerator {
             }
 
             lastTimestamp = currentTimestamp;
-            long id = ((currentTimestamp - CUSTOM_EPOCH) << TIMESTAMP_SHIFT)
+            final long id = ((currentTimestamp - CUSTOM_EPOCH) << TIMESTAMP_SHIFT)
                     | (workerId << WORKER_ID_SHIFT)
                     | sequence;
 

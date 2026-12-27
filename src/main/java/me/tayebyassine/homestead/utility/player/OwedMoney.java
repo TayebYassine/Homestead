@@ -51,7 +51,7 @@ public final class OwedMoney {
         }
 
         for (String key : keys()) {
-            double amount;
+            final double amount;
 
             synchronized (LOCK) {
                 amount = owed.getDouble(key);
@@ -91,7 +91,7 @@ public final class OwedMoney {
 
     /* Tries to pay the owed money. */
     private static boolean tryToPay(UUID playerId, double amount) {
-        OfflinePlayer player = Homestead.getInstance().getOfflinePlayerSync(playerId);
+        final OfflinePlayer player = Homestead.getInstance().getOfflinePlayerSync(playerId);
 
         return player != null && PlayerBank.deposit(player, amount);
     }
@@ -121,7 +121,7 @@ public final class OwedMoney {
         try {
             if (file().exists()) loaded.load(file());
         } catch (IOException | InvalidConfigurationException e) {
-            File aside = new File(file().getPath() + ".unreadable-" + System.currentTimeMillis());
+            final File aside = new File(file().getPath() + ".unreadable-" + System.currentTimeMillis());
             Logger.error("owed.yml could not be read, it is kept as " + aside.getName() + ".");
             Logger.error(e);
             if (!file().renameTo(aside)) {
@@ -135,7 +135,7 @@ public final class OwedMoney {
 
     /* Saves the owed money file. */
     private static boolean save() {
-        File newFile = new File(file().getPath() + ".new");
+        final File newFile = new File(file().getPath() + ".new");
 
         try {
             owed.save(newFile);

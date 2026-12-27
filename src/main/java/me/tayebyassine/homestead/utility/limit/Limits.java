@@ -41,7 +41,7 @@ public final class Limits {
             return 0;
         }
 
-        OfflinePlayer owner = land.getOwner();
+        final OfflinePlayer owner = land.getOwner();
         if (owner == null) {
             return 0;
         }
@@ -83,20 +83,20 @@ public final class Limits {
 
     /* Returns the base limit value. */
     private static int getBaseLimitValue(OfflinePlayer player, LimitType limit) {
-        String limitKey = getLimitConfigKey(limit);
+        final String limitKey = getLimitConfigKey(limit);
 
-        Object playerOverride = Resources.<LimitsFile>get(ResourceType.Limits).getPlayerLimit(player.getName(), limitKey);
+        final Object playerOverride = Resources.<LimitsFile>get(ResourceType.Limits).getPlayerLimit(player.getName(), limitKey);
         if (playerOverride != null) {
             return (int) playerOverride;
         }
 
-        LimitMethod method = getLimitsMethod();
+        final LimitMethod method = getLimitsMethod();
 
         switch (method) {
             case STATIC -> {
-                boolean isOp = PlayerPermissions.isOperator(player);
+                final boolean isOp = PlayerPermissions.isOperator(player);
 
-                Object staticValue = Resources.<LimitsFile>get(ResourceType.Limits).getStaticLimit(isOp, limitKey);
+                final Object staticValue = Resources.<LimitsFile>get(ResourceType.Limits).getStaticLimit(isOp, limitKey);
 
                 return staticValue == null ? 0 : (int) staticValue;
             }
@@ -106,7 +106,7 @@ public final class Limits {
                 if (group == null) {
                     group = "default";
                 }
-                Object groupValue = Resources.<LimitsFile>get(ResourceType.Limits).getGroupLimit(group, limitKey);
+                final Object groupValue = Resources.<LimitsFile>get(ResourceType.Limits).getGroupLimit(group, limitKey);
                 return groupValue == null ? 0 : (int) groupValue;
             }
             case PERMISSIONS -> {
@@ -119,15 +119,15 @@ public final class Limits {
 
     /* Returns the permission based limit. */
     private static int getPermissionBasedLimit(OfflinePlayer player, LimitType limit) {
-        String limitKey = getLimitConfigKey(limit);
+        final String limitKey = getLimitConfigKey(limit);
 
         if (!player.isOnline()) return 0;
 
-        Player onlinePlayer = player.getPlayer();
+        final Player onlinePlayer = player.getPlayer();
 
         if (onlinePlayer == null) return 0;
 
-        Set<String> effectivePerms = onlinePlayer.getEffectivePermissions()
+        final Set<String> effectivePerms = onlinePlayer.getEffectivePermissions()
                 .stream()
                 .filter(PermissionAttachmentInfo::getValue)
                 .map(PermissionAttachmentInfo::getPermission)
@@ -145,7 +145,7 @@ public final class Limits {
 
         for (String group : priorityGroups) {
             if (effectivePerms.contains("homestead.group." + group)) {
-                Object limitValue = Resources.<LimitsFile>get(ResourceType.Limits).getPermissionLimit(group, limitKey);
+                final Object limitValue = Resources.<LimitsFile>get(ResourceType.Limits).getPermissionLimit(group, limitKey);
                 if (limitValue != null) {
                     return (int) limitValue;
                 }
@@ -161,8 +161,8 @@ public final class Limits {
             return false;
         }
 
-        int current = LandManager.getLandsOwnedByPlayer(player).size();
-        int max = getPlayerLimit(player, LimitType.LANDS);
+        final int current = LandManager.getLandsOwnedByPlayer(player).size();
+        final int max = getPlayerLimit(player, LimitType.LANDS);
 
         return current >= max;
     }
@@ -173,8 +173,8 @@ public final class Limits {
             return false;
         }
 
-        int current = ChunkManager.getChunksOfLand(land).size();
-        int max = getLandLimit(land, LimitType.CHUNKS_PER_LAND);
+        final int current = ChunkManager.getChunksOfLand(land).size();
+        final int max = getLandLimit(land, LimitType.CHUNKS_PER_LAND);
         return current >= max;
     }
 
@@ -184,8 +184,8 @@ public final class Limits {
             return false;
         }
 
-        int current = MemberManager.getMembersOfLand(land).size();
-        int max = getLandLimit(land, LimitType.MEMBERS_PER_LAND);
+        final int current = MemberManager.getMembersOfLand(land).size();
+        final int max = getLandLimit(land, LimitType.MEMBERS_PER_LAND);
         return current >= max;
     }
 
@@ -195,8 +195,8 @@ public final class Limits {
             return false;
         }
 
-        int current = SubsetAreaManager.getSubsetAreasOfLand(land.getUniqueId()).size();
-        int max = getLandLimit(land, LimitType.SUBSETAREAS_PER_LAND);
+        final int current = SubsetAreaManager.getSubsetAreasOfLand(land.getUniqueId()).size();
+        final int max = getLandLimit(land, LimitType.SUBSETAREAS_PER_LAND);
         return current >= max;
     }
 
@@ -216,7 +216,7 @@ public final class Limits {
 
     /* Returns the limits method. */
     public static LimitMethod getLimitsMethod() {
-        String method = Resources.<LimitsFile>get(ResourceType.Limits).getLimitsMethod();
+        final String method = Resources.<LimitsFile>get(ResourceType.Limits).getLimitsMethod();
         return switch (method) {
             case "static" -> LimitMethod.STATIC;
             case "groups" -> LimitMethod.GROUPS;

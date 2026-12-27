@@ -8,19 +8,15 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.utility.java.ListUtility;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /**
  * Manages the selected land session of each online player. The selected land is the land that
@@ -42,13 +38,13 @@ public final class SelectedLandSession {
     /* Returns the selected land for the player, or null if there is none. */
     @Nullable
     public static Land get(Player player) {
-        boolean automaticTarget = Resources.<LandsFile>get(ResourceType.Lands).isAutomaticTargetEnabled();
-        boolean recentMode = Resources.<LandsFile>get(ResourceType.Lands).isAutomaticTargetRecentMode();
+        final boolean automaticTarget = Resources.<LandsFile>get(ResourceType.Lands).isAutomaticTargetEnabled();
+        final boolean recentMode = Resources.<LandsFile>get(ResourceType.Lands).isAutomaticTargetRecentMode();
 
         Long session = SESSIONS.get(player.getUniqueId());
 
         if (session == null && automaticTarget && recentMode) {
-            Long persisted = loadFromPersistentData(player);
+            final Long persisted = loadFromPersistentData(player);
 
             if (persisted != null) {
                 session = persisted;
@@ -56,7 +52,7 @@ public final class SelectedLandSession {
             }
         }
 
-        long landId = session == null ? -1L : session;
+        final long landId = session == null ? -1L : session;
         Land land = LandManager.findLand(landId);
 
         if (land != null && !PlayerPermissions.hasPermissionToManageLand(land, player)) {
@@ -78,7 +74,7 @@ public final class SelectedLandSession {
 
     /* Selects a random land owned by the player or where the player is a member. */
     public static void randomize(Player player) {
-        List<Land> lands = getSelectable(player);
+        final List<Land> lands = getSelectable(player);
 
         if (lands.isEmpty()) {
             putSession(player, null);
@@ -89,7 +85,7 @@ public final class SelectedLandSession {
 
     /* Returns the lands the player owns or where the player is a member. */
     public static List<Land> getSelectable(Player player) {
-        Map<Long, Land> lands = new LinkedHashMap<>();
+        final Map<Long, Land> lands = new LinkedHashMap<>();
 
         for (Land land : LandManager.getLandsOwnedByPlayer(player)) {
             lands.put(land.getUniqueId(), land);
@@ -102,14 +98,8 @@ public final class SelectedLandSession {
         return new ArrayList<>(lands.values());
     }
 
-    /* Removes the session and its saved land. */
+    /* Removes the session. */
     public static void remove(Player player) {
-        SESSIONS.remove(player.getUniqueId());
-        saveToPersistentData(player, null);
-    }
-
-    /* Removes only the map entry, for a player who left. The saved land stays. */
-    public static void removeFromMap(Player player) {
         SESSIONS.remove(player.getUniqueId());
     }
 
@@ -125,7 +115,7 @@ public final class SelectedLandSession {
 
     /* Saves the session to persistent data. */
     private static void saveToPersistentData(Player player, Long landId) {
-        PersistentDataContainer pdc = player.getPersistentDataContainer();
+        final PersistentDataContainer pdc = player.getPersistentDataContainer();
 
         if (landId == null || landId <= 0L) {
             pdc.remove(PDC_KEY);

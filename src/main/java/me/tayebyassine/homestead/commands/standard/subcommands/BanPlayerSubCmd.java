@@ -106,7 +106,7 @@ public final class BanPlayerSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        BanPlayerEvent banEvent = new BanPlayerEvent(land, target, reason);
+        final BanPlayerEvent banEvent = new BanPlayerEvent(land, target, reason);
         Homestead.callEvent(banEvent);
         if (banEvent.isCancelled()) return true;
 

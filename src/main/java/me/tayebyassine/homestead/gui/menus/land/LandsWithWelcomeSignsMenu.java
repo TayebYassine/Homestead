@@ -47,7 +47,7 @@ public final class LandsWithWelcomeSignsMenu {
     private void handleTeleport(Player player, PaginationMenu.ClickContext context) {
         if (context.index() >= lands.size()) return;
 
-        Land land = lands.get(context.index());
+        final Land land = lands.get(context.index());
 
         if (!context.event().isLeftClick()) return;
 
@@ -62,9 +62,9 @@ public final class LandsWithWelcomeSignsMenu {
             return;
         }
 
-        SeLocation location = land.getWelcomeSign();
+        final SeLocation location = land.getWelcomeSign();
         if (location == null) return;
-        Location bukkitLocation = location.toBukkit();
+        final Location bukkitLocation = location.toBukkit();
         if (bukkitLocation == null) return;
 
         player.closeInventory();
@@ -73,7 +73,7 @@ public final class LandsWithWelcomeSignsMenu {
 
     /* Returns the menu items. */
     private List<ItemStack> getItems(Player player) {
-        List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> items = new ArrayList<>();
 
         for (Land land : lands) {
             items.add(MenuButtons.getButton(MENU_KEY, 0, new Placeholder()

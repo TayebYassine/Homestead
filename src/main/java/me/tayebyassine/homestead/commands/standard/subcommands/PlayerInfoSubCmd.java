@@ -29,7 +29,7 @@ public final class PlayerInfoSubCmd extends SubCommandBuilder {
     /* Runs the command logic. */
     @Override
     public boolean onExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -39,9 +39,9 @@ public final class PlayerInfoSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        String playerName = args[0];
+        final String playerName = args[0];
 
-        OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(playerName);
+        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(playerName);
 
         if (target == null) {
             Messages.send(player, "commands.player.0", playerName);
@@ -56,12 +56,12 @@ public final class PlayerInfoSubCmd extends SubCommandBuilder {
     /* Returns tab completion options. */
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return new ArrayList<>();
         }
 
-        List<String> suggestions = new ArrayList<>();
+        final List<String> suggestions = new ArrayList<>();
 
         if (args.length == 1) {
             suggestions.addAll(Homestead.getInstance().getOfflinePlayerNamesSync());
@@ -70,6 +70,3 @@ public final class PlayerInfoSubCmd extends SubCommandBuilder {
         return suggestions;
     }
 }
-
-
-

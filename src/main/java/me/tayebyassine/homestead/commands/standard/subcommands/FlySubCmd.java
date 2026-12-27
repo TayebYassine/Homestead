@@ -10,6 +10,7 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.sessions.ClaimFlySession;
 import me.tayebyassine.homestead.utility.chat.Messages;
 import org.bukkit.Chunk;
+import org.bukkit.GameMode;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import me.tayebyassine.homestead.utility.player.PlayerPermissions;
@@ -43,18 +44,17 @@ public final class FlySubCmd extends SubCommandBuilder {
             return true;
         }
 
-        if (ClaimFlySession.hasSession(player)) {
-            ClaimFlySession.removeSession(player);
-
-            player.setAllowFlight(false);
-            player.setFlying(false);
+        if (ClaimFlySession.has(player)) {
+            ClaimFlySession.remove(player);
 
             Messages.send(player, "commands.fly.2");
         } else {
-            ClaimFlySession.newSession(player);
+            ClaimFlySession.set(player);
 
-            player.setAllowFlight(true);
-            player.setFlying(true);
+            if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
+                player.setAllowFlight(true);
+                player.setFlying(true);
+            }
 
             Messages.send(player, "commands.fly.1");
         }

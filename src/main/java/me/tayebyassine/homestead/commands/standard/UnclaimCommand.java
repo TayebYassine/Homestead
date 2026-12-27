@@ -48,7 +48,7 @@ public final class UnclaimCommand extends CommandBuilder {
     /* Runs the default command logic. */
     @Override
     public boolean onDefaultExecution(CommandSender sender, String[] args) {
-        Player player = asPlayer(sender);
+        final Player player = asPlayer(sender);
         if (player == null) {
             return false;
         }
@@ -62,14 +62,14 @@ public final class UnclaimCommand extends CommandBuilder {
             return unclaimArea(player);
         }
 
-        Chunk chunk = player.getLocation().getChunk();
+        final Chunk chunk = player.getLocation().getChunk();
 
         if (ChunkManager.isChunkInDisabledWorld(chunk)) {
             Messages.send(player, "commands.unclaim.0");
             return true;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.unclaim.1");
@@ -80,7 +80,7 @@ public final class UnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        Land landOwnsThisChunk = ChunkManager.getLandOwnsTheChunk(chunk);
+        final Land landOwnsThisChunk = ChunkManager.getLandOwnsTheChunk(chunk);
 
         if (landOwnsThisChunk == null) {
             Messages.send(player, "commands.unclaim.3");
@@ -92,7 +92,7 @@ public final class UnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        ChunkUnclaimEvent unclaimEvent = new ChunkUnclaimEvent(land, chunk);
+        final ChunkUnclaimEvent unclaimEvent = new ChunkUnclaimEvent(land, chunk);
         Homestead.callEvent(unclaimEvent);
         if (unclaimEvent.isCancelled()) return true;
 
@@ -111,7 +111,7 @@ public final class UnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
+        final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
 
         if (chunkPrice > 0) {
             OwedMoney.pay(land.getOwnerId(), chunkPrice);
@@ -128,14 +128,14 @@ public final class UnclaimCommand extends CommandBuilder {
 
     /* Unclaims the area the player is standing in. */
     private boolean unclaimArea(Player player) {
-        Location location = player.getLocation();
+        final Location location = player.getLocation();
 
         if (ChunkManager.isChunkInDisabledWorld(location.getChunk())) {
             Messages.send(player, "commands.unclaim.0");
             return true;
         }
 
-        Land land = SelectedLandSession.get(player);
+        final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             Messages.send(player, "commands.unclaim.1");
@@ -146,7 +146,7 @@ public final class UnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        Area area = AreaManager.findAreaAt(location);
+        final Area area = AreaManager.findAreaAt(location);
 
         if (area == null) {
             Messages.send(player, "commands.unclaim.8");
@@ -160,12 +160,12 @@ public final class UnclaimCommand extends CommandBuilder {
 
         Cooldown.startCooldown(player, Cooldown.Type.LAND_UNCLAIM);
 
-        long coveredChunks = countCoveredChunks(area);
+        final long coveredChunks = countCoveredChunks(area);
 
         AreaManager.deleteArea(area.getUniqueId());
 
-        double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
-        double refund = chunkPrice * coveredChunks;
+        final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
+        final double refund = chunkPrice * coveredChunks;
 
         if (refund > 0) {
             OwedMoney.pay(land.getOwnerId(), refund);
@@ -180,8 +180,8 @@ public final class UnclaimCommand extends CommandBuilder {
 
     /* Returns how many chunks an area touches. */
     private long countCoveredChunks(Area area) {
-        long width = ((long) area.getMaxX() >> 4) - ((long) area.getMinX() >> 4) + 1;
-        long depth = ((long) area.getMaxZ() >> 4) - ((long) area.getMinZ() >> 4) + 1;
+        final long width = ((long) area.getMaxX() >> 4) - ((long) area.getMinX() >> 4) + 1;
+        final long depth = ((long) area.getMaxZ() >> 4) - ((long) area.getMinZ() >> 4) + 1;
 
         return width * depth;
     }

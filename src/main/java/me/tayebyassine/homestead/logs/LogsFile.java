@@ -59,7 +59,7 @@ public final class LogsFile {
         }
 
         try (FileWriter writer = new FileWriter(logFile, true)) {
-            String timestamp = LocalDateTime.now().format(formatter);
+            final String timestamp = LocalDateTime.now().format(formatter);
             writer.write("[" + timestamp + "] " + message + "\n");
         } catch (IOException ignored) {
 
