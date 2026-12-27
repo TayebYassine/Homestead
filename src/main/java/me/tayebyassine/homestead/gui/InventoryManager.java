@@ -46,6 +46,16 @@ public final class InventoryManager {
     }
 
     /**
+     * Registers an input menu as the player's currently open menu.
+     *
+     * @param player Target player.
+     * @param menu Menu to register.
+     */
+    public static void register(Player player, Object menu) {
+        PLAYER_MENUS.put(player, menu);
+    }
+
+    /**
      * Unregisters the player's open menu and clears their click cooldown.
      *
      * @param player Target player.

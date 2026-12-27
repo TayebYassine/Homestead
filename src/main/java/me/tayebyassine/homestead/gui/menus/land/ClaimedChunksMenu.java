@@ -16,6 +16,7 @@ import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Chunk;
+import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.MenusFile;
@@ -47,10 +48,13 @@ public final class ClaimedChunksMenu {
 
     /* Creates the claimed chunks menu. */
     public ClaimedChunksMenu(Player player, Land land) {
+        if (Homestead.CLAIM_TYPE != LandType.CHUNK) return;
+
         this.chunks = ChunkManager.getChunksOfLand(land);
 
         PaginationMenu.builder(MENU_KEY, 9 * 5)
-                .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
+                .requires(() -> Homestead.CLAIM_TYPE == LandType.CHUNK
+                        && PlayerPermissions.hasPermissionToManageLand(land, player))
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player, land))

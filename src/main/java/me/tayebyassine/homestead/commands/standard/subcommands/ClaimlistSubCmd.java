@@ -4,6 +4,7 @@ import java.util.List;
 
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
+import me.tayebyassine.homestead.gui.menus.land.ClaimedAreasMenu;
 import me.tayebyassine.homestead.gui.menus.land.ClaimedChunksMenu;
 import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
@@ -44,7 +45,7 @@ public final class ClaimlistSubCmd extends SubCommandBuilder {
 
         if (land.isArea()) {
             if (args.length == 1 && args[0].equals("gui")) {
-                Messages.send(player, "commands.claimlist.chunks_menu_only_chunk_lands");
+                new ClaimedAreasMenu(player, land);
                 return true;
             }
 

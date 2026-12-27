@@ -122,6 +122,19 @@ public final class MemberManager {
     }
 
     /**
+     * Returns the members of a land that belong to a group.
+     *
+     * @param land Target land.
+     * @param group Target group.
+     * @return Members of a land that belong to a group.
+     */
+    public static List<Member> getMembersOfGroup(@NotNull Land land, @NotNull Group group) {
+        return getMembersOfLand(land).stream()
+                .filter(member -> member.getGroupId() == group.getUniqueId())
+                .collect(Collectors.toList());
+    }
+
+    /**
      * Returns the number of members in a land.
      *
      * @param land Target land.

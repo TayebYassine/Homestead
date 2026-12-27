@@ -13,6 +13,7 @@ import me.tayebyassine.homestead.gui.menus.subsetarea.SubsetAreasMenu;
 import me.tayebyassine.homestead.managers.*;
 import me.tayebyassine.homestead.managers.LandManager.LandSorting;
 import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
@@ -51,6 +52,7 @@ public final class SelectedLandMainMenu {
                 .add("{land-createdat}", Formatter.getDate(land.getCreatedAt()))
                 .add("{land-chunks}", ChunkManager.getChunksOfLand(land).size())
                 .add("{land-chunks-max}", Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND))
+                .add("{land-areas}", AreaManager.getAreaCount(land))
                 .add("{land-members}", MemberManager.getMembersOfLand(land).size())
                 .add("{land-members-max}", Limits.getLandLimit(land, Limits.LimitType.MEMBERS_PER_LAND))
                 .add("{upkeep-enabled}", Formatter.getToggle(isUpkeepEnabled))
@@ -70,10 +72,12 @@ public final class SelectedLandMainMenu {
                 .add("{land-subsetareas-max}", Limits.getLandLimit(land, Limits.LimitType.SUBSETAREAS_PER_LAND))
                 .add("{rent-enabled}", Formatter.getToggle(isRentEnabled));
 
+        final int claimedButtonId = Homestead.CLAIM_TYPE == LandType.AREA ? 15 : 1;
+
         final Menu.Builder<?> builder = Menu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 4)
                 .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
                 .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handlePlayersManagement(player, land))
-                .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleClaimedChunks(player, land))
+                .button(11, MenuButtons.getButton(MENU_KEY, claimedButtonId, placeholder), handleClaimedAreas(player, land))
                 .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleFlags(player, land))
                 .button(13, MenuButtons.getButton(MENU_KEY, 3, placeholder), handleMiscSettings(player, land))
                 .button(14, MenuButtons.getButton(MENU_KEY, 4, placeholder), handleSubsetAreas(player, land))
@@ -84,6 +88,7 @@ public final class SelectedLandMainMenu {
                 .item(24, MenuButtons.getButton(MENU_KEY, 8, placeholder))
                 .button(15, MenuButtons.getButton(MENU_KEY, 7, placeholder), handleLogs(player, land))
                 .button(16, MenuButtons.getButton(MENU_KEY, 9, placeholder), handleWeatherTime(player, land))
+                .button(17, MenuButtons.getButton(MENU_KEY, 16, placeholder), handleGroups(player, land))
                 .button(27, MenuButtons.getBackButton(), handleBack(player, land));
 
         if (MemberManager.isMemberOfLand(land, player)) {
@@ -104,10 +109,14 @@ public final class SelectedLandMainMenu {
         };
     }
 
-    /* Handles the claimed chunks action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleClaimedChunks(Player player, Land land) {
+    /* Handles the claimed areas or chunks action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleClaimedAreas(Player player, Land land) {
         return (_player, event) -> {
-            if (checkLandExists(player, land) && event.isLeftClick()) {
+            if (!checkLandExists(player, land) || !event.isLeftClick()) return;
+
+            if (Homestead.CLAIM_TYPE == LandType.AREA) {
+                new ClaimedAreasMenu(player, land);
+            } else {
                 new ClaimedChunksMenu(player, land);
             }
         };
@@ -174,6 +183,21 @@ public final class SelectedLandMainMenu {
             if (checkLandExists(player, land) && event.isLeftClick()) {
                 new LandLevels(player, land, () -> new SelectedLandMainMenu(player, land));
             }
+        };
+    }
+
+    /* Handles the land groups action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleGroups(Player player, Land land) {
+        return (_player, event) -> {
+            if (!checkLandExists(player, land) || !event.isLeftClick()) return;
+
+            if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
+                Messages.send(player, "commands.groups.owner_only");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            new LandGroupsMenu(player, land);
         };
     }
 

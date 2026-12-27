@@ -6,6 +6,7 @@ import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
+import me.tayebyassine.homestead.gui.input.TextInputMenu;
 import me.tayebyassine.homestead.managers.*;
 import me.tayebyassine.homestead.database.models.Area;
 import me.tayebyassine.homestead.database.models.Land;
@@ -86,10 +87,11 @@ public final class MiscellaneousSettingsMenu {
 
             player.closeInventory();
 
-            PlayerInputSession.builder(Homestead.getInstance(), player)
+            TextInputMenu.builder(player)
                     .prompt(1)
-                    .validator(msg -> validateRename(player, land, msg))
-                    .requires(() -> PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND))
+                    .validator(msg -> validateRenameInput(land, msg))
+                    .requires(() -> LandManager.findLand(land.getUniqueId()) != null
+                            && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND))
                     .callback((p, input) -> {
                         final String oldName = land.getName();
                         Cooldown.startCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE);
@@ -99,10 +101,8 @@ public final class MiscellaneousSettingsMenu {
                         LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_NAME, input);
 
                         Homestead.callEvent(new LandNameUpdateEvent(land, oldName, input));
-
-                        Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land));
                     })
-                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land)))
+                    .returnMenu(() -> new MiscellaneousSettingsMenu(player, land))
                     .build();
         };
     }
@@ -415,25 +415,21 @@ public final class MiscellaneousSettingsMenu {
         };
     }
 
-    /* Validates the new land name. */
-    private static boolean validateRename(Player player, Land land, String message) {
+    /* Validates the new land name and returns an error message when invalid. */
+    private static String validateRenameInput(Land land, String message) {
         if (!LandManager.isValidLandName(message)) {
-            Messages.send(player, "commands.rename.invalid_name");
-            return false;
+            return Messages.get("commands.rename.invalid_name");
         }
         if (message.equalsIgnoreCase(land.getName())) {
-            Messages.send(player, "commands.rename.name_unchanged");
-            return false;
+            return Messages.get("commands.rename.name_unchanged");
         }
         if (LandManager.isNameUsed(message)) {
-            Messages.send(player, "commands.rename.name_in_use");
-            return false;
+            return Messages.get("commands.rename.name_in_use");
         }
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            Messages.send(player, "commands.rename.minimessage_forbidden");
-            return false;
+            return Messages.get("commands.rename.minimessage_forbidden");
         }
-        return true;
+        return null;
     }
 
     /* Validates the display name. */

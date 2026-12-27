@@ -20,6 +20,45 @@ defaults:
   empty-slot:
     name: " "
     type: GRAY_STAINED_GLASS_PANE
+  # Defaults for the anvil text input menu.
+  text-input:
+    title: "&8Text Input"
+    paper:
+      name: "&#FFD54F&l{title}"
+      lore:
+        - "&7{description}"
+        - ""
+        - "&7Type your text in the field above,"
+        - "&7then click the confirm button below."
+      type: PAPER
+    valid:
+      name: "&#81C784&lValid Input"
+      lore:
+        - "&7The input is valid."
+      type: LIME_STAINED_GLASS_PANE
+    error:
+      name: "&#E57373&lInvalid Input"
+      lore:
+        - "&c{error}"
+      type: RED_STAINED_GLASS_PANE
+    confirm:
+      name: "&#66BB6A&lConfirm"
+      lore:
+        - "&7Click to confirm your input."
+      type: LIME_CONCRETE
+  # Defaults for the hopper choice input menu.
+  choice-input:
+    title: "&8Choose an Option"
+    previous:
+      name: "&9&lPrevious"
+      lore:
+        - "&7Show the previous option."
+      type: ARROW
+    next:
+      name: "&9&lNext"
+      lore:
+        - "&7Show the next option."
+      type: ARROW
 
 # Per-menu configuration
 # Each menu has its own title and buttons section.
@@ -163,6 +202,24 @@ menus:
           - ""
           - "&#FFD54F&n➥ Left-click to set price."
         type: EMERALD
+      15:
+        name: "&#64B5F6&lArea List"
+        lore:
+          - "&7View the list of claimed areas."
+          - ""
+          - "&7This land has &6{land-areas} &7claimed areas."
+          - ""
+          - "&#64B5F6&n➥ Left-click to view areas."
+        type: PLAYERHEAD-61b635bc92dd20011d6e7d01257e6ea737b49fb7de941d3bbd1877104fc5eb1e
+      16:
+        name: "&#BA68C8&lLand Groups"
+        lore:
+          - "&7Manage the groups of this land."
+          - "&7Create, rename, delete groups, set flags,"
+          - "&7priority, and assign or unassign members."
+          - ""
+          - "&#BA68C8&n➥ Left-click to manage groups."
+        type: PLAYERHEAD-e8b8c6a46d87cf86a55df214cf84bf45cca25edb9a676e96364dd6a6eea235b3
   lands:
     title: "Lands"
     buttons:
@@ -466,6 +523,148 @@ menus:
           - " "
           - "&7Check your rewards: &e/hs rewards"
         type: PAPER
+
+  land_claimed_areas:
+    title: "Area List"
+    buttons:
+      0:
+        name: "&#42A5F5&lArea #{index}"
+        lore:
+          - "&7This area is part of the land &2{land}&7."
+          - ""
+          - "&7• Claimed At: &6{area-claimedat}"
+          - "&7• Center: &6{area-center}"
+          - "&7• Size: &6{area-size} blocks"
+          - ""
+          - "&#42A5F5&n➥ Left-click to delete this area."
+          - "&#42A5F5&n➥ Right-click to teleport to the center."
+        type: CUSTOM::GETBYWORLD
+      1:
+        name: "&#42A5F5&lInformation"
+        lore:
+          - "&7This land has &6{land-areas} &7claimed areas."
+        type: PAPER
+
+  land_groups:
+    title: "Land Groups - &2{land}"
+    buttons:
+      0:
+        name: "&#BA68C8&l{group}"
+        lore:
+          - "&7Manage this group's flags, priority and members."
+          - ""
+          - "&7• Priority: &6{group-priority}"
+          - "&7• Members: &6{group-members}"
+          - ""
+          - "&#BA68C8&n➥ Left-click to manage this group."
+        type: NAME_TAG
+      1:
+        name: "&#66BB6A&lCreate Group"
+        lore:
+          - "&7Create a new group for this land."
+          - ""
+          - "&#66BB6A&n➥ Left-click to create a group."
+        type: EMERALD
+
+  land_group:
+    title: "Group - &2{group}"
+    buttons:
+      0:
+        name: "&#FFB74D&lRename Group"
+        lore:
+          - "&7Rename this group. The current name"
+          - "&7is: &2{group}"
+          - ""
+          - "&#FFB74D&n➥ Left-click to rename this group."
+        type: NAME_TAG
+      1:
+        name: "&#4FC3F7&lPlayer Flags"
+        lore:
+          - "&7Configure the player flags of this group."
+          - ""
+          - "&#4FC3F7&n➥ Left-click to configure player flags."
+        type: PLAYERHEAD-e8b8c6a46d87cf86a55df214cf84bf45cca25edb9a676e96364dd6a6eea235b3
+      2:
+        name: "&#81C784&lControl Flags"
+        lore:
+          - "&7Configure the control flags of this group."
+          - ""
+          - "&#81C784&n➥ Left-click to configure control flags."
+        type: PLAYERHEAD-ec2ff244dfc9dd3a2cef63112e7502dc6367b0d02132950347b2b479a72366dd
+      3:
+        name: "&#FFD54F&lPriority"
+        lore:
+          - "&7Change the priority of this group."
+          - ""
+          - "&7• Current Priority: &6{group-priority}"
+          - ""
+          - "&7A higher priority means a higher rank."
+          - ""
+          - "&#FFD54F&n➥ Left-click to raise the priority."
+          - "&#FFD54F&n➥ Right-click to lower the priority."
+        type: COMPARATOR
+      4:
+        name: "&#66BB6A&lAssign Member"
+        lore:
+          - "&7Assign a land member to this group."
+          - ""
+          - "&#66BB6A&n➥ Left-click to assign a member."
+        type: PLAYERHEAD-5ff31431d64587ff6ef98c0675810681f8c13bf96f51d9cb07ed7852b2ffd1
+      5:
+        name: "&#FF8A65&lUnassign Member"
+        lore:
+          - "&7Unassign a member from this group."
+          - ""
+          - "&7• Members: &6{group-members}"
+          - ""
+          - "&#FF8A65&n➥ Left-click to unassign a member."
+        type: PLAYERHEAD-d1d2b7dd66ffd86ad4709927b175e83f1a9e10fbc864b2390403708f39d8efd8
+      6:
+        name: "&#E57373&lDelete Group"
+        lore:
+          - "&7Delete this group permanently."
+          - ""
+          - "&#E57373&n➥ Left-click to delete this group."
+        type: BARRIER
+      7:
+        name: "&#C5E1A5&l{playername}"
+        lore:
+          - "&7This player is a member of the group &3{group}&7."
+          - ""
+          - "&#C5E1A5&n➥ Left-click to select this member."
+        type: PLAYERHEAD-this
+
+  land_group_player_flags:
+    title: "Group Player Flags - &3{group}"
+    buttons:
+      0:
+        name: "&#FFB74D&lBulk toggle flags"
+        lore:
+          - "&7Toggle all flags at once!"
+          - ""
+          - "&#FFB74D&n➥ Left-click to enable all."
+          - "&#FFB74D&n➥ Right-click to disable all."
+        type: JIGSAW
+      1:
+        name: "&#81D4FA&lFlag: &6{flag}"
+        lore:
+          - "&7{flag-description}"
+          - ""
+          - "&7➤ State: {state}"
+          - ""
+          - "&#81D4FA&n➥ Left-click to change the state."
+
+  land_group_control_flags:
+    title: "Group Control Flags - &3{group}"
+    buttons:
+      0:
+        name: "&#81D4FA&lFlag: &6{flag}"
+        lore:
+          - "&7{flag-description}"
+          - ""
+          - "&7➤ State: {state}"
+          - ""
+          - "&#81D4FA&n➥ Left-click to change the state."
 
   land_logs:
     title: "Logs & Mails"

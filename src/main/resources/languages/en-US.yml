@@ -343,6 +343,9 @@ commands:
     player_assigned_to_group: "{__prefix__} &7Assigned &3{0} &7to the group &2{1}&7."
     player_not_in_group: "{__prefix__} &7That player is not in this group."
     player_unassigned_from_group: "{__prefix__} &7Unassigned &3{0} &7from the group &2{1}&7."
+    player_already_in_group: "{__prefix__} &7That player is already in this group."
+    group_has_no_members: "{__prefix__} &7This group has no members."
+    group_name_unchanged: "{__prefix__} &cNo changes occurred, the name is already the same."
     missing_arguments: "{__prefix__} &7Insufficient arguments, usage: &e{0}"
   help:
     help_unavailable: "{__prefix__} &7Help command is currently unavailable."
@@ -832,6 +835,18 @@ input:
     title: [ "&eNotice to Vacate", "&7Please enter notice days!" ]
     actionbar: "&eEnter notice days!"
     chat: "&eEnter notice days!"
+  14:
+    title: [ "&eCreate Group", "&7Please enter the new group's name!" ]
+    actionbar: "&ePlease type the new group's name!"
+    chat: "&ePlease type the new group's name!"
+  15:
+    title: [ "&eRename Group", "&7Please enter the new group's name!" ]
+    actionbar: "&ePlease type the new group's name!"
+    chat: "&ePlease type the new group's name!"
+  16:
+    title: [ "&eAssign Member", "&7Please enter the player name to assign!" ]
+    actionbar: "&ePlease type the player name to assign!"
+    chat: "&ePlease type the player name to assign!"
 
 flags-info:
   # PLAYER FLAGS

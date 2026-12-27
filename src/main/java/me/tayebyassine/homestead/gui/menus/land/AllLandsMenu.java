@@ -37,7 +37,7 @@ public final class AllLandsMenu {
         this.LANDS_ADMIN = LandManager.getAll();
         this.lands = computeLandList(player);
 
-        final PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 4)
+        final PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 5)
                 .nextPageItem(MenuButtons.getNextPageButton())
                 .prevPageItem(MenuButtons.getPreviousPageButton())
                 .items(getItems(player))
