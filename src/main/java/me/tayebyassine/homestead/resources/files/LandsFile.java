@@ -5,6 +5,7 @@ import org.bukkit.Color;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -85,6 +86,33 @@ public final class LandsFile extends ResourceFile {
         }
 
         return new int[]{64, 64};
+    }
+
+    /**
+     * Returns the default groups that are created for a new land.
+     *
+     * @return Default groups that are created for a new land.
+     */
+    public List<DefaultGroup> getDefaultGroups() {
+        final List<Map<?, ?>> rawGroups = getConfig().getMapList("default-groups");
+        final List<DefaultGroup> groups = new ArrayList<>();
+
+        for (Map<?, ?> rawGroup : rawGroups) {
+            final Object name = rawGroup.get("groupName");
+
+            if (!(name instanceof String groupName) || groupName.isBlank()) {
+                continue;
+            }
+
+            groups.add(new DefaultGroup(groupName, toLong(rawGroup.get("playerFlags")), toLong(rawGroup.get("controlFlags"))));
+        }
+
+        return groups;
+    }
+
+    /* Returns the long value of a config number, or zero when the value is not a number. */
+    private static long toLong(Object value) {
+        return value instanceof Number number ? number.longValue() : 0L;
     }
 
     /**
@@ -725,6 +753,16 @@ public final class LandsFile extends ResourceFile {
      */
     public List<String> getPerWorldToggleWorlds() {
         return getStringList("per-world-toggle.worlds");
+    }
+
+    /**
+     * A default group from the configuration.
+     *
+     * @param name Group name.
+     * @param playerFlags Player flag bitmask.
+     * @param controlFlags Control flag bitmask.
+     */
+    public record DefaultGroup(String name, long playerFlags, long controlFlags) {
     }
 
     /* Particle colors for land borders. */

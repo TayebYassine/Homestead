@@ -100,8 +100,8 @@ public final class PlayerLandEnterAndExitListener implements Listener {
 
     /* Stops the temporary claim flight. */
     private static void endClaimFly(Player player) {
-        if (!PlayerPermissions.isOperator(player) && ClaimFlySession.hasSession(player)) {
-            ClaimFlySession.removeSession(player);
+        if (!PlayerPermissions.isOperator(player) && ClaimFlySession.has(player)) {
+            ClaimFlySession.remove(player);
 
             Messages.send(player, "commands.fly.flight_disabled");
         }

@@ -41,6 +41,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         setUsages(List.of(
                 "/hs groups create [name]",
                 "/hs groups delete [name]",
+                "/hs groups rename [name] [new name]",
                 "/hs groups configure [name] flag players [flag] (state)",
                 "/hs groups configure [name] flag control [flag] (state)",
                 "/hs groups configure [name] priority up",
@@ -79,6 +80,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         return switch (args[0].toLowerCase()) {
             case "create" -> executeCreate(player, land, args);
             case "delete" -> executeDelete(player, land, args);
+            case "rename" -> executeRename(player, land, args);
             case "configure" -> executeConfigure(player, land, args);
             case "assign" -> executeAssign(player, land, args);
             case "unassign" -> executeUnassign(player, land, args);
@@ -105,10 +107,10 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         }
 
         if (args.length == 1) {
-            suggestions.addAll(List.of("create", "delete", "configure", "assign", "unassign"));
+            suggestions.addAll(List.of("create", "delete", "rename", "configure", "assign", "unassign"));
         } else if (args.length == 2) {
             switch (args[0].toLowerCase()) {
-                case "delete", "configure" -> suggestions.addAll(GroupManager.getGroupNames(land));
+                case "delete", "rename", "configure" -> suggestions.addAll(GroupManager.getGroupNames(land));
                 case "assign", "unassign" -> suggestions.addAll(getMemberNames(land));
             }
         } else if (args.length == 3) {
@@ -183,6 +185,41 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         GroupManager.deleteGroup(group.getUniqueId());
 
         Messages.send(player, "commands.groups.group_deleted", group.getName());
+
+        return true;
+    }
+
+    /* Runs the group rename command. */
+    private boolean executeRename(Player player, Land land, String[] args) {
+        if (args.length < 3) {
+            sendUsage(player);
+            return true;
+        }
+
+        final Group group = GroupManager.findGroup(land, args[1]);
+
+        if (group == null) {
+            Messages.send(player, "commands.groups.group_not_found", args[1]);
+            return true;
+        }
+
+        final String newName = args[2];
+
+        if (!GroupManager.isValidGroupName(newName)) {
+            Messages.send(player, "commands.groups.invalid_group_name");
+            return true;
+        }
+
+        if (GroupManager.isNameUsed(land.getUniqueId(), newName)) {
+            Messages.send(player, "commands.groups.group_name_in_use");
+            return true;
+        }
+
+        final String oldName = group.getName();
+
+        GroupManager.renameGroup(group, newName);
+
+        Messages.send(player, "commands.groups.group_renamed", oldName, newName);
 
         return true;
     }

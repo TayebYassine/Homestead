@@ -55,11 +55,17 @@ public final class MemberManager {
     public static Member addMember(@NotNull OfflinePlayer player, @NotNull LinkageType type, long linkageId) {
         final Member member = new Member(player, type, linkageId);
 
+        Homestead.MEMBER_CACHE.putOrUpdate(member);
+
         if (type == LinkageType.LAND) {
             InviteManager.deleteInvitesOfPlayer(linkageId, player);
-        }
 
-        Homestead.MEMBER_CACHE.putOrUpdate(member);
+            Group group = GroupManager.getLowestGroup(linkageId);
+
+            if (group != null) {
+                member.setGroupId(group.getUniqueId());
+            }
+        }
 
         return member;
     }

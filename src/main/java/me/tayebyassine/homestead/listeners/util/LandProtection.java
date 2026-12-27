@@ -1,18 +1,18 @@
 package me.tayebyassine.homestead.listeners.util;
 
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.SubsetAreaManager;
-import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.utility.chunk.ProtectionMode;
+import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import me.tayebyassine.homestead.utility.player.PlayerPermissions;
 
 /* Shared checks for land protection. */
 public final class LandProtection {
@@ -21,25 +21,27 @@ public final class LandProtection {
     }
 
     /* Checks whether the player has the permission flag. */
-    public static boolean hasPermission(Player player,
-                                        Chunk chunk,
-                                        Location location,
-                                        PlayerFlag flag) {
-        if (ProtectionMode.isEnabled()) return false;
+    public static boolean hasPermission(Player player, Chunk chunk, Location location, PlayerFlag flag) {
+        if (ProtectionMode.isEnabled()) {
+            return false;
+        }
 
-        if (Resources.<LandsFile>get(ResourceType.Lands).isLandProtectionDisabledInDisabledWorlds() && ChunkManager.isChunkInDisabledWorld(chunk))
+        if (Resources.<LandsFile>get(ResourceType.Lands).isLandProtectionDisabledInDisabledWorlds() && ChunkManager.isChunkInDisabledWorld(chunk)) {
             return true;
+        }
 
-        if (player == null) return true;
-
-        if (PlayerPermissions.isOperator(player)) return true;
-
-        if (!ChunkManager.isChunkClaimed(chunk)) return true;
+        if (player == null || PlayerPermissions.isOperator(player) || !ChunkManager.isChunkClaimed(chunk)) {
+            return true;
+        }
 
         final Land land = ChunkManager.getLandOwnsTheChunk(chunk);
-        if (land == null) return false;
+        if (land == null) {
+            return false;
+        }
 
-        if (land.isOwner(player)) return true;
+        if (land.isOwner(player)) {
+            return true;
+        }
 
         final SubsetArea subsetArea = SubsetAreaManager.findSubsetAreaHasLocationInside(location);
 

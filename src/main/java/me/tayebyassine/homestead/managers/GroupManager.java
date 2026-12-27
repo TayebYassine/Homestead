@@ -3,11 +3,13 @@ package me.tayebyassine.homestead.managers;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.models.Group;
 import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.resources.files.LandsFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -59,6 +61,46 @@ public final class GroupManager {
         final Group group = new Group(landId, name, priority, playerFlags, controlFlags);
         Homestead.GROUP_CACHE.putOrUpdate(group);
         return group;
+    }
+
+    /**
+     * Creates the default groups of a new land. A group with more allowed flags gets a higher priority.
+     *
+     * @param land Target land.
+     * @param defaults Default group definitions.
+     */
+    public static void createDefaultGroups(@NotNull Land land, @NotNull List<LandsFile.DefaultGroup> defaults) {
+        final List<LandsFile.DefaultGroup> groups = new ArrayList<>();
+
+        for (LandsFile.DefaultGroup group : defaults) {
+            if (!isValidGroupName(group.name())) {
+                continue;
+            }
+
+            if (isNameUsed(land.getUniqueId(), group.name())) {
+                continue;
+            }
+
+            final boolean duplicate = groups.stream().anyMatch(g -> g.name().equalsIgnoreCase(group.name()));
+
+            if (!duplicate) {
+                groups.add(group);
+            }
+        }
+
+        groups.sort(Comparator.comparingInt(GroupManager::getFlagCount).reversed());
+
+        for (int i = 0; i < groups.size(); i++) {
+            final LandsFile.DefaultGroup group = groups.get(i);
+            final int priority = groups.size() - 1 - i;
+
+            createGroup(land.getUniqueId(), group.name(), priority, group.playerFlags(), group.controlFlags());
+        }
+    }
+
+    /* Counts the allowed flags of a default group. */
+    private static int getFlagCount(LandsFile.DefaultGroup group) {
+        return Long.bitCount(group.playerFlags()) + Long.bitCount(group.controlFlags());
     }
 
     /**

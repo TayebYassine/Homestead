@@ -67,6 +67,8 @@ public final class LandManager {
 
         Homestead.LAND_CACHE.putOrUpdate(land);
 
+        GroupManager.createDefaultGroups(land, Resources.<LandsFile>get(ResourceType.Lands).getDefaultGroups());
+
         return land;
     }
 
@@ -279,6 +281,9 @@ public final class LandManager {
 
         // Delete related members
         MemberManager.removeAllMembersOfLand(id);
+
+        // Delete related groups
+        GroupManager.deleteGroupsOfLand(id);
 
         // Delete related logs
         LogManager.deleteLogsOfLand(id);

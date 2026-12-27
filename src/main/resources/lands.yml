@@ -39,6 +39,22 @@ chunk-price: 0.0
 # Format: [width, depth] in blocks
 default-area-claim: [64, 64] # 64 x 64 area
 
+# Default Groups
+# Groups created automatically for each new land
+# Groups are ordered by the number of allowed flags:
+# more allowed flags = higher priority, fewer allowed flags = lower priority
+# In this example, Admin is created first with the highest priority.
+# Trusted is created last with the lowest priority.
+# A new member gets the group with the lowest priority.
+# To calculate flags, use this site: https://tayebyassine.github.io/HomesteadFlagsCalculator
+default-groups:
+  - groupName: "Trusted"
+    playerFlags: 19662897152
+    controlFlags: 0
+  - groupName: "Admin"
+    playerFlags: 274877906943
+    controlFlags: 262143
+
 # Automatic Target Land
 # Set a target land for players who have no target, for example after leaving or a server restart
 automatic-target:

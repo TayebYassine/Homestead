@@ -56,7 +56,7 @@ public final class PlayerAutoClaimListener implements Listener {
         final Location location = player.getLocation();
         final Chunk currentChunk = location.getChunk();
 
-        if (!AutoClaimSession.hasSession(player) || Homestead.CLAIM_TYPE != LandType.CHUNK) {
+        if (!AutoClaimSession.has(player) || Homestead.CLAIM_TYPE != LandType.CHUNK) {
             return;
         }
 

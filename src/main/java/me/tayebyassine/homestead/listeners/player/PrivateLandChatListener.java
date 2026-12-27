@@ -45,7 +45,7 @@ public final class PrivateLandChatListener implements Listener {
     public void onChat(AsyncPlayerChatEvent event) {
         final Player player = event.getPlayer();
 
-        if (!PrivateChatSession.hasSession(player)) {
+        if (!PrivateChatSession.has(player)) {
             return;
         }
 

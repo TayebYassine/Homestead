@@ -95,7 +95,7 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
 
         final SeRent rent = land.getRent();
 
-        if (rent != null && rent.isRenterer(target)) {
+        if (rent.hasRenter() && rent.isRenterer(target)) {
             Messages.send(player, "commands.trust.cannot_trust_renter");
             return true;
         }
@@ -108,23 +108,23 @@ public final class TrustPlayerSubCmd extends SubCommandBuilder {
         if (Resources.<LandsFile>get(ResourceType.Lands).isInstantTrustSystemEnabled()) {
             MemberManager.addMemberToLand(target, land);
 
+            Homestead.callEvent(new PlayerJoinLandEvent(land, target));
+
             LogManager.addLog(land, target, LogManager.PredefinedLog.JOIN_LAND);
 
             Messages.send(player, "commands.trust.player_joined");
-
-            Homestead.callEvent(new PlayerJoinLandEvent(land, target));
         } else {
             InviteManager.invitePlayer(land, target);
 
-            LogManager.addLog(land, player, LogManager.PredefinedLog.INVITE_PLAYER, target.getName());
+            Homestead.callEvent(new InvitePlayerEvent(land, target));
+
+            LogManager.addLog(land, player, LogManager.PredefinedLog.INVITE_PLAYER, target.getName() != null ? target.getName() : targetName);
 
             Messages.send(player, "commands.trust.invitation_sent");
 
             if (target.isOnline()) {
                 Messages.send(target.getPlayer(), "commands.trust.invitation_received", land.getName());
             }
-
-            Homestead.callEvent(new InvitePlayerEvent(land, target));
         }
 
         return true;
