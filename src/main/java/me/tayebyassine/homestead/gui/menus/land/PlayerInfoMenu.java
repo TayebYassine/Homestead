@@ -29,9 +29,9 @@ public final class PlayerInfoMenu {
                 .add("{player-trusted-lands}", Formatter.getPlayerTrustedLands(target));
 
         Menu.builder(MENU_KEY, 9 * 3)
-                .item(11, MenuButtons.getButton(MENU_KEY, 0, placeholder, target))
-                .item(13, MenuButtons.getButton(MENU_KEY, 1, placeholder))
-                .item(15, MenuButtons.getButton(MENU_KEY, 2, placeholder))
+                .item(11, MenuButtons.getButton(MENU_KEY, "player", placeholder, target))
+                .item(13, MenuButtons.getButton(MENU_KEY, "owned_lands", placeholder))
+                .item(15, MenuButtons.getButton(MENU_KEY, "member_lands", placeholder))
                 .button(18, MenuButtons.getBackButton(), (_player, event) -> {
                     if (!event.isLeftClick()) return;
                     backButton.run();

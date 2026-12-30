@@ -7,11 +7,12 @@ import me.tayebyassine.homestead.api.events.player.UnbanPlayerEvent;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
+import me.tayebyassine.homestead.gui.input.ChoiceInputMenu;
 import me.tayebyassine.homestead.managers.*;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Ban;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
-import me.tayebyassine.homestead.sessions.PlayerInputSession;
+import me.tayebyassine.homestead.resources.files.MenusFile;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.java.Placeholder;
 import me.tayebyassine.homestead.utility.chat.Messages;
@@ -31,7 +32,7 @@ import me.tayebyassine.homestead.utility.player.PlayerIdentity;
  * Paginated banned players list for a land.
  */
 public final class BannedPlayersMenu {
-    private static final String MENU_KEY = "land_bans";
+    private static final String MENU_KEY = "land_banned_players";
     private List<Ban> bannedPlayers;
 
     /* Creates the banned players menu. */
@@ -48,8 +49,8 @@ public final class BannedPlayersMenu {
                 .onClick((_player, context) -> handleUnban(player, land, context))
                 .build();
 
-        gui.addActionButton(0, MenuButtons.getButton(MENU_KEY, 0), handleBanPlayer(player, land))
-                .addActionButton(2, MenuButtons.getButton(MENU_KEY, 2), handleUnbanAll(player, land));
+        gui.addActionButton(0, MenuButtons.getButton(MENU_KEY, "ban_player"), handleBanPlayer(player, land))
+                .addActionButton(2, MenuButtons.getButton(MENU_KEY, "unban_all"), handleUnbanAll(player, land));
 
         gui.open(player);
     }
@@ -65,20 +66,41 @@ public final class BannedPlayersMenu {
             }
 
             if (!player.hasPermission("homestead.actions.lands.players.ban")) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_banned_players.messages.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            final List<Player> candidates = Homestead.getInstance().getOnlinePlayersSync();
+            final List<ItemStack> options = new ArrayList<>();
+
+            for (Player candidate : candidates) {
+                options.add(MenuButtons.getButton(MENU_KEY, "ban_target",
+                        new Placeholder().add("{playername}", candidate.getName()), candidate));
+            }
+
+            if (options.isEmpty()) {
+                Messages.send(player, MenusFile.class, "menus.land_banned_players.messages.no_players_available");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             player.closeInventory();
 
-            PlayerInputSession.builder(Homestead.getInstance(), player)
-                    .prompt(5)
-                    .validator(msg -> validateBan(player, land, msg))
-                    .callback((p, input) -> {
-                        final OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
+            ChoiceInputMenu.builder(player)
+                    .input("ban_player")
+                    .options(options)
+                    .onChoose((p, index) -> {
+                        if (LandManager.findLand(land.getUniqueId()) == null) return;
+                        if (index < 0 || index >= candidates.size()) return;
 
-                        if (targetPlayer == null) return;
+                        final OfflinePlayer targetPlayer = candidates.get(index);
+
+                        if (!validateBan(player, land, targetPlayer)) {
+                            PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                            Homestead.getInstance().runSyncTask(() -> new BannedPlayersMenu(player, land));
+                            return;
+                        }
 
                         final BanPlayerEvent banEvent = new BanPlayerEvent(land, targetPlayer, null);
                         Homestead.callEvent(banEvent);
@@ -112,7 +134,7 @@ public final class BannedPlayersMenu {
             }
 
             if (!player.hasPermission("homestead.actions.lands.players.unban")) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_banned_players.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -124,7 +146,7 @@ public final class BannedPlayersMenu {
 
             final int bannedCount = BanManager.getBansOfLand(land).size();
             if (bannedCount == 0) {
-                Messages.send(player, "commands.unban.no_bans_to_purge");
+                Messages.send(player, MenusFile.class, "menus.land_banned_players.messages.no_bans_to_purge");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -142,11 +164,9 @@ public final class BannedPlayersMenu {
     }
 
     /* Validates the ban. */
-    private static boolean validateBan(Player player, Land land, String message) {
-        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
-
+    private static boolean validateBan(Player player, Land land, OfflinePlayer target) {
         if (target == null) {
-            Messages.send(player, "commands.ban.invalid_player_name", message);
+            Messages.send(player, MenusFile.class, "menus.land_banned_players.messages.invalid_player_name", "");
             return false;
         }
         if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.BAN_PLAYERS)) {
@@ -154,16 +174,16 @@ public final class BannedPlayersMenu {
             return false;
         }
         if (BanManager.isBanned(land, target)) {
-            Messages.send(player, "commands.ban.already_banned", target.getName());
+            Messages.send(player, MenusFile.class, "menus.land_banned_players.messages.already_banned", target.getName());
             return false;
         }
         if (land.isOwner(target) || PlayerIdentity.equals(player, target)) {
-            Messages.send(player, "commands.ban.cannot_ban_self_or_owner");
+            Messages.send(player, MenusFile.class, "menus.land_banned_players.messages.cannot_ban_self_or_owner");
             return false;
         }
         final SeRent rent = land.getRent();
         if (rent != null && rent.isRenterer(target)) {
-            Messages.send(player, "commands.ban.renter_cannot_be_banned", target.getName());
+            Messages.send(player, MenusFile.class, "menus.land_banned_players.messages.renter_cannot_be_banned", target.getName());
             return false;
         }
         return true;
@@ -179,7 +199,7 @@ public final class BannedPlayersMenu {
         }
 
         if (!player.hasPermission("homestead.actions.lands.players.unban")) {
-            Messages.send(player, "common.no_permission");
+            Messages.send(player, MenusFile.class, "menus.land_banned_players.messages.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -213,11 +233,11 @@ public final class BannedPlayersMenu {
         for (Ban bannedPlayer : bannedPlayers) {
             final Placeholder placeholder = new Placeholder()
                     .add("{land}", land.getName())
-                    .add("{playername}", bannedPlayer.getPlayerName())
-                    .add("{player-bannedat}", Formatter.getDate(bannedPlayer.getBannedAt()))
-                    .add("{player-banreason}", wrapMessage(bannedPlayer.getReason()));
+                    .add("{player}", bannedPlayer.getPlayerName())
+                    .add("{ban-date}", Formatter.getDate(bannedPlayer.getBannedAt()))
+                    .add("{ban-reason}", wrapMessage(bannedPlayer.getReason()));
 
-            items.add(MenuButtons.getButton(MENU_KEY, 1, placeholder, bannedPlayer.getPlayer()));
+            items.add(MenuButtons.getButton(MENU_KEY, "banned_player", placeholder, bannedPlayer.getPlayer()));
         }
 
         return items;

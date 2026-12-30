@@ -18,6 +18,8 @@ import me.tayebyassine.homestead.utility.chat.Messages;
 import me.tayebyassine.homestead.utility.economy.UpkeepUtility;
 import me.tayebyassine.homestead.utility.player.OwedMoney;
 import me.tayebyassine.homestead.utility.player.PlayerBank;
+import me.tayebyassine.homestead.utility.time.LandTime;
+import me.tayebyassine.homestead.utility.weather.LandWeather;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -627,6 +629,66 @@ public final class LandManager {
         final Area area = AreaManager.findAreaAt(location);
 
         return area == null ? null : findLand(area.getLandId());
+    }
+
+    /**
+     * Applies the land weather to a player.
+     *
+     * @param player Target player.
+     * @param land Target land.
+     */
+    public static void applyWeather(Player player, Land land) {
+        if (land.getWeather() == LandWeather.SERVER) {
+            if (player.getPlayerWeather() != null) player.resetPlayerWeather();
+            return;
+        }
+
+        if (land.getWeather() == LandWeather.CLEAR) {
+            player.setPlayerWeather(WeatherType.CLEAR);
+        } else if (land.getWeather() == LandWeather.RAIN) {
+            player.setPlayerWeather(WeatherType.DOWNFALL);
+        }
+    }
+
+    /**
+     * Applies the land time to a player.
+     *
+     * @param player Target player.
+     * @param land Target land.
+     */
+    public static void applyTime(Player player, Land land) {
+        if (land.getTime() == LandTime.SERVER) {
+            if (player.getPlayerTimeOffset() != 0) player.resetPlayerTime();
+            return;
+        }
+
+        player.setPlayerTime(land.getTime(), false);
+    }
+
+    /**
+     * Updates the weather for every online player inside the land.
+     *
+     * @param land Target land.
+     */
+    public static void refreshWeather(Land land) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            final Land current = getLandAtLocation(player.getLocation());
+            if (current == null || current.getUniqueId() != land.getUniqueId()) continue;
+            Homestead.getInstance().runPlayerTask(player, () -> applyWeather(player, land));
+        }
+    }
+
+    /**
+     * Updates the time for every online player inside the land.
+     *
+     * @param land Target land.
+     */
+    public static void refreshTime(Land land) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            final Land current = getLandAtLocation(player.getLocation());
+            if (current == null || current.getUniqueId() != land.getUniqueId()) continue;
+            Homestead.getInstance().runPlayerTask(player, () -> applyTime(player, land));
+        }
     }
 
     /**

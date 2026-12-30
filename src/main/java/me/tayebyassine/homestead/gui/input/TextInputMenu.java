@@ -7,12 +7,12 @@ import me.tayebyassine.homestead.gui.helpers.ButtonData;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.LanguageFile;
 import me.tayebyassine.homestead.resources.files.MenusFile;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.java.Placeholder;
 import me.tayebyassine.homestead.utility.chat.ColorTranslator;
 import me.tayebyassine.homestead.utility.player.PlayerSound;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -22,10 +22,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.AnvilInventory;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.view.AnvilView;
 
@@ -42,7 +42,6 @@ import java.util.function.Function;
 public final class TextInputMenu implements Listener {
     private final Homestead plugin;
     private final Player player;
-    private final Inventory inventory;
     private final BiConsumer<Player, String> callback;
     private final Function<String, String> validator;
     private final BooleanSupplier requirement;
@@ -52,8 +51,9 @@ public final class TextInputMenu implements Listener {
     private final ItemStack validItem;
     private final ItemStack confirmItem;
     private final String menuTitle;
-    private String lastText = "";
-    private boolean errorShown = false;
+    private AnvilView view;
+    private AnvilInventory inventory;
+    private ItemStack validationItem;
     private boolean submitted = false;
 
     /* Creates a new text input menu. */
@@ -71,20 +71,22 @@ public final class TextInputMenu implements Listener {
                 ? builder.title
                 : menus.getString("defaults.text-input.title", "Text Input");
         this.menuTitle = configuredTitle;
-        this.inventory = Bukkit.createInventory(null, InventoryType.ANVIL, ColorTranslator.translate(configuredTitle));
 
         final String description = builder.description == null ? "" : builder.description;
+        final String defaultValue = builder.defaultValue == null ? "" : builder.defaultValue;
         final Placeholder paperPlaceholder = new Placeholder()
                 .add("{title}", configuredTitle)
-                .add("{description}", description);
+                .add("{description}", description)
+                .add("{default}", defaultValue);
 
-        this.paperItem = buildDefault("text-input.paper", paperPlaceholder);
+        final ItemStack paper = buildDefault("text-input.paper", paperPlaceholder);
+        if (!defaultValue.isEmpty()) {
+            paper.editMeta(meta -> meta.displayName(Component.text(defaultValue)));
+        }
+        this.paperItem = paper;
         this.validItem = buildDefault("text-input.valid", new Placeholder());
+        this.validationItem = this.validItem;
         this.confirmItem = buildDefault("text-input.confirm", new Placeholder());
-
-        this.inventory.setItem(0, paperItem);
-        this.inventory.setItem(1, validItem);
-        this.inventory.setItem(2, confirmItem);
     }
 
     /**
@@ -118,53 +120,96 @@ public final class TextInputMenu implements Listener {
             return;
         }
 
-        Bukkit.getPluginManager().registerEvents(this, plugin);
-        player.openInventory(inventory);
-        InventoryManager.register(player, this);
-    }
-
-    /* Keeps the confirm item in the result slot. */
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onPrepareAnvil(PrepareAnvilEvent event) {
-        if (event.getView().getPlayer() != player) return;
-        if (!event.getView().getTopInventory().equals(inventory)) return;
-
-        final String text = event.getView().getRenameText() == null ? "" : event.getView().getRenameText();
-
-        if (!text.equals(lastText)) {
-            lastText = text;
-            if (errorShown) {
-                errorShown = false;
-                inventory.setItem(1, validItem);
-            }
+        final InventoryView opened = player.openAnvil(player.getLocation(), true);
+        if (!(opened instanceof AnvilView anvilView)) {
+            return;
         }
 
+        this.view = anvilView;
+        this.inventory = anvilView.getTopInventory();
+        this.validationItem = validItem;
+
+        view.setTitle(ColorTranslator.translate(menuTitle));
+        inventory.setItem(0, paperItem);
+        inventory.setItem(1, validationItem);
+        inventory.setResult(confirmItem);
+        resetCost();
+
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+        InventoryManager.register(player, this);
+        player.updateInventory();
+    }
+
+    /* Keeps the anvil cost at zero and the repair amount unchanged. */
+    private void resetCost() {
+        if (view == null) return;
+        view.setRepairCost(0);
+        view.setRepairItemCountCost(0);
+        view.setMaximumRepairCost(Integer.MAX_VALUE);
+    }
+
+    /* Clears the anvil slots so the items never go into the player inventory. */
+    private void clearSlots() {
+        if (inventory == null) return;
+        inventory.setItem(0, null);
+        inventory.setItem(1, null);
+        inventory.setResult(null);
+    }
+
+    /* Returns the text typed in the anvil field. */
+    private String getRenameText() {
+        final String text = view == null ? null : view.getRenameText();
+        return text == null ? "" : text;
+    }
+
+    /* Keeps the confirm item in the result slot while the player types. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPrepareAnvil(PrepareAnvilEvent event) {
+        if (view == null) return;
+        if (!event.getView().getPlayer().equals(player)) return;
+        if (!event.getView().getTopInventory().equals(inventory)) return;
+
         event.setResult(confirmItem);
-        event.getView().setRepairCost(0);
-        event.getView().setMaximumRepairCost(Integer.MAX_VALUE);
+        resetCost();
+
+        plugin.runPlayerTask(player, () -> {
+            if (!player.isOnline()) return;
+            if (view == null || InventoryManager.getMenu(player) != this) return;
+            inventory.setResult(confirmItem);
+            resetCost();
+            player.updateInventory();
+        });
     }
 
     /* Handles clicks in the menu. */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onInventoryClick(InventoryClickEvent event) {
+        if (view == null) return;
         if (!(event.getWhoClicked() instanceof Player clicker) || !clicker.equals(player)) return;
         if (!event.getView().getTopInventory().equals(inventory)) return;
 
         event.setCancelled(true);
 
-        if (event.getRawSlot() != 2) return;
+        if (event.getRawSlot() != 2) {
+            plugin.runPlayerTask(player, () -> {
+                if (!player.isOnline() || view == null) return;
+                if (InventoryManager.getMenu(player) != this) return;
+                inventory.setResult(confirmItem);
+                resetCost();
+                player.updateInventory();
+            });
+            return;
+        }
 
         if (!InventoryManager.recordAndCheckClick(player)) return;
         if (InventoryManager.isOnCooldown(player)) return;
         InventoryManager.updateCooldown(player);
 
-        final String text = event.getView() instanceof AnvilView anvilView && anvilView.getRenameText() != null
-                ? anvilView.getRenameText()
-                : lastText;
-        lastText = text;
+        final String text = getRenameText();
 
         if (!requirement.getAsBoolean() || Database.refusesChanges(player)) {
             submitted = true;
+            clearSlots();
             player.closeInventory();
             return;
         }
@@ -172,13 +217,17 @@ public final class TextInputMenu implements Listener {
         final String error = validator == null ? null : validator.apply(text);
 
         if (error != null) {
-            errorShown = true;
-            inventory.setItem(1, buildErrorItem(error));
+            validationItem = buildErrorItem(error);
+            inventory.setItem(1, validationItem);
+            inventory.setResult(confirmItem);
+            resetCost();
+            player.updateInventory();
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
 
         submitted = true;
+        clearSlots();
         player.closeInventory();
 
         plugin.runPlayerTask(player, () -> {
@@ -191,6 +240,7 @@ public final class TextInputMenu implements Listener {
     /* Prevents dragging items into the menu. */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onInventoryDrag(InventoryDragEvent event) {
+        if (inventory == null) return;
         if (!event.getView().getTopInventory().equals(inventory)) return;
         event.setCancelled(true);
     }
@@ -198,12 +248,16 @@ public final class TextInputMenu implements Listener {
     /* Cleans up when the menu closes. */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onInventoryClose(InventoryCloseEvent event) {
+        if (view == null) return;
         if (!(event.getPlayer() instanceof Player closer) || !closer.equals(player)) return;
-        if (!event.getInventory().equals(inventory)) return;
-        if (InventoryManager.getMenu(player) != this) return;
+        if (!event.getView().getTopInventory().equals(inventory)) return;
 
+        clearSlots();
+
+        if (InventoryManager.getMenu(player) != this) return;
         InventoryManager.unregister(player);
         HandlerList.unregisterAll(this);
+        view = null;
 
         if (submitted) return;
 
@@ -219,10 +273,12 @@ public final class TextInputMenu implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         if (!event.getPlayer().equals(player)) return;
         submitted = true;
+        clearSlots();
         if (InventoryManager.getMenu(player) == this) {
             InventoryManager.unregister(player);
         }
         HandlerList.unregisterAll(this);
+        view = null;
     }
 
     /**
@@ -237,6 +293,7 @@ public final class TextInputMenu implements Listener {
         private Runnable returnMenu;
         private String title;
         private String description;
+        private String defaultValue;
 
         /* Creates a new builder for Builder. */
         private Builder(Player player) {
@@ -277,35 +334,44 @@ public final class TextInputMenu implements Listener {
         }
 
         /**
-         * Sets the title and description from an input prompt in the language file.
+         * Sets the title and description from a text input prompt in the menus file.
          *
-         * @param promptId Identifier of the input prompt.
+         * @param inputKey Identifier of the input prompt.
          * @return Updated builder.
          */
-        public Builder prompt(int promptId) {
-            return prompt(promptId, new Placeholder());
+        public Builder input(String inputKey) {
+            return input(inputKey, new Placeholder());
         }
 
         /**
-         * Sets the title and description from an input prompt with placeholders.
+         * Sets the title and description from a text input prompt with placeholders.
          *
-         * @param promptId Identifier of the input prompt.
+         * @param inputKey Identifier of the input prompt.
          * @param placeholder Placeholder values for the prompt.
          * @return Updated builder.
          */
-        public Builder prompt(int promptId, Placeholder placeholder) {
-            final List<String> lines = Resources.<LanguageFile>get(ResourceType.Language)
-                    .getInputPromptTitle(String.valueOf(promptId));
+        public Builder input(String inputKey, Placeholder placeholder) {
+            final MenusFile menus = Resources.get(ResourceType.Menus);
+            final String configuredTitle = menus.getTextInputTitle(inputKey);
+            final String configuredDescription = menus.getTextInputDescription(inputKey);
 
-            if (!lines.isEmpty()) {
-                this.title = Formatter.applyPlaceholders(lines.getFirst(), placeholder);
-
-                if (lines.size() > 1) {
-                    this.description = String.join("\n", lines.subList(1, lines.size()).stream()
-                            .map(line -> Formatter.applyPlaceholders(line, placeholder))
-                            .toList());
-                }
+            if (!configuredTitle.isEmpty()) {
+                this.title = Formatter.applyPlaceholders(configuredTitle, placeholder);
             }
+            if (!configuredDescription.isEmpty()) {
+                this.description = Formatter.applyPlaceholders(configuredDescription, placeholder);
+            }
+            return this;
+        }
+
+        /**
+         * Sets the default value shown in the input field.
+         *
+         * @param defaultValue Default input value.
+         * @return Updated builder.
+         */
+        public Builder defaultValue(String defaultValue) {
+            this.defaultValue = defaultValue;
             return this;
         }
 

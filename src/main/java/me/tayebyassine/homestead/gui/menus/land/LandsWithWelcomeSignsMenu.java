@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.gui.menus.land;
 
+import me.tayebyassine.homestead.resources.files.MenusFile;
+
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.RateManager;
@@ -57,7 +59,7 @@ public final class LandsWithWelcomeSignsMenu {
         }
 
         if (!player.hasPermission("homestead.actions.lands.teleport")) {
-            Messages.send(player, "common.no_permission");
+            Messages.send(player, MenusFile.class, "menus.lands_with_welcome_signs.messages.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -76,7 +78,7 @@ public final class LandsWithWelcomeSignsMenu {
         final List<ItemStack> items = new ArrayList<>();
 
         for (Land land : lands) {
-            items.add(MenuButtons.getButton(MENU_KEY, 0, new Placeholder()
+            items.add(MenuButtons.getButton(MENU_KEY, "land", new Placeholder()
                     .add("{land}", land.getName())
                     .add("{land-displayname}", land.getDisplayName())
                     .add("{land-owner}", land.getOwnerName())

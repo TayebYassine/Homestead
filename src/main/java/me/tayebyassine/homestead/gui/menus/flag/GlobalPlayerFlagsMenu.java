@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.gui.menus.flag;
 
+import me.tayebyassine.homestead.resources.files.MenusFile;
+
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.flags.FlagCalculator;
@@ -33,7 +35,7 @@ public final class GlobalPlayerFlagsMenu {
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags())) {
             final boolean value = FlagCalculator.isFlagSet(land.getPlayerFlags(), PlayerFlag.parse(flagString));
-            flagItems.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
+            flagItems.add(MenuButtons.getFlagButton(MENU_KEY, "flag", flagString, value));
         }
 
         final PaginationMenu gui = PaginationMenu.builder(MENU_KEY, 9 * 5)
@@ -61,7 +63,7 @@ public final class GlobalPlayerFlagsMenu {
         if (Cooldown.hasCooldown(player, Cooldown.Type.FLAG_CHANGE_STATE)) return;
 
         if (!player.hasPermission("homestead.actions.lands.update.flags.global")) {
-            Messages.send(player, "common.no_permission");
+            Messages.send(player, MenusFile.class, "menus.land_global_player_flags.messages.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -74,7 +76,7 @@ public final class GlobalPlayerFlagsMenu {
         final String flagString = Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags()).get(context.index());
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
-            Messages.send(player, "commands.flags.flag_disabled");
+            Messages.send(player, MenusFile.class, "menus.land_global_player_flags.messages.flag_disabled");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -91,6 +93,6 @@ public final class GlobalPlayerFlagsMenu {
 
         PlayerSound.play(player, PlayerSound.PredefinedSound.CLICK);
 
-        context.instance().replaceSlot(context.index(), MenuButtons.getFlagButton(MENU_KEY, 0, flagString, !isSet));
+        context.instance().replaceSlot(context.index(), MenuButtons.getFlagButton(MENU_KEY, "flag", flagString, !isSet));
     }
 }

@@ -2,6 +2,7 @@ package me.tayebyassine.homestead.utility.item;
 
 import dev.lone.itemsadder.api.CustomStack;
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.Homestead.MinecraftVersion;
 import me.tayebyassine.homestead.gui.helpers.ButtonData;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.java.Placeholder;
@@ -28,18 +29,141 @@ public final class ItemUtility {
         throw new AssertionError("Uninstantiable class");
     }
 
+    /* Legacy color codes, used to detect color codes while wrapping lore. */
+    private static final String STANDARD_CODES = "0123456789AaBbCcDdEeFfKkLlMmNnOoRr";
+
+    /* Color codes that reset the active colors, used while wrapping lore. */
+    private static final String COLOR_CODES = "0123456789AaBbCcDdEeFfRr";
+
     /* Builds the lore. */
     @Nullable
     private static List<String> buildLore(List<String> lore) {
         if (lore == null) return null;
         final List<String> result = new ArrayList<>();
+
+        // Minecraft 26.4 wraps long lore lines on its own, so older servers need the built-in wrapper.
+        final boolean wordWrap = MinecraftVersion.isOlderThan(MinecraftVersion.V26_4);
+
         for (String entry : lore) {
             for (String line : entry.split("\\n")) {
-                if (!line.contains("&")) line = "&f" + line;
-                result.add(ColorTranslator.translate(line));
+                final List<String> lines = wordWrap ? wrapLine(line, 32) : List.of(line);
+
+                for (String wrapped : lines) {
+                    if (!wrapped.contains("&")) wrapped = "&f" + wrapped;
+                    result.add(ColorTranslator.translate(wrapped));
+                }
             }
         }
         return result;
+    }
+
+    /*
+     * Wraps one lore line at word boundaries for servers older than Minecraft 26.4.
+     * Color codes do not count toward the line width and carry over to the next line.
+     */
+    private static List<String> wrapLine(String line, int width) {
+        final List<String> lines = new ArrayList<>();
+        final StringBuilder current = new StringBuilder();
+        final StringBuilder activeCodes = new StringBuilder();
+        int visible = 0;
+        int i = 0;
+
+        while (i < line.length()) {
+            final String code = readCode(line, i);
+
+            if (code != null) {
+                current.append(code);
+                trackCodes(activeCodes, code);
+                i += code.length();
+                continue;
+            }
+
+            final char c = line.charAt(i);
+
+            if (c == ' ' && visible > 0 && visible + 1 + wordLength(line, i + 1) > width) {
+                lines.add(current.toString());
+                current.setLength(0);
+                current.append(activeCodes);
+                visible = 0;
+                i++;
+                continue;
+            }
+
+            current.append(c);
+            visible++;
+            i++;
+        }
+
+        lines.add(current.toString());
+        return lines;
+    }
+
+    /* Returns the length of the next word without color codes. */
+    private static int wordLength(String line, int start) {
+        int length = 0;
+        int i = start;
+
+        while (i < line.length()) {
+            final String code = readCode(line, i);
+
+            if (code != null) {
+                i += code.length();
+                continue;
+            }
+
+            if (line.charAt(i) == ' ') break;
+
+            length++;
+            i++;
+        }
+
+        return length;
+    }
+
+    /* Reads one legacy color code at the given index, or returns null when there is none. */
+    @Nullable
+    private static String readCode(String line, int index) {
+        final char c = line.charAt(index);
+
+        if (c != '&' && c != '\u00A7') return null;
+        if (index + 1 >= line.length()) return null;
+
+        final char selector = line.charAt(index + 1);
+
+        if (selector == '#') {
+            if (index + 8 <= line.length() && isHex(line, index + 2, 6)) {
+                return line.substring(index, index + 8);
+            }
+            if (index + 5 <= line.length() && isHex(line, index + 2, 3)) {
+                return line.substring(index, index + 5);
+            }
+            return null;
+        }
+
+        if (STANDARD_CODES.indexOf(selector) >= 0) {
+            return line.substring(index, index + 2);
+        }
+
+        return null;
+    }
+
+    /* Checks whether the given range contains only hex digits. */
+    private static boolean isHex(String line, int start, int length) {
+        for (int i = start; i < start + length; i++) {
+            if (Character.digit(line.charAt(i), 16) < 0) return false;
+        }
+        return true;
+    }
+
+    /* Records the active color codes so they carry over to wrapped lines. */
+    private static void trackCodes(StringBuilder activeCodes, String code) {
+        final char selector = code.charAt(1);
+
+        if (selector == '#' || COLOR_CODES.indexOf(selector) >= 0) {
+            activeCodes.setLength(0);
+        }
+
+        activeCodes.append(code);
     }
 
     /* Applies the item meta. */

@@ -61,7 +61,7 @@ public final class ClaimedChunksMenu {
                 .fillEmptySlots()
                 .goBack((_player, event) -> new SelectedLandMainMenu(player, land))
                 .onClick((_player, context) -> handleChunkClick(player, land, context))
-                .actionButton(1, MenuButtons.getButton(MENU_KEY, 1, new Placeholder()
+                .actionButton(1, MenuButtons.getButton(MENU_KEY, "information", new Placeholder()
                         .add("{max-chunks}", Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND))), null)
                 .build()
                 .open(player);
@@ -106,7 +106,7 @@ public final class ClaimedChunksMenu {
         }
 
         if (!player.hasPermission("homestead.actions.lands.teleport")) {
-            Messages.send(player, "common.no_permission");
+            Messages.send(player, MenusFile.class, "menus.land_claimed_chunks.messages.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -127,7 +127,7 @@ public final class ClaimedChunksMenu {
     /* Handles the toggle force load action. */
     private void handleToggleForceLoad(Player player, Land land, Chunk chunk, PaginationMenu.ClickContext context) {
         if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-            Messages.send(player, "common.no_permission");
+            Messages.send(player, MenusFile.class, "menus.land_claimed_chunks.messages.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -142,7 +142,7 @@ public final class ClaimedChunksMenu {
         final int maxForceLoadedChunks = Limits.getLandLimit(land, Limits.LimitType.MAX_FORCE_LOADED_CHUNKS);
 
         if (totalForcedLoadedChunks >= maxForceLoadedChunks && !chunk.isForceLoaded()) {
-            Messages.send(player, "commands.claimlist.force_load_limit");
+            Messages.send(player, MenusFile.class, "menus.land_claimed_chunks.messages.force_load_limit");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -184,7 +184,7 @@ public final class ClaimedChunksMenu {
         }
 
         if (!player.hasPermission("homestead.actions.lands.chunks.unclaim")) {
-            Messages.send(player, "common.no_permission");
+            Messages.send(player, MenusFile.class, "menus.land_claimed_chunks.messages.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -244,7 +244,7 @@ public final class ClaimedChunksMenu {
                     .add("{chunk-location}", Formatter.getLocation(Objects.requireNonNull(chunk.toBukkitDisplayLocation())))
                     .add("{chunk-is-loaded}", Formatter.getBoolean(chunk.isForceLoaded()));
 
-            final ButtonData data = MenuButtons.getButtonData(MENU_KEY, 0);
+            final ButtonData data = MenuButtons.getButtonData(MENU_KEY, "chunk");
 
             final World world = chunk.getWorld();
 

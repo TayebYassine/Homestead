@@ -1,8 +1,6 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
 import me.tayebyassine.homestead.Homestead;
-import me.tayebyassine.homestead.api.events.player.PlayerJoinSubsetAreaEvent;
-import me.tayebyassine.homestead.api.events.player.PlayerLeftSubsetAreaEvent;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.cooldown.Cooldown;
@@ -14,8 +12,8 @@ import me.tayebyassine.homestead.listeners.selection.SelectionToolListener;
 import me.tayebyassine.homestead.listeners.selection.SelectionToolListener.Selection;
 import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
+import me.tayebyassine.homestead.managers.GroupManager;
 import me.tayebyassine.homestead.managers.LogManager;
-import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.SubsetAreaManager;
 import me.tayebyassine.homestead.database.models.Area;
 import me.tayebyassine.homestead.database.models.Group;
@@ -111,24 +109,18 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
                         .map(SubsetArea::getName).toList());
             }
         } else if (args.length == 3 && args[0].equals("conf")) {
-            suggestions.addAll(List.of("delete", "rename", "resize", "flags", "players"));
+            suggestions.addAll(List.of("delete", "rename", "resize", "flags", "groups"));
         } else if (args.length == 4 && args[0].equals("conf")) {
             if (args[2].equals("flags")) {
                 suggestions.addAll(PlayerFlag.getFlags());
-            } else if (args[2].equals("players")) {
-                suggestions.addAll(List.of("add", "remove", "flags"));
+            } else if (args[2].equals("groups")) {
+                suggestions.addAll(List.of("add", "remove"));
             }
-        } else if (args.length == 5 && args[0].equals("conf") && args[2].equals("players")) {
-            if (args[3].equals("add") || args[3].equals("remove") || args[3].equals("flags")) {
-                suggestions.addAll(getMemberNames(player));
+        } else if (args.length == 5 && args[0].equals("conf") && args[2].equals("groups")) {
+            if (args[3].equals("add") || args[3].equals("remove")) {
+                suggestions.addAll(getGroupNames(player));
             }
         } else if (args.length == 5 && args[0].equals("conf") && args[2].equals("flags")) {
-            suggestions.addAll(List.of("allow", "deny"));
-        } else if (args.length == 6 && args[0].equals("conf") && args[2].equals("players")
-                && args[3].equals("flags")) {
-            suggestions.addAll(PlayerFlag.getFlags());
-        } else if (args.length == 7 && args[0].equals("conf") && args[2].equals("players")
-                && args[3].equals("flags")) {
             suggestions.addAll(List.of("allow", "deny"));
         }
 
@@ -245,10 +237,10 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
             case "rename" -> configRename(player, land, subsetArea, args);
             case "resize" -> configResize(player, land, subsetArea);
             case "flags" -> configFlags(player, land, subsetArea, args);
-            case "players" -> configPlayers(player, land, subsetArea, args);
+            case "groups" -> configGroups(player, land, subsetArea, args);
             default -> {
                 Messages.send(player, "commands.subsetareas.missing_arguments",
-                        "/hs subsetareas conf [subsetarea name] [delete|rename|resize|flags|players] (params)");
+                        "/hs subsetareas conf [subsetarea name] [delete|rename|resize|flags|groups] (params)");
                 yield true;
             }
         };
@@ -388,163 +380,83 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
         return true;
     }
 
-    /* Runs the subset area players command. */
-    private boolean configPlayers(Player player, Land land, SubsetArea subsetArea, String[] args) {
+    /* Runs the subset area groups command. */
+    private boolean configGroups(Player player, Land land, SubsetArea subsetArea, String[] args) {
         if (args.length < 4) {
             Messages.send(player, "commands.subsetareas.missing_arguments",
-                    "/hs subsetareas conf [subsetarea name] players [add|remove|flags] ...");
+                    "/hs subsetareas conf [subsetarea name] groups [add|remove] [group]");
             return true;
         }
 
         return switch (args[3].toLowerCase()) {
-            case "add" -> playersAdd(player, land, subsetArea, args);
-            case "remove" -> playersRemove(player, land, subsetArea, args);
-            case "flags" -> playersFlags(player, land, subsetArea, args);
+            case "add" -> groupsAdd(player, land, subsetArea, args);
+            case "remove" -> groupsRemove(player, land, subsetArea, args);
             default -> {
                 Messages.send(player, "commands.subsetareas.missing_arguments",
-                        "/hs subsetareas conf [subsetarea name] players [add|remove|flags] ...");
+                        "/hs subsetareas conf [subsetarea name] groups [add|remove] [group]");
                 yield true;
             }
         };
     }
 
-    /* Adds a player to the subset area. */
-    private boolean playersAdd(Player player, Land land, SubsetArea subsetArea, String[] args) {
+    /* Adds a group to the subset area. */
+    private boolean groupsAdd(Player player, Land land, SubsetArea subsetArea, String[] args) {
         if (args.length < 5) {
-            Messages.send(player, "commands.subsetareas.missing_arguments", "/hs subsetareas conf [subsetarea name] players add [player]");
+            Messages.send(player, "commands.subsetareas.missing_arguments", "/hs subsetareas conf [subsetarea name] groups add [group]");
             return true;
         }
 
-        if (!player.hasPermission("homestead.actions.lands.subsetareas.players.add")) {
+        if (!player.hasPermission("homestead.actions.lands.subsetareas.groups.add")) {
             Messages.send(player, "common.no_permission");
             return true;
         }
 
-        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[4]);
-
-        if (target == null) {
-            Messages.send(player, "commands.subsetareas.invalid_player_name", args[4]);
-            return true;
-        }
-
-        if (land.isOwner(target)) {
-            Messages.send(player, "commands.subsetareas.cannot_target_self");
-            return true;
-        }
-
-        if (!MemberManager.isMemberOfLand(land, target)) {
-            Messages.send(player, "commands.subsetareas.player_not_trusted");
-            return true;
-        }
-
-        if (MemberManager.isMemberOfSubsetArea(subsetArea, target)) {
-            Messages.send(player, "commands.subsetareas.player_already_in_subset_area");
-            return true;
-        }
-
-        MemberManager.addMemberToSubsetArea(target, subsetArea);
-
-        Messages.send(player, "commands.subsetareas.player_added_to_subset_area", target.getName());
-
-        LogManager.addLog(land, player, LogManager.PredefinedLog.ADD_PLAYER_SUBSETAREA,
-                target.getName(), subsetArea.getName());
-
-        Homestead.callEvent(new PlayerJoinSubsetAreaEvent(subsetArea, target));
-
-        return true;
-    }
-
-    /* Removes a player from the subset area. */
-    private boolean playersRemove(Player player, Land land, SubsetArea subsetArea, String[] args) {
-        if (args.length < 5) {
-            Messages.send(player, "commands.subsetareas.missing_arguments", "/hs subsetareas conf [subsetarea name] players remove [player]");
-            return true;
-        }
-
-        if (!player.hasPermission("homestead.actions.lands.subsetareas.players.remove")) {
-            Messages.send(player, "common.no_permission");
-            return true;
-        }
-
-        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[4]);
-
-        if (target == null) {
-            Messages.send(player, "commands.subsetareas.invalid_player_name", args[4]);
-            return true;
-        }
-
-        if (!MemberManager.isMemberOfSubsetArea(subsetArea, target)) {
-            Messages.send(player, "commands.subsetareas.player_not_in_subset_area");
-            return true;
-        }
-
-        MemberManager.removeMemberFromSubsetArea(target, subsetArea);
-
-        Messages.send(player, "commands.subsetareas.player_removed_from_subset_area", target.getName());
-
-        LogManager.addLog(land, player, LogManager.PredefinedLog.REMOVE_PLAYER_SUBSETAREA,
-                target.getName(), subsetArea.getName());
-
-        Homestead.callEvent(new PlayerLeftSubsetAreaEvent(subsetArea, player));
-
-        return true;
-    }
-
-    /* Runs the subset area player flags command. */
-    private boolean playersFlags(Player player, Land land, SubsetArea subsetArea, String[] args) {
-        if (args.length < 6) {
-            Messages.send(player, "commands.subsetareas.missing_arguments",
-                    "/hs subsetareas conf [subsetarea name] players flags [player] [flag] (state)");
-            return true;
-        }
-
-        if (!player.hasPermission("homestead.actions.lands.subsetareas.update.flags.members")) {
-            Messages.send(player, "common.no_permission");
-            return true;
-        }
-
-        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(args[4]);
-
-        if (target == null) {
-            Messages.send(player, "commands.subsetareas.invalid_player_name", args[4]);
-            return true;
-        }
-
-        final Member member = MemberManager.getMemberOfSubsetArea(subsetArea, target);
-
-        if (member == null) {
-            Messages.send(player, "commands.subsetareas.player_not_in_subset_area");
-            return true;
-        }
-
-        final String flagInput = args[5];
-
-        if (!PlayerFlag.getFlags().contains(flagInput)) {
-            Messages.send(player, "commands.subsetareas.invalid_flag");
-            return true;
-        }
-
-        final Group group = member.getGroup();
+        final Group group = GroupManager.findGroup(land, args[4]);
 
         if (group == null) {
-            Messages.send(player, "commands.subsetareas.player_not_in_subset_area");
+            Messages.send(player, "commands.subsetareas.group_not_found", args[4]);
             return true;
         }
 
-        final long flags = group.getPlayerFlags();
-        final long flag = PlayerFlag.parse(flagInput);
+        if (subsetArea.hasGroup(group.getUniqueId())) {
+            Messages.send(player, "commands.subsetareas.group_already_in_subset_area", group.getName());
+            return true;
+        }
 
-        final boolean denyState = resolveDenyState(FlagCalculator.isFlagSet(flags, flag),
-                args.length > 6 ? args[6] : null);
+        subsetArea.addGroup(group);
 
-        group.setPlayerFlags(denyState ? FlagCalculator.removeFlag(flags, flag)
-                : FlagCalculator.addFlag(flags, flag));
+        Messages.send(player, "commands.subsetareas.group_added_to_subset_area", group.getName());
 
-        Messages.send(player, "commands.subsetareas.subset_area_global_flag_updated", flagInput, Formatter.getFlagState(!denyState),
-                member.getPlayerName(), subsetArea.getName());
+        return true;
+    }
 
-        LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_FLAG_STATE,
-                flagInput, member.getPlayerName(), Formatter.getFlagState(!denyState));
+    /* Removes a group from the subset area. */
+    private boolean groupsRemove(Player player, Land land, SubsetArea subsetArea, String[] args) {
+        if (args.length < 5) {
+            Messages.send(player, "commands.subsetareas.missing_arguments", "/hs subsetareas conf [subsetarea name] groups remove [group]");
+            return true;
+        }
+
+        if (!player.hasPermission("homestead.actions.lands.subsetareas.groups.remove")) {
+            Messages.send(player, "common.no_permission");
+            return true;
+        }
+
+        final Group group = GroupManager.findGroup(land, args[4]);
+
+        if (group == null) {
+            Messages.send(player, "commands.subsetareas.group_not_found", args[4]);
+            return true;
+        }
+
+        if (!subsetArea.hasGroup(group.getUniqueId())) {
+            Messages.send(player, "commands.subsetareas.group_not_in_subset_area", group.getName());
+            return true;
+        }
+
+        subsetArea.removeGroup(group.getUniqueId());
+
+        Messages.send(player, "commands.subsetareas.group_removed_from_subset_area", group.getName());
 
         return true;
     }
@@ -588,24 +500,14 @@ public final class SubsetAreasSubCmd extends SubCommandBuilder {
         return area != null && area.getLandId() == land.getUniqueId();
     }
 
-    /* Returns the member names. */
-    private List<String> getMemberNames(Player player) {
+    /* Returns the group names. */
+    private List<String> getGroupNames(Player player) {
         final Land land = SelectedLandSession.get(player);
 
         if (land == null) {
             return new ArrayList<>();
         }
 
-        final List<String> names = new ArrayList<>();
-
-        for (Member member : MemberManager.getMembersOfLand(land)) {
-            final OfflinePlayer bukkitMember = member.getPlayer();
-
-            if (bukkitMember != null) {
-                names.add(bukkitMember.getName());
-            }
-        }
-
-        return names;
+        return GroupManager.getGroupNames(land);
     }
 }

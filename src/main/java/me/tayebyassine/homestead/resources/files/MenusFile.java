@@ -40,7 +40,7 @@ public final class MenusFile extends ResourceFile {
      * @param buttonId Identifier of the button.
      * @return Display name for a per-menu button.
      */
-    public String getMenuButtonName(String menuKey, int buttonId) {
+    public String getMenuButtonName(String menuKey, String buttonId) {
         return getString("menus." + menuKey + ".buttons." + buttonId + ".name", "UNDEFINED");
     }
 
@@ -51,7 +51,7 @@ public final class MenusFile extends ResourceFile {
      * @param buttonId Identifier of the button.
      * @return Lore lines for a per-menu button.
      */
-    public List<String> getMenuButtonLore(String menuKey, int buttonId) {
+    public List<String> getMenuButtonLore(String menuKey, String buttonId) {
         return getStringList("menus." + menuKey + ".buttons." + buttonId + ".lore");
     }
 
@@ -62,8 +62,28 @@ public final class MenusFile extends ResourceFile {
      * @param buttonId Identifier of the button.
      * @return Material type string for a per-menu button.
      */
-    public String getMenuButtonType(String menuKey, int buttonId) {
+    public String getMenuButtonType(String menuKey, String buttonId) {
         return getString("menus." + menuKey + ".buttons." + buttonId + ".type", "BARRIER");
+    }
+
+    /**
+     * Returns the title for a text input prompt.
+     *
+     * @param inputKey Identifier of the input prompt.
+     * @return Title for the text input prompt.
+     */
+    public String getTextInputTitle(String inputKey) {
+        return getString("text-input." + inputKey + ".title", "");
+    }
+
+    /**
+     * Returns the description for a text input prompt.
+     *
+     * @param inputKey Identifier of the input prompt.
+     * @return Description for the text input prompt.
+     */
+    public String getTextInputDescription(String inputKey) {
+        return getString("text-input." + inputKey + ".description", "");
     }
 
     /**

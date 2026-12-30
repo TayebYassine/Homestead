@@ -6,6 +6,7 @@ import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
+import me.tayebyassine.homestead.gui.input.ChoiceInputMenu;
 import me.tayebyassine.homestead.gui.input.TextInputMenu;
 import me.tayebyassine.homestead.managers.*;
 import me.tayebyassine.homestead.database.models.Area;
@@ -13,7 +14,7 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.sessions.PlayerInputSession;
+import me.tayebyassine.homestead.resources.files.MenusFile;
 import me.tayebyassine.homestead.sessions.SelectedLandSession;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.java.Placeholder;
@@ -24,7 +25,10 @@ import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -51,13 +55,13 @@ public final class MiscellaneousSettingsMenu {
 
         Menu.builder(MENU_KEY, 9 * 3)
                 .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
-                .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleRename(player, land))
-                .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleDisplayName(player, land))
-                .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleDescription(player, land))
-                .button(13, MenuButtons.getButton(MENU_KEY, 3, placeholder), handleSetSpawn(player, land))
-                .button(14, MenuButtons.getButton(MENU_KEY, 4, placeholder), handleTransferOwnership(player, land))
-                .button(15, MenuButtons.getButton(MENU_KEY, 5, placeholder), handleDynamicMapConfig(player, land))
-                .button(16, MenuButtons.getButton(MENU_KEY, 6, placeholder), handleDeleteLand(player, land))
+                .button(10, MenuButtons.getButton(MENU_KEY, "rename_land", placeholder), handleRename(player, land))
+                .button(11, MenuButtons.getButton(MENU_KEY, "set_displayname", placeholder), handleDisplayName(player, land))
+                .button(12, MenuButtons.getButton(MENU_KEY, "set_description", placeholder), handleDescription(player, land))
+                .button(13, MenuButtons.getButton(MENU_KEY, "set_location", placeholder), handleSetSpawn(player, land))
+                .button(14, MenuButtons.getButton(MENU_KEY, "transfer_ownership", placeholder), handleTransferOwnership(player, land))
+                .button(15, MenuButtons.getButton(MENU_KEY, "dynamic_map", placeholder), handleDynamicMapConfig(player, land))
+                .button(16, MenuButtons.getButton(MENU_KEY, "delete_land", placeholder), handleDeleteLand(player, land))
                 .button(18, MenuButtons.getBackButton(), handleBack(player, land))
                 .fillEmptySlots()
                 .build()
@@ -75,7 +79,7 @@ public final class MiscellaneousSettingsMenu {
             if (onCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE)) return;
 
             if (!player.hasPermission("homestead.actions.lands.update.name")) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -88,10 +92,10 @@ public final class MiscellaneousSettingsMenu {
             player.closeInventory();
 
             TextInputMenu.builder(player)
-                    .prompt(1)
+                    .input("land_rename")
+                    .defaultValue(land.getName())
                     .validator(msg -> validateRenameInput(land, msg))
-                    .requires(() -> LandManager.findLand(land.getUniqueId()) != null
-                            && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND))
+                    .requires(() -> LandManager.findLand(land.getUniqueId()) != null && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND))
                     .callback((p, input) -> {
                         final String oldName = land.getName();
                         Cooldown.startCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE);
@@ -118,7 +122,7 @@ public final class MiscellaneousSettingsMenu {
             if (onCooldown(player, Cooldown.Type.LAND_RENAME_CHANGE)) return;
 
             if (!player.hasPermission("homestead.actions.lands.update.displayname")) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -130,9 +134,10 @@ public final class MiscellaneousSettingsMenu {
 
             player.closeInventory();
 
-            PlayerInputSession.builder(Homestead.getInstance(), player)
-                    .prompt(2)
-                    .validator(msg -> validateDisplayName(player, land, msg))
+            TextInputMenu.builder(player)
+                    .input("land_displayname")
+                    .defaultValue(land.getDisplayName() == null ? land.getName() : land.getDisplayName())
+                    .validator(msg -> validateDisplayName(land, msg))
                     .requires(() -> PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.RENAME_LAND))
                     .callback((p, input) -> {
                         final String oldDisplayname = land.getDisplayName();
@@ -143,10 +148,8 @@ public final class MiscellaneousSettingsMenu {
                         LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_DISPLAYNAME, input);
 
                         Homestead.callEvent(new LandDisplaynameUpdateEvent(land, oldDisplayname, input));
-
-                        Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land));
                     })
-                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land)))
+                    .returnMenu(() -> new MiscellaneousSettingsMenu(player, land))
                     .build();
         };
     }
@@ -162,7 +165,7 @@ public final class MiscellaneousSettingsMenu {
             if (onCooldown(player, Cooldown.Type.LAND_DESCRIPTION_CHANGE)) return;
 
             if (!player.hasPermission("homestead.actions.lands.update.description")) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -174,9 +177,10 @@ public final class MiscellaneousSettingsMenu {
 
             player.closeInventory();
 
-            PlayerInputSession.builder(Homestead.getInstance(), player)
-                    .prompt(3)
-                    .validator(msg -> validateDescription(player, land, msg))
+            TextInputMenu.builder(player)
+                    .input("land_description")
+                    .defaultValue(land.getDescription() == null ? "" : land.getDescription())
+                    .validator(msg -> validateDescription(land, msg))
                     .requires(() -> PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.SET_DESCRIPTION))
                     .callback((p, input) -> {
                         final String oldDescription = land.getDescription();
@@ -187,10 +191,8 @@ public final class MiscellaneousSettingsMenu {
                         LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_LAND_DESCRIPTION, input);
 
                         Homestead.callEvent(new LandDescriptionUpdateEvent(land, oldDescription, input));
-
-                        Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land));
                     })
-                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land)))
+                    .returnMenu(() -> new MiscellaneousSettingsMenu(player, land))
                     .build();
         };
     }
@@ -206,7 +208,7 @@ public final class MiscellaneousSettingsMenu {
             if (onCooldown(player, Cooldown.Type.LAND_SPAWN_CHANGE)) return;
 
             if (!player.hasPermission("homestead.actions.lands.update.spawn")) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -228,7 +230,7 @@ public final class MiscellaneousSettingsMenu {
             }
 
             if (!insideLand) {
-                Messages.send(player, "commands.setspawn.spawn_outside_land");
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.spawn_outside_land");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -258,28 +260,48 @@ public final class MiscellaneousSettingsMenu {
             if (onCooldown(player, Cooldown.Type.LAND_TRANSFER_OWNERSHIP)) return;
 
             if (!player.hasPermission("homestead.actions.lands.change_owner")) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            final List<Player> candidates = Homestead.getInstance().getOnlinePlayersSync();
+            final List<ItemStack> options = new ArrayList<>();
+
+            for (Player candidate : candidates) {
+                options.add(MenuButtons.getButton(MENU_KEY, "transfer_target",
+                        new Placeholder().add("{playername}", candidate.getName()), candidate));
+            }
+
+            if (options.isEmpty()) {
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.no_players_available");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             player.closeInventory();
 
-            PlayerInputSession.builder(Homestead.getInstance(), player)
-                    .prompt(4)
-                    .validator(msg -> validateTransferOwnership(player, land, msg))
-                    .requires(() -> LandManager.findLand(land.getUniqueId()) != null
-                            && (PlayerPermissions.isOperator(player) || land.isOwner(player)))
-                    .callback((p, input) -> {
-                        final OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
+            ChoiceInputMenu.builder(player)
+                    .input("transfer_ownership")
+                    .options(options)
+                    .onChoose((p, index) -> {
+                        if (LandManager.findLand(land.getUniqueId()) == null) return;
+                        if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) return;
+                        if (index < 0 || index >= candidates.size()) return;
 
-                        if (targetPlayer == null) return;
+                        final OfflinePlayer targetPlayer = candidates.get(index);
+
+                        if (!validateTransferOwnership(player, land, targetPlayer)) {
+                            PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                            Homestead.getInstance().runSyncTask(() -> new MiscellaneousSettingsMenu(player, land));
+                            return;
+                        }
 
                         final OfflinePlayer oldOwner = land.getOwner();
 
@@ -314,13 +336,13 @@ public final class MiscellaneousSettingsMenu {
                 return;
             }
             if (!PlayerPermissions.isOperator(_player) && !land.isOwner(_player)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             if (!Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsEnabled()) {
-                Messages.send(player, "commands.setmapcolor.feature_disabled");
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.feature_disabled");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -330,7 +352,7 @@ public final class MiscellaneousSettingsMenu {
             } else if (event.isLeftClick()) {
                 if (!Resources.<ConfigFile>get(ResourceType.Config).isDynamicMapsIconsEnabled()) {
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
-                    Messages.send(player, "commands.setmapicon.feature_disabled");
+                    Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.feature_disabled");
                     return;
                 }
 
@@ -361,13 +383,13 @@ public final class MiscellaneousSettingsMenu {
             final UUID ownerId = land.getOwnerId();
 
             if (!PlayerPermissions.isOperator(_player) && !land.isOwner(_player)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             if (WarManager.isLandInWar(land)) {
-                Messages.send(player, "commands.delete.land_in_war");
+                Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.land_in_war");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -387,7 +409,7 @@ public final class MiscellaneousSettingsMenu {
                 if (deleteEvent.isCancelled()) return;
 
                 if (!LandManager.payBankToOwner(land, ownerId)) {
-                    Messages.send(player, "commands.delete.bank_payout_failed");
+                    Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.bank_payout_failed");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
@@ -418,67 +440,60 @@ public final class MiscellaneousSettingsMenu {
     /* Validates the new land name and returns an error message when invalid. */
     private static String validateRenameInput(Land land, String message) {
         if (!LandManager.isValidLandName(message)) {
-            return Messages.get("commands.rename.invalid_name");
+            return Messages.get(MenusFile.class, "menus.miscellaneous_settings.messages.invalid_name");
         }
         if (message.equalsIgnoreCase(land.getName())) {
-            return Messages.get("commands.rename.name_unchanged");
+            return Messages.get(MenusFile.class, "menus.miscellaneous_settings.messages.name_unchanged");
         }
         if (LandManager.isNameUsed(message)) {
-            return Messages.get("commands.rename.name_in_use");
+            return Messages.get(MenusFile.class, "menus.miscellaneous_settings.messages.name_in_use");
         }
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            return Messages.get("commands.rename.minimessage_forbidden");
+            return Messages.get(MenusFile.class, "menus.miscellaneous_settings.messages.minimessage_forbidden");
         }
         return null;
     }
 
     /* Validates the display name. */
-    private static boolean validateDisplayName(Player player, Land land, String message) {
+    private static String validateDisplayName(Land land, String message) {
         if (!LandManager.isValidLandDisplayName(message)) {
-            Messages.send(player, "commands.setdisplayname.invalid_display_name");
-            return false;
+            return Messages.get(MenusFile.class, "menus.miscellaneous_settings.messages.invalid_display_name");
         }
         if (land.getDisplayName() != null && land.getDisplayName().equals(message)) {
-            Messages.send(player, "commands.setdisplayname.no_changes");
-            return false;
+            return Messages.get(MenusFile.class, "menus.miscellaneous_settings.messages.no_changes");
         }
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            Messages.send(player, "commands.setdisplayname.minimessage_forbidden");
-            return false;
+            return Messages.get(MenusFile.class, "menus.miscellaneous_settings.messages.minimessage_forbidden");
         }
-        return true;
+        return null;
     }
 
     /* Validates the description. */
-    private static boolean validateDescription(Player player, Land land, String message) {
+    private static String validateDescription(Land land, String message) {
         if (!LandManager.isValidLandDescription(message)) {
-            Messages.send(player, "commands.setdescription.invalid_description");
-            return false;
+            return Messages.get(MenusFile.class, "menus.miscellaneous_settings.messages.invalid_description");
         }
         if (land.getDescription() != null && land.getDescription().equals(message)) {
-            Messages.send(player, "commands.setdescription.no_changes");
-            return false;
+            return Messages.get(MenusFile.class, "menus.miscellaneous_settings.messages.no_changes");
         }
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            Messages.send(player, "commands.setdescription.minimessage_forbidden");
-            return false;
+            return Messages.get(MenusFile.class, "menus.miscellaneous_settings.messages.minimessage_forbidden");
         }
-        return true;
+        return null;
     }
 
     /* Validates the new owner. */
-    private static boolean validateTransferOwnership(Player player, Land land, String message) {
-        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
+    private static boolean validateTransferOwnership(Player player, Land land, OfflinePlayer target) {
         if (target == null) {
-            Messages.send(player, "commands.player.player_not_found", message);
+            Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.player_not_found", "");
             return false;
         }
         if (BanManager.isBanned(land, target)) {
-            Messages.send(player, "commands.trust.player_banned");
+            Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.player_banned");
             return false;
         }
         if (land.isOwner(target)) {
-            Messages.send(player, "common.no_permission");
+            Messages.send(player, MenusFile.class, "menus.miscellaneous_settings.messages.no_permission");
             return false;
         }
         return true;

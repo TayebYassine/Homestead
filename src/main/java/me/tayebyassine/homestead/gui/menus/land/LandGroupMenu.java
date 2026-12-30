@@ -1,16 +1,18 @@
 package me.tayebyassine.homestead.gui.menus.land;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.database.models.Group;
+import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.gui.input.ChoiceInputMenu;
 import me.tayebyassine.homestead.gui.input.TextInputMenu;
+import me.tayebyassine.homestead.gui.menus.member.BannedPlayersMenu;
 import me.tayebyassine.homestead.managers.GroupManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.managers.MemberManager;
-import me.tayebyassine.homestead.database.models.Group;
-import me.tayebyassine.homestead.database.models.Land;
-import me.tayebyassine.homestead.database.models.Member;
+import me.tayebyassine.homestead.resources.files.MenusFile;
 import me.tayebyassine.homestead.utility.chat.Messages;
 import me.tayebyassine.homestead.utility.java.Placeholder;
 import me.tayebyassine.homestead.utility.player.PlayerPermissions;
@@ -42,13 +44,13 @@ public final class LandGroupMenu {
 
         Menu.builder(MENU_KEY, new Placeholder().add("{group}", group.getName()), 9 * 3)
                 .requires(() -> canManage(player, land) && groupExists(land, group))
-                .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleRename(player, land, group))
-                .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handlePlayerFlags(player, land, group))
-                .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleControlFlags(player, land, group))
-                .button(13, MenuButtons.getButton(MENU_KEY, 3, placeholder), handlePriority(player, land, group))
-                .button(14, MenuButtons.getButton(MENU_KEY, 4, placeholder), handleAssign(player, land, group))
-                .button(15, MenuButtons.getButton(MENU_KEY, 5, placeholder), handleUnassign(player, land, group))
-                .button(16, MenuButtons.getButton(MENU_KEY, 6, placeholder), handleDelete(player, land, group))
+                .button(10, MenuButtons.getButton(MENU_KEY, "rename_group", placeholder), handleRename(player, land, group))
+                .button(11, MenuButtons.getButton(MENU_KEY, "player_flags", placeholder), handlePlayerFlags(player, land, group))
+                .button(12, MenuButtons.getButton(MENU_KEY, "control_flags", placeholder), handleControlFlags(player, land, group))
+                .button(13, MenuButtons.getButton(MENU_KEY, "priority", placeholder), handlePriority(player, land, group))
+                .button(14, MenuButtons.getButton(MENU_KEY, "assign_member", placeholder), handleAssign(player, land, group))
+                .button(15, MenuButtons.getButton(MENU_KEY, "unassign_member", placeholder), handleUnassign(player, land, group))
+                .button(16, MenuButtons.getButton(MENU_KEY, "delete_group", placeholder), handleDelete(player, land, group))
                 .button(18, MenuButtons.getBackButton(), handleBack(player, land))
                 .fillEmptySlots()
                 .build()
@@ -80,7 +82,7 @@ public final class LandGroupMenu {
         return (_player, event) -> {
             if (!checkGroup(player, land, group) || !event.isLeftClick()) return;
             if (!canManage(player, land)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -88,13 +90,14 @@ public final class LandGroupMenu {
             player.closeInventory();
 
             TextInputMenu.builder(player)
-                    .prompt(15)
+                    .input("group_rename")
+                    .defaultValue(group.getName())
                     .validator(input -> validateRename(land, group, input))
                     .requires(() -> canManage(player, land) && groupExists(land, group))
                     .callback((p, input) -> {
                         final String oldName = group.getName();
                         final String newName = GroupManager.renameGroup(group, input);
-                        Messages.send(p, "commands.groups.group_renamed", oldName, newName);
+                        Messages.send(p, MenusFile.class, "menus.land_group.messages.group_renamed", oldName, newName);
                         PlayerSound.play(p, PlayerSound.PredefinedSound.SUCCESS);
                     })
                     .returnMenu(() -> new LandGroupMenu(player, land, group))
@@ -107,7 +110,7 @@ public final class LandGroupMenu {
         return (_player, event) -> {
             if (!checkGroup(player, land, group) || !event.isLeftClick()) return;
             if (!canManage(player, land)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -120,7 +123,7 @@ public final class LandGroupMenu {
         return (_player, event) -> {
             if (!checkGroup(player, land, group) || !event.isLeftClick()) return;
             if (!canManage(player, land)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -133,7 +136,7 @@ public final class LandGroupMenu {
         return (_player, event) -> {
             if (!checkGroup(player, land, group)) return;
             if (!canManage(player, land)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -159,13 +162,13 @@ public final class LandGroupMenu {
             final int targetIndex = index + direction;
 
             if (targetIndex < 0) {
-                Messages.send(player, "commands.groups.group_already_lowest_rank");
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.group_already_lowest_rank");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             if (targetIndex >= groups.size()) {
-                Messages.send(player, "commands.groups.group_already_highest_rank");
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.group_already_highest_rank");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -180,7 +183,7 @@ public final class LandGroupMenu {
                 }
             }
 
-            Messages.send(player, "commands.groups.group_priority_updated", group.getName());
+            Messages.send(player, MenusFile.class, "menus.land_group.messages.group_priority_updated", group.getName());
             PlayerSound.play(player, PlayerSound.PredefinedSound.CLICK);
 
             new LandGroupMenu(player, land, group);
@@ -192,30 +195,61 @@ public final class LandGroupMenu {
         return (_player, event) -> {
             if (!checkGroup(player, land, group) || !event.isLeftClick()) return;
             if (!canManage(player, land)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            final List<Member> candidates = new ArrayList<>();
+            final List<ItemStack> options = new ArrayList<>();
+
+            for (Member candidate : MemberManager.getMembersOfLand(land)) {
+                if (candidate.getGroupId() == group.getUniqueId()) continue;
+                final OfflinePlayer candidatePlayer = candidate.getPlayer();
+                if (candidatePlayer == null) continue;
+
+                candidates.add(candidate);
+                options.add(MenuButtons.getButton(MENU_KEY, "assign_member_choice",
+                        new Placeholder().add("{playername}", candidate.getPlayerName()), candidatePlayer));
+            }
+
+            if (options.isEmpty()) {
+                player.closeInventory();
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.no_players_available");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             player.closeInventory();
 
-            TextInputMenu.builder(player)
-                    .prompt(16)
-                    .validator(input -> validateAssign(land, group, input))
-                    .requires(() -> canManage(player, land) && groupExists(land, group))
-                    .callback((p, input) -> {
-                        final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(input);
-                        if (target == null) return;
+            ChoiceInputMenu.builder(player)
+                    .input("assign_member")
+                    .options(options)
+                    .onChoose((p, index) -> {
+                        if (index < 0 || index >= candidates.size()) return;
+                        if (!canManage(p, land) || !groupExists(land, group)) return;
 
-                        final Member member = MemberManager.getMemberOfLand(land, target);
+                        final Member member = candidates.get(index);
+
                         if (member == null) return;
+                        if (!MemberManager.isMemberOfLand(land.getUniqueId(), member.getPlayerId())) return;
+                        if (member.getGroupId() == group.getUniqueId()) return;
+
+                        final OfflinePlayer target = member.getPlayer();
+                        if (target == null) return;
 
                         member.setGroupId(group.getUniqueId());
 
-                        Messages.send(p, "commands.groups.player_assigned_to_group", target.getName(), group.getName());
+                        Messages.send(p, MenusFile.class, "menus.land_group.messages.player_assigned_to_group", target.getName(), group.getName());
                         PlayerSound.play(p, PlayerSound.PredefinedSound.SUCCESS);
                     })
-                    .returnMenu(() -> new LandGroupMenu(player, land, group))
+                    .returnMenu(() -> {
+                        if (canManage(player, land) && groupExists(land, group)) {
+                            new LandGroupMenu(player, land, group);
+                        } else if (LandManager.findLand(land.getUniqueId()) != null) {
+                            new LandGroupsMenu(player, land);
+                        }
+                    })
                     .build();
         };
     }
@@ -225,7 +259,15 @@ public final class LandGroupMenu {
         return (_player, event) -> {
             if (!checkGroup(player, land, group) || !event.isLeftClick()) return;
             if (!canManage(player, land)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            final Group lowest = GroupManager.getLowestGroup(land);
+
+            if (lowest == null || lowest.getUniqueId() == group.getUniqueId()) {
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.cannot_unassign_lowest_group");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -233,7 +275,7 @@ public final class LandGroupMenu {
             final List<Member> members = MemberManager.getMembersOfGroup(land, group);
 
             if (members.isEmpty()) {
-                Messages.send(player, "commands.groups.group_has_no_members");
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.group_has_no_members");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -245,7 +287,7 @@ public final class LandGroupMenu {
                         .add("{playername}", member.getPlayerName())
                         .add("{group}", group.getName());
 
-                options.add(MenuButtons.getButton(MENU_KEY, 7, placeholder, member.getPlayer()));
+                options.add(MenuButtons.getButton(MENU_KEY, "group_member", placeholder, member.getPlayer()));
             }
 
             player.closeInventory();
@@ -254,19 +296,29 @@ public final class LandGroupMenu {
                     .options(options)
                     .onChoose((p, index) -> {
                         if (index < 0 || index >= members.size()) return;
+                        if (!canManage(p, land) || !groupExists(land, group)) return;
 
                         final Member member = members.get(index);
 
                         if (!MemberManager.isMemberOfLand(land.getUniqueId(), member.getPlayerId())) return;
                         if (member.getGroupId() != group.getUniqueId()) return;
 
-                        member.setGroupId(-1L);
+                        final Group currentLowest = GroupManager.getLowestGroup(land);
 
-                        Messages.send(p, "commands.groups.player_unassigned_from_group",
-                                member.getPlayerName(), group.getName());
+                        if (currentLowest == null || currentLowest.getUniqueId() == group.getUniqueId()) return;
+                        if (!MemberManager.moveToLowestGroup(member)) return;
+
+                        Messages.send(p, MenusFile.class, "menus.land_group.messages.player_unassigned_to_lowest_group",
+                                member.getPlayerName(), group.getName(), currentLowest.getName());
                         PlayerSound.play(p, PlayerSound.PredefinedSound.SUCCESS);
                     })
-                    .returnMenu(() -> new LandGroupMenu(player, land, group))
+                    .returnMenu(() -> {
+                        if (canManage(player, land) && groupExists(land, group)) {
+                            new LandGroupMenu(player, land, group);
+                        } else if (LandManager.findLand(land.getUniqueId()) != null) {
+                            new LandGroupsMenu(player, land);
+                        }
+                    })
                     .build();
         };
     }
@@ -276,7 +328,13 @@ public final class LandGroupMenu {
         return (_player, event) -> {
             if (!checkGroup(player, land, group) || !event.isLeftClick()) return;
             if (!canManage(player, land)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.no_permission");
+                PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
+                return;
+            }
+
+            if (GroupManager.getGroupCount(land) <= 1) {
+                Messages.send(player, MenusFile.class, "menus.land_group.messages.cannot_delete_only_group");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -285,7 +343,7 @@ public final class LandGroupMenu {
 
             GroupManager.deleteGroup(group.getUniqueId());
 
-            Messages.send(player, "commands.groups.group_deleted", groupName);
+            Messages.send(player, MenusFile.class, "menus.land_group.messages.group_deleted", groupName);
             PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
 
             new LandGroupsMenu(player, land);
@@ -304,13 +362,13 @@ public final class LandGroupMenu {
     /* Validates a group rename and returns an error message when invalid. */
     private static String validateRename(Land land, Group group, String input) {
         if (!GroupManager.isValidGroupName(input)) {
-            return Messages.get("commands.groups.invalid_group_name");
+            return Messages.get(MenusFile.class, "menus.land_group.messages.invalid_group_name");
         }
         if (group.getName().equalsIgnoreCase(input)) {
-            return Messages.get("commands.groups.group_name_unchanged");
+            return Messages.get(MenusFile.class, "menus.land_group.messages.group_name_unchanged");
         }
         if (GroupManager.isNameUsed(land.getUniqueId(), input)) {
-            return Messages.get("commands.groups.group_name_in_use");
+            return Messages.get(MenusFile.class, "menus.land_group.messages.group_name_in_use");
         }
         return null;
     }
@@ -320,17 +378,17 @@ public final class LandGroupMenu {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(input);
 
         if (target == null) {
-            return Messages.get("commands.groups.invalid_player_name", input);
+            return Messages.get(MenusFile.class, "menus.land_group.messages.invalid_player_name", input);
         }
 
         final Member member = MemberManager.getMemberOfLand(land, target);
 
         if (member == null) {
-            return Messages.get("commands.groups.player_not_member");
+            return Messages.get(MenusFile.class, "menus.land_group.messages.player_not_member");
         }
 
         if (member.getGroupId() == group.getUniqueId()) {
-            return Messages.get("commands.groups.player_already_in_group");
+            return Messages.get(MenusFile.class, "menus.land_group.messages.player_already_in_group");
         }
 
         return null;

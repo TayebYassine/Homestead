@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.gui.menus.land;
 
+import me.tayebyassine.homestead.resources.files.MenusFile;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
@@ -25,7 +27,7 @@ import me.tayebyassine.homestead.utility.player.PlayerPermissions;
  * Paginated land activity log viewer.
  */
 public final class LandLogsMenu {
-    private static final String MENU_KEY = "audit_logs";
+    private static final String MENU_KEY = "land_logs";
 
     private List<AuditLog> logs;
 
@@ -41,8 +43,8 @@ public final class LandLogsMenu {
                 .fillEmptySlots()
                 .goBack((_player, event) -> new SelectedLandMainMenu(player, land))
                 .onClick((_player, context) -> handleLogClick(player, land, context))
-                .actionButton(0, MenuButtons.getButton(MENU_KEY, 2), handleMarkAllRead(player, land))
-                .actionButton(2, MenuButtons.getButton(MENU_KEY, 3), handleDeleteAll(player, land))
+                .actionButton(0, MenuButtons.getButton(MENU_KEY, "mark_all_read"), handleMarkAllRead(player, land))
+                .actionButton(2, MenuButtons.getButton(MENU_KEY, "purge"), handleDeleteAll(player, land))
                 .build()
                 .open(player);
     }
@@ -58,7 +60,7 @@ public final class LandLogsMenu {
             }
 
             if (LogManager.getLogs(land).isEmpty()) {
-                Messages.send(player, "commands.logs.no_logs_to_purge");
+                Messages.send(player, MenusFile.class, "menus.land_logs.messages.no_logs_to_purge");
                 return;
             }
 
@@ -80,13 +82,13 @@ public final class LandLogsMenu {
             if (!event.isLeftClick()) return;
 
             if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_logs.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             if (LogManager.getLogs(land).isEmpty()) {
-                Messages.send(player, "commands.logs.no_logs_to_purge");
+                Messages.send(player, MenusFile.class, "menus.land_logs.messages.no_logs_to_purge");
                 return;
             }
 
@@ -130,7 +132,7 @@ public final class LandLogsMenu {
     /* Handles the delete log action. */
     private void handleDeleteLog(Player player, Land land, AuditLog log, PaginationMenu.ClickContext context) {
         if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-            Messages.send(player, "common.no_permission");
+            Messages.send(player, MenusFile.class, "menus.land_logs.messages.no_permission");
             return;
         }
 
@@ -163,7 +165,7 @@ public final class LandLogsMenu {
                     .add("{log-author}", log.getAuthor())
                     .add("{log-message}", wrapMessage(log.getMessage()));
 
-            items.add(MenuButtons.getButton(MENU_KEY, log.isRead() ? 1 : 0, placeholder));
+            items.add(MenuButtons.getButton(MENU_KEY, log.isRead() ? "log_read" : "log_unread", placeholder));
         }
 
         return items;

@@ -25,8 +25,8 @@ metrics: true
 # Only lands of the selected type are loaded from the database.
 # WARNING: Choose one type and never change it.
 # If you change it after players claimed land, their old land will not load.
-# New server: choose one type and never change it.
-# Server that used Homestead before: keep 'chunks' and never change it to 'area'.
+# -> New server: choose one type and never change it.
+# -> Server that used Homestead before version 7: keep 'chunks' and never change it to 'area'.
 claim-type: chunks
 
 # ============================================================================
@@ -279,16 +279,3 @@ discord:
     player_left_land:
       enabled: true
       message: "🚪 **[MEMBERS]** Player {0} (`{1}`) left land: {2}"
-
-# ============================================================================
-# PLAYER INPUT SESSION
-# ============================================================================
-
-# Player input configuration
-# Player input happens when Homestead asks a player to send something in chat, for
-# example, renaming a land, trusting player... etc.
-# Note: Messages are configured inside the language file (en-US.yml)
-player-input:
-  # How do you want your players to see the player input message?
-  # Available types: chat, title, actionbar
-  type: "chat"

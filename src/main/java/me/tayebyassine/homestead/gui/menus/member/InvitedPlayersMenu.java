@@ -7,6 +7,7 @@ import me.tayebyassine.homestead.api.events.player.PlayerJoinLandEvent;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
+import me.tayebyassine.homestead.gui.input.TextInputMenu;
 import me.tayebyassine.homestead.managers.*;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Invite;
@@ -14,7 +15,7 @@ import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.PlayerInputSession;
+import me.tayebyassine.homestead.resources.files.MenusFile;
 import me.tayebyassine.homestead.utility.java.Placeholder;
 import me.tayebyassine.homestead.utility.chat.Messages;
 import me.tayebyassine.homestead.utility.limit.Limits;
@@ -50,8 +51,8 @@ public final class InvitedPlayersMenu {
                 .fillEmptySlots()
                 .goBack((_player, event) -> new PlayersManagementMenu(player, land))
                 .onClick((_player, context) -> handleInviteClick(player, land, context))
-                .actionButton(0, MenuButtons.getButton(MENU_KEY, 0), handleInvitePlayer(player, land))
-                .actionButton(2, MenuButtons.getButton(MENU_KEY, 2), handleClearInvites(player, land))
+                .actionButton(0, MenuButtons.getButton(MENU_KEY, "invite_player"), handleInvitePlayer(player, land))
+                .actionButton(2, MenuButtons.getButton(MENU_KEY, "purge"), handleClearInvites(player, land))
                 .build()
                 .open(player);
     }
@@ -66,16 +67,18 @@ public final class InvitedPlayersMenu {
             if (!event.isLeftClick()) return;
 
             if (!player.hasPermission("homestead.actions.lands.players.trust")) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_invited_players.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             player.closeInventory();
 
-            PlayerInputSession.builder(Homestead.getInstance(), player)
-                    .prompt(6)
+            TextInputMenu.builder(player)
+                    .input("invite_player")
                     .validator(msg -> validateInvite(player, land, msg))
+                    .requires(() -> LandManager.findLand(land.getUniqueId()) != null
+                            && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.TRUST_PLAYERS))
                     .callback((p, input) -> {
                         final OfflinePlayer targetPlayer = Homestead.getInstance().getOfflinePlayerSync(input);
                         if (targetPlayer == null) return;
@@ -92,16 +95,15 @@ public final class InvitedPlayersMenu {
                             LogManager.addLog(land, player, LogManager.PredefinedLog.INVITE_PLAYER, targetPlayer.getName());
 
                             if (targetPlayer.isOnline()) {
-                                Messages.send(player, "commands.trust.invitation_received", land.getName());
+                                Messages.send(player, MenusFile.class, "menus.land_invited_players.messages.invitation_received", land.getName());
                             }
 
                             Homestead.callEvent(new InvitePlayerEvent(land, targetPlayer));
                         }
 
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
-                        Homestead.getInstance().runSyncTask(() -> new InvitedPlayersMenu(player, land));
                     })
-                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new InvitedPlayersMenu(player, land)))
+                    .returnMenu(() -> new InvitedPlayersMenu(player, land))
                     .build();
         };
     }
@@ -121,7 +123,7 @@ public final class InvitedPlayersMenu {
             }
 
             if (InviteManager.getInvitesOfLand(land).isEmpty()) {
-                Messages.send(player, "commands.untrust.no_invites");
+                Messages.send(player, MenusFile.class, "menus.land_invited_players.messages.no_invites");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -139,44 +141,33 @@ public final class InvitedPlayersMenu {
     }
 
     /* Validates the invite. */
-    private static boolean validateInvite(Player player, Land land, String message) {
+    private static String validateInvite(Player player, Land land, String message) {
         final OfflinePlayer target = Homestead.getInstance().getOfflinePlayerSync(message);
 
         if (target == null) {
-            Messages.send(player, "commands.trust.invalid_player_name", message);
-            return false;
-        }
-        if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.TRUST_PLAYERS)) {
-            PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
-            return false;
+            return Messages.get(MenusFile.class, "menus.land_invited_players.messages.invalid_player_name", message);
         }
         if (BanManager.isBanned(land, target)) {
-            Messages.send(player, "commands.trust.player_banned");
-            return false;
+            return Messages.get(MenusFile.class, "menus.land_invited_players.messages.player_banned");
         }
         if (MemberManager.isMemberOfLand(land, target)) {
-            Messages.send(player, "commands.trust.already_member");
-            return false;
+            return Messages.get(MenusFile.class, "menus.land_invited_players.messages.already_member");
         }
         if (InviteManager.isInvited(land, target)) {
-            Messages.send(player, "commands.trust.already_invited");
-            return false;
+            return Messages.get(MenusFile.class, "menus.land_invited_players.messages.already_invited");
         }
         if (land.isOwner(target) || PlayerIdentity.equals(player, target)) {
-            Messages.send(player, "commands.trust.cannot_target_self");
-            return false;
+            return Messages.get(MenusFile.class, "menus.land_invited_players.messages.cannot_target_self");
         }
 
         final SeRent rent = land.getRent();
         if (rent != null && rent.isRenterer(target)) {
-            Messages.send(player, "commands.trust.cannot_trust_renter");
-            return false;
+            return Messages.get(MenusFile.class, "menus.land_invited_players.messages.cannot_trust_renter");
         }
         if (Limits.hasReachedLimit(land, Limits.LimitType.MEMBERS_PER_LAND)) {
-            Messages.send(player, "commands.trust.member_limit_reached");
-            return false;
+            return Messages.get(MenusFile.class, "menus.land_invited_players.messages.member_limit_reached");
         }
-        return true;
+        return null;
     }
 
     /* Handles the invite click action. */
@@ -202,7 +193,7 @@ public final class InvitedPlayersMenu {
         final List<ItemStack> items = new ArrayList<>();
 
         for (Invite invite : invites) {
-            items.add(MenuButtons.getButton(MENU_KEY, 1, new Placeholder()
+            items.add(MenuButtons.getButton(MENU_KEY, "invited_player", new Placeholder()
                     .add("{playername}", invite.getPlayerName())));
         }
 

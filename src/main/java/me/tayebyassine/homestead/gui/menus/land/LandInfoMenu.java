@@ -35,9 +35,9 @@ public final class LandInfoMenu {
                 .add("{land-rank-rating}", LandManager.getRank(LandSorting.RATING, land.getUniqueId()));
 
         Menu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 3)
-                .item(11, MenuButtons.getButton(MENU_KEY, 0, placeholder))
-                .item(13, MenuButtons.getButton(MENU_KEY, 1, placeholder))
-                .button(15, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleRating(player, land, backButton))
+                .item(11, MenuButtons.getButton(MENU_KEY, "land_info", placeholder))
+                .item(13, MenuButtons.getButton(MENU_KEY, "members", placeholder))
+                .button(15, MenuButtons.getButton(MENU_KEY, "rating", placeholder), handleRating(player, land, backButton))
                 .button(18, MenuButtons.getBackButton(), handleBack(player, land, backButton))
                 .fillEmptySlots()
                 .build()

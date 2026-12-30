@@ -9,6 +9,7 @@ import me.tayebyassine.homestead.database.models.Member;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.flags.FlagCalculator;
 import me.tayebyassine.homestead.flags.PlayerFlag;
+import me.tayebyassine.homestead.gui.menus.land.LandGroupsMenu;
 import me.tayebyassine.homestead.managers.GroupManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.resources.ResourceType;
@@ -73,7 +74,7 @@ public final class GroupsSubCmd extends SubCommandBuilder {
         }
 
         if (args.length == 0) {
-            sendUsage(player);
+            new LandGroupsMenu(player, land);
             return true;
         }
 
@@ -179,6 +180,11 @@ public final class GroupsSubCmd extends SubCommandBuilder {
 
         if (group == null) {
             Messages.send(player, "commands.groups.group_not_found", args[1]);
+            return true;
+        }
+
+        if (GroupManager.getGroupCount(land) <= 1) {
+            Messages.send(player, "commands.groups.cannot_delete_only_group");
             return true;
         }
 
@@ -417,11 +423,20 @@ public final class GroupsSubCmd extends SubCommandBuilder {
             return true;
         }
 
-        final String groupName = group.getName();
+        final Group lowest = GroupManager.getLowestGroup(land);
 
-        member.setGroupId(-1L);
+        if (lowest == null || lowest.getUniqueId() == group.getUniqueId()) {
+            Messages.send(player, "commands.groups.cannot_unassign_lowest_group");
+            return true;
+        }
 
-        Messages.send(player, "commands.groups.player_unassigned_from_group", target.getName(), groupName);
+        if (!MemberManager.moveToLowestGroup(member)) {
+            Messages.send(player, "commands.groups.player_not_in_group");
+            return true;
+        }
+
+        Messages.send(player, "commands.groups.player_unassigned_to_lowest_group",
+                target.getName(), group.getName(), lowest.getName());
 
         return true;
     }

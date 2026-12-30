@@ -32,9 +32,9 @@ public final class PlayersManagementMenu {
 
         Menu.builder(MENU_KEY, 9 * 3)
                 .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
-                .button(11, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleMembers(player, land))
-                .button(13, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleBanned(player, land))
-                .button(15, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleInvited(player, land))
+                .button(11, MenuButtons.getButton(MENU_KEY, "trusted_players", placeholder), handleMembers(player, land))
+                .button(13, MenuButtons.getButton(MENU_KEY, "banned_players", placeholder), handleBanned(player, land))
+                .button(15, MenuButtons.getButton(MENU_KEY, "invited_players", placeholder), handleInvited(player, land))
                 .button(18, MenuButtons.getBackButton(), handleBack(player, land))
                 .fillEmptySlots()
                 .build()

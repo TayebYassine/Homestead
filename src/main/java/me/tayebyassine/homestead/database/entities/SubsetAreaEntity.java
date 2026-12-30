@@ -28,6 +28,9 @@ public final class SubsetAreaEntity {
     @DatabaseField(columnName = "playerFlags")
     public long playerFlags;
 
+    @DatabaseField(columnName = "groupIds", dataType = DataType.LONG_STRING)
+    public String groupIds;
+
     @DatabaseField(columnName = "rent", dataType = DataType.LONG_STRING)
     public String rent;
 

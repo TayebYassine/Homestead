@@ -269,35 +269,13 @@ public final class PlayerLandEnterAndExitListener implements Listener {
 
             LAND_ENTRY_MAP.put(player.getUniqueId(), land.getUniqueId());
 
-            if (player.getPlayerWeather() != null) {
-                player.resetPlayerWeather();
-            }
-
-            if (player.getPlayerTimeOffset() != 0) {
-                player.resetPlayerTime();
-            }
-
             if (player.hasPotionEffect(PotionEffectType.GLOWING)) {
                 player.removePotionEffect(PotionEffectType.GLOWING);
             }
 
             // Apply the new land's weather and time
-            if (land.getWeather() != LandWeather.SERVER) {
-                switch (land.getWeather()) {
-                    case LandWeather.CLEAR:
-                        player.setPlayerWeather(WeatherType.CLEAR);
-                        break;
-                    case LandWeather.RAIN:
-                        player.setPlayerWeather(WeatherType.DOWNFALL);
-                        break;
-                    default:
-                        break;
-                }
-            }
-
-            if (land.getTime() != LandTime.SERVER) {
-                player.setPlayerTime(land.getTime(), false);
-            }
+            LandManager.applyWeather(player, land);
+            LandManager.applyTime(player, land);
 
             // Glowing
             if (land.isWorldFlagSet(WorldFlag.PLAYER_GLOWING.getBitmask())) {

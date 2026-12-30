@@ -6,6 +6,8 @@ import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.MenusFile;
+import me.tayebyassine.homestead.utility.java.Formatter;
+import me.tayebyassine.homestead.utility.java.Placeholder;
 import me.tayebyassine.homestead.utility.chat.ColorTranslator;
 import me.tayebyassine.homestead.utility.player.PlayerSound;
 import org.bukkit.Bukkit;
@@ -98,6 +100,7 @@ public final class ChoiceInputMenu implements Listener {
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player clicker) || !clicker.equals(player)) return;
         if (!event.getView().getTopInventory().equals(inventory)) return;
+        if (InventoryManager.getMenu(player) != this) return;
 
         event.setCancelled(true);
 
@@ -137,7 +140,9 @@ public final class ChoiceInputMenu implements Listener {
     /* Prevents dragging items into the menu. */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onInventoryDrag(InventoryDragEvent event) {
+        if (!(event.getWhoClicked() instanceof Player clicker) || !clicker.equals(player)) return;
         if (!event.getView().getTopInventory().equals(inventory)) return;
+
         event.setCancelled(true);
     }
 
@@ -146,7 +151,11 @@ public final class ChoiceInputMenu implements Listener {
     public void onInventoryClose(InventoryCloseEvent event) {
         if (!(event.getPlayer() instanceof Player closer) || !closer.equals(player)) return;
         if (!event.getInventory().equals(inventory)) return;
-        if (InventoryManager.getMenu(player) != this) return;
+
+        if (InventoryManager.getMenu(player) != this) {
+            HandlerList.unregisterAll(this);
+            return;
+        }
 
         InventoryManager.unregister(player);
         HandlerList.unregisterAll(this);
@@ -195,6 +204,33 @@ public final class ChoiceInputMenu implements Listener {
          */
         public Builder title(String title) {
             this.title = title;
+            return this;
+        }
+
+        /**
+         * Sets the menu title from a text input prompt in the menus file.
+         *
+         * @param inputKey Identifier of the input prompt.
+         * @return Updated builder.
+         */
+        public Builder input(String inputKey) {
+            return input(inputKey, new Placeholder());
+        }
+
+        /**
+         * Sets the menu title from a text input prompt with placeholders.
+         *
+         * @param inputKey Identifier of the input prompt.
+         * @param placeholder Placeholder values for the prompt.
+         * @return Updated builder.
+         */
+        public Builder input(String inputKey, Placeholder placeholder) {
+            final MenusFile menus = Resources.get(ResourceType.Menus);
+            final String configuredTitle = menus.getTextInputTitle(inputKey);
+
+            if (!configuredTitle.isEmpty()) {
+                this.title = Formatter.applyPlaceholders(configuredTitle, placeholder);
+            }
             return this;
         }
 

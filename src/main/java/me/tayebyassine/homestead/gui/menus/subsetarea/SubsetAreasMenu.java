@@ -36,7 +36,7 @@ public final class SubsetAreasMenu {
                 .fillEmptySlots()
                 .goBack((_player, event) -> new SelectedLandMainMenu(player, land))
                 .onClick((_player, context) -> handleSubsetAreaClick(player, land, context))
-                .actionButton(1, MenuButtons.getButton(MENU_KEY, 1, new Placeholder()
+                .actionButton(1, MenuButtons.getButton(MENU_KEY, "information", new Placeholder()
                         .add("{max-subsetareas}", Limits.getLandLimit(land, Limits.LimitType.SUBSETAREAS_PER_LAND))), null)
                 .build()
                 .open(player);
@@ -63,7 +63,7 @@ public final class SubsetAreasMenu {
         final List<ItemStack> items = new ArrayList<>();
 
         for (SubsetArea subsetArea : subsetAreas) {
-            items.add(MenuButtons.getButton(MENU_KEY, 0, new Placeholder()
+            items.add(MenuButtons.getButton(MENU_KEY, "subsetarea", new Placeholder()
                     .add("{land}", land.getName())
                     .add("{subsetarea}", subsetArea.getName())
                     .add("{subsetarea-volume}", subsetArea.getVolume())

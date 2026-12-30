@@ -58,7 +58,7 @@ public final class ClaimedAreasMenu {
                 .fillEmptySlots()
                 .goBack((_player, event) -> new SelectedLandMainMenu(player, land))
                 .onClick((_player, context) -> handleAreaClick(player, land, context))
-                .actionButton(1, MenuButtons.getButton(MENU_KEY, 1, new Placeholder()
+                .actionButton(1, MenuButtons.getButton(MENU_KEY, "information", new Placeholder()
                         .add("{land}", land.getName())
                         .add("{land-areas}", AreaManager.getAreaCount(land))), null)
                 .build()
@@ -122,7 +122,7 @@ public final class ClaimedAreasMenu {
         }
 
         if (!player.hasPermission("homestead.actions.lands.teleport")) {
-            Messages.send(player, "common.no_permission");
+            Messages.send(player, MenusFile.class, "menus.land_claimed_areas.messages.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -138,7 +138,7 @@ public final class ClaimedAreasMenu {
         final World world = area.getWorld();
 
         if (world == null) {
-            Messages.send(player, "common.teleport_error_null");
+            Messages.send(player, MenusFile.class, "menus.land_claimed_areas.messages.teleport_error_null");
             return;
         }
 
@@ -179,7 +179,7 @@ public final class ClaimedAreasMenu {
         }
 
         if (!player.hasPermission("homestead.actions.lands.chunks.unclaim")) {
-            Messages.send(player, "common.no_permission");
+            Messages.send(player, MenusFile.class, "menus.land_claimed_areas.messages.no_permission");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -210,7 +210,7 @@ public final class ClaimedAreasMenu {
             OwedMoney.pay(land.getOwnerId(), refund);
         }
 
-        Messages.send(player, "commands.unclaim.area_unclaimed", land.getName(), Formatter.getBalance(refund));
+        Messages.send(player, MenusFile.class, "menus.land_claimed_areas.messages.area_unclaimed", land.getName(), Formatter.getBalance(refund));
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UNCLAIM_AREA);
 
@@ -242,7 +242,7 @@ public final class ClaimedAreasMenu {
                     .add("{area-center}", Formatter.getLocation(getCenterLocation(area)))
                     .add("{area-size}", area.getWidth() + "x" + area.getDepth());
 
-            final ButtonData data = MenuButtons.getButtonData(MENU_KEY, 0);
+            final ButtonData data = MenuButtons.getButtonData(MENU_KEY, "area");
 
             final World world = area.getWorld();
 

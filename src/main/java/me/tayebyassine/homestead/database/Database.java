@@ -801,6 +801,28 @@ public final class Database {
         }
 
         migrateWarTable();
+        migrateSubsetAreaTable();
+    }
+
+    /* Adds missing subset-area columns to older tables. */
+    private void migrateSubsetAreaTable() throws SQLException {
+        final String subsetAreasTable = tablePrefix + "areas";
+        final Set<String> existingColumns = new HashSet<>();
+        try (Connection raw = rawConnection();
+             ResultSet rs = raw.getMetaData().getColumns(null, null, subsetAreasTable, null)) {
+            while (rs.next()) {
+                existingColumns.add(rs.getString("COLUMN_NAME").toLowerCase());
+            }
+        }
+
+        try (Connection raw = rawConnection();
+             Statement stmt = raw.createStatement()) {
+            if (!existingColumns.contains("groupids")) {
+                stmt.executeUpdate("ALTER TABLE " + quote(subsetAreasTable) + " ADD COLUMN " + quote("groupIds") + " TEXT");
+            }
+        } catch (SQLException e) {
+            Logger.debug("Subset-area table migration skipped (columns may already exist): " + e.getMessage());
+        }
     }
 
     /* Adds missing war columns to older tables. */
@@ -1544,7 +1566,8 @@ public final class Database {
             }
             list.add(new SubsetArea(entity.id, entity.landId, entity.name,
                     UUID.fromString(entity.worldId), point1, point2,
-                    entity.playerFlags, parseSeRent(entity.rent, entity.id, UNRESOLVED_AREA_RENTS), entity.createdAt));
+                    entity.playerFlags, SubsetArea.parseGroupIds(entity.groupIds),
+                    parseSeRent(entity.rent, entity.id, UNRESOLVED_AREA_RENTS), entity.createdAt));
         }
         return list;
     }
@@ -1561,6 +1584,7 @@ public final class Database {
             entity.point1 = subsetArea.getPoint1().serialize();
             entity.point2 = subsetArea.getPoint2().serialize();
             entity.playerFlags = subsetArea.getPlayerFlags();
+            entity.groupIds = subsetArea.serializeGroupIds();
             entity.rent = serializeRent(subsetArea.getRent(), entity.id, UNRESOLVED_AREA_RENTS);
             entity.createdAt = subsetArea.getCreatedAt();
             rows.add(subsetArea.getUniqueId(), entity);

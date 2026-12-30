@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.gui.menus.land;
 
+import me.tayebyassine.homestead.resources.files.MenusFile;
+
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.gui.PaginationMenu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
@@ -108,12 +110,12 @@ public final class AllLandsMenu {
         }
 
         if (land.getLocation() == null) {
-            Messages.send(clicker, "commands.visit.location_not_set");
+            Messages.send(clicker, MenusFile.class, "menus.lands.messages.location_not_set");
             return;
         }
 
         if (!menuPlayer.hasPermission("homestead.actions.lands.teleport")) {
-            Messages.send(clicker, "common.no_permission");
+            Messages.send(clicker, MenusFile.class, "menus.lands.messages.no_permission");
             PlayerSound.play(clicker, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -125,7 +127,7 @@ public final class AllLandsMenu {
                 && clicker.hasPermission("homestead.actions.lands.teleport");
 
         if (!allowed) {
-            Messages.send(clicker, "common.no_permission");
+            Messages.send(clicker, MenusFile.class, "menus.lands.messages.no_permission");
             PlayerSound.play(clicker, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -187,7 +189,7 @@ public final class AllLandsMenu {
         final List<ItemStack> items = new ArrayList<>();
 
         if (PlayerPermissions.isOperator(player)) {
-            items.add(isShowAllEnabled(player) ? MenuButtons.getButton(MENU_KEY, 2) : MenuButtons.getButton(MENU_KEY, 3));
+            items.add(isShowAllEnabled(player) ? MenuButtons.getButton(MENU_KEY, "show_all_on") : MenuButtons.getButton(MENU_KEY, "show_all_off"));
         }
 
         final Land targetLand = SelectedLandSession.get(player);
@@ -201,7 +203,7 @@ public final class AllLandsMenu {
                     .add("{land-createdat}", Formatter.getDate(land.getCreatedAt()));
 
             final boolean isTarget = targetLand != null && targetLand.getUniqueId() == land.getUniqueId();
-            items.add(MenuButtons.getButton(MENU_KEY, isTarget ? 1 : 0, placeholder));
+            items.add(MenuButtons.getButton(MENU_KEY, isTarget ? "selected_land" : "land", placeholder));
         }
 
         return items;

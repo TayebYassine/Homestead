@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.gui.menus.land;
 
+import me.tayebyassine.homestead.resources.files.MenusFile;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.player.PlayerLeftLandEvent;
 import me.tayebyassine.homestead.flags.ControlFlag;
@@ -65,6 +67,8 @@ public final class SelectedLandMainMenu {
                 .add("{land-rank-rating}", LandManager.getRank(LandSorting.RATING, land.getUniqueId()))
                 .add("{land-logs}", LogManager.getLogs(land).size())
                 .add("{land-logs-unread}", LogManager.getLogs(land).stream().filter(log -> !log.isRead()).count())
+                .add("{land-mails}", MailManager.getMailCount(land))
+                .add("{land-mails-unread}", MailManager.getUnreadCount(land))
                 .add("{land-weather}", LandWeather.from(land.getWeather()))
                 .add("{land-time}", LandTime.from(land.getTime()))
                 .add("{subsetareas-enabled}", Formatter.getToggle(isSubsetAreasEnabled))
@@ -72,27 +76,31 @@ public final class SelectedLandMainMenu {
                 .add("{land-subsetareas-max}", Limits.getLandLimit(land, Limits.LimitType.SUBSETAREAS_PER_LAND))
                 .add("{rent-enabled}", Formatter.getToggle(isRentEnabled));
 
-        final int claimedButtonId = Homestead.CLAIM_TYPE == LandType.AREA ? 15 : 1;
+        final String claimedButton = Homestead.CLAIM_TYPE == LandType.AREA ? "claimed_list.area" : "claimed_list.chunk";
 
-        final Menu.Builder<?> builder = Menu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 4)
+        final Menu.Builder<?> builder = Menu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 5)
                 .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
-                .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handlePlayersManagement(player, land))
-                .button(11, MenuButtons.getButton(MENU_KEY, claimedButtonId, placeholder), handleClaimedAreas(player, land))
-                .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleFlags(player, land))
-                .button(13, MenuButtons.getButton(MENU_KEY, 3, placeholder), handleMiscSettings(player, land))
-                .button(14, MenuButtons.getButton(MENU_KEY, 4, placeholder), handleSubsetAreas(player, land))
-                .button(20, MenuButtons.getButton(MENU_KEY, 11, placeholder), handleRewards(player, land))
-                .item(21, MenuButtons.getButton(MENU_KEY, 5, placeholder))
-                .button(22, MenuButtons.getButton(MENU_KEY, 6, placeholder), handleOpenRentMenu(player, land))
-                .button(23, MenuButtons.getButton(MENU_KEY, 12, placeholder), handleLevels(player, land))
-                .item(24, MenuButtons.getButton(MENU_KEY, 8, placeholder))
-                .button(15, MenuButtons.getButton(MENU_KEY, 7, placeholder), handleLogs(player, land))
-                .button(16, MenuButtons.getButton(MENU_KEY, 9, placeholder), handleWeatherTime(player, land))
-                .button(17, MenuButtons.getButton(MENU_KEY, 16, placeholder), handleGroups(player, land))
-                .button(27, MenuButtons.getBackButton(), handleBack(player, land));
+                .button(10, MenuButtons.getButton(MENU_KEY, claimedButton, placeholder), handleClaimedAreas(player, land))
+                .button(11, MenuButtons.getButton(MENU_KEY, "subset_areas", placeholder), handleSubsetAreas(player, land))
+                .button(12, MenuButtons.getButton(MENU_KEY, "global_player_flags", placeholder), handleGlobalPlayerFlags(player, land))
+                .button(13, MenuButtons.getButton(MENU_KEY, "environmental_flags", placeholder), handleEnvironmentalFlags(player, land))
+                .button(14, MenuButtons.getButton(MENU_KEY, "manage_players", placeholder), handlePlayersManagement(player, land))
+                .button(15, MenuButtons.getButton(MENU_KEY, "land_groups", placeholder), handleGroups(player, land))
+                .button(16, MenuButtons.getButton(MENU_KEY, "rent", placeholder), handleOpenRentMenu(player, land))
+
+                .button(28, MenuButtons.getButton(MENU_KEY, "miscellaneous_settings", placeholder), handleMiscSettings(player, land))
+                .button(29, MenuButtons.getButton(MENU_KEY, "levels", placeholder), handleLevels(player, land))
+                .button(30, MenuButtons.getButton(MENU_KEY, "rewards", placeholder), handleRewards(player, land))
+                .button(31, MenuButtons.getButton(MENU_KEY, "logs", placeholder), handleLogs(player, land))
+                .button(32, MenuButtons.getButton(MENU_KEY, "weather_time", placeholder), handleWeatherTime(player, land))
+
+                .item(33, MenuButtons.getButton(MENU_KEY, "upkeep", placeholder))
+                .item(34, MenuButtons.getButton(MENU_KEY, "rank_information", placeholder))
+
+                .button(36, MenuButtons.getBackButton(), handleBack(player, land));
 
         if (MemberManager.isMemberOfLand(land, player)) {
-            builder.button(35, MenuButtons.getButton(MENU_KEY, 10, placeholder), handleLeaveLand(player, land));
+            builder.button(35, MenuButtons.getButton(MENU_KEY, "leave", placeholder), handleLeaveLand(player, land));
         }
 
         builder.fillEmptySlots()
@@ -122,14 +130,23 @@ public final class SelectedLandMainMenu {
         };
     }
 
-    /* Handles the flags action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleFlags(Player player, Land land) {
+    /* Handles the global player flags action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleGlobalPlayerFlags(Player player, Land land) {
         return (_player, event) -> {
             if (!checkLandExists(player, land)) return;
 
             if (event.isLeftClick()) {
                 new GlobalPlayerFlagsMenu(player, land);
-            } else if (event.isRightClick()) {
+            }
+        };
+    }
+
+    /* Handles the environment flags action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleEnvironmentalFlags(Player player, Land land) {
+        return (_player, event) -> {
+            if (!checkLandExists(player, land)) return;
+
+            if (event.isLeftClick()) {
                 new LandWorldFlagsMenu(player, land);
             }
         };
@@ -168,7 +185,7 @@ public final class SelectedLandMainMenu {
             if (!checkLandExists(player, land) || !event.isLeftClick()) return;
 
             if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_menu.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -192,7 +209,7 @@ public final class SelectedLandMainMenu {
             if (!checkLandExists(player, land) || !event.isLeftClick()) return;
 
             if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-                Messages.send(player, "commands.groups.owner_only");
+                Messages.send(player, MenusFile.class, "menus.land_menu.messages.owner_only");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -204,8 +221,12 @@ public final class SelectedLandMainMenu {
     /* Handles the logs action. */
     private static BiConsumer<Player, InventoryClickEvent> handleLogs(Player player, Land land) {
         return (_player, event) -> {
-            if (checkLandExists(player, land) && event.isLeftClick()) {
+            if (!checkLandExists(player, land)) return;
+
+            if (event.isLeftClick()) {
                 new LandLogsMenu(player, land);
+            } else if (event.isRightClick()) {
+                new LandMailsMenu(player, land);
             }
         };
     }
@@ -222,7 +243,7 @@ public final class SelectedLandMainMenu {
 
             if (event.isLeftClick()) {
                 if (!player.hasPermission("homestead.actions.lands.update.weather")) {
-                    Messages.send(player, "common.no_permission");
+                    Messages.send(player, MenusFile.class, "menus.land_menu.messages.no_permission");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
@@ -230,11 +251,12 @@ public final class SelectedLandMainMenu {
                 final int newWeather = LandWeather.next(land.getWeather());
 
                 land.setWeather(newWeather);
+                LandManager.refreshWeather(land);
 
                 LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_WEATHER, LandWeather.from(newWeather));
             } else if (event.isRightClick()) {
                 if (!player.hasPermission("homestead.actions.lands.update.time")) {
-                    Messages.send(player, "common.no_permission");
+                    Messages.send(player, MenusFile.class, "menus.land_menu.messages.no_permission");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
@@ -242,6 +264,7 @@ public final class SelectedLandMainMenu {
                 final int newTime = LandTime.next(land.getTime());
 
                 land.setTime(newTime);
+                LandManager.refreshTime(land);
 
                 LogManager.addLog(land, player, LogManager.PredefinedLog.UPDATE_TIME, LandTime.from(newTime));
             }

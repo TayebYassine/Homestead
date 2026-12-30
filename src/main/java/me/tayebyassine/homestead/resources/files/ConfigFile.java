@@ -191,15 +191,6 @@ public final class ConfigFile extends ResourceFile {
     }
 
     /**
-     * Returns the player input type used for in-game prompts.
-     *
-     * @return Player input type used for in-game prompts.
-     */
-    public String getPlayerInputType() {
-        return getString("player-input.type");
-    }
-
-    /**
      * Returns the PlaceholderAPI default shown when no land context is available.
      *
      * @param key Configuration key.

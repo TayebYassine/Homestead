@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.gui.menus.land;
 
+import me.tayebyassine.homestead.resources.files.MenusFile;
+
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.flags.FlagCalculator;
@@ -37,7 +39,7 @@ public final class GroupControlFlagsMenu {
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(ControlFlag.getFlags())) {
             final boolean value = FlagCalculator.isFlagSet(flags, ControlFlag.parse(flagString));
-            items.add(MenuButtons.getFlagButton(MENU_KEY, 0, flagString, value));
+            items.add(MenuButtons.getFlagButton(MENU_KEY, "flag", flagString, value));
         }
 
         PaginationMenu.builder(MENU_KEY, new Placeholder().add("{group}", group.getName()), 9 * 5)
@@ -76,7 +78,7 @@ public final class GroupControlFlagsMenu {
         final String flagString = menuFlags.get(context.index());
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
-            Messages.send(player, "commands.flags.flag_disabled");
+            Messages.send(player, MenusFile.class, "menus.land_group_control_flags.messages.flag_disabled");
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
             return;
         }
@@ -97,6 +99,6 @@ public final class GroupControlFlagsMenu {
                 flagString, group.getName(), Formatter.getFlagState(!isSet));
 
         PlayerSound.play(player, PlayerSound.PredefinedSound.CLICK);
-        context.instance().replaceSlot(context.index(), MenuButtons.getFlagButton(MENU_KEY, 0, flagString, !isSet));
+        context.instance().replaceSlot(context.index(), MenuButtons.getFlagButton(MENU_KEY, "flag", flagString, !isSet));
     }
 }

@@ -21,12 +21,12 @@ public final class Rewards {
     /* Creates a new Rewards instance. */
     public Rewards(Player player, Land land, Runnable backButton) {
         Menu.builder(MENU_KEY, new Placeholder().add("{land}", land.getName()), 9 * 3)
-                .item(12, MenuButtons.getButton(MENU_KEY, 0, new Placeholder()
+                .item(12, MenuButtons.getButton(MENU_KEY, "rewards_by_member", new Placeholder()
                         .add("{land}", land.getName())
                         .add("{members}", MemberManager.getMembersOfLand(land).size())
                         .add("{chunks}", me.tayebyassine.homestead.utility.reward.Rewards.getChunksByEachMember(land))
                         .add("{subsetareas}", me.tayebyassine.homestead.utility.reward.Rewards.getSubsetAreasByEachMember(land))))
-                .item(14, MenuButtons.getButton(MENU_KEY, 1, new Placeholder()
+                .item(14, MenuButtons.getButton(MENU_KEY, "rewards_by_playtime", new Placeholder()
                         .add("{land}", land.getName())
                         .add("{members}", MemberManager.getMembersOfLand(land).size())
                         .add("{player-playtime}", Formatter.getPlayerPlaytime(player))

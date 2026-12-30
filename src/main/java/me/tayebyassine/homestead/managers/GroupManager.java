@@ -3,6 +3,8 @@ package me.tayebyassine.homestead.managers;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.database.models.Group;
 import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.Member;
+import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -326,7 +328,26 @@ public final class GroupManager {
      * @param id ID of the group.
      */
     public static void deleteGroup(long id) {
-        Homestead.GROUP_CACHE.remove(id);
+        final Group group = Homestead.GROUP_CACHE.remove(id);
+
+        if (group == null) return;
+
+        final Land land = group.getLand();
+
+        if (land == null) return;
+
+        final Group lowest = getLowestGroup(land);
+        final long replacement = lowest == null ? -1L : lowest.getUniqueId();
+
+        for (Member member : MemberManager.getMembersOfLand(land)) {
+            if (member.getGroupId() == id) {
+                member.setGroupId(replacement);
+            }
+        }
+
+        for (SubsetArea subsetArea : SubsetAreaManager.getSubsetAreasOfLand(land)) {
+            subsetArea.removeGroup(id);
+        }
     }
 
     /**

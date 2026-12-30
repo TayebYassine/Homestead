@@ -465,6 +465,29 @@ public final class MemberManager {
     }
 
     /**
+     * Moves a land member to the lowest priority group of the land. A member in the lowest group
+     * stays there.
+     *
+     * @param member Target member.
+     * @return Whether the member moved to the lowest group.
+     */
+    public static boolean moveToLowestGroup(@NotNull Member member) {
+        if (member.getLinkageType() != LinkageType.LAND) return false;
+
+        final Land land = member.getLand();
+
+        if (land == null) return false;
+
+        final Group lowest = GroupManager.getLowestGroup(land);
+
+        if (lowest == null) return false;
+        if (member.getGroupId() == lowest.getUniqueId()) return false;
+
+        member.setGroupId(lowest.getUniqueId());
+        return true;
+    }
+
+    /**
      * Checks if a player is a member of a land.
      *
      * @param land Target land.

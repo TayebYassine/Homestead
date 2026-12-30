@@ -43,7 +43,7 @@ public final class LandLevels {
                         player.closeInventory();
                     }
                 })
-                .actionButton(1, MenuButtons.getButton(MENU_KEY, 0, new Placeholder()
+                .actionButton(1, MenuButtons.getButton(MENU_KEY, "information", new Placeholder()
                         .add("{level}", lvl == null ? 0 : lvl.getLevel())
                         .add("{xp}", NumberUtility.convertToBalance(lvl == null ? 0 : lvl.getExperience()))
                         .add("{reward-chunks}", LevelRewards.getChunksByLevel(land))
@@ -77,8 +77,8 @@ public final class LandLevels {
                 .add("{next-lvl-xp}", NumberUtility.convertToBalance(needed))
                 .add("{next-lvl-percentage}", NumberUtility.truncate(percentage));
 
-        final ItemStack bluePane = MenuButtons.getButton(MENU_KEY, 1, placeholder);
-        final ItemStack grayPane = MenuButtons.getButton(MENU_KEY, 2, placeholder);
+        final ItemStack bluePane = MenuButtons.getButton(MENU_KEY, "progress", placeholder);
+        final ItemStack grayPane = MenuButtons.getButton(MENU_KEY, "remaining", placeholder);
 
         for (int i = 0; i < blue; i++) inv.setItem(27 + i, bluePane);
         for (int i = 0; i < gray; i++) inv.setItem(27 + blue + i, grayPane);
@@ -99,7 +99,7 @@ public final class LandLevels {
                     .add("{current-xp}", NumberUtility.convertToBalance(currentXp))
                     .add("{level-rewards}", getLevelRewardInfo(l));
 
-            list.add(MenuButtons.getButton(MENU_KEY, l <= unlocked ? 3 : 4, placeholder));
+            list.add(MenuButtons.getButton(MENU_KEY, l <= unlocked ? "level_unlocked" : "level_locked", placeholder));
         }
 
         return list;

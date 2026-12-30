@@ -512,36 +512,6 @@ public final class LanguageFile extends ResourceFile {
     }
 
     /**
-     * Returns the title lines shown for a specific input prompt.
-     *
-     * @param promptId Identifier of the input prompt.
-     * @return Title lines shown for a specific input prompt.
-     */
-    public List<String> getInputPromptTitle(String promptId) {
-        return getStringList("input." + promptId + ".title");
-    }
-
-    /**
-     * Returns the chat message for a specific input prompt.
-     *
-     * @param promptId Identifier of the input prompt.
-     * @return Chat message for a specific input prompt.
-     */
-    public String getInputPromptChat(String promptId) {
-        return getString("input." + promptId + ".chat");
-    }
-
-    /**
-     * Returns the action-bar message for a specific input prompt.
-     *
-     * @param promptId Identifier of the input prompt.
-     * @return Action-bar message for a specific input prompt.
-     */
-    public String getInputPromptActionbar(String promptId) {
-        return getString("input." + promptId + ".actionbar");
-    }
-
-    /**
      * Returns the log message template for a specific log type.
      *
      * @param logId ID of the log entry.

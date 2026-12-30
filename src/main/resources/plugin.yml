@@ -108,6 +108,15 @@ permissions:
     children:
       homestead.actions.lands.subsetareas.players.add: true
       homestead.actions.lands.subsetareas.players.remove: true
+  homestead.actions.lands.subsetareas.groups.add:
+    default: true
+  homestead.actions.lands.subsetareas.groups.remove:
+    default: true
+  homestead.actions.lands.subsetareas.groups.*:
+    default: true
+    children:
+      homestead.actions.lands.subsetareas.groups.add: true
+      homestead.actions.lands.subsetareas.groups.remove: true
   homestead.actions.lands.subsetareas.resize:
     default: true
   homestead.actions.lands.subsetareas.update.flags.global:

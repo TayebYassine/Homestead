@@ -128,12 +128,14 @@ public final class PlayerPermissions {
                 return true;
             }
 
-            if (MemberManager.isMemberOfSubsetArea(subsetAreaId, player)) {
-                final Member member = MemberManager.getMemberOfSubsetArea(subsetAreaId, player);
-
+            if (MemberManager.isMemberOfLand(landId, player)) {
+                final Member member = MemberManager.getMemberOfLand(landId, player);
                 final Group group = member == null ? null : member.getGroup();
 
-                return group != null && FlagCalculator.isFlagSet(group.getPlayerFlags(), flag);
+                // A group added to the subset-area keeps its own flags inside it.
+                if (group != null && subsetArea.hasGroup(group.getUniqueId())) {
+                    return FlagCalculator.isFlagSet(group.getPlayerFlags(), flag);
+                }
             }
 
             return FlagCalculator.isFlagSet(subsetArea.getPlayerFlags(), flag);

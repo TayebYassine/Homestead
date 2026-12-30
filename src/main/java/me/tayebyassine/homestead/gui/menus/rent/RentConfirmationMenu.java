@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.gui.menus.rent;
 
+import me.tayebyassine.homestead.resources.files.MenusFile;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.rent.RentStartEvent;
 import me.tayebyassine.homestead.gui.Menu;
@@ -38,9 +40,9 @@ public final class RentConfirmationMenu {
                 .add("{player-balance}", Formatter.getBalance(PlayerBank.get(player)));
 
         Menu.builder(MENU_KEY, new Placeholder().add("{land-or-subsetarea}", subsetArea != null ? subsetArea.getName() : land.getName()), 9 * 3)
-                .item(13, MenuButtons.getButton(MENU_KEY, 0, placeholder))
-                .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleAccept(player, land, subsetArea, rentOffer))
-                .button(15, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleDeny(player, land, subsetArea))
+                .item(13, MenuButtons.getButton(MENU_KEY, "offer_details", placeholder))
+                .button(11, MenuButtons.getButton(MENU_KEY, "accept_rent", placeholder), handleAccept(player, land, subsetArea, rentOffer))
+                .button(15, MenuButtons.getButton(MENU_KEY, "decline_rent", placeholder), handleDeny(player, land, subsetArea))
                 .fillEmptySlots()
                 .build()
                 .open(player);
@@ -54,14 +56,14 @@ public final class RentConfirmationMenu {
             if (subsetArea != null) {
                 final SeRent currentRent = subsetArea.getRent();
                 if (currentRent.hasRenter()) {
-                    Messages.send(player, "commands.rent.already_rented");
+                    Messages.send(player, MenusFile.class, "menus.rent_confirmation.messages.already_rented");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
             } else {
                 final SeRent currentRent = land.getRent();
                 if (currentRent.hasRenter()) {
-                    Messages.send(player, "commands.rent.already_rented");
+                    Messages.send(player, MenusFile.class, "menus.rent_confirmation.messages.already_rented");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
@@ -71,7 +73,7 @@ public final class RentConfirmationMenu {
             final double deposit = rentOffer.getSecurityDeposit();
             final double totalCost = price + deposit;
             if (totalCost > PlayerBank.get(player)) {
-                Messages.send(player, "signs.4");
+                Messages.send(player, MenusFile.class, "menus.rent_confirmation.messages.too_expensive");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -98,7 +100,7 @@ public final class RentConfirmationMenu {
                 if (LandManager.findLand(land.getUniqueId()) == null
                         || (subsetArea != null && SubsetAreaManager.findSubsetArea(subsetArea.getUniqueId()) == null)
                         || !(subsetArea != null ? subsetArea.startRent(newRent) : land.startRent(newRent))) {
-                    Messages.send(player, "commands.rent.already_rented");
+                    Messages.send(player, MenusFile.class, "menus.rent_confirmation.messages.already_rented");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
@@ -110,7 +112,7 @@ public final class RentConfirmationMenu {
                         land.setRent(rentOffer);
                     }
 
-                    Messages.send(player, "signs.4");
+                    Messages.send(player, MenusFile.class, "menus.rent_confirmation.messages.too_expensive");
                     PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                     return;
                 }
@@ -119,9 +121,9 @@ public final class RentConfirmationMenu {
             OwedMoney.pay(land.getOwnerId(), price);
 
             if (subsetArea != null) {
-                Messages.send(player, "signs.9", untilAt > 0 ? Formatter.getRemainingTime(untilAt) : Formatter.getNever());
+                Messages.send(player, MenusFile.class, "menus.rent_confirmation.messages.rent_success_subsetarea", untilAt > 0 ? Formatter.getRemainingTime(untilAt) : Formatter.getNever());
             } else {
-                Messages.send(player, "signs.8", untilAt > 0 ? Formatter.getRemainingTime(untilAt) : Formatter.getNever());
+                Messages.send(player, MenusFile.class, "menus.rent_confirmation.messages.rent_success_land", untilAt > 0 ? Formatter.getRemainingTime(untilAt) : Formatter.getNever());
             }
 
             player.closeInventory();
@@ -137,7 +139,7 @@ public final class RentConfirmationMenu {
 
             player.closeInventory();
 
-            Messages.send(player, "commands.rent.rent_cancelled");
+            Messages.send(player, MenusFile.class, "menus.rent_confirmation.messages.rent_cancelled");
             PlayerSound.play(player, PlayerSound.PredefinedSound.CLICK);
         };
     }

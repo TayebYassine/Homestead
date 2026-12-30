@@ -24,25 +24,24 @@ defaults:
   text-input:
     title: "&8Text Input"
     paper:
-      name: "&#FFD54F&l{title}"
+      name: "&#F7E379&l{title}"
       lore:
         - "&7{description}"
         - ""
-        - "&7Type your text in the field above,"
-        - "&7then click the confirm button below."
+        - "&7Type your text in the field above, then click the confirm button below."
       type: PAPER
     valid:
-      name: "&#81C784&lValid Input"
+      name: "&#98D8AA&lValid Input"
       lore:
         - "&7The input is valid."
       type: LIME_STAINED_GLASS_PANE
     error:
-      name: "&#E57373&lInvalid Input"
+      name: "&#F4978E&lInvalid Input"
       lore:
         - "&c{error}"
       type: RED_STAINED_GLASS_PANE
     confirm:
-      name: "&#66BB6A&lConfirm"
+      name: "&#89CFF0&lConfirm"
       lore:
         - "&7Click to confirm your input."
       type: LIME_CONCRETE
@@ -62,233 +61,244 @@ defaults:
 
 # Per-menu configuration
 # Each menu has its own title and buttons section.
-# Button IDs are local to each menu (0, 1, 2, ...).
-# You can use hexadecimal color codes (&#FF00FF...) or default Minecraft color codes (&6, &b...).
+# Button names are local to each menu.
+# Buttons are ordered by the order they are called in their menu code.
+# You can use hexadecimal color codes (&#RRGGBB...) or default Minecraft color codes (&6, &b...).
 menus:
   land_menu:
     title: "Land - &2{land}"
     buttons:
-      0:
-        name: "&#BA68C8&lManage Players"
-        lore:
-          - "&7Manage players for this land; Ban, unban,"
-          - "&7trust, untrust, invite..."
-          - ""
-          - "&7This land has &6{land-members} &7members."
-          - ""
-          - "&#BA68C8&n➥ Left-click to manage players."
-        type: PLAYERHEAD-75ad626181111e55ebfc906a8e7040c66b8efe94f7c07448d5710012d68436c
-      1:
-        name: "&#64B5F6&lChunk List"
-        lore:
-          - "&7View the list of claimed chunks."
-          - ""
-          - "&7This land has &6{land-chunks}&7/&6{land-chunks-max} &7claimed chunks."
-          - ""
-          - "&#64B5F6&n➥ Left-click to view chunks."
-        type: PLAYERHEAD-61b635bc92dd20011d6e7d01257e6ea737b49fb7de941d3bbd1877104fc5eb1e
-      2:
-        name: "&#4FC3F7&lManage Flags"
-        lore:
-          - "&7Set flags for global players and the environment."
-          - ""
-          - "&e&lNote:"
-          - "&eThe global player flags won't have any effect on members,"
-          - "&eyou must set specific flags for each member."
-          - ""
-          - "&#4FC3F7&n➥ Left-click to configure global player flags."
-          - "&#4FC3F7&n➥ Right-click to configure environment flags."
-        type: PLAYERHEAD-e8b8c6a46d87cf86a55df214cf84bf45cca25edb9a676e96364dd6a6eea235b3
-      3:
-        name: "&#81C784&lMiscellaneous Settings"
-        lore:
-          - "&7Rename, set description or displayname, set spawn..."
-          - ""
-          - "&#81C784&n➥ Left-click to configure miscellaneous settings."
-        type: PLAYERHEAD-ec2ff244dfc9dd3a2cef63112e7502dc6367b0d02132950347b2b479a72366dd
-      4:
-        name: "&#FFB74D&lSubset-Areas &8({subsetareas-enabled}&8)"
+      claimed_list:
+        area:
+          name: "&#89CFF0&lArea List"
+          lore:
+            - "&7View the list of claimed areas."
+            - ""
+            - "&7This land has &6{land-areas} &7claimed areas."
+            - ""
+            - "&#89CFF0&n➥ Left-click to view areas."
+          type: PLAYERHEAD-61b635bc92dd20011d6e7d01257e6ea737b49fb7de941d3bbd1877104fc5eb1e
+        chunk:
+          name: "&#89CFF0&lChunk List"
+          lore:
+            - "&7View the list of claimed chunks."
+            - ""
+            - "&7This land has &6{land-chunks}&7/&6{land-chunks-max} &7claimed chunks."
+            - ""
+            - "&#89CFF0&n➥ Left-click to view chunks."
+          type: PLAYERHEAD-61b635bc92dd20011d6e7d01257e6ea737b49fb7de941d3bbd1877104fc5eb1e
+      subset_areas:
+        name: "&#98D8AA&lSubset-Areas &8({subsetareas-enabled}&8)"
         lore:
           - "&7Manage subset-areas inside the land."
           - ""
           - "&7This land has &6{land-subsetareas}&7/&6{land-subsetareas-max} &7subset-areas."
           - ""
-          - "&#FFB74D&n➥ Left-click to manage subset-areas."
+          - "&#98D8AA&n➥ Left-click to manage subset-areas."
         type: OAK_FENCE
-      5:
-        name: "&#AED581&lUpkeep &8({upkeep-enabled}&8)"
+      global_player_flags:
+        name: "&#9CE5E8&lGlobal Player Flags"
         lore:
-          - "&7• Chunks: &6{land-chunks}"
-          - "&7• Payment: &6{upkeep-amount}"
-          - "&7• Due In: &6{upkeep-date}"
-        type: EMERALD
-      6:
-        name: "&#FF8A65&lRent &8({rent-enabled}&8)"
+          - "&7Set flags for global players."
+          - ""
+          - "&e&lNote:"
+          - "&eThe global player flags won't have any effect on members, you must set specific flags for each member."
+          - ""
+          - "&#9CE5E8&n➥ Left-click to configure global player flags."
+        type: PLAYERHEAD-e8b8c6a46d87cf86a55df214cf84bf45cca25edb9a676e96364dd6a6eea235b3
+      environmental_flags:
+        name: "&#9CE5E8&lEnvironmental Flags"
+        lore:
+          - "&7Set flags for environment."
+          - ""
+          - "&#9CE5E8&n➥ Left-click to configure environmental flags."
+        type: PLAYERHEAD-b4cc131a646975138d5d5fcbd9d4f3a97dc37d1bb6d42a7c53ad302ae17b6ebb
+      manage_players:
+        name: "&#C3B1E1&lManage Players"
+        lore:
+          - "&7Manage players for this land; Ban, unban, trust, untrust, invite..."
+          - ""
+          - "&7This land has &6{land-members} &7members."
+          - ""
+          - "&#C3B1E1&n➥ Left-click to manage players."
+        type: PLAYERHEAD-75ad626181111e55ebfc906a8e7040c66b8efe94f7c07448d5710012d68436c
+      land_groups:
+        name: "&#C3B1E1&lLand Groups"
+        lore:
+          - "&7Manage the groups of this land."
+          - "&7Create, rename, delete groups, set flags, priority, and assign or unassign members."
+          - ""
+          - "&#C3B1E1&n➥ Left-click to manage groups."
+        type: PLAYERHEAD-e8b8c6a46d87cf86a55df214cf84bf45cca25edb9a676e96364dd6a6eea235b3
+      rent:
+        name: "&#FFB38A&lRent &8({rent-enabled}&8)"
         lore:
           - "&7Rent management for this land."
           - ""
-          - "&#FF8A65&n➥ Left-click to configure the rent."
+          - "&#FFB38A&n➥ Left-click to configure the rent."
         type: PLAYERHEAD-89bd1ffae94fbe1c1ab0ce6420901e1a38354f6e414475a738996d759ccfa7f2
-      7:
-        name: "&#9575CD&lLogs"
+      miscellaneous_settings:
+        name: "&#F4978E&lMiscellaneous Settings"
         lore:
-          - "&7View all logs for the land."
+          - "&7Rename, set description or displayname, set spawn..."
           - ""
-          - "&7There are &6{land-logs} &7messages (&6{land-logs-unread} &7unread)."
-          - ""
-          - "&#9575CD&n➥ Left-click to read and manage the logs."
-        type: PLAYERHEAD-c2af9b072d19455809dc9d09d9da8bb32f63ad16b015ac772acd9a9f22c77098
-      8:
-        name: "&#42A5F5&lRank Information"
-        lore:
-          - "&7The owner of the land is &3{land-owner}"
-          - ""
-          - "&7• Global: &d#{land-global-rank}"
-          - "&7• By Bank: &a#{land-rank-bank}"
-          - "&7• By Chunks: &a#{land-rank-chunks}"
-          - "&7• By Members: &a#{land-rank-members}"
-          - "&7• By Rating: &a#{land-rank-rating}"
-        type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
-      9:
-        name: "&#FFD54F&lWeather & Time"
-        lore:
-          - "&7• Weather: &b{land-weather}"
-          - "&7• Time: &b{land-time}"
-          - ""
-          - "&7You must go outside of land borders and"
-          - "&7then re-enter to see the applied changes!"
-          - ""
-          - "&#FFD54F&n➥ Left-click to change the weather."
-          - "&#FFD54F&n➥ Right-click to change the time."
-        type: PLAYERHEAD-65f37826161c792d7f6c920b2fa06b88e6845288ab02ad9b65d4bbf5ca2ce1e3
-      10:
-        name: "&#EF5350&lLeave"
-        lore:
-          - "&7Quietly leave the land."
-          - ""
-          - "&#EF5350&n➥ Left-click to leave this land."
-        type: OAK_DOOR
-      11:
-        name: "&#AED581&lRewards"
-        lore:
-          - "&7View the rewards you have earned."
-          - ""
-          - "&#AED581&n➥ Left-click to view the rewards."
-        type: PLAYERHEAD-d1c3e87f30290045d019506c805834ba971f5aeec0d7d0505261f314a5465638
-      12:
-        name: "&#1DCAE0&lLevels"
+          - "&#F4978E&n➥ Left-click to configure miscellaneous settings."
+        type: PLAYERHEAD-ec2ff244dfc9dd3a2cef63112e7502dc6367b0d02132950347b2b479a72366dd
+      levels:
+        name: "&#F7E379&lLevels"
         lore:
           - "&7View the levels for this land."
           - ""
-          - "&#1DCAE0&n➥ Left-click to view the levels."
+          - "&#F7E379&n➥ Left-click to view the levels."
         type: NETHER_STAR
-      13:
-        name: "&#FFD54F&l{land-displayname}"
+      rewards:
+        name: "&#F7E379&lRewards"
         lore:
-          - "&7• Owner: &3{land-owner}"
-          - "&7• Created At: &6{land-createdat}"
-          - "&7• Bank: &c{land-bank}"
-          - "&7• Rating: &r{land-rating}"
+          - "&7View the rewards you have earned."
           - ""
-          - "&#FFD54F&n➥ Left-click to visit."
+          - "&#F7E379&n➥ Left-click to view the rewards."
+        type: PLAYERHEAD-d1c3e87f30290045d019506c805834ba971f5aeec0d7d0505261f314a5465638
+      logs:
+        name: "&#98D8AA&lLogs & Mails"
+        lore:
+          - "&7View all logs and mails for the land."
+          - ""
+          - "&7There are &6{land-logs} &7logs (&6{land-logs-unread} &7unread)."
+          - "&7There are &6{land-mails} &7mails (&6{land-mails-unread} &7unread)."
+          - ""
+          - "&#98D8AA&n➥ Left-click to manage the logs."
+          - "&#98D8AA&n➥ Right-click to manage the mails."
+        type: PLAYERHEAD-c2af9b072d19455809dc9d09d9da8bb32f63ad16b015ac772acd9a9f22c77098
+      weather_time:
+        name: "&#D4EC8A&lWeather & Time"
+        lore:
+          - "&7◆ Weather: &b{land-weather}"
+          - "&7◆ Time: &b{land-time}"
+          - ""
+          - "&7You must go outside of land borders and then re-enter to see the applied changes!"
+          - ""
+          - "&#D4EC8A&n➥ Left-click to change the weather."
+          - "&#D4EC8A&n➥ Right-click to change the time."
+        type: PLAYERHEAD-65f37826161c792d7f6c920b2fa06b88e6845288ab02ad9b65d4bbf5ca2ce1e3
+      upkeep:
+        name: "&#D4EC8A&lUpkeep &8({upkeep-enabled}&8)"
+        lore:
+          - "&7◆ Chunks: &6{land-chunks}"
+          - "&7◆ Payment: &6{upkeep-amount}"
+          - "&7◆ Due In: &6{upkeep-date}"
+        type: EMERALD
+      rank_information:
+        name: "&#F4A6C8&lRank Information"
+        lore:
+          - "&7The owner of the land is &3{land-owner}"
+          - ""
+          - "&7◆ Global: &d#{land-global-rank}"
+          - "&7◆ By Bank: &a#{land-rank-bank}"
+          - "&7◆ By Chunks: &a#{land-rank-chunks}"
+          - "&7◆ By Members: &a#{land-rank-members}"
+          - "&7◆ By Rating: &a#{land-rank-rating}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
-      14:
-        name: "&#FFD54F&lRent Price"
+      leave:
+        name: "&#F4978E&lLeave"
+        lore:
+          - "&7Quietly leave the land."
+          - ""
+          - "&#F4978E&n➥ Left-click to leave this land."
+        type: OAK_DOOR
+      land_preview:
+        name: "&#F4A6C8&l{land-displayname}"
+        lore:
+          - "&7◆ Owner: &3{land-owner}"
+          - "&7◆ Founded: &6{land-createdat}"
+          - "&7◆ Bank: &c{land-bank}"
+          - "&7◆ Rating: &r{land-rating}"
+          - ""
+          - "&#F4A6C8&n➥ Left-click to visit."
+        type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
+      rent_price:
+        name: "&#FFB38A&lRent Price"
         lore:
           - "&7Set the rent price for this land/subset-area."
           - ""
           - "&7Current: &c{rent-price}"
           - "&7Range: &c{min-price} &7- &c{max-price}"
           - ""
-          - "&#FFD54F&n➥ Left-click to set price."
+          - "&#FFB38A&n➥ Left-click to set price."
         type: EMERALD
-      15:
-        name: "&#64B5F6&lArea List"
-        lore:
-          - "&7View the list of claimed areas."
-          - ""
-          - "&7This land has &6{land-areas} &7claimed areas."
-          - ""
-          - "&#64B5F6&n➥ Left-click to view areas."
-        type: PLAYERHEAD-61b635bc92dd20011d6e7d01257e6ea737b49fb7de941d3bbd1877104fc5eb1e
-      16:
-        name: "&#BA68C8&lLand Groups"
-        lore:
-          - "&7Manage the groups of this land."
-          - "&7Create, rename, delete groups, set flags,"
-          - "&7priority, and assign or unassign members."
-          - ""
-          - "&#BA68C8&n➥ Left-click to manage groups."
-        type: PLAYERHEAD-e8b8c6a46d87cf86a55df214cf84bf45cca25edb9a676e96364dd6a6eea235b3
+    messages:
+      no_permission: "&cYou do not have permission."
+      owner_only: "&cOnly the land owner can manage groups."
+
   lands:
     title: "Lands"
     buttons:
-      0:
-        name: "&#FFB74D&lLand: &r&2{land} &8(&2{land-displayname}&8)"
-        lore:
-          - "&7• Owner: &3{land-owner}"
-          - "&7• Bank: &c{land-bank}"
-          - "&7• Created At: &6{land-createdat}"
-          - ""
-          - "&#FFB74D&n➥ Shift + Left-click to set as target."
-          - "&#FFB74D&n➥ Shift + Right-click to show detailed information."
-          - "&#FFB74D&n➥ Left-click to configure."
-          - "&#FFB74D&n➥ Right-click to teleport to spawn."
-        type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
-      1:
-        name: "&#FF9A76&lLand: &r&2{land} &8(&2{land-displayname}&8)"
-        lore:
-          - "&7You set this land as targeted land. Any command"
-          - "&7that manages a land (&e/claim&7, &e/rg trust&7) will be"
-          - "&7executed to this land."
-          - ""
-          - "&7• Owner: &3{land-owner}"
-          - "&7• Bank: &c{land-bank}"
-          - "&7• Created At: &6{land-createdat}"
-          - ""
-          - "&#FF9A76&n➥ Shift + Left-click to set as target."
-          - "&#FF9A76&n➥ Shift + Right-click to show detailed information."
-          - "&#FF9A76&n➥ Left-click to configure."
-          - "&#FF9A76&n➥ Right-click to teleport to spawn."
-        type: PLAYERHEAD-a79a5c95ee17abfef45c8dc224189964944d560f19a44f19f8a46aef3fee4756
-      2:
-        name: "&#66BB6A&lShow All Lands"
+      show_all_on:
+        name: "&#98D8AA&lShow All Lands"
         lore:
           - "&7Status: &aON"
           - "&aCurrently showing all lands."
           - ""
-          - "&#66BB6A&n➥ Left-click to change."
+          - "&#98D8AA&n➥ Left-click to change."
         type: ENDER_EYE
-      3:
-        name: "&#FF7043&lShow All Lands"
+      show_all_off:
+        name: "&#FFB38A&lShow All Lands"
         lore:
           - "&7Status: &cOFF"
           - "&cCurrently showing your lands."
           - ""
-          - "&#FF7043&n➥ Left-click to change."
+          - "&#FFB38A&n➥ Left-click to change."
         type: ENDER_PEARL
+      land:
+        name: "&#89CFF0&lLand: &r&2{land} &8(&2{land-displayname}&8)"
+        lore:
+          - "&7◆ Owner: &3{land-owner}"
+          - "&7◆ Bank: &c{land-bank}"
+          - "&7◆ Founded: &6{land-createdat}"
+          - ""
+          - "&#89CFF0&n➥ Shift + Left-click to set as target."
+          - "&#89CFF0&n➥ Shift + Right-click to show detailed information."
+          - "&#89CFF0&n➥ Left-click to configure."
+          - "&#89CFF0&n➥ Right-click to teleport to spawn."
+        type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
+      selected_land:
+        name: "&#C3B1E1&lLand: &r&2{land} &8(&2{land-displayname}&8)"
+        lore:
+          - "&7You have selected this land. Any command that manages a land (&e/claim&7, &e/rg trust&7) will be executed to this land."
+          - ""
+          - "&7◆ Owner: &3{land-owner}"
+          - "&7◆ Bank: &c{land-bank}"
+          - "&7◆ Founded: &6{land-createdat}"
+          - ""
+          - "&#C3B1E1&n➥ Shift + Left-click to set as target."
+          - "&#C3B1E1&n➥ Shift + Right-click to show detailed information."
+          - "&#C3B1E1&n➥ Left-click to configure."
+          - "&#C3B1E1&n➥ Right-click to teleport to spawn."
+        type: PLAYERHEAD-a79a5c95ee17abfef45c8dc224189964944d560f19a44f19f8a46aef3fee4756
+    messages:
+      location_not_set: "&cLand location has not been set!"
+      no_permission: "&cYou do not have permission."
 
   player_info:
     title: "Player Information"
     buttons:
-      0:
-        name: "&#81C784&l{playername}"
+      player:
+        name: "&#C3B1E1&l{playername}"
         lore:
           - "&7The player is currently {player-status}&7."
           - ""
-          - "&7• Balance: &c{player-balance}"
-          - "&7• Ping: &a{player-ping}"
-          - "&7• Joined At: &6{player-joinedat}"
+          - "&7◆ Balance: &c{player-balance}"
+          - "&7◆ Ping: &a{player-ping}"
+          - "&7◆ Joined At: &6{player-joinedat}"
         type: PLAYERHEAD-this
-      1:
-        name: "&#4DD0E1&lOwned Lands"
+      owned_lands:
+        name: "&#89CFF0&lOwned Lands"
         lore:
           - "&7The lands which this player owns."
           - ""
           - "{player-owned-lands}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
-      2:
-        name: "&#7986CB&lLands as Member"
+      member_lands:
+        name: "&#98D8AA&lLands as Member"
         lore:
           - "&7The lands which trusted this player."
           - ""
@@ -298,690 +308,775 @@ menus:
   land_players_management:
     title: "Manage Players"
     buttons:
-      0:
-        name: "&#4DB6AC&lTrusted Players"
+      trusted_players:
+        name: "&#98D8AA&lTrusted Players"
         lore:
-          - "&7Untrust or set flags for trusted players."
+          - "&7View all members of this land."
           - ""
-          - "&7There are &6{land-members}&7/&6{land-members-max} &7trusted players"
-          - "&7in this land."
+          - "&7There are &6{land-members}&7/&6{land-members-max} &7trusted players in this land."
           - ""
-          - "&#4DB6AC&n➥ Left-click to view the members."
+          - "&#98D8AA&n➥ Left-click to view the members."
         type: PLAYERHEAD-d1d2b7dd66ffd86ad4709927b175e83f1a9e10fbc864b2390403708f39d8efd8
-      1:
-        name: "&#E57373&lBanned Players"
+      banned_players:
+        name: "&#F4978E&lBanned Players"
         lore:
           - "&7Ban or unban players."
           - ""
-          - "&e&lNote:"
-          - "&eYou cannot trust any banned player. You must"
-          - "&eunban them to send an invite."
+          - "&7There are &6{land-banned-players} &7banned players from this land."
           - ""
-          - "&7There are &6{land-banned-players} &7banned players"
-          - "&7from this land."
-          - ""
-          - "&#E57373&n➥ Left-click to manage banned players."
+          - "&#F4978E&n➥ Left-click to manage banned players."
         type: BARRIER
-      2:
-        name: "&#FFB74D&lInvited Players"
+      invited_players:
+        name: "&#F7E379&lInvited Players"
         lore:
           - "&7Invite or revoke invitation of players."
           - ""
-          - "&7There are &6{land-invited-players} &7invited players"
-          - "&7to join this land."
+          - "&7There are &6{land-invited-players} &7invited players to join this land."
           - ""
-          - "&#FFB74D&n➥ Left-click to manage invitations."
+          - "&#F7E379&n➥ Left-click to manage invitations."
         type: WRITABLE_BOOK
 
   land_info:
     title: "Land - &2{land}"
     buttons:
-      0:
-        name: "&#FFB74D&lLand: &2{land}"
+      land_info:
+        name: "&#FFB38A&lLand: &2{land}"
         lore:
-          - "&7• Owner: &3{land-owner}"
-          - "&7• Created At: &6{land-createdat}"
-          - "&7• Bank: &c{land-bank}"
-          - "&7• Rating: &r{land-rating}"
+          - "&7◆ Owner: &3{land-owner}"
+          - "&7◆ Created At: &6{land-createdat}"
+          - "&7◆ Bank: &c{land-bank}"
+          - "&7◆ Rating: &r{land-rating}"
           - ""
-          - "&7• Global Rank: &d#{land-global-rank}"
-          - "&7• Rank By Bank: &a#{land-rank-bank}"
-          - "&7• Rank By Chunks: &a#{land-rank-chunks}"
-          - "&7• Rank By Members: &a#{land-rank-members}"
-          - "&7• Rank By Rating: &a#{land-rank-rating}"
+          - "&7◆ Global Rank: &d#{land-global-rank}"
+          - "&7◆ Rank By Bank: &a#{land-rank-bank}"
+          - "&7◆ Rank By Chunks: &a#{land-rank-chunks}"
+          - "&7◆ Rank By Members: &a#{land-rank-members}"
+          - "&7◆ Rank By Rating: &a#{land-rank-rating}"
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
-      1:
-        name: "&#81C784&lMembers"
+      members:
+        name: "&#98D8AA&lMembers"
         lore:
           - "{land-members}"
         type: PLAYER_HEAD
-      2:
-        name: "&#CE93D8&lRating"
+      rating:
+        name: "&#C3B1E1&lRating"
         lore:
           - "&7Rate this land based on stars count!"
           - ""
-          - "&#CE93D8&n➥ Left-click to rate this land."
+          - "&#C3B1E1&n➥ Left-click to rate this land."
         type: NETHER_STAR
 
   land_trusted_players:
     title: "Trusted Players"
     buttons:
-      0:
-        name: "&#81C784&l{playername}"
+      member:
+        name: "&#98D8AA&l{player}"
         lore:
-          - "&7This player is trusted in the land &2{land}&7."
+          - "&7This player is member of the land &2{land}&7."
           - ""
-          - "&7• Joined At: &6{member-joinedat}"
-          - "&7• Taxes Amount: &c{tax-amount}"
-          - "&7• Taxes Due In: &6{taxes-dueon}"
+          - "&7◆ Group: &9{group}"
+          - "&7◆ Joined At: &6{joined-at}"
+          - "&7◆ Taxes Amount: &c{taxes-amount}"
+          - "&7◆ Taxes Due In: &6{taxes-dueon}"
           - ""
-          - "&#AED581&n➥ Shift + Left-click to remove the player."
-          - "&#AED581&n➥ Shift + Right-click to view detailed information."
-          - "&#AED581&n➥ Left-click to configure player flags."
-          - "&#AED581&n➥ Right-click to configure land control flags."
+          - "&#98D8AA&n➥ Left-click to assign the next group."
+          - "&#98D8AA&n➥ Shift + Left-click to view detailed information."
+          - "&#98D8AA&n➥ Right-click to remove the player."
         type: PLAYERHEAD-this
-      1:
-        name: "&#42A5F5&lInformation"
+      information:
+        name: "&#89CFF0&lInformation"
         lore:
-          - "&7This land can have &6{max-members} &7trusted players!"
-          - "&7Upgrade to higher rank to unlock more."
+          - "&7This land can have &6{max-members} &7members!"
           - " "
-          - "&7Check your rewards: &e/hs rewards"
+          - "&7Check your rewards: &e/l rewards"
         type: PAPER
+    messages:
+      group_unchanged: "&7This player is already in this group."
+      no_groups: "&cThis land has no groups."
+      no_permission: "&cYou do not have permission."
+      player_assigned_to_group: "&7Assigned &3{0} &7to the group &2{1}&7."
 
   land_banned_players:
     title: "Banned Players"
     buttons:
-      0:
-        name: "&#D32F2F&lBan Player"
+      banned_player:
+        name: "&#FFB38A&l{player}"
         lore:
-          - "&7Ban a player by its name."
+          - "&7This player is &cbanned&7."
           - ""
-          - "&#D32F2F&n➥ Left-click to ban a player."
-        type: MACE
-      1:
-        name: "&#EF9A9A&l{playername}"
-        lore:
-          - "&7This player is permanently banned."
+          - "&7◆ Banned At: &6{ban-date}"
+          - "&7◆ Reason: &f{ban-reason}"
           - ""
-          - "&7• Banned At: &6{player-bannedat}"
-          - "&7• Reason: &f{player-banreason}"
-          - ""
-          - "&#EF9A9A&n➥ Left-click to unban the player."
+          - "&#FFB38A&n➥ Left-click to unban the player."
         type: PLAYERHEAD-this
-      2:
-        name: "&#FFAB91&lUnban All"
+      ban_player:
+        name: "&#F4978E&lBan Player"
+        lore:
+          - "&7Ban a player from this land."
+          - ""
+          - "&#F4978E&n➥ Left-click to ban a player."
+        type: MACE
+      ban_target:
+        name: "&#89CFF0&l{playername}"
+        lore:
+          - "&7Click to ban this player."
+        type: PLAYERHEAD-this
+      unban_all:
+        name: "&#F4978E&lUnban All"
         lore:
           - "&7Unban all banned players."
           - ""
-          - "&#FFAB91&n➥ Left-click to purge the bans."
+          - "&#F4978E&n➥ Left-click to purge the bans."
         type: BRUSH
+    messages:
+      already_banned: "&7The player &3{0}&7 is already banned with the reason: &f{1}"
+      cannot_ban_self_or_owner: "&cYou cannot ban yourself or the land owner."
+      invalid_player_name: "&cInvalid player name '&3{0}&c', probably a typo?"
+      no_bans_to_purge: "&cThere are no banned players to purge."
+      no_permission: "&cYou do not have permission."
+      no_players_available: "&cThere are no players available."
+      renter_cannot_be_banned: "&7The player &3{0}&7 has rented the land. You cannot ban them."
 
   land_invited_players:
     title: "Invited Players"
     buttons:
-      0:
-        name: "&#66BB6A&lInvite Player"
+      invited_player:
+        name: "&#F7E379&l{playername}"
+        lore:
+          - "&7This player is invited, they need to accept to join this land."
+          - ""
+          - "&#F7E379&n➥ Left-click to revoke the invite."
+        type: WRITABLE_BOOK
+      invite_player:
+        name: "&#98D8AA&lInvite Player"
         lore:
           - "&7Invite a player to this land."
           - ""
-          - "&#66BB6A&n➥ Left-click to invite a player."
+          - "&#98D8AA&n➥ Left-click to invite a player."
         type: PLAYERHEAD-5ff31431d64587ff6ef98c0675810681f8c13bf96f51d9cb07ed7852b2ffd1
-      1:
-        name: "&#FFF176&l{playername}"
-        lore:
-          - "&7This player is invited, they need to accept"
-          - "&7to join this land."
-          - ""
-          - "&#FFF176&n➥ Left-click to revoke the invite."
-        type: WRITABLE_BOOK
-      2:
-        name: "&#FF7043&lPurge"
+      purge:
+        name: "&#F4978E&lPurge"
         lore:
           - "&7Revoke all invites."
           - ""
-          - "&#FF7043&n➥ Left-click to purge."
+          - "&#F4978E&n➥ Left-click to purge."
         type: BRUSH
-
-  land_member_flags:
-    title: "Player Flags - &3{playername}&r"
-    buttons:
-      0:
-        name: "&#FFB74D&lBulk toggle flags"
-        lore:
-          - "&7Toggle all flags at once!"
-          - ""
-          - "&#FFB74D&n➥ Left-click to enable all."
-          - "&#FFB74D&n➥ Right-click to disable all."
-        type: JIGSAW
-      1:
-        name: "&#81D4FA&lFlag: &6{flag}"
-        lore:
-          - "&7{flag-description}"
-          - ""
-          - "&7➤ State: {state}"
-          - ""
-          - "&#81D4FA&n➥ Left-click to change the state."
-
-  land_member_control_flags:
-    title: "Land Control - &3{playername}&r"
-    buttons:
-      0:
-        name: "&#81D4FA&lFlag: &6{flag}"
-        lore:
-          - "&7{flag-description}"
-          - ""
-          - "&7➤ State: {state}"
-          - ""
-          - "&#81D4FA&n➥ Left-click to change the state."
+    messages:
+      already_invited: "&cThis player has already been invited."
+      already_member: "&cThis player is already a member of the land."
+      cannot_target_self: "&cYou cannot perform this action on yourself."
+      cannot_trust_renter: "&cYou cannot trust a renter."
+      invalid_player_name: "&cInvalid player name '&3{0}&c', probably a typo?"
+      invitation_received: "&7The land &2{0} &7has invited you to join!"
+      member_limit_reached: "&cThe land has reached its member limit. You cannot trust more players."
+      no_invites: "&cThere are no invites."
+      no_permission: "&cYou do not have permission."
+      player_banned: "&cThis player is banned from the land."
 
   land_global_player_flags:
     title: "Player Flags - &9Global"
     buttons:
-      0:
-        name: "&#81D4FA&lFlag: &6{flag}"
+      flag:
+        name: "&#9CE5E8&lFlag: &6{flag}"
         lore:
           - "&7{flag-description}"
           - ""
-          - "&7➤ State: {state}"
+          - "&7→ State: {state}"
           - ""
-          - "&#81D4FA&n➥ Left-click to change the state."
+          - "&#9CE5E8&n➥ Left-click to change the state."
+    messages:
+      flag_disabled: "&7That flag is currently disabled."
+      no_permission: "&cYou do not have permission."
 
   land_world_flags:
-    title: "World Flags"
+    title: "Environment Flags"
     buttons:
-      0:
-        name: "&#81D4FA&lFlag: &6{flag}"
+      flag:
+        name: "&#9CE5E8&lFlag: &6{flag}"
         lore:
           - "&7{flag-description}"
           - ""
-          - "&7➤ State: {state}"
+          - "&7→ State: {state}"
           - ""
-          - "&#81D4FA&n➥ Left-click to change the state."
+          - "&#9CE5E8&n➥ Left-click to change the state."
+    messages:
+      flag_disabled: "&7That flag is currently disabled."
+      no_permission: "&cYou do not have permission."
 
   land_claimed_chunks:
     title: "Chunk List"
     buttons:
-      0:
-        name: "&#42A5F5&lChunk #{index}"
+      chunk:
+        name: "&#F4978E&lChunk #{index}"
         lore:
           - "&7This chunk is part of the land &2{land}&7."
           - ""
-          - "&7• Claimed At: &6{chunk-claimedat}"
-          - "&7• Location: &6{chunk-location}"
-          - "&7• Always Loaded? {chunk-is-loaded}"
+          - "&7◆ Claimed At: &6{chunk-claimedat}"
+          - "&7◆ Location: &6{chunk-location}"
+          - "&7◆ Always Loaded? {chunk-is-loaded}"
           - ""
-          - "&#42A5F5&n➥ Shift + Left-click to always load this chunk."
-          - "&#42A5F5&n➥ Left-click to unclaim this chunk."
-          - "&#42A5F5&n➥ Right-click to teleport to the chunk."
+          - "&#F4978E&n➥ Shift + Left-click to always load this chunk."
+          - "&#F4978E&n➥ Left-click to unclaim this chunk."
+          - "&#F4978E&n➥ Right-click to teleport to the chunk."
         type: CUSTOM::GETBYWORLD
-      1:
-        name: "&#42A5F5&lInformation"
+      information:
+        name: "&#89CFF0&lInformation"
         lore:
           - "&7This land can have &6{max-chunks} &7claimed chunks!"
           - "&7Upgrade to higher rank to unlock more."
           - " "
           - "&7Check your rewards: &e/hs rewards"
         type: PAPER
+    messages:
+      force_load_limit: "&cToo many force loaded chunks! You have reached your own limit."
+      no_permission: "&cYou do not have permission."
 
   land_claimed_areas:
     title: "Area List"
     buttons:
-      0:
-        name: "&#42A5F5&lArea #{index}"
+      area:
+        name: "&#F4978E&lArea #{index}"
         lore:
           - "&7This area is part of the land &2{land}&7."
           - ""
-          - "&7• Claimed At: &6{area-claimedat}"
-          - "&7• Center: &6{area-center}"
-          - "&7• Size: &6{area-size} blocks"
+          - "&7◆ Claimed At: &6{area-claimedat}"
+          - "&7◆ Center: &6{area-center}"
+          - "&7◆ Size: &6{area-size} blocks"
           - ""
-          - "&#42A5F5&n➥ Left-click to delete this area."
-          - "&#42A5F5&n➥ Right-click to teleport to the center."
+          - "&#F4978E&n➥ Left-click to delete this area."
+          - "&#F4978E&n➥ Right-click to teleport to the center."
         type: CUSTOM::GETBYWORLD
-      1:
-        name: "&#42A5F5&lInformation"
+      information:
+        name: "&#89CFF0&lInformation"
         lore:
           - "&7This land has &6{land-areas} &7claimed areas."
         type: PAPER
+    messages:
+      area_unclaimed:
+        - "&7The area has been unclaimed from the land &2{0}&7."
+        - "&7You received &c{1}&7."
+      no_permission: "&cYou do not have permission."
+      teleport_error_null: "&cUnable to determine the location."
 
   land_groups:
     title: "Land Groups - &2{land}"
     buttons:
-      0:
-        name: "&#BA68C8&l{group}"
+      group:
+        name: "&#C3B1E1&l{group}"
         lore:
           - "&7Manage this group's flags, priority and members."
           - ""
-          - "&7• Priority: &6{group-priority}"
-          - "&7• Members: &6{group-members}"
+          - "&7◆ Priority: &d#{group-priority}"
+          - "&7◆ Members: &6{group-members}"
           - ""
-          - "&#BA68C8&n➥ Left-click to manage this group."
+          - "&#C3B1E1&n➥ Left-click to manage this group."
         type: NAME_TAG
-      1:
-        name: "&#66BB6A&lCreate Group"
+      create_group:
+        name: "&#98D8AA&lCreate Group"
         lore:
           - "&7Create a new group for this land."
           - ""
-          - "&#66BB6A&n➥ Left-click to create a group."
-        type: EMERALD
+          - "&#98D8AA&n➥ Left-click to create a group."
+        type: PLAYERHEAD-5ff31431d64587ff6ef98c0675810681f8c13bf96f51d9cb07ed7852b2ffd1
+    messages:
+      group_created: "&7Created the group &2{0}&7."
+      group_name_in_use: "&cThis group name is already used."
+      invalid_group_name: "&cInvalid group name provided."
 
   land_group:
     title: "Group - &2{group}"
     buttons:
-      0:
-        name: "&#FFB74D&lRename Group"
+      rename_group:
+        name: "&#C3B1E1&lRename Group"
         lore:
-          - "&7Rename this group. The current name"
-          - "&7is: &2{group}"
+          - "&7Rename this group. The current name is: &2{group}"
           - ""
-          - "&#FFB74D&n➥ Left-click to rename this group."
+          - "&#C3B1E1&n➥ Left-click to rename this group."
         type: NAME_TAG
-      1:
-        name: "&#4FC3F7&lPlayer Flags"
+      player_flags:
+        name: "&#9CE5E8&lPlayer Flags"
         lore:
           - "&7Configure the player flags of this group."
           - ""
-          - "&#4FC3F7&n➥ Left-click to configure player flags."
+          - "&#9CE5E8&n➥ Left-click to configure player flags."
         type: PLAYERHEAD-e8b8c6a46d87cf86a55df214cf84bf45cca25edb9a676e96364dd6a6eea235b3
-      2:
-        name: "&#81C784&lControl Flags"
+      control_flags:
+        name: "&#89CFF0&lControl Flags"
         lore:
           - "&7Configure the control flags of this group."
           - ""
-          - "&#81C784&n➥ Left-click to configure control flags."
+          - "&#89CFF0&n➥ Left-click to configure control flags."
         type: PLAYERHEAD-ec2ff244dfc9dd3a2cef63112e7502dc6367b0d02132950347b2b479a72366dd
-      3:
-        name: "&#FFD54F&lPriority"
+      priority:
+        name: "&#F7E379&lPriority"
         lore:
           - "&7Change the priority of this group."
           - ""
-          - "&7• Current Priority: &6{group-priority}"
+          - "&7◆ Current Priority: &6{group-priority}"
           - ""
           - "&7A higher priority means a higher rank."
           - ""
-          - "&#FFD54F&n➥ Left-click to raise the priority."
-          - "&#FFD54F&n➥ Right-click to lower the priority."
+          - "&#F7E379&n➥ Left-click to raise the priority."
+          - "&#F7E379&n➥ Right-click to lower the priority."
         type: COMPARATOR
-      4:
-        name: "&#66BB6A&lAssign Member"
+      assign_member:
+        name: "&#98D8AA&lAssign Member"
         lore:
           - "&7Assign a land member to this group."
           - ""
-          - "&#66BB6A&n➥ Left-click to assign a member."
+          - "&#98D8AA&n➥ Left-click to assign a member."
         type: PLAYERHEAD-5ff31431d64587ff6ef98c0675810681f8c13bf96f51d9cb07ed7852b2ffd1
-      5:
-        name: "&#FF8A65&lUnassign Member"
+      unassign_member:
+        name: "&#FFB38A&lUnassign Member"
         lore:
           - "&7Unassign a member from this group."
+          - "&7The member moves to the lowest priority group."
           - ""
-          - "&7• Members: &6{group-members}"
+          - "&7◆ Members: &6{group-members}"
           - ""
-          - "&#FF8A65&n➥ Left-click to unassign a member."
+          - "&#FFB38A&n➥ Left-click to unassign a member."
         type: PLAYERHEAD-d1d2b7dd66ffd86ad4709927b175e83f1a9e10fbc864b2390403708f39d8efd8
-      6:
-        name: "&#E57373&lDelete Group"
+      delete_group:
+        name: "&#F4978E&lDelete Group"
         lore:
           - "&7Delete this group permanently."
           - ""
-          - "&#E57373&n➥ Left-click to delete this group."
+          - "&#F4978E&n➥ Left-click to delete this group."
         type: BARRIER
-      7:
-        name: "&#C5E1A5&l{playername}"
+      group_member:
+        name: "&#F4A6C8&l{playername}"
         lore:
           - "&7This player is a member of the group &3{group}&7."
           - ""
-          - "&#C5E1A5&n➥ Left-click to select this member."
+          - "&#F4A6C8&n➥ Left-click to select this member."
         type: PLAYERHEAD-this
+      assign_member_choice:
+        name: "&#98D8AA&l{playername}"
+        lore:
+          - "&7Click to assign this player."
+
+        type: PLAYERHEAD-this
+    messages:
+      cannot_delete_only_group: "&cA land must keep at least one group."
+      cannot_unassign_lowest_group: "&cMembers cannot be unassigned from the lowest priority group."
+      group_already_highest_rank: "&cThis group already has the highest rank."
+      group_already_lowest_rank: "&cThis group already has the lowest rank."
+      group_deleted: "&7Deleted the group &2{0}&7."
+      group_has_no_members: "&7This group has no members."
+      group_name_in_use: "&cThis group name is already used."
+      group_name_unchanged: "&cNo changes occurred, the name is already the same."
+      group_priority_updated: "&7Priority of the group &2{0}&7 has been updated."
+      group_renamed: "&7Renamed the group from '&2{0}&7' to '&2{1}&7'."
+      invalid_group_name: "&cInvalid group name provided."
+      invalid_player_name: "&cInvalid player name '&3{0}&c', probably a typo or they're currently offline?"
+      no_permission: "&cYou do not have permission."
+      no_players_available: "&cThere are no players available."
+      player_already_in_group: "&7That player is already in this group."
+      player_assigned_to_group: "&7Assigned &3{0} &7to the group &2{1}&7."
+      player_not_member: "&cThat player is not a member of the land."
+      player_unassigned_from_group: "&7Unassigned &3{0} &7from the group &2{1}&7."
+      player_unassigned_to_lowest_group: "&7Unassigned &3{0} &7from &2{1} &7and moved them to &2{2}&7."
 
   land_group_player_flags:
     title: "Group Player Flags - &3{group}"
     buttons:
-      0:
-        name: "&#FFB74D&lBulk toggle flags"
+      bulk_toggle:
+        name: "&#FFB38A&lBulk toggle flags"
         lore:
           - "&7Toggle all flags at once!"
           - ""
-          - "&#FFB74D&n➥ Left-click to enable all."
-          - "&#FFB74D&n➥ Right-click to disable all."
+          - "&#FFB38A&n➥ Left-click to enable all."
+          - "&#FFB38A&n➥ Right-click to disable all."
         type: JIGSAW
-      1:
-        name: "&#81D4FA&lFlag: &6{flag}"
+      flag:
+        name: "&#9CE5E8&lFlag: &6{flag}"
         lore:
           - "&7{flag-description}"
           - ""
-          - "&7➤ State: {state}"
+          - "&7→ State: {state}"
           - ""
-          - "&#81D4FA&n➥ Left-click to change the state."
+          - "&#9CE5E8&n➥ Left-click to change the state."
+    messages:
+      flag_disabled: "&7That flag is currently disabled."
+      no_changes: "&7No changes occurred."
 
   land_group_control_flags:
     title: "Group Control Flags - &3{group}"
     buttons:
-      0:
-        name: "&#81D4FA&lFlag: &6{flag}"
+      flag:
+        name: "&#9CE5E8&lFlag: &6{flag}"
         lore:
           - "&7{flag-description}"
           - ""
-          - "&7➤ State: {state}"
+          - "&7→ State: {state}"
           - ""
-          - "&#81D4FA&n➥ Left-click to change the state."
+          - "&#9CE5E8&n➥ Left-click to change the state."
+    messages:
+      flag_disabled: "&7That flag is currently disabled."
 
   land_logs:
-    title: "Logs & Mails"
+    title: "Logs"
     buttons:
-      0:
-        name: "&#64B5F6&lLog #{index}"
+      log_unread:
+        name: "&#89CFF0&lLog #{index}"
         lore:
-          - "&7• Author: &3{log-author}"
-          - "&7• At: &6{log-sentat}"
+          - "&7◆ Author: &3{log-author}"
+          - "&7◆ At: &6{log-sentat}"
           - ""
           - "&7➽ &f{log-message}"
           - ""
-          - "&#64B5F6&n➥ Left-click to mark it as read."
-          - "&#64B5F6&n➥ Right-click to delete this log."
+          - "&#89CFF0&n➥ Left-click to mark it as read."
+          - "&#89CFF0&n➥ Right-click to delete this log."
         type: BOOK
-      1:
-        name: "&#81C784&lLog #{index} &7(Marked as Read)"
+      log_read:
+        name: "&#98D8AA&lLog #{index} &7(Marked as Read)"
         lore:
-          - "&7• Author: &3{log-author}"
-          - "&7• At: &6{log-sentat}"
+          - "&7◆ Author: &3{log-author}"
+          - "&7◆ At: &6{log-sentat}"
           - ""
           - "&7➽ &f{log-message}"
           - ""
-          - "&#81C784&n➥ Right-click to delete this log."
+          - "&#98D8AA&n➥ Right-click to delete this log."
         type: ENCHANTED_BOOK
-      2:
-        name: "&#81C784&lMark All as Read"
+      mark_all_read:
+        name: "&#9CE5E8&lMark All as Read"
         lore:
           - "&7Mark all logs as read."
           - ""
-          - "&#81C784&n➥ Left-click to mark them."
+          - "&#9CE5E8&n➥ Left-click to mark them."
         type: BOOKSHELF
-      3:
-        name: "&#FF7043&lPurge"
+      purge:
+        name: "&#F4978E&lPurge"
         lore:
           - "&7Remove all logs."
           - ""
-          - "&#FF7043&n➥ Left-click to purge."
+          - "&#F4978E&n➥ Left-click to purge."
         type: BRUSH
+    messages:
+      no_logs_to_purge: "&cThere are no logs to purge."
+      no_permission: "&cYou do not have permission."
+
+  land_mails:
+    title: "Mails"
+    buttons:
+      mail_unread:
+        name: "&#89CFF0&lMail #{index}"
+        lore:
+          - "&7◆ Author: &3{mail-author}"
+          - "&7◆ At: &6{mail-sentat}"
+          - ""
+          - "&7➽ &f{mail-message}"
+          - ""
+          - "&#89CFF0&n➥ Left-click to mark it as read."
+          - "&#89CFF0&n➥ Right-click to delete this mail."
+        type: WRITABLE_BOOK
+      mail_read:
+        name: "&#98D8AA&lMail #{index} &7(Marked as Read)"
+        lore:
+          - "&7◆ Author: &3{mail-author}"
+          - "&7◆ At: &6{mail-sentat}"
+          - ""
+          - "&7➽ &f{mail-message}"
+          - ""
+          - "&#98D8AA&n➥ Right-click to delete this mail."
+        type: WRITTEN_BOOK
+      mark_all_read:
+        name: "&#9CE5E8&lMark All as Read"
+        lore:
+          - "&7Mark all mails as read."
+          - ""
+          - "&#9CE5E8&n➥ Left-click to mark them."
+        type: BOOKSHELF
+      purge:
+        name: "&#F4978E&lPurge"
+        lore:
+          - "&7Remove all mails."
+          - ""
+          - "&#F4978E&n➥ Left-click to purge."
+        type: BRUSH
+    messages:
+      no_mails_to_purge: "&cThere are no mails to purge."
+      no_permission: "&cYou do not have permission."
 
   miscellaneous_settings:
     title: "Miscellaneous Settings"
     buttons:
-      0:
-        name: "&#FFB74D&lRename Land"
+      rename_land:
+        name: "&#C3B1E1&lRename Land"
         lore:
-          - "&7Rename the land, the current name"
-          - "&7is: &2{land}"
+          - "&7Rename the land, the current name is: &2{land}"
           - ""
-          - "&#FFB74D&n➥ Left-click to rename this land."
+          - "&#C3B1E1&n➥ Left-click to rename this land."
         type: NAME_TAG
-      1:
-        name: "&#FFD54F&lSet Displayname"
+      set_displayname:
+        name: "&#F7E379&lSet Displayname"
         lore:
-          - "&7Set the displayname of the land, current"
-          - "&7one is: &2{land-displayname}"
+          - "&7Set the displayname of the land, current one is: &2{land-displayname}"
           - ""
           - "&e&lNote:"
-          - "&eThe display name is the actual name of the"
-          - "&eland, which you can use spaces and any"
-          - "&echaracter!"
+          - "&eThe display name is the actual name of the land, which you can use spaces and any character!"
           - ""
-          - "&#FFD54F&n➥ Left-click to set the displayname."
+          - "&#F7E379&n➥ Left-click to set the displayname."
         type: NAME_TAG
-      2:
-        name: "&#81C784&lSet Description"
+      set_description:
+        name: "&#FFB38A&lSet Description"
         lore:
-          - "&7Set the description of the land, current"
-          - "&7one is: &7{land-description}"
+          - "&7Set the description of the land, current one is: &7{land-description}"
           - ""
           - "&7Custom variables:"
-          - "&7• &a%player%&7: The player that entered the land"
-          - "&7• &a%owner%&7: The owner of the land"
+          - "&7◆ &a%player%&7: The player that entered the land"
+          - "&7◆ &a%owner%&7: The owner of the land"
           - ""
           - "&7Example variable usage: &aWelcome, %player%!"
-          - "&#81C784&n➥ Left-click to set the description."
+          - "&#FFB38A&n➥ Left-click to set the description."
         type: OAK_SIGN
-      3:
-        name: "&#9575CD&lSet Location"
+      set_location:
+        name: "&#9CE5E8&lSet Location"
         lore:
           - "&7Set the land's location to your current position."
           - ""
-          - "&#9575CD&n➥ Left-click to update the location."
+          - "&#9CE5E8&n➥ Left-click to update the location."
         type: COMPASS
-      4:
-        name: "&#FF8A65&lTransfer Ownership"
+      transfer_ownership:
+        name: "&#F4978E&lTransfer Ownership"
         lore:
           - "&7Give your land to another player."
           - ""
           - "&c&lWarning:"
-          - "&cThis action is permanent, which means once you"
-          - "&ctransfer the ownership, you will never own this"
-          - "&cland again. All the members, chunks, and bank"
-          - "&cwill not be modified except the new owner."
+          - "&cThis action is permanent, which means once you transfer the ownership, you will never own this land again. All the members, chunks, and bank will not be modified except the new owner."
           - ""
-          - "&#FF8A65&n➥ Left-click to transfer ownership."
+          - "&#F4978E&n➥ Left-click to transfer ownership."
         type: PLAYER_HEAD
-      5:
-        name: "&9&lDynamic Map"
+      dynamic_map:
+        name: "&#98D8AA&lDynamic Map"
         lore:
-          - "&7Configure how your land should be shown on"
-          - "&7Pl3xMap, Squaremap, dynmap, or BlueMap! Edit the"
-          - "&7chunks color and your land icon."
+          - "&7Configure how your land should be shown on Pl3xMap, Squaremap, dynmap, or BlueMap! Edit the chunks color and your land icon."
           - ""
           - "&e&lNote:"
-          - "&eMap Icons are only available for Pl3xMap and"
-          - "&eSquaremap!"
+          - "&eMap Icons are only available for Pl3xMap and Squaremap!"
           - ""
-          - "&9&n➥ Left-click to change land icon."
-          - "&9&n➥ Right-click to change the map color."
+          - "&#98D8AA&n➥ Left-click to change land icon."
+          - "&#98D8AA&n➥ Right-click to change the map color."
         type: FILLED_MAP
-      6:
-        name: "&#D32F2F&lDelete Land"
+      transfer_target:
+        name: "&#89CFF0&l{playername}"
+        lore:
+          - "&7Click to transfer ownership to this player."
+        type: PLAYERHEAD-this
+      delete_land:
+        name: "&#F4978E&lDelete Land"
         lore:
           - "&c&lWarning:"
           - "&cOnly the owner or an operator can delete this land."
           - "&cThis action is &4irreversible&c."
           - ""
-          - "&#D32F2F&n➥ Shift + Right-click to delete."
+          - "&#F4978E&n➥ Shift + Right-click to delete."
         type: BARRIER
+    messages:
+      bank_payout_failed: "&cThe money of the land's bank could not be paid to the owner, the land was not deleted."
+      feature_disabled: "&cThis feature is currently disabled."
+      invalid_description: "&cInvalid description provided."
+      invalid_display_name: "&cInvalid display name provided."
+      invalid_name: "&cInvalid name provided."
+      land_in_war: "&cThis land is in a war, it cannot be deleted until the war ends."
+      minimessage_forbidden: "&cMiniMessage tags are strictly &4forbidden&c."
+      name_in_use: "&cThat name is already in use!"
+      name_unchanged: "&cNo changes occurred, the name is already the same."
+      no_changes: "&cNo changes occurred."
+      no_permission: "&cYou do not have permission."
+      no_players_available: "&cThere are no players available."
+      player_banned: "&cThis player is banned from the land."
+      player_not_found: "&7Unable to find a player with the name '&3{0}&7'."
+      spawn_outside_land: "&cYou cannot set spawn outside the land &2{0}&c."
 
   land_rating:
     title: "Land Rating - &2{land}"
     buttons:
-      0:
-        name: "&#E57373&l★"
+      rate_1:
+        name: "&#FFB38A&l★"
         lore:
-          - "&#E57373&n➥ Left-click to rate."
+          - "&#FFB38A&n➥ Left-click to rate."
         type: RED_STAINED_GLASS
-      1:
-        name: "&#FFB74D&l★★"
+      rate_2:
+        name: "&#F7E379&l★★"
         lore:
-          - "&#FFB74D&n➥ Left-click to rate."
+          - "&#F7E379&n➥ Left-click to rate."
         type: ORANGE_STAINED_GLASS
-      2:
-        name: "&#FFF176&l★★★"
+      rate_3:
+        name: "&#D4EC8A&l★★★"
         lore:
-          - "&#FFF176&n➥ Left-click to rate."
+          - "&#D4EC8A&n➥ Left-click to rate."
         type: YELLOW_STAINED_GLASS
-      3:
-        name: "&#AED581&l★★★★"
+      rate_4:
+        name: "&#98D8AA&l★★★★"
         lore:
-          - "&#AED581&n➥ Left-click to rate."
+          - "&#98D8AA&n➥ Left-click to rate."
         type: LIME_STAINED_GLASS
-      4:
-        name: "&#81C784&l★★★★★"
+      rate_5:
+        name: "&#89CFF0&l★★★★★"
         lore:
-          - "&#81C784&n➥ Left-click to rate."
+          - "&#89CFF0&n➥ Left-click to rate."
         type: GREEN_STAINED_GLASS
-      5:
-        name: "&#E0E0E0&lYou have never rated this land before!"
+      not_rated_land:
+        name: "&#9CE5E8&lYou have never rated this land before!"
         type: PAPER
-      6:
-        name: "&#FFF176&lYou rated this land: &r{player-rate}"
+      rated_land:
+        name: "&#C3B1E1&lYou rated this land: &r{player-rate}"
         type: PAPER
+    messages:
+      no_permission: "&cYou do not have permission."
 
   land_levels:
     title: "Levels and Rank - &2{land}"
     buttons:
-      0:
-        name: "&#42A5F5&lInformation"
-        lore:
-          - "&7Earn XP to level up your land!"
-          - "&7Kill mobs or do such activities to gain"
-          - "&7more XP. Each level requires a specific"
-          - "&7amount of XP to unlock it!"
-          - " "
-          - "&7• Level: &6{level}"
-          - "&7• XP: &6{xp}"
-          - "&7• Unlocked Rewards:"
-          - "  &7- &a✔ {reward-chunks} Chunks"
-          - "  &7- &a✔ {reward-members} Members"
-          - "  &7- &a✔ {reward-subsetareas} Subset-Areas"
-          - "  &7- &a✔ {reward-upkeep}% Upkeep Price"
-        type: PAPER
-      1:
-        name: "&#391AE8&lProgress"
-        lore:
-          - "&7Progress: &6{xp}&7/&6{next-lvl-xp} XP &7(&a{next-lvl-percentage}%&7)"
-          - "&7Next Level: &6{next-lvl}"
-        type: BLUE_STAINED_GLASS_PANE
-      2:
-        name: "&#808080&lRemaining"
-        lore:
-          - "&7Progress: &6{xp}&7/&6{next-lvl-xp} XP &7(&a{next-lvl-percentage}%&7)"
-          - "&7Next Level: &6{next-lvl}"
-        type: LIGHT_GRAY_STAINED_GLASS_PANE
-      3:
-        name: "&#81C784&lLevel {level}"
+      level_unlocked:
+        name: "&#D4EC8A&lLevel {level}"
         lore:
           - "&7This level is unlocked!"
           - " "
           - "&7Rewards:"
           - "{level-rewards}"
         type: GREEN_CONCRETE
-      4:
-        name: "&#E57373&lLevel {level}"
+      level_locked:
+        name: "&#FFB38A&lLevel {level}"
         lore:
-          - "&7This level is locked. You need &6{xp} XP &7to"
-          - "&7unlock it!"
+          - "&7This level is locked. You need &6{xp} XP &7to unlock it!"
           - " "
           - "&7Rewards:"
           - "{level-rewards}"
         type: RED_CONCRETE
+      information:
+        name: "&#89CFF0&lInformation"
+        lore:
+          - "&7Earn XP to level up your land!"
+          - "&7Kill mobs or do such activities to gain more XP. Each level requires a specific amount of XP to unlock it!"
+          - " "
+          - "&7◆ Level: &6{level}"
+          - "&7◆ XP: &6{xp}"
+          - "&7◆ Unlocked Rewards:"
+          - "  &7- &a✔ {reward-chunks} Chunks"
+          - "  &7- &a✔ {reward-members} Members"
+          - "  &7- &a✔ {reward-subsetareas} Subset-Areas"
+          - "  &7- &a✔ {reward-upkeep}% Upkeep Price"
+        type: PAPER
+      progress:
+        name: "&#9CE5E8&lProgress"
+        lore:
+          - "&7Progress: &6{xp}&7/&6{next-lvl-xp} XP &7(&a{next-lvl-percentage}%&7)"
+          - "&7Next Level: &6{next-lvl}"
+        type: BLUE_STAINED_GLASS_PANE
+      remaining:
+        name: "&#C3B1E1&lRemaining"
+        lore:
+          - "&7Progress: &6{xp}&7/&6{next-lvl-xp} XP &7(&a{next-lvl-percentage}%&7)"
+          - "&7Next Level: &6{next-lvl}"
+        type: LIGHT_GRAY_STAINED_GLASS_PANE
 
   top_lands:
     title: "Top Lands"
     buttons:
-      0:
-        name: "&#CE93D8&l#{rank} &r&2{land} &8(&2{land-displayname}&8)"
+      land:
+        name: "&#C3B1E1&l#{rank} &r&2{land} &8(&2{land-displayname}&8)"
         lore:
           - "&7The owner of the land is &3{land-owner}"
           - ""
           - "&7This land is on the rank &d#{rank}&7!"
           - ""
-          - "&#CE93D8&n➥ Left-click to show detailed information."
+          - "&#C3B1E1&n➥ Left-click to show detailed information."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
-      1:
-        name: "&#BA68C8&lFilter"
+      filter_bank:
+        name: "&#FFB38A&lFilter"
         lore:
-          - "&7The filter will show lands ranked by the"
-          - "&7amount of balance (highest to lowest)."
+          - "&7The filter will show lands ranked by the amount of balance (highest to lowest)."
           - ""
-          - "&a➤ Bank"
-          - "&7➤ Chunks"
-          - "&7➤ Members"
-          - "&7➤ Oldest"
-          - "&7➤ Rating"
+          - "&a→ Bank"
+          - "&7→ Chunks"
+          - "&7→ Members"
+          - "&7→ Oldest"
+          - "&7→ Rating"
           - ""
-          - "&#BA68C8&n➥ Left-click or right-click to change the filter."
+          - "&#FFB38A&n➥ Left-click or right-click to change the filter."
         type: HOPPER
-      2:
-        name: "&#64B5F6&lFilter"
+      filter_chunks:
+        name: "&#89CFF0&lFilter"
         lore:
-          - "&7The filter will show lands ranked by the"
-          - "&7number of claimed chunks (highest to lowest)."
+          - "&7The filter will show lands ranked by the number of claimed chunks (highest to lowest)."
           - ""
-          - "&7➤ Bank"
-          - "&a➤ Chunks"
-          - "&7➤ Members"
-          - "&7➤ Oldest"
-          - "&7➤ Rating"
+          - "&7→ Bank"
+          - "&a→ Chunks"
+          - "&7→ Members"
+          - "&7→ Oldest"
+          - "&7→ Rating"
           - ""
-          - "&#64B5F6&n➥ Left-click or right-click to change the filter."
+          - "&#89CFF0&n➥ Left-click or right-click to change the filter."
         type: HOPPER
-      3:
-        name: "&#4FC3F7&lFilter"
+      filter_members:
+        name: "&#9CE5E8&lFilter"
         lore:
-          - "&7The filter will show lands ranked by the"
-          - "&7number of trusted players (highest to lowest)."
+          - "&7The filter will show lands ranked by the number of trusted players (highest to lowest)."
           - ""
-          - "&7➤ Bank"
-          - "&7➤ Chunks"
-          - "&a➤ Members"
-          - "&7➤ Oldest"
-          - "&7➤ Rating"
+          - "&7→ Bank"
+          - "&7→ Chunks"
+          - "&a→ Members"
+          - "&7→ Oldest"
+          - "&7→ Rating"
           - ""
-          - "&#4FC3F7&n➥ Left-click or right-click to change the filter."
+          - "&#9CE5E8&n➥ Left-click or right-click to change the filter."
         type: HOPPER
-      4:
-        name: "&#81C784&lFilter"
+      filter_oldest:
+        name: "&#98D8AA&lFilter"
         lore:
-          - "&7The filter will show lands ranked by the"
-          - "&7date of creation (oldest to newest)."
+          - "&7The filter will show lands ranked by the date of creation (oldest to newest)."
           - ""
-          - "&7➤ Bank"
-          - "&7➤ Chunks"
-          - "&7➤ Members"
-          - "&a➤ Oldest"
-          - "&7➤ Rating"
+          - "&7→ Bank"
+          - "&7→ Chunks"
+          - "&7→ Members"
+          - "&a→ Oldest"
+          - "&7→ Rating"
           - ""
-          - "&#81C784&n➥ Left-click or right-click to change the filter."
+          - "&#98D8AA&n➥ Left-click or right-click to change the filter."
         type: HOPPER
-      5:
-        name: "&#FFD54F&lFilter"
+      filter_rating:
+        name: "&#F7E379&lFilter"
         lore:
-          - "&7The filter will show lands ranked by the"
-          - "&7public rating (highest to lowest)."
+          - "&7The filter will show lands ranked by the public rating (highest to lowest)."
           - ""
-          - "&7➤ Bank"
-          - "&7➤ Chunks"
-          - "&7➤ Members"
-          - "&7➤ Oldest"
-          - "&a➤ Rating"
+          - "&7→ Bank"
+          - "&7→ Chunks"
+          - "&7→ Members"
+          - "&7→ Oldest"
+          - "&a→ Rating"
           - ""
-          - "&#FFD54F&n➥ Left-click or right-click to change the filter."
+          - "&#F7E379&n➥ Left-click or right-click to change the filter."
         type: HOPPER
-      6:
-        name: "&#BA68C8&lPublic? &r{is-public-lands}"
+      public_toggle:
+        name: "&#D4EC8A&lPublic? &r{is-public-lands}"
         lore:
-          - "&7If &aEnabled&7, only lands with allowed permissions"
-          - "&7for everyone to visit it will be listed."
+          - "&7If &aEnabled&7, only lands with allowed permissions for everyone to visit it will be listed."
           - ""
           - "&7If &cDisabled&7, all lands will be listed here."
         type: COMPARATOR
-      7:
-        name: "&#42A5F5&lYour Rank"
+      your_rank:
+        name: "&#F4A6C8&lYour Rank"
         lore:
-          - "&7You have selected &2{selected-land} &7as targeted land,"
-          - "&7and its current rank with this filter is: &d#{selected-land-rank}&7!"
+          - "&7You have selected the land &2{selected-land}&7, and its current rank with this filter is: &d#{selected-land-rank}&7!"
         type: PAPER
 
   subset_areas:
     title: "Subset-Areas"
     buttons:
-      0:
-        name: "&#FFB74D&l{subsetarea}"
+      subsetarea:
+        name: "&#FFB38A&l{subsetarea}"
         lore:
           - "&7This subset-area is inside the land &2{land}&7."
           - ""
-          - "&7• Volume: &6{subsetarea-volume}"
-          - "&7• Created At: &6{subsetarea-createdat}"
+          - "&7◆ Volume: &6{subsetarea-volume}"
+          - "&7◆ Founded: &6{subsetarea-createdat}"
           - ""
-          - "&#FFB74D&n➥ Left-click to manage the subset-area."
+          - "&#FFB38A&n➥ Left-click to manage the subset-area."
         type: OAK_FENCE
-      1:
-        name: "&#42A5F5&lInformation"
+      information:
+        name: "&#89CFF0&lInformation"
         lore:
           - "&7This land can have &6{max-subsetareas} &7subset-area!"
           - "&7Upgrade to higher rank to unlock more."
@@ -992,127 +1087,119 @@ menus:
   subset_area:
     title: "Subset-Area - &2{subsetarea}"
     buttons:
-      0:
-        name: "&#FFD54F&lRename Subset-Area"
+      rename_subsetarea:
+        name: "&#F7E379&lRename Subset-Area"
         lore:
-          - "&7Rename the subset-area, the current name"
-          - "&7is: &2{subsetarea}"
+          - "&7Rename the subset-area, the current name is: &2{subsetarea}"
           - ""
-          - "&#FFD54F&n➥ Left-click to rename this subset-area."
+          - "&#F7E379&n➥ Left-click to rename this subset-area."
         type: NAME_TAG
-      1:
-        name: "&#4FC3F7&lFlags"
+      flags:
+        name: "&#9CE5E8&lPlayer Flags"
         lore:
-          - "&7Set flags for global players."
+          - "&7Set the global flags of this subset-area."
+          - "&7A land member uses these flags unless their group is added to this subset-area."
           - ""
-          - "&e&lNote:"
-          - "&eLand members won't have any effect with"
-          - "&ethe subset-area's flags, unless they're a"
-          - "&emember of this subset-area!"
-          - ""
-          - "&#4FC3F7&n➥ Left-click to set the flags."
+          - "&#9CE5E8&n➥ Left-click to set the flags."
         type: PLAYERHEAD-e8b8c6a46d87cf86a55df214cf84bf45cca25edb9a676e96364dd6a6eea235b3
-      2:
-        name: "&#7986CB&lSubset-Area Players"
+      subsetarea_groups:
+        name: "&#C3B1E1&lSubset-Area Groups"
         lore:
-          - "&7Set flags for players in this subset-area only."
+          - "&7Add land groups to this subset-area."
           - ""
           - "&e&lNote:"
-          - "&eSubset-Area member permissions have more priority"
-          - "&ethan normal land members! You can set specific"
-          - "&eland member to manage something in the subset-area"
-          - "&ewithout letting the other members to do it."
+          - "&eA member whose group is added uses their group flags inside this subset-area. Other members use the global flags of this subset-area."
           - ""
-          - "&7• Players: &6{subsetarea-players}"
+          - "&7◆ Groups: &6{subsetarea-groups}"
           - ""
-          - "&#7986CB&n➥ Left-click to view the players."
+          - "&#C3B1E1&n➥ Left-click to view the groups."
         type: PLAYERHEAD-d1d2b7dd66ffd86ad4709927b175e83f1a9e10fbc864b2390403708f39d8efd8
-      3:
-        name: "&#FF8A65&lRent &8({rent-enabled}&8)"
+      rent:
+        name: "&#FFB38A&lRent &8({rent-enabled}&8)"
         lore:
           - "&7Rent management for this subset-area."
           - ""
-          - "&#FF8A65&n➥ Left-click to configure the rent."
+          - "&#FFB38A&n➥ Left-click to configure the rent."
         type: PLAYERHEAD-89bd1ffae94fbe1c1ab0ce6420901e1a38354f6e414475a738996d759ccfa7f2
-      4:
-        name: "&#E57373&lDelete"
+      delete:
+        name: "&#F4978E&lDelete"
         lore:
           - "&7Delete the subset-area."
           - ""
-          - "&#E57373&n➥ Left-click to delete the subset-area."
+          - "&#F4978E&n➥ Left-click to delete the subset-area."
         type: BARRIER
+    messages:
+      invalid_subset_area_name: "&cInvalid subset-area name."
+      minimessage_forbidden: "&cMiniMessage tags are strictly &4forbidden&c."
+      no_changes: "&7No changes occurred."
+      no_permission: "&cYou do not have permission."
+      subset_area_name_in_use: "&cThis subset-area name is already been used."
 
-  subset_area_members:
-    title: "Subset-Area Members"
+  subset_area_groups:
+    title: "Subset-Area Groups"
     buttons:
-      0:
-        name: "&#66BB6A&lAdd Player"
+      group:
+        name: "&#C3B1E1&l{group}"
         lore:
-          - "&7Add a player to this subset-area."
+          - "&7This group is added to this subset-area."
+          - "&7Its members use this group's flags inside this subset-area."
           - ""
-          - "&#66BB6A&n➥ Left-click to add a player."
-        type: PLAYERHEAD-5ff31431d64587ff6ef98c0675810681f8c13bf96f51d9cb07ed7852b2ffd1
-      1:
-        name: "&#C5E1A5&l{playername}"
+          - "&7◆ Priority: &d#{group-priority}"
+          - "&7◆ Members: &6{group-members}"
+          - ""
+          - "&#C3B1E1&n➥ Shift + Left-click to remove the group."
+        type: NAME_TAG
+      group_option:
+        name: "&#F7E379&l{group}"
         lore:
-          - "&7This player is trusted in the land &2{land}&7,"
-          - "&7and a member of the subset-area &3{subsetarea}&7."
-          - ""
-          - "&#C5E1A5&n➥ Shift + Left-click to remove the player."
-          - "&#C5E1A5&n➥ Shift + Right-click to view detailed information."
-          - "&#C5E1A5&n➥ Left-click to configure player flags for this subset-area."
-        type: PLAYERHEAD-this
-
-  subset_area_member_flags:
-    title: "Subset-Area Flags - &3{playername}&r"
-    buttons:
-      0:
-        name: "&#FFB74D&lBulk toggle flags"
+          - "&7Click to add this group to the subset-area."
+        type: NAME_TAG
+      add_group:
+        name: "&#98D8AA&lAdd Group"
         lore:
-          - "&7Toggle all flags at once!"
+          - "&7Add a land group to this subset-area."
           - ""
-          - "&#FFB74D&n➥ Left-click to enable all."
-          - "&#FFB74D&n➥ Right-click to disable all."
-        type: JIGSAW
-      1:
-        name: "&#81D4FA&lFlag: &6{flag}"
-        lore:
-          - "&7{flag-description}"
-          - ""
-          - "&7➤ State: {state}"
-          - ""
-          - "&#81D4FA&n➥ Left-click to change the state."
+          - "&#98D8AA&n➥ Left-click to add a group."
+        type: NAME_TAG
+    messages:
+      group_added: "&7Added the group &2{0} &7to the subset-area."
+      group_removed: "&7Removed the group &2{0} &7from the subset-area."
+      no_groups_available: "&cThere are no groups available."
+      no_permission: "&cYou do not have permission."
 
   subset_area_flags:
     title: "Subset-Area Flags"
     buttons:
-      0:
-        name: "&#81D4FA&lFlag: &6{flag}"
+      flag:
+        name: "&#9CE5E8&lFlag: &6{flag}"
         lore:
           - "&7{flag-description}"
           - ""
-          - "&7➤ State: {state}"
+          - "&7→ State: {state}"
           - ""
-          - "&#81D4FA&n➥ Left-click to change the state."
+          - "&#9CE5E8&n➥ Left-click to change the state."
+    messages:
+      flag_disabled: "&7That flag is currently disabled."
+      no_permission: "&cYou do not have permission."
 
   rewards:
     title: "Rewards - &2{land}"
     buttons:
-      0:
-        name: "&#AED581&lRewards by Member"
+      rewards_by_member:
+        name: "&#D4EC8A&lRewards by Member"
         lore:
           - "&7Invited players: &6{members}"
           - ""
-          - "&7• Unlocked Rewards:"
+          - "&7◆ Unlocked Rewards:"
           - "  &7- &a✔ {chunks} Unlocked Chunks"
           - "  &7- &a✔ {subsetareas} Unlocked Subset-Areas"
         type: PAPER
-      1:
-        name: "&#81C784&lRewards by Playtime"
+      rewards_by_playtime:
+        name: "&#98D8AA&lRewards by Playtime"
         lore:
           - "&7Playtime: &6{player-playtime}"
           - ""
-          - "&7• Unlocked Rewards:"
+          - "&7◆ Unlocked Rewards:"
           - "  &7- &a✔ {chunks} Unlocked Chunks"
           - "  &7- &a✔ {subsetareas} Unlocked Subset-Areas"
         type: PAPER
@@ -1120,40 +1207,46 @@ menus:
   map_color:
     title: "Map Color - &2{land}"
     buttons: {}
+    messages:
+      no_permission: "&cYou do not have permission."
 
   map_icon:
     title: "Map Icon - &2{land}"
     buttons: {}
+    messages:
+      no_permission: "&cYou do not have permission."
 
   lands_with_welcome_signs:
     title: "Lands"
     buttons:
-      0:
-        name: "&#FFD54F&l{land-displayname}"
+      land:
+        name: "&#F7E379&l{land-displayname}"
         lore:
-          - "&7• Owner: &3{land-owner}"
-          - "&7• Created At: &6{land-createdat}"
-          - "&7• Bank: &c{land-bank}"
-          - "&7• Rating: &r{land-rating}"
+          - "&7◆ Owner: &3{land-owner}"
+          - "&7◆ Founded: &6{land-createdat}"
+          - "&7◆ Bank: &c{land-bank}"
+          - "&7◆ Rating: &r{land-rating}"
           - ""
-          - "&#FFD54F&n➥ Left-click to visit."
+          - "&#F7E379&n➥ Left-click to visit."
         type: PLAYERHEAD-e19997593f2c592b9fbd4f15ead1673b76f519d7ab3efa15edd19448d1a20bfc
+    messages:
+      no_permission: "&cYou do not have permission."
 
   rent_config:
     title: "Land Rent - &2{land-or-subsetarea}"
     buttons:
-      0:
-        name: "&#FFD54F&lRent Price"
+      rent_price:
+        name: "&#FFB38A&lRent Price"
         lore:
           - "&7Set the rent price for this land/subset-area."
           - ""
           - "&7Current: &c{rent-price}"
           - "&7Range: &c{min-price} &7- &c{max-price}"
           - ""
-          - "&#FFD54F&n➥ Left-click to set price."
+          - "&#FFB38A&n➥ Left-click to set price."
         type: EMERALD
-      1:
-        name: "&#FFB74D&lRent Duration"
+      rent_duration:
+        name: "&#F7E379&lRent Duration"
         lore:
           - "&7Set the rent duration in days."
           - ""
@@ -1161,58 +1254,73 @@ menus:
           - "&7Range: &c{min-days} &7- &c{max-days} &7days"
           - "&7Use &c-1 &7for permanent rent."
           - ""
-          - "&#FFB74D&n➥ Left-click to set duration."
+          - "&#F7E379&n➥ Left-click to set duration."
         type: CLOCK
-      2:
-        name: "&#9575CD&lSet Permanent"
+      set_permanent:
+        name: "&#9CE5E8&lSet Permanent"
         lore:
           - "&7Make the rent permanent (no expiration)."
           - ""
-          - "&#9575CD&n➥ Left-click to set permanent."
+          - "&#9CE5E8&n➥ Left-click to set permanent."
         type: NETHER_STAR
-      3:
-        name: "&#AED581&lSecurity Deposit"
+      security_deposit:
+        name: "&#98D8AA&lSecurity Deposit"
         lore:
           - "&7Set the security deposit (refundable)."
           - ""
           - "&7Current: &c{rent-deposit}"
           - "&7Range: &c{min-deposit} &7- &c{max-deposit}"
           - ""
-          - "&#AED581&n➥ Left-click to set deposit."
+          - "&#98D8AA&n➥ Left-click to set deposit."
         type: PLAYERHEAD-e730127542440ef0e18b4a2994fbd097e9529d59f6cedb57dbfd5fb6134a606d
-      4:
-        name: "&#4FC3F7&lNotice to Vacate"
+      notice_to_vacate:
+        name: "&#C3B1E1&lNotice to Vacate"
         lore:
           - "&7Issue a notice to vacate to the current renter."
           - ""
           - "&7Status: &6{rent-notice}"
           - ""
-          - "&#4FC3F7&n➥ Left-click to issue/cancel notice."
+          - "&#C3B1E1&n➥ Left-click to issue/cancel notice."
         type: WRITABLE_BOOK
-      5:
-        name: "&#E57373&lCancel Rent"
+      cancel_rent:
+        name: "&#F4978E&lCancel Rent"
         lore:
           - "&7Cancel the current rent agreement."
           - ""
           - "&7Current Renter: &6{rent-renter}"
           - ""
-          - "&#E57373&n➥ Left-click to cancel rent."
+          - "&#F4978E&n➥ Left-click to cancel rent."
         type: BARRIER
-      6:
-        name: "&#FF8A65&lEnd Rent (Owner)"
+      end_rent:
+        name: "&#F4978E&lEnd Rent (Owner)"
         lore:
           - "&7Forcefully end the current rent."
           - ""
           - "&7Current Renter: &6{rent-renter}"
           - ""
-          - "&#FF8A65&n➥ Left-click to end rent."
+          - "&#F4978E&n➥ Left-click to end rent."
         type: PLAYERHEAD-927c3b8a5696d20c62b9eaf7f47bc41a6ae8ee79d7000308b5a1542b73a1b5eb
+    messages:
+      cannot_vacate_permanent: "&cCannot issue notice to vacate for permanent rent."
+      invalid_duration_range: "&cDuration must be between &6{0} &cand &6{1} &cdays (or -1 for permanent)."
+      invalid_notice_range: "&cNotice days must be between &6{0} &cand &6{1}&c."
+      invalid_number: "&cInvalid number format."
+      invalid_price_range: "&cPrice must be between &6{0} &cand &6{1}&c."
+      no_permission: "&cYou do not have permission."
+      no_renter_to_vacate: "&cNo renter to issue notice to vacate."
+      not_rented: "&cNo person currently rented this land."
+      notice_cancelled: "&aNotice to vacate cancelled."
+      notice_issued: "&aNotice to vacate issued for &e{0} &adays."
+      only_owner: "&cOnly the owner of this land can configure rent!"
+      rent_cancelled_successfully: "&aRent cancelled successfully."
+      rent_set_permanent: "&aRent set to permanent."
+      rented_cannot_change: "&cThis cannot be changed as long as somebody rents it."
 
   rent_confirmation:
     title: "Rent Confirmation - &2{land-or-subsetarea}"
     buttons:
-      0:
-        name: "&#FFD54F&lRent Offer Details"
+      offer_details:
+        name: "&#F7E379&lRent Offer Details"
         lore:
           - "&7Land: &2{land}"
           - "&7Subset-Area: &3{subsetarea}"
@@ -1224,23 +1332,79 @@ menus:
           - ""
           - "&7Your Balance: &c{player-balance}"
         type: OAK_SIGN
-      1:
-        name: "&#66BB6A&lAccept Rent"
+      accept_rent:
+        name: "&#98D8AA&lAccept Rent"
         lore:
           - "&7Confirm and pay for the rent."
           - ""
-          - "&#66BB6A&n➥ Left-click to accept."
+          - "&#98D8AA&n➥ Left-click to accept."
         type: LIME_STAINED_GLASS_PANE
-      2:
-        name: "&#EF5350&lDecline Rent"
+      decline_rent:
+        name: "&#F4978E&lDecline Rent"
         lore:
           - "&7Cancel and don't rent."
           - ""
-          - "&#EF5350&n➥ Left-click to decline."
+          - "&#F4978E&n➥ Left-click to decline."
         type: RED_STAINED_GLASS_PANE
+    messages:
+      already_rented: "&cThis land/subset-area is already rented."
+      rent_cancelled: "&7Rent cancelled."
+      rent_success_land: "&aSuccessful! &7You have rented the land, your contract ends in: &e{0}"
+      rent_success_subsetarea: "&aSuccessful! &7You have rented the subset-area, your contract ends in: &e{0}"
+      too_expensive: "&cToo expensive! You cannot pay this amount to rent this land."
 
   land_storage:
     title: "Storage - &2{land}"
+
+text-input:
+  assign_member:
+    title: "Assign Member"
+    description: "Choose a land member to assign them to this group."
+  land_rename:
+    title: "Rename Land"
+    description: "Enter a valid name to rename the land."
+  land_displayname:
+    title: "Set Display Name"
+    description: "Enter a valid display name for the land."
+  land_description:
+    title: "Set Description"
+    description: "Enter a new description for the land."
+  subsetarea_rename:
+    title: "Rename Subset-Area"
+    description: "Enter a valid subset-area name."
+  subsetarea_add_group:
+    title: "Add Subset-Area Group"
+    description: "Choose a land group to add to this subset-area."
+  transfer_ownership:
+    title: "Transfer Ownership"
+    description: "Choose the player to transfer ownership to."
+  ban_player:
+    title: "Ban Player"
+    description: "Choose the player to ban."
+  group_create:
+    title: "Create Group"
+    description: "Enter a name for the new group."
+  group_rename:
+    title: "Rename Group"
+    description: "Enter a new name for this group."
+  group_assign_member:
+    title: "Assign Member"
+    description: "Enter the name of a land member to assign."
+  invite_player:
+    title: "Invite Player"
+    description: "Enter the name of the player to invite."
+  rent_price:
+    title: "Rent Price"
+    description: "Enter a price between {min-price} and {max-price}."
+  rent_duration:
+    title: "Rent Duration"
+    description: "Enter a duration in days between {min-days} and {max-days}. Use -1 for permanent."
+  rent_deposit:
+    title: "Security Deposit"
+    description: "Enter a deposit between {min-deposit} and {max-deposit}."
+  rent_notice_days:
+    title: "Notice to Vacate"
+    description: "Enter the notice days between 1 and 30."
 
 # Do NOT modify these
 button-types:

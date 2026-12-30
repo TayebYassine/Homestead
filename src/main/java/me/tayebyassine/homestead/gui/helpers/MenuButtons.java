@@ -31,7 +31,7 @@ public final class MenuButtons {
      * @param buttonId Identifier of the button.
      * @return Raw button data for a per-menu button.
      */
-    public static ButtonData getButtonData(String menuKey, int buttonId) {
+    public static ButtonData getButtonData(String menuKey, String buttonId) {
         final MenusFile menus = Resources.get(ResourceType.Menus);
         String name = menus.getMenuButtonName(menuKey, buttonId);
         List<String> lore = menus.getMenuButtonLore(menuKey, buttonId);
@@ -103,7 +103,7 @@ public final class MenuButtons {
      * @param buttonId Identifier of the button.
      * @return Button.
      */
-    public static ItemStack getButton(String menuKey, int buttonId) {
+    public static ItemStack getButton(String menuKey, String buttonId) {
         return getButton(menuKey, buttonId, new Placeholder(), null);
     }
 
@@ -115,7 +115,7 @@ public final class MenuButtons {
      * @param placeholder Placeholder values to apply.
      * @return Button.
      */
-    public static ItemStack getButton(String menuKey, int buttonId, Placeholder placeholder) {
+    public static ItemStack getButton(String menuKey, String buttonId, Placeholder placeholder) {
         return MenuItems.resolveItem(getButtonData(menuKey, buttonId), null, placeholder, null);
     }
 
@@ -128,7 +128,7 @@ public final class MenuButtons {
      * @param playerHead Player head item to use.
      * @return Button.
      */
-    public static ItemStack getButton(String menuKey, int buttonId, Placeholder placeholder, OfflinePlayer playerHead) {
+    public static ItemStack getButton(String menuKey, String buttonId, Placeholder placeholder, OfflinePlayer playerHead) {
         return MenuItems.resolveItem(getButtonData(menuKey, buttonId), null, placeholder, playerHead);
     }
 
@@ -140,7 +140,7 @@ public final class MenuButtons {
      * @param playerHead Player head item to use.
      * @return Button.
      */
-    public static ItemStack getButton(String menuKey, int buttonId, OfflinePlayer playerHead) {
+    public static ItemStack getButton(String menuKey, String buttonId, OfflinePlayer playerHead) {
         return getButton(menuKey, buttonId, new Placeholder(), playerHead);
     }
 
@@ -163,7 +163,7 @@ public final class MenuButtons {
      * @param value Value to store.
      * @return Flag button.
      */
-    public static ItemStack getFlagButton(String menuKey, int buttonId, String flag, boolean value) {
+    public static ItemStack getFlagButton(String menuKey, String buttonId, String flag, boolean value) {
         final ButtonData data = getButtonData(menuKey, buttonId);
 
         final Placeholder placeholder = new Placeholder();

@@ -3,6 +3,7 @@ package me.tayebyassine.homestead.commands.standard.subcommands;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
 import me.tayebyassine.homestead.flags.ControlFlag;
+import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.sessions.SelectedLandSession;
@@ -61,6 +62,7 @@ public final class SetTimeSubCmd extends SubCommandBuilder {
         }
 
         land.setTime(time);
+        LandManager.refreshTime(land);
 
         Messages.send(player, "commands.settime.time_updated", timeInput);
 

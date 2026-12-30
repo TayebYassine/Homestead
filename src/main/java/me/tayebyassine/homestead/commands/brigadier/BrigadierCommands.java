@@ -27,7 +27,6 @@ public final class BrigadierCommands {
                 .literalSub("auto").end()
                 .literalSub("banlist").end()
                 .literalSub("claimlist").end()
-                .literalSub("help").end()
                 .literalSub("home").end()
                 .literalSub("levels").end()
                 .literalSub("logs").end()
@@ -38,6 +37,10 @@ public final class BrigadierCommands {
                 .literalSub("top").end()
                 .literalSub("fly").end()
                 .literalSub("storage").end()
+
+                .literalSub("help")
+                .intArg("page", 1, 20)
+                .end()
 
                 .literalSub("accept")
                 .stringArg("land")

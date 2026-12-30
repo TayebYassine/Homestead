@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.gui.menus.rent;
 
+import me.tayebyassine.homestead.resources.files.MenusFile;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.api.events.rent.RentConfigUpdateEvent;
 import me.tayebyassine.homestead.api.events.rent.RentEndEvent;
@@ -7,6 +9,7 @@ import me.tayebyassine.homestead.api.events.rent.RentNoticeEvent;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
+import me.tayebyassine.homestead.gui.input.TextInputMenu;
 import me.tayebyassine.homestead.gui.menus.land.SelectedLandMainMenu;
 import me.tayebyassine.homestead.gui.menus.subsetarea.SubsetAreaMenu;
 import me.tayebyassine.homestead.managers.LandManager;
@@ -19,7 +22,6 @@ import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LanguageFile;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.PlayerInputSession;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.java.Placeholder;
 import me.tayebyassine.homestead.utility.chat.Messages;
@@ -69,13 +71,13 @@ public final class RentConfigMenu {
 
         Menu.builder(MENU_KEY, new Placeholder().add("{land-or-subsetarea}", subsetArea != null ? subsetArea.getName() : land.getName()), 9 * 3)
                 .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
-                .button(10, MenuButtons.getButton(MENU_KEY, 0, placeholder), handlePrice(player, land, subsetArea, placeholder))
-                .button(11, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleDuration(player, land, subsetArea, placeholder))
-                .button(12, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleSetPermanent(player, land, subsetArea))
-                .button(13, MenuButtons.getButton(MENU_KEY, 3, placeholder), handleSecurityDeposit(player, land, subsetArea, placeholder))
-                .button(14, MenuButtons.getButton(MENU_KEY, 4, placeholder), handleNoticeToVacate(player, land, subsetArea))
-                .button(15, MenuButtons.getButton(MENU_KEY, 5, placeholder), handleCancelRent(player, land, subsetArea))
-                .button(16, MenuButtons.getButton(MENU_KEY, 6, placeholder), handleEndRent(player, land, subsetArea))
+                .button(10, MenuButtons.getButton(MENU_KEY, "rent_price", placeholder), handlePrice(player, land, subsetArea, placeholder))
+                .button(11, MenuButtons.getButton(MENU_KEY, "rent_duration", placeholder), handleDuration(player, land, subsetArea, placeholder))
+                .button(12, MenuButtons.getButton(MENU_KEY, "set_permanent", placeholder), handleSetPermanent(player, land, subsetArea))
+                .button(13, MenuButtons.getButton(MENU_KEY, "security_deposit", placeholder), handleSecurityDeposit(player, land, subsetArea, placeholder))
+                .button(14, MenuButtons.getButton(MENU_KEY, "notice_to_vacate", placeholder), handleNoticeToVacate(player, land, subsetArea))
+                .button(15, MenuButtons.getButton(MENU_KEY, "cancel_rent", placeholder), handleCancelRent(player, land, subsetArea))
+                .button(16, MenuButtons.getButton(MENU_KEY, "end_rent", placeholder), handleEndRent(player, land, subsetArea))
                 .button(18, MenuButtons.getBackButton(), handleBack(player, land, subsetArea))
                 .fillEmptySlots()
                 .build()
@@ -88,7 +90,7 @@ public final class RentConfigMenu {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
             if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -99,8 +101,8 @@ public final class RentConfigMenu {
             final double min = config.getMinRentPrice();
             final double max = config.getMaxRentPrice();
 
-            PlayerInputSession.builder(Homestead.getInstance(), player)
-                    .prompt(10, placeholder)
+            TextInputMenu.builder(player)
+                    .input("rent_price", placeholder)
                     .validator(msg -> validatePrice(player, msg, min, max))
                     .requires(() -> checkValid(player, land, subsetArea)
                             && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
@@ -111,9 +113,8 @@ public final class RentConfigMenu {
                         rent.setPrice(price);
                         Homestead.callEvent(new RentConfigUpdateEvent(land, subsetArea, rent, "price", oldPrice, price));
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
-                        Homestead.getInstance().runSyncTask(() -> new RentConfigMenu(player, land, subsetArea));
                     })
-                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new RentConfigMenu(player, land, subsetArea)))
+                    .returnMenu(() -> new RentConfigMenu(player, land, subsetArea))
                     .build();
         };
     }
@@ -124,7 +125,7 @@ public final class RentConfigMenu {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
             if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -135,8 +136,8 @@ public final class RentConfigMenu {
             final int minDays = config.getMinRentDays();
             final int maxDays = config.getMaxRentDays();
 
-            PlayerInputSession.builder(Homestead.getInstance(), player)
-                    .prompt(11, placeholder)
+            TextInputMenu.builder(player)
+                    .input("rent_duration", placeholder)
                     .validator(msg -> validateDuration(player, msg, minDays, maxDays))
                     .requires(() -> checkValid(player, land, subsetArea)
                             && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
@@ -146,7 +147,7 @@ public final class RentConfigMenu {
                         final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
                         if (rent.hasRenter() && rent.hasNoticeToVacate()) {
-                            Messages.send(player, "commands.rent.only_owner");
+                            Messages.send(player, MenusFile.class, "menus.rent_config.messages.only_owner");
                             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                             return;
                         }
@@ -162,9 +163,8 @@ public final class RentConfigMenu {
                         Homestead.callEvent(new RentConfigUpdateEvent(land, subsetArea, rent, "duration", oldDuration, duration));
 
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
-                        Homestead.getInstance().runSyncTask(() -> new RentConfigMenu(player, land, subsetArea));
                     })
-                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new RentConfigMenu(player, land, subsetArea)))
+                    .returnMenu(() -> new RentConfigMenu(player, land, subsetArea))
                     .build();
         };
     }
@@ -175,7 +175,7 @@ public final class RentConfigMenu {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
             if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -186,8 +186,8 @@ public final class RentConfigMenu {
             final double min = config.getMinSecurityDeposit();
             final double max = config.getMaxSecurityDeposit();
 
-            PlayerInputSession.builder(Homestead.getInstance(), player)
-                    .prompt(12, placeholder)
+            TextInputMenu.builder(player)
+                    .input("rent_deposit", placeholder)
                     .validator(msg -> validatePrice(player, msg, min, max))
                     .requires(() -> checkValid(player, land, subsetArea)
                             && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
@@ -198,9 +198,8 @@ public final class RentConfigMenu {
                         rent.setSecurityDeposit(deposit);
                         Homestead.callEvent(new RentConfigUpdateEvent(land, subsetArea, rent, "securityDeposit", oldDeposit, deposit));
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
-                        Homestead.getInstance().runSyncTask(() -> new RentConfigMenu(player, land, subsetArea));
                     })
-                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new RentConfigMenu(player, land, subsetArea)))
+                    .returnMenu(() -> new RentConfigMenu(player, land, subsetArea))
                     .build();
         };
     }
@@ -211,7 +210,7 @@ public final class RentConfigMenu {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
             if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -219,13 +218,13 @@ public final class RentConfigMenu {
             final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (!rent.hasRenter()) {
-                Messages.send(player, "commands.rent.no_renter_to_vacate");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.no_renter_to_vacate");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             if (rent.isPermanent()) {
-                Messages.send(player, "commands.rent.cannot_vacate_permanent");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.cannot_vacate_permanent");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -234,7 +233,7 @@ public final class RentConfigMenu {
                 rent.setNoticeToVacate(null);
                 rent.setUntilAt(rent.getStartedAt() + rent.getDuration());
                 Homestead.callEvent(new RentNoticeEvent(land, subsetArea, rent, true));
-                Messages.send(player, "commands.rent.notice_cancelled");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.notice_cancelled");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
                 new RentConfigMenu(player, land, subsetArea);
                 return;
@@ -245,8 +244,8 @@ public final class RentConfigMenu {
             final LandsFile config = Resources.get(ResourceType.Lands);
             final int noticeDays = config.getNoticeToVacateDays();
 
-            PlayerInputSession.builder(Homestead.getInstance(), player)
-                    .prompt(13)
+            TextInputMenu.builder(player)
+                    .input("rent_notice_days")
                     .validator(msg -> validateNoticeDays(player, msg, 1, 30))
                     .requires(() -> checkValid(player, land, subsetArea)
                             && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
@@ -262,11 +261,10 @@ public final class RentConfigMenu {
                         rent.setNoticeToVacate(new SeNoticeToVacate(noticeAt, days));
                         rent.setUntilAt(vacateAt);
                         Homestead.callEvent(new RentNoticeEvent(land, subsetArea, rent, false));
-                        Messages.send(player, "commands.rent.notice_issued", days);
+                        Messages.send(player, MenusFile.class, "menus.rent_config.messages.notice_issued", days);
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
-                        Homestead.getInstance().runSyncTask(() -> new RentConfigMenu(player, land, subsetArea));
                     })
-                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new RentConfigMenu(player, land, subsetArea)))
+                    .returnMenu(() -> new RentConfigMenu(player, land, subsetArea))
                     .build();
         };
     }
@@ -277,7 +275,7 @@ public final class RentConfigMenu {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
             if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -285,7 +283,7 @@ public final class RentConfigMenu {
             final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (!rent.hasRenter()) {
-                Messages.send(player, "commands.rent.not_rented");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.not_rented");
                 return;
             }
 
@@ -299,7 +297,7 @@ public final class RentConfigMenu {
 
             if (!(subsetArea != null ? subsetArea.endRent() : land.endRent())) return;
 
-            Messages.send(player, "commands.rent.rent_cancelled_successfully");
+            Messages.send(player, MenusFile.class, "menus.rent_config.messages.rent_cancelled_successfully");
             PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
             new RentConfigMenu(player, land, subsetArea);
         };
@@ -311,7 +309,7 @@ public final class RentConfigMenu {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
             if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS) && !PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -319,7 +317,7 @@ public final class RentConfigMenu {
             final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (!rent.hasRenter()) {
-                Messages.send(player, "commands.rent.not_rented");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.not_rented");
                 return;
             }
 
@@ -333,7 +331,7 @@ public final class RentConfigMenu {
 
             if (!(subsetArea != null ? subsetArea.endRent() : land.endRent())) return;
 
-            Messages.send(player, "commands.rent.rent_cancelled_successfully");
+            Messages.send(player, MenusFile.class, "menus.rent_config.messages.rent_cancelled_successfully");
             PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
             new RentConfigMenu(player, land, subsetArea);
         };
@@ -345,7 +343,7 @@ public final class RentConfigMenu {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
             if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -353,7 +351,7 @@ public final class RentConfigMenu {
             final SeRent rent = subsetArea != null ? subsetArea.getRent() : land.getRent();
 
             if (rent.hasRenter()) {
-                Messages.send(player, "commands.rent.rented_cannot_change");
+                Messages.send(player, MenusFile.class, "menus.rent_config.messages.rented_cannot_change");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -365,7 +363,7 @@ public final class RentConfigMenu {
 
             Homestead.callEvent(new RentConfigUpdateEvent(land, subsetArea, rent, "duration", oldDuration, -1L));
 
-            Messages.send(player, "commands.rent.rent_set_permanent");
+            Messages.send(player, MenusFile.class, "menus.rent_config.messages.rent_set_permanent");
             PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
             new RentConfigMenu(player, land, subsetArea);
         };
@@ -385,48 +383,42 @@ public final class RentConfigMenu {
     }
 
     /* Validates the price. */
-    private static boolean validatePrice(Player player, String input, double min, double max) {
+    private static String validatePrice(Player player, String input, double min, double max) {
         try {
             final double value = Double.parseDouble(input);
             if (value < min || value > max) {
-                Messages.send(player, "commands.rent.invalid_price_range", Formatter.getBalance(min), Formatter.getBalance(max));
-                return false;
+                return Messages.get(MenusFile.class, "menus.rent_config.messages.invalid_price_range", Formatter.getBalance(min), Formatter.getBalance(max));
             }
-            return true;
+            return null;
         } catch (NumberFormatException e) {
-            Messages.send(player, "commands.rent.invalid_number");
-            return false;
+            return Messages.get(MenusFile.class, "menus.rent_config.messages.invalid_number");
         }
     }
 
     /* Validates the duration. */
-    private static boolean validateDuration(Player player, String input, int minDays, int maxDays) {
+    private static String validateDuration(Player player, String input, int minDays, int maxDays) {
         try {
             final long days = Long.parseLong(input);
             if (days != -1 && (days < minDays || days > maxDays)) {
-                Messages.send(player, "commands.rent.invalid_duration_range", minDays, maxDays);
-                return false;
+                return Messages.get(MenusFile.class, "menus.rent_config.messages.invalid_duration_range", minDays, maxDays);
             }
-            return true;
+            return null;
         } catch (NumberFormatException e) {
-            Messages.send(player, "commands.rent.invalid_number");
-            return false;
+            return Messages.get(MenusFile.class, "menus.rent_config.messages.invalid_number");
         }
     }
 
     /* Validates the notice days. */
-    private static boolean validateNoticeDays(Player player, String input, int min, int max) {
-        if (input.isEmpty()) return true;
+    private static String validateNoticeDays(Player player, String input, int min, int max) {
+        if (input.isEmpty()) return null;
         try {
             final int value = Integer.parseInt(input);
             if (value < min || value > max) {
-                Messages.send(player, "commands.rent.invalid_notice_range", min, max);
-                return false;
+                return Messages.get(MenusFile.class, "menus.rent_config.messages.invalid_notice_range", min, max);
             }
-            return true;
+            return null;
         } catch (NumberFormatException e) {
-            Messages.send(player, "commands.rent.invalid_number");
-            return false;
+            return Messages.get(MenusFile.class, "menus.rent_config.messages.invalid_number");
         }
     }
 

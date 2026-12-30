@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.gui.menus.land;
 
+import me.tayebyassine.homestead.resources.files.MenusFile;
+
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
 import me.tayebyassine.homestead.managers.RateManager;
@@ -20,7 +22,7 @@ import java.util.function.BiConsumer;
 public final class LandRating {
     private static final String MENU_KEY = "land_rating";
     private static final int[] RATING_SLOTS = {11, 12, 13, 14, 15};
-    private static final int[] RATING_BUTTON_IDS = {0, 1, 2, 3, 4};
+    private static final String[] RATING_BUTTON_IDS = {"rate_1", "rate_2", "rate_3", "rate_4", "rate_5"};
 
     /* Creates a new LandRating instance. */
     public LandRating(Player player, Land land, Runnable backButton) {
@@ -39,8 +41,8 @@ public final class LandRating {
         }
 
         builder.item(22, RateManager.hasRatedLand(player, land)
-                        ? MenuButtons.getButton(MENU_KEY, 6, placeholder)
-                        : MenuButtons.getButton(MENU_KEY, 5))
+                        ? MenuButtons.getButton(MENU_KEY, "rated_land", placeholder)
+                        : MenuButtons.getButton(MENU_KEY, "not_rated_land"))
                 .button(18, MenuButtons.getBackButton(), handleBack(player, land, backButton))
                 .fillEmptySlots()
                 .build()
@@ -56,7 +58,7 @@ public final class LandRating {
             }
 
             if (!player.hasPermission("homestead.actions.lands.rate")) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.land_rating.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }

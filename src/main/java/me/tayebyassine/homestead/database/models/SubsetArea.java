@@ -5,6 +5,7 @@ import me.tayebyassine.homestead.database.models.serialize.SeBlock;
 import me.tayebyassine.homestead.database.models.serialize.SeLocation;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.listeners.player.PlayerLandEnterAndExitListener;
+import me.tayebyassine.homestead.managers.GroupManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.utility.player.OwedMoney;
 import org.bukkit.Bukkit;
@@ -13,6 +14,11 @@ import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -28,6 +34,7 @@ public final class SubsetArea {
     private SeBlock point1;
     private SeBlock point2;
     private long playerFlags = 0L;
+    private final Set<Long> groupIds = new LinkedHashSet<>();
     private SeRent rent;
 
     /**
@@ -65,7 +72,7 @@ public final class SubsetArea {
      * @param createdAt Creation timestamp in epoch milliseconds.
      */
     public SubsetArea(long id, long landId, @NotNull String name, @NotNull UUID worldId, @NotNull Block point1, @NotNull Block point2, long playerFlags, SeRent rent, long createdAt) {
-        this(id, landId, name, worldId, new SeBlock(point1), new SeBlock(point2), playerFlags, rent, createdAt);
+        this(id, landId, name, worldId, new SeBlock(point1), new SeBlock(point2), playerFlags, Collections.emptySet(), rent, createdAt);
     }
 
     /**
@@ -82,6 +89,24 @@ public final class SubsetArea {
      * @param createdAt Creation timestamp in epoch milliseconds.
      */
     public SubsetArea(long id, long landId, @NotNull String name, @NotNull UUID worldId, @NotNull SeBlock point1, @NotNull SeBlock point2, long playerFlags, SeRent rent, long createdAt) {
+        this(id, landId, name, worldId, point1, point2, playerFlags, Collections.emptySet(), rent, createdAt);
+    }
+
+    /**
+     * Creates a subset-area from pre-existing data, including its groups.
+     *
+     * @param id ID of the subset-area.
+     * @param landId ID of the land.
+     * @param name Name of the new subset-area.
+     * @param worldId UUID of the world.
+     * @param point1 First point.
+     * @param point2 Second point.
+     * @param playerFlags Player flag bitmask.
+     * @param groupIds IDs of the groups added to this subset-area.
+     * @param rent Target rent.
+     * @param createdAt Creation timestamp in epoch milliseconds.
+     */
+    public SubsetArea(long id, long landId, @NotNull String name, @NotNull UUID worldId, @NotNull SeBlock point1, @NotNull SeBlock point2, long playerFlags, @Nullable Set<Long> groupIds, @Nullable SeRent rent, long createdAt) {
         this.id = id;
         this.landId = landId;
         this.name = name;
@@ -89,6 +114,9 @@ public final class SubsetArea {
         this.point1 = point1;
         this.point2 = point2;
         this.playerFlags = playerFlags;
+        if (groupIds != null) {
+            this.groupIds.addAll(groupIds);
+        }
         this.rent = rent;
         this.createdAt = createdAt;
     }
@@ -411,6 +439,108 @@ public final class SubsetArea {
     public void setPlayerFlags(long playerFlags) {
         this.playerFlags = playerFlags;
         update();
+    }
+
+    /**
+     * Returns the IDs of the groups added to this subset-area.
+     *
+     * @return IDs of the groups added to this subset-area.
+     */
+    public @NotNull Set<Long> getGroupIds() {
+        return Collections.unmodifiableSet(groupIds);
+    }
+
+    /**
+     * Checks whether a group is added to this subset-area.
+     *
+     * @param groupId ID of the group.
+     * @return Whether the group is added to this subset-area.
+     */
+    public boolean hasGroup(long groupId) {
+        return groupIds.contains(groupId);
+    }
+
+    /**
+     * Adds a group of the same land to this subset-area.
+     *
+     * @param group Target group.
+     */
+    public void addGroup(@NotNull Group group) {
+        if (group.getLandId() != landId) return;
+        if (groupIds.add(group.getUniqueId())) {
+            update();
+        }
+    }
+
+    /**
+     * Removes a group from this subset-area.
+     *
+     * @param groupId ID of the group.
+     */
+    public void removeGroup(long groupId) {
+        if (groupIds.remove(groupId)) {
+            update();
+        }
+    }
+
+    /**
+     * Returns the groups added to this subset-area that still exist in the land.
+     *
+     * @return Groups added to this subset-area.
+     */
+    public @NotNull List<Group> getGroups() {
+        final List<Group> groups = new ArrayList<>();
+
+        for (Long groupId : groupIds) {
+            final Group group = GroupManager.findGroup(groupId);
+            if (group != null && group.getLandId() == landId) {
+                groups.add(group);
+            }
+        }
+
+        return groups;
+    }
+
+    /**
+     * Serializes the added group IDs for storage.
+     *
+     * @return Serialized group IDs.
+     */
+    public @NotNull String serializeGroupIds() {
+        final StringBuilder builder = new StringBuilder();
+
+        for (Long groupId : groupIds) {
+            if (builder.length() > 0) {
+                builder.append(',');
+            }
+            builder.append(groupId);
+        }
+
+        return builder.toString();
+    }
+
+    /**
+     * Parses stored group IDs.
+     *
+     * @param serialized Serialized group IDs.
+     * @return Parsed group IDs.
+     */
+    public static @NotNull Set<Long> parseGroupIds(@Nullable String serialized) {
+        final Set<Long> ids = new LinkedHashSet<>();
+
+        if (serialized == null || serialized.isBlank()) {
+            return ids;
+        }
+
+        for (String part : serialized.split(",")) {
+            try {
+                ids.add(Long.parseLong(part.trim()));
+            } catch (NumberFormatException ignored) {
+                // Ignore an invalid stored group ID.
+            }
+        }
+
+        return ids;
     }
 
     /**

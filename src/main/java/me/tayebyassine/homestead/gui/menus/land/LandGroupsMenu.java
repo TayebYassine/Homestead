@@ -8,6 +8,7 @@ import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.database.models.Group;
 import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.resources.files.MenusFile;
 import me.tayebyassine.homestead.utility.chat.Messages;
 import me.tayebyassine.homestead.utility.java.Placeholder;
 import me.tayebyassine.homestead.utility.player.PlayerPermissions;
@@ -44,7 +45,7 @@ public final class LandGroupsMenu {
                 .fillEmptySlots()
                 .goBack((_player, event) -> new SelectedLandMainMenu(player, land))
                 .onClick((_player, context) -> handleGroupClick(player, land, context))
-                .actionButton(0, MenuButtons.getButton(MENU_KEY, 1, titlePlaceholder),
+                .actionButton(1, MenuButtons.getButton(MENU_KEY, "create_group", titlePlaceholder),
                         handleCreate(player, land))
                 .build()
                 .open(player);
@@ -86,7 +87,7 @@ public final class LandGroupsMenu {
             player.closeInventory();
 
             TextInputMenu.builder(player)
-                    .prompt(14)
+                    .input("group_create")
                     .validator(input -> validateCreate(land, input))
                     .requires(() -> canManage(player, land))
                     .callback((p, input) -> {
@@ -98,7 +99,7 @@ public final class LandGroupsMenu {
 
                         GroupManager.createGroup(currentLand, input, priority);
 
-                        Messages.send(p, "commands.groups.group_created", input);
+                        Messages.send(p, MenusFile.class, "menus.land_groups.messages.group_created", input);
                         PlayerSound.play(p, PlayerSound.PredefinedSound.SUCCESS);
                     })
                     .returnMenu(() -> new LandGroupsMenu(player, land))
@@ -109,10 +110,10 @@ public final class LandGroupsMenu {
     /* Validates a new group name and returns an error message when invalid. */
     private static String validateCreate(Land land, String input) {
         if (!GroupManager.isValidGroupName(input)) {
-            return Messages.get("commands.groups.invalid_group_name");
+            return Messages.get(MenusFile.class, "menus.land_groups.messages.invalid_group_name");
         }
         if (GroupManager.isNameUsed(land.getUniqueId(), input)) {
-            return Messages.get("commands.groups.group_name_in_use");
+            return Messages.get(MenusFile.class, "menus.land_groups.messages.group_name_in_use");
         }
         return null;
     }
@@ -128,7 +129,7 @@ public final class LandGroupsMenu {
                     .add("{group-priority}", group.getPriority())
                     .add("{group-members}", MemberManager.getMembersOfGroup(land, group).size());
 
-            items.add(MenuButtons.getButton(MENU_KEY, 0, placeholder));
+            items.add(MenuButtons.getButton(MENU_KEY, "group", placeholder));
         }
 
         return items;

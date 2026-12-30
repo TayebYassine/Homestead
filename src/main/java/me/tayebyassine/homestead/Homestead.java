@@ -15,10 +15,10 @@ import me.tayebyassine.homestead.database.Driver;
 import me.tayebyassine.homestead.database.cache.*;
 import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.discord.DiscordWebhookClient;
-import me.tayebyassine.homestead.events.MemberTaxes;
 import me.tayebyassine.homestead.events.LandPass;
 import me.tayebyassine.homestead.events.LandRent;
 import me.tayebyassine.homestead.events.LandUpkeep;
+import me.tayebyassine.homestead.events.MemberTaxes;
 import me.tayebyassine.homestead.integrations.*;
 import me.tayebyassine.homestead.listeners.borders.BorderBreakListener;
 import me.tayebyassine.homestead.listeners.borders.GlowEntityEntitiesLoadListener;
@@ -38,9 +38,9 @@ import me.tayebyassine.homestead.sessions.*;
 import me.tayebyassine.homestead.sessions.listeners.SessionQuitListener;
 import me.tayebyassine.homestead.snowflake.SnowflakeGenerator;
 import me.tayebyassine.homestead.storage.StorageManager;
+import me.tayebyassine.homestead.utility.chunk.ProtectionMode;
 import me.tayebyassine.homestead.utility.http.UpdateChecker;
 import me.tayebyassine.homestead.utility.java.ListUtility;
-import me.tayebyassine.homestead.utility.chunk.ProtectionMode;
 import me.tayebyassine.homestead.utility.limit.Limits;
 import me.tayebyassine.homestead.utility.player.DelayedTeleport;
 import me.tayebyassine.homestead.utility.player.OwedMoney;
@@ -56,14 +56,11 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
@@ -75,7 +72,6 @@ public class Homestead extends JavaPlugin {
 
     private static final String VERSION = "6.2.0.0";
     private static final boolean SNAPSHOT = false;
-    private static final List<String> MC_VERSIONS = List.of("26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1");
     private static final ReentrantLock STORING = new ReentrantLock();
     // After how many seconds a failed export is tried again, then at the interval. Guarded by STORING.
     private static final int[] RETRY_SECONDS = {10, 30};
@@ -221,10 +217,9 @@ public class Homestead extends JavaPlugin {
 
         new Logger();
 
-        if (!MC_VERSIONS.contains(Bukkit.getMinecraftVersion())) {
+        if (MinecraftVersion.isOlderThan(MinecraftVersion.V26_1) || MinecraftVersion.isNewerThan(MinecraftVersion.V26_4_1)) {
             Logger.warning("You are currently using an unsupported Minecraft version!");
-            Logger.warning("Homestead will likely face many problems due to the current API structure.");
-            Logger.warning("Supported versions: " + String.join(", ", MC_VERSIONS));
+            Logger.warning("Homestead will likely face some issues. Update the plugin as soon as possible!");
         }
 
         try {
@@ -489,7 +484,6 @@ public class Homestead extends JavaPlugin {
         AutoClaimSession.SESSIONS.clear();
         ClaimFlySession.cleanupAll();
         MergeLandRequest.REQUESTS.clear();
-        PlayerInputSession.SESSIONS.clear();
         PrivateChatSession.SESSIONS.clear();
         SelectedLandSession.SESSIONS.clear();
 
@@ -650,7 +644,7 @@ public class Homestead extends JavaPlugin {
     /**
      * Runs a task on the land thread that owns the given player.
      *
-     * @param player Player whose land thread runs the task.
+     * @param player   Player whose land thread runs the task.
      * @param callable Task to run.
      * @return Handle of the scheduled task.
      */
@@ -665,9 +659,9 @@ public class Homestead extends JavaPlugin {
     /**
      * Runs a task on the land thread that owns the given player after a delay.
      *
-     * @param player Player whose land thread runs the task.
+     * @param player   Player whose land thread runs the task.
      * @param callable Task to run.
-     * @param delay Delay before the task runs.
+     * @param delay    Delay before the task runs.
      * @return Handle of the scheduled task.
      */
     public TaskHandle runPlayerTaskLater(Player player, Runnable callable, int delay) {
@@ -683,10 +677,10 @@ public class Homestead extends JavaPlugin {
     /**
      * Runs a repeating task on the land thread that owns the given player.
      *
-     * @param player Player whose land thread runs the task.
+     * @param player   Player whose land thread runs the task.
      * @param callable Task to run.
-     * @param delay Delay before the task runs.
-     * @param period Repeat period.
+     * @param delay    Delay before the task runs.
+     * @param period   Repeat period.
      * @return Handle of the scheduled task.
      */
     public TaskHandle runPlayerTaskTimer(Player player, Runnable callable, long delay, long period) {
@@ -715,7 +709,7 @@ public class Homestead extends JavaPlugin {
      * Runs a task synchronously after a delay.
      *
      * @param callable Task to run.
-     * @param delay Delay before the task runs.
+     * @param delay    Delay before the task runs.
      * @return Handle of the scheduled task.
      */
     public TaskHandle runSyncTaskLater(Runnable callable, int delay) {
@@ -733,7 +727,7 @@ public class Homestead extends JavaPlugin {
      * Runs a repeating task synchronously with interval in ticks.
      *
      * @param callable Task to run.
-     * @param ticks Interval in ticks.
+     * @param ticks    Interval in ticks.
      * @return Handle of the scheduled task.
      */
     public TaskHandle runSyncTimerTask(Runnable callable, long ticks) {
@@ -763,7 +757,7 @@ public class Homestead extends JavaPlugin {
      * Runs a task asynchronously after a delay.
      *
      * @param callable Task to run.
-     * @param delay Delay before the task runs.
+     * @param delay    Delay before the task runs.
      * @return Handle of the scheduled task.
      */
     public TaskHandle runAsyncTaskLater(Runnable callable, int delay) {
@@ -797,7 +791,7 @@ public class Homestead extends JavaPlugin {
      * Runs a repeating task asynchronously with a delay and interval in seconds.
      *
      * @param callable Task to run.
-     * @param delay Delay before the task runs.
+     * @param delay    Delay before the task runs.
      * @param interval Interval in seconds.
      * @return Handle of the scheduled task.
      */
@@ -832,8 +826,8 @@ public class Homestead extends JavaPlugin {
      *
      * @param location Target location.
      * @param callable Task to run.
-     * @param delay Delay before the task runs.
-     * @param period Repeat period.
+     * @param delay    Delay before the task runs.
+     * @param period   Repeat period.
      * @return Handle of the scheduled task.
      */
     public TaskHandle runLocationTaskTimer(Location location, Runnable callable, long delay, long period) {
@@ -949,6 +943,104 @@ public class Homestead extends JavaPlugin {
         Logger.error(e);
 
         endInstance();
+    }
+
+    /**
+     * Minecraft server versions supported by Homestead, ordered from oldest to newest.
+     */
+    public enum MinecraftVersion {
+        VUNKNOWN("?", -1),
+        V26_1("26.1", 0),
+        V26_1_1("26.1.1", 1),
+        V26_1_2("26.1.2", 2),
+        V26_2("26.2", 3),
+        V26_3("26.3", 4),
+        V26_4("26.4", 5),
+        V26_4_1("26.4.1", 6);
+
+        private final String str;
+        private final int index;
+
+        MinecraftVersion(String str, int index) {
+            this.str = str;
+            this.index = index;
+        }
+
+        /**
+         * Returns the version text, for example {@code "26.4"}.
+         *
+         * @return Version text.
+         */
+        public String getString() {
+            return this.str;
+        }
+
+        private int getIndex() {
+            return this.index;
+        }
+
+        /**
+         * Returns the version of the running server, or {@link #VUNKNOWN} when the version is not listed.
+         *
+         * @return Version of the running server.
+         */
+        public static @NotNull MinecraftVersion getServerVersion() {
+            for (MinecraftVersion version : MinecraftVersion.values()) {
+                if (version.getString().equals(Bukkit.getMinecraftVersion())) {
+                    return version;
+                }
+            }
+
+            return VUNKNOWN;
+        }
+
+        /**
+         * Checks whether the running server is newer than the given version.
+         *
+         * @param v Version to compare with.
+         * @return Whether the running server is newer than the given version.
+         */
+        public static boolean isNewerThan(MinecraftVersion v) {
+            if (v == VUNKNOWN) return false;
+
+            return getServerVersion().getIndex() > v.getIndex();
+        }
+
+        /**
+         * Checks whether the running server is the given version or newer.
+         *
+         * @param v Version to compare with.
+         * @return Whether the running server is the given version or newer.
+         */
+        public static boolean isExactOrNewerThan(MinecraftVersion v) {
+            if (v == VUNKNOWN) return false;
+
+            return getServerVersion().getIndex() >= v.getIndex();
+        }
+
+        /**
+         * Checks whether the running server is older than the given version.
+         *
+         * @param v Version to compare with.
+         * @return Whether the running server is older than the given version.
+         */
+        public static boolean isOlderThan(MinecraftVersion v) {
+            if (v == VUNKNOWN) return false;
+
+            return getServerVersion().getIndex() < v.getIndex();
+        }
+
+        /**
+         * Checks whether the running server is the given version or older.
+         *
+         * @param v Version to compare with.
+         * @return Whether the running server is the given version or older.
+         */
+        public static boolean isExactOrOlderThan(MinecraftVersion v) {
+            if (v == VUNKNOWN) return false;
+
+            return getServerVersion().getIndex() <= v.getIndex();
+        }
     }
 
     /**

@@ -1,5 +1,7 @@
 package me.tayebyassine.homestead.gui.menus.land;
 
+import me.tayebyassine.homestead.resources.files.MenusFile;
+
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.cooldown.Cooldown;
 import me.tayebyassine.homestead.flags.FlagCalculator;
@@ -97,7 +99,7 @@ public final class GroupPlayerFlagsMenu {
         }
 
         if (changed == 0) {
-            Messages.send(player, "commands.flags.no_changes");
+            Messages.send(player, MenusFile.class, "menus.land_group_player_flags.messages.no_changes");
             return;
         }
 
@@ -120,7 +122,7 @@ public final class GroupPlayerFlagsMenu {
 
         if (Resources.<FlagsFile>get(ResourceType.Flags).isFlagDisabled(flagString)) {
             PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
-            Messages.send(player, "commands.flags.flag_disabled");
+            Messages.send(player, MenusFile.class, "menus.land_group_player_flags.messages.flag_disabled");
             return;
         }
 
@@ -140,19 +142,19 @@ public final class GroupPlayerFlagsMenu {
                 flagString, group.getName(), Formatter.getFlagState(!isSet));
 
         PlayerSound.play(player, PlayerSound.PredefinedSound.CLICK);
-        context.instance().replaceSlot(index, MenuButtons.getFlagButton(MENU_KEY, 1, flagString, !isSet));
+        context.instance().replaceSlot(index, MenuButtons.getFlagButton(MENU_KEY, "flag", flagString, !isSet));
     }
 
     /* Builds the flag item list. */
     private List<ItemStack> buildItemsList(Group group) {
         final List<ItemStack> items = new ArrayList<>();
-        items.add(MenuButtons.getButton(MENU_KEY, 0));
+        items.add(MenuButtons.getButton(MENU_KEY, "bulk_toggle"));
 
         final long flags = group.getPlayerFlags();
 
         for (String flagString : Resources.<FlagsFile>get(ResourceType.Flags).getMenuFlags(PlayerFlag.getFlags())) {
             final boolean value = FlagCalculator.isFlagSet(flags, PlayerFlag.parse(flagString));
-            items.add(MenuButtons.getFlagButton(MENU_KEY, 1, flagString, value));
+            items.add(MenuButtons.getFlagButton(MENU_KEY, "flag", flagString, value));
         }
 
         return items;

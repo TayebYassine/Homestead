@@ -4,6 +4,7 @@ import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.gui.Menu;
 import me.tayebyassine.homestead.gui.helpers.MenuButtons;
+import me.tayebyassine.homestead.gui.input.TextInputMenu;
 import me.tayebyassine.homestead.gui.menus.rent.RentConfigMenu;
 import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
@@ -15,7 +16,7 @@ import me.tayebyassine.homestead.database.models.serialize.SeRent;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
-import me.tayebyassine.homestead.sessions.PlayerInputSession;
+import me.tayebyassine.homestead.resources.files.MenusFile;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.java.Placeholder;
 import me.tayebyassine.homestead.utility.chat.ColorTranslator;
@@ -42,16 +43,16 @@ public final class SubsetAreaMenu {
 
         final Placeholder placeholder = new Placeholder()
                 .add("{subsetarea}", subsetArea.getName())
-                .add("{subsetarea-players}", MemberManager.getMembersOfLand(land).size())
+                .add("{subsetarea-groups}", subsetArea.getGroups().size())
                 .add("{rent-enabled}", Formatter.getToggle(isRentEnabled));
 
         Menu.builder(MENU_KEY, new Placeholder().add("{subsetarea}", subsetArea.getName()), 9 * 3)
                 .requires(() -> PlayerPermissions.hasPermissionToManageLand(land, player))
-                .button(11, MenuButtons.getButton(MENU_KEY, 0, placeholder), handleRename(player, land, subsetArea))
-                .button(12, MenuButtons.getButton(MENU_KEY, 1, placeholder), handleFlags(player, land, subsetArea))
-                .button(13, MenuButtons.getButton(MENU_KEY, 2, placeholder), handleMembers(player, land, subsetArea))
-                .button(14, MenuButtons.getButton(MENU_KEY, 3, placeholder), handleOpenRentMenu(player, land, subsetArea))
-                .button(15, MenuButtons.getButton(MENU_KEY, 4, placeholder), handleDelete(player, land, subsetArea))
+                .button(11, MenuButtons.getButton(MENU_KEY, "rename_subsetarea", placeholder), handleRename(player, land, subsetArea))
+                .button(12, MenuButtons.getButton(MENU_KEY, "flags", placeholder), handleFlags(player, land, subsetArea))
+                .button(13, MenuButtons.getButton(MENU_KEY, "subsetarea_groups", placeholder), handleGroups(player, land, subsetArea))
+                .button(14, MenuButtons.getButton(MENU_KEY, "rent", placeholder), handleOpenRentMenu(player, land, subsetArea))
+                .button(15, MenuButtons.getButton(MENU_KEY, "delete", placeholder), handleDelete(player, land, subsetArea))
                 .button(18, MenuButtons.getBackButton(), handleBack(player, land, subsetArea))
                 .fillEmptySlots()
                 .build()
@@ -69,24 +70,24 @@ public final class SubsetAreaMenu {
             }
 
             if (!player.hasPermission("homestead.actions.lands.subsetareas.update.name")) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.subset_area.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
 
             player.closeInventory();
 
-            PlayerInputSession.builder(Homestead.getInstance(), player)
-                    .prompt(7)
+            TextInputMenu.builder(player)
+                    .input("subsetarea_rename")
+                    .defaultValue(subsetArea.getName())
                     .validator(msg -> validateRename(player, land, subsetArea, msg))
                     .requires(() -> checkValid(player, land, subsetArea)
                             && PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS))
                     .callback((p, input) -> {
                         subsetArea.setName(input);
                         PlayerSound.play(player, PlayerSound.PredefinedSound.SUCCESS);
-                        Homestead.getInstance().runSyncTask(() -> new SubsetAreaMenu(player, land, subsetArea));
                     })
-                    .onCancel(p -> Homestead.getInstance().runSyncTask(() -> new SubsetAreaMenu(player, land, subsetArea)))
+                    .returnMenu(() -> new SubsetAreaMenu(player, land, subsetArea))
                     .build();
         };
     }
@@ -100,11 +101,11 @@ public final class SubsetAreaMenu {
         };
     }
 
-    /* Handles the members action. */
-    private static BiConsumer<Player, InventoryClickEvent> handleMembers(Player player, Land land, SubsetArea subsetArea) {
+    /* Handles the groups action. */
+    private static BiConsumer<Player, InventoryClickEvent> handleGroups(Player player, Land land, SubsetArea subsetArea) {
         return (_player, event) -> {
             if (checkValid(player, land, subsetArea) && event.isLeftClick()) {
-                new SubsetAreaMembers(player, land, subsetArea);
+                new SubsetAreaGroups(player, land, subsetArea);
             }
         };
     }
@@ -115,7 +116,7 @@ public final class SubsetAreaMenu {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
             if (!PlayerPermissions.isOperator(player) && !land.isOwner(player)) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.subset_area.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -130,7 +131,7 @@ public final class SubsetAreaMenu {
             if (!checkValid(player, land, subsetArea) || !event.isLeftClick()) return;
 
             if (!player.hasPermission("homestead.actions.lands.subsetareas.delete")) {
-                Messages.send(player, "common.no_permission");
+                Messages.send(player, MenusFile.class, "menus.subset_area.messages.no_permission");
                 PlayerSound.play(player, PlayerSound.PredefinedSound.DENIED);
                 return;
             }
@@ -158,27 +159,23 @@ public final class SubsetAreaMenu {
     }
 
     /* Validates the new name. */
-    private static boolean validateRename(Player player, Land land, SubsetArea subsetArea, String message) {
+    private static String validateRename(Player player, Land land, SubsetArea subsetArea, String message) {
         if (!PlayerPermissions.hasControlFlagPermission(land, player, ControlFlag.MANAGE_SUBSETAREAS)) {
-            return false;
+            return null;
         }
         if (!SubsetAreaManager.isValidSubsetAreaName(message)) {
-            Messages.send(player, "commands.subsetareas.invalid_subset_area_name");
-            return false;
+            return Messages.get(MenusFile.class, "menus.subset_area.messages.invalid_subset_area_name");
         }
         if (subsetArea.getName().equalsIgnoreCase(message)) {
-            Messages.send(player, "commands.subsetareas.no_changes");
-            return false;
+            return Messages.get(MenusFile.class, "menus.subset_area.messages.no_changes");
         }
         if (SubsetAreaManager.isNameUsed(land.getUniqueId(), message)) {
-            Messages.send(player, "commands.subsetareas.subset_area_name_in_use");
-            return false;
+            return Messages.get(MenusFile.class, "menus.subset_area.messages.subset_area_name_in_use");
         }
         if (ColorTranslator.containsMiniMessageTag(message)) {
-            Messages.send(player, "commands.subsetareas.minimessage_forbidden");
-            return false;
+            return Messages.get(MenusFile.class, "menus.subset_area.messages.minimessage_forbidden");
         }
-        return true;
+        return null;
     }
 
     /* Checks whether the input is valid. */
