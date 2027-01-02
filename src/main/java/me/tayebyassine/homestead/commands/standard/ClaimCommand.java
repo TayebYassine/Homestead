@@ -27,6 +27,7 @@ import me.tayebyassine.homestead.sessions.SelectedLandSession;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.chat.Messages;
 import me.tayebyassine.homestead.utility.chunk.ChunkUtility;
+import me.tayebyassine.homestead.utility.economy.ClaimPrice;
 import me.tayebyassine.homestead.utility.limit.Limits;
 import me.tayebyassine.homestead.utility.player.PlayerBank;
 import org.bukkit.Chunk;
@@ -317,8 +318,7 @@ public final class ClaimCommand extends CommandBuilder {
             return true;
         }
 
-        final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
-        final double totalPrice = chunkPrice * coveredChunks;
+        final double totalPrice = ClaimPrice.getAreaClaimPrice(coveredChunks);
 
         if (totalPrice > 0 && PlayerBank.get(land.getOwner()) < totalPrice) {
             Messages.send(player, "commands.claim.cannot_afford", Formatter.getBalance(totalPrice));
@@ -409,8 +409,7 @@ public final class ClaimCommand extends CommandBuilder {
         Homestead.callEvent(claimEvent);
         if (claimEvent.isCancelled()) return false;
 
-        final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
-        final double totalPrice = chunkPrice * chunksToClaim.size();
+        final double totalPrice = ClaimPrice.getChunkClaimPrice(land, chunksToClaim.size());
 
         if (totalPrice > 0 && PlayerBank.get(land.getOwner()) < totalPrice) {
             Messages.send(player, "commands.claim.cannot_afford", Formatter.getBalance(totalPrice));

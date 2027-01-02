@@ -14,10 +14,8 @@ import me.tayebyassine.homestead.flags.ControlFlag;
 import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LogManager;
-import me.tayebyassine.homestead.resources.ResourceType;
-import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.SelectedLandSession;
+import me.tayebyassine.homestead.utility.economy.ClaimPrice;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.chat.Messages;
 import me.tayebyassine.homestead.utility.player.OwedMoney;
@@ -111,13 +109,13 @@ public final class UnclaimCommand extends CommandBuilder {
             return true;
         }
 
-        final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
+        final double refund = ClaimPrice.getChunkUnclaimRefund(land);
 
-        if (chunkPrice > 0) {
-            OwedMoney.pay(land.getOwnerId(), chunkPrice);
+        if (refund > 0) {
+            OwedMoney.pay(land.getOwnerId(), refund);
         }
 
-        Messages.send(player, "commands.unclaim.chunk_unclaimed", land.getName(), Formatter.getBalance(chunkPrice));
+        Messages.send(player, "commands.unclaim.chunk_unclaimed", land.getName(), Formatter.getBalance(refund));
 
         LogManager.addLog(land, player, LogManager.PredefinedLog.UNCLAIM_CHUNK);
 
@@ -164,8 +162,7 @@ public final class UnclaimCommand extends CommandBuilder {
 
         AreaManager.deleteArea(area.getUniqueId());
 
-        final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
-        final double refund = chunkPrice * coveredChunks;
+        final double refund = ClaimPrice.getAreaUnclaimRefund(coveredChunks);
 
         if (refund > 0) {
             OwedMoney.pay(land.getOwnerId(), refund);

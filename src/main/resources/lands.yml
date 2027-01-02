@@ -30,9 +30,28 @@ log-private-chat: true
 adjacent-chunks: true
 
 # Chunk Purchase Price
-# Cost to claim one chunk (0.0 = free)
 # Requires economy plugin
-chunk-price: 0.0
+chunk-price:
+  # Cost to claim one chunk (0.0 = free)
+  price: 0.0
+
+  # Multiplier of price per claimed chunk in selected land
+  # For no multiplier, use 1.0
+  multiplier: 1.5
+
+# Area Purchase Price
+# Requires economy plugin
+area-price:
+  # Cost to claim one chunk covered by an area (0.0 = free)
+  price: 0.0
+
+  # Multiplier when the area covers more chunks than a threshold
+  multiplier:
+    # Chunk count threshold of the area
+    area-size-higher-than: 64
+
+    # Multiplier applied to the price per chunk
+    multiply-by: 1.5
 
 # Default Area Claim Size
 # Size of the area claimed by /claim when the player has no selection (claim-type: area)

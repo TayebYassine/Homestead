@@ -17,10 +17,10 @@ import me.tayebyassine.homestead.managers.LogManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
-import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.resources.files.MenusFile;
 import me.tayebyassine.homestead.utility.chat.Messages;
 import me.tayebyassine.homestead.utility.chunk.ChunkUtility;
+import me.tayebyassine.homestead.utility.economy.ClaimPrice;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.java.Placeholder;
 import me.tayebyassine.homestead.utility.player.DelayedTeleport;
@@ -203,8 +203,7 @@ public final class ClaimedAreasMenu {
 
         AreaManager.deleteArea(area.getUniqueId());
 
-        final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
-        final double refund = chunkPrice * coveredChunks;
+        final double refund = ClaimPrice.getAreaUnclaimRefund(coveredChunks);
 
         if (refund > 0) {
             OwedMoney.pay(land.getOwnerId(), refund);

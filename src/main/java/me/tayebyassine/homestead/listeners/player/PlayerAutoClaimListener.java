@@ -13,11 +13,11 @@ import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.ConfigFile;
-import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.sessions.AutoClaimSession;
 import me.tayebyassine.homestead.sessions.SelectedLandSession;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.chat.Messages;
+import me.tayebyassine.homestead.utility.economy.ClaimPrice;
 import me.tayebyassine.homestead.utility.limit.Limits;
 import me.tayebyassine.homestead.utility.player.PlayerBank;
 import org.bukkit.Chunk;
@@ -135,7 +135,7 @@ public final class PlayerAutoClaimListener implements Listener {
             return;
         }
 
-        final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
+        final double chunkPrice = ClaimPrice.getChunkClaimPrice(land, 1);
 
         if (chunkPrice > 0 && PlayerBank.get(land.getOwner()) < chunkPrice) {
             Messages.send(player, "commands.claim.cannot_afford", Formatter.getBalance(chunkPrice));

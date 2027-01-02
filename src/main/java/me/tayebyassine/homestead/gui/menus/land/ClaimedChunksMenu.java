@@ -20,11 +20,11 @@ import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.MenusFile;
-import me.tayebyassine.homestead.resources.files.LandsFile;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.java.Placeholder;
 import me.tayebyassine.homestead.utility.chat.Messages;
 import me.tayebyassine.homestead.utility.chunk.PersistentChunkTicket;
+import me.tayebyassine.homestead.utility.economy.ClaimPrice;
 import me.tayebyassine.homestead.utility.limit.Limits;
 import me.tayebyassine.homestead.utility.player.OwedMoney;
 import me.tayebyassine.homestead.utility.player.PlayerSound;
@@ -213,8 +213,8 @@ public final class ClaimedChunksMenu {
             try {
                 ChunkManager.unclaimChunk(land.getUniqueId(), bukkitChunk);
 
-                final double chunkPrice = Resources.<LandsFile>get(ResourceType.Lands).getChunkPrice();
-                if (chunkPrice > 0) OwedMoney.pay(land.getOwnerId(), chunkPrice);
+                final double refund = ClaimPrice.getChunkUnclaimRefund(land);
+                if (refund > 0) OwedMoney.pay(land.getOwnerId(), refund);
             } catch (ChunkException ignored) {
             }
 

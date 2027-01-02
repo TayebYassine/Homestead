@@ -65,12 +65,48 @@ public final class LandsFile extends ResourceFile {
     }
 
     /**
-     * Returns the price charged per claimed chunk.
+     * Returns the base price charged per claimed chunk.
      *
-     * @return Price charged per claimed chunk.
+     * @return Base price charged per claimed chunk.
      */
     public double getChunkPrice() {
-        return getDouble("chunk-price");
+        return getDouble("chunk-price.price", 0.0);
+    }
+
+    /**
+     * Returns the multiplier of the chunk price per claimed chunk in the land.
+     *
+     * @return Chunk price multiplier.
+     */
+    public double getChunkPriceMultiplier() {
+        return getDouble("chunk-price.multiplier", 1.0);
+    }
+
+    /**
+     * Returns the base price charged per claimed chunk in an area claim.
+     *
+     * @return Base area price per claimed chunk.
+     */
+    public double getAreaPrice() {
+        return getDouble("area-price.price", 0.0);
+    }
+
+    /**
+     * Returns the chunk count above which the area price is multiplied.
+     *
+     * @return Area chunk count threshold.
+     */
+    public int getAreaPriceMultiplierThreshold() {
+        return getInt("area-price.multiplier.area-size-higher-than", 64);
+    }
+
+    /**
+     * Returns the multiplier used when an area is larger than the threshold.
+     *
+     * @return Area price multiplier.
+     */
+    public double getAreaPriceMultiplier() {
+        return getDouble("area-price.multiplier.multiply-by", 1.0);
     }
 
     /**
