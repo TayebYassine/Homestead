@@ -1,9 +1,11 @@
 package me.tayebyassine.homestead.borders.glow;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.LandManager;
+import me.tayebyassine.homestead.database.models.Area;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.resources.ResourceType;
@@ -24,9 +26,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * Spawns glowing border particles around claimed land chunks for a specific player.
+ * Spawns glowing border particles around claimed land chunks or areas for a specific player.
  */
-public final class ChunkGlowSpawner {
+public final class ClaimGlowSpawner {
 
     private static final Map<UUID, TaskHandle> ACTIVE_TASKS = new ConcurrentHashMap<>();
     private static final Map<UUID, Set<Entity>> PLAYER_ENTITIES = new ConcurrentHashMap<>();
@@ -48,11 +50,11 @@ public final class ChunkGlowSpawner {
     private final Player player;
 
     /**
-     * Creates a new chunk glow spawner for the given player.
+     * Creates a new area glow spawner for the given player.
      *
      * @param player Target player.
      */
-    public ChunkGlowSpawner(@NotNull Player player) {
+    public ClaimGlowSpawner(@NotNull Player player) {
         this.player = player;
 
         if (Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled() && !ACTIVE_TASKS.containsKey(player.getUniqueId())) {
@@ -209,7 +211,7 @@ public final class ChunkGlowSpawner {
      */
     public void spawnGlow() {
         Homestead.getInstance().runAsyncTask(() -> {
-            final List<MarkerData> markersToSpawn = new ArrayList<>();
+            final Set<MarkerData> markersToSpawn = new LinkedHashSet<>();
 
             final long landHash = computeLandHash();
             final Long lastHash = LAST_LAND_HASH.get(player.getUniqueId());
@@ -239,9 +241,20 @@ public final class ChunkGlowSpawner {
      */
     private long computeLandHash() {
         long hash = 0;
+        final UUID worldId = player.getWorld().getUID();
+
         for (Land land : LandManager.getAll()) {
-            if (isLandInPlayerWorld(land)) {
-                hash ^= land.getUniqueId() * 31L + land.getWorldFlags() * 17L;
+            if (!isLandInPlayerWorld(land)) continue;
+
+            hash ^= land.getUniqueId() * 31L + land.getWorldFlags() * 17L;
+
+            if (land.isArea()) {
+                for (Area area : AreaManager.getAreasOfLand(land)) {
+                    if (!worldId.equals(area.getWorldId())) continue;
+
+                    hash ^= area.getUniqueId() * 37L + area.getMinX() * 13L + area.getMinZ() * 7L
+                            + area.getMaxX() * 3L + area.getMaxZ();
+                }
             }
         }
         return hash;
@@ -284,9 +297,18 @@ public final class ChunkGlowSpawner {
      * @return Whether a land has any chunks in the player's world.
      */
     private boolean isLandInPlayerWorld(Land land) {
+        final UUID worldId = player.getWorld().getUID();
+
+        if (land.isArea()) {
+            for (Area area : AreaManager.getAreasOfLand(land)) {
+                if (worldId.equals(area.getWorldId())) return true;
+            }
+            return false;
+        }
+
         final List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
         if (chunks.isEmpty()) return false;
-        return player.getWorld().getUID().equals(chunks.getFirst().getWorldId());
+        return worldId.equals(chunks.getFirst().getWorldId());
     }
 
     /**
@@ -295,15 +317,20 @@ public final class ChunkGlowSpawner {
      * @param land Target land.
      * @param markers List that receives the markers.
      */
-    private void collectMarkersForLand(Land land, List<MarkerData> markers) {
+    private void collectMarkersForLand(Land land, Set<MarkerData> markers) {
         land = LandManager.findLand(land.getUniqueId());
         if (land == null) return;
 
-        final List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
         final World world = player.getWorld();
         final Color landColor = resolveGlowColor(land);
-
         final int yOffset = (int) Math.floor(player.getLocation().getY()) + 1;
+
+        if (land.isArea()) {
+            collectAreaMarkers(land, world, yOffset, landColor, markers);
+            return;
+        }
+
+        final List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
 
         final Set<Long> landChunkKeys = new HashSet<>();
         for (Chunk rc : chunks) {
@@ -338,6 +365,41 @@ public final class ChunkGlowSpawner {
         }
         for (Corner corner : corners) {
             markers.add(new MarkerData(corner.x, yOffset, corner.z, landColor, CORNER_BLOCK));
+        }
+    }
+
+    /**
+     * Collects border chains and corners for every area of a land.
+     *
+     * @param land Target land.
+     * @param world Target world.
+     * @param yOffset Vertical offset.
+     * @param color Color to use.
+     * @param markers Set that receives the markers.
+     */
+    private void collectAreaMarkers(Land land, World world, int yOffset, Color color, Set<MarkerData> markers) {
+        for (Area area : AreaManager.getAreasOfLand(land)) {
+            if (!world.getUID().equals(area.getWorldId())) continue;
+
+            final int minX = area.getMinX();
+            final int minZ = area.getMinZ();
+            final int maxX = area.getMaxX();
+            final int maxZ = area.getMaxZ();
+
+            for (int x = minX + 1; x < maxX; x++) {
+                markers.add(new MarkerData(x, yOffset, minZ, color, CHAIN_X));
+                markers.add(new MarkerData(x, yOffset, maxZ, color, CHAIN_X));
+            }
+
+            for (int z = minZ + 1; z < maxZ; z++) {
+                markers.add(new MarkerData(minX, yOffset, z, color, CHAIN_Z));
+                markers.add(new MarkerData(maxX, yOffset, z, color, CHAIN_Z));
+            }
+
+            markers.add(new MarkerData(minX, yOffset, minZ, color, CORNER_BLOCK));
+            markers.add(new MarkerData(maxX, yOffset, minZ, color, CORNER_BLOCK));
+            markers.add(new MarkerData(minX, yOffset, maxZ, color, CORNER_BLOCK));
+            markers.add(new MarkerData(maxX, yOffset, maxZ, color, CORNER_BLOCK));
         }
     }
 
@@ -437,7 +499,7 @@ public final class ChunkGlowSpawner {
      * @param color Color to use.
      * @param markers List that receives the markers.
      */
-    private void addEdgeChains(Edge edge, int yOffset, Color color, List<MarkerData> markers) {
+    private void addEdgeChains(Edge edge, int yOffset, Color color, Set<MarkerData> markers) {
         if (edge.direction == Direction.NORTH || edge.direction == Direction.SOUTH) {
             int z = edge.minZ;
             for (int x = edge.minX + 1; x < edge.minX + 16; x++) {
@@ -456,7 +518,7 @@ public final class ChunkGlowSpawner {
      *
      * @param markers List that receives the markers.
      */
-    private void scheduleMarkerSpawn(List<MarkerData> markers) {
+    private void scheduleMarkerSpawn(Collection<MarkerData> markers) {
         final World world = player.getWorld();
 
         removePlayerEntities(player.getUniqueId());

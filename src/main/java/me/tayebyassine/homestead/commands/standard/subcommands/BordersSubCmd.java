@@ -1,10 +1,8 @@
 package me.tayebyassine.homestead.commands.standard.subcommands;
 
-import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.commands.CommandSenderType;
 import me.tayebyassine.homestead.commands.SubCommandBuilder;
-import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
@@ -16,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sub-command ({@code /hs borders}) that toggles the visual display of land chunk borders.
+ * Sub-command ({@code /hs borders}) that toggles the visual display of land borders.
  */
 public final class BordersSubCmd extends SubCommandBuilder {
 
@@ -38,11 +36,6 @@ public final class BordersSubCmd extends SubCommandBuilder {
 
         if (!Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled()) {
             Messages.send(player, "commands.borders.feature_disabled");
-            return true;
-        }
-
-        if (Homestead.CLAIM_TYPE == LandType.AREA) {
-            Messages.send(player, "commands.borders.chunk_lands_only");
             return true;
         }
 

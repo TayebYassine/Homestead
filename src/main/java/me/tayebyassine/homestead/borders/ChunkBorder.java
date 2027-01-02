@@ -1,19 +1,24 @@
 package me.tayebyassine.homestead.borders;
 
+import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.borders.blocks.BorderBlockRenderer;
-import me.tayebyassine.homestead.borders.glow.ChunkGlowSpawner;
+import me.tayebyassine.homestead.borders.glow.ClaimGlowSpawner;
 import me.tayebyassine.homestead.borders.glow.GlowEntityCleanup;
 import me.tayebyassine.homestead.borders.glow.SelectedAreaGlowSpawner;
-import me.tayebyassine.homestead.borders.particles.ChunkParticlesSpawner;
+import me.tayebyassine.homestead.borders.particles.ClaimParticlesSpawner;
 import me.tayebyassine.homestead.borders.particles.SelectedAreaParticlesSpawner;
+import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.SubsetAreaManager;
+import me.tayebyassine.homestead.database.models.Area;
 import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.database.models.SubsetArea;
 import me.tayebyassine.homestead.resources.ResourceType;
 import me.tayebyassine.homestead.resources.Resources;
 import me.tayebyassine.homestead.resources.files.LandsFile;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
@@ -66,9 +71,9 @@ public final class ChunkBorder {
     public static void stop(Player player) {
         if (player == null) return;
         BorderBlockRenderer.removeAll(player);
-        ChunkParticlesSpawner.cancelTask(player);
+        ClaimParticlesSpawner.cancelTask(player);
         SelectedAreaParticlesSpawner.cancelTask(player);
-        ChunkGlowSpawner.cancelTask(player);
+        ClaimGlowSpawner.cancelTask(player);
         SelectedAreaGlowSpawner.cancelTask(player);
         GlowEntityCleanup.removeOwnedBy(player.getUniqueId());
     }
@@ -90,7 +95,7 @@ public final class ChunkBorder {
     public static void show(Player player) {
         if (player == null) return;
 
-        final Land land = ChunkManager.getLandOwnsTheChunk(player.getLocation().getChunk());
+        final Land land = findLandAt(player.getLocation());
         SubsetArea subsetArea = null;
 
         if (land != null) {
@@ -108,14 +113,24 @@ public final class ChunkBorder {
         }
     }
 
+    /* Returns the land that owns the location, depending on the claim type. */
+    private static Land findLandAt(Location location) {
+        if (Homestead.CLAIM_TYPE == LandType.AREA) {
+            final Area area = AreaManager.findAreaAt(location);
+            return area != null ? area.getLand() : null;
+        }
+
+        return ChunkManager.getLandOwnsTheChunk(location.getChunk());
+    }
+
     /* Shows the particles. */
     private static void showParticles(Player player, Land land, SubsetArea subsetArea) {
         if (land == null) {
-            new ChunkParticlesSpawner(player);
+            new ClaimParticlesSpawner(player);
         } else if (subsetArea != null) {
             new SelectedAreaParticlesSpawner(player, subsetArea.getPoint1(), subsetArea.getPoint2());
         } else {
-            new ChunkParticlesSpawner(player);
+            new ClaimParticlesSpawner(player);
         }
     }
 
@@ -135,11 +150,11 @@ public final class ChunkBorder {
     /* Shows the glow. */
     private static void showGlow(Player player, Land land, SubsetArea subsetArea) {
         if (land == null) {
-            new ChunkGlowSpawner(player);
+            new ClaimGlowSpawner(player);
         } else if (subsetArea != null) {
             new SelectedAreaGlowSpawner(player, subsetArea.getPoint1(), subsetArea.getPoint2());
         } else {
-            new ChunkGlowSpawner(player);
+            new ClaimGlowSpawner(player);
         }
     }
 

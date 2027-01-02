@@ -3,7 +3,7 @@ package me.tayebyassine.homestead.listeners.borders;
 import me.tayebyassine.homestead.borders.ChunkBorder;
 import me.tayebyassine.homestead.borders.blocks.BorderBlockRenderer;
 import me.tayebyassine.homestead.borders.blocks.FakeBorderRegistry;
-import me.tayebyassine.homestead.borders.glow.ChunkGlowSpawner;
+import me.tayebyassine.homestead.borders.glow.ClaimGlowSpawner;
 import me.tayebyassine.homestead.borders.glow.GlowEntityCleanup;
 import me.tayebyassine.homestead.borders.glow.SelectedAreaGlowSpawner;
 import org.bukkit.event.EventHandler;
@@ -58,7 +58,7 @@ public final class BorderBreakListener implements Listener {
     /* Handles the player join event. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent e) {
-        ChunkGlowSpawner.hideForeignTo(e.getPlayer());
+        ClaimGlowSpawner.hideForeignTo(e.getPlayer());
         SelectedAreaGlowSpawner.hideForeignTo(e.getPlayer());
     }
 

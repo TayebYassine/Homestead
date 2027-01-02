@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Lifecycle helper for the glowing border display entities spawned by {@link ChunkGlowSpawner} and
+ * Lifecycle helper for the glowing border display entities spawned by {@link ClaimGlowSpawner} and
  * {@link SelectedAreaGlowSpawner}.
  */
 public final class GlowEntityCleanup {

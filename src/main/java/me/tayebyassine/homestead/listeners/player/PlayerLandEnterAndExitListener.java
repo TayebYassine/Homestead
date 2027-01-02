@@ -3,11 +3,14 @@ package me.tayebyassine.homestead.listeners.player;
 import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.flags.PlayerFlag;
 import me.tayebyassine.homestead.flags.WorldFlag;
+import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.BanManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.LandManager;
 import me.tayebyassine.homestead.managers.WarManager;
+import me.tayebyassine.homestead.database.models.Area;
 import me.tayebyassine.homestead.database.models.Land;
+import me.tayebyassine.homestead.database.models.LandType;
 import me.tayebyassine.homestead.database.models.Ban;
 import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.resources.ResourceType;
@@ -98,6 +101,38 @@ public final class PlayerLandEnterAndExitListener implements Listener {
                 location.getBlockX() >> 4, location.getBlockZ() >> 4);
     }
 
+    /*
+     * Returns the land that owns the location for the active claim type.
+     */
+    private static Land landAt(Location location) {
+        if (location.getWorld() == null) return null;
+
+        if (Homestead.CLAIM_TYPE == LandType.AREA) {
+            final Area area = AreaManager.findAreaAt(location);
+            return area == null ? null : area.getLand();
+        }
+
+        final Chunk claim = claimAt(location);
+        return claim == null ? null : claim.getLand();
+    }
+
+    /*
+     * Checks whether a move stays inside the same land.
+     */
+    private static boolean sameLand(Location from, Location to) {
+        if (Homestead.CLAIM_TYPE == LandType.AREA) {
+            final Land before = landAt(from);
+            final Land after = landAt(to);
+            final long beforeId = before == null ? -1L : before.getUniqueId();
+            final long afterId = after == null ? -1L : after.getUniqueId();
+
+            return beforeId == afterId;
+        }
+
+        return from.getBlockX() >> 4 == to.getBlockX() >> 4
+                && from.getBlockZ() >> 4 == to.getBlockZ() >> 4;
+    }
+
     /* Stops the temporary claim flight. */
     private static void endClaimFly(Player player) {
         if (!PlayerPermissions.isOperator(player) && ClaimFlySession.has(player)) {
@@ -146,9 +181,9 @@ public final class PlayerLandEnterAndExitListener implements Listener {
     /* Finds the spawn. */
     private static Location findSpawn(World world, Land land) {
         final Location spawn = world.getSpawnLocation();
-        final Chunk claim = claimAt(spawn);
+        final Land spawnLand = landAt(spawn);
 
-        return claim != null && claim.getLandId() == land.getUniqueId()
+        return spawnLand != null && spawnLand.getUniqueId() == land.getUniqueId()
                 ? Bukkit.getWorlds().getFirst().getSpawnLocation() : spawn;
     }
 
@@ -195,9 +230,8 @@ public final class PlayerLandEnterAndExitListener implements Listener {
         final Location from = event.getFrom();
         final Location to = event.getTo();
 
-        if (from.getBlockX() >> 4 == to.getBlockX() >> 4 && from.getBlockZ() >> 4 == to.getBlockZ() >> 4) {
-            return;
-        }
+        if (!from.getWorld().equals(to.getWorld())) return;
+        if (sameLand(from, to)) return;
 
         for (Entity passenger : event.getVehicle().getPassengers()) {
             if (passenger instanceof Player player && !LEAVING.contains(player.getUniqueId())) {
@@ -209,8 +243,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
     /* Handles the entity mount event. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityMount(EntityMountEvent event) {
-        final Chunk claim = claimAt(event.getMount().getLocation());
-        final Land land = claim == null ? null : claim.getLand();
+        final Land land = landAt(event.getMount().getLocation());
 
         if (event.getEntity() instanceof Player player && land != null && findBan(land, player) != null) {
             event.setCancelled(true);
@@ -228,8 +261,7 @@ public final class PlayerLandEnterAndExitListener implements Listener {
     private boolean judge(Player player, Location location) {
         final boolean isLandInfoMessagesEnabled = Resources.<LandsFile>get(ResourceType.Lands).isEnterExitLandMessageEnabled();
 
-        final Chunk claim = claimAt(location);
-        Land land = claim == null ? null : claim.getLand();
+        Land land = landAt(location);
 
         if (land != null) {
             // Player enters a land
@@ -342,10 +374,10 @@ public final class PlayerLandEnterAndExitListener implements Listener {
     public void onPlayerTeleport(PlayerTeleportEvent event) {
         if (event.getTo() == null) return;
 
-        final Chunk from = claimAt(event.getFrom());
-        final Chunk to = claimAt(event.getTo());
+        final Land from = landAt(event.getFrom());
+        final Land to = landAt(event.getTo());
 
-        if (from == null || to == null || from.getLandId() != to.getLandId()) {
+        if (from == null || to == null || from.getUniqueId() != to.getUniqueId()) {
             endClaimFly(event.getPlayer());
         }
     }

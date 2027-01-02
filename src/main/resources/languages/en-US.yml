@@ -742,7 +742,7 @@ command-descriptions:
   hs_balance: "Check a land's bank amount."
   hs_banlist: "View and manage bans on a land."
   hs_ban: "Ban a player from entering a land."
-  hs_borders: "View a land's borders by spawning particles within chunk edges."
+  hs_borders: "View a land's borders around its claimed chunks or areas."
   hs_chat: "Talk privately with a land's members."
   claim: "Claim a chunk or a selected area, depending on the claim type."
   hs_claimlist: "View and manage claimed chunks or areas of a land."

@@ -5,7 +5,7 @@ import com.j256.ormlite.logger.LoggerFactory;
 import me.lucko.commodore.Commodore;
 import me.lucko.commodore.CommodoreProvider;
 import me.tayebyassine.homestead.api.events.APIEvent;
-import me.tayebyassine.homestead.borders.glow.ChunkGlowSpawner;
+import me.tayebyassine.homestead.borders.glow.ClaimGlowSpawner;
 import me.tayebyassine.homestead.borders.glow.GlowEntityCleanup;
 import me.tayebyassine.homestead.borders.glow.SelectedAreaGlowSpawner;
 import me.tayebyassine.homestead.commands.CommandRegistry;
@@ -444,7 +444,7 @@ public class Homestead extends JavaPlugin {
 
         stopPeriodicTasks();
 
-        ChunkGlowSpawner.shutdownAll();
+        ClaimGlowSpawner.shutdownAll();
         SelectedAreaGlowSpawner.shutdownAll();
 
         LandPass.awaitEnd();

@@ -2,7 +2,9 @@ package me.tayebyassine.homestead.borders.blocks;
 
 import com.google.common.collect.Sets;
 import me.tayebyassine.homestead.borders.ChunkBorder;
+import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
+import me.tayebyassine.homestead.database.models.Area;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Chunk;
 import org.bukkit.Bukkit;
@@ -38,6 +40,30 @@ public final class BorderBlockRenderer {
         final Set<FakeBorderRegistry.FakeBorderBlock> batch = Sets.newConcurrentHashSet();
         final World world = player.getWorld();
         final Material borderMat = ChunkBorder.getBlockType();
+
+        if (land.isArea()) {
+            for (Area area : AreaManager.getAreasOfLand(land)) {
+                if (!world.getUID().equals(area.getWorldId())) continue;
+
+                final int minX = area.getMinX();
+                final int minZ = area.getMinZ();
+                final int maxX = area.getMaxX();
+                final int maxZ = area.getMaxZ();
+
+                for (int x = minX; x <= maxX; x++) {
+                    addBorderBlock(batch, player, land, world, x, minZ, borderMat);
+                    addBorderBlock(batch, player, land, world, x, maxZ, borderMat);
+                }
+
+                for (int z = minZ + 1; z < maxZ; z++) {
+                    addBorderBlock(batch, player, land, world, minX, z, borderMat);
+                    addBorderBlock(batch, player, land, world, maxX, z, borderMat);
+                }
+            }
+
+            batch.forEach(FakeBorderRegistry::add);
+            return;
+        }
 
         for (Chunk sc : ChunkManager.getChunksOfLand(land)) {
             if (!world.getUID().equals(sc.getWorldId())) continue;
@@ -116,6 +142,37 @@ public final class BorderBlockRenderer {
                 land.getUniqueId(),
                 ChunkManager.getFromLocation(world, cx, cz)
         );
+    }
+
+    /**
+     * Adds a single border block at the highest surface of the given block column.
+     *
+     * @param batch Batch that receives the border blocks.
+     * @param player Player to add.
+     * @param land Target land.
+     * @param world Target world.
+     * @param x X coordinate.
+     * @param z Z coordinate.
+     * @param borderMat Border material.
+     */
+    private static void addBorderBlock(
+            Set<FakeBorderRegistry.FakeBorderBlock> batch,
+            Player player,
+            Land land,
+            World world,
+            int x, int z,
+            Material borderMat
+    ) {
+        final BlockData fakeData = borderMat.createBlockData();
+        final int y = world.getHighestBlockYAt(x, z);
+        final Location loc = new Location(world, x, y, z);
+        final BlockData original = loc.getBlock().getBlockData();
+
+        player.sendBlockChange(loc, fakeData);
+
+        batch.add(new FakeBorderRegistry.FakeBorderBlock(
+                loc, original, land.getUniqueId(), player.getUniqueId()
+        ));
     }
 
     /**

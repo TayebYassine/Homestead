@@ -56,7 +56,7 @@ area-price:
 # Default Area Claim Size
 # Size of the area claimed by /claim when the player has no selection (claim-type: area)
 # Format: [width, depth] in blocks
-default-area-claim: [64, 64] # 64 x 64 area
+default-area-claim: [24, 24] # 24 x 24 area
 
 # Default Groups
 # Groups created automatically for each new land

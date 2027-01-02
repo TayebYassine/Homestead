@@ -1,9 +1,11 @@
 package me.tayebyassine.homestead.borders.particles;
 
 import me.tayebyassine.homestead.Homestead;
+import me.tayebyassine.homestead.managers.AreaManager;
 import me.tayebyassine.homestead.managers.ChunkManager;
 import me.tayebyassine.homestead.managers.MemberManager;
 import me.tayebyassine.homestead.managers.LandManager;
+import me.tayebyassine.homestead.database.models.Area;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Chunk;
 import me.tayebyassine.homestead.resources.ResourceType;
@@ -23,9 +25,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Handles particle spawning around claimed land chunks for a specific player.
+ * Handles particle spawning around claimed land chunks or areas for a specific player.
  */
-public final class ChunkParticlesSpawner {
+public final class ClaimParticlesSpawner {
 
     private static final Map<UUID, TaskHandle> ACTIVE_TASKS = new ConcurrentHashMap<>();
     private static final boolean IS_FOLIA = Homestead.isFolia();
@@ -33,11 +35,11 @@ public final class ChunkParticlesSpawner {
     private final Player player;
 
     /**
-     * Creates a new chunk particles spawner for the given player.
+     * Creates a new area particles spawner for the given player.
      *
      * @param player Target player.
      */
-    public ChunkParticlesSpawner(@NotNull Player player) {
+    public ClaimParticlesSpawner(@NotNull Player player) {
         this.player = player;
 
         if (Resources.<LandsFile>get(ResourceType.Lands).isBordersEnabled() && !ACTIVE_TASKS.containsKey(player.getUniqueId())) {
@@ -86,7 +88,11 @@ public final class ChunkParticlesSpawner {
                     continue;
                 }
 
-                spawnParticlesForLandAsync(land);
+                if (land.isArea()) {
+                    spawnAreaParticlesAsync(land);
+                } else {
+                    spawnParticlesForLandAsync(land);
+                }
             }
         });
     }
@@ -98,9 +104,71 @@ public final class ChunkParticlesSpawner {
      * @return Whether a land has chunks in the player's current world.
      */
     private boolean isLandInPlayerWorld(Land land) {
+        final UUID worldId = player.getWorld().getUID();
+
+        if (land.isArea()) {
+            for (Area area : AreaManager.getAreasOfLand(land)) {
+                if (worldId.equals(area.getWorldId())) return true;
+            }
+            return false;
+        }
+
         final List<Chunk> chunks = ChunkManager.getChunksOfLand(land);
         if (chunks.isEmpty()) return false;
-        return player.getWorld().getUID().equals(chunks.getFirst().getWorldId());
+        return worldId.equals(chunks.getFirst().getWorldId());
+    }
+
+    /**
+     * Spawns particles for every area of a land in the player's world.
+     *
+     * @param land Target land.
+     */
+    private void spawnAreaParticlesAsync(Land land) {
+        final Land current = LandManager.findLand(land.getUniqueId());
+        if (current == null) return;
+
+        final UUID worldId = player.getWorld().getUID();
+        final double yOffset = player.getLocation().getY() + 1;
+        final DustOptions dustOptions = resolveDustOptions(current);
+
+        for (Area area : AreaManager.getAreasOfLand(current)) {
+            if (!worldId.equals(area.getWorldId())) continue;
+
+            final Runnable spawn = () -> spawnAreaParticles(
+                    area.getMinX(), area.getMinZ(), area.getMaxX(), area.getMaxZ(), yOffset, dustOptions
+            );
+
+            if (IS_FOLIA) {
+                player.getScheduler().run(Homestead.getInstance(), t -> spawn.run(), null);
+            } else {
+                spawn.run();
+            }
+        }
+    }
+
+    /**
+     * Spawns dust particles along the four edges of an area.
+     *
+     * @param minX Minimum X coordinate.
+     * @param minZ Minimum Z coordinate.
+     * @param maxX Maximum X coordinate.
+     * @param maxZ Maximum Z coordinate.
+     * @param yOffset Vertical offset.
+     * @param dustOptions Dust particle options.
+     */
+    private void spawnAreaParticles(
+            int minX, int minZ, int maxX, int maxZ,
+            double yOffset, DustOptions dustOptions
+    ) {
+        for (int x = minX; x <= maxX; x++) {
+            player.spawnParticle(Particle.DUST, x + 0.5, yOffset, minZ + 0.5, 1, dustOptions);
+            player.spawnParticle(Particle.DUST, x + 0.5, yOffset, maxZ + 0.5, 1, dustOptions);
+        }
+
+        for (int z = minZ + 1; z < maxZ; z++) {
+            player.spawnParticle(Particle.DUST, minX + 0.5, yOffset, z + 0.5, 1, dustOptions);
+            player.spawnParticle(Particle.DUST, maxX + 0.5, yOffset, z + 0.5, 1, dustOptions);
+        }
     }
 
     /**
