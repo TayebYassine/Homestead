@@ -130,7 +130,7 @@ public final class PlayerAutoClaimListener implements Listener {
             return;
         }
 
-        if (Limits.hasReachedLimit(land, Limits.LimitType.CHUNKS_PER_LAND)) {
+        if (Limits.hasReachedLimit(land, Limits.LimitType.CLAIMS_PER_LAND)) {
             Messages.send(player, "commands.claim.chunk_limit_reached");
             return;
         }

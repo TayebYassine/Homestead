@@ -104,7 +104,7 @@ public final class PlaceholderAPI extends PlaceholderExpansion {
                     yield Resources.<ConfigFile>get(ResourceType.Config).getPlaceholderDefault("land_max_chunks");
                 }
 
-                yield String.valueOf(Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND));
+                yield String.valueOf(Limits.getLandLimit(land, Limits.LimitType.CLAIMS_PER_LAND));
             }
             case "land_trusted_members" -> {
                 if (land == null) {

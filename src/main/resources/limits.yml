@@ -12,13 +12,13 @@
 # maximum value.
 # Example: Your server has these groups: default, builder, donor, staff, mod, admin, owner
 # If you remove extra groups that were defined by Homestead (e.g. vip, mvp) that don't exist in your permissions plugin,
-# they will re-appear on every restart. The solution is to set their limits to 0 (for lands, chunks...) or to something big
+# they will re-appear on every restart. The solution is to set their limits to 0 (for lands, claims...) or to something big
 # (for command cooldown) to 999999999. Since your server doesn't have those groups, they won't be used
 # by players and will not be detected by Homestead.
 # ---------- IMPORTANT NOTICE ----------
 
 # Limits System
-# Control how many lands/chunks/members each player can have
+# Control how many lands/claims/members each player can have
 limits:
   # Limit Assignment Method
   # 'static': Everyone gets same limits (except operators). Simple, no permissions plugin needed.
@@ -30,7 +30,7 @@ limits:
   groups:
     default:
       lands: 1 # 1 land
-      chunks-per-land: 4 # 4 chunks for each land they own
+      claims-per-land: 4 # 4 claims for each land they own
       members-per-land: 2 # 2 trusted players for each land they own
       subsetareas-per-land: 1 # 1 subset-area for each land they own
       max-subsetarea-volume: 400 # 400 blocks³ volume for each subset-area part of all lands they own
@@ -40,7 +40,7 @@ limits:
 
     vip:
       lands: 2
-      chunks-per-land: 6
+      claims-per-land: 6
       members-per-land: 8
       subsetareas-per-land: 3
       max-subsetarea-volume: 800
@@ -50,7 +50,7 @@ limits:
 
     mvp:
       lands: 3
-      chunks-per-land: 12
+      claims-per-land: 12
       members-per-land: 16
       subsetareas-per-land: 6
       max-subsetarea-volume: 1600
@@ -60,7 +60,7 @@ limits:
 
     admin:
       lands: 10
-      chunks-per-land: 100
+      claims-per-land: 100
       members-per-land: 50
       subsetareas-per-land: 20
       max-subsetarea-volume: 5000
@@ -73,7 +73,7 @@ limits:
   static:
     non-op:
       lands: 1
-      chunks-per-land: 4
+      claims-per-land: 4
       members-per-land: 2
       subsetareas-per-land: 1
       max-subsetarea-volume: 400
@@ -83,7 +83,7 @@ limits:
 
     op:
       lands: 10
-      chunks-per-land: 100
+      claims-per-land: 100
       members-per-land: 50
       subsetareas-per-land: 20
       max-subsetarea-volume: 5000
@@ -104,7 +104,7 @@ limits:
   permissions:
     default:
       lands: 1
-      chunks-per-land: 4
+      claims-per-land: 4
       members-per-land: 2
       subsetareas-per-land: 1
       max-subsetarea-volume: 400
@@ -114,7 +114,7 @@ limits:
 
     vip:
       lands: 2
-      chunks-per-land: 6
+      claims-per-land: 6
       members-per-land: 8
       subsetareas-per-land: 3
       max-subsetarea-volume: 800
@@ -124,7 +124,7 @@ limits:
 
     mvp:
       lands: 3
-      chunks-per-land: 12
+      claims-per-land: 12
       members-per-land: 16
       subsetareas-per-land: 6
       max-subsetarea-volume: 1600
@@ -134,7 +134,7 @@ limits:
 
     admin:
       lands: 10
-      chunks-per-land: 100
+      claims-per-land: 100
       members-per-land: 50
       subsetareas-per-land: 20
       max-subsetarea-volume: 5000
@@ -150,7 +150,7 @@ player-limits:
   # Example: Custom limits for player 'TFA_Gaming' (me)
   # TFA_Gaming:
   #   lands: 5
-  #   chunks-per-land: 25
+  #   claims-per-land: 25
   #   members-per-land: 15
   #   subsetareas-per-land: 10
   #   max-subsetarea-volume: 2000
@@ -159,7 +159,7 @@ player-limits:
   #   commands-cooldown: 0
   A_PLAYER_NAME_GOES_HERE_FOR_SPECIAL_LIMITS:
     lands: 10
-    chunks-per-land: 100
+    claims-per-land: 100
     members-per-land: 16
     subsetareas-per-land: 10
     max-subsetarea-volume: 1200

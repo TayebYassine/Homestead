@@ -19,9 +19,9 @@ public final class LevelRewards {
         throw new AssertionError("Uninstantiable class");
     }
 
-    /* Returns the chunks by level. */
-    public static int getChunksByLevel(Land land) {
-        return getHighestLevelReward(land, "chunks");
+    /* Returns the claims by level. */
+    public static int getClaimsByLevel(Land land) {
+        return getHighestLevelReward(land, "claims");
     }
 
     /* Returns the members by level. */
@@ -43,7 +43,7 @@ public final class LevelRewards {
     /* Returns the rewards for the level. */
     public static Map<String, Integer> getRewardsAtLevel(int targetLevel) {
         final Map<String, Integer> result = new HashMap<>();
-        result.put("chunks", 0);
+        result.put("claims", 0);
         result.put("members", 0);
         result.put("subset_areas", 0);
         result.put("upkeep-reduction", 0);
@@ -63,7 +63,7 @@ public final class LevelRewards {
         final ConfigurationSection levelReward = rewards.getConfigurationSection(levelKey);
 
         if (levelReward != null) {
-            result.put("chunks", levelReward.getInt("chunks", 0));
+            result.put("claims", levelReward.getInt("claims", 0));
             result.put("members", levelReward.getInt("members", 0));
             result.put("subset_areas", levelReward.getInt("subset_areas", 0));
             result.put("upkeep-reduction", levelReward.getInt("upkeep-reduction", 0));

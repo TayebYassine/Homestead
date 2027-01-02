@@ -17,14 +17,14 @@ public final class Rewards {
         throw new AssertionError("Uninstantiable class");
     }
 
-    /* Returns the chunks by each member. */
-    public static int getChunksByEachMember(Land land) {
+    /* Returns the claims by each member. */
+    public static int getClaimsByEachMember(Land land) {
         if (!Resources.<LandsFile>get(ResourceType.Lands).isRewardsEnabled()) {
             return 0;
         }
 
-        final int chunksPerMember = Resources.<LandsFile>get(ResourceType.Lands).getRewardChunksPerMember();
-        return MemberManager.getMembersOfLand(land).size() * chunksPerMember;
+        final int claimsPerMember = Resources.<LandsFile>get(ResourceType.Lands).getRewardClaimsPerMember();
+        return MemberManager.getMembersOfLand(land).size() * claimsPerMember;
     }
 
     /* Returns the subset areas by each member. */
@@ -37,8 +37,8 @@ public final class Rewards {
         return MemberManager.getMembersOfLand(land).size() * subsetAreasPerMember;
     }
 
-    /* Returns the chunks by play time. */
-    public static int getChunksByPlayTime(OfflinePlayer player) {
+    /* Returns the claims by play time. */
+    public static int getClaimsByPlayTime(OfflinePlayer player) {
         if (!Resources.<LandsFile>get(ResourceType.Lands).isRewardsEnabled()) {
             return 0;
         }
@@ -50,7 +50,7 @@ public final class Rewards {
         final long playerMinutes = getPlayerMinutes(player);
         final List<Map<?, ?>> rewards = Resources.<LandsFile>get(ResourceType.Lands).getConfig().getMapList("rewards.by-playtime");
 
-        return getHighestRewardValue(rewards, playerMinutes, "chunks");
+        return getHighestRewardValue(rewards, playerMinutes, "claims");
     }
 
     /* Returns the subset areas by play time. */

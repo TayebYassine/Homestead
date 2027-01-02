@@ -311,9 +311,9 @@ public final class ClaimCommand extends CommandBuilder {
         }
 
         final long coveredChunks = countCoveredChunks(minX, minZ, maxX, maxZ);
-        final int maxChunks = Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND);
+        final int maxClaims = Limits.getLandLimit(land, Limits.LimitType.CLAIMS_PER_LAND);
 
-        if (countCoveredChunks(land) + coveredChunks > maxChunks) {
+        if (countCoveredChunks(land) + coveredChunks > maxClaims) {
             Messages.send(player, "commands.claim.chunk_limit_reached");
             return true;
         }
@@ -393,9 +393,9 @@ public final class ClaimCommand extends CommandBuilder {
 
     /* Checks whether the claim fits the limit. */
     private boolean fitsInLimit(Player player, Land land, long count) {
-        final int maxChunks = Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND);
+        final int maxClaims = Limits.getLandLimit(land, Limits.LimitType.CLAIMS_PER_LAND);
 
-        if (ChunkManager.getChunkCount(land) + count > maxChunks) {
+        if (ChunkManager.getChunkCount(land) + count > maxClaims) {
             Messages.send(player, "commands.claim.chunk_limit_reached");
             return false;
         }

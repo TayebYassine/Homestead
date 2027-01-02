@@ -46,7 +46,7 @@ public final class LandLevels {
                 .actionButton(1, MenuButtons.getButton(MENU_KEY, "information", new Placeholder()
                         .add("{level}", lvl == null ? 0 : lvl.getLevel())
                         .add("{xp}", NumberUtility.convertToBalance(lvl == null ? 0 : lvl.getExperience()))
-                        .add("{reward-chunks}", LevelRewards.getChunksByLevel(land))
+                        .add("{reward-claims}", LevelRewards.getClaimsByLevel(land))
                         .add("{reward-members}", LevelRewards.getMembersByLevel(land))
                         .add("{reward-subsetareas}", LevelRewards.getSubsetAreasByLevel(land))
                         .add("{reward-upkeep}", LevelRewards.getUpkeepReductionByLevel(land))), null)

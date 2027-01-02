@@ -47,10 +47,10 @@ public final class Limits {
         }
 
         return switch (limit) {
-            case CHUNKS_PER_LAND -> getBaseLimitValue(owner, limit)
-                    + Rewards.getChunksByEachMember(land)
-                    + Rewards.getChunksByPlayTime(owner)
-                    + LevelRewards.getChunksByLevel(land);
+            case CLAIMS_PER_LAND -> getBaseLimitValue(owner, limit)
+                    + Rewards.getClaimsByEachMember(land)
+                    + Rewards.getClaimsByPlayTime(owner)
+                    + LevelRewards.getClaimsByLevel(land);
             case MEMBERS_PER_LAND -> getBaseLimitValue(owner, limit)
                     + LevelRewards.getMembersByLevel(land);
             case SUBSETAREAS_PER_LAND -> getBaseLimitValue(owner, limit)
@@ -66,7 +66,7 @@ public final class Limits {
     /* Checks whether the land has reached the limit. */
     public static boolean hasReachedLimit(Land land, LimitType limit) {
         return switch (limit) {
-            case CHUNKS_PER_LAND -> hasReachedChunksLimit(land);
+            case CLAIMS_PER_LAND -> hasReachedClaimsLimit(land);
             case MEMBERS_PER_LAND -> hasReachedMembersLimit(land);
             case SUBSETAREAS_PER_LAND -> hasReachedSubsetAreasLimit(land);
             default -> false;
@@ -167,14 +167,14 @@ public final class Limits {
         return current >= max;
     }
 
-    /* Checks whether the land has reached the chunks limit. */
-    private static boolean hasReachedChunksLimit(Land land) {
+    /* Checks whether the land has reached the claims limit. */
+    private static boolean hasReachedClaimsLimit(Land land) {
         if (land == null) {
             return false;
         }
 
         final int current = ChunkManager.getChunksOfLand(land).size();
-        final int max = getLandLimit(land, LimitType.CHUNKS_PER_LAND);
+        final int max = getLandLimit(land, LimitType.CLAIMS_PER_LAND);
         return current >= max;
     }
 
@@ -204,7 +204,7 @@ public final class Limits {
     private static String getLimitConfigKey(LimitType limit) {
         return switch (limit) {
             case LANDS -> "lands";
-            case CHUNKS_PER_LAND -> "chunks-per-land";
+            case CLAIMS_PER_LAND -> "claims-per-land";
             case MEMBERS_PER_LAND -> "members-per-land";
             case SUBSETAREAS_PER_LAND -> "subsetareas-per-land";
             case MAX_SUBSETAREA_VOLUME -> "max-subsetarea-volume";
@@ -228,7 +228,7 @@ public final class Limits {
     /* Kinds of limits. */
     public enum LimitType {
         LANDS,
-        CHUNKS_PER_LAND,
+        CLAIMS_PER_LAND,
         MEMBERS_PER_LAND,
         SUBSETAREAS_PER_LAND,
         MAX_SUBSETAREA_VOLUME,

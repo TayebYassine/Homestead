@@ -62,7 +62,7 @@ public final class ClaimedChunksMenu {
                 .goBack((_player, event) -> new SelectedLandMainMenu(player, land))
                 .onClick((_player, context) -> handleChunkClick(player, land, context))
                 .actionButton(1, MenuButtons.getButton(MENU_KEY, "information", new Placeholder()
-                        .add("{max-chunks}", Limits.getLandLimit(land, Limits.LimitType.CHUNKS_PER_LAND))), null)
+                        .add("{max-claims}", Limits.getLandLimit(land, Limits.LimitType.CLAIMS_PER_LAND))), null)
                 .build()
                 .open(player);
     }

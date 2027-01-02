@@ -152,7 +152,7 @@ public final class Database {
             this.rateTableConfig = tableConfig(RateEntity.class, "rates");
             this.inviteTableConfig = tableConfig(InviteEntity.class, "invites");
             this.banTableConfig = tableConfig(BanEntity.class, "bans");
-            this.subsetAreaTableConfig = tableConfig(SubsetAreaEntity.class, "areas");
+            this.subsetAreaTableConfig = tableConfig(SubsetAreaEntity.class, "subset_areas");
             this.levelTableConfig = tableConfig(LevelEntity.class, "levels");
             this.warTableConfig = tableConfig(WarEntity.class, "wars");
             this.groupTableConfig = tableConfig(GroupEntity.class, "groups");
@@ -801,28 +801,6 @@ public final class Database {
         }
 
         migrateWarTable();
-        migrateSubsetAreaTable();
-    }
-
-    /* Adds missing subset-area columns to older tables. */
-    private void migrateSubsetAreaTable() throws SQLException {
-        final String subsetAreasTable = tablePrefix + "areas";
-        final Set<String> existingColumns = new HashSet<>();
-        try (Connection raw = rawConnection();
-             ResultSet rs = raw.getMetaData().getColumns(null, null, subsetAreasTable, null)) {
-            while (rs.next()) {
-                existingColumns.add(rs.getString("COLUMN_NAME").toLowerCase());
-            }
-        }
-
-        try (Connection raw = rawConnection();
-             Statement stmt = raw.createStatement()) {
-            if (!existingColumns.contains("groupids")) {
-                stmt.executeUpdate("ALTER TABLE " + quote(subsetAreasTable) + " ADD COLUMN " + quote("groupIds") + " TEXT");
-            }
-        } catch (SQLException e) {
-            Logger.debug("Subset-area table migration skipped (columns may already exist): " + e.getMessage());
-        }
     }
 
     /* Adds missing war columns to older tables. */

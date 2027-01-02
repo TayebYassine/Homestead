@@ -83,7 +83,7 @@ menus:
           lore:
             - "&7View the list of claimed chunks."
             - ""
-            - "&7This land has &6{land-chunks}&7/&6{land-chunks-max} &7claimed chunks."
+            - "&7This land has &6{land-chunks}&7/&6{land-claims-max} &7claimed chunks."
             - ""
             - "&#89CFF0&n➥ Left-click to view chunks."
           type: PLAYERHEAD-61b635bc92dd20011d6e7d01257e6ea737b49fb7de941d3bbd1877104fc5eb1e
@@ -522,7 +522,7 @@ menus:
       information:
         name: "&#89CFF0&lInformation"
         lore:
-          - "&7This land can have &6{max-chunks} &7claimed chunks!"
+          - "&7This land can have &6{max-claims} &7claimed chunks!"
           - "&7Upgrade to higher rank to unlock more."
           - " "
           - "&7Check your rewards: &e/hs rewards"
@@ -954,7 +954,7 @@ menus:
           - "&7◆ Level: &6{level}"
           - "&7◆ XP: &6{xp}"
           - "&7◆ Unlocked Rewards:"
-          - "  &7- &a✔ {reward-chunks} Chunks"
+          - "  &7- &a✔ {reward-claims} Claims"
           - "  &7- &a✔ {reward-members} Members"
           - "  &7- &a✔ {reward-subsetareas} Subset-Areas"
           - "  &7- &a✔ {reward-upkeep}% Upkeep Price"
@@ -1191,7 +1191,7 @@ menus:
           - "&7Invited players: &6{members}"
           - ""
           - "&7◆ Unlocked Rewards:"
-          - "  &7- &a✔ {chunks} Unlocked Chunks"
+          - "  &7- &a✔ {claims} Unlocked Claims"
           - "  &7- &a✔ {subsetareas} Unlocked Subset-Areas"
         type: PAPER
       rewards_by_playtime:
@@ -1200,7 +1200,7 @@ menus:
           - "&7Playtime: &6{player-playtime}"
           - ""
           - "&7◆ Unlocked Rewards:"
-          - "  &7- &a✔ {chunks} Unlocked Chunks"
+          - "  &7- &a✔ {claims} Unlocked Claims"
           - "  &7- &a✔ {subsetareas} Unlocked Subset-Areas"
         type: PAPER
 

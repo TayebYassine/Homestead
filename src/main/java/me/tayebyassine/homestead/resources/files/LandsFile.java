@@ -322,12 +322,12 @@ public final class LandsFile extends ResourceFile {
     }
 
     /**
-     * Returns the chunk bonus awarded per trusted member.
+     * Returns the claim bonus awarded per trusted member.
      *
-     * @return Chunk bonus awarded per trusted member.
+     * @return Claim bonus awarded per trusted member.
      */
-    public int getRewardChunksPerMember() {
-        return getInt("rewards.for-each-member.chunks", 0);
+    public int getRewardClaimsPerMember() {
+        return getInt("rewards.for-each-member.claims", 0);
     }
 
     /**

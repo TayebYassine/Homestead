@@ -56,13 +56,13 @@ public final class LevelsFile extends ResourceFile {
     }
 
     /**
-     * Returns the chunk-reward bonus for reaching a specific level.
+     * Returns the claim-reward bonus for reaching a specific level.
      *
      * @param level Level number.
-     * @return Chunk-reward bonus for reaching a specific level.
+     * @return Claim-reward bonus for reaching a specific level.
      */
-    public int getRewardChunks(int level) {
-        return getInt("levels.rewards." + level + ".chunks", 0);
+    public int getRewardClaims(int level) {
+        return getInt("levels.rewards." + level + ".claims", 0);
     }
 
     /**
