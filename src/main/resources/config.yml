@@ -99,16 +99,36 @@ cache-interval: 30
 
 # WorldGuard Integration
 worldguard:
-  # Prevent players from claiming inside WorldGuard lands?
-  # true = Yes, false = No
-  protect-existing-lands: true
+  # Prevent players from claiming inside WorldGuard regions?
+  protected-regions:
+    # Enable this feature?
+    # true = Yes, false = No
+    enabled: true
+
+    # Region names to protect.
+    # Claims that touch any listed region are blocked.
+    # If there are no regions to protect, use an empty array: regions: []
+    regions:
+      - "spawn"
+      - "pvp"
 
 # FastAsyncWorldEdit (FAWE) Integration
 fastasyncworldedit:
   # Should chunks be regenerated when a chunk is unclaimed or a land gets deleted?
-  # true = Yes, false = No
   # Note: This doesn't work on Folia servers!
-  regenerate-chunks: false
+  regenerate-chunks:
+    # Enable this feature?
+    # true = Yes, false = No
+    enabled: true
+
+    # Max regenerations for each world.
+    # A world stops regenerating chunks after it reaches this count.
+    # This is important to avoid duplication of items inside naturally generated chests.
+    max-regen: 3
+
+    # Worlds where the chunks can be regenerated.
+    # If there are no worlds to regenerate chunks, use an empty array: worlds: []
+    worlds: []
 
 # PlaceholderAPI Integration
 placeholderapi:

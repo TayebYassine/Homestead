@@ -228,11 +228,30 @@ public final class ChunkManager {
             }
         }
 
-        if (world != null && Resources.<ConfigFile>get(ResourceType.Config).regenerateChunksWithFAWE() && !Homestead.isFolia()) {
-            Homestead.getInstance().runAsyncTask(() -> {
-                if (findChunk(worldId, x, z) == null) {
-                    FastAsyncWorldEditAPI.regenerateChunk(world, x, z);
+        final ConfigFile config = Resources.<ConfigFile>get(ResourceType.Config);
+
+        if (world != null && !Homestead.isFolia()
+                && config.regenerateChunksWithFAWE()
+                && config.getChunkRegenerationWorlds().contains(world.getName())) {
+            onServerThread(world, x, z, () -> {
+                if (findChunk(worldId, x, z) != null) {
+                    return;
                 }
+
+                final int maxRegenerations = config.getChunkRegenerationMaxPerWorld();
+                final int regenerations = FastAsyncWorldEditAPI.getRegenerationCount(world);
+
+                if (maxRegenerations <= 0 || regenerations >= maxRegenerations) {
+                    return;
+                }
+
+                FastAsyncWorldEditAPI.setRegenerationCount(world, regenerations + 1);
+
+                Homestead.getInstance().runAsyncTask(() -> {
+                    if (findChunk(worldId, x, z) == null) {
+                        FastAsyncWorldEditAPI.regenerateChunk(world, x, z);
+                    }
+                });
             });
         }
 

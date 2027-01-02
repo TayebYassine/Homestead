@@ -92,7 +92,9 @@ public final class PlayerAutoClaimListener implements Listener {
             return;
         }
 
-        if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands() && WorldGuardAPI.isChunkInLand(chunk)) {
+        final ConfigFile config = Resources.<ConfigFile>get(ResourceType.Config);
+        if (config.protectWorldGuardRegions()
+                && WorldGuardAPI.isChunkInProtectedRegion(chunk, config.getWorldGuardProtectedRegions())) {
             Messages.send(player, "commands.claim.protected_by_worldguard");
             return;
         }

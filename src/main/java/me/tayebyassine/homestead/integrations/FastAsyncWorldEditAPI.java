@@ -5,12 +5,17 @@ import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.CuboidRegion;
+import me.tayebyassine.homestead.Homestead;
 import me.tayebyassine.homestead.logs.Logger;
 import org.bukkit.Chunk;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.persistence.PersistentDataType;
 
 /* Integration with FastAsyncWorldEdit. */
 public final class FastAsyncWorldEditAPI {
+    private static final String REGENERATIONS_KEY = "chunk-regenerations";
+
     /**
      * Regenerate chunks with FastAsyncWorldEdit API.
      *
@@ -59,6 +64,32 @@ public final class FastAsyncWorldEditAPI {
         } catch (Exception e) {
             Logger.debug("[FastAsyncWorldEdit] Failed to regenerate chunk at", chunkX, ",", chunkZ, ":", e.getMessage());
         }
+    }
+
+    /**
+     * Returns how many chunks were regenerated in the world.
+     *
+     * @param world Target world.
+     * @return Number of chunk regenerations done in the world.
+     */
+    public static int getRegenerationCount(World world) {
+        final Integer count = world.getPersistentDataContainer().get(regenerationsKey(), PersistentDataType.INTEGER);
+        return count == null ? 0 : count;
+    }
+
+    /**
+     * Sets how many chunks were regenerated in the world.
+     *
+     * @param world Target world.
+     * @param count Number of chunk regenerations done in the world.
+     */
+    public static void setRegenerationCount(World world, int count) {
+        world.getPersistentDataContainer().set(regenerationsKey(), PersistentDataType.INTEGER, count);
+    }
+
+    /* Returns the world data key that stores the regeneration count. */
+    private static NamespacedKey regenerationsKey() {
+        return new NamespacedKey(Homestead.getInstance(), REGENERATIONS_KEY);
     }
 
     /* Checks whether it is available. */

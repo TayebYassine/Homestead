@@ -12,6 +12,9 @@ import me.tayebyassine.homestead.managers.*;
 import me.tayebyassine.homestead.database.models.Land;
 import me.tayebyassine.homestead.database.models.Ban;
 import me.tayebyassine.homestead.database.models.serialize.SeRent;
+import me.tayebyassine.homestead.resources.ResourceType;
+import me.tayebyassine.homestead.resources.Resources;
+import me.tayebyassine.homestead.resources.files.LanguageFile;
 import me.tayebyassine.homestead.resources.files.MenusFile;
 import me.tayebyassine.homestead.utility.java.Formatter;
 import me.tayebyassine.homestead.utility.java.Placeholder;
@@ -102,11 +105,13 @@ public final class BannedPlayersMenu {
                             return;
                         }
 
-                        final BanPlayerEvent banEvent = new BanPlayerEvent(land, targetPlayer, null);
+                        final String reason = Resources.<LanguageFile>get(ResourceType.Language).getDefaultBanReason();
+
+                        final BanPlayerEvent banEvent = new BanPlayerEvent(land, targetPlayer, reason);
                         Homestead.callEvent(banEvent);
                         if (banEvent.isCancelled()) return;
 
-                        BanManager.banPlayer(land, targetPlayer, null);
+                        BanManager.banPlayer(land, targetPlayer, reason);
                         if (MemberManager.isMemberOfLand(land, targetPlayer))
                             MemberManager.removeMemberFromLand(targetPlayer, land);
                         if (InviteManager.isInvited(land, targetPlayer))
@@ -182,7 +187,7 @@ public final class BannedPlayersMenu {
             return false;
         }
         final SeRent rent = land.getRent();
-        if (rent != null && rent.isRenterer(target)) {
+        if (rent.hasRenter() && rent.isRenterer(target)) {
             Messages.send(player, MenusFile.class, "menus.land_banned_players.messages.renter_cannot_be_banned", target.getName());
             return false;
         }

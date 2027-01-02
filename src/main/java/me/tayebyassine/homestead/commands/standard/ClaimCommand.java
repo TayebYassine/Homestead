@@ -152,8 +152,9 @@ public final class ClaimCommand extends CommandBuilder {
                 return true;
             }
 
-            if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()
-                    && WorldGuardAPI.isChunkInLand(chunk)) {
+            final ConfigFile config = Resources.<ConfigFile>get(ResourceType.Config);
+            if (config.protectWorldGuardRegions()
+                    && WorldGuardAPI.isChunkInProtectedRegion(chunk, config.getWorldGuardProtectedRegions())) {
                 Messages.send(player, "commands.claim.protected_by_worldguard");
                 return true;
             }
@@ -214,8 +215,9 @@ public final class ClaimCommand extends CommandBuilder {
                     return true;
                 }
 
-                if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()
-                        && WorldGuardAPI.isChunkInLand(chunk)) {
+                final ConfigFile config = Resources.<ConfigFile>get(ResourceType.Config);
+                if (config.protectWorldGuardRegions()
+                        && WorldGuardAPI.isChunkInProtectedRegion(chunk, config.getWorldGuardProtectedRegions())) {
                     Messages.send(player, radius == 1 ? "commands.claim.single_chunk_protected_by_worldguard" : "commands.claim.protected_by_worldguard");
                     return true;
                 }
@@ -285,9 +287,10 @@ public final class ClaimCommand extends CommandBuilder {
             return true;
         }
 
-        if (Resources.<ConfigFile>get(ResourceType.Config).protectWorldGuardLands()
-                && (WorldGuardAPI.isChunkInLand(world.getBlockAt(minX, 0, minZ).getChunk())
-                || WorldGuardAPI.isChunkInLand(world.getBlockAt(maxX, 0, maxZ).getChunk()))) {
+        final ConfigFile config = Resources.<ConfigFile>get(ResourceType.Config);
+        if (config.protectWorldGuardRegions()
+                && (WorldGuardAPI.isChunkInProtectedRegion(world.getBlockAt(minX, 0, minZ).getChunk(), config.getWorldGuardProtectedRegions())
+                || WorldGuardAPI.isChunkInProtectedRegion(world.getBlockAt(maxX, 0, maxZ).getChunk(), config.getWorldGuardProtectedRegions()))) {
             Messages.send(player, "commands.claim.protected_by_worldguard");
             return true;
         }

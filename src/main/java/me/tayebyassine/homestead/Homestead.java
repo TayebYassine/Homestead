@@ -75,21 +75,21 @@ public class Homestead extends JavaPlugin {
     private static final ReentrantLock STORING = new ReentrantLock();
     // After how many seconds a failed export is tried again, then at the interval. Guarded by STORING.
     private static final int[] RETRY_SECONDS = {10, 30};
-    public static LandCache LAND_CACHE;
-    public static MemberCache MEMBER_CACHE;
-    public static BanCache BAN_CACHE;
-    public static ChunkCache CHUNK_CACHE;
-    public static LandIndexedChunkCache LAND_INDEXED_CHUNK_CACHE;
-    public static PositionIndexedChunkCache POSITION_INDEXED_CHUNK_CACHE;
-    public static InviteCache INVITE_CACHE;
-    public static AuditLogCache AUDIT_LOG_CACHE;
-    public static RateCache RATE_CACHE;
-    public static WarsCache WAR_CACHE;
-    public static SubsetAreasCache SUBSET_AREA_CACHE;
-    public static LevelsCache LEVEL_CACHE;
-    public static GroupCache GROUP_CACHE;
-    public static MailCache MAILS_CACHE;
-    public static AreaCache AREA_CACHE;
+    public static final LandCache LAND_CACHE = new LandCache();
+    public static final MemberCache MEMBER_CACHE = new MemberCache();
+    public static final BanCache BAN_CACHE = new BanCache();
+    public static final ChunkCache CHUNK_CACHE = new ChunkCache();
+    public static final LandIndexedChunkCache LAND_INDEXED_CHUNK_CACHE = new LandIndexedChunkCache();
+    public static final PositionIndexedChunkCache POSITION_INDEXED_CHUNK_CACHE = new PositionIndexedChunkCache();
+    public static final InviteCache INVITE_CACHE = new InviteCache();
+    public static final AuditLogCache AUDIT_LOG_CACHE = new AuditLogCache();
+    public static final RateCache RATE_CACHE = new RateCache();
+    public static final WarsCache WAR_CACHE = new WarsCache();
+    public static final SubsetAreasCache SUBSET_AREA_CACHE = new SubsetAreasCache();
+    public static final LevelsCache LEVEL_CACHE = new LevelsCache();
+    public static final GroupCache GROUP_CACHE = new GroupCache();
+    public static final MailCache MAILS_CACHE = new MailCache();
+    public static final AreaCache AREA_CACHE = new AreaCache();
     public static volatile LandType CLAIM_TYPE = LandType.CHUNK;
     public static volatile Database DATABASE;
     public static Vault VAULT;
@@ -246,21 +246,7 @@ public class Homestead extends JavaPlugin {
 
         Homestead.CLAIM_TYPE = getClaimType();
 
-        Homestead.LAND_CACHE = new LandCache();
-        Homestead.MEMBER_CACHE = new MemberCache();
-        Homestead.BAN_CACHE = new BanCache();
-        Homestead.CHUNK_CACHE = new ChunkCache();
-        Homestead.LAND_INDEXED_CHUNK_CACHE = new LandIndexedChunkCache();
-        Homestead.POSITION_INDEXED_CHUNK_CACHE = new PositionIndexedChunkCache();
-        Homestead.INVITE_CACHE = new InviteCache();
-        Homestead.AUDIT_LOG_CACHE = new AuditLogCache();
-        Homestead.RATE_CACHE = new RateCache();
-        Homestead.WAR_CACHE = new WarsCache();
-        Homestead.SUBSET_AREA_CACHE = new SubsetAreasCache();
-        Homestead.LEVEL_CACHE = new LevelsCache();
-        Homestead.GROUP_CACHE = new GroupCache();
-        Homestead.MAILS_CACHE = new MailCache();
-        Homestead.AREA_CACHE = new AreaCache();
+
 
         try {
             final Driver provider = Driver.parse(Resources.<ConfigFile>get(ResourceType.Config).getDatabaseProvider());

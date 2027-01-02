@@ -76,16 +76,43 @@ public final class ConfigFile extends ResourceFile {
      * @return Whether FAWE chunk regeneration is enabled for land operations.
      */
     public boolean regenerateChunksWithFAWE() {
-        return getBoolean("fastasyncworldedit.regenerate-chunks");
+        return getBoolean("fastasyncworldedit.regenerate-chunks.enabled");
     }
 
     /**
-     * Returns whether existing WorldGuard lands are protected from claiming.
+     * Returns the max chunk regenerations allowed for each world.
      *
-     * @return Whether existing WorldGuard lands are protected from claiming.
+     * @return Max chunk regenerations allowed for each world.
      */
-    public boolean protectWorldGuardLands() {
-        return getBoolean("worldguard.protect-existing-lands");
+    public int getChunkRegenerationMaxPerWorld() {
+        return getInt("fastasyncworldedit.regenerate-chunks.max-regen", 3);
+    }
+
+    /**
+     * Returns the names of the worlds where chunks can be regenerated.
+     *
+     * @return Names of the worlds where chunks can be regenerated.
+     */
+    public List<String> getChunkRegenerationWorlds() {
+        return getStringList("fastasyncworldedit.regenerate-chunks.worlds");
+    }
+
+    /**
+     * Returns whether WorldGuard protected regions block claiming.
+     *
+     * @return Whether WorldGuard protected regions block claiming.
+     */
+    public boolean protectWorldGuardRegions() {
+        return getBoolean("worldguard.protected-regions.enabled");
+    }
+
+    /**
+     * Returns the names of the WorldGuard regions that block claiming.
+     *
+     * @return Names of the WorldGuard regions that block claiming.
+     */
+    public List<String> getWorldGuardProtectedRegions() {
+        return getStringList("worldguard.protected-regions.regions");
     }
 
     /**
